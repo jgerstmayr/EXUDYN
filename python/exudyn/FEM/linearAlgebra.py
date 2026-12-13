@@ -148,7 +148,7 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='
     """the k smallest eigenvalues and the eigenvectors of K x = lambda M x, the eigenvectors normalized with M
 
     Args:
-        K, M: the stiffness and the mass matrix, both sparse (ARPACK, shift-invert about 0, from a fixed start vector)
+        K, M: the stiffness and the mass matrix, both sparse (ARPACK, shift-invert about sigma, from a fixed start vector)
             or both dense (scipy.linalg.eigh)
         k: the number of eigenvalues
         solve: sparse only: the solve of the factorization of K (_Factorize), so that a factorization done already
@@ -187,6 +187,6 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='
     else:
         OPinv = None if solve is None else LinearOperator((n, n), matvec=lambda v: solve(np.ravel(v)), dtype=float)
         v0 = _ArpackStartVector(n)
-    #"LM" (largest magnitude) of the shift-inverted problem about sigma=0: the smallest eigenvalues, also zero ones
+    #"LM" (largest magnitude) of the shift-inverted problem about sigma: the eigenvalues closest to sigma, also zero ones
     [values, vectors] = eigsh(A=K, k=k, M=M, v0=v0, which='LM', sigma=sigma, mode='normal', OPinv=OPinv) #ascending
     return [np.abs(values), _ModeSigns(vectors)]

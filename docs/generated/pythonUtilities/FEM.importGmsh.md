@@ -19,7 +19,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-importfromgmsh)=
 ### Class function: ImportFromGmsh
 
-[`ImportFromGmsh(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importGmsh.py#L58)
+[`ImportFromGmsh(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importGmsh.py#L52)
 
 - **class function description**: import the mesh of a gmsh file (.msh, version 4 ASCII): the nodes, the solid elements and the physical groups as sets - a group of volumes as an element set, a group of surfaces as a surface set (the faces of the solid elements with the corners of its triangles and quads) and a node set, a group of points or curves as a node set, by the names of the groups (else 'physical' + dimension + '_' + tag). The nodes are numbered from 0 in the order of the file, their tags in metaData['nodeLabels']; each block of solid elements of the file (an entity of gmsh) becomes one entry of elements, named 'volume' + tag; the mid nodes of the quadratic elements are put into the node order of Abaqus (C3D10, C3D20, C3D15). The existing nodes, elements, sets, materials and surface are replaced
 - **input**:

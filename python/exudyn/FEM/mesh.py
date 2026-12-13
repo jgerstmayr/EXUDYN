@@ -264,7 +264,7 @@ class _MeshMixin:
     """the selection of nodes, the surfaces and their node weights, the solid elements and the block mesh; a part of FEMmodel, which holds the data"""
 
     def GetBoundaryNodeSetsAsLists(self):
-        """function to get all node sets in FEMmodel.nodeSet which have type 'boundary', e.g. made in function GetNodesOfNGsolveBoundary; can be directly used for HCB modes
+        """function to get all node sets in FEMmodel.nodeSets which have type 'boundary', e.g. of CreateNGsolveBoundaryNodeSets or AddNodeSet(..., boundary=True); can be directly used for HCB modes
         """
         boundaryNodesList = []
         boundaryWeightsList= []
@@ -393,15 +393,14 @@ class _MeshMixin:
         Note:
             requires that surface triangles have been already built during import of finite element mesh, or by calling VolumeToSurfaceElements!
         """
-        verboseMode=False #for debug
         if len(self.surface) != 1:
-            raise ValueError('GetNodeWeightsFromSurfaces: expected one surface triangle list in FEM, but received: '+str(len(self.surface)))
+            raise ValueError('FEMmodel.GetNodeWeightsFromSurfaceAreas: expected one surface triangle list in FEM, but received: '+str(len(self.surface)))
 
         if 'Trigs' not in self.surface[0]:
-            raise ValueError('GetNodeWeightsFromSurfaces: only works for triangle surfaces!')
+            raise ValueError('FEMmodel.GetNodeWeightsFromSurfaceAreas: only works for triangle surfaces!')
 
         if len(self.nodes) != 1:
-            raise ValueError('GetNodeWeightsFromSurfaces: only works for one node set!')
+            raise ValueError('FEMmodel.GetNodeWeightsFromSurfaceAreas: only works for one node set!')
             
         trigList = self.surface[0]['Trigs']
         nodesPerTrig = 3
@@ -418,28 +417,17 @@ class _MeshMixin:
 
         #find according surface trigs and compute areas:
         femNodes = self.GetNodePositionsAsArray()
-        localSurfaceAreas = []
-        localSurfaceTrigs = []
         weights = np.zeros(len(nodeList))
         trigArray = np.asarray(trigList, dtype=int).reshape(-1, nodesPerTrig)
         onSurface = np.all(globalToLocal[trigArray] != -1, axis=1) #-1: the node is not in nodeList
         for trig in trigArray[onSurface]: #if all nodes are on surface, also trig is on surface ... (except rare events, which are not considered)
-            localSurfaceTrigs += [trig]
             A = ComputeTriangleArea(femNodes[trig[0]], femNodes[trig[1]], femNodes[trig[2]]) #always positive
-            localSurfaceAreas += [A]
             for (k, fraction) in zip(trig, nodeFractions):
                 weights[globalToLocal[k]] += A*fraction
-                    
-        
-        totalArea = sum(localSurfaceAreas)
+
         sumWeights = sum(weights)
-        if verboseMode: 
-            exu.Print('localSurfaceTrigs:', localSurfaceTrigs)
-            exu.Print('total area=', totalArea)
-            exu.Print('sum weights=', sumWeights)
-        
         if sumWeights == 0:
-            raise ValueError('GetNodeWeightsFromSurfaces: no according triangle surfaces found!')
+            raise ValueError('FEMmodel.GetNodeWeightsFromSurfaceAreas: no according triangle surfaces found!')
 
         if normalizeWeights:
             weights *= 1./sumWeights

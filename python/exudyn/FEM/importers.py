@@ -33,14 +33,9 @@ def ReadNodesFromAbaqusInp(fileName, typeName='Part', name='Part-1', exportEleme
     Returns:
         np.array(nodes) with the nodal coordinates; if exportElements=True, [np.array(nodes), elementsDict, surfaceElementsDict]
     """
-    fileLines = []
-    try: #still close file if crashes
-        file=open(fileName,'r') 
+    with open(fileName,'r') as file:
         fileLines = file.readlines()
-    finally:
-        file.close()
-        
-        
+
     exu.Print("read ", len(fileLines), "lines")
     
     startPart = False
@@ -54,14 +49,10 @@ def ReadNodesFromAbaqusInp(fileName, typeName='Part', name='Part-1', exportEleme
     elementTypes = [] #string list of element types
     surfaceElementTypes = [] #string list of surface element types
 
-    errorOccured = False
     lineCnt = 0
     for line in fileLines:
-        #exu.Print("line", lineCnt, "=", line)
         lineCnt+=1
-        if errorOccured:
-            break
-        
+
         if startReadNodes and not finishedReadNodes:
             if line[0] != '*': #check if nodes section has finished
                 lineData = line.split(',') #split into values
@@ -101,16 +92,11 @@ def ReadNodesFromAbaqusInp(fileName, typeName='Part', name='Part-1', exportEleme
         if finishedReadNodes and exportElements and not startReadElements:
             if line[0:8] == '*Element':
                 startReadElements = True
-                #check "type=C3D8R" in future
 
             
         if line[0:len(typeName)+1] == '*'+typeName:
             if not startPart:
-                #exu.Print("ERROR: only one *Part section allowed, line=", lineCnt)
-                #errorOccured = True
-                
                 lineInfo = line.split(',')
-                #exu.Print(lineInfo)
                 if len(lineInfo) != 3:
                     raise ValueError("ReadNodesFromAbaqusInp: invalid information for part/instance name, line= " + str(lineCnt))
                 else:

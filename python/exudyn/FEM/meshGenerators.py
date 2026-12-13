@@ -578,7 +578,7 @@ class _MeshGeneratorMixin:
                 hexes[negative] = hexes[negative][:, [4, 5, 6, 7, 0, 1, 2, 3]] #the bases of the pyramids inward
                 centres = len(lattice) + np.arange(len(hexes))
                 lattice = np.vstack([lattice, np.mean(lattice[hexes], axis=1)])
-                faces = [[0,1,2,3], [7,6,5,4], [0,4,5,1], [1,5,6,2], [2,6,7,3], [3,7,4,0]] #inward, as in VolumeToSurfaceElements
+                faces = [[0,1,2,3], [7,6,5,4], [0,4,5,1], [1,5,6,2], [2,6,7,3], [3,7,4,0]] #inward, the bases of the pyramids about the centre
                 elements.append(np.hstack([np.hstack([hexes[:, face], centres[:, None]]) for face in faces]).reshape(-1, 5))
             elif elementType in ('Wedge6', 'Wedge15'):
                 trigs = [turned[:, [0, 1, 2]], turned[:, [0, 2, 3]]]

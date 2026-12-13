@@ -68,9 +68,9 @@ $$ (theory-eigenmodes-gep2)
 and which defines the eigenvalues $\omega_i^2$ of the linear system, where $i \in \{0, \ldots, n-1\}$. Note that in this case, the eigenvalues are the squared eigenfrequencies (in rad/s).
 We can use eigenvalue algorithms to compute the eigenvalues $\omega_i^2$ and according eigenvectors $\vv_i$ from Python.
 `fem.ComputeEigenmodes(...)` solves it by default with ARPACK, `eigsh(...)` of `scipy.sparse.linalg` in the
-shift-invert mode, with the factorization chosen by `backend` and `linearSolver` ({ref}`sec-fem-matrices`), and for
+shift-invert mode, with the factorization chosen by `backend` ({ref}`sec-fem-matrices`), and for
 small dense problems (`useSparseSolver=False`) with `eigh(...)` of `scipy.linalg`.
-As an output, we obtain the smallest `nModes` eigenvectors (=eigenmodes) (Eigenvectors are the result of the eigenvalue algorithm, such as the QR algorithm. The mechanical interpretation of eigenvectors are eigenmodes, that can be visualized as shown in the figures of this section.) of the system.
+As an output, we obtain the smallest `nEigenModes` eigenvectors (=eigenmodes) (Eigenvectors are the result of the eigenvalue algorithm, such as the QR algorithm. The mechanical interpretation of eigenvectors are eigenmodes, that can be visualized as shown in the figures of this section.) of the system.
 Here, we will also use synonymously the terms 'eigenmodes' and 'normal modes', which result from an eigenvalue/eigenvector computation using certain (or even no) boundary conditions.
 
 (fig-hingepartfreefreemodes)=

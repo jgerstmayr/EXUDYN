@@ -42,7 +42,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
     and LoadFromFile(...), and gives the data to the Exudyn objects (ObjectFFRFreducedOrder, ObjectSolidFEM, ...)
     """
     def __init__(self):
-        """initalize all data of the FEMmodel by, e.g., `fem = FEMmodel()`
+        """initialize all data of the FEMmodel by, e.g., `fem = FEMmodel()`
 
         Example:
             #**** this is not an example, just a description for internal variables ****
@@ -78,10 +78,8 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         self.metaData = {'source':'unknown', 'units':'SI'} # a dictionary with metaData that is used in load/save and can be used by the user for adding additional information (textual description, mesh, geometry, etc.); source contains information on where the mesh has been generated; materials those of SetMaterial
         self.nodes = {}                 # {'Position':np.array([[x0,y0,z0],...]), 'RigidBodyRxyz':np.array([[x0,y0,z0,alpha0,beta0,gamma0],...]),  },...]                     #dictionary of different node lists
         self.elements = []              # [{'Name':'identifier', 'Tet4':np.array([[n0,n1,n2,n3],...]), 'Hex8':np.array([[n0,...,n7],...]),  },...]        #there may be several element sets
-        self.massMatrix = None          # scipy csr_matrix; OLD: np.array([[r0,c0,value0],[r1,c1,value1], ... ])                                #currently only in SparseCSR format allowed!
-        self.stiffnessMatrix = None     # scipy csr_matrix; OLD: np.array([[r0,c0,value0],[r1,c1,value1], ... ])                                #currently only in SparseCSR format allowed!
-        # self.massMatrixReduced = np.zeros((0,0))    # np.array([[r0,c0,value0],[r1,c1,value1], ... ])                                #currently only in SparseCSR format allowed!
-        # self.stiffnessMatrixReduced=np.zeros((0,0)) # np.array([[r0,c0,value0],[r1,c1,value1], ... ])                                #currently only in SparseCSR format allowed!
+        self.massMatrix = None          # scipy csr_matrix
+        self.stiffnessMatrix = None     # scipy csr_matrix
         self.surface = []               # [{'Name':'identifier', 'Trigs':np.array([[n0,n1,n2],...]), 'Quads':np.array([[n0,...,n3],...]),  },...]           #surface with faces
         self.nodeSets = []              # [{'Name':'identifier', 'NodeNumbers':np.array([n_0,...,n_ns]), 'NodeWeights':np.array([w_0,...,w_ns]) [, 'type':'boundary'] },...]     #for boundary conditions, etc.; type is optional and 'boundary' indicates that node set is used for e.g. HCB modes
         self.elementSets = []           # [{'Name':'identifier', 'ElementNumbers':np.array([n_0,...,n_ns])},...]                                #for different volumes, etc.
@@ -163,18 +161,9 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
     def SetWithDictionary(self, dictData, warn=True, fromNPZ=False):
         """set dictionary containing current data for FEMmodel; used internally
         """
-        # for item in dictData['surface']:
-        #     if 'Trigs' in item:
-        #         if isinstance(item['Trigs'], np.ndarray):
-        #             item['Trigs'] = item['Trigs'].tolist()
-        #     if 'Quads' in item:
-        #         if isinstance(item['Quads'], np.ndarray):
-        #             item['Quads'] = item['Quads'].tolist()
-
         fileVersion = 1 if 'fileVersion' not in dictData else int(dictData['fileVersion'])
-        if fileVersion < 1: #adjust this in future for different behavior
+        if fileVersion < 1:
             exu.diagnostics.Warn('FEM.illegalFileVersion', 'FEMmodel.SetWithDictionary: illegal fileVersion ' + str(fileVersion))
-        #... fileVersion may be used in future
 
         attrlist = ['metaData', 'nodes', 'elements', 'massMatrix', 'stiffnessMatrix',
                     'surface', 'nodeSets', 'elementSets', 'surfaceSets', 'modeBasis',
@@ -251,7 +240,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
             mode: the file format, None (from the ending), 'NPZ', 'PKL' or 'HDF5'
 
         Returns:
-            loads data into fem (note that existing values are not overwritten!); returns file version or None if version is not available
+            None; the data of the file replace those of the FEMmodel
         """
         [fileName, fileExtension, mode] = _FileNameToMode(fileName, mode)
 
@@ -557,7 +546,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         """get mean (average) position of nodes defined by list of node numbers
         """
         if len(self.nodes) != 1:
-            raise ValueError("ERROR: GetNodesMeanPositions(...) only possible for one type of Position nodes!")
+            raise ValueError("FEMmodel.GetNodePositionsMean: only possible for one type of Position nodes")
 
         return np.mean(self.GetNodePositionsAsArray()[nodeNumberList], axis=0)
 
@@ -574,12 +563,12 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         """get rigid body inertia parameters according to Exudyn's internal RigidBodyInertia class, to be used e.g. for CreateRigidBody
         """
         # get nodes position array and the number of nodes
-        nodeArray = self.GetNodePositionsAsArray() # fem interface class function
+        nodeArray = self.GetNodePositionsAsArray()
         nNodes = len(nodeArray)
         # compute inertia via nodes positions and mass matrix (can also be combinations of different materials)
         xRef = nodeArray.flatten()
         xRefTilde = ComputeSkewMatrix(xRef)
-        massMatrixSparse = self.GetMassMatrix(sparse=True) # fem interface class function
+        massMatrixSparse = self.GetMassMatrix(sparse=True)
         inertiaLocal = xRefTilde.T @ massMatrixSparse @ xRefTilde # LARGE MATRIX COMPUTATION
         # compute total mass via FFRFreduced constant matrices
         Phit = np.kron(np.ones(nNodes),np.eye(3)).T
@@ -612,11 +601,9 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         """
         if len(self.nodes) != 1:
             raise ValueError('FEMmodel.AddElasticSupportAtNode: there must be exactly one list of nodes')
-        #nodeList = self.nodes(list(self.nodes)[0])
         nodeTypeName = list(self.nodes)[0]
         nodeSize = self.coordinatesPerNodeType[nodeTypeName]
         nCoordinate = nodeNumber * nodeSize
-        #exu.Print("AddElasticSupportAtNode, nCoordinate=", nCoordinate)
         
         for i in range(nodeSize):
             self.stiffnessMatrix = self.stiffnessMatrix + scipy.sparse.coo_matrix(([springStiffness[i]], ([nCoordinate+i], [nCoordinate+i])),
@@ -628,7 +615,6 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         if len(self.nodes) != 1:
             raise ValueError('FEMmodel.AddNodeMass: there must be exactly one list of nodes')
 
-        #nodeList = self.nodes(list(self.nodes)[0])
         nodeTypeName = list(self.nodes)[0]
         nodeSize = self.coordinatesPerNodeType[nodeTypeName]
 
@@ -664,8 +650,6 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         oGenericODE2 = mbs.AddObject(eii.ObjectGenericODE2(nodeNumbers = allNodeList, 
                                                         massMatrix=Mcsr, 
                                                         stiffnessMatrix=Kcsr,
-                                                        #forceVector=np.zeros(nRows), 
-                                                        #forceUserFunction=UFforce,
                                                         visualization=eii.VObjectGenericODE2(triangleMesh = self.GetSurfaceFaceNodes(), faceColors=self.GetSurfaceFaceColors(),
                                                                                          color=color)
                                                         ))

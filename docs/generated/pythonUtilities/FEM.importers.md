@@ -35,7 +35,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readmassmatrixfrommatrixmarket)=
 ### Class function: ReadMassMatrixFromMatrixMarket
 
-[`ReadMassMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L139)
+[`ReadMassMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L125)
 
 - **class function description**: read the mass matrix of a Matrix Market file (.mtx, coordinate or array, general or symmetric; as Ansys *EXPORT, MMF and many FEM programs write it) by scipy.io.mmread into massMatrix
 - **input**:
@@ -54,7 +54,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readstiffnessmatrixfrommatrixmarket)=
 ### Class function: ReadStiffnessMatrixFromMatrixMarket
 
-[`ReadStiffnessMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L154)
+[`ReadStiffnessMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L140)
 
 - **class function description**: read the stiffness matrix of a Matrix Market file by scipy.io.mmread into stiffnessMatrix, as ReadMassMatrixFromMatrixMarket
 - **input**:

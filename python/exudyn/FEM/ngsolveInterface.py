@@ -56,29 +56,25 @@ def _ResortIndicesOfNGvector(vXXYYZZ):
     r = np.arange(numberOfRows).reshape((int(numberOfRows/3),3))
     r = r.T.flatten()
     
-    # for i in range(numberOfRows): #for loop is slow, but works ok for 100.000 DOF
-    #     vNew[r[i]] = v[i]
     vNew[r[:]] = v[:]
 
     return vNew
     
 def _ResortIndicesExudyn2NGvector(vXYZXYZ):
-    """resort indices of given Exudyun vector XYZXYZXYZ to NGsolve vector in XXXYYYZZZ format
+    """resort indices of given Exudyn vector XYZXYZXYZ to NGsolve vector in XXXYYYZZZ format
     """
     #compute resorting index array [0,1,2, 3,4,5, 6,7,8] ==> [0,3,6, 1,4,7, 2,5,8]
     v = np.array(vXYZXYZ)
     numberOfRows = len(v)
     if numberOfRows%3 != 0:
-        raise ValueError("ResortIndicesOfNGvector: length must be multiple of 3")
+        raise ValueError("ResortIndicesExudyn2NGvector: length must be multiple of 3")
 
     vNew = np.zeros(numberOfRows)
 
     #compute transformation of indices:
     r = np.arange(numberOfRows).reshape((int(numberOfRows/3),3))
     r = r.T.flatten()
-    
-    # for i in range(numberOfRows): #for loop is slow, but works ok for 100.000 DOF
-    #     vNew[i] = v[r[i]]
+
     vNew[:] = v[r[:]]
 
     return vNew
@@ -103,10 +99,10 @@ class _KirchhoffMaterial:
         Args:
             youngsModulus: Young's modulus for single domain and material; in case of multi-domain, it must be None
             poissonsRatio: Poisson's ratio for single domain and material; in case of multi-domain, it must be None
-            density: density for for single domain and material; in case of multi-domain, it must be 0 or None
+            density: density for single domain and material; in case of multi-domain, it must be 0 or None
             materials: dictionary of the materials according to names in NGsolve mesh: MaterialSolidBasic items, their dicts, or dicts containing youngsModulus, poissonsRatio and density per material, see ImportMeshFromNGsolve
             fes: in case of materials dictionary, fes (as returned by ImportMeshFromNGsolve) has to be provided
-            planeStress: set True for 2D materials (currently not used)
+            planeStress: set True for the plane stress of the 2D elasticity tensor, False for plane strain
         """
         self.youngsModulus = youngsModulus
         self.poissonsRatio = poissonsRatio
@@ -198,10 +194,7 @@ class _KirchhoffMaterial:
         """
         if self.useMaterials:
             raise ValueError('KirchhoffMaterial: StrainVector2StressVector2D is not callable in case of multi-domain materials')
-        #E=strain
-        #strainVector2D = np.array([E[0,0], E[1,1], 2*E[0,1]])
         SV = self.elasticityTensor2D @ strainVector2D
-        #S = np.array([[SV[0], SV[2]], [SV[2], SV[1]]])
         return SV
 
     def LameParameters(self):
@@ -269,12 +262,10 @@ class _NGsolveMixin:
         """
         ngMesh = mesh.ngmesh
         bcList = mesh.GetBoundaries()
-        #node2BC = np.zeros(mesh.nv, dtype=np.int32) #0 is default
         boundaryNodes = set()  #use a set to avoid duplicates
         for i, el in enumerate(ngMesh.Elements2D()):
             if bcList[el.index - 1] == boundaryName:
                 for node in el.points:
-                    #node2BC[node] = ...
                     boundaryNodes.add(node.nr - 1)  #convert netgen point ID (1-based) to int;
         return list(boundaryNodes)  #convert to list before returning
 
@@ -354,11 +345,10 @@ class _NGsolveMixin:
 
         Note:
             The interface to NETGEN/NGsolve has been created together with Joachim Schöberl, main developer
-            of NETGEN/NGsolve [Schoeberl1997,NGsolve2014]; Thank's a lot!
+            of NETGEN/NGsolve [Schoeberl1997,NGsolve2014]; thanks a lot!
             download NGsolve at: https://ngsolve.org/
-            NGsolve needs Python 3.7 (64bit) ==> use according EXUDYN version!
             note that node/element indices in the NGsolve mesh are 1-based and need to be converted to 0-base!
-            setting ngsolve.SetNumThreads(nt) you can select the number of treads that are used for assemble or other functionality with NGsolve functionality
+            setting ngsolve.SetNumThreads(nt) you can select the number of threads that are used for assemble or other functionality with NGsolve functionality
 
         Example:
             ... #assume you have a FEMmodel fem and a NGsolve mesh
@@ -367,20 +357,20 @@ class _NGsolveMixin:
                          'steel':{'youngsModulus':2.1e11, 'poissonsRatio':0.3, 'density':7800},
                          'aluminum':{'youngsModulus':7e10, 'poissonsRatio':0.35, 'density':2700},
                          }
-            fem.ImportMeshFromNGsolve(self, mesh, materials)
+            fem.ImportMeshFromNGsolve(mesh, materials=materials)
             #==> fem has now nodes, elements, node sets, etc. set according to mesh
         """
         import ngsolve as ngs
 
         if meshOrder < 1 or meshOrder > 2:
-            raise ValueError('mesh order > 1 or mesh order < 2 not supported!')
+            raise ValueError('meshOrder must be 1 or 2')
             
         if meshOrder == 2:
             mesh.ngmesh.SecondOrder()
 
         if verbose: exu.Print("NGsolve create mechanics FE space ...")
         if meshOrder == 1:
-            fes = ngs.VectorH1(mesh, order=meshOrder) #add interleaved = True to get xyzxyz sorting
+            fes = ngs.VectorH1(mesh, order=meshOrder)
         else:
             fes = ngs.NodalFESpace(mesh, order=meshOrder)**3
         
@@ -608,7 +598,7 @@ class _NGsolveMixin:
         else:
             fesStress = ngs.MatrixValued(ngs.NodalFESpace(fes.mesh, order=meshOrder), symmetric=True)
 
-        #order of stresses (per node) = xx,xy,xz,yy,yz,zz (in order xx xx xx xy xy xy...)
+        #the stresses per component, the nodes in a row: xx xx xx ... xy xy xy ...
         gfStress = ngs.GridFunction(fesStress)
         gfu = ngs.GridFunction(fes)
 
@@ -727,16 +717,15 @@ class _NGsolveMixin:
 
         Note:
             The interface to NETGEN/NGsolve has been created together with Joachim Schöberl, main developer
-            of NETGEN/NGsolve [Schoeberl1997,NGsolve2014]; Thank's a lot!
+            of NETGEN/NGsolve [Schoeberl1997,NGsolve2014]; thanks a lot!
             download NGsolve at: https://ngsolve.org/
-            NGsolve needs Python 3.7 (64bit) ==> use according EXUDYN version!
             note that node/element indices in the NGsolve mesh are 1-based and need to be converted to 0-base!
         """
         import ngsolve as ngs
         from scipy.sparse import csr_matrix
         
         if meshOrder < 1 or meshOrder > 2:
-            raise ValueError('mesh order > 1 or mesh order < 2 not supported!')
+            raise ValueError('meshOrder must be 1 or 2')
             
         if meshOrder == 2:
             mesh.ngmesh.SecondOrder()
@@ -757,8 +746,6 @@ class _NGsolveMixin:
         
         #compute Green-Lagrange (nonlinear) strain tensor from displacement field
         def GLstrain(u):
-            #F = ngs.Id(3) + ngs.Grad(u)
-            #return 0.5*(F.trans * F - ngs.Id(3))
             return ngs.Sym(ngs.Grad(u)) + 0.5*(ngs.Grad(u).trans * ngs.Grad(u))
         
         #compute 2nd PK-stress from strain
@@ -767,18 +754,14 @@ class _NGsolveMixin:
         
         #deformation energy acc. to St. Venant-Kirchhoff material
         def DeformationEnergy (GLstrain, mu, lam):
-            #return 0.5*lam*(ngs.Trace(GLstrain))**2 + mu * ngs.Trace(GLstrain*GLstrain) #2*mu/lam*Det(C)**(-lam/2/mu)-1)
             return 0.5*ngs.Trace(Strain2Stress(GLstrain,mu,lam).trans*GLstrain)
         
         #do not add boundary conditions here, otherwise stiffness matrix cannot be exported!
         fes = ngs.NodalFESpace(mesh, order=meshOrder)**3
         uu = fes.TrialFunction()
-        #v = fes.TestFunction()
     
         a = ngs.BilinearForm(fes)
         a += ngs.Variation(DeformationEnergy(GLstrain(uu), mu, lam).Compile()*ngs.dx)
-        #linear:
-        #a += ngs.InnerProduct(Strain2Stress(ngs.Sym(ngs.Grad(uu)),mu,lam), ngs.Sym(ngs.Grad(v)))*ngs.dx
         
         #define grid function to work with in nonlinear solver:
         u = ngs.GridFunction(fes)
@@ -799,11 +782,8 @@ class _NGsolveMixin:
         for node in femNodes:
             allNodeList += [mbs.AddNode(eii.NodePoint(referenceCoordinates=node))]
         
-        #nRows = fem.NumberOfCoordinates()
         Mcsr = exu.MatrixContainer()
         Mcsr.SetWithSparseMatrix(fem.GetMassMatrix())
-        # Kcsr = exu.MatrixContainer()
-        # Kcsr.SetWithDenseMatrix(fem.GetStiffnessMatrix())
         
         res = u.vec.CreateVector() #temporary vector
         
@@ -819,7 +799,7 @@ class _NGsolveMixin:
         def UFjacobian(mbs, t, itemNumber, q, q_t, fODE2, fODE2_t):
             u.vec[:] = _ResortIndicesExudyn2NGvector(np.array(q))
             a.AssembleLinearization(u.vec)
-            Knonlinear = fODE2*csr_matrix( a.mat.CSR())#, copy=True )
+            Knonlinear = fODE2*csr_matrix(a.mat.CSR())
             Kexu = _ScipySparseToTriplets(Knonlinear)
             nMK = Knonlinear.shape[0] #get size of mass matrix; assume square matrix!
             _ResortIndicesOfCSRmatrix(Kexu, nMK)

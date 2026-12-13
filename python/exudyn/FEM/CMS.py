@@ -32,28 +32,13 @@ __all__ = [
     'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection', 'HCBframe', 'InterfaceQuadrature',
     ]
 
-#the edges of a Tet10 in the node order of Abaqus C3D10, whose mid nodes follow the four corners
-_tet10Edges = [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)]
-
-def _Tet10ShapeDerivatives(xi):
-    """the derivatives of the ten quadratic shape functions with respect to the natural coordinates xi, a 10x3 array"""
-    L = np.array([1. - xi[0] - xi[1] - xi[2], xi[0], xi[1], xi[2]]) #the volume coordinates
-    dL = np.array([[-1., -1., -1.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
-    dN = np.zeros((10, 3))
-    for i in range(4):
-        dN[i] = (4.*L[i] - 1.)*dL[i]
-    for (k, (i, j)) in enumerate(_tet10Edges):
-        dN[4 + k] = 4.*(L[j]*dL[i] + L[i]*dL[j])
-    return dN
-
-
 def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', nodeNumberList=()):
     """compute current (max, min, ...) value for chosen ObjectFFRFreducedOrder object (CMSobject) or ObjectSolidFEM with exu.OutputVariableType. The function operates on nodal values. This is a helper function, which can be used to conveniently compute output quantities of the CMSobject efficiently and to use it in sensors
 
     Args:
         mbs: MainSystem of objectNumber
         objectNumber: number of ObjectFFRFreducedOrder or ObjectSolidFEM in mbs
-        outputVariableType: a exu.OutputVariableType out of [StressLocal, DisplacementLocal, VelocityLocal]; for ObjectSolidFEM every output variable of its mesh nodes (GetObjectOutputSuperElement), e.g. StressLocal, Displacement, Velocity
+        outputVariableType: an exu.OutputVariableType out of [StressLocal, DisplacementLocal, VelocityLocal]; for ObjectSolidFEM every output variable of its mesh nodes (GetObjectOutputSuperElement), e.g. StressLocal, Displacement, Velocity
         norm: string containing chosen norm to be computed, out of 'Mises', 'maxNorm', 'min', 'max'; 'max' will return maximum of all components (component wise), 'min' does same but for minimum; 'maxNorm' computes np.linalg.norm for every node and then takes maximum of all norms; Mises computes von-Mises stress for every node and then takes maximum of all nodes
         nodeNumberList: list of mesh node numbers (from FEMmodel; for ObjectSolidFEM the nodes of the object, in the order of its nodeNumbers); if empty [], all nodes are used; otherwise, only given nodes are evaluated
 
@@ -68,9 +53,6 @@ def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', node
 
     #get generic node number containing current coordinates:
     nGeneric = mbs.GetObjectParameter(objectNumber,'nodeNumbers')[1]
-    #problem with rigid body coordinates:
-    #c = mbs.GetObjectOutputBody(objectNumber,variableType=exu.OutputVariableType.Coordinates,localPosition=[0,0,0])
-    #c_t = mbs.GetObjectOutputBody(objectNumber,variableType=exu.OutputVariableType.Coordinates_t,localPosition=[0,0,0])
     
     #see which outputvariable to compute:
     if (mbs.GetObjectParameter(objectNumber,'outputVariableTypeModeBasis') == outputVariableType):
@@ -79,7 +61,6 @@ def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', node
         X = mbs.GetObjectParameter(objectNumber,'outputVariableModeBasis')
         values = np.zeros((X.shape[0], 6))
         #compute stresses in nodes
-        #nc = len(c)
         for i in range(len(c)):
             for j in range(6): #6 stress components
                 values[:,j] += X[:,6*i+j] * c[i] #
@@ -94,11 +75,6 @@ def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', node
         X = mbs.GetObjectParameter(objectNumber,'modeBasis')
         nn = int(X.shape[0]/3)
         values = (X@c_t).reshape((nn,3))
-    #elif outputVariableType == exu.OutputVariableType.AccelerationLocal:
-    #    c_tt = mbs.GetNodeOutput(nGeneric,variableType=exu.OutputVariableType.Coordinates_tt)
-    #    X = mbs.GetObjectParameter(objectNumber,'modeBasis')
-    #    nn = int(X.shape[0]/3)
-    #    values = (X@c_tt).reshape((nn,3))
     else:
         raise ValueError("CMSObjectComputeNorm: illegal outputVariableType")
 
@@ -136,16 +112,15 @@ class ObjectFFRFreducedOrderInterface:
                  roundMassMatrix = 1e-13, roundStiffnessMatrix = 1e-13):
         """initialize ObjectFFRFreducedOrderInterface with FEMmodel class
         initializes the ObjectFFRFreducedOrderInterface with nodes, modes, surface description and reduced system matrices from FEMmodel
-        data is then transfered to mbs object with classFunction AddObjectFFRFreducedOrderWithUserFunctions(...)
+        data is then transferred to mbs object with classFunction AddObjectFFRFreducedOrderWithUserFunctions(...)
 
         Args:
-            femInterface: must provide nodes, surfaceTriangles, modeBasis, massMatrix, stiffness; if femInterface=None, an empty ObjectFFRFreducedOrderInterface instance is created which may be used to load data with LoadFromFile()
-            roundMassMatrix: use this value to set entries of reduced mass matrix to zero which are below the treshold
-            roundStiffnessMatrix: use this value to set entries of reduced stiffness matrix to zero which are below the treshold
+            femInterface: a FEMmodel with modeBasis, nodes, surface, mass and stiffness matrix; if femInterface=None, an empty ObjectFFRFreducedOrderInterface instance is created which may be used to load data with LoadFromFile()
+            roundMassMatrix: use this value to set entries of reduced mass matrix to zero which are below the threshold
+            roundStiffnessMatrix: use this value to set entries of reduced stiffness matrix to zero which are below the threshold
         """
  
         if femInterface is not None:
-            #self.femInterface = femInterface #2023-04-20: removed in order to consistenly store class
             self.modeBasis = femInterface.modeBasis['matrix']
             nodeArray = femInterface.GetNodePositionsAsArray()
             self.trigList = femInterface.GetSurfaceFaceNodes().tolist() #the faces drawn, curved where the mesh is quadratic
@@ -160,8 +135,6 @@ class ObjectFFRFreducedOrderInterface:
                 except ValueError as error:
                     self.hyperReduction = {'error': str(error)}
     
-            # stiffnessMatrixCSR = CSRtoScipySparseCSR(femInterface.GetStiffnessMatrix(sparse=True))
-            # massMatrixCSR = CSRtoScipySparseCSR(femInterface.GetMassMatrix(sparse=True))
             stiffnessMatrixSparse = femInterface.GetStiffnessMatrix(sparse=True)
             massMatrixSparse = femInterface.GetMassMatrix(sparse=True)
     
@@ -171,9 +144,6 @@ class ObjectFFRFreducedOrderInterface:
             RoundMatrix(self.massMatrixReduced, roundMassMatrix*abs(self.massMatrixReduced).max()) #erase off-diagonal terms for higher efficiency ...
             RoundMatrix(self.stiffnessMatrixReduced, roundStiffnessMatrix*abs(self.stiffnessMatrixReduced).max())
     
-            #new coordinates:
-            #nODE2 = nNodes*3        #non reduced, full coordinates
-            #nODE2reduced = nModes
             self.nModes = self.modeBasis.shape[1]                 #number of columns in self.modeBasis is the number of modes to consider
             self.nNodes = len(nodeArray)                #stored in nNodes x 3 np-array
             self.dim3D = len(nodeArray[0])              #dimension of position, assuming that one node exists ....
@@ -188,7 +158,6 @@ class ObjectFFRFreducedOrderInterface:
             self.nODE2rigid = self.dim3D + self.nODE2rot
             self.nODE2FFRFreduced = self.nODE2rigid + self.nModes
 
-#+++++++++++++++++++++++++++++++++++++++++++++++++++++++
             #FFRFreduced constant matrices:
             Phit = np.kron(np.ones(self.nNodes),np.eye(3)).T
             PhitTM = Phit.T @ massMatrixSparse #LARGE MATRIX COMPUTATION
@@ -198,7 +167,7 @@ class ObjectFFRFreducedOrderInterface:
     
             #+++++++++++++++++++++++++++++++++++++++++++++++++++++++
             #prepare CMS matrices (some already given):
-            #according to: A. Zwölfer, J. Gerstmayr. The nodal-based floating frame of reference formulation with modal reduction, Acta Mechanica, 2020, submitted.
+            #according to: A. Zwölfer, J. Gerstmayr. The nodal-based floating frame of reference formulation with modal reduction, Acta Mechanica (2021), doi:10.1007/s00707-020-02886-2
             #\bar x = xRef
             #\tilde \bar x = xRefTilde
             #\bar Theta = inertiaLocal
@@ -306,7 +275,7 @@ class ObjectFFRFreducedOrderInterface:
 
         Args:
             fileName: string for path and file name; without ending, ".npz" is added
-            fileVersion: FOR EXPERTS: this allows to store in older format, will be recovered when loading; must be integer; version must by > 0; the default value will change in future!
+            fileVersion: the version of the file format stored with the data, an integer > 0
 
         Returns:
             stores file
@@ -338,7 +307,7 @@ class ObjectFFRFreducedOrderInterface:
             mode: the file format, None (from the ending), 'NPZ', 'PKL' or 'HDF5'
 
         Returns:
-            loads data into fem (note that existing values are not overwritten!)
+            None; the data of the file replace those of this interface
         """
         [fileName, fileExtension, mode] = _FileNameToMode(fileName, mode)
         
@@ -408,7 +377,6 @@ class ObjectFFRFreducedOrderInterface:
         #check if postProcessingModes exist
         outputVariableModeBasis = []
         outputVariableTypeModeBasis = 0
-        #FEM: self.postProcessingModes = {}   # {'matrix':<matrix containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
 
         if 'matrix' in self.postProcessingModes:
             #check FEMmodel if modes exist:
@@ -439,15 +407,14 @@ class ObjectFFRFreducedOrderInterface:
             raise ValueError("AddObjectFFRFreducedOrder: dampingModes must be 'reduced' or 'freeFree', not " + repr(dampingModes))
         if dampingRatios is not None and not np.isscalar(dampingRatios) and len(dampingRatios) != self.nModes:
             raise ValueError('AddObjectFFRFreducedOrder: dampingRatios needs one value or one per mode (' + str(self.nModes) + ')')
+        from exudyn.analysis.modal import ComputeModalDampingMatrix
         if dampingRatios is None:
             self.dampingMatrixReduced = massProportionalDamping*self.massMatrixReduced+stiffnessProportionalDamping*self.stiffnessMatrixReduced
         elif dampingModes == 'reduced': #the Rayleigh damping, corrected in the eigenmodes of the reduced matrices to the given damping ratios
-            from exudyn.analysis.modal import ComputeModalDampingMatrix
             self.dampingMatrixReduced = ComputeModalDampingMatrix(self.massMatrixReduced, self.stiffnessMatrixReduced, dampingRatios,
                                                                   massProportionalDamping=massProportionalDamping,
                                                                   stiffnessProportionalDamping=stiffnessProportionalDamping)
         else: #modal damping in the free-free modes, the Rayleigh ratio where no ratio is given; its block of the modal coordinates
-            from exudyn.analysis.modal import ComputeModalDampingMatrix
             [omegas, modes, massMatrix, stiffnessMatrix] = self._FreeFreeModes()
             ratios = [dampingRatios]*self.nModes if np.isscalar(dampingRatios) else dampingRatios
             ratios = [massProportionalDamping/(2*omega) + stiffnessProportionalDamping*omega/2 if zeta is None else zeta
@@ -462,15 +429,7 @@ class ObjectFFRFreducedOrderInterface:
             dampingMatrixMC=[]
 
         massMatrixMC = exu.MatrixContainer()
-        
-        #not needed, as not included in C++ computation until full CMS functionality
-        #factMass = 1.
-        #if UFmassMatrix != 0:
-        #    factMass = 0.
-        #massMatrixMC.SetWithDenseMatrix(factMass*self.massMatrixReduced,useDenseMatrix=False)
-        
         massMatrixMC.SetWithDenseMatrix(self.massMatrixReduced,useDenseMatrix=False)
-        #emptyMC = exu.MatrixContainer()
         return [stiffnessMatrixMC, massMatrixMC, dampingMatrixMC]
 
     #the item numbers of the object and its nodes and load, which both ways of adding return
@@ -606,7 +565,7 @@ class ObjectFFRFreducedOrderInterface:
                                                   color=(0.1,0.9,0.1,1.),
                                                   eulerParametersRef=(),
                                                   name=''):
-        r"""add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; use this function with userfunctions=0 in order to use internal C++ functionality, which is approx. 10x faster; implementation of userfunctions also available for rotation vector (Lie group formulation), which needs further testing
+        r"""add the nodes and the object of an ObjectFFRFreducedOrder with the Python user functions UFforce and UFmassMatrix to MainSystem mbs; AddObjectFFRFreducedOrder adds the same body computed in C++, about 10 times faster
 
         Args:
             exu: the exudyn module
@@ -618,7 +577,7 @@ class ObjectFFRFreducedOrderInterface:
             eulerParametersRef: reference euler parameters of created ObjectFFRFreducedOrder (set in rigid body node underlying to ObjectFFRFreducedOrder)
             gravity: set [0,0,0] if no gravity shall be applied, or to the gravity vector otherwise
             UFforce: (OPTIONAL, computation is slower) provide a user function, which computes the quadratic velocity vector and applied forces; see example
-            UFmassMatrix: (OPTIONAL, computation is slower) provide a user function, which computes the quadratic velocity vector and applied forces; see example
+            UFmassMatrix: (OPTIONAL, computation is slower) provide a user function, which computes the mass matrix; see example
             massProportionalDamping: Rayleigh damping factor for mass proportional damping (multiplied with reduced mass matrix), added to floating frame/modal coordinates only
             stiffnessProportionalDamping: Rayleigh damping factor for stiffness proportional damping, added to floating frame/modal coordinates only (multiplied with reduced stiffness matrix)
             color: provided as list of 4 RGBA values
@@ -643,12 +602,12 @@ class ObjectFFRFreducedOrderInterface:
                                                            color=color, eulerParametersRef=eulerParametersRef, name=name)
 
     def UFmassFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t):
-        """CMS mass matrix user function; qReduced and qReduced_t contain the coordiantes of the rigid body node and the modal coordinates in one vector!
+        """CMS mass matrix user function; qReduced and qReduced_t contain the coordinates of the rigid body node and the modal coordinates in one vector!
         """
         return _UFmassFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t)
 
     def UFforceFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t):
-        """CMS force matrix user function; qReduced and qReduced_t contain the coordiantes of the rigid body node and the modal coordinates in one vector!
+        """CMS force vector user function; qReduced and qReduced_t contain the coordinates of the rigid body node and the modal coordinates in one vector!
         """
         return _UFforceFFRFreducedOrder(self, exu, mbs, t, qReduced, qReduced_t)
 
@@ -682,7 +641,7 @@ def _PositivelyOrientedTets(nodes, elements):
     return elements
 
 class HCBstaticModeSelection(Enum):
-    """helper calss for function ComputeHurtyCraigBamptonModes, declaring some computation options. It offers the following options:
+    """helper class for function ComputeHurtyCraigBamptonModes, declaring some computation options. It offers the following options:
     - allBoundaryNodes:     compute a single static mode for every boundary coordinate
     - RBE2:                 static modes only for rigid body motion at boundary nodes; using rigid boundary surfaces (additional stiffening)
     - RBE3:                 static modes only for rigid body motion at boundary nodes; averaged rigid body motion at boundary surfaces (leads to deformation at boundaries)
@@ -1486,7 +1445,7 @@ class _CMSMixin:
         """compute eigenmodes, using a set of boundary nodes that are all fixed; very similar to ComputeEigenmodes, but with additional definition of (fixed) boundary nodes.
 
         Args:
-            boundaryNodes: a list of boundary node indices, refering to 'Position' type nodes in FEMmodel; all coordinates of these nodes are fixed for the computation of the modes; if empty, the modes of the free mesh
+            boundaryNodes: a list of boundary node indices, referring to 'Position' type nodes in FEMmodel; all coordinates of these nodes are fixed for the computation of the modes; if empty, the modes of the free mesh
             nEigenModes: prescribe the number of modes to be computed; only nEigenModes with smallest abs(eigenvalues) are considered and stored
             useSparseSolver: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat); the ties of TieSurfaces need the sparse solver
 
@@ -1525,16 +1484,16 @@ class _CMSMixin:
                                       verbose=False,
                                       interfaceFields=(),
                                       backend='native', frame=None):
-        """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
+        """compute static and eigen modes based on Hurty-Craig-Bampton, for details see the theory part [Section](#sec-theory-cms); for large meshes, backend='pardiso' or 'ngsolve' factorize faster than the default
 
         Args:
             interfaces: [interface0, interface1, ...] the interfaces, each a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, whose nodes are weighted equally, or a dict with 'nodes' and 'weights', e.g. of GetInterface(nodeList, weights), the weights normalized to the sum 1; a dict may carry its own 'type', a HCBstaticModeSelection RBE2, RBE3, FlexibleIE or PolynomialIE or its name, which replaces computationMode for this interface, to mix rigid and averaging interfaces in one basis; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
-            useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3 and for the ties of TieSurfaces, which join the constraints of interfaces of different types (with RBE2, RBE3, FlexibleIE or PolynomialIE)
+            useSparseSolver: for more than approx. 500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3 and for the ties of TieSurfaces, which join the constraints of interfaces of different types (with RBE2, RBE3, FlexibleIE or PolynomialIE)
             computationMode: see class HCBstaticModeSelection for available modes; None (the default) computes RBE2 and warns (FEM.interfacesDefaultRBE2) if an interface has no 'type' of its own - pass the mode to choose it; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE2 keeps the interface nodes rigid in every mode, so that the modes converge with nEigenModes to the body with rigid interfaces, stiffer near them than the mesh (on a coarse mesh by percents), while RBE3 leaves the interfaces free and converges to the mesh - for a free body or interfaces that are not rigid, use RBE3 or the free-free eigenmodes of ComputeEigenmodes; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a 'type' of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system
-            excludeRigidBodyMotion: True is frame=HCBframe.firstInterface, False is frame=HCBframe.none; None: given by frame
+            excludeRigidBodyMotion: deprecated, use frame; True is frame=HCBframe.firstInterface, False is frame=HCBframe.none; None: given by frame
             RBE3secondMomentOfAreaWeighting: if True, the weighting of RBE3 boundaries is done according to second moment of area; if False, the more conventional (but less appropriate) quadratic distance to reference point weighting is used
-            numberOfRigidBodyModes: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (in 3D usually)
+            numberOfRigidBodyModes: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (usually 6 in 3D)
             verbose: if True, the steps and their CPU times are printed
             interfaceFields: for computationMode FlexibleIE and PolynomialIE: the polynomial fields of every interface, as fields
                 in GetInterface - a list of 'stretch', 'shear', 'warping' and 'bending', or a degree; without them, an interface

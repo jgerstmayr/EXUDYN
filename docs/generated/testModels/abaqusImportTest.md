@@ -97,7 +97,7 @@ for element in elements:
     start_time = time.time()
     fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
-                                  useSparseSolver=False, #sparse solver gives non-repeatable results ...
+                                  useSparseSolver=False, #the dense solver of the reference value
                                   computationMode = HCBstaticModeSelection.RBE2)
 
     if not testIsActive:
