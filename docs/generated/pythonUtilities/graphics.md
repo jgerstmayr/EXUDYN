@@ -9,13 +9,14 @@ offers also some advanced functions for STL import and mesh manipulation;
 for some advanced functions see graphicsDataUtilties;
 GraphicsData helper functions generate dictionaries which contain line, text or triangle primitives for drawing in Exudyn using OpenGL.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2024-05-10 (created)
 
 (sec-graphics-sphere)=
 ## Function: Sphere
 
-[`Sphere(point = [0,0,0], radius = 0.1, color = [0.,0.,0.,1.], nTiles = -1, addEdges = False, edgeColor = color.black, addFaces = True, majorAngleMin = -0.5*pi, majorAngleMax = 0.5*pi, innerRadius = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L168)
+[`Sphere(point = [0,0,0], radius = 0.1, color = [0.,0.,0.,1.], nTiles = -1, addEdges = False, edgeColor = color.black, addFaces = True, majorAngleMin = -0.5*pi, majorAngleMax = 0.5*pi, innerRadius = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L169)
 
 - **function description**: generate graphics data for a sphere with point p and radius; a whole sphere is the type 'Spheres', which the renderer draws as a sphere and the raytracer intersects exactly; with edges, without faces, as a part of a sphere or hollow, it is a 'TriangleList'
 - **input**:
@@ -38,7 +39,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
 (sec-graphics-spheres)=
 ## Function: Spheres
 
-[`Spheres(points, radii = 0.1, colors = [0.,0.,0.,1.], nTiles = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L207)
+[`Spheres(points, radii = 0.1, colors = [0.,0.,0.,1.], nTiles = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L208)
 
 - **function description**: generate graphics data for many spheres at once, as one item of the type 'Spheres' - for particles or point clouds; the renderer draws each as a sphere, the raytracer intersects them exactly
 - **input**:
@@ -55,7 +56,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 (sec-graphics-triangles6totriangles)=
 ## Function: Triangles6ToTriangles
 
-[`Triangles6ToTriangles(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L232)
+[`Triangles6ToTriangles(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L233)
 
 - **function description**: convert the 6-node triangles (key 'triangles6') of a TriangleList into 4 flat triangles each, on the same points, and its quadratic edges (key 'edges3') into 2 straight edges each, for the functions that need flat triangles (STL export, ToPointsAndTrigs, ...); the renderer splits them finer, see visualizationSettings.openGL.advanced.curvedTriangleTilingAngle
 - **input**:
@@ -69,7 +70,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 (sec-graphics-spherestotrianglelist)=
 ## Function: SpheresToTriangleList
 
-[`SpheresToTriangleList(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L260)
+[`SpheresToTriangleList(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L261)
 
 - **function description**: convert graphics data of the type 'Spheres' into a 'TriangleList' with the triangles of graphics.Sphere, for the functions that need triangles (merging, STL export, ...); other types are returned unchanged
 - **input**:
@@ -83,7 +84,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrian
 (sec-graphics-lines)=
 ## Function: Lines
 
-[`Lines(pList, color = [0.,0.,0.,1.], shape = 'linear')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L512)
+[`Lines(pList, color = [0.,0.,0.,1.], shape = 'linear')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L513)
 
 - **function description**: generate graphics data for a polyline, given by list of points and color; transforms to GraphicsData dictionary
 - **input**:
@@ -109,7 +110,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontact
 (sec-graphics-circle)=
 ## Function: Circle
 
-[`Circle(point = [0,0,0], radius = 1, color = [0.,0.,0.,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L548)
+[`Circle(point = [0,0,0], radius = 1, color = [0.,0.,0.,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L549)
 
 - **function description**: generate graphics data for a single circle; currently the plane normal = [0,0,1], just allowing to draw planar circles -- this may be extended in future!
 - **input**:
@@ -126,7 +127,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontact
 (sec-graphics-text)=
 ## Function: Text
 
-[`Text(point = [0,0,0], text = '', color = [0.,0.,0.,1.], fontSize = 0., offset = [0.,0.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L566)
+[`Text(point = [0,0,0], text = '', color = [0.,0.,0.,1.], fontSize = 0., offset = [0.,0.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L567)
 
 - **function description**: generate graphics data for a text drawn at a 3D position
 - **input**:
@@ -145,7 +146,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontact
 (sec-graphics-cuboid)=
 ## Function: Cuboid
 
-[`Cuboid(pList, color = [0.,0.,0.,1.], faces = [1,1,1,1,1,1], addNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L591)
+[`Cuboid(pList, color = [0.,0.,0.,1.], faces = [1,1,1,1,1,1], addNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L592)
 
 - **function description**: generate graphics data for general block with endpoints, according to given vertex definition
 - **input**:
@@ -162,7 +163,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontact
 (sec-graphics-brickxyz)=
 ## Function: BrickXYZ
 
-[`BrickXYZ(xMin, yMin, zMin, xMax, yMax, zMax, color = [0.,0.,0.,1.], addNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L692)
+[`BrickXYZ(xMin, yMin, zMin, xMax, yMax, zMax, color = [0.,0.,0.,1.], addNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L693)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use graphics.Brick(centerPoint, size)
 - **function description**: generate graphics data for orthogonal 3D block with min and max dimensions
@@ -177,7 +178,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3
 (sec-graphics-brick)=
 ## Function: Brick
 
-[`Brick(centerPoint = [0,0,0], size = [0.1,0.1,0.1], color = [0.,0.,0.,1.], addNormals = False, addEdges = False, edgeColor = color.black, addFaces = True, roundness = 0, nTiles = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L716)
+[`Brick(centerPoint = [0,0,0], size = [0.1,0.1,0.1], color = [0.,0.,0.,1.], addNormals = False, addEdges = False, edgeColor = color.black, addFaces = True, roundness = 0, nTiles = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L717)
 
 - **function description**: generate graphics data for orthogonal 3D box with center point and size; with roundness > 0, all edges and corners are rounded with the radius r = 0.5*roundness*min(size): the edges are quarter cylinders, the corners sphere octants and the faces flat, of 6-node (curved) triangles with outward normals; roundness=1 gives a sphere for a cube
 - **input**:
@@ -199,7 +200,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 (sec-graphics-cylinder)=
 ## Function: Cylinder
 
-[`Cylinder(pAxis = [0,0,0], vAxis = [0,0,1], radius = 0.1, color = [0.,0.,0.,1.], nTiles = 16, radiusInner = None, angleRange = [0,2*pi], lastFace = True, cutPlain = True, addEdges = False, edgeColor = color.black, addFaces = True, texture = None, textureTiles = [1,1], **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L895)
+[`Cylinder(pAxis = [0,0,0], vAxis = [0,0,1], radius = 0.1, color = [0.,0.,0.,1.], nTiles = 16, radiusInner = None, angleRange = [0,2*pi], lastFace = True, cutPlain = True, addEdges = False, edgeColor = color.black, addFaces = True, texture = None, textureTiles = [1,1], **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L896)
 
 - **function description**: generate graphics data for a cylinder with given axis, radius and color; nTiles gives the number of tiles (minimum=3); the cylinder consists of 6-node triangles (triangles6), ceil(nTiles/2) curved elements around, drawn with at least nTiles segments; with a texture, flat triangles, see ProjectTexture
 - **input**:
@@ -227,7 +228,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
 (sec-graphics-tube)=
 ## Function: Tube
 
-[`Tube(points, axes, radius = 0.1, color = [0.,0.,0.,1.], nTiles = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1067)
+[`Tube(points, axes, radius = 0.1, color = [0.,0.,0.,1.], nTiles = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1068)
 
 - **function description**: generate graphics data for a tube with given list of points and axes, radius and color; nTiles gives the number of tiles (minimum=3)
 - **input**:
@@ -245,7 +246,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-graphics-torus)=
 ## Function: Torus
 
-[`Torus(point, axis, radiusMajor = 0.5, radiusMinor = 0.1, color = [0., 0., 0., 1.], nTilesMajor = 24, nTilesMinor = 12, minorAngleStart = 0, minorAngleEnd = 2*np.pi, smoothNormals = True, invert = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1152)
+[`Torus(point, axis, radiusMajor = 0.5, radiusMinor = 0.1, color = [0., 0., 0., 1.], nTilesMajor = 24, nTilesMinor = 12, minorAngleStart = 0, minorAngleEnd = 2*np.pi, smoothNormals = True, invert = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1153)
 
 - **function description**: generate graphics data for a torus with given major and minor radius, center point and axis
 - **input**:
@@ -269,7 +270,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 (sec-graphics-rigidlink)=
 ## Function: RigidLink
 
-[`RigidLink(p0, p1, axis0 = [0,0,0], axis1 = [0,0,0], radius = [0.1,0.1], thickness = 0.05, width = [0.05,0.05], color = [0.,0.,0.,1.], nTiles = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1257)
+[`RigidLink(p0, p1, axis0 = [0,0,0], axis1 = [0,0,0], radius = [0.1,0.1], thickness = 0.05, width = [0.05,0.05], color = [0.,0.,0.,1.], nTiles = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1258)
 
 - **function description**: generate graphics data for a planar Link between the two joint positions, having two axes
 - **input**:
@@ -291,7 +292,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`fourBarMech
 (sec-graphics-capsule)=
 ## Function: Capsule
 
-[`Capsule(pAxis = [0,0,0], vAxis = [0,0,1], radius = 0.1, color = [0.,0.,0.,1.], nTiles = 16, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1305)
+[`Capsule(pAxis = [0,0,0], vAxis = [0,0,1], radius = 0.1, color = [0.,0.,0.,1.], nTiles = 16, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1306)
 
 - **function description**: generate graphics data for a capsule, a cylinder closed by two half spheres: the shape of the option isCapsule0 of ObjectContactCylinderCylinder and of ContactPrimitiveType.Capsule
 - **input**:
@@ -312,7 +313,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/pa
 (sec-graphics-solidofrevolution)=
 ## Function: SolidOfRevolution
 
-[`SolidOfRevolution(pAxis, vAxis, contour, color = [0.,0.,0.,1.], nTiles = 16, smoothContour = False, addEdges = False, edgeColor = color.black, addFaces = True, smoothingAngle = 2*np.pi, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1337)
+[`SolidOfRevolution(pAxis, vAxis, contour, color = [0.,0.,0.,1.], nTiles = 16, smoothContour = False, addEdges = False, edgeColor = color.black, addFaces = True, smoothingAngle = 2*np.pi, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1338)
 
 - **function description**: generate graphics data for a solid of revolution with given 3D point and axis, 2D point list for contour, (optional)2D normals and color;
 - **input**:
@@ -358,7 +359,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 (sec-graphics-arrow)=
 ## Function: Arrow
 
-[`Arrow(pAxis, vAxis, radius, color = [0.,0.,0.,1.], headFactor = 2, headStretch = 4, nTiles = 12)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1492)
+[`Arrow(pAxis, vAxis, radius, color = [0.,0.,0.,1.], headFactor = 2, headStretch = 4, nTiles = 12)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1493)
 
 - **function description**: generate graphics data for an arrow with given origin, axis, shaft radius, optional size factors for head and color; nTiles gives the number of tiles (minimum=3)
 - **input**:
@@ -378,7 +379,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-graphics-basis)=
 ## Function: Basis
 
-[`Basis(origin = [0,0,0], rotationMatrix = np.eye(3), length = 1, colors = [color.red, color.green, color.blue], headFactor = 2, headStretch = 4, nTiles = 12, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1514)
+[`Basis(origin = [0,0,0], rotationMatrix = np.eye(3), length = 1, colors = [color.red, color.green, color.blue], headFactor = 2, headStretch = 4, nTiles = 12, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1515)
 
 - **function description**: generate graphics data for three arrows representing an orthogonal basis with point of origin, shaft radius, optional size factors for head and colors; nTiles gives the number of tiles (minimum=3)
 - **input**:
@@ -400,7 +401,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-graphics-frame)=
 ## Function: Frame
 
-[`Frame(HT = np.eye(4), length = 1, colors = [color.red, color.green, color.blue], headFactor = 2, headStretch = 4, nTiles = 12, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1555)
+[`Frame(HT = np.eye(4), length = 1, colors = [color.red, color.green, color.blue], headFactor = 2, headStretch = 4, nTiles = 12, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1556)
 
 - **function description**: generate graphics data for frame (similar to Basis), showing three arrows representing an orthogonal basis for the homogeneous transformation HT; optional shaft radius, optional size factors for head and colors; nTiles gives the number of tiles (minimum=3)
 - **input**:
@@ -420,7 +421,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-graphics-quad)=
 ## Function: Quad
 
-[`Quad(pList, color = None, texture = None, textureTiles = [1,1], **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1587)
+[`Quad(pList, color = None, texture = None, textureTiles = [1,1], **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1588)
 
 - **function description**: generate graphics data for simple quad with option for checkerboard pattern or a texture; points are arranged counter-clock-wise, e.g.: p0=[0,0,0], p1=[1,0,0], p2=[1,1,0], p3=[0,1,0]
 - **input**:
@@ -451,7 +452,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massSpringF
 (sec-graphics-checkerboard)=
 ## Function: CheckerBoard
 
-[`CheckerBoard(point = [0,0,0], normal = [0,0,1], size = 1, color = color.lightgrey, alternatingColor = color.lightgrey2, nTiles = 10, useTexture = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1679)
+[`CheckerBoard(point = [0,0,0], normal = [0,0,1], size = 1, color = color.lightgrey, alternatingColor = color.lightgrey2, nTiles = 10, useTexture = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1680)
 
 - **function description**: function to generate checkerboard background; points are arranged counter-clock-wise, e.g.:
 - **input**:
@@ -483,7 +484,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFrotatin
 (sec-graphics-solidextrusion)=
 ## Function: SolidExtrusion
 
-[`SolidExtrusion(vertices, segments, height, rot = np.diag([1,1,1]), pOff = [0,0,0], relRot = np.diag([1,1,1]), relOff = [0,0,0], color = [0,0,0,1], smoothNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1742)
+[`SolidExtrusion(vertices, segments, height, rot = np.diag([1,1,1]), pOff = [0,0,0], relRot = np.diag([1,1,1]), relOff = [0,0,0], color = [0,0,0,1], smoothNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1743)
 
 - **function description**: create graphicsData for solid extrusion based on 2D points and segments; by default, the extrusion is performed in z-direction; additional transformations are possible to translate and rotate the extruded body;
 - **input**:
@@ -521,7 +522,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDat
 (sec-graphics-linkedcylinders)=
 ## Function: LinkedCylinders
 
-[`LinkedCylinders(point0, point1, axisCylinder, radius0, radius1, radiusInner0 = 0, radiusInner1 = 0, nTiles = 32, color = [0,0,0,1], addEdges = 0, edgeColor = color.black, addFaces = True, smoothNormals = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1890)
+[`LinkedCylinders(point0, point1, axisCylinder, radius0, radius1, radiusInner0 = 0, radiusInner1 = 0, nTiles = 32, color = [0,0,0,1], addEdges = 0, edgeColor = color.black, addFaces = True, smoothNormals = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1891)
 
 - **function description**: generate graphics data for an extrusion solid linking two circles by their external tangents in a plane; the shape is extruded along axisCylinder with height equal to its norm; nTiles controls circle tessellation
 - **input**:
@@ -558,7 +559,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 (sec-graphics-ballbearingrings)=
 ## Function: BallBearingRings
 
-[`BallBearingRings(axis, outsideDiameter, boreDiameter, width, radiusCage, innerRingShoulderRadius, outerRingShoulderRadius, widthCage, heightCage, innerEdgeChamfer, outerEdgeChamfer, innerGrooveRadius, outerGrooveRadius, innerGrooveTorusRadius, outerGrooveTorusRadius, nTilesRings = 32, nTilesGrooves = 12, colorCage = [0.6,0.5,0.5,0.4], colorInnerRing = [0.5,0.5,0.5,0.5], colorOuterRing = [0.5,0.5,0.5,0.5], **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2140)
+[`BallBearingRings(axis, outsideDiameter, boreDiameter, width, radiusCage, innerRingShoulderRadius, outerRingShoulderRadius, widthCage, heightCage, innerEdgeChamfer, outerEdgeChamfer, innerGrooveRadius, outerGrooveRadius, innerGrooveTorusRadius, outerGrooveTorusRadius, nTilesRings = 32, nTilesGrooves = 12, colorCage = [0.6,0.5,0.5,0.4], colorInnerRing = [0.5,0.5,0.5,0.5], colorOuterRing = [0.5,0.5,0.5,0.5], **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2141)
 
 - **function description**: generate graphics for ball bearing rings, in particular for inner and outer rings; note that base parameters are identical as in function GetBallBearingData, assuming that the dictionary of the latter function is used as input for BallBearingRings
 - **input**:
@@ -590,7 +591,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-graphics-involutegear)=
 ## Function: InvoluteGear
 
-[`InvoluteGear(involuteGear, width, centerPoint = np.zeros(3), rotationMatrix = np.eye(3), helixAngleDeg = 0, radius = 0, relativeAngleOffset = 0, color = [0,0,0,1], nTilesCylinder = 32, smoothNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2246)
+[`InvoluteGear(involuteGear, width, centerPoint = np.zeros(3), rotationMatrix = np.eye(3), helixAngleDeg = 0, radius = 0, relativeAngleOffset = 0, color = [0,0,0,1], nTilesCylinder = 32, smoothNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2247)
 
 - **function description**: create graphics for involute gear, using data from machines.InvoluteGear
 - **input**:
@@ -615,7 +616,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-graphics-rollerchainsprocket)=
 ## Function: RollerChainSprocket
 
-[`RollerChainSprocket(sprocket, width = None, centerPoint = np.zeros(3), rotationMatrix = np.eye(3), boreRadius = 0, color = [0.7,0.7,0.7,1], pointsPerArc = 8, nTilesBore = 32, smoothNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2307)
+[`RollerChainSprocket(sprocket, width = None, centerPoint = np.zeros(3), rotationMatrix = np.eye(3), boreRadius = 0, color = [0.7,0.7,0.7,1], pointsPerArc = 8, nTilesBore = 32, smoothNormals = False, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2308)
 
 - **function description**: create graphics for a chain wheel, using the outline of machines.RollerChainSprocket
 - **input**:
@@ -640,7 +641,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveE
 (sec-graphics-rollerchainlink)=
 ## Function: RollerChainLink
 
-[`RollerChainLink(chain, inner = True, color = [0.5,0.5,0.5,1], colorRoller = [0.7,0.7,0.8,1], colorPin = [0.3,0.3,0.3,1], nTiles = 16, addEdges = False, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2367)
+[`RollerChainLink(chain, inner = True, color = [0.5,0.5,0.5,1], colorRoller = [0.7,0.7,0.8,1], colorPin = [0.3,0.3,0.3,1], nTiles = 16, addEdges = False, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2368)
 
 - **function description**: create graphics for a link of a machines.RollerChain, its first pin at the origin, the second at [pitch,0,0], the plates in planes normal to z: an inner link with its two inner plates and the rollers on the bushes, or an outer link with its two outer plates and the pins
 - **input**:
@@ -661,7 +662,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerChain
 (sec-graphics-toothedrack)=
 ## Function: ToothedRack
 
-[`ToothedRack(module, nTeeth, width, toothHeight, rackBaseHeight, pressureAngleDeg = 20, centerPoint = np.zeros(3), rotationMatrix = np.eye(3), color = [0,0,0,1], nTilesCylinder = 32, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2408)
+[`ToothedRack(module, nTeeth, width, toothHeight, rackBaseHeight, pressureAngleDeg = 20, centerPoint = np.zeros(3), rotationMatrix = np.eye(3), color = [0,0,0,1], nTilesCylinder = 32, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2409)
 
 - **function description**: create graphics for toothed rack
 - **input**:
@@ -687,7 +688,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/invol
 (sec-graphics-screwthread)=
 ## Function: ScrewThread
 
-[`ScrewThread(pAxis, vAxis, nominalDiameter, pitch, profile = 'metric', depth = None, starts = 1, rightHanded = True, internal = False, outerDiameter = None, chamfer = [0., 0.], runOut = [0., 0.], radialOffset = 0., contourBefore = None, contourAfter = None, color = [0.,0.,0.,1.], nTiles = 32, nSegmentDivisions = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2558)
+[`ScrewThread(pAxis, vAxis, nominalDiameter, pitch, profile = 'metric', depth = None, starts = 1, rightHanded = True, internal = False, outerDiameter = None, chamfer = [0., 0.], runOut = [0., 0.], radialOffset = 0., contourBefore = None, contourAfter = None, color = [0.,0.,0.,1.], nTiles = 32, nSegmentDivisions = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2559)
 
 - **function description**: graphics data of a screw thread, external (a bolt) or internal (a nut), single- or multi-start, with the profile given by name or as points; the thread surface is the helical sweep of the profile, sharp at its corners, with the ends cut, chamfered or running out; for ObjectJointHelicalZ, a turn about the axis by $\varphi$ moves along it by $p\,n_{starts}\varphi/(2\pi)$, the pitch per radian of the joint is $p\,n_{starts}/(2\pi)$
 - **input**:
@@ -727,7 +728,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 (sec-graphics-hexagonprism)=
 ## Function: HexagonPrism
 
-[`HexagonPrism(pAxis, vAxis, widthAcrossFlats, boreDiameter = 0., drawBore = True, color = [0.,0.,0.,1.], nTiles = 36)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2695)
+[`HexagonPrism(pAxis, vAxis, widthAcrossFlats, boreDiameter = 0., drawBore = True, color = [0.,0.,0.,1.], nTiles = 36)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2696)
 
 - **function description**: graphics data of a hexagonal prism, the head of a bolt or a nut, optionally with a bore; one corner of the hexagon lies on the local x axis of ComputeOrthonormalBasisVectors(vAxis)
 - **input**:
@@ -754,7 +755,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 (sec-graphics-bolt)=
 ## Function: Bolt
 
-[`Bolt(pAxis, vAxis, length, size = None, nominalDiameter = None, pitch = None, threadLength = None, headHeight = None, widthAcrossFlats = None, profile = 'metric', starts = 1, rightHanded = True, color = [0.,0.,0.,1.], nTiles = 36)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2758)
+[`Bolt(pAxis, vAxis, length, size = None, nominalDiameter = None, pitch = None, threadLength = None, headHeight = None, widthAcrossFlats = None, profile = 'metric', starts = 1, rightHanded = True, color = [0.,0.,0.,1.], nTiles = 36)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2759)
 
 - **function description**: graphics data of a hexagon bolt: the head, an unthreaded shank and the thread with a chamfer at the tip; with length 0 only the head
 - **input**:
@@ -789,7 +790,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 (sec-graphics-nut)=
 ## Function: Nut
 
-[`Nut(pAxis, vAxis, size = None, nominalDiameter = None, pitch = None, height = None, widthAcrossFlats = None, profile = 'metric', starts = 1, rightHanded = True, clearance = None, color = [0.,0.,0.,1.], nTiles = 36)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2809)
+[`Nut(pAxis, vAxis, size = None, nominalDiameter = None, pitch = None, height = None, widthAcrossFlats = None, profile = 'metric', starts = 1, rightHanded = True, clearance = None, color = [0.,0.,0.,1.], nTiles = 36)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2810)
 
 - **function description**: graphics data of a hexagon nut: the hexagon and the internal thread, countersunk at both faces
 - **input**:
@@ -822,7 +823,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 (sec-graphics-boundingboxsingle)=
 ## Function: BoundingBoxSingle
 
-[`BoundingBoxSingle(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2854)
+[`BoundingBoxSingle(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2855)
 
 - **function description**: compute bounding box of single graphicsData
 - **input**:
@@ -833,7 +834,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 (sec-graphics-boundingbox)=
 ## Function: BoundingBox
 
-[`BoundingBox(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2919)
+[`BoundingBox(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2920)
 
 - **function description**: compute bounding box of single GraphicsData or list of GraphicsData
 - **input**:
@@ -847,7 +848,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 (sec-graphics-frompointsandtrigs)=
 ## Function: FromPointsAndTrigs
 
-[`FromPointsAndTrigs(points, triangles, color = [0.,0.,0.,1.], normals = None, orientTriangles = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2950)
+[`FromPointsAndTrigs(points, triangles, color = [0.,0.,0.,1.], normals = None, orientTriangles = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2951)
 
 - **function description**: convert triangles and points as returned from graphics.ToPointsAndTrigs(...) to GraphicsData; additionally, normals and color(s) can be provided
 - **input**:
@@ -865,7 +866,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveGeom
 (sec-graphics-topointsandtrigs)=
 ## Function: ToPointsAndTrigs
 
-[`ToPointsAndTrigs(g)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2995)
+[`ToPointsAndTrigs(g)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2996)
 
 - **function description**: convert graphics data into list of points and list of triangle indices (triplets)
 - **input**: g contains a GraphicsData with type TriangleList
@@ -878,7 +879,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`particleClu
 (sec-graphics-transform)=
 ## Function: Transform
 
-[`Transform(graphicsData, translation = None, rotation = None, scale = 1, normalizeNormals = False, invertNormals = False, invertTriangles = False, warn = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3024)
+[`Transform(graphicsData, translation = None, rotation = None, scale = 1, normalizeNormals = False, invertNormals = False, invertTriangles = False, warn = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3025)
 
 - **function description**: transform a GraphicsData object in several ways: move, rotate, scale; furthermore, normals can be fixed and inverted, etc.
 - **input**:
@@ -899,7 +900,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGene
 (sec-graphics-move)=
 ## Function: Move
 
-[`Move(g, pOff, Aoff = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3157)
+[`Move(g, pOff, Aoff = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3158)
 
 - **function description**: add rigid body transformation and possible scaling to GraphicsData, using position offset (global) pOff (list or np.array) and rotation Aoff (transforms local to global coordinates; list of lists or np.array)
 - **input**:
@@ -916,7 +917,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 (sec-graphics-mergetrianglelists)=
 ## Function: MergeTriangleLists
 
-[`MergeTriangleLists(g1, g2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3175)
+[`MergeTriangleLists(g1, g2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3176)
 
 - **function description**: merge 2 different graphics data with triangle lists
 - **input**: graphicsData dictionaries g1 and g2 obtained from GraphicsData functions
@@ -929,7 +930,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDat
 (sec-graphics-inverttriangles)=
 ## Function: InvertTriangles
 
-[`InvertTriangles(graphicsData, invertTriangles = True, invertNormals = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3240)
+[`InvertTriangles(graphicsData, invertTriangles = True, invertNormals = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3241)
 
 - **function description**: invert triangle orientation and triangle normals (or only one of these tasks); can also check consistency of normals
 - **input**:
@@ -945,7 +946,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrian
 (sec-graphics-inconsistenttriangles)=
 ## Function: InconsistentTriangles
 
-[`InconsistentTriangles(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3298)
+[`InconsistentTriangles(graphicsData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3299)
 
 - **function description**: check consistency of orientation of triangles and vertex (point) normals
 - **input**:
@@ -959,7 +960,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDat
 (sec-graphics-orienttriangles)=
 ## Function: OrientTriangles
 
-[`OrientTriangles(graphicsData, outward = True, normals = 'recompute', tolerance = None, returnReport = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3434)
+[`OrientTriangles(graphicsData, outward = True, normals = 'recompute', tolerance = None, returnReport = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3435)
 
 - **function description**: orient the triangles of a TriangleList consistently - two triangles that share an edge run it in opposite directions - and, for every closed part, outward; for imported geometry such as STL files, whose orientation is often not consistent
 - **input**:
@@ -978,7 +979,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrian
 (sec-graphics-checktriangleorientation)=
 ## Function: CheckTriangleOrientation
 
-[`CheckTriangleOrientation(graphicsData, tolerance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3498)
+[`CheckTriangleOrientation(graphicsData, tolerance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3499)
 
 - **function description**: check the orientation of the triangles of a TriangleList without changing it
 - **input**:
@@ -993,7 +994,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`involuteGea
 (sec-graphics-ngsolvemesh2pointsandtrigs)=
 ## Function: NGsolveMesh2PointsAndTrigs
 
-[`NGsolveMesh2PointsAndTrigs(mesh = None, ngMesh = None, meshOrder = 2, scale = 1, addNormals = True, verbose = False, triangles6 = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3515)
+[`NGsolveMesh2PointsAndTrigs(mesh = None, ngMesh = None, meshOrder = 2, scale = 1, addNormals = True, verbose = False, triangles6 = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3516)
 
 - **function description**: convert NGsolve (surface) mesh into (surface) points and triangles; clearly, it requires to have ngsolve installed
 - **input**:
@@ -1029,7 +1030,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCb
 (sec-graphics-imagefromfile)=
 ## Function: ImageFromFile
 
-[`ImageFromFile(fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3654)
+[`ImageFromFile(fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3655)
 
 - **function description**: load an image file - PNG, JPG and the other formats of Pillow - as a numpy array for SC.renderer.AddTexture; uses Pillow (PIL), else matplotlib, which reads PNG without Pillow; neither is a dependency of Exudyn
 - **input**:
@@ -1050,7 +1051,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExa
 (sec-graphics-projecttexture)=
 ## Function: ProjectTexture
 
-[`ProjectTexture(graphicsData, texture, projection = 'box', point = [0,0,0], rotationMatrix = np.eye(3), size = 1., tiles = 1, color = [1.,1.,1.,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3689)
+[`ProjectTexture(graphicsData, texture, projection = 'box', point = [0,0,0], rotationMatrix = np.eye(3), size = 1., tiles = 1, color = [1.,1.,1.,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3690)
 
 - **function description**: add a texture to a TriangleList with texture coordinates computed by a projection, for geometry that has none; 6-node triangles become flat ones (which the renderer does with a texture anyway)
 - **input**:
@@ -1079,7 +1080,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExa
 (sec-graphics-fromstlfileascii)=
 ## Function: FromSTLfileASCII
 
-[`FromSTLfileASCII(fileName, color = [0.,0.,0.,1.], verbose = False, invertNormals = False, invertTriangles = False, orientTriangles = False, checkOrientation = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3786)
+[`FromSTLfileASCII(fileName, color = [0.,0.,0.,1.], verbose = False, invertNormals = False, invertTriangles = False, orientTriangles = False, checkOrientation = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3787)
 
 - **function description**: generate graphics data from STL file (text format!) and use color for visualization; this function is slow, FromSTLfile(...) reads text and binary files faster
 - **input**:
@@ -1099,7 +1100,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCg
 (sec-graphics-frompymeshlabfile)=
 ## Function: FromPyMeshlabFile
 
-[`FromPyMeshlabFile(fileName, defaultColor = color.defaultBody, invertNormals = False, invertTriangles = False, normalizeNormals = True, useDefaultColor = False, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3910)
+[`FromPyMeshlabFile(fileName, defaultColor = color.defaultBody, invertNormals = False, invertTriangles = False, normalizeNormals = True, useDefaultColor = False, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3911)
 
 - **function description**: generate graphics data from any file that can be loaded with PyMeshLab (in particular .obj, .dae and .stl); either use defaultColor or given color in mesh.
 - **input**:
@@ -1120,7 +1121,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`pymeshlabFi
 (sec-graphics-fromstlfile)=
 ## Function: FromSTLfile
 
-[`FromSTLfile(fileName, color = [0.,0.,0.,1.], verbose = False, density = 0., scale = 1., Aoff = [], pOff = [], invertNormals = False, invertTriangles = False, orientTriangles = False, useNumpySTL = False, checkOrientation = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L4025)
+[`FromSTLfile(fileName, color = [0.,0.,0.,1.], verbose = False, density = 0., scale = 1., Aoff = [], pOff = [], invertNormals = False, invertTriangles = False, orientTriangles = False, useNumpySTL = False, checkOrientation = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L4026)
 
 - **function description**: generate graphics data from STL file, allowing text or binary format, read with numpy; additionally can scale, rotate and translate
 - **input**:
@@ -1144,7 +1145,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stlFileImpo
 (sec-graphics-addedgesandsmoothennormals)=
 ## Function: AddEdgesAndSmoothenNormals
 
-[`AddEdgesAndSmoothenNormals(graphicsData, edgeColor = color.black, edgeAngle = 0.25*pi, addEdges = True, smoothNormals = True, roundDigits = 5, triangleColor = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L4117)
+[`AddEdgesAndSmoothenNormals(graphicsData, edgeColor = color.black, edgeAngle = 0.25*pi, addEdges = True, smoothNormals = True, roundDigits = 5, triangleColor = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L4118)
 
 - **function description**: compute and return GraphicsData with edges and smoothend normals for mesh consisting of points and triangles (e.g., as returned from GraphicsData2PointsAndTrigs); ignores stored normals graphicsData: single GraphicsData object of type TriangleList; existing edges are ignored edgeColor: optional color for edges edgeAngle: angle above which edges are added to geometry addEdges: if True, edges are added in TriangleList of GraphicsData smoothNormals: if True, algorithm tries to smoothen normals at vertices; otherwise, uses triangle normals roundDigits: number of digits, relative to max dimensions of object, at which points are assumed to be equal; too small or too larger number of digits may cause artifacts triangleColor: if triangleColor is set to a RGBA color, this color is used for the new triangle mesh throughout; otherwise, stored colors are unchanged
 - **output**: returns GraphicsData with added edges and smoothed normals
@@ -1157,7 +1158,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveGeom
 (sec-graphics-exportstl)=
 ## Function: ExportSTL
 
-[`ExportSTL(graphicsData, fileName, solidName = 'ExudynSolid', invertNormals = False, invertTriangles = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L4288)
+[`ExportSTL(graphicsData, fileName, solidName = 'ExudynSolid', invertNormals = False, invertTriangles = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L4289)
 
 - **function description**: export given graphics data (only type TriangleList allowed!) to STL ascii file using fileName
 - **input**:

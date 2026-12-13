@@ -15,7 +15,8 @@ You can view and download this file on Github: [multithreadingUserFunctionTest.p
 #           symbolic one; the connectors without user functions are computed in 4 threads, those with user functions
 #           in the main thread. The positions equal those of the solution with 1 thread.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

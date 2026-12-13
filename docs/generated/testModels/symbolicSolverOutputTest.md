@@ -17,7 +17,8 @@ You can view and download this file on Github: [symbolicSolverOutputTest.py](htt
 #           computed; a mass point on a spring of a SymbolicSystem by SolveGeneralizedAlpha, its sensor and solution file
 #           written through mbs at the times of their own write periods, equal to the interpolated result.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

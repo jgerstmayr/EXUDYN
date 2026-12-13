@@ -16,7 +16,8 @@ You can view and download this file on Github: [contactCircleCable2DTest.py](htt
 #           thickness of the cable). At rest the two agree (to 1e-6; contact switching lets round-off grow on the way), and
 #           with the offset the cable rests higher by about the offset than without it. Run directly, the SolutionViewer shows the frictionless one.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

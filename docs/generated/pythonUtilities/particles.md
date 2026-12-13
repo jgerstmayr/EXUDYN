@@ -5,13 +5,14 @@
 
 This module offers methods for GeneralContact, in particular particles (DEM - discrete element method)
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2024-10-19 (created)
 
 (sec-particles-createparticlesinbox)=
 ## Function: CreateParticlesInBox
 
-[`CreateParticlesInBox(minPointBox, maxPointBox, minRadius, maxRadius = None, maxNumberOfParticles = None, offsetRadius = 0, verbose = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/particles.py#L23)
+[`CreateParticlesInBox(minPointBox, maxPointBox, minRadius, maxRadius = None, maxNumberOfParticles = None, offsetRadius = 0, verbose = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/particles.py#L24)
 
 - **function description**: create set of spherical particles densly packed inside box using hexagonal closest packing (HCP); radius is randomized between minRadius and maxRadius
 - **input**:

@@ -5,13 +5,14 @@
 
 The sparse matrix helpers and the file-mode helper of exudyn.FEM.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
 
 (sec-fem-compressedrowsparsetodensematrix)=
 ## Function: CompressedRowSparseToDenseMatrix
 
-[`CompressedRowSparseToDenseMatrix(sparseData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/misc.py#L20)
+[`CompressedRowSparseToDenseMatrix(sparseData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/misc.py#L21)
 
 - **function description**: convert zero-based sparse matrix data to dense numpy matrix
 - **input**:
@@ -22,6 +23,6 @@ The sparse matrix helpers and the file-mode helper of exudyn.FEM.
 (sec-fem-sparsetripletstoscipysparsecsr)=
 ## Function: SparseTripletsToScipySparseCSR
 
-[`SparseTripletsToScipySparseCSR(sparseTriplets)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/misc.py#L57)
+[`SparseTripletsToScipySparseCSR(sparseTriplets)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/misc.py#L58)
 
 - **function description**: convert list of sparse triplets (or numpy array with one sparse triplet per row) into scipy.sparse csr_matrix

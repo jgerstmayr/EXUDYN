@@ -14,7 +14,8 @@ You can view and download this file on Github: [SpringDamperMassUserFunction.py]
 #           As compared to a similar example, here it uses the itemInterface.py and 
 #           it uses user functions for springs and dampers
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-12-04
 # Update:   2023-12-08 (symbolic user function)
 #

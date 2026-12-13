@@ -20,7 +20,8 @@ You can view and download this file on Github: [ANCFBeamGeometricallyExactCompar
 #           frame describes a rigid cross section, as the geometrically exact beam has. Run directly, the
 #           SolutionViewer shows the load steps of case (2) with the ANCF beam.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

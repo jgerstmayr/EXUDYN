@@ -22,7 +22,8 @@ You can view and download this file on Github: [markerBeamCurveElementShapeTest.
 #               nodes of its element.
 #           The result is the number of passed checks plus the sliding coordinate of (c) at 0.5 s.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

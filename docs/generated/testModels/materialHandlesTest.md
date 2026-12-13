@@ -20,7 +20,8 @@ You can view and download this file on Github: [materialHandlesTest.py](https://
 #           A block of tetrahedra under gravity is solved statically, then again with Young's modulus doubled through
 #           the handle; the result is the sum of the two deflections of the tip plus the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

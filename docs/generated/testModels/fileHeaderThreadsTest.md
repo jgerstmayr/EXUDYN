@@ -14,7 +14,8 @@ You can view and download this file on Github: [fileHeaderThreadsTest.py](https:
 #           computation (#1450): "#Exudyn version = ...; FLOAT64; 2 thread(s)". A mass point is solved with
 #           parallel.numberOfThreads = 2 and with 1; the result counts the threads read back from both files.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

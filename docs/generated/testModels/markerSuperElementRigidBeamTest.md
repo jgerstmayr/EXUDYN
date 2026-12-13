@@ -28,7 +28,8 @@ You can view and download this file on Github: [markerSuperElementRigidBeamTest.
 #           shows the default model in the renderer; the test suite runs a coarse, short version. The best fit from
 #           the modal matrices of precomputeMarkerModes (#3612) is checked against the one from the mesh nodes.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-20
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

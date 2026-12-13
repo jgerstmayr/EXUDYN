@@ -23,13 +23,14 @@ operations into a ScalarGraph, which computes each operation once and combines n
 writes it as C++ (format 'C++' of Write()) or as Python of scalar statements (Write(..., 'numpy',
 scalar=True)), which Numba compiles.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-10-25 (created)
 
 (sec-codeexport-write)=
 ## Function: Write
 
-[`Write(data, format = 'Python', flatten = True, name = '', expressionOnly = False, scalar = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L224)
+[`Write(data, format = 'Python', flatten = True, name = '', expressionOnly = False, scalar = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L225)
 
 - **function description**: write the flat program of symbolic expressions or of a recorded user function as code; for exudyn.symbolic.Real, Vector and Matrix, ToString(format) calls it, for user functions and expressions GetFlatProgram(format=...)
 - **input**:
@@ -48,7 +49,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExp
 (sec-codeexport-tofunction)=
 ## Function: ToFunction
 
-[`ToFunction(data, format = 'numpy', flatten = True, scalar = False, jit = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L299)
+[`ToFunction(data, format = 'numpy', flatten = True, scalar = False, jit = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L300)
 
 - **function description**: the Python function of an executable format, as Write() gives it as text
 - **input**:
@@ -66,7 +67,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExp
 (sec-codeexport-tosympy)=
 ## Function: ToSympy
 
-[`ToSympy(data)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L329)
+[`ToSympy(data)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L330)
 
 - **function description**: the results as sympy expressions, with a sympy symbol per argument: x for a number, the components q[0], q[1], ... of a vector q as a column sympy.Matrix, M[0][0], ... of a matrix M; sympy must be installed
 - **input**:
@@ -80,7 +81,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExp
 (sec-codeexport-scalarize)=
 ## Function: Scalarize
 
-[`Scalarize(data, graph = None, inputs = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L476)
+[`Scalarize(data, graph = None, inputs = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L477)
 
 - **function description**: the results of a flat program as scalar operations: vectors and matrices as lists of their components, each an operation on numbers; the sums of products in the order of the C++ code
 - **input**:
@@ -94,7 +95,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExp
 (sec-codeexport-writescalarprogram)=
 ## Function: WriteScalarProgram
 
-[`WriteScalarProgram(data, language = 'C++', name = '', sparse = False, graph = None, results = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L628)
+[`WriteScalarProgram(data, language = 'C++', name = '', sparse = False, graph = None, results = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L629)
 
 - **function description**: the scalar form of a flat program as code: one statement per operation, each computed once, numbers combined; C++ as a function template on the type Real (double, or a type of automatic differentiation) and a function of double for C and ctypes, of the standard library only; Python of scalar statements on math and numpy, which Numba compiles together with its helper functions _Sign, _Round and _LookupTable (ToFunction(..., jit=numba.njit)). The arguments: a number by value, a vector as an array, a matrix as an array of its rows (C++) or a 2D array (Python); the named variables that are no arguments follow the arguments (in Python as keyword arguments with their present value). The results: in C++ arrays given by the caller after the arguments, a number as an array of one; in Python returned, as numpy arrays. A MainSystem argument (of a user function) is kept in Python only.
 - **input**:
@@ -120,7 +121,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSca
 (sec-codeexport-scalargraph-add)=
 ### Class function: Add
 
-[`Add(self, op, operands = (), value = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L405)
+[`Add(self, op, operands = (), value = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L406)
 
 - **class function description**: the node of an operation; returns its number
 
@@ -128,7 +129,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSca
 (sec-codeexport-scalargraph-sum)=
 ### Class function: Sum
 
-[`Sum(self, terms)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L427)
+[`Sum(self, terms)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L428)
 
 - **class function description**: the sum of nodes, from the first to the last, as the C++ loops sum
 
@@ -136,6 +137,6 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSca
 (sec-codeexport-scalargraph-iszero)=
 ### Class function: IsZero
 
-[`IsZero(self, node)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L434)
+[`IsZero(self, node)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/codeExport.py#L435)
 
 - **class function description**: True if the node is the number 0

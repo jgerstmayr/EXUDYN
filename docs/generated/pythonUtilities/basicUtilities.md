@@ -5,14 +5,15 @@
 
 Basic utility functions and constants; they depend on numpy only, not on exudyn.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-03-10 (created)
 - **Notes**: Additional constants are defined:     pi = 3.1415926535897932     sqrt2 = 2**0.5    g=9.81    Two variables 'gaussIntegrationPoints' and 'gaussIntegrationWeights' define integration points and weights for function GaussIntegrate(...)
 
 (sec-basicutilities-clearworkspace)=
 ## Function: ClearWorkspace
 
-[`ClearWorkspace()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L45)
+[`ClearWorkspace()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L46)
 
 - **function description**: clear all workspace variables except for system variables with '_' at beginning, 'func' or 'module' in name; it also deletes all items in exudyn.sys and exudyn.variables, EXCEPT from exudyn.sys['renderState'] for pertaining the previous view of the renderer
 - **notes**: Use this function with CARE! In Spyder, it is certainly safer to add the preference Run$\ra$'remove all variables before execution'. It is recommended to call ClearWorkspace() at the very beginning of your models, to avoid that variables still exist from previous computations which may destroy repeatability of results
@@ -39,7 +40,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`springDampe
 (sec-basicutilities-smartround2string)=
 ## Function: SmartRound2String
 
-[`SmartRound2String(x, prec = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L95)
+[`SmartRound2String(x, prec = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L96)
 
 - **function description**: round to max number of digits; may give more digits if this is shorter; using in general the format() with '.g' option, but keeping decimal point and using exponent where necessary
 
@@ -47,7 +48,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`springDampe
 (sec-basicutilities-normalize)=
 ## Function: Normalize
 
-[`Normalize(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L107)
+[`Normalize(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L108)
 
 - **function description**: take a vector and return it normalized to L2-norm 1; a zero vector is returned as zero vector
 - **input**: vector v as list or in numpy format
@@ -60,7 +61,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurv
 (sec-basicutilities-gaussintegrate)=
 ## Function: GaussIntegrate
 
-[`GaussIntegrate(functionOfX, integrationOrder, a, b)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L139)
+[`GaussIntegrate(functionOfX, integrationOrder, a, b)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L140)
 
 - **function description**: compute numerical integration of functionOfX in interval [a,b] using Gaussian integration
 - **input**:
@@ -74,7 +75,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurv
 (sec-basicutilities-lobattointegrate)=
 ## Function: LobattoIntegrate
 
-[`LobattoIntegrate(functionOfX, integrationOrder, a, b)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L179)
+[`LobattoIntegrate(functionOfX, integrationOrder, a, b)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L180)
 
 - **function description**: compute numerical integration of functionOfX in interval [a,b] using Lobatto integration
 - **input**:
@@ -88,7 +89,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurv
 (sec-basicutilities-getothermarker)=
 ## Function: GetOtherMarker
 
-[`GetOtherMarker(mbs, bodyNumber, existingMarker, show = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L212)
+[`GetOtherMarker(mbs, bodyNumber, existingMarker, show = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L213)
 
 - **function description**: creates a new marker for body with bodyNumber using another marker existingMarker, such that the new marker has the same reference position as the existing marker, working for MarkerBodyPosition (no rotations included); this alleviates creation of markers and calculation of localPosition
 - **input**:
@@ -116,7 +117,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveFFRF
 (sec-basicutilities-getjointargs)=
 ## Function: GetJointArgs
 
-[`GetJointArgs(mbs, markerNumber0 = None, markerNumber1 = None, rotationMarker0 = None, rotationMarker1 = None, bodyNumber0 = None, bodyNumber1 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L249)
+[`GetJointArgs(mbs, markerNumber0 = None, markerNumber1 = None, rotationMarker0 = None, rotationMarker1 = None, bodyNumber0 = None, bodyNumber1 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L250)
 
 - **function description**: creates input args for joints, based on an exiting marker (markerNumber, may be rigid or flex body), with optional existing rotationMarker and uses another rigid body (given as bodyNumber) to create a new MarkerBodyRigid and rotationMarker; this alleviates creation of joint args, see the example; inputs are either markerNumber0 [, rotationMarker0], bodyNumber1 OR markerNumber1 [, rotationMarker1], bodyNumber0
 - **input**:
@@ -148,7 +149,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointArgsTe
 (sec-basicutilities-showonlyobjects)=
 ## Function: ShowOnlyObjects
 
-[`ShowOnlyObjects(mbs, objectNumbers = [], showOthers = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L322)
+[`ShowOnlyObjects(mbs, objectNumbers = [], showOthers = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L323)
 
 - **function description**: function to hide all objects in mbs except for those listed in objectNumbers
 - **input**:
@@ -161,7 +162,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointArgsTe
 (sec-basicutilities-highlightitem)=
 ## Function: HighlightItem
 
-[`HighlightItem(SC, mbs, itemNumber, itemType = exudyn.ItemType.Object, showNumbers = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L350)
+[`HighlightItem(SC, mbs, itemNumber, itemType = exudyn.ItemType.Object, showNumbers = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L351)
 
 - **function description**: highlight a certain item with number itemNumber; set itemNumber to -1 to show again all objects
 - **input**:
@@ -174,7 +175,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointArgsTe
 (sec-basicutilities-ufsensorrecord)=
 ## Function: UFsensorRecord
 
-[`UFsensorRecord(mbs, t, sensorNumbers, factors, configuration)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L393)
+[`UFsensorRecord(mbs, t, sensorNumbers, factors, configuration)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L394)
 
 - **function description**: Internal SensorUserFunction of the deprecated function AddSensorRecorder
 - **notes**: Warning: this method is DEPRECATED, use storeInternal in Sensors, which is much more performant; Note, that a sensor usually just passes through values of an existing sensor, while recording the values to a numpy array row-wise (time in first column, data in remaining columns)
@@ -183,7 +184,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointArgsTe
 (sec-basicutilities-addsensorrecorder)=
 ## Function: AddSensorRecorder
 
-[`AddSensorRecorder(mbs, sensorNumber, endTime, sensorsWritePeriod, sensorOutputSize = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L412)
+[`AddSensorRecorder(mbs, sensorNumber, endTime, sensorsWritePeriod, sensorOutputSize = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L413)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use a sensor with storeInternal=True
 - **function description**: Add a SensorUserFunction object in order to record sensor output internally; this avoids creation of files for sensors, which can speedup and simplify evaluation in ParameterVariation and GeneticOptimization; values are stored internally in mbs.variables['sensorRecord'+str(sensorNumber)] where sensorNumber is the mbs sensor number
@@ -203,7 +204,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ComputeSens
 (sec-basicutilities-uiwindowsuppressed)=
 ## Function: UIWindowSuppressed
 
-[`UIWindowSuppressed(kind, callerInfo = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L442)
+[`UIWindowSuppressed(kind, callerInfo = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L443)
 
 - **function description**: ask exudyn.special.userInterface whether this kind of window must not open
 - **input**:
@@ -226,7 +227,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfSpinUpS
 (sec-basicutilities-outputfilepath)=
 ## Function: OutputFilePath
 
-[`OutputFilePath(fileName, callerInfo = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L470)
+[`OutputFilePath(fileName, callerInfo = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L471)
 
 - **function description**: merge a local file name with the global exudyn.config.outputDirectory, exactly as the solver does when it writes solution, sensor, image and print files
 - **input**:
@@ -250,7 +251,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
 (sec-basicutilities-createdirectoryforfile)=
 ## Function: CreateDirectoryForFile
 
-[`CreateDirectoryForFile(fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L512)
+[`CreateDirectoryForFile(fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L513)
 
 - **function description**: create the directory a file is going to be written into, if it does not exist yet
 - **input**:
@@ -265,7 +266,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusMater
 (sec-basicutilities-loadsolutionfile)=
 ## Function: LoadSolutionFile
 
-[`LoadSolutionFile(fileName, safeMode = False, maxRows = -1, verbose = True, hasHeader = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L539)
+[`LoadSolutionFile(fileName, safeMode = False, maxRows = -1, verbose = True, hasHeader = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L540)
 
 - **function description**: read coordinates solution file (exported during static or dynamic simulation with option exu.SimulationSettings().solution.file.name='...') into dictionary:
 - **input**:
@@ -283,7 +284,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-basicutilities-numpyint8arraytostring)=
 ## Function: NumpyInt8ArrayToString
 
-[`NumpyInt8ArrayToString(npArray)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L678)
+[`NumpyInt8ArrayToString(npArray)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L679)
 
 - **function description**: simple conversion of int8 arrays into strings (not highly efficient, so use only for short strings)
 
@@ -291,7 +292,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-basicutilities-binaryreadindex)=
 ## Function: BinaryReadIndex
 
-[`BinaryReadIndex(file, intType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L687)
+[`BinaryReadIndex(file, intType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L688)
 
 - **function description**: read single Index from current file position in binary solution file
 
@@ -299,7 +300,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-basicutilities-binaryreadreal)=
 ## Function: BinaryReadReal
 
-[`BinaryReadReal(file, realType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L695)
+[`BinaryReadReal(file, realType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L696)
 
 - **function description**: read single Real from current file position in binary solution file
 
@@ -307,7 +308,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-basicutilities-binaryreadstring)=
 ## Function: BinaryReadString
 
-[`BinaryReadString(file, intType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L703)
+[`BinaryReadString(file, intType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L704)
 
 - **function description**: read string from current file position in binary solution file
 
@@ -315,7 +316,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-basicutilities-binaryreadarrayindex)=
 ## Function: BinaryReadArrayIndex
 
-[`BinaryReadArrayIndex(file, intType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L711)
+[`BinaryReadArrayIndex(file, intType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L712)
 
 - **function description**: read Index array from current file position in binary solution file
 
@@ -323,7 +324,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-basicutilities-binaryreadrealvector)=
 ## Function: BinaryReadRealVector
 
-[`BinaryReadRealVector(file, intType, realType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L719)
+[`BinaryReadRealVector(file, intType, realType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L720)
 
 - **function description**: read Real vector from current file position in binary solution file
 - **output**: return data as numpy array, or False if no data read
@@ -332,7 +333,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-basicutilities-loadbinarysolutionfile)=
 ## Function: LoadBinarySolutionFile
 
-[`LoadBinarySolutionFile(fileName, maxRows = -1, verbose = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L733)
+[`LoadBinarySolutionFile(fileName, maxRows = -1, verbose = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L734)
 
 - **function description**: read BINARY coordinates solution file (exported during static or dynamic simulation with option exu.SimulationSettings().solution.file.name='...') into dictionary
 - **input**:
@@ -345,7 +346,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-basicutilities-recoversolutionfile)=
 ## Function: RecoverSolutionFile
 
-[`RecoverSolutionFile(fileName, newFileName, verbose = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L918)
+[`RecoverSolutionFile(fileName, newFileName, verbose = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L919)
 
 - **function description**: recover solution file with last row not completely written (e.g., if crashed, interrupted or no flush file option set)
 - **input**:
@@ -358,7 +359,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-basicutilities-setsolutionstate)=
 ## Function: SetSolutionState
 
-[`SetSolutionState(mbs, solution, row, configuration = exudyn.ConfigurationType.Current, sendRedrawSignal = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L990)
+[`SetSolutionState(mbs, solution, row, configuration = exudyn.ConfigurationType.Current, sendRedrawSignal = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L991)
 
 - **function description**: load selected row of solution dictionary (from mbs.GetSolutionData or LoadSolutionFile) into specific state; flag sendRedrawSignal is only used if configuration = exudyn.ConfigurationType.Visualization; a row in the Visualization configuration is what SC.renderer.RedrawAndGetImage(useRaytracer=True) and SC.renderer.GetGraphicsData then draw, until the current state is written or a solver runs; rows of different sizes have a list of sizes per row in 'columnsExported'
 
@@ -369,7 +370,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErro
 (sec-basicutilities-animatesolution)=
 ## Function: AnimateSolution
 
-[`AnimateSolution(mbs, solution, rowIncrement = 1, timeout = 0.04, createImages = False, runLoop = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L1019)
+[`AnimateSolution(mbs, solution, rowIncrement = 1, timeout = 0.04, createImages = False, runLoop = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L1020)
 
 - **function description**: This function is not further maintaned and should only be used if you do not have tkinter (like on some MacOS versions); use exudyn.interactive.SolutionViewer() instead! AnimateSolution consecutively load the rows of a solution file and visualize the result
 - **input**:

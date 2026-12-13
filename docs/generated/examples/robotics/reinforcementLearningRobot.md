@@ -15,7 +15,8 @@ You can view and download this file on Github: [reinforcementLearningRobot.py](h
 #           NOTE: frictional contact requires small enough step size to avoid artifacts!
 #           GeneralContact works less stable than RollingDisc objects
 #
-# Author:    Johannes Gerstmayr
+# Author:    Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:    Modified by Anthropic Claude Code
 # Date:      2024-04-27
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

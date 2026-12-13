@@ -20,7 +20,8 @@ You can view and download this file on Github: [contactCylinderTriangleRollingTe
 #           12, 16 with the plastic overlap, 28 with the bristle, 32 with both; a wrong size is refused;
 #           CreateCylinderTriangleContact sizes it. The result is the number of failed checks plus the velocity of (1).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

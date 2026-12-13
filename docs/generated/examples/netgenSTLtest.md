@@ -13,7 +13,8 @@ You can view and download this file on Github: [netgenSTLtest.py](https://github
 # Details:  Example to import .stl mesh, mesh with Netgen, create FEM model, 
 #           reduced order CMS and simulate under gravity
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-04-21
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

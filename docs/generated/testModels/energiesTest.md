@@ -29,7 +29,8 @@ You can view and download this file on Github: [energiesTest.py](https://github.
 #           (13) what the energies refuse, with the reason, and how SystemEnergy skips it; (14) two mass
 #           points attracting each other (ObjectConnectorGravity), on an elliptic orbit.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

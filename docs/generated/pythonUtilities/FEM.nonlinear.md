@@ -7,13 +7,14 @@ ObjectSolidFEM: a mesh of one or several element types as one object, its elemen
 initial stress; the MeshEvaluator of the element formulas on a mesh without a system; imported as
 exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
 
 (sec-fem-createsolidfem)=
 ## Function: CreateSolidFEM
 
-[`CreateSolidFEM(mbs, fem, material = None, elementSet = None, nodeNumbers = None, color = None, initialTemperature = None, **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L49)
+[`CreateSolidFEM(mbs, fem, material = None, elementSet = None, nodeNumbers = None, color = None, initialTemperature = None, **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L50)
 
 - **function description**: add the solid elements of a mesh on NodePoint nodes with material items, geometrically nonlinear, as one ObjectSolidFEM, for a mesh of one element type (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5) and for a mesh of several: its elementNodes are GetSolidElements(elementSet, padded=True), one row per element number of the mesh (of the set), the rows of the smaller elements ending with -1; its surface as triangleMesh, curved for the quadratic types; its nodes are the mesh nodes of its elements in the order of the mesh, so the mesh node numbers of the FEMmodel, e.g. of GetSolidElementFaceNodes, are those of the object if every mesh node belongs to an element of it; a mesh with materials stored per element set (SetMaterial) gives the object all their materials (materialNumbers, elementMaterials) and its faces in the colors of the materials (faceColors); further keyword arguments are parameters of the ObjectSolidFEM, e.g. enforceFullIntegration=True, numberOfIntegrationPoints=27 (a nonzero number must be a rule of every type of the mesh), convectionFaces with the element numbers of the mesh (of the set); activeElement=False is refused, as the elements of an ObjectSolidFEM are always active; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element for the history, as dataNodeNumbers, with no data coordinates for an element of a material without history; the history is available for the tetrahedra only; with initialTemperature the heat equation of the mesh, a NodeGenericODE1 of the temperatures of its mesh nodes as temperatureNodeNumber; Hex20 elements with their default reduced rule that have a neighbour across a face in fewer than two of their three directions - a single element, a row of elements one element thick in two directions - give a warning, as the rule has spurious zero-energy modes there, which enforceFullIntegration=True avoids; the one object of a mesh of several types works with the static, implicit and explicit solvers, with lumpedMass=True also with timeIntegration.explicit.computeMassMatrixInversePerBody, which the explicit solvers refuse for several objects on shared nodes (calls per elementSet with nodeNumbers)
 - **input**:
@@ -44,7 +45,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 (sec-fem-createsolidelementsfromfem)=
 ## Function: CreateSolidElementsFromFEM
 
-[`CreateSolidElementsFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L190)
+[`CreateSolidElementsFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L191)
 
 - **function description**: add single elements on the nodes of elements of an ObjectSolidFEM, with its parameters, an ObjectSolidTetrahedron for a tetrahedron and an ObjectSolidElement for the other types: inactive, as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active, the whole mesh as single elements; the parameters are copied once, the objects stay independent; each takes the material of its element, the data node of the history of its element, the temperatures of its nodes and the initial stress of its integration points, if the mesh has them
 - **input**:
@@ -63,7 +64,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMMat
 (sec-fem-initialstressfromfunction)=
 ## Function: InitialStressFromFunction
 
-[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L277)
+[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L278)
 
 - **function description**: the initial stress of an ObjectSolidFEM or ObjectSolidTetrahedron from a stress field given by a function of the reference position, evaluated once at the integration points of the object, in the form of its parameter initialStress
 - **input**:
@@ -121,7 +122,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-numberofintegrationpoints)=
 ### Class function: NumberOfIntegrationPoints
 
-[`NumberOfIntegrationPoints(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L434)
+[`NumberOfIntegrationPoints(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L435)
 
 - **class function description**: the number of integration points of all elements, the rows of the stresses
 
@@ -129,7 +130,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-internalforces)=
 ### Class function: InternalForces
 
-[`InternalForces(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L438)
+[`InternalForces(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L439)
 
 - **class function description**: the internal forces f(u) of the elements at the displacements u, a vector of 3n; the left-hand side of the static equations f(u) = external forces
 
@@ -137,7 +138,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-tangentstiffness)=
 ### Class function: TangentStiffness
 
-[`TangentStiffness(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L443)
+[`TangentStiffness(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L444)
 
 - **class function description**: the tangent stiffness K_T(u) = df/du at the displacements u, a SciPy CSR matrix; at u = 0 the linear stiffness matrix
 
@@ -145,7 +146,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-tangentdirectionalderivative)=
 ### Class function: TangentDirectionalDerivative
 
-[`TangentDirectionalDerivative(self, u, v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L448)
+[`TangentDirectionalDerivative(self, u, v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L449)
 
 - **class function description**: the derivative d/de K_T(u + e v) at e = 0 of the tangent stiffness at the displacements u in the direction v, a SciPy CSR matrix: the central difference of the element tangents with e max|v| = 1e-4 of the size of the mesh, exact to round-off for St. Venant-Kirchhoff (MaterialSolidBasic), whose tangent is quadratic in u, of the order e^2 for the other laws; with u = 0 the matrix of the modal derivatives, K_0 theta_ij = -TangentDirectionalDerivative(0, psi_j) psi_i
 
@@ -153,7 +154,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-geometricstiffness)=
 ### Class function: GeometricStiffness
 
-[`GeometricStiffness(self, stress)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L456)
+[`GeometricStiffness(self, stress)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L457)
 
 - **class function description**: the geometric stiffness K_G of a given stress, the part sum_g w_g (dN_i/dX . S_g dN_j/dX) I_3 of the tangent stiffness, with the second Piola-Kirchhoff stress S_g of each integration point, a SciPy CSR matrix; stress: one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per integration point (NumberOfIntegrationPoints), e.g. of IntegrationPointStresses or of a function of IntegrationPointPositions
 
@@ -161,7 +162,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-integrationpointstresses)=
 ### Class function: IntegrationPointStresses
 
-[`IntegrationPointStresses(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L467)
+[`IntegrationPointStresses(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L468)
 
 - **class function description**: the second Piola-Kirchhoff stress (Voigt: xx, yy, zz, yz, xz, xy) at the integration points of the displacements u, one row per point, the stress of GeometricStiffness
 
@@ -169,7 +170,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-integrationpointpositions)=
 ### Class function: IntegrationPointPositions
 
-[`IntegrationPointPositions(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L475)
+[`IntegrationPointPositions(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L476)
 
 - **class function description**: the reference positions of the integration points, one row of 3 per point, in the order of the stresses
 
@@ -177,7 +178,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-projectedelementforces)=
 ### Class function: ProjectedElementForces
 
-[`ProjectedElementForces(self, Psi, Q, elementNumbers = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L482)
+[`ProjectedElementForces(self, Psi, Q, elementNumbers = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L483)
 
 - **class function description**: the element forces projected on a basis, G[s m + i, k] = (Psi_e^T f_e(Psi_e q_s))_i of the elements e = elementNumbers[k] and the snapshots s, Psi_e the rows of the basis Psi (3n x m) of the nodes of element e, q_s the columns of Q (m x N_s); of all elements G @ ones is Psi^T f(Psi q_s) stacked over the snapshots: the matrix of the training of a hyper-reduction by element weights (ECSW), and with the sampled elements and their weights w, G @ w the hyper-reduced force
 - **input**:
@@ -190,7 +191,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-strainenergy)=
 ### Class function: StrainEnergy
 
-[`StrainEnergy(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L520)
+[`StrainEnergy(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L521)
 
 - **class function description**: the strain energy of the displacements u, whose gradient is InternalForces(u)
 

@@ -27,7 +27,8 @@ You can view and download this file on Github: [serialRobotUR5MultiTurn.py](http
 #           The robots are drawn with the meshes of the URDF, if the file of CommonData_git is found.
 #           See the section on the rotation of a joint over several turns in the general information of the joints.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

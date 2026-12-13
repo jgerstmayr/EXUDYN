@@ -17,7 +17,8 @@ You can view and download this file on Github: [symbolicUserItemsCreateExamplesT
 #           NodeRigidBodyRxyz, the node of the user rigid body. The positions and velocities of the nodes at the end
 #           of the simulation are compared, and the CPU times of both solvers printed.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

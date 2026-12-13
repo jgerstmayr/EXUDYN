@@ -12,7 +12,8 @@ You can view and download this file on Github: [NGsolveLinearFEM.py](https://git
 #
 # Details:  Linear FEM model using NGsolve and ObjectGenericODE2
 #
-# Author:   Johannes Gerstmayr, Joachim Schöberl 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Joachim Schöberl (Original co-implementation)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-10-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

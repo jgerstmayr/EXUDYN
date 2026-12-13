@@ -16,7 +16,8 @@ You can view and download this file on Github: [serialRobotFlexible.py](https://
 #           joints measured by Robot.AddSensors; the hand position and velocity of the rigid run are written to files
 #           and compared with the flexible run.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-16
 # Revised:  2021-07-09
 #

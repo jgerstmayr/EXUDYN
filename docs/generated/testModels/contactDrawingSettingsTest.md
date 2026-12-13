@@ -23,7 +23,8 @@ You can view and download this file on Github: [contactDrawingSettingsTest.py](h
 #           (d) the deprecated names forward to the new ones.
 #           The result is the number of failed checks plus the height of the ball of (a).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

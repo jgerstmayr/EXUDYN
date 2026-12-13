@@ -20,7 +20,8 @@ You can view and download this file on Github: [pathPlanningUR5.py](https://gith
 #           smallest distance of each robot to its obstacles is measured. The meshes of the UR5 come from the repository CommonData_git beside this one; without it
 #           the collision capsules are drawn.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-09
 # Revised:  2026-11-11
 #

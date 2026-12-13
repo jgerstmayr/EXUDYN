@@ -14,7 +14,8 @@ You can view and download this file on Github: [rigidBodySpringDamperIntrinsic.p
 #           by CreateRigidBodySpringDamper: a body on the ground in either order of the bodies, and two freely
 #           rotating bodies connected by it
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-11-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

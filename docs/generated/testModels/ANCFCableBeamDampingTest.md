@@ -11,7 +11,8 @@ You can view and download this file on Github: [ANCFCableBeamDampingTest.py](htt
 #
 # Details:  This is a test script that compares the axial and bending damping
 #           of the ANCF beam element with the ANCF 2D cable element.
-# Authors:  Johannes Gerstmayr and Sebastian Weyrer
+# Authors:  Johannes Gerstmayr (Original implementation / Maintainer / Prompting) and Sebastian Weyrer
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2026-03-23
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

@@ -15,7 +15,8 @@ You can view and download this file on Github: [geneticOptimizationSliderCrank.p
 #           if the system is unbalanced
 #           Use this example in combination with cmd: 'python -m exudyn monitor solution/geneticSliderCrank.txt'
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-12-07 (created)
 #           2021-01-10 (adapted for genetic optimization)
 #

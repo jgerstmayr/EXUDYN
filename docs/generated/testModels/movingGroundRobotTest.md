@@ -13,7 +13,8 @@ You can view and download this file on Github: [movingGroundRobotTest.py](https:
 # Details:  Test Example of a serial robot with redundant coordinates
 #           NOTE: more efficient version in serialRobotTSD.py and serialRobotKinematicTree.py using TorsionalSpringDamper
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-16
 # Revised:  2021-07-09
 #

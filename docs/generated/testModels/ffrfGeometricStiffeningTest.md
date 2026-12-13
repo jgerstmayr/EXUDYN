@@ -33,7 +33,8 @@ You can view and download this file on Github: [ffrfGeometricStiffeningTest.py](
 #           angles, against the rigid body, Euler parameters and the user functions of the FEM module. The result is a
 #           combination of the errors and frequency ratios.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

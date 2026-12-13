@@ -17,7 +17,8 @@ You can view and download this file on Github: [jointAxisFeatures.py](https://gi
 #           pendulum hanging from a universal joint (CreateGenericJoint with two free rotations), with a spring on
 #           each axis and a limit on one side of the second.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

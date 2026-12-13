@@ -12,7 +12,8 @@ You can view and download this file on Github: [computeODE2AEeigenvaluesTest.py]
 #
 # Details:  Test for computation of eigenvalues with ODE2 equations + algebraic joint constraints
 #
-# Author:   Michael Pieber, Johannes Gerstmayr
+# Author:   Michael Pieber, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-06-08
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

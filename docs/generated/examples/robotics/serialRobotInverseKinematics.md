@@ -12,7 +12,8 @@ You can view and download this file on Github: [serialRobotInverseKinematics.py]
 #
 # Details:  Example of a serial robot with minimal coordinates using the inverse kinematics Funcion of Exudyn
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-03-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

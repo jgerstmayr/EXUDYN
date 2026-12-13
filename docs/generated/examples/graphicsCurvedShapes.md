@@ -30,7 +30,8 @@ You can view and download this file on Github: [graphicsCurvedShapes.py](https:/
 #           - CTRL+R (raytracer): the same shapes, the spheres exact; with transparent faces as well;
 #           - SPACE: the body rotates, its surface, rims and ring move together.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -12,7 +12,8 @@ You can view and download this file on Github: [ANCFmovingRigidbody.py](https://
 #
 # Details:  ANCF ALE Cable2D test including a moving rigid body
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-10-15
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

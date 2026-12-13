@@ -6,13 +6,14 @@
 Advanced utility functions only depending on numpy or specified exudyn modules;
 Here, we gather special functions, which are depending on other modules and do not fit into exudyn.utilities as they cannot be imported e.g. in rigidBodyUtilities
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2023-01-06 (created)
 
 (sec-advancedutilities-plotlinecode)=
 ## Function: PlotLineCode
 
-[`PlotLineCode(index)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L40)
+[`PlotLineCode(index)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L41)
 
 - **function description**: helper functions for matplotlib, returns a list of 28 line codes to be used in plot, e.g. 'r-' for red solid line
 - **input**: index in range(0:28)
@@ -22,7 +23,7 @@ Here, we gather special functions, which are depending on other modules and do n
 (sec-advancedutilities-findobjectindex)=
 ## Function: FindObjectIndex
 
-[`FindObjectIndex(i, globalVariables)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L67)
+[`FindObjectIndex(i, globalVariables)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L68)
 
 - **function description**: simple function to find object index i within the local or global scope of variables
 - **input**: i, the integer object number and  globalVariables=globals()
@@ -39,7 +40,7 @@ Here, we gather special functions, which are depending on other modules and do n
 (sec-advancedutilities-findnodeindex)=
 ## Function: FindNodeIndex
 
-[`FindNodeIndex(i, globalVariables)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L87)
+[`FindNodeIndex(i, globalVariables)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L88)
 
 - **function description**: simple function to find node index i within the local or global scope of variables
 - **input**: i, the integer node number and  globalVariables=globals()
@@ -56,7 +57,7 @@ Here, we gather special functions, which are depending on other modules and do n
 (sec-advancedutilities-islistorarray)=
 ## Function: IsListOrArray
 
-[`IsListOrArray(data, checkIfNoneEmpty = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L107)
+[`IsListOrArray(data, checkIfNoneEmpty = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L108)
 
 - **function description**: checks, if data is of type list or np.array; used in functions to check input data
 - **input**:
@@ -68,7 +69,7 @@ Here, we gather special functions, which are depending on other modules and do n
 (sec-advancedutilities-raisetypeerror)=
 ## Function: RaiseTypeError
 
-[`RaiseTypeError(where = '', argumentName = '', received = None, expectedType = None, dim = None, cols = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L149)
+[`RaiseTypeError(where = '', argumentName = '', received = None, expectedType = None, dim = None, cols = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L150)
 
 - **function description**: internal function which is used to raise common errors in case of wrong types; dim is used for vectors and square matrices, cols is used for non-square matrices
 
@@ -79,7 +80,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isnone)=
 ## Function: IsNone
 
-[`IsNone(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L183)
+[`IsNone(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L184)
 
 - **function description**: return True, if x is None; works also for numpy arrays or structures
 
@@ -87,7 +88,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isnotnone)=
 ## Function: IsNotNone
 
-[`IsNotNone(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L188)
+[`IsNotNone(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L189)
 
 - **function description**: return True, if x is not None; works also for numpy arrays or structures
 
@@ -98,7 +99,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidbool)=
 ## Function: IsValidBool
 
-[`IsValidBool(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L193)
+[`IsValidBool(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L194)
 
 - **function description**: return True, if x is int, float, np.double, np.integer or similar types that can be automatically casted to pybind11
 
@@ -106,7 +107,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidrealint)=
 ## Function: IsValidRealInt
 
-[`IsValidRealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L203)
+[`IsValidRealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L204)
 
 - **function description**: return True, if x is int, float, np.double, np.integer or similar types that can be automatically casted to pybind11
 
@@ -114,7 +115,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidint)=
 ## Function: IsValidInt
 
-[`IsValidInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L214)
+[`IsValidInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L215)
 
 - **function description**: return True, if x is int, np.integer or similar types that can be automatically casted to pybind11
 
@@ -125,7 +126,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidprealint)=
 ## Function: IsValidPRealInt
 
-[`IsValidPRealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L223)
+[`IsValidPRealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L224)
 
 - **function description**: return True, if x is valid Real/Int and positive
 
@@ -133,7 +134,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidurealint)=
 ## Function: IsValidURealInt
 
-[`IsValidURealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L230)
+[`IsValidURealInt(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L231)
 
 - **function description**: return True, if x is valid Real/Int and unsigned (non-negative)
 
@@ -141,7 +142,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isreal)=
 ## Function: IsReal
 
-[`IsReal(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L237)
+[`IsReal(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L238)
 
 - **function description**: return True, if x is any python or numpy float type; could also be called IsFloat(), but Real has special meaning in Exudyn
 
@@ -149,7 +150,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isinteger)=
 ## Function: IsInteger
 
-[`IsInteger(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L245)
+[`IsInteger(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L246)
 
 - **function description**: return True, if x is any python or numpy float type
 
@@ -157,7 +158,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvector)=
 ## Function: IsVector
 
-[`IsVector(v, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L253)
+[`IsVector(v, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L254)
 
 - **function description**: check if v is a valid vector with floats or ints; if expectedSize!=None, the length is also checked
 
@@ -165,7 +166,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isintvector)=
 ## Function: IsIntVector
 
-[`IsIntVector(v, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L268)
+[`IsIntVector(v, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L269)
 
 - **function description**: check if v is a valid vector with floats or ints; if expectedSize!=None, the length is also checked
 
@@ -173,7 +174,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-issquarematrix)=
 ## Function: IsSquareMatrix
 
-[`IsSquareMatrix(m, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L284)
+[`IsSquareMatrix(m, expectedSize = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L285)
 
 - **function description**: check if v is a valid vector with floats or ints; if expectedSize!=None, the length is also checked
 
@@ -181,7 +182,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidobjectindex)=
 ## Function: IsValidObjectIndex
 
-[`IsValidObjectIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L302)
+[`IsValidObjectIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L303)
 
 - **function description**: return True, if x is valid exudyn object index
 
@@ -189,7 +190,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidnodeindex)=
 ## Function: IsValidNodeIndex
 
-[`IsValidNodeIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L309)
+[`IsValidNodeIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L310)
 
 - **function description**: return True, if x is valid exudyn node index
 
@@ -197,7 +198,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isvalidmarkerindex)=
 ## Function: IsValidMarkerIndex
 
-[`IsValidMarkerIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L316)
+[`IsValidMarkerIndex(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L317)
 
 - **function description**: return True, if x is valid exudyn marker index
 
@@ -205,7 +206,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-isemptylist)=
 ## Function: IsEmptyList
 
-[`IsEmptyList(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L323)
+[`IsEmptyList(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L324)
 
 - **function description**: return True, if x is an empty list (or empty list converted from numpy array), otherwise return False
 
@@ -213,7 +214,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 (sec-advancedutilities-fillinsubmatrix)=
 ## Function: FillInSubMatrix
 
-[`FillInSubMatrix(subMatrix, destinationMatrix, destRow, destColumn)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L332)
+[`FillInSubMatrix(subMatrix, destinationMatrix, destRow, destColumn)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L333)
 
 - **function description**: fill submatrix into given destinationMatrix; all matrices must be numpy arrays
 - **input**:
@@ -231,7 +232,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 (sec-advancedutilities-sweepsin)=
 ## Function: SweepSin
 
-[`SweepSin(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L363)
+[`SweepSin(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L364)
 
 - **function description**: compute sin sweep at given time t
 - **input**:
@@ -248,7 +249,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGener
 (sec-advancedutilities-sweepcos)=
 ## Function: SweepCos
 
-[`SweepCos(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L378)
+[`SweepCos(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L379)
 
 - **function description**: compute cos sweep at given time t
 - **input**:
@@ -265,7 +266,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3
 (sec-advancedutilities-frequencysweep)=
 ## Function: FrequencySweep
 
-[`FrequencySweep(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L393)
+[`FrequencySweep(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L394)
 
 - **function description**: frequency according to given sweep functions SweepSin, SweepCos
 - **input**:
@@ -282,7 +283,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGener
 (sec-advancedutilities-smoothstep)=
 ## Function: SmoothStep
 
-[`SmoothStep(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L407)
+[`SmoothStep(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L408)
 
 - **function description**: step function with smooth transition from value0 to value1; transition is computed with cos function
 - **input**:
@@ -300,7 +301,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-advancedutilities-smoothstepderivative)=
 ## Function: SmoothStepDerivative
 
-[`SmoothStepDerivative(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L430)
+[`SmoothStepDerivative(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L431)
 
 - **function description**: derivative of SmoothStep using same arguments
 - **input**:
@@ -318,7 +319,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-indexfromvalue)=
 ## Function: IndexFromValue
 
-[`IndexFromValue(data, value, tolerance = 1e-7, assumeConstantSampleRate = False, rangeWarning = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L450)
+[`IndexFromValue(data, value, tolerance = 1e-7, assumeConstantSampleRate = False, rangeWarning = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L451)
 
 - **function description**: get index from value in given data vector (numpy array); usually used to get specific index of time vector; this function is slow (linear search), if sampling rate is non-constant; otherwise set assumeConstantSampleRate=True!
 - **input**:
@@ -333,7 +334,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-roundmatrix)=
 ## Function: RoundMatrix
 
-[`RoundMatrix(matrix, treshold = 1e-14)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L493)
+[`RoundMatrix(matrix, treshold = 1e-14)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L494)
 
 - **function description**: set all entries in matrix to zero which are smaller than given treshold; operates directly on matrix
 - **input**: matrix as np.array, treshold as positive value
@@ -343,7 +344,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-convertscipysparsetodict)=
 ## Function: ConvertScipySparseToDict
 
-[`ConvertScipySparseToDict(sparseMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L510)
+[`ConvertScipySparseToDict(sparseMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L511)
 
 - **function description**: Function to convert a scipy sparse matrix to a dictionary
 
@@ -351,7 +352,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-convertdicttoscipysparse)=
 ## Function: ConvertDictToScipySparse
 
-[`ConvertDictToScipySparse(sparseDict)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L525)
+[`ConvertDictToScipySparse(sparseDict)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L526)
 
 - **function description**: Function to convert a dictionary back to a scipy sparse matrix
 
@@ -359,7 +360,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-savedicttohdf5)=
 ## Function: SaveDictToHDF5
 
-[`SaveDictToHDF5(fileName, dataDict, compression = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L571)
+[`SaveDictToHDF5(fileName, dataDict, compression = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L572)
 
 - **function description**: recursively saves a hierarchical dictionary dataDict to a HDF5 file with given fileName; limitations for certain types and Python or symbolic user functions
 - **input**:
@@ -375,7 +376,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePist
 (sec-advancedutilities-loaddictfromhdf5)=
 ## Function: LoadDictFromHDF5
 
-[`LoadDictFromHDF5(fileName, callerGlobals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L701)
+[`LoadDictFromHDF5(fileName, callerGlobals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L702)
 
 - **function description**: recursively loads a hierarchical dictionary from a HDF5 file with given fileName
 - **input**:
@@ -390,7 +391,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loa
 (sec-advancedutilities-convertfunctiontosymbolic)=
 ## Function: ConvertFunctionToSymbolic
 
-[`ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L960)
+[`ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L961)
 
 - **function description**: Internal function to convert a Python user function into a dictionary containing the symbolic representation
 - **input**:
@@ -408,7 +409,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loa
 (sec-advancedutilities-createsymbolicuserfunction)=
 ## Function: CreateSymbolicUserFunction
 
-[`CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1197)
+[`CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1198)
 
 - **function description**: Helper function to convert a Python user function into a symbolic user function
 - **input**:
@@ -447,7 +448,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSp
 (sec-advancedutilities-createtcpipconnection)=
 ## Function: CreateTCPIPconnection
 
-[`CreateTCPIPconnection(sendSize, receiveSize, IPaddress = '127.0.0.1', port = 52421, bigEndian = False, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1343)
+[`CreateTCPIPconnection(sendSize, receiveSize, IPaddress = '127.0.0.1', port = 52421, bigEndian = False, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1344)
 
 - **function description**: function which has to be called before simulation to setup TCP/IP socket (server) for sending and receiving data; can be used to communicate with other Python interpreters or for communication with MATLAB/Simulink
 - **input**:
@@ -503,7 +504,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-tcpipsendreceive)=
 ## Function: TCPIPsendReceive
 
-[`TCPIPsendReceive(TCPIPobject, sendData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1414)
+[`TCPIPsendReceive(TCPIPobject, sendData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1415)
 
 - **function description**: call this function at every simulation step at which you intend to communicate with other programs via TCPIP; e.g., call this function in preStepUserFunction of a mbs model
 - **input**:
@@ -527,7 +528,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-closetcpipconnection)=
 ## Function: CloseTCPIPconnection
 
-[`CloseTCPIPconnection(TCPIPobject)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1442)
+[`CloseTCPIPconnection(TCPIPobject)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1443)
 
 - **function description**: close a previously created TCPIP connection
 
@@ -563,7 +564,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-parameterlayout-size)=
 ### Class function: Size
 
-[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1271)
+[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1272)
 
 - **class function description**: The length of the parameter vector.
 - **output**: the sum of the sizes of the entries
@@ -572,7 +573,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-parameterlayout-tovector)=
 ### Class function: ToVector
 
-[`ToVector(self, values)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1279)
+[`ToVector(self, values)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1280)
 
 - **class function description**: The parameter vector of named quantities.
 - **input**:
@@ -583,7 +584,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-parameterlayout-todict)=
 ### Class function: ToDict
 
-[`ToDict(self, parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1303)
+[`ToDict(self, parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1304)
 
 - **class function description**: The named quantities of a parameter vector.
 - **input**:

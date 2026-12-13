@@ -17,7 +17,8 @@ You can view and download this file on Github: [genericDAESymbolicTest.py](https
 #           of the ODE2 and ODE1 rows agree to the accuracy of the differences, the solutions of the implicit solver to
 #           the Newton tolerance. The result is the final ODE2 coordinates plus the number of checks that pass.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

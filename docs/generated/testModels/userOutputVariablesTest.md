@@ -18,7 +18,8 @@ You can view and download this file on Github: [userOutputVariablesTest.py](http
 #           does not provide is refused.
 #           Run alone, it draws the user bodies with their graphicsData and opens the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

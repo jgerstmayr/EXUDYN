@@ -17,7 +17,8 @@ You can view and download this file on Github: [genericDAETest.py](https://githu
 #           SolveGeneralizedAlpha of the same equations written with numpy. The result is the number of comparisons
 #           that pass plus the final coordinate of the coupled system.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

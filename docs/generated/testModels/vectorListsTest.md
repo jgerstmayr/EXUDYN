@@ -14,7 +14,8 @@ You can view and download this file on Github: [vectorListsTest.py](https://gith
 #           (#3512): a for loop and list() run over the items and stop at the end, an index out of range raises
 #           IndexError, and a list is built from a list of its own type as an independent copy. It simulates nothing.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-14
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

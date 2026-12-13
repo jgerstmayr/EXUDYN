@@ -21,7 +21,8 @@ You can view and download this file on Github: [CMSexampleCourseNative.py](https
 #           and chamfers of 2 mm at the bolt and the hole of CMSexampleCourse.py are left out; the interfaces are the
 #           cylinders of the bolt and the hole without the 2 mm at their ends, as there
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

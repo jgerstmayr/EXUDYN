@@ -17,7 +17,8 @@ You can view and download this file on Github: [SliderCrank2DTest.py](https://gi
 #           result is that difference and its reference solution is 0 (#2632). Run directly, the
 #           SolutionViewer shows the slider-crank of the index 2 solution.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-11-01, reworked 2026-09-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

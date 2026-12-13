@@ -16,7 +16,8 @@ You can view and download this file on Github: [inactiveBodiesTest.py](https://g
 #           with the mass inverse per body. Its own outputs work, the system energy skips it, and activated by
 #           SetObjectParameter it adds its mass again. Run directly, the SolutionViewer shows the motion.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

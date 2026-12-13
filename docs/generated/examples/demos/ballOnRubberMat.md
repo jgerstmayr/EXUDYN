@@ -22,7 +22,8 @@ You can view and download this file on Github: [ballOnRubberMat.py](https://gith
 #           Printed after the run: the velocity of the ball and its circumferential velocity omega r at the end, equal
 #           when it rolls without slip, and the dent under the ball against the Hertz estimate of an elastic half space.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

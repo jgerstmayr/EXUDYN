@@ -14,7 +14,8 @@ You can view and download this file on Github: [InverseKinematicsNumericalExampl
 #           (Levenberg-Marquardt) finds the joint coordinates of a tool pose, starting from another configuration;
 #           the analytic inverse kinematics of the UR geometry gives all solutions of the same pose.
 #
-# Author:   Peter Manzel; Johannes Gerstmayr
+# Author:   Peter Manzel; Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-07-15
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -5,14 +5,15 @@
 
 Lie group methods and formulas for Lie group integration.
 
-- **Author**: Stefan Holzinger, Johannes Gerstmayr
+- **Author**: Stefan Holzinger, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-09-11
 - **References**: For details on Lie group methods used here, see the references [Henderson1977; Simo1988; Bruels2011; Sonneville2014; Sonneville2017; Terze2016; Mueller2017]. Lie group methods for rotation vector are described in Holzinger and Gerstmayr [HolzingerGerstmayr2020; Holzinger2021].
 
 (sec-liegroupbasics-sinc)=
 ## Function: Sinc
 
-[`Sinc(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L47)
+[`Sinc(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L48)
 
 - **function description**: compute the cardinal sine function in radians
 - **input**: scalar float or int value
@@ -23,7 +24,7 @@ Lie group methods and formulas for Lie group integration.
 (sec-liegroupbasics-cot)=
 ## Function: Cot
 
-[`Cot(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L65)
+[`Cot(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L66)
 
 - **function description**: compute the cotangent function cot(x)=1/tan(x) in radians
 - **input**: scalar float or int value
@@ -34,7 +35,7 @@ Lie group methods and formulas for Lie group integration.
 (sec-liegroupbasics-r3xso3matrix2rotationmatrix)=
 ## Function: R3xSO3Matrix2RotationMatrix
 
-[`R3xSO3Matrix2RotationMatrix(G)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L78)
+[`R3xSO3Matrix2RotationMatrix(G)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L79)
 
 - **function description**: computes 3x3 rotation matrix from 7x7 R3xSO(3) matrix, see [Bruels2011]
 - **input**:
@@ -46,7 +47,7 @@ Lie group methods and formulas for Lie group integration.
 (sec-liegroupbasics-r3xso3matrix2translation)=
 ## Function: R3xSO3Matrix2Translation
 
-[`R3xSO3Matrix2Translation(G)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L91)
+[`R3xSO3Matrix2Translation(G)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L92)
 
 - **function description**: computes translation part of R3xSO(3) matrix, see [Bruels2011]
 - **input**:
@@ -58,7 +59,7 @@ Lie group methods and formulas for Lie group integration.
 (sec-liegroupbasics-r3xso3matrix)=
 ## Function: R3xSO3Matrix
 
-[`R3xSO3Matrix(x, R)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L104)
+[`R3xSO3Matrix(x, R)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L105)
 
 - **function description**: builds 7x7 matrix as element of the Lie group R3xSO(3), see [Bruels2011]
 - **input**:
@@ -71,7 +72,7 @@ Lie group methods and formulas for Lie group integration.
 (sec-liegroupbasics-expso3)=
 ## Function: ExpSO3
 
-[`ExpSO3(Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L133)
+[`ExpSO3(Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L134)
 
 - **function description**: compute the matrix exponential map on the Lie group SO(3), see [Mueller2017]; computed in C++ by exudyn.cUtilities.ExpSO3
 - **input**: 3D rotation vector as np.array
@@ -85,7 +86,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-liegroupbasics-exps3)=
 ## Function: ExpS3
 
-[`ExpS3(Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L146)
+[`ExpS3(Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L147)
 
 - **function description**: compute the quaternion exponential map on the Lie group S(3), see [Terze2016; Mueller2017]
 - **input**: 3D rotation vector as np.array
@@ -96,7 +97,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-liegroupbasics-logso3)=
 ## Function: LogSO3
 
-[`LogSO3(R)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L163)
+[`LogSO3(R)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L164)
 
 - **function description**: compute the matrix logarithmic map on the Lie group SO(3); computed in C++ by exudyn.cUtilities.LogSO3
 - **input**: 3x3 rotation matrix as np.array
@@ -111,7 +112,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-liegroupbasics-texpso3)=
 ## Function: TExpSO3
 
-[`TExpSO3(Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L196)
+[`TExpSO3(Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L197)
 
 - **function description**: compute the tangent operator corresponding to ExpSO3, see [Bruels2011]
 - **input**: 3D rotation vector as np.array
@@ -122,7 +123,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-liegroupbasics-texpso3inv)=
 ## Function: TExpSO3Inv
 
-[`TExpSO3Inv(Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L224)
+[`TExpSO3Inv(Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L225)
 
 - **function description**: compute the inverse of the tangent operator TExpSO3, see [Sonneville2014] this function was improved, see coordinateMaps.pdf by Stefan Holzinger
 - **input**: 3D rotation vector as np.array
@@ -133,7 +134,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-liegroupbasics-expse3)=
 ## Function: ExpSE3
 
-[`ExpSE3(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L253)
+[`ExpSE3(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L254)
 
 - **function description**: compute the matrix exponential map on the Lie group SE(3), see [Bruels2011]
 - **input**: 6D incremental motion vector as np.array
@@ -147,7 +148,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-logse3)=
 ## Function: LogSE3
 
-[`LogSE3(H)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L270)
+[`LogSE3(H)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L271)
 
 - **function description**: compute the matrix logarithm on the Lie group SE(3), see [Sonneville2014]
 - **input**: 4x4 homogeneous transformation matrix as np.array
@@ -161,7 +162,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-texpse3)=
 ## Function: TExpSE3
 
-[`TExpSE3(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L291)
+[`TExpSE3(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L292)
 
 - **function description**: compute the tangent operator corresponding to ExpSE3, see [Bruels2011]
 - **input**: 6D incremental motion vector as np.array
@@ -173,7 +174,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-texpse3inv)=
 ## Function: TExpSE3Inv
 
-[`TExpSE3Inv(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L344)
+[`TExpSE3Inv(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L345)
 
 - **function description**: compute the inverse of tangent operator TExpSE3, see [Sonneville2014]
 - **input**: 6D incremental motion vector as np.array
@@ -185,7 +186,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-expr3xso3)=
 ## Function: ExpR3xSO3
 
-[`ExpR3xSO3(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L384)
+[`ExpR3xSO3(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L385)
 
 - **function description**: compute the matrix exponential map on the Lie group R3xSO(3), see [Bruels2011]
 - **input**: 6D incremental motion vector as np.array
@@ -196,7 +197,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-texpr3xso3)=
 ## Function: TExpR3xSO3
 
-[`TExpR3xSO3(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L400)
+[`TExpR3xSO3(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L401)
 
 - **function description**: compute the tangent operator corresponding to ExpR3xSO3, see [Bruels2011]
 - **input**: 6D incremental motion vector as np.array
@@ -207,7 +208,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-texpr3xso3inv)=
 ## Function: TExpR3xSO3Inv
 
-[`TExpR3xSO3Inv(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L415)
+[`TExpR3xSO3Inv(x)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L416)
 
 - **function description**: compute the inverse of tangent operator TExpR3xSO3
 - **input**: 6D incremental motion vector as np.array
@@ -218,7 +219,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-compositionruledirectproductr3ands3)=
 ## Function: CompositionRuleDirectProductR3AndS3
 
-[`CompositionRuleDirectProductR3AndS3(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L442)
+[`CompositionRuleDirectProductR3AndS3(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L443)
 
 - **function description**: compute composition operation for pairs in the Lie group R3xS3
 - **input**:
@@ -231,7 +232,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-compositionrulesemidirectproductr3ands3)=
 ## Function: CompositionRuleSemiDirectProductR3AndS3
 
-[`CompositionRuleSemiDirectProductR3AndS3(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L469)
+[`CompositionRuleSemiDirectProductR3AndS3(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L470)
 
 - **function description**: compute composition operation for pairs in the Lie group R3 semiTimes S3 (corresponds to SE(3))
 - **input**:
@@ -244,7 +245,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-compositionruledirectproductr3andr3rotvec)=
 ## Function: CompositionRuleDirectProductR3AndR3RotVec
 
-[`CompositionRuleDirectProductR3AndR3RotVec(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L497)
+[`CompositionRuleDirectProductR3AndR3RotVec(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L498)
 
 - **function description**: compute composition operation for pairs in the group obtained from the direct product of R3 and R3, see [HolzingerGerstmayr2020] the rotation vector is used as rotation parametrizations this composition operation can be used in formulations which represent the translational velocities in the global (inertial) frame
 - **input**:
@@ -257,7 +258,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotvec)=
 ## Function: CompositionRuleSemiDirectProductR3AndR3RotVec
 
-[`CompositionRuleSemiDirectProductR3AndR3RotVec(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L526)
+[`CompositionRuleSemiDirectProductR3AndR3RotVec(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L527)
 
 - **function description**: compute composition operation for pairs in the group obtained from the direct product of R3 and R3. the rotation vector is used as rotation parametrizations this composition operation can be used in formulations which represent the translational velocities in the local (body-attached) frame
 - **input**:
@@ -270,7 +271,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-compositionruledirectproductr3andr3rotxyzangles)=
 ## Function: CompositionRuleDirectProductR3AndR3RotXYZAngles
 
-[`CompositionRuleDirectProductR3AndR3RotXYZAngles(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L556)
+[`CompositionRuleDirectProductR3AndR3RotXYZAngles(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L557)
 
 - **function description**: compute composition operation for pairs in the group obtained from the direct product of R3 and R3. Cardan-Tait/Bryan (CTB) angles are used as rotation parametrizations this composition operation can be used in formulations which represent the translational velocities in the global (inertial) frame
 - **input**:
@@ -283,7 +284,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-compositionrulesemidirectproductr3andr3rotxyzangles)=
 ## Function: CompositionRuleSemiDirectProductR3AndR3RotXYZAngles
 
-[`CompositionRuleSemiDirectProductR3AndR3RotXYZAngles(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L585)
+[`CompositionRuleSemiDirectProductR3AndR3RotXYZAngles(q0, incrementalMotionVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L586)
 
 - **function description**: compute composition operation for pairs in the group obtained from the direct product of R3 and R3. Cardan-Tait/Bryan (CTB) angles are used as rotation parametrizations this composition operation can be used in formulations which represent the translational velocities in the local (body-attached) frame
 - **input**:
@@ -296,7 +297,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-compositionruleforeulerparameters)=
 ## Function: CompositionRuleForEulerParameters
 
-[`CompositionRuleForEulerParameters(q, p)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L615)
+[`CompositionRuleForEulerParameters(q, p)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L616)
 
 - **function description**: compute composition operation for Euler parameters (unit quaternions) this composition operation is quaternion multiplication, see [Terze2016]
 - **input**:
@@ -309,7 +310,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-liegroupbasics-compositionruleforrotationvectors)=
 ## Function: CompositionRuleForRotationVectors
 
-[`CompositionRuleForRotationVectors(v0, Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L636)
+[`CompositionRuleForRotationVectors(v0, Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L637)
 
 - **function description**: compute composition operation for rotation vectors v0 and Omega, see [Holzinger2021] The composed vector is NOT mapped into the principal range: its norm lies in [0, 2*pi] and may therefore exceed pi. It always describes the correct rotation - ExpSO3 of it is the intended rotation matrix - but it need not be the shortest representative of it. Composing pi*n with itself, for example, gives a vector of norm 2*pi rather than 0; both are the identity rotation. This matches the C++ implementation EXUlie::CompositionRotationVector (src/Linalg/RigidBodyMath.h), which is the verified one used by the Lie group integrator, and is a deliberate decision: the formulas accept and pass on such noise rather than snapping to a boundary, which keeps every existing result unchanged. A caller who needs the principal range must map it - for a norm w > pi, use (2*pi - w) about the negated axis. Note also that accuracy degrades towards w = 2*pi, which is the singularity of the tangent operator: TExpSO3Inv() returns entries of order 1e15 there. Composing pi*n with itself is exact to about 1e-15 for any axis n; small rotation increments are kept down to the precision of the rotation vector.
 - **input**:
@@ -325,7 +326,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`implicitRun
 (sec-liegroupbasics-compositionrulerotxyzanglesrotationvector)=
 ## Function: CompositionRuleRotXYZAnglesRotationVector
 
-[`CompositionRuleRotXYZAnglesRotationVector(alpha0, Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L679)
+[`CompositionRuleRotXYZAnglesRotationVector(alpha0, Omega)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/lieGroupBasics.py#L680)
 
 - **function description**: compute composition operation for RotXYZ angles, see [Holzinger2021]
 - **input**:

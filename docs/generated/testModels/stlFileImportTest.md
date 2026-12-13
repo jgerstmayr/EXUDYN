@@ -17,7 +17,8 @@ You can view and download this file on Github: [stlFileImportTest.py](https://gi
 #           inertia rotated by Aoff; a file with its triangles inward is turned outward by orientTriangles. The result
 #           is the number of checks that pass plus the mass and the trace of the inertia.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

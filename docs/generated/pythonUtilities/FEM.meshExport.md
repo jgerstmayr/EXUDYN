@@ -6,7 +6,8 @@
 The export of a FEMmodel to the input files of other programs: an Abaqus input file of the mesh, its sets
 and materials (the mixin _MeshExportMixin of FEMmodel).
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-12-08
 
 (sec-module-fem.meshexport-class-femmodel)=
@@ -18,7 +19,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-exporttoabaqusinputfile)=
 ### Class function: ExportToAbaqusInputFile
 
-[`ExportToAbaqusInputFile(self, fileName, partName = 'Part-1', numberOfFrequencies = 0, matrixOutput = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshExport.py#L37)
+[`ExportToAbaqusInputFile(self, fileName, partName = 'Part-1', numberOfFrequencies = 0, matrixOutput = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshExport.py#L38)
 
 - **class function description**: write the mesh as an Abaqus input file, to compute or check it in Abaqus: the part partName with the nodes (labels 1, 2, ...), one *Element block per block and element type of elements (element labels 1, 2, ... in the order of GetSolidElements, of all blocks), the node sets as *Nset, the element sets as *Elset, the surface sets as *Surface of type ELEMENT (the faces 0, 1, ... as S1, S2, ...), the materials of SetMaterial as *Material with *Density and *Elastic and a *Solid Section per material; an assembly with one instance partName-1 without transformation; optionally a step of the eigenfrequencies and a step that writes the mass and stiffness matrices, which ImportFromAbaqusInputFile, ReadMassMatrixFromAbaqus and ReadStiffnessMatrixFromAbaqus read back
 - **input**:

@@ -28,7 +28,8 @@ You can view and download this file on Github: [ANCFThinPlateCantileverTest.py](
 #           SolutionViewer. From 16 elements on, the error stays at 3e-5, the axial strain P/(EA) of the strip,
 #           which the inextensible elastica does not have.
 #
-# Author:   Michael Pieber
+# Author:   Michael Pieber (Design / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

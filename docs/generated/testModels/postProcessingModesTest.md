@@ -19,7 +19,8 @@ You can view and download this file on Github: [postProcessingModesTest.py](http
 #           The result is 1e-3 times the largest stress of the first mode over its eigenvalue and the number of failed
 #           checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

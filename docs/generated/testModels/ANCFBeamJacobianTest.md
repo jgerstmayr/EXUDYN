@@ -17,7 +17,8 @@ You can view and download this file on Github: [ANCFBeamJacobianTest.py](https:/
 #           solved statically with this Jacobian. The result is the tip position plus the number of Jacobian
 #           comparisons that pass.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

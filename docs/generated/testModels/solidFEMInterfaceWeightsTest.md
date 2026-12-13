@@ -17,7 +17,8 @@ You can view and download this file on Github: [solidFEMInterfaceWeightsTest.py]
 #           face as the beam does, which the weights of the corner triangles alone missed by 5 percent. The result is
 #           the rotation of the tip face over that of the beam plus the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

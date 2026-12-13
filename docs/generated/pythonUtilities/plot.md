@@ -5,14 +5,15 @@
 
 Plot utility functions based on matplotlib, including plotting of sensors and FFT.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-09-16 (created)
 - **Notes**: For a list of plot colors useful for matplotlib, see also advancedUtilities.PlotLineCode(...)
 
 (sec-plot-storeplotwindowgeometry)=
 ## Function: StorePlotWindowGeometry
 
-[`StorePlotWindowGeometry()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L115)
+[`StorePlotWindowGeometry()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L116)
 
 - **function description**: Store where the plot windows are now, so that the next run opens them there.
 - **output**: the number of windows that were stored
@@ -31,7 +32,7 @@ Plot utility functions based on matplotlib, including plotting of sensors and FF
 (sec-plot-plotwindowgeometries)=
 ## Function: PlotWindowGeometries
 
-[`PlotWindowGeometries()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L154)
+[`PlotWindowGeometries()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L155)
 
 - **function description**: The plot windows that are open, with where they are.
 - **output**: a list of (name, 'WIDTHxHEIGHT+X+Y'), one per open PlotSensor window, under the name its geometry is stored by - which is how the store positions button of the settings dialog lists and stores them together with the other windows
@@ -40,7 +41,7 @@ Plot utility functions based on matplotlib, including plotting of sensors and FF
 (sec-plot-parseoutputfileheader)=
 ## Function: ParseOutputFileHeader
 
-[`ParseOutputFileHeader(lines)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L262)
+[`ParseOutputFileHeader(lines)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L263)
 
 - **function description**: parse header of output file (solution file, sensor file, genetic optimization output, ...) given in file.readlines() format
 - **output**: return dictionary with 'type'=['sensor','solution','geneticOptimization','parameterVariation'], 'variableType' containing variable types, 'variableRanges' containing ranges for parameter variation
@@ -49,7 +50,7 @@ Plot utility functions based on matplotlib, including plotting of sensors and FF
 (sec-plot-plotsensordefaults)=
 ## Function: PlotSensorDefaults
 
-[`PlotSensorDefaults()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L353)
+[`PlotSensorDefaults()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L354)
 
 - **function description**: returns structure with default values for PlotSensor which can be modified once to be set for all later calls of PlotSensor
 
@@ -75,7 +76,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-plot-plotsensor)=
 ## Function: PlotSensor
 
-[`PlotSensor(mbs, sensorNumbers = [], components = 0, xLabel = None, yLabel = None, labels = [], colorCodeOffset = 0, newFigure = True, closeAll = False, componentsX = [], title = '', figureName = '', fontSize = None, colors = None, lineStyles = None, lineWidths = None, markerStyles = None, markerSizes = None, markerDensity = None, rangeX = [], rangeY = [], majorTicksX = None, majorTicksY = None, offsets = [], factors = [], subPlot = [], sizeInches = None, fileName = '', useXYZcomponents = True, legendArgs = None, **kwargs) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L372)
+[`PlotSensor(mbs, sensorNumbers = [], components = 0, xLabel = None, yLabel = None, labels = [], colorCodeOffset = 0, newFigure = True, closeAll = False, componentsX = [], title = '', figureName = '', fontSize = None, colors = None, lineStyles = None, lineWidths = None, markerStyles = None, markerSizes = None, markerDensity = None, rangeX = [], rangeY = [], majorTicksX = None, majorTicksY = None, offsets = [], factors = [], subPlot = [], sizeInches = None, fileName = '', useXYZcomponents = True, legendArgs = None, **kwargs) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L373)
 
 - **function description**: Helper function for direct and easy visualization of sensor outputs, without need for loading text files, etc.; PlotSensor can be used to simply plot, e.g., the measured x-Position over time in a figure. PlotSensor provides an interface to matplotlib (which needs to be installed). Default values of many function arguments can be changed using the exudyn.plot function PlotSensorDefaults(), see there for usage.
 - **input**:
@@ -154,7 +155,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-plot-plotfft)=
 ## Function: PlotFFT
 
-[`PlotFFT(frequency, data, xLabel = 'frequency', yLabel = 'magnitude', label = '', freqStart = 0, freqEnd = -1, logScaleX = True, logScaleY = True, majorGrid = True, minorGrid = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L935)
+[`PlotFFT(frequency, data, xLabel = 'frequency', yLabel = 'magnitude', label = '', freqStart = 0, freqEnd = -1, logScaleX = True, logScaleY = True, majorGrid = True, minorGrid = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L936)
 
 - **function description**: plot fft spectrum of signal
 - **input**:
@@ -178,7 +179,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 (sec-plot-plotcampbelldiagram)=
 ## Function: PlotCampbellDiagram
 
-[`PlotCampbellDiagram(campbellDiagram, orders = (1,), speedUnit = 'rpm', showDamping = False, figureName = '', fileName = '', closeAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L996)
+[`PlotCampbellDiagram(campbellDiagram, orders = (1,), speedUnit = 'rpm', showDamping = False, figureName = '', fileName = '', closeAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L997)
 
 - **function description**: the Campbell diagram of ComputeCampbellDiagram of exudyn.analysis.rotordynamics: the eigenfrequencies over the speed, with the order lines f = order*speed/(2 pi); a forward whirl solid, a backward whirl dashed, an undecided one dotted
 - **input**:
@@ -198,7 +199,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCa
 (sec-plot-plotfrequencyresponse)=
 ## Function: PlotFrequencyResponse
 
-[`PlotFrequencyResponse(frequencyResponse, outputIndex = 0, inputIndex = 0, dB = False, logFrequency = True, showPhase = True, figureName = '', colors = None, fileName = '', closeAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1054)
+[`PlotFrequencyResponse(frequencyResponse, outputIndex = 0, inputIndex = 0, dB = False, logFrequency = True, showPhase = True, figureName = '', colors = None, fileName = '', closeAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1055)
 
 - **function description**: the Bode plot of transfer functions of ComputeFrequencyResponse of exudyn.analysis.linear: the magnitude over the frequency, and the phase below it
 - **input**:
@@ -221,7 +222,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 (sec-plot-filestripspaces)=
 ## Function: FileStripSpaces
 
-[`FileStripSpaces(filename, outputFilename, fileCommentChar = '', removeDoubleChars = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1115)
+[`FileStripSpaces(filename, outputFilename, fileCommentChar = '', removeDoubleChars = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1116)
 
 - **function description**: strip spaces at beginning / end of lines; this may be sometimes necessary when reading solutions from files that are space-separated
 - **input**:
@@ -235,7 +236,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 (sec-plot-dataarrayfromsensorlist)=
 ## Function: DataArrayFromSensorList
 
-[`DataArrayFromSensorList(mbs, sensorNumbers, positionList = [], time = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1146)
+[`DataArrayFromSensorList(mbs, sensorNumbers, positionList = [], time = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1147)
 
 - **function description**: helper function to create data array from outputs defined by sensorNumbers list [+optional positionList which must have, e.g., local arc-length of beam according to sensor numbers]; if time=='', current sensor values will be used; if time!=[], evaluation will be based on loading values from file or sensor internal data and evaluate at that time
 - **input**:
@@ -252,7 +253,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-plot-plotimage)=
 ## Function: PlotImage
 
-[`PlotImage(imageData, HT = np.eye(4), axesEqual = True, plot3D = False, lineWidths = 1, lineStyles = '-', triangleEdgeColors = 'black', triangleEdgeWidths = 0.5, removeAxes = True, orthogonalProjection = True, title = '', figureName = '', fileName = '', fontSize = 16, closeAll = False, azim = 0., elev = 0., trianglesAsLines = True, circleSegments = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1237)
+[`PlotImage(imageData, HT = np.eye(4), axesEqual = True, plot3D = False, lineWidths = 1, lineStyles = '-', triangleEdgeColors = 'black', triangleEdgeWidths = 0.5, removeAxes = True, orthogonalProjection = True, title = '', figureName = '', fileName = '', fontSize = 16, closeAll = False, azim = 0., elev = 0., trianglesAsLines = True, circleSegments = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1238)
 
 - **function description**: plot the scene of a SystemContainer as 2D or 3D vector graphics using matplotlib, e.g. for a figure in a paper
 - **input**:

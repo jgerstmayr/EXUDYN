@@ -17,7 +17,8 @@ You can view and download this file on Github: [objectFFRFsparseMassMatrixTest.p
 #           the motion with EigenDense and EigenSparse agree for both; the result is the sum of the displacements of
 #           the middle node.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

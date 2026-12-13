@@ -13,6 +13,7 @@ You can view and download this file on Github: [fourBarKinematicTreeJointControl
 # Details:  A four bar mechanism with kinematic tree with joint control in kinematic tree
 #
 # Author:   Felix Schmid
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-05-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

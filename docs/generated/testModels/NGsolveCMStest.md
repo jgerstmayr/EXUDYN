@@ -12,7 +12,8 @@ You can view and download this file on Github: [NGsolveCMStest.py](https://githu
 #
 # Details:  Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-04-20
 # Update:   2022-07-11: runs now with pip installed ngsolve on Python 3.10
 #

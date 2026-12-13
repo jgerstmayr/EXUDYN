@@ -14,13 +14,14 @@ Arguments are sequences indexed by component: lists, numpy arrays, symbolic vect
 The classes HT and Twist hold a frame and its velocities with symbolic parts, with the methods of
 exudyn.HT and exudyn.Twist; PointVelocity, LocalTwist and RelativeTwist take either (#3182).
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-10-23 (created)
 
 (sec-kinematics-skew)=
 ## Function: Skew
 
-[`Skew(vector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L55)
+[`Skew(vector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L56)
 
 - **function description**: skew symmetric 3 x 3 matrix of a 3D vector, Skew(a) @ b = a x b; equals exudyn.cUtilities.Skew for a 3D vector
 - **input**:
@@ -35,7 +36,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-kinematics-cross)=
 ## Function: Cross
 
-[`Cross(vector0, vector1, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L70)
+[`Cross(vector0, vector1, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L71)
 
 - **function description**: cross product of two 3D vectors, as numpy.cross
 - **input**:
@@ -51,7 +52,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-kinematics-inertia6d2inertiatensor)=
 ## Function: Inertia6D2InertiaTensor
 
-[`Inertia6D2InertiaTensor(inertia6D, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L84)
+[`Inertia6D2InertiaTensor(inertia6D, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L85)
 
 - **function description**: 3 x 3 inertia tensor of its 6 components [J00, J11, J22, J12, J02, J01]; equals exudyn.rigidBodyUtilities.Inertia6D2InertiaTensor
 - **input**:
@@ -66,7 +67,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-kinematics-rotationmatrixx)=
 ## Function: RotationMatrixX
 
-[`RotationMatrixX(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L103)
+[`RotationMatrixX(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L104)
 
 - **function description**: rotation matrix about the x-axis; equals exudyn.cUtilities.RotationMatrixX
 - **input**:
@@ -81,7 +82,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 (sec-kinematics-rotationmatrixy)=
 ## Function: RotationMatrixY
 
-[`RotationMatrixY(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L118)
+[`RotationMatrixY(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L119)
 
 - **function description**: rotation matrix about the y-axis; equals exudyn.cUtilities.RotationMatrixY
 - **input**:
@@ -96,7 +97,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 (sec-kinematics-rotationmatrixz)=
 ## Function: RotationMatrixZ
 
-[`RotationMatrixZ(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L133)
+[`RotationMatrixZ(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L134)
 
 - **function description**: rotation matrix about the z-axis; equals exudyn.cUtilities.RotationMatrixZ
 - **input**:
@@ -111,7 +112,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 (sec-kinematics-rotationmatrix2d)=
 ## Function: RotationMatrix2D
 
-[`RotationMatrix2D(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L148)
+[`RotationMatrix2D(angleRad, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L149)
 
 - **function description**: 2D rotation matrix; equals exudyn.cUtilities.RotationMatrix2D
 - **input**:
@@ -126,7 +127,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-kinematics-rotxyz2rotationmatrix)=
 ## Function: RotXYZ2RotationMatrix
 
-[`RotXYZ2RotationMatrix(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L165)
+[`RotXYZ2RotationMatrix(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L166)
 
 - **function description**: rotation matrix Rx(rot[0]) Ry(rot[1]) Rz(rot[2]) of the Tait-Bryan angles; equals exudyn.cUtilities.RotXYZ2RotationMatrix
 - **input**:
@@ -141,7 +142,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematics-rotxyz2g)=
 ## Function: RotXYZ2G
 
-[`RotXYZ2G(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L183)
+[`RotXYZ2G(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L184)
 
 - **function description**: G matrix of the Tait-Bryan angles, omega = G @ rot_t with the global angular velocity omega; equals exudyn.cUtilities.RotXYZ2G
 - **input**:
@@ -156,7 +157,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-kinematics-rotxyz2g-t)=
 ## Function: RotXYZ2G_t
 
-[`RotXYZ2G_t(rot, rot_t, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L200)
+[`RotXYZ2G_t(rot, rot_t, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L201)
 
 - **function description**: time derivative of the G matrix of the Tait-Bryan angles; equals exudyn.cUtilities.RotXYZ2G_t
 - **input**:
@@ -172,7 +173,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-kinematics-rotxyz2glocal)=
 ## Function: RotXYZ2GLocal
 
-[`RotXYZ2GLocal(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L217)
+[`RotXYZ2GLocal(rot, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L218)
 
 - **function description**: local G matrix of the Tait-Bryan angles, omegaLocal = GLocal @ rot_t with the angular velocity in body coordinates; equals exudyn.cUtilities.RotXYZ2GLocal
 - **input**:
@@ -187,7 +188,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-kinematics-rotxyz2glocal-t)=
 ## Function: RotXYZ2GLocal_t
 
-[`RotXYZ2GLocal_t(rot, rot_t, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L234)
+[`RotXYZ2GLocal_t(rot, rot_t, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L235)
 
 - **function description**: time derivative of the local G matrix of the Tait-Bryan angles; equals exudyn.cUtilities.RotXYZ2GLocal_t
 - **input**:
@@ -203,7 +204,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-kinematics-angularvelocity2rotxyz-t)=
 ## Function: AngularVelocity2RotXYZ_t
 
-[`AngularVelocity2RotXYZ_t(angularVelocity, rotation, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L251)
+[`AngularVelocity2RotXYZ_t(angularVelocity, rotation, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L252)
 
 - **function description**: time derivatives of the Tait-Bryan angles of the global angular velocity, G^-1 @ angularVelocity; equals exudyn.cUtilities.AngularVelocity2RotXYZ_t; singular at cos(rotation[1]) = 0, where it divides by zero
 - **input**:
@@ -219,7 +220,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-kinematics-rotxyz2eulerparameters)=
 ## Function: RotXYZ2EulerParameters
 
-[`RotXYZ2EulerParameters(alpha, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L270)
+[`RotXYZ2EulerParameters(alpha, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L271)
 
 - **function description**: the 4 Euler parameters of the Tait-Bryan angles, see [Henderson1977], entry 0 the scalar part; equals exudyn.cUtilities.RotXYZ2EulerParameters
 - **input**:
@@ -234,7 +235,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-kinematics-eulerparameters2rotationmatrix)=
 ## Function: EulerParameters2RotationMatrix
 
-[`EulerParameters2RotationMatrix(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L292)
+[`EulerParameters2RotationMatrix(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L293)
 
 - **function description**: rotation matrix of the 4 Euler parameters; equals exudyn.cUtilities.EulerParameters2RotationMatrix
 - **input**:
@@ -249,7 +250,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stiffFlybal
 (sec-kinematics-eulerparameters2g)=
 ## Function: EulerParameters2G
 
-[`EulerParameters2G(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L307)
+[`EulerParameters2G(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L308)
 
 - **function description**: G matrix of the Euler parameters, omega = G @ ep_t with the global angular velocity omega; equals exudyn.cUtilities.EulerParameters2G
 - **input**:
@@ -264,7 +265,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-kinematics-eulerparameters2glocal)=
 ## Function: EulerParameters2GLocal
 
-[`EulerParameters2GLocal(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L323)
+[`EulerParameters2GLocal(eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L324)
 
 - **function description**: local G matrix of the Euler parameters, omegaLocal = GLocal @ ep_t with the angular velocity in body coordinates; equals exudyn.cUtilities.EulerParameters2GLocal
 - **input**:
@@ -279,7 +280,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 (sec-kinematics-angularvelocity2eulerparameters-t)=
 ## Function: AngularVelocity2EulerParameters_t
 
-[`AngularVelocity2EulerParameters_t(angularVelocity, eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L339)
+[`AngularVelocity2EulerParameters_t(angularVelocity, eulerParameters, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L340)
 
 - **function description**: time derivatives of the Euler parameters of the global angular velocity, 0.25 G^T @ angularVelocity for unit Euler parameters; equals exudyn.cUtilities.AngularVelocity2EulerParameters_t
 - **input**:
@@ -295,7 +296,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexibleRot
 (sec-kinematics-rotationvector2rotationmatrix)=
 ## Function: RotationVector2RotationMatrix
 
-[`RotationVector2RotationMatrix(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L361)
+[`RotationVector2RotationMatrix(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L362)
 
 - **function description**: rotation matrix of the rotation vector v with the angle a = |v|, I + sin(a)/a Skew(v) + 2 sin(a/2)^2/a^2 Skew(v)^2, see appendix B in [Simo1988]; below a = 1e-12 the factors are their limits 1 and 1/2, for symbolic arguments chosen by exudyn.symbolic.IfThenElse; equals exudyn.cUtilities.RotationVector2RotationMatrix
 - **input**:
@@ -310,7 +311,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
 (sec-kinematics-rotationvector2g)=
 ## Function: RotationVector2G
 
-[`RotationVector2G(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L391)
+[`RotationVector2G(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L392)
 
 - **function description**: G matrix of the rotation vector as the Lie group node NodeRigidBodyRotVecLG uses it, whose velocity coordinates are the local angular velocity: the rotation matrix; equals exudyn.rigidBodyUtilities.RotationVector2G
 - **input**:
@@ -322,7 +323,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
 (sec-kinematics-rotationvector2glocal)=
 ## Function: RotationVector2GLocal
 
-[`RotationVector2GLocal(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L404)
+[`RotationVector2GLocal(rotationVector, functions = exu.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L405)
 
 - **function description**: local G matrix of the rotation vector as the Lie group node NodeRigidBodyRotVecLG uses it, whose velocity coordinates are the local angular velocity: the unit matrix; equals exudyn.rigidBodyUtilities.RotationVector2GLocal
 - **input**:
@@ -334,7 +335,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
 (sec-kinematics-pointvelocity)=
 ## Function: PointVelocity
 
-[`PointVelocity(HT, twist, localPoint)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L718)
+[`PointVelocity(HT, twist, localPoint)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L719)
 
 - **function description**: the velocity of a point fixed in the frame HT, given by its position in the frame, v + omega x (A localPoint); for an exudyn.HT and an exudyn.Twist computed by exudyn.cUtilities.PointVelocity
 - **input**:
@@ -350,7 +351,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-localtwist)=
 ## Function: LocalTwist
 
-[`LocalTwist(HT, twist)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L734)
+[`LocalTwist(HT, twist)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L735)
 
 - **function description**: the twist in the components of the frame HT, [A^T v, A^T omega]; for an exudyn.HT and an exudyn.Twist computed by exudyn.cUtilities.LocalTwist
 - **input**:
@@ -365,7 +366,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-relativetwist)=
 ## Function: RelativeTwist
 
-[`RelativeTwist(HT0, twist0, HT1, twist1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L750)
+[`RelativeTwist(HT0, twist0, HT1, twist1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L751)
 
 - **function description**: the velocity of frame 1 relative to frame 0 in the components of frame 0, the time derivative of HT0.Relative(HT1): [A0^T (v1 - v0 - omega0 x (p1 - p0)), A0^T (omega1 - omega0)]; for exudyn.HT and exudyn.Twist computed by exudyn.cUtilities.RelativeTwist
 - **input**:
@@ -391,7 +392,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-fromsymbolicarguments)=
 ### Class function: FromSymbolicArguments
 
-[`FromSymbolicArguments(rotation = None, translation = None, eulerParameters = None, Rxyz = None, rotationVector = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L470)
+[`FromSymbolicArguments(rotation = None, translation = None, eulerParameters = None, Rxyz = None, rotationVector = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L471)
 
 - **class function description**: the HT of the arguments of exudyn.HT, some of them symbolic: exudyn.HT(...) gives it for symbolic arguments; the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, by the conversions of this module, or a copy of a kinematics.HT given as rotation
 - **input**:
@@ -406,7 +407,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht---mul--)=
 ### Class function: __mul__
 
-[`__mul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L502)
+[`__mul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L503)
 
 - **class function description**: H1*H2, the composition, an HT; H*v, the transformed point A v + p of a 3D vector
 
@@ -414,7 +415,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht---rmul--)=
 ### Class function: __rmul__
 
-[`__rmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L509)
+[`__rmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L510)
 
 - **class function description**: exudyn.HT * HT, the composition with the exudyn.HT as constant
 
@@ -422,7 +423,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht---matmul--)=
 ### Class function: __matmul__
 
-[`__matmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L515)
+[`__matmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L516)
 
 - **class function description**: H1@H2, the composition as H1*H2
 
@@ -430,7 +431,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht---rmatmul--)=
 ### Class function: __rmatmul__
 
-[`__rmatmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L521)
+[`__rmatmul__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L522)
 
 - **class function description**: exudyn.HT @ HT, the composition as exudyn.HT * HT
 
@@ -438,7 +439,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-inverse)=
 ### Class function: Inverse
 
-[`Inverse(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L525)
+[`Inverse(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L526)
 
 - **class function description**: the inverse transformation [A^T, -A^T p], an HT
 
@@ -446,7 +447,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-relative)=
 ### Class function: Relative
 
-[`Relative(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L530)
+[`Relative(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L531)
 
 - **class function description**: the frame of other seen from this one, H.Inverse()*other = [A^T A2, A^T (p2 - p)], without the inverse
 
@@ -454,7 +455,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-getrotationvector)=
 ### Class function: GetRotationVector
 
-[`GetRotationVector(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L544)
+[`GetRotationVector(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L545)
 
 - **class function description**: the rotation as rotation vector (axis times angle), the rotation parameters of NodeRigidBodyRotVecLG; for symbolic parts from the skew part s and the trace of the rotation, angle = atan2(|s|, (trace - 1)/2), the factor angle/|s| by its limit 1 + |s|^2/6 below |s| = 1e-6; the angle must stay below pi, where the vector is not unique
 - **output**: 3D rotation vector, symbolic for symbolic parts, else as np.array
@@ -463,7 +464,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-getrxyz)=
 ### Class function: GetRxyz
 
-[`GetRxyz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L564)
+[`GetRxyz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L565)
 
 - **class function description**: the rotation as the 3 Tait-Bryan angles [rotX, rotY, rotZ], the rotation parameters of NodeRigidBodyRxyz, as exudyn.HT computes them: at the singularity |cos(rotY)| < 1e-14 rotX is 0
 - **output**: 3D vector of the angles, symbolic for symbolic parts, else as np.array
@@ -472,7 +473,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-logr3xso3)=
 ### Class function: LogR3xSO3
 
-[`LogR3xSO3(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L582)
+[`LogR3xSO3(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L583)
 
 - **class function description**: the logarithm on R3xSO(3): [translation, rotation vector], 6 components, as GetCoordinatesRotationVector
 - **output**: 6D vector, symbolic for symbolic parts, else as np.array
@@ -481,7 +482,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-setexpr3xso3)=
 ### Class function: SetExpR3xSO3
 
-[`SetExpR3xSO3(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L594)
+[`SetExpR3xSO3(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L595)
 
 - **class function description**: set from the exponential map on R3xSO(3) of [U, Omega], 6 components: the translation U and the rotation of the rotation vector Omega, each on its own; returns the HT
 
@@ -489,7 +490,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-logse3)=
 ### Class function: LogSE3
 
-[`LogSE3(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L606)
+[`LogSE3(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L607)
 
 - **class function description**: the logarithm on SE(3): the motion vector [U, Omega], 6 components, from which SetExpSE3 gives this HT back; Omega is the rotation vector, U = TExpSO3Inv(Omega)^T p = beta p - Omega x p / 2 + gamma Omega (Omega . p) with beta = (phi/2) cot(phi/2), gamma = (1 - beta)/phi^2, by their series below phi = 0.02 as in exudyn.HT
 - **output**: 6D vector, symbolic for symbolic parts, else as np.array
@@ -498,7 +499,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-ht-setexpse3)=
 ### Class function: SetExpSE3
 
-[`SetExpSE3(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L630)
+[`SetExpSE3(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L631)
 
 - **class function description**: set from the exponential map on SE(3) of the motion vector [U, Omega], 6 components: the rotation of the rotation vector Omega and the translation TExpSO3(Omega)^T U = U - t1 Omega x U + t2 Omega x (Omega x U) with t1 = -(1 - cos(phi))/phi^2, t2 = (1 - sin(phi)/phi)/phi^2, by their series below phi = 0.01 as in exudyn.HT; returns the HT
 
@@ -518,7 +519,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 (sec-kinematics-twist-fromsymbolicarguments)=
 ### Class function: FromSymbolicArguments
 
-[`FromSymbolicArguments(velocity = None, angularVelocity = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L673)
+[`FromSymbolicArguments(velocity = None, angularVelocity = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L674)
 
 - **class function description**: the Twist of the arguments of exudyn.Twist, some of them symbolic: exudyn.Twist(...) gives it for symbolic arguments
 - **input**:
@@ -530,7 +531,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 (sec-kinematics-twist---add--)=
 ### Class function: __add__
 
-[`__add__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L690)
+[`__add__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L691)
 
 - **class function description**: twist0 + twist1, the sum of the velocities and of the angular velocities; the other an exudyn.Twist or Twist
 
@@ -538,7 +539,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 (sec-kinematics-twist---radd--)=
 ### Class function: __radd__
 
-[`__radd__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L694)
+[`__radd__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L695)
 
 - **class function description**: exudyn.Twist + Twist
 
@@ -546,7 +547,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 (sec-kinematics-twist---sub--)=
 ### Class function: __sub__
 
-[`__sub__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L698)
+[`__sub__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L699)
 
 - **class function description**: twist1 - twist0, the difference of the velocities and of the angular velocities, so that LocalTwist(HT0, twist1 - twist0) is [A0^T (v1 - v0), A0^T (omega1 - omega0)]; the other an exudyn.Twist or Twist
 
@@ -554,7 +555,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 (sec-kinematics-twist---rsub--)=
 ### Class function: __rsub__
 
-[`__rsub__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L703)
+[`__rsub__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L704)
 
 - **class function description**: exudyn.Twist - Twist
 

@@ -26,7 +26,8 @@ You can view and download this file on Github: [pardisoSolverTest.py](https://gi
 #           suspendWorkersDuringFactorization), which gives the reference. The test result is the same with and without
 #           MKL. Run alone, it shows the revolute chain in the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

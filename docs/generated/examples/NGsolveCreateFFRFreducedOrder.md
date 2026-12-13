@@ -13,7 +13,8 @@ You can view and download this file on Github: [NGsolveCreateFFRFreducedOrder.py
 # Details:  New CreateFFRFReducedOrderObject function using NGsolve and ObjectGenericODE2;
 #           uses super-functions to simplify creating of flexible bodies
 #
-# Author:   Sebastian Weyrer, Johannes Gerstmayr
+# Author:   Sebastian Weyrer, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-12-27
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

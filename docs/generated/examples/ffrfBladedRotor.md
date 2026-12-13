@@ -48,7 +48,8 @@ You can view and download this file on Github: [ffrfBladedRotor.py](https://gith
 #           at 20 Hz 1.77e-3 and 1.08e-3 m. 20 and 26 modes (argument 'eigenModes20') give the same results within 0.2
 #           percent, in the scripts and here. The short version runs about a minute.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

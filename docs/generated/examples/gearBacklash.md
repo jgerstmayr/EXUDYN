@@ -28,7 +28,8 @@ You can view and download this file on Github: [gearBacklash.py](https://github.
 #           1 Nms/rad. The arm without play stops at its end position: the servo, 200 Nm/rad and 8 Nms/rad, is
 #           1800 Nm/rad and 72 Nms/rad at the wheel, damping ratio 1.1, and the mesh is stiffer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -15,7 +15,8 @@ You can view and download this file on Github: [mass1DDrawingTest.py](https://gi
 #           SC.renderer.GetGraphicsData, lies along the global z-axis and is moved by the coordinate of the node.
 #           The result is the drawn extent of the brick along z plus the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

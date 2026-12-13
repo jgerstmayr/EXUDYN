@@ -18,7 +18,8 @@ You can view and download this file on Github: [scopeLogAxesTest.py](https://git
 #           A Stribeck curve (friction coefficient over speed) or the eccentricity over the Sommerfeld number of a
 #           journal bearing are drawn the same way.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

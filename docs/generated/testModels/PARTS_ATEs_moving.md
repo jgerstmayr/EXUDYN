@@ -14,7 +14,8 @@ You can view and download this file on Github: [PARTS_ATEs_moving.py](https://gi
 #           bodies with revolute joints and of prismatic joints with spring-dampers, the elements connected by
 #           Cartesian spring-dampers; a dynamic simulation of the truss
 #
-# Author:   Michael Pieber and Johannes Gerstmayr
+# Author:   Michael Pieber and Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-01-14
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

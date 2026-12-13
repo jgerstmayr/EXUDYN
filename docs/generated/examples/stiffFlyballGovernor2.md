@@ -16,7 +16,8 @@ You can view and download this file on Github: [stiffFlyballGovernor2.py](https:
 #
 # Model:    Flyball governor as redundant multibody system
 #
-# Author:   Johannes Gerstmayr, Stefan Holzinger
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

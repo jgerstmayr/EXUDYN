@@ -8,13 +8,14 @@ weightings of its Annex A and, from the accelerations at the seat over time, the
 values, their total value, the vibration dose value (VDV), the maximum transient vibration value (MTVV)
 and the crest factor, for health, comfort and motion sickness; numpy only.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-12-08
 
 (sec-comfort-iso2631weighting)=
 ## Function: ISO2631Weighting
 
-[`ISO2631Weighting(frequenciesHz, weighting = 'Wk')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/comfort.py#L44)
+[`ISO2631Weighting(frequenciesHz, weighting = 'Wk')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/comfort.py#L45)
 
 - **function description**: the complex frequency weighting W(f) of ISO 2631-1 (Annex A), the product of the band-limiting high-pass and low-pass filters, the acceleration-velocity transition and the upward step, at the frequencies in Hz; |W(f)| is the weighting factor of an acceleration at f. Applied to the PSD S_aa(f) of an acceleration, e.g. of ComputePSDResponse of exudyn.analysis.linear, it gives the weighted RMS value without a time signal, a_w = sqrt(int |W(f)|^2 S_aa(f) df)
 - **input**:
@@ -38,7 +39,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`iso2631Comf
 (sec-comfort-computeiso2631comfort)=
 ## Function: ComputeISO2631Comfort
 
-[`ComputeISO2631Comfort(acceleration, timeStep = None, directions = None, evaluation = 'comfort', weightings = None, frequencyRange = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/comfort.py#L79)
+[`ComputeISO2631Comfort(acceleration, timeStep = None, directions = None, evaluation = 'comfort', weightings = None, frequencyRange = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/comfort.py#L80)
 
 - **function description**: the evaluation of a whole-body vibration by ISO 2631-1 from the accelerations of a seated person over time, e.g. of a sensor at the seat: each column is frequency weighted (the FFT of the signal, zero-padded to avoid wrapping around, times the weighting W(f) of ISO2631Weighting, and the inverse FFT - as an analogue filter starting at rest), and from the weighted signal a_w(t) follow the weighted RMS value a_w, the total value a_v = sqrt(sum_i (k_i a_w,i)^2) with the factors k_i of the evaluation, the vibration dose value VDV = (int a_w^4 dt)^(1/4), the maximum transient vibration value MTVV (the largest running RMS value over 1 s) and the crest factor max|a_w|/a_w; above a crest factor of 9 the standard asks for VDV or MTVV in addition. For the health, the standard assesses the axis with the largest k_i a_w,i. The equidistant samples should cover the lowest frequency of interest several times; numpy only
 - **input**:

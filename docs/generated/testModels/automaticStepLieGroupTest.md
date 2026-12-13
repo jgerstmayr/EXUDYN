@@ -14,7 +14,8 @@ You can view and download this file on Github: [automaticStepLieGroupTest.py](ht
 #           the tolerance, and the first step stays well above the minimum step size; the error estimate of the first step takes the rotation
 #           coordinates of Lie group nodes out of its check of the positions, as they are composed and no integral of their velocities
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

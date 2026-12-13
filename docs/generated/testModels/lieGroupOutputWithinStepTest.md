@@ -14,7 +14,8 @@ You can view and download this file on Github: [lieGroupOutputWithinStepTest.py]
 #           displacements a cubic Hermite polynomial. A free body turning about all axes under gravity converges with RK44 with order 4 in the rotation and 3 in the angular velocity, and follows the parabola of the position exactly, against
 #           a run with small steps; a fast rotation about z passes the angle 2 pi, where the rotation vector jumps, and stays exact. The result is the number of checks and an error.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

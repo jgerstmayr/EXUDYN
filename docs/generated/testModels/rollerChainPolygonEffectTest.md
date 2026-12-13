@@ -20,7 +20,8 @@ You can view and download this file on Github: [rollerChainPolygonEffectTest.py]
 #           Run alone, it runs longer and shows the model in the SolutionViewer, with scopes of the speed and the
 #           acceleration of the slider against the exact ones and of the vertical speed of the strand.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

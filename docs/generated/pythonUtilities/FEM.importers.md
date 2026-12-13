@@ -7,13 +7,14 @@ The import of the matrices of Matrix Market files (the methods of FEMmodel of th
 the deprecated reader of Abaqus nodes; the Abaqus import is in importAbaqus.py, the Ansys import in
 importAnsys.py.
 
-- **Author**: Johannes Gerstmayr; Stefan Holzinger (Abaqus and Ansys import utilities)
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting); Stefan Holzinger (Original co-implementation of the Abaqus and Ansys import utilities)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
 
 (sec-fem-readnodesfromabaqusinp)=
 ## Function: ReadNodesFromAbaqusInp
 
-[`ReadNodesFromAbaqusInp(fileName, typeName = 'Part', name = 'Part-1', exportElements = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L23)
+[`ReadNodesFromAbaqusInp(fileName, typeName = 'Part', name = 'Part-1', exportElements = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L24)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use FEMmodel.ImportFromAbaqusInputFile
 - **function description**: read the nodes of an Abaqus input file into a numpy array; use FEMmodel.ImportFromAbaqusInputFile
@@ -34,7 +35,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readmassmatrixfrommatrixmarket)=
 ### Class function: ReadMassMatrixFromMatrixMarket
 
-[`ReadMassMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L138)
+[`ReadMassMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L139)
 
 - **class function description**: read the mass matrix of a Matrix Market file (.mtx, coordinate or array, general or symmetric; as Ansys *EXPORT, MMF and many FEM programs write it) by scipy.io.mmread into massMatrix
 - **input**:
@@ -53,7 +54,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readstiffnessmatrixfrommatrixmarket)=
 ### Class function: ReadStiffnessMatrixFromMatrixMarket
 
-[`ReadStiffnessMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L153)
+[`ReadStiffnessMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importers.py#L154)
 
 - **class function description**: read the stiffness matrix of a Matrix Market file by scipy.io.mmread into stiffnessMatrix, as ReadMassMatrixFromMatrixMarket
 - **input**:

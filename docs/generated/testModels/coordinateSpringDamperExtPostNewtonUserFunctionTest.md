@@ -19,7 +19,8 @@ You can view and download this file on Github: [coordinateSpringDamperExtPostNew
 #           built-in model, plus the largest differences of the custom models to it, plus their numbers of impacts,
 #           plus the number of refusals.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

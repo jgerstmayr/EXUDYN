@@ -22,7 +22,8 @@ You can view and download this file on Github: [solidPressureTest.py](https://gi
 #           a face of 5 nodes, an index outside nodeNumbers, a node with rotations, BodyFixed, the surface of a contact.
 #           The result is the number of failed checks plus the displacement of (1).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-17
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -7,13 +7,14 @@ path planning and navigation of robots with known obstacles: RRT-Connect in join
 smoothing for serial robots, on the collision check in C++ exudyn.cUtilities.CollisionModel (#3383);
 an occupancy grid with A* and RRT-Connect in the plane for mobile robots, pure pursuit for a differential drive (#3384)
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-11-09
 
 (sec-navigation-jointlimits)=
 ## Function: JointLimits
 
-[`JointLimits(robot, defaultLimits = (-np.pi, np.pi))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L29)
+[`JointLimits(robot, defaultLimits = (-np.pi, np.pi))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L30)
 
 - **function description**: The limits of the joints of a Robot as the planners need them.
 - **input**:
@@ -28,7 +29,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/pa
 (sec-navigation-planjointpath)=
 ## Function: PlanJointPath
 
-[`PlanJointPath(collisionModel, qStart, qGoal, jointLimits = None, margin = 0., maxStep = 0.1, edgeStep = 0.02, maxIterations = 20000, goalBias = 0.1, seed = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L75)
+[`PlanJointPath(collisionModel, qStart, qGoal, jointLimits = None, margin = 0., maxStep = 0.1, edgeStep = 0.02, maxIterations = 20000, goalBias = 0.1, seed = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L76)
 
 - **function description**: A collision-free path in joint space by RRT-Connect (J. Kuffner, S. LaValle, 2000): two trees grow from the start and the goal, one to a random point and the other as far as it can to the new point of the first. The result is not optimal, see ShortcutPath.
 - **input**:
@@ -51,7 +52,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/pa
 (sec-navigation-shortcutpath)=
 ## Function: ShortcutPath
 
-[`ShortcutPath(collisionModel, path, margin = 0., edgeStep = 0.02, iterations = 200, seed = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L130)
+[`ShortcutPath(collisionModel, path, margin = 0., edgeStep = 0.02, iterations = 200, seed = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L131)
 
 - **function description**: A shorter path: random points anywhere on the path are connected directly wherever the straight motion in joint space is free, then waypoints which are not needed are left out.
 - **input**:
@@ -70,7 +71,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/pa
 (sec-navigation-plantopose)=
 ## Function: PlanToPose
 
-[`PlanToPose(collisionModel, robot, qStart, HTgoal, jointLimits = None, margin = 0., attempts = 30, seed = None, **options)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L173)
+[`PlanToPose(collisionModel, robot, qStart, HTgoal, jointLimits = None, margin = 0., attempts = 30, seed = None, **options)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L174)
 
 - **function description**: A collision-free path in joint space to a pose of the tool: the free solutions of the inverse kinematics are tried, the nearest to qStart first; further keyword arguments go to PlanJointPath, e.g. maxStep.
 - **input**:
@@ -91,7 +92,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/pa
 (sec-navigation-trajectoryfrompath)=
 ## Function: TrajectoryFromPath
 
-[`TrajectoryFromPath(collisionModel, path, maxVelocities, maxAccelerations, margin = 0., edgeStep = 0.02, blendRadius = 1.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L212)
+[`TrajectoryFromPath(collisionModel, path, maxVelocities, maxAccelerations, margin = 0., edgeStep = 0.02, blendRadius = 1.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L213)
 
 - **function description**: A Trajectory along the waypoints of a path which does not stop at them, as fast as the limits of the joints allow: ProfileJointPath rounds the corners by curves, which are checked for collisions and made smaller where needed; without rounding the motion is the path, which is free.
 - **input**:
@@ -111,7 +112,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/pa
 (sec-navigation-plangridpath)=
 ## Function: PlanGridPath
 
-[`PlanGridPath(grid, start, goal, connectivity = 8, clearanceWeight = 0., smooth = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L373)
+[`PlanGridPath(grid, start, goal, connectivity = 8, clearanceWeight = 0., smooth = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L374)
 
 - **function description**: The shortest path on the cells of an occupancy grid by A*. Inflate the grid by the radius of the robot before.
 - **input**:
@@ -130,7 +131,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-planse2path)=
 ## Function: PlanSE2Path
 
-[`PlanSE2Path(shapes, obstacles, start, goal, xRange, yRange, phiRange = (-2*np.pi, 2*np.pi), margin = 0., **options)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L439)
+[`PlanSE2Path(shapes, obstacles, start, goal, xRange, yRange, phiRange = (-2*np.pi, 2*np.pi), margin = 0., **options)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L440)
 
 - **function description**: A path of a robot in the plane in the coordinates x, y and the rotation phi by RRT-Connect, for narrow spaces in which the shape of the robot matters and a grid with the radius of the robot would be closed; further keyword arguments go to PlanJointPath, e.g. maxStep and seed.
 - **input**:
@@ -151,7 +152,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotNaviga
 (sec-navigation-pathwithheadings)=
 ## Function: PathWithHeadings
 
-[`PathWithHeadings(path, initialHeading = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L465)
+[`PathWithHeadings(path, initialHeading = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L466)
 
 - **function description**: The poses of a differential drive along a path in the plane, which turns on the spot at each waypoint: the waypoints twice, with the heading of the segment before and after; a coordinate is a Trajectory waypoint.
 - **input**:
@@ -166,7 +167,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotNaviga
 (sec-navigation-differentialdrivewheelvelocities)=
 ## Function: DifferentialDriveWheelVelocities
 
-[`DifferentialDriveWheelVelocities(v, omega, wheelRadius, trackWidth)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L558)
+[`DifferentialDriveWheelVelocities(v, omega, wheelRadius, trackWidth)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L559)
 
 - **function description**: The velocities of the two wheels of a differential drive.
 - **input**:
@@ -200,7 +201,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-occupancygrid---init--)=
 ### Class function: __init__
 
-[`__init__(self, xRange, yRange, cellSize)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L254)
+[`__init__(self, xRange, yRange, cellSize)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L255)
 
 - **class function description**: create an empty grid
 - **input**:
@@ -212,7 +213,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-occupancygrid-cellofpoint)=
 ### Class function: CellOfPoint
 
-[`CellOfPoint(self, point)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L272)
+[`CellOfPoint(self, point)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L273)
 
 - **class function description**: the indices (i, j) of the cell with the point; a ValueError if it is outside the grid
 
@@ -220,7 +221,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-occupancygrid-centerofcell)=
 ### Class function: CenterOfCell
 
-[`CenterOfCell(self, cell)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L279)
+[`CenterOfCell(self, cell)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L280)
 
 - **class function description**: the position of the center of the cell (i, j)
 
@@ -228,7 +229,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-occupancygrid-addcircle)=
 ### Class function: AddCircle
 
-[`AddCircle(self, center, radius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L283)
+[`AddCircle(self, center, radius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L284)
 
 - **class function description**: mark the cells whose centers are in a circle as occupied
 
@@ -236,7 +237,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-occupancygrid-addrectangle)=
 ### Class function: AddRectangle
 
-[`AddRectangle(self, center, size, angle = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L288)
+[`AddRectangle(self, center, size, angle = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L289)
 
 - **class function description**: mark the cells whose centers are in a rectangle as occupied
 - **input**:
@@ -248,7 +249,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-occupancygrid-addobstacles)=
 ### Class function: AddObstacles
 
-[`AddObstacles(self, obstacles, zRange = (0., 1.), numberOfLayers = 5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L301)
+[`AddObstacles(self, obstacles, zRange = (0., 1.), numberOfLayers = 5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L302)
 
 - **class function description**: mark the cells in which a shape is within a range of heights as occupied
 - **input**:
@@ -260,7 +261,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-occupancygrid-distancetransform)=
 ### Class function: DistanceTransform
 
-[`DistanceTransform(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L322)
+[`DistanceTransform(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L323)
 
 - **class function description**: the distance of the center of each cell to the center of the nearest occupied cell
 - **output**: array of the shape of occupied; zero for occupied cells, inf if the grid has no occupied cell
@@ -269,7 +270,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-occupancygrid-inflate)=
 ### Class function: Inflate
 
-[`Inflate(self, radius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L346)
+[`Inflate(self, radius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L347)
 
 - **class function description**: occupy all cells within the distance radius of an occupied cell: a robot of this radius is then planned as a point
 
@@ -277,7 +278,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-occupancygrid-issegmentfree)=
 ### Class function: IsSegmentFree
 
-[`IsSegmentFree(self, p0, p1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L350)
+[`IsSegmentFree(self, p0, p1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L351)
 
 - **class function description**: True if the straight line between two points only passes free cells inside the grid
 
@@ -302,7 +303,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-purepursuit---init--)=
 ### Class function: __init__
 
-[`__init__(self, path, lookAhead, speed, goalTolerance = 0.02, maxTurnRate = np.inf)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L494)
+[`__init__(self, path, lookAhead, speed, goalTolerance = 0.02, maxTurnRate = np.inf)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L495)
 
 - **class function description**: create the controller
 - **input**:
@@ -316,7 +317,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-navigation-purepursuit-control)=
 ### Class function: Control
 
-[`Control(self, pose)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L532)
+[`Control(self, pose)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/navigation.py#L533)
 
 - **class function description**: the velocities of the robot at a pose
 - **input**:

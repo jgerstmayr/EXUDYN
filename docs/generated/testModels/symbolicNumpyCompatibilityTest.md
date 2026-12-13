@@ -21,7 +21,8 @@ You can view and download this file on Github: [symbolicNumpyCompatibilityTest.p
 #           DeprecationWarning.
 #           One user function is written once and solved as Python and as symbolic user function.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-17
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

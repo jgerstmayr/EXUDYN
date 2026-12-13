@@ -17,7 +17,8 @@ You can view and download this file on Github: [raytracerBackFaceTest.py](https:
 #           right half of the image; without it there are none. The result is the fraction of these pixels in the
 #           right half, rounded to one digit, plus their number in the left half.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -15,7 +15,8 @@ You can view and download this file on Github: [graphicsDataErrorsTest.py](https
 #           number and type - and the entry of the list, graphicsData[i]; a point, position or radius that is
 #           not-a-number or infinite is refused for every type of graphics data.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

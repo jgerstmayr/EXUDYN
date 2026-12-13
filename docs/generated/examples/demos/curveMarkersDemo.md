@@ -29,7 +29,8 @@ You can view and download this file on Github: [curveMarkersDemo.py](https://git
 #           these steps again on the new segment - and exudyn.diagnostics, where a closest point that did not
 #           converge or a joint that passed more than one segment in a step would be recorded.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

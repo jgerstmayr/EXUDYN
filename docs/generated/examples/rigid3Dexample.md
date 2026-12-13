@@ -12,7 +12,8 @@ You can view and download this file on Github: [rigid3Dexample.py](https://githu
 #
 # Details:  A chain of 3D rigid bodies is simulated rigid bodies are connected via spring-dampers (no joints!)
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-11-15
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

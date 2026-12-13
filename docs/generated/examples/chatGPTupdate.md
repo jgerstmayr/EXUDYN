@@ -16,7 +16,8 @@ You can view and download this file on Github: [chatGPTupdate.py](https://github
 #           which are heavily simplifying usage of point masses and rigid bodies
 #           Version: V1
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-06-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

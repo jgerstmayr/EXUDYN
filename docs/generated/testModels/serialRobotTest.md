@@ -13,7 +13,8 @@ You can view and download this file on Github: [serialRobotTest.py](https://gith
 # Details:  Test Example of a serial robot with redundant coordinates, controlled by Robot.SetControl with static compensation
 #           NOTE: more efficient version in serialRobotTSD.py and serialRobotKinematicTree.py using TorsionalSpringDamper
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-16
 # Revised:  2021-07-09
 #

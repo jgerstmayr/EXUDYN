@@ -29,7 +29,8 @@ You can view and download this file on Github: [ffrfRotorCampbellTest.py](https:
 #           mode of the thin disk over the speed: constant in the reduced body as in the full mesh, the baseline of the
 #           stress stiffening. The result is a combination of the frequencies in kHz and the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -18,7 +18,8 @@ You can view and download this file on Github: [coordinateSpringDamperExtImpactM
 #           sum of the ratios of the rebound velocity ratio and the restitution coefficient, plus the number of masses
 #           whose contact force never pulls.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

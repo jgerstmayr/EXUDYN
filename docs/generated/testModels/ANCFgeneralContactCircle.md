@@ -12,7 +12,8 @@ You can view and download this file on Github: [ANCFgeneralContactCircle.py](htt
 #
 # Details:  ANCF cable element in contact with circles defined by GeneralContact
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-01-31
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

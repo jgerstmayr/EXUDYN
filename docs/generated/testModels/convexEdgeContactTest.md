@@ -17,7 +17,8 @@ You can view and download this file on Github: [convexEdgeContactTest.py](https:
 #           continuously: the implicit solver keeps its step except for a few steps at the contact switches. The
 #           result is the sum of the checks and of the final positions.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-02
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

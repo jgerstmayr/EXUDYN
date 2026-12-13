@@ -18,7 +18,8 @@ You can view and download this file on Github: [parallelSubstitutionTest.py](htt
 #           solver counts the factorizations whose substitution could not run by subtrees, which must stay 0 here. Run alone, it shows
 #           the chain of rigid bodies in the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
