@@ -828,6 +828,10 @@ The development versions after 1.14.6, which lead to 1.15.
   about a reference, such as the journal center in the magnified gap of journalBearingDemo.py; vectors and triads
   are paired with it as with a Position sensor. Without a list, the Position sensors are drawn, as before
   ([sensorTraceUserFunctionTest.py](../../python/TestModels/graphics/sensorTraceUserFunctionTest.py)).
+- **Sensor traces in the graphics data** (#4142): the lines of `SC.renderer.GetGraphicsData()` include the sensor
+  traces of `sensors.traces` of the main view - position traces, vectors and triads, as OpenGL and the raytracer draw
+  them -, each with the item `[mbs, ItemType.Sensor, sensor]` of the sensor that drew it, so a test counts the lines of
+  a trace instead of its pixels; with traces shown, a script counting all lines gets these in addition.
 - **`mbs.CreateRigidBody(create2D=True)` with a center of mass** in the plane of motion, passed to
   `ObjectRigidBody2D.centerOfMass` (#3816).
 - **Bodies without mass**: when mass 0 works with the implicit, the static and the explicit solvers,

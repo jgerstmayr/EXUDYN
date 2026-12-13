@@ -426,8 +426,8 @@ public:
 	void SoftwareRenderer(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainerInit, 
 		const RenderStateMachine& stateMachine, bool storeImage=false, bool isCalledFromMainThread=false);
 
-	//! the sensor traces of visualizationSettings.sensors.traces as lines - position trace, vectors and triads -, global;
-	//! the OpenGL renderer and the raytracer draw the same lines (#2877)
+	//! the sensor traces of visualizationSettings.sensors.traces as lines - position trace, vectors and triads -, global,
+	//! each with the itemID of the sensor that drew it; the OpenGL renderer, the raytracer and GetGraphicsData use the same lines (#2877, #4142)
 	//! viewID >= 0: none if the system of the traces is hidden in that view (#3442)
 	static void SensorTraceLines(VisualizationSystemContainerBase* visualizationSystemContainer, const VisualizationSettings& visSettings,
 		ResizableArray<GLLine>& lines, Index viewID = -1);

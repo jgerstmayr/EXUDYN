@@ -194,7 +194,7 @@ def TestExamplesReferenceSolution():
         'rendererMaterialsTest.py':9, #new 2026-11-13: the predefined materials read from the settings, roughness in the dicts (#3490)
         'rendererItemChangesTest.py':1.1932480692, #new 2026-11-04: mbs.Reset, item changes and Assemble under the lock of the system, which the render thread takes too (#3239)
         'scopeLogAxesTest.py':0, #new 2026-12-12: logarithmic axes of the scopes, logX and logY, in the raytracer image (#4099)
-        'sensorTraceUserFunctionTest.py':0, #new 2026-12-13: the trace of a listed SensorUserFunction of 3 values, in the raytracer image (#4135)
+        'sensorTraceUserFunctionTest.py':0, #new 2026-12-13: the trace of a listed SensorUserFunction of 3 values, in the raytracer image (#4135) and in GetGraphicsData (#4142, 2026-12-13)
         'realtimeFactorChangeTest.py':0, #new 2026-12-12: realtime.factor changed by a pre-step user function during a real-time run, the wall times against the paced time summed step by step (#4097)
         'sensorComponentNamesTest.py':0, #new 2026-12-12: componentNames of a sensor in the legends of PlotSensor and of a scope, the refused number of names (#4100)
         'scopeTest.py':0, #new 2026-11-04: the scopes of the render window in the raytracer image, the automatic mode, the sensors as rows of 2 or 5 (#3237)
