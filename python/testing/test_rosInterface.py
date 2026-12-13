@@ -2,7 +2,7 @@
 # This is an EXUDYN test file
 #
 # Details:  The ROS 2 interface exudyn.robotics.rosInterface against an emulation of rclpy
-#           (rclpyEmulation.py, level A of docs/dev/design/ROS2tests.md): a robot in Exudyn
+#           (rclpyEmulation.py, level A of docs/dev/internals/ros2.md): a robot in Exudyn
 #           publishing its joint states and its tool and commanded by joint trajectories, joint
 #           commands and tool poses (case A), held against gravity by the compensation of the interface;
 #           a differential drive by cmd_vel with odometry and tf;

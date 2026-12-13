@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.379.dev1
+- Exudyn version = 1.14.383.dev1
 - last change = 2026-12-13
-- Number of issues = 4162
-- Number of resolved issues = 4132 (379 in current version)
+- Number of issues = 4167
+- Number of resolved issues = 4136 (383 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open (#4165)
+  - description: From the cleanup review of RG16.16 (2026-12-13): stiffening.py, the stiffening terms and the Jacobian of ObjectFFRFreducedOrder in C++, the reduced Campbell diagram, the parametric models, inside; the design note has largely served for tier 3, section 5 keeps only the open points (P9 accelerations, R4 test variants).
+  - date raised: 2026-12-13
+- `DOCU` `LOW EFF` `raised by: Claude-JG` Leftovers of the FFRF texts: commented-out code of CObjectFFRFreducedOrder.cpp, a stale promise in solver.md, the year of Holzinger et al., the header date of FEMredesign.md (#4164)
+  - description: From the cleanup review of RG16.16 (2026-12-13): the pout lines and commented formulas around GetAccessFunctionBody of CObjectFFRFreducedOrder.cpp (about lines 790-890); docs/manual/solver.md about line 685 'FFRFreducedOrder will be extended to such nodes in the near future'; FEMmodes.md and the rotor examples cite Holzinger et al. 2025, the reference in FEMredesign.md Multibody System Dynamics 68 (2026), one year everywhere; the header of FEMredesign.md 'Checked against the code on 2026-12-07'.
+  - date raised: 2026-12-13
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeMassAndStiffnessMatrices(prestressState) computes a linear stiffness it discards (#4163)
+  - description: From the cleanup review of RG16.16 (2026-12-13): with prestressState it assembles a system and calls ComputeLinearizedSystem for M and K, then replaces K by the tangent of the MeshEvaluator; only the mass matrix is needed there, which saves time on large meshes.
+  - date raised: 2026-12-13
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` One check of the parametric stiffening data for the Campbell diagram and AddObjectFFRFreducedOrder (#4162)
+  - description: From the cleanup review of RG16.16 (2026-12-13): FEMmodel.ComputeCampbellDiagram checks basisColumns and rotationAxis itself, \_ParametricStiffnessParameters (AddObjectFFRFreducedOrder) only basisColumns; one helper with an optional axis check; a new refusal in AddObjectFFRFreducedOrder.
+  - date raised: 2026-12-13
 - `DOCU` `LOW EFF` `raised by: Claude-JG` FEM: the missing and malformed Args of the older readers and node functions (#4159)
   - description: From the cleanup review of RG15.7 (2026-12-13): ReadMatrixFromAnsysMMF, the Ansys text readers, ReadNodalCoordinatesFromAnsys, ReadElementsFromAnsys, GetNodeAtPoint, GetNodesInPlane, GetNodesOnLine (text copied from the cylinder function), CreateLinearFEMObjectGenericODE2 (color), CreateNGsolveBoundaryNodeSets (warnNodeSets), CheckMassOrthogonality (tolerance), rigidBodyNodeType of ObjectFFRFreducedOrderInterface.
   - date raised: 2026-12-13
@@ -12619,21 +12631,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `FIX` `MEDIUM EFF` `raised by: Claude-JG` CMS.py: the duplicated helpers merged, each with its check of identical results (#4156)
   - description: From the cleanup review of RG15.7 (2026-12-13): the negative eigenvalue shift (CMS.py about line 979 and linearAlgebra.py), the second moment of the interface weights (three times), set-or-append of the basis (inertia relief and static response), \_RowsDependent, the fieldsGiven test, the reshape of load vectors, the tie rows on a column subset (\_TieRows and an inline copy), the dense conversion of modal.py (four times), the eigenmodes with and without ties (three branches, not quite identical). One implementation each, results identical or at round-off.
   - date raised: 2026-12-13
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` interactive.controls.offset moves the controls live, CTRL+left drag moves them with the mouse (#4154)
-  - description: Maintainer 2026-12-13, from the proposal of RG6.53.1 (\#4147): interactive.controls.offset \[dx, dy\], relative to the window, added by the renderer to every element at every frame (OpenGL, raytracer, mouse hit-test), so that a script or the settings dialog moves the column live; dragging with CTRL + left mouse button over an element moves all elements by writing the offset. The settings that act only when WindowControls adds an element (left, top, columnWidth, rowHeight, rowGap) say so in a short NOTE. The column laid out by the C++ is not done.
-  - date raised: 2026-12-13
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` connectors.journalBearings: the bases of the journal and of the bearing at their drawn, magnified positions (#4153)
   - description: Maintainer 2026-12-13: the node basis of the journal is drawn at its real position, off the drawn journal with gapMagnification; the bearing drawing gets showBasisJournal and showBasisBearing (default False) and basisSize (as nodes.basisSize), drawing a basis at the center of the drawn journal (at the magnified displacement) and at the center of the bearing cylinder.
   - date raised: 2026-12-13
 - `CHECK` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the friction below the transition gap moves the journal less to the side than expected (#4152)
   - description: Maintainer 2026-12-13, journalBearingDemo.py: with a larger contact stiffness and the friction of the bearing, which acts below the transition gap, the journal moves to the left by the friction as expected, but much less than expected: at eps about 0.98, 5 rpm and the Stribeck friction mu = 0.08 the friction does not dominate; frictionProportionalZone does not change it. Check whether that is expected (the share of the hydrodynamic and of the contact force at that eps and speed, the friction force and torque, its direction and its point of action) or whether the terms of the friction force or torque are wrong.
   - date raised: 2026-12-13
-- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The Green-Lagrange strain of the solids from the displacement gradient, without the round-off of F^T F - I (#4151)
-  - description: Found in RG16.17.4.2 (\#4106, 2026-12-13): MaterialSolid::Stress forms E = 1/2 (F^T F - I), which leaves an absolute strain error of about eps at any deformation; in the stiff modal rows of an enriched reduced basis (steel spin-up) the residual floor is about 1e-8, so Newton with the default absolute tolerance 1e-10 needs 21.4 s instead of 0.48 s (1e-6, the same motion). E = 1/2 (H + H^T + H^T H) with H the displacement gradient avoids the cancellation; for all solid elements and materials, the results moving at round-off. Maintainer 2026-12-13: raise it.
-  - date raised: 2026-12-13
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` Newton's absolute tolerance at the round-off level of stiff reduced coordinates (#4106)
-  - description: With an enriched reduced basis (modal derivatives, nonlinear snapshots) the default newton.absoluteTolerance 1e-10 lies at the round-off of the residual of the stiff coordinates: the spin-up of ffrfSpinUpSolidTest took 27 s (6398 steps, 13289 Jacobians) against 0.73 s with 1e-6, the same result. A tolerance scaled to the stiffness (or the size) of the coordinates would remove the need to set it by hand; the tests set 1e-6 now.
-  - date raised: 2026-12-12
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
   - date raised: 2026-12-11

@@ -9886,3 +9886,159 @@ Done by a sub-agent in a worktree (branch `review157`, venvP315):
   611 test models and all 134 mini examples successful - `ffrfHyperReducedLinkTest.py` fails with 0.0647331423451
   against 0.0672166414520, with the Python files of v2-dev as well (not of this change, RG16.17.4.1); pytest;
   checkAll.
+
+<a id="rg16-17-4-2-done"></a>
+### RG16.17.4.2 — the Green-Lagrange strain of the solids from the displacement gradient (2026-12-13, #4151)
+
+Done by a sub-agent in a worktree (wt_rg161742, branch rg161742, venvP313): option A of the analysis
+([above](#rg16-17-4-2)).
+
+- **One strain, one place**: `MaterialSolid::GreenLagrangeStrain(H)` (src/System/CMaterialSolid.h) forms
+  E = 1/2 (H + H^T + H^T H); `MaterialSolid::Stress` and `StrainEnergyDensity` take the displacement gradient H instead
+  of F, and every place of the kernel that formed 1/2 (F^T F - I) uses the helper: the history strain of plasticity and
+  the Maxwell branches, the initial stress, the user law, the outputs `StrainLocal`/`StressLocal` (`StrainOrStress`
+  now builds H directly, `DisplacementGradient` instead of `DeformationGradient`, and the Euler-Almansi strain as
+  F^-T E F^-1 instead of (I - F^-T F^-1)/2). The thermal elastic part is He = (H - (theta - 1) I)/theta. All solids
+  go through it: ObjectSolidTetrahedron, ObjectSolidElement, ObjectSolidFEM, ObjectReducedSolidForces (the
+  hyper-reduced item) and MeshEvaluator; the Python library forms no such strain.
+- **The laws**: St. Venant-Kirchhoff directly in E. Neo-Hooke S = C^-1 (2 mu E + lambda ln J I) (= mu (I - C^-1) +
+  lambda ln J C^-1 without the cancellation), ln J = log1p(J - 1), J - 1 = tr H + I2(H) + det H
+  (`DeterminantMinusOne`). Mooney-Rivlin S = C^-1 (4 c10 J^-2/3 dev E + 2 c01 J^-4/3 dev(2E + 4 tr(E) E - 4 E^2) +
+  K J (J - 1) I), the terms of order 0 of I - I1/3 C^-1 and I1 I - C - 2/3 I2 C^-1 cancelled analytically; the
+  energy with expm1. log1p and expm1 are not among the 14 EM functions: `MaterialSolid::Log1p` and `Expm1` use the
+  forms of Goldberg and Kahan with EM::Log and EM::Exp, portable. The tangents stay those of `InvariantLaw` (no
+  cancellation that matters there). An inverted element keeps J = |det F| as before. The mean dilatation sums v - V
+  from det F - 1 of H.
+- **The floor is gone**: forces of a steel mesh at random displacements of 1e-12 m against K u (all 4 types, 3 laws):
+  relative 3e-7 to 1.5e-6 before, 1.4e-11 to 2.2e-10 after (the nonlinear term). The spin-up probe at q of 1e-12:
+  force minus Psi^T K Psi q 1.4e-9 -> 1.9e-11 in the stiff rows, 9e-11 -> 3e-13 in the bending rows. The steel
+  spin-up of the hyper-reduced body with the default `newton.absoluteTolerance` 1e-10: 28.1 s, 6607 steps, 39965
+  iterations, 13832 Jacobians, 985 `newtonRoundOff` before; 0.87 s, 1001 steps, 4821 iterations, 37 Jacobians, no
+  event after (1e-6: 1001 steps, 4782 iterations, 37 Jacobians). Smallest tip deflection -1.0003347243945475 (default)
+  against -1.0003347243945375 (1e-6). ComputeParametricStiffeningMatrices now converges to 1e-13 on the rotor of
+  ffrfRotorTwoDisksTest, which failed before (no static state found).
+- **Energies**: the strain energy of Neo-Hooke and Mooney-Rivlin at a strain of 1e-11 was off by 1e2 to 1e4
+  (relative); now 2e-8 to 2e-7: tr E - ln J (and its kin) still cancel at the level eps/strain; only the output of the
+  energy is concerned, not the forces.
+- **Tests**: femMeshEvaluatorTest (4): the forces of a steel bar at 1e-12 m against K u for the three laws, < 1e-8
+  (1.2e-10 .. 2.2e-10; the old kernel fails it with 5e-7). The raised tolerances: femReducedSolidForcesTest (1e-8) and
+  ffrfHyperReducedLinkTest (1e-8) go back to the default, the same bits with and without; ffrfSpinUpSolidTest keeps
+  its 1e-6, as the default changes its result by 3.6e-10 relative (0.04468632236960296 -> 0.04468632238591847 with the
+  new kernel; the same time).
+- **Changed references** (the suite tolerance 5e-14): solidFEMFrameMotionTest 1.4e-9 abs (2e-8 rel): the Southwell
+  coefficient of the static state of the rotating steel beam, which itself moves by 1.4e-9 between the static Newton
+  tolerances 1e-8/1e-12/1e-14 (0.0079019314, 0.0079019325, 0.0079019339), old value 0.0079019329 inside that spread;
+  the spin-up part moved 6e-12. ffrfRotorTwoDisksTest 2e-10 rel: the stiffening matrices of the old and the new
+  kernel agree to 3.7e-14, their offsets to 3.3e-11, which the whirl near the critical speed amplifies; the full mesh
+  agrees to 4e-12. solidFEMRotorTurningFrameTest 1e-12, femModelSetsTest 9e-13, markerSuperElementRigidSolidTest
+  6e-14 rel: round-off. Within their own tolerances: femReducedSolidForcesTest 3.8e-10 rel (the static tip of the
+  reduced Neo-Hooke body, at the Newton tolerance), ffrfSpinUpSolidTest 2e-9, femGeometricStiffeningTest,
+  femPrestressedStiffnessTest, solidElementHex20/Wedge 1e-11 .. 1e-10.
+- **Performance**: perfSolidFEM-like runs (TET4 20x6x6, TET10 10x3x3, 40 steps, 1 thread) and MeshEvaluator forces
+  and tangents, Neo-Hooke, St. Venant-Kirchhoff and Mooney-Rivlin, old and new module alternating, 3 rounds x 5
+  repeats: no systematic difference; the minima differ by -24 % to +5 % in both directions, the machine shared with
+  other agents (noise about 20 %).
+
+<a id="rg6-54"></a>
+### RG6.54 — interactive.controls.offset moves the controls live, CTRL+left drag moves them (2026-12-13, #4154)
+
+Done by a sub-agent in a worktree (wt_rg654, branch rg654 from v2-dev 39f17d46d, venvP312), 2026-12-13:
+
+- **Found** (proposal of RG6.53.1, confirmed): all eight settings `left`, `top`, `columnWidth`, `rowHeight`, `rowGap`
+  (read by `WindowControls._Location`) and `fontSize`, `textColor`, `backgroundColor` (read by
+  `MainRenderer::AddControl`) are read only when an element is added; nothing in the draw or mouse path read
+  `interactive.controls` except `showInImages`.
+- **Done**: new setting `interactive.controls.offset` (Float2, default [0, 0], relative to the window, dy downwards).
+  `RendererControls::ControlRectangle` takes the offset and adds it to the location; its callers pass
+  `visSettings->interactive.controls.offset` at every call: `BuildControls` (one more argument; OpenGL `DrawControls`
+  and the raytracer in `Raytracing.cpp`), `GlfwRenderer::ControlIndexAt` (mouse hit-test, also for the wheel) and
+  `SliderValueAt` (press and drag of a slider). The stored locations and `GetControls()` are unchanged.
+- **CTRL + left drag**: in `ControlsMouseButton` a left press with `GLFW_MOD_CONTROL` over any element of the view
+  (`ControlIndexAt(..., withLabels=true)`, so labels too) starts a drag (`ControlsDragState` in the anonymous
+  namespace of GlfwClientExtended.cpp: view, mouse and offset at the press, and the range of the offset); the element
+  does not act (no press state, no slider value, no queue). `ControlsCursor` writes
+  `offset = offset0 + (mouse - mouse0)/[width, height]` into the setting, clamped so that at least 0.02 of the window
+  of the bounding box of the view's elements stays inside; the release ends the drag. The right mouse button is
+  unchanged. A CTRL+left press beside the elements acts as before.
+- The descriptions of the eight add-time settings end with a short NOTE ("only for elements added afterwards ...";
+  `left` and `top` name `offset` for moving); the class description names the shift. New row in the mouse table
+  (`misc/keyBindings.py`: "CTRL + left mouse button - move buttons and sliders"), a paragraph "Moving the elements" in
+  GUI.md (sec-gui-controls), an entry in revisions.md.
+- **Test**: rendererControlsTest.py: the raytraced 640 x 480 image with `offset = [0.125, 0.0625]` equals the image
+  without, shifted by 80 and 30 pixels to the bit (button, slider, label), the strips uncovered are those of the
+  plain image, `GetControls()` locations unchanged, the image after setting the offset back equals the first. The
+  hit-test (`ControlIndexAt`) is not reachable without a window; it uses the same `ControlRectangle` as the drawing.
+  The mouse drag can only be checked by hand. Raytraced images of a `WindowControls` column at offset [0, 0] and
+  [0.4, 0.3] looked at: the column moves as a whole. Reference value unchanged (-0.5).
+- Gates (venvP312): build OK, regeneration clean after commit, `runTestSuite.py --parallel` 611 test models and 134
+  mini examples OK, pytest and checkAll: see the report.
+
+<a id="rg1-9-34"></a>
+### RG1.9.34 — The ROS 2 design notes into the internals (2026-12-13, #4166)
+
+- The maintainer ran the level C test of the ROS 2 interface (the three examples with their nodes in several terminals,
+  RoboStack venvROS2): works as expected. The design notes ROS2transition.md and ROS2tests.md of RG11.15 have served.
+- Done: docs/dev/internals/ros2.md: the decisions (ROS 2 only, standard topics, the cases A, B, C, running, no C++
+  node), the interface inside (the node, SpinOnce, the cases, the commanded robot), the examples, the three levels of
+  tests with the rclpy emulation, rosbags and the RoboStack setup and the manual test, what is not done. The two design
+  notes removed; the references in condaEnvironments.md, rclpyEmulation.py, test_rosInterface.py and
+  internals/robotics.md point to it; a row in internals/README.md.
+
+<a id="rg16-16-closed"></a>
+### RG16.16 and RG16.15 closed — the cleanup review (2026-12-13, sub-agent)
+
+Done by a sub-agent in a worktree:
+- The steps RG16.15.1-5 and RG16.16.1-24 read once more: exudyn.FEM.stiffening (GetInertiaLoadVectors,
+  ComputeGeometricStiffeningMatrices, ComputeParametricStiffeningMatrices and their helpers), ComputeMassAndStiffnessMatrices
+  with prestressState and meanDilatation, the MeshEvaluator of nonlinear.py, ComputeCampbellDiagram of FEMmodel and of
+  exudyn.analysis.rotordynamics, ObjectFFRFreducedOrderInterface, the C++ of ObjectFFRFreducedOrder (the geometric and the
+  parametric stiffening, the terms of Tait-Bryan angles, the Jacobian) and ObjectFFRF, the Assemble checks; with
+  FEMmodes.md (the stiffening of rotating bodies, the rotors of Holzinger et al.), FEM.md, internals/femPackage.md,
+  solidTetrahedra.md, analysisPackage.md, FEMredesign.md sections 5 and 7, ffrfBladedRotor.py and the test models of the
+  steps. Changed, no reference value moved:
+  - FEMredesign.md sections 5 and 7 said what is built as built and no longer described the temporary system as the
+    kernel of tier 3: R0 to R6 with their issues, the tangents from the MeshEvaluator (RG16.15.4), R2 as
+    `LoadDistributed` FrameMotion instead of its proposal, R6 with the polynomial in p of any degree and the static
+    offsets instead of $\Omega^2$, $\Omega^4$ and the 3 x m x m matrices, the stored keys of both dicts complete; the
+    work packages depend on R0, not on the temporary system; the table of the sub-steps of tier 3 completed
+    (RG16.15.3-5, RG16.16.10, RG16.16.19, RG16.16.11-24); P16 notes that the C++ evaluator serves R1 and R3 since
+    #4055; the tier table of section 0 alike.
+  - stiffening.py: the column of 'omegaSquared' in the load cases was computed twice the same way - now
+    `_OmegaSquaredColumn`; `_MaterialRegions`, used only by ComputeMassAndStiffnessMatrices, moved from the stiffening
+    mixin to the CMS mixin; three docstring paragraphs rewrapped (the pages unchanged).
+  - CMS.py: a second local import of `_GeometricStiffnessMatrices` in ComputeCampbellDiagram (imported at the top);
+    in ObjectFFRFreducedOrderInterface the commented-out code (the femInterface member, the CSR lines, the nODE2
+    comments, the factMass block, emptyMC) and the unused `fileVersion = None` of LoadFromFile; the reference of the
+    nodal-based FFRF with modal reduction cites Acta Mechanica 2021 instead of "2020, submitted".
+  - CObjectFFRFreducedOrder.cpp: ComputeODE2LHS computed the object coordinates and velocities twice; the commented
+    "SLOW" variants of Q_rr and Q_ff, the commented Python gravity block (gravity is LoadMassProportional), the
+    commented debug output of the mass matrix and of ComputeODE2LHS and the commented user function call removed
+    (82 lines).
+- Checked and kept: the manual pages describe the current state (the two forms of the stiffening, the degree 3, the
+  offsets, the rotors with the turning frame held by two nodes); the forceUserFunction in ffrfGeometricStiffeningTest,
+  femParametricStiffeningTest and ffrfParametricStiffeningRotorTest is the cross-check of the object, not a leftover
+  prototype; the refusal of geometric with parametric stiffening in AddObjectFFRFreducedOrder repeats that of Assemble
+  on purpose (the earlier and clearer error); the reference comments of runTestSuiteRefSol.py that name the temporary
+  system are dated history; no issue numbers in docstrings and item descriptions (checkAll).
+- Raised: #4162 (one check of the parametric stiffening data, RG1.9.30), #4163 (prestressState without the discarded
+  linear stiffness, RG1.9.31), #4164 (the leftovers of the FFRF texts: commented code of CObjectFFRFreducedOrder.cpp,
+  solver.md, the year of Holzinger et al., the header date of FEMredesign.md, RG1.9.32), #4165 (an internals page of
+  the stiffening, RG1.9.33).
+- Proposed in the report: the axis check of the parametric stiffening shared between FEMmodel.ComputeCampbellDiagram
+  and AddObjectFFRFreducedOrder; ComputeMassAndStiffnessMatrices(prestressState) without the linear stiffness it
+  discards; the remaining commented-out code of CObjectFFRFreducedOrder.cpp outside the steps; an internals page of
+  the stiffening, with section 5 of FEMredesign.md reduced to the open points; the year of Holzinger et al.
+- Gates (venvP314): build; regenerate clean after the commit (only the line numbers of FEM.CMS.md and
+  FEM.stiffening.md changed); suite --parallel 611 and 134 pass, no reference value changed (the first run found
+  `return fileVersion` of LoadFromFile, whose `fileVersion = None` the cleanup had removed - the return of None
+  removed as well); pytest exit 0; checkAll (the known solver.py order).
+- Merged into v2-dev after the cleanup review of RG15.7: the conflicts in FEMredesign.md (the tier table, the work
+  packages, the sequence) resolved with the text of both reviews, CMS.py with the doi of the Zwoelfer reference.
+
+<a id="rg6-closed-3"></a>
+### RG6 closed again — after RG6.54 (2026-12-13)
+
+- The diff of RG6.54 (interactive.controls.offset, the CTRL+left drag) read once more: no commented-out code, no debug
+  output, the offset added in one place (`RendererControls::ControlRectangle`) for the drawing, the raytracer and the
+  mouse; the eight add-time settings say so in their NOTE; GUI.md, the mouse table and revisions.md agree. Nothing to
+  remove, nothing raised. The drag by the mouse is checked by hand only (GUI_MANUAL_CHECK.md at the release).

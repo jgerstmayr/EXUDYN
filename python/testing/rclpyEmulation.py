@@ -3,7 +3,7 @@
 #
 # Details:  An emulation of rclpy, the Python client library of ROS 2, and of the messages that
 #           exudyn.robotics.rosInterface uses, for the tests without a ROS installation (level A of
-#           docs/dev/design/ROS2tests.md). One in-process bus: a publisher hands a copy of the message
+#           docs/dev/internals/ros2.md). One in-process bus: a publisher hands a copy of the message
 #           to each subscription of its topic; an executor runs one queued callback per spin_once, as
 #           rclpy does. The messages have the fields of ROS 2 (Lyrical) with their types and defaults,
 #           and check what is assigned as the messages of rclpy do: a float field takes only a float,

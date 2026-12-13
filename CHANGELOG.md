@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 376 | 1.14.379 |
+| 1.14 | Parker | 380 | 1.14.383 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.383** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The ROS 2 design notes into the internals: docs/dev/internals/ros2.md (#4166)
+  - description: Maintainer 2026-12-13: the ROS 2 examples tested by hand in several terminals work as expected; ROS2transition.md and ROS2tests.md have served and go into an internals page, as the served design notes before.
+  - **notes:** The developer documentation of the ROS 2 interface (decisions, inside, the three levels of tests and the RoboStack setup) is an internals page, docs/dev/internals/ros2.md.
+  - date resolved: **2026-12-13 20:29**, date raised: 2026-12-13
+- **1.14.382** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` interactive.controls.offset moves the controls live, CTRL+left drag moves them with the mouse (#4154)
+  - description: Maintainer 2026-12-13, from the proposal of RG6.53.1 (\#4147): interactive.controls.offset \[dx, dy\], relative to the window, added by the renderer to every element at every frame (OpenGL, raytracer, mouse hit-test), so that a script or the settings dialog moves the column live; dragging with CTRL + left mouse button over an element moves all elements by writing the offset. The settings that act only when WindowControls adds an element (left, top, columnWidth, rowHeight, rowGap) say so in a short NOTE. The column laid out by the C++ is not done.
+  - **notes:** \`visualizationSettings.interactive.controls.offset\` shifts all buttons, sliders and labels of the render window live, and dragging any of them with CTRL + left mouse button moves them all.
+  - date resolved: **2026-12-13 20:29**, date raised: 2026-12-13
+- **1.14.381** `IMPROVEMENT` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Green-Lagrange strain of the solids from the displacement gradient, without the round-off of F^T F - I (#4151)
+  - description: Found in RG16.17.4.2 (\#4106, 2026-12-13): MaterialSolid::Stress forms E = 1/2 (F^T F - I), which leaves an absolute strain error of about eps at any deformation; in the stiff modal rows of an enriched reduced basis (steel spin-up) the residual floor is about 1e-8, so Newton with the default absolute tolerance 1e-10 needs 21.4 s instead of 0.48 s (1e-6, the same motion). E = 1/2 (H + H^T + H^T H) with H the displacement gradient avoids the cancellation; for all solid elements and materials, the results moving at round-off. Maintainer 2026-12-13: raise it.
+  - **notes:** The solid elements compute the Green-Lagrange strain from the displacement gradient, and Neo-Hooke and Mooney-Rivlin their stresses without the cancellation of I - C^-1, so that the round-off of the stresses scales with the strain: Newton reaches the default tolerance also for stiff bodies at small strain; results change at the level of the Newton tolerance.
+  - date resolved: **2026-12-13 20:29**, date raised: 2026-12-13
+- **1.14.380** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Newton's absolute tolerance at the round-off level of stiff reduced coordinates (#4106)
+  - description: With an enriched reduced basis (modal derivatives, nonlinear snapshots) the default newton.absoluteTolerance 1e-10 lies at the round-off of the residual of the stiff coordinates: the spin-up of ffrfSpinUpSolidTest took 27 s (6398 steps, 13289 Jacobians) against 0.73 s with 1e-6, the same result. A tolerance scaled to the stiffness (or the size) of the coordinates would remove the need to set it by hand; the tests set 1e-6 now.
+  - **notes:** Newton reaches the default absolute tolerance for an enriched reduced basis of a stiff body: the residual floor was the round-off of the Green-Lagrange strain of the solid kernel, removed by \#4151 (the steel spin-up 0.87 s instead of 28 s).
+  - date resolved: **2026-12-13 20:29**, date raised: 2026-12-12
 - **1.14.379** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ffrfRotorWithDisks.py: the time histories of the full mesh only with 'full'; ffrfRotorTwoDisksTest.py holds the angle by a pair of rim nodes (#4155)
   - description: Follow-up of \#4076 (RG16.16.22): the time histories of the full mesh in the turning frame doubled the run time of the short version of ffrfRotorWithDisks.py (2 to 3 min two disks, 6 to 12 min thick disk); they run only with the argument 'full'. ffrfRotorTwoDisksTest.py held the angle of the full mesh by a single rim node, the pattern that is unstable in time integration; it uses the pair of opposite rim nodes as the examples, so it is not copied (its static result is the same). Maintainer 2026-12-13.
   - **notes:** ffrfRotorWithDisks.py computes the time histories of the full mesh only with the argument 'full'; ffrfRotorTwoDisksTest.py holds the angle of the full mesh by two opposite rim nodes, as the examples do.

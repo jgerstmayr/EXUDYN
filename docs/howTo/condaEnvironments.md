@@ -85,7 +85,7 @@ the last digits. `venvP314` has the current NGsolve, so that the matrix runs the
 NGsolve with it; the results of the test models do not depend on the version of NGsolve.
 
 `venvROS2`, outside the matrix, holds ROS 2 by RoboStack (conda-forge) with an Exudyn build, for the manual test of
-the ROS 2 interface and its examples; how to create it is in docs/dev/design/ROS2tests.md.
+the ROS 2 interface and its examples; how to create it is in docs/dev/internals/ros2.md.
 
 ### Documentation toolchain only
 

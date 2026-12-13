@@ -2,12 +2,16 @@
   "number": 4154,
   "title": "interactive.controls.offset moves the controls live, CTRL+left drag moves them with the mouse",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "Maintainer 2026-12-13, from the proposal of RG6.53.1 (#4147): interactive.controls.offset [dx, dy], relative to the window, added by the renderer to every element at every frame (OpenGL, raytracer, mouse hit-test), so that a script or the settings dialog moves the column live; dragging with CTRL + left mouse button over an element moves all elements by writing the offset. The settings that act only when WindowControls adds an element (left, top, columnWidth, rowHeight, rowGap) say so in a short NOTE. The column laid out by the C++ is not done.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "src/Graphics/RendererControls.cpp"
+  "dateResolved": "2026-12-13 20:29",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/RendererControls.cpp",
+  "releaseNotes": "`visualizationSettings.interactive.controls.offset` shifts all buttons, sliders and labels of the render window live, and dragging any of them with CTRL + left mouse button moves them all.",
+  "resolvedInVersion": "1.14.382"
 }

@@ -1,0 +1,16 @@
+{
+  "number": 4166,
+  "title": "The ROS 2 design notes into the internals: docs/dev/internals/ros2.md",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-13: the ROS 2 examples tested by hand in several terminals work as expected; ROS2transition.md and ROS2tests.md have served and go into an internals page, as the served design notes before.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "dateResolved": "2026-12-13 20:29",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/dev/internals/ros2.md",
+  "releaseNotes": "The developer documentation of the ROS 2 interface (decisions, inside, the three levels of tests and the RoboStack setup) is an internals page, docs/dev/internals/ros2.md.",
+  "resolvedInVersion": "1.14.383"
+}
