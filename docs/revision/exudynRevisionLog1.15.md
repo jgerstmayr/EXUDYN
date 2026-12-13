@@ -9552,3 +9552,32 @@ Done by a sub-agent in a worktree (wt_rg4112, branch rg4112, venvP314):
   (0).
 - Gates (venvP314): build OK; regenerate.py clean after commit; runTestSuite.py --parallel 609 + 134 passed, no
   result changed; pytest in python/testing all passed; checkAll as known.
+
+<a id="rg4-111"></a>
+### RG4.111 — The labels in an image without a window show the current values (2026-12-13, #4141)
+
+Done by a sub-agent in a worktree (wt_rg4111, branch rg4111, venvP311):
+- Found: of what the issue lists, only the labels were stale. The journal, the film, the force arrows and the path
+  trace of journalBearingDemo.py at t = 0.3 s are the end state: an image at t = 0.0005 s (eps 0.917, journal straight
+  down, contact force from below) and one at t = 0.3 s (eps 0.600, beta 46 deg, the journal down to the right, the film
+  force vertical against the load, the dark blue path trace from the bottom to the journal center) differ as the
+  states do; a bisection over the PreStep (SetObjectParameter, the settings of the scopes and traces), the sensor user
+  functions and the controls changed nothing but the state. The image at 0.3 s was read as the start because the
+  labels said n = 0, eps = 0.920 and the path trace is thin and partly over the theory lines. The labels: the texts of
+  `WindowControls.Label` are set by the control user function, which `PyProcessRendererControlQueue` calls only for an
+  active GLFW renderer after a frame that drew a label (#4101); `RedrawAndGetImage(useRaytracer=True)` without a window
+  draws the labels (#4127) but no one asked for their texts, so they kept those of their creation.
+- Done: `MainRenderer::UpdateLabelsWithoutWindow(viewID)`, called by `RedrawAndGetImage(useRaytracer=True)` when no
+  renderer is active and `controls.showInImages` is True, after the graphics update and before the raytracer: it calls
+  the control user function with [0, 0, 0] for each label of the view, as a frame of the window does. The loop with the
+  error handling (a warning, `renderer.callbackFailed`) is `PyCallControlUserFunction` in rendererPythonInterface.cpp,
+  shared with `PyProcessRendererControlQueue`. With a window nothing changes (its frames update the labels).
+  Descriptions: `AddLabel` and `SetControlUserFunction` (pybindRenderer.py), `WindowControls` and its `Label`
+  (interactive.py), GUI.md section of the controls; revisions.md.
+- Test: rendererControlsTest.py, after the simulation: with `controls.showInImages` False an image leaves the label
+  'y = -0.500 m', with True it shows 'y = -0.700 m' for the coordinate -0.2 set in Current; before the change the label
+  stayed at -0.500 (1 error, result 0.5). Reference unchanged (-0.5).
+- Images: journalBearingDemo.py to 0.3 s without a window, raytraced: labels 'n=3000rpm, So=0.637',
+  'eps=0.600, beta=46.3°', 'h0=10.00um, mu=0.0064' with the end state of journal, film, arrows and path trace.
+- Gates (venvP311): build ok, regenerate no-op after the commit, runTestSuite.py --parallel 609 test models and 134 mini examples ok (97 s), pytest ok,
+  checkAll ok (known: solver.py `__all__` order).

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.371.dev1
+- Exudyn version = 1.14.372.dev1
 - last change = 2026-12-13
 - Number of issues = 4149
-- Number of resolved issues = 4124 (371 in current version)
+- Number of resolved issues = 4125 (372 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12688,9 +12688,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` RedrawAndGetImage without a window after journalBearingDemo.py shows the items and the control labels of the start (#4141)
-  - description: Found in RG4.105 (2026-12-13). After journalBearingDemo.py solved to t = 0.3 s without a window (EXUDYN\_SUPPRESS\_UI\_WINDOW\_OPEN=1, with or without SC.renderer.Start()), SC.renderer.RedrawAndGetImage(useRaytracer=True) draws the journal, the film and the force arrows of the start state and the labels of the start (n = 0, eps = 0.920), while the time text, the scopes and Info() in Current (eps = 0.600) and the node in Visualization are current; the path trace is missing. Two images in a row are equal; mbs.systemIsConsistent is True. A rigid body with a sphere (with or without Start, graphicsUpdateInterval 0.02, DoIdleTasks) is drawn at its end state, so something of the demo keeps the graphics data (and the labels) from being rebuilt: candidates the sensor user function, the controls, the PreStep that sets visualization settings and SetObjectParameter. Reproduction: tmp/staleImage/probe4.py journalBearingDemo.py 0.3 nostart out.png (run in python/Examples/demos). Matters for images and recordings made without a window.
-  - date raised: 2026-12-13
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
   - date raised: 2026-12-11

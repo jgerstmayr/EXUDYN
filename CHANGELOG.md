@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 368 | 1.14.371 |
+| 1.14 | Parker | 369 | 1.14.372 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.372** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage without a window after journalBearingDemo.py shows the items and the control labels of the start (#4141)
+  - description: Found in RG4.105 (2026-12-13). After journalBearingDemo.py solved to t = 0.3 s without a window (EXUDYN\_SUPPRESS\_UI\_WINDOW\_OPEN=1, with or without SC.renderer.Start()), SC.renderer.RedrawAndGetImage(useRaytracer=True) draws the journal, the film and the force arrows of the start state and the labels of the start (n = 0, eps = 0.920), while the time text, the scopes and Info() in Current (eps = 0.600) and the node in Visualization are current; the path trace is missing. Two images in a row are equal; mbs.systemIsConsistent is True. A rigid body with a sphere (with or without Start, graphicsUpdateInterval 0.02, DoIdleTasks) is drawn at its end state, so something of the demo keeps the graphics data (and the labels) from being rebuilt: candidates the sensor user function, the controls, the PreStep that sets visualization settings and SetObjectParameter. Reproduction: tmp/staleImage/probe4.py journalBearingDemo.py 0.3 nostart out.png (run in python/Examples/demos). Matters for images and recordings made without a window. \[2026-12-13, Claude-JG\]: Analysis (RG4.111): only the labels were stale; the journal, the film, the arrows and the path trace were the end state already (the fix of \#4133). The labels of WindowControls got their texts only from the frames of a window.
+  - **notes:** RedrawAndGetImage(useRaytracer=True) without a window calls the label functions of the controls (WindowControls.Label) before it draws them, so that the labels in the image show the current values instead of the texts they had when they were added.
+  - date resolved: **2026-12-13 16:43**, date raised: 2026-12-13
 - **1.14.371** `DOCU` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GetGraphicsData leaves out the sensor traces (#4142)
   - description: Found in RG4.105 (2026-12-13): the trace lines of visualizationSettings.sensors.traces are added only inside the raytracer and the OpenGL renderer, not to the graphics data, so SC.renderer.GetGraphicsData(), described as what the renderer would draw, has no traces and a test must count pixels of a raytraced image. Either add the trace lines (items \[-1, 0, code\]) or say in the description that they are not included.
   - **notes:** \`SC.renderer.GetGraphicsData()\` includes the sensor traces of \`visualizationSettings.sensors.traces\` among its lines, each with the item of the sensor that drew it.
