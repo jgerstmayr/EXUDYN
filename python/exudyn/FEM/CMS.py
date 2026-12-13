@@ -116,6 +116,10 @@ class ObjectFFRFreducedOrderInterface:
 
         Args:
             femInterface: a FEMmodel with modeBasis, nodes, surface, mass and stiffness matrix; if femInterface=None, an empty ObjectFFRFreducedOrderInterface instance is created which may be used to load data with LoadFromFile()
+            rigidBodyNodeType: the rotation parameters of the rigid body node of the reference frame, an exu.NodeType or
+                its string: 'NodeType.RotationEulerParameters', 'NodeType.RotationRotationVector' or
+                'NodeType.RotationRxyz'; eulerParametersRef of the functions that add the object requires Euler
+                parameters
             roundMassMatrix: use this value to set entries of reduced mass matrix to zero which are below the threshold
             roundStiffnessMatrix: use this value to set entries of reduced stiffness matrix to zero which are below the threshold
         """
@@ -1904,6 +1908,9 @@ class _CMSMixin:
     def CheckMassOrthogonality(self, tolerance=1e-8):
         """the largest off-diagonal entry of the modal mass matrix of modeBasis, normalized; eigenmodes are orthogonal,
         Hurty-Craig-Bampton modes are not (their static modes couple); by exudyn.analysis.modal.CheckMassOrthogonality
+
+        Args:
+            tolerance: the largest normalized off-diagonal entry for which the modes count as orthogonal
 
         Returns:
             :dict: 'maxOffDiagonal', 'pair' (i, j) of it, 'orthogonal' (maxOffDiagonal <= tolerance)

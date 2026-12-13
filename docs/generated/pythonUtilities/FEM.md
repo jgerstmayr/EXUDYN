@@ -343,6 +343,7 @@ The modules of the package, each on a page of its own with its functions and cla
 - **class function description**: create GenericODE2 object out of (linear) FEM model; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic FEM subsystem undergoing small deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder; the same linear model with elements - stresses, pressures on faces, contact, materials per element set - is an ObjectSolidFEM with linearKinematics=True (CreateSolidFEM), whose constant element matrices are computed once
 - **input**:
   - `mbs`: multibody system to which the GenericODE2 is added
+  - `color`: the color [red, green, blue, alpha] of the surface, each in [0, 1]; a mesh with colors of its materials (GetSurfaceFaceColors) is drawn in those
 - **output**: return list [oGenericODE2, nodeList] containing object number of GenericODE2 as well as the list of mbs node numbers of all NodePoint nodes
 
 

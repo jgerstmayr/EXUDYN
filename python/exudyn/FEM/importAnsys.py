@@ -154,9 +154,15 @@ def ReadMatrixFromAnsysMMF(fileName, verbose=False):
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def ReadMatrixDOFmappingVectorFromAnsysTxt(fileName):
-    """read sorting vector for ANSYS mass and stiffness matrices and return sorting vector as np.array
-    the file contains sorting for nodes and applies this sorting to the DOF (assuming 3 DOF per node!)
-    the resulting sorted vector is already converted to 0-based indices
+    """read the mapping of the rows of the mass and stiffness matrices exported by Ansys to the coordinates of the
+    nodes: a Matrix Market file of one integer column, the 1-based node of each matrix node, which gives three
+    coordinates per node, x, y and z
+
+    Args:
+        fileName: the mapping file
+
+    Returns:
+        the 0-based coordinate of each row of the matrices, a numpy array of 3 integers per line of the file
     """
     fileLines = []
     file=open(fileName,'r') 
@@ -200,10 +206,12 @@ def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=False):
     """This function reads the nodal coordinates exported from Ansys.
 
     Args:
-        fileName (file name ending must be .txt!)
+        fileName: the text file (.txt) of the nodes: a header line, then per line the node number and the coordinates
+            x, y and z, with a decimal point or a decimal comma
+        verbose: not used
 
     Returns:
-        nodal coordinates as numpy array
+        the coordinates of the nodes in the order of their node numbers, a numpy array of nNodes x 3
 
     Note:
         The nodal coordinates can be exported from Ansys by creating a named selection
@@ -249,13 +257,16 @@ def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=False):
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 @docmeta(author='Stefan Holzinger')
 def ReadElementsFromAnsysTxt(fileName, verbose=False):
-    """This function reads the nodal coordinates exported from Ansys.
+    """This function reads the elements exported from Ansys.
 
     Args:
-        fileName (file name ending must be .txt!)
+        fileName: the text file (.txt) of the elements: a header line, then per line the element number (1, 2, ... in
+            this order), the element type, e.g. Hex8, and the node numbers
+        verbose: True: print the progress
 
     Returns:
-        element connectivity as numpy array
+        a dict with 'Name': 'elements' and per element type the 0-based node numbers of its elements, a numpy array
+        of one row per element
 
     Note:
         The elements can be exported from Ansys by creating a named selection
@@ -551,14 +562,24 @@ class _AnsysImportMixin:
         self.stiffnessMatrix = _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, 'ReadStiffnessMatrixFromAnsys')
 
     def ReadNodalCoordinatesFromAnsys(self, fileName, verbose=False):
-        """read nodal coordinates (exported from Ansys as .txt-File)
+        """read the nodal coordinates exported from Ansys as a text file into the nodes, by
+        ReadNodalCoordinatesFromAnsysTxt; the existing nodes are replaced
+
+        Args:
+            fileName: the text file (.txt) of the nodes, as ReadNodalCoordinatesFromAnsysTxt reads it
+            verbose: not used
         """
         nodes = ReadNodalCoordinatesFromAnsysTxt(fileName, verbose)
         self.nodes['Position'] = np.array(nodes)
         self.metaData['source'] = 'Ansys'
 
     def ReadElementsFromAnsys(self, fileName, verbose=False):
-        """read elements (exported from Ansys as .txt-File)
+        """read the elements exported from Ansys as a text file by ReadElementsFromAnsysTxt, add them to the elements
+        and compute the surface (VolumeToSurfaceElements)
+
+        Args:
+            fileName: the text file (.txt) of the elements, as ReadElementsFromAnsysTxt reads it
+            verbose: True: print the progress
         """
         self.elements += [ReadElementsFromAnsysTxt(fileName, verbose)] #add dictionary to list of dicts
         self.VolumeToSurfaceElements() #generate surface elements
