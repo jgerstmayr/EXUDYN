@@ -243,7 +243,7 @@ VSettingsBodies has the following items:
 (sec-vsettingsjournalbearings)=
 ### VSettingsJournalBearings
 
-Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors); the color bar shows the range of the pressure if contour.outputVariable is _None.
+Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors) in the range of contour: with contour.automaticRange from the smallest pressure (at most 0) to the largest, per frame and bearing (contour.reduceRange is not used), else from contour.minValue to contour.maxValue, which makes the colors of several bearings comparable; the color bar shows this range if contour.outputVariable is _None, for several bearings the range of all.
 
 Reached as `SC.visualizationSettings.connectors.journalBearings`.
 
@@ -256,7 +256,6 @@ VSettingsJournalBearings has the following items:
 |---|---|---|---|
 | `alphaTransparency` | UFloat | 1 | the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings |
 | `gapMagnification` | PFloat | 1 | the factor $k$ by which the clearance $c$ and the eccentricity are drawn: the journal at the center of the bearing plus $k$ times the eccentricity, with the radius $R_B - k c$; $k$ is at least 1 and limited so that this radius is at least $0.3 R_B$; the body graphics of the journal stay where they are, the user switches them off |
-| `pressureRange` | Float2 | [0.,0.] | `[pmin, pmax]` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa] |
 | `pressureScale` | UFloat | 0 | the height $s$ of the pressure hill per pressure; 0: automatic, the largest pressure drawn as $0.5 R_B$ [SI:m/Pa] |
 | `pressureTiling` | Index2 | [72,8] | the number of facets of the film and the pressure hill over the circumference and over the length |
 | `showFilm` | bool | False | draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region |

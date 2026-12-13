@@ -326,7 +326,8 @@ The development versions after 1.14.6, which lead to 1.15.
   - *A drawing in 3D*: `visualizationSettings.connectors.journalBearings` draws the clearance and the eccentricity
     magnified (`gapMagnification`), the oil film as a ring colored by the pressure and white where it is cavitated
     (`showFilm`), and the pressure as a hill outside the bearing (`showPressure`, `pressureScale`, `pressureTiling`), in
-    the colors of `contour`, with the color bar of the pressure in the range `pressureRange` or of the bearing; seen
+    the colors and the range of `contour` - automatic per bearing, or `minValue` to `maxValue` without `automaticRange`
+    (#4146) - with the color bar of the pressure; seen
     along the axis, a short bearing shows the section of the film with the profile of its pressure. The film, its white
     part included, and the hill have the opacity `alphaTransparency`, and `surfaceGap` keeps them apart from the
     surfaces of the drawn tube, which would flicker where they coincide (#4145). The defaults draw

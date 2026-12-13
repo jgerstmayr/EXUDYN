@@ -613,7 +613,7 @@ definitions.append(StructureDefinition(
     writeFile='VisualizationSettings.h',
     addDictionaryAccess=False,
     appendToFile=True,
-    classDescription=r'Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors); the color bar shows the range of the pressure if contour.outputVariable is _None.',
+    classDescription=r'Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors) in the range of contour: with contour.automaticRange from the smallest pressure (at most 0) to the largest, per frame and bearing (contour.reduceRange is not used), else from contour.minValue to contour.maxValue, which makes the colors of several bearings comparable; the color bar shows this range if contour.outputVariable is _None, for several bearings the range of all.',
     typicalPaths='SC.visualizationSettings.connectors',
     writePybindIncludes=True,
     members=[
@@ -645,10 +645,6 @@ definitions.append(StructureDefinition(
             pythonName='surfaceGap',
             defaultValue=0.01,
             description=r'the gap $g$ between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius $R_B$: with showFilm the bore of the tube is drawn at $(1+g) R_B$ (the film keeps the bore $R_B$), and the hill starts at $(1.2+g) R_B$; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding'),
-        StructureParameter(type=TFloat2,
-            pythonName='pressureRange',
-            defaultValue='Float2({0.f,0.f})',
-            description=r'`[pmin, pmax]` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]'),
         ],
     ))
 

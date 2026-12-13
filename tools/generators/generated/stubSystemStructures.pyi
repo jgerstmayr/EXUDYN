@@ -739,13 +739,11 @@ class VSettingsBodies:
 
 #information for VSettingsJournalBearings
 class VSettingsJournalBearings:
-    """Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors); the color bar shows the range of the pressure if contour.outputVariable is _None."""
+    """Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors) in the range of contour: with contour.automaticRange from the smallest pressure (at most 0) to the largest, per frame and bearing (contour.reduceRange is not used), else from contour.minValue to contour.maxValue, which makes the colors of several bearings comparable; the color bar shows this range if contour.outputVariable is _None, for several bearings the range of all."""
     alphaTransparency: float
     """the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings."""
     gapMagnification: float
     """the factor :math:`k` by which the clearance :math:`c` and the eccentricity are drawn: the journal at the center of the bearing plus :math:`k` times the eccentricity, with the radius :math:`R_B - k c`; :math:`k` is at least 1 and limited so that this radius is at least :math:`0.3 R_B`; the body graphics of the journal stay where they are, the user switches them off."""
-    pressureRange: Tuple[float,float]
-    """``[pmin, pmax]`` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]."""
     pressureScale: float
     """the height :math:`s` of the pressure hill per pressure; 0: automatic, the largest pressure drawn as :math:`0.5 R_B` [SI:m/Pa]."""
     pressureTiling: Tuple[int,int]

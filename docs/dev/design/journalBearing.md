@@ -256,14 +256,18 @@ and can be switched in the visualization settings dialog:
 | `pressureTiling` | Index2 | [72, 8] | the facets over the circumference (half of them over the film) and over the length |
 | `alphaTransparency` | float | 1 | the opacity of the film, its white cavitated part included, and of the hill; for the bearings in place of `contour.alphaTransparency` (whose default is also 1) |
 | `surfaceGap` | float | 0.01 | $g$: the gap between the drawn tube and the film and the hill, relative to $R_B$: with `showFilm` the bore of the tube at $(1+g) R_B$ (the film keeps the bore $R_B$), the foot of the hill at $(1.2 + g) R_B$. Coinciding surfaces flicker in OpenGL and show stripes in the raytracer (depth fighting); 0 draws them coinciding |
-| `pressureRange` | Float2 | [0, 0] | the color range [Pa]; no range ($p_{max} \le p_{min}$): automatic per frame and bearing, $[\min(0, p_{min}), p_{max}]$ of the sampled midplane pressure |
 
+The colors of the pressure follow the range of the contour plot: with `contour.automaticRange` (the default)
+automatic per frame and bearing, $[\min(0, p_{min}), p_{max}]$ of the sampled midplane pressure, else
+`contour.minValue` to `contour.maxValue` [Pa], beyond it `contourColorMin` and `contourColorMax`; `contour.reduceRange`
+is not used (the automatic range is that of the frame, as with `reduceRange`, its default) - growing the range over the
+frames would need a range stored per bearing.
 The pressure is `ExuJournalBearing::MidplanePressure` at the samples, the region of the film from `FilmStart`, both
 used by the force, with the viscosity at the temperature of the visualization state. The colors are those of the color
 bar of `visualizationSettings.contour` (`EncodeContourColor` with the range of the bearing, so independent of
 `contour.outputVariable`); if no `contour.outputVariable` is selected, the color bar shows the pressure
 (`GraphicsData::SetItemColorBar`, the ranges of several bearings joined - with an automatic range per bearing their
-colors differ, `pressureRange` makes them comparable). The force arrow as for the contacts (`contact.show.forces`), on
+colors differ, the fixed range of contour makes them comparable). The force arrow as for the contacts (`contact.show.forces`), on
 the line of the force through the drawn journal axis, at its surface on the side of the pressure. The path of the journal
 center is not drawn by the item: the demo draws it as the trace of a `SensorUserFunction` returning the magnified center
 (a listed sensor of three values is drawn as a trace whatever its type), and the locus in a scope (section 11, C6). With

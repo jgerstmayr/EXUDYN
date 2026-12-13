@@ -340,10 +340,10 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 		pMin = EXUstd::Minimum(pMin, p);
 		pMax = EXUstd::Maximum(pMax, p);
 	}
-	if (settings.pressureRange[1] > settings.pressureRange[0])
+	if (!visualizationSettings.contour.automaticRange) //the range of the contour plot (#4146)
 	{
-		pMin = settings.pressureRange[0];
-		pMax = settings.pressureRange[1];
+		pMin = visualizationSettings.contour.minValue;
+		pMax = visualizationSettings.contour.maxValue;
 	}
 	const float alpha = settings.alphaTransparency; //the film, its white region included, and the hill (#4145)
 	const Real range = pMax - pMin;

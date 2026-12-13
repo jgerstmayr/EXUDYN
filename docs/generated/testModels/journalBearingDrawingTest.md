@@ -14,7 +14,8 @@ You can view and download this file on Github: [journalBearingDrawingTest.py](ht
 #           defaults the graphics data equal those of the drawing before the settings existed (counts and sums of the
 #           points and colors); the triangles of the film and of the pressure hill counted with the switches and the
 #           tiling, for the short and the long bearing and with a user function (no pressure); the cavitated half of
-#           the film white, the colors of the hill from the color bar of contour, its normals outward; the film, its
+#           the film white, the colors of the hill from the color bar of contour in the range of contour (automatic,
+#           or contour.minValue to maxValue, beyond it contourColorMax), its normals outward; the film, its
 #           white part included, and the hill with the opacity alphaTransparency; the surfaceGap between the tube and
 #           the bore of the film and the foot of the hill (no coinciding surfaces, #4145). On raytraced
 #           images along the axis: the drawn journal at the center plus k times the eccentricity with the radius
@@ -81,7 +82,7 @@ for model in [exu.JournalBearingModel.Short, exu.JournalBearingModel.Long]:
     v.contact.show.forces = True
     jb = v.connectors.journalBearings
     Check(jb.gapMagnification == 1 and not jb.showFilm and not jb.showPressure and jb.pressureScale == 0
-          and list(jb.pressureTiling) == [72, 8] and list(jb.pressureRange) == [0, 0]
+          and list(jb.pressureTiling) == [72, 8]
           and jb.alphaTransparency == 1 and abs(jb.surfaceGap - 0.01) < 1e-7, 'the defaults of journalBearings')
     triangles = Triangles(SC)
     lines = SC.renderer.GetGraphicsData()['lines']
@@ -94,7 +95,8 @@ for model in [exu.JournalBearingModel.Short, exu.JournalBearingModel.Long]:
     #without the switches, the other settings change nothing
     jb.pressureScale = 1e-6
     jb.pressureTiling = [10, 3]
-    jb.pressureRange = [0, 1e5]
+    v.contour.automaticRange = False
+    v.contour.maxValue = 1e5
     jb.alphaTransparency = 0.5
     jb.surfaceGap = 0.1
     Check(len(Triangles(SC)['points']) == 384, 'the scale, tiling and range alone draw nothing')
@@ -163,11 +165,18 @@ hillColors = np.array(triangles['colors']).reshape(-1, 4)[:, 0:3]
 def HasColor(color):
     return np.any(np.all(np.abs(hillColors - color) < 1e-5, axis=1))
 Check(HasColor(color0) and HasColor(color4), 'the hill from contourColor0 at the boundary to contourColor4 at the largest pressure')
-jb.pressureRange = [0, 2*pMax] #the largest pressure in the middle of the range
+v.contour.automaticRange = False #the range of contour: the largest pressure in the middle of the range
+v.contour.minValue = 0
+v.contour.maxValue = 2*pMax
 hillColors = np.array(Triangles(SC)['colors']).reshape(-1, 4)[:, 0:3]
 Check(not HasColor(color4) and np.any(np.all(np.abs(hillColors - np.array(v.contour.advanced.contourColor2[0:3])) < 0.05, axis=1)),
-      'pressureRange: the largest pressure near contourColor2')
-jb.pressureRange = [0, 0]
+      'contour.minValue, maxValue: the largest pressure near contourColor2')
+v.contour.maxValue = 0.5*pMax #beyond the range: contourColorMax
+hillColors = np.array(Triangles(SC)['colors']).reshape(-1, 4)[:, 0:3]
+Check(HasColor(np.array(v.contour.advanced.contourColorMax[0:3])) and HasColor(color0),
+      'contour.maxValue below the largest pressure: contourColorMax')
+v.contour.automaticRange = True
+v.contour.maxValue = 1
 #the normals of the hill outward, away from the axis
 points = np.array(triangles['points'])
 normals = np.array(triangles['normals'])
