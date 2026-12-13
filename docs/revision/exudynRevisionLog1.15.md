@@ -9171,3 +9171,31 @@ Done by a sub-agent in a worktree (wt_jb26cleanup, branch jb26cleanup, venvP313)
   venvP313 has no pytest-xdist); checkAll (the known solver.py order). Commit 5bbaaa81f on jb26cleanup.
 - Raised: #4135 the sensor traces of a user sensor (RG4.105), #4136 the planar bearing as the mini example (RG4.106),
   #4137 the size of Info checked against its component names (RG4.107).
+
+<a id="rg4-106"></a>
+### RG4.106 — The planar journal bearing as the mini example of ObjectJournalBearing (2026-12-13, #4136)
+
+- Decided by the maintainer (2026-12-13, "do the next 3 suggested steps"): suggestion D1 of journalBearing.md
+  section 11.
+- Done: the mini example is the planar journal, `NodeRigidBody2D` and `ObjectRigidBody2D` with `MarkerBodyRigid`, the
+  same load, start and bearing as the 3D body before; the overall description says that a planar journal has no axial
+  motion or tilting to be supplied. The design note records D1 as decided.
+- Test: the mini example ObjectJournalBearing.py, -8.02141824739392e-05 -> -8.021494411272222e-05 (1e-5 relative: the
+  3D body with Euler parameters is integrated with other coordinates).
+
+<a id="rg4-108"></a>
+### RG4.108 — The force arrows of ObjectJournalBearing on the line through the journal axis (2026-12-13, #4138)
+
+- Found (maintainer: "the forces seem to be at the wrong place - too much off the axis"): the arrows of
+  `contact.show.forces` met at the surface of the drawn journal in the direction of the smallest gap, while the force is
+  turned from it by the attitude angle; at eps = 0.5 (short bearing, force (-7.1, 9.6) N for the eccentricity along x) the line of the arrows passed
+  the axis at a distance of 0.8 R. The
+  pressure is normal to the journal, so its resultant passes through the axis.
+- Done: the arrows lie on the line of the force through the axis of the drawn journal and meet at its surface on the
+  side of the pressure, `positionJournal - radiusJournal*force/|force|`; nothing drawn for a zero force (as
+  `DrawContactForce` does). The item description and the design note (section 8) say so. Checked on raytraced images
+  along the axis before and after (gapMagnification 50): the red arrow ends at the journal surface near the smallest
+  gap and points to the axis.
+- Test: journalBearingDrawingTest.py, the point sums of the defaults (which draw the forces) recorded again, and a check
+  of the arrows alone for both models: every point within the arrow radius of the line through the axis, the arrows
+  meeting at R - c; 27.2682 -> 29.2682.

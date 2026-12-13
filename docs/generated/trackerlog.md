@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.358.dev1
+- Exudyn version = 1.14.360.dev1
 - last change = 2026-12-13
 - Number of issues = 4141
-- Number of resolved issues = 4111 (358 in current version)
+- Number of resolved issues = 4113 (360 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12619,9 +12619,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` The size of OutputVariableType.Info checked against its component names (#4137)
   - description: The values of Info are written in C++ in the order of the components of the definition (SetNumberOfItems(14) in CObjectJournalBearing.cpp), the names generated from the definition; nothing checks that both have the same length, and a scope falls back silently to Info\[i\] when they differ, while PlotSensor raises. Proposal: the size taken from the generated GetOutputVariableComponentNames in the item, or a check where a sensor or GetObjectOutput evaluates Info (debug build), and a test over all items with Info. Found in the cleanup review of RG26.
   - date raised: 2026-12-13
-- `EXAMPLE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` The planar journal bearing as the mini example of ObjectJournalBearing (#4136)
-  - description: Suggestion D1 of the teaching examples (journalBearing.md section 11) is not decided: the mini example uses a 3D rigid body with Euler parameters, while the demo and the teaching examples use ObjectRigidBody2D with MarkerBodyRigid, the simpler model for a journal in a plane. Proposal: the mini example as the planar bearing, and a sentence on the item page that the 2D body works with the rigid markers. Found in the cleanup review of RG26.
-  - date raised: 2026-12-13
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Sensor traces of user sensors and other sensors of three values (#4135)
   - description: visualizationSettings.sensors.traces draws a trace only for sensors of OutputVariableType.Position (GetSensorsPositionsVectorsLists); a SensorUserFunction has the type \_None and is never drawn, so decision C6 of the journal bearing (a sensor user function can magnify the trace) does not hold, and journalBearingDemo.py draws the path of the magnified journal center by a graphicsDataUserFunction. Proposal: a trace accepts any sensor listed in positionSensors whose stored rows have 3 values; the empty list keeps the Position sensors only. A test with a user sensor that magnifies a point, and the demo drawing its path by the trace. Found in the cleanup review of RG26.
   - date raised: 2026-12-13
@@ -12704,9 +12701,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
-  - description: The arrows of contact.show.forces are drawn at the surface of the drawn journal in the direction of the smallest gap, while the force of the film is turned from it by the attitude angle: the arrows miss the axis (maintainer 2026-12-13: the forces seem at the wrong place, too much off the axis). The pressure is normal to the journal, so its resultant passes through the axis. Fix: the arrows on the line of the force through the drawn journal center, meeting at the journal surface on the side of the pressure; the item description and the design note say so. Follows \#4117 (RG26.5).
-  - date raised: 2026-12-13
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
   - date raised: 2026-12-11

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 355 | 1.14.358 |
+| 1.14 | Parker | 357 | 1.14.360 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,13 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.360** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
+  - description: The arrows of contact.show.forces are drawn at the surface of the drawn journal in the direction of the smallest gap, while the force of the film is turned from it by the attitude angle: the arrows miss the axis (maintainer 2026-12-13: the forces seem at the wrong place, too much off the axis). The pressure is normal to the journal, so its resultant passes through the axis. Fix: the arrows on the line of the force through the drawn journal center, meeting at the journal surface on the side of the pressure; the item description and the design note say so. Follows \#4117 (RG26.5).
+  - **notes:** The force arrows of ObjectJournalBearing are drawn on the line of the force through the journal axis.
+  - date resolved: **2026-12-13 08:31**, date raised: 2026-12-13
+- **1.14.359** `EXAMPLE` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The planar journal bearing as the mini example of ObjectJournalBearing (#4136)
+  - description: Suggestion D1 of the teaching examples (journalBearing.md section 11) is not decided: the mini example uses a 3D rigid body with Euler parameters, while the demo and the teaching examples use ObjectRigidBody2D with MarkerBodyRigid, the simpler model for a journal in a plane. Proposal: the mini example as the planar bearing, and a sentence on the item page that the 2D body works with the rigid markers. Found in the cleanup review of RG26.
+  - date resolved: **2026-12-13 08:31**, date raised: 2026-12-13
 - **1.14.358** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ffrfRotorWithDisks.py fails in runTestExamples.py when the solver timeout cuts its steady run short (#4134)
   - description: runTestExamples.py stops every solve after 1 s. ffrfRotorWithDisks.py then evaluates the largest deflection in the window before the planned end time steadyTime, which is empty for a run that stopped at t = 0.21 s, so np.max raises 'zero-size array'. It is the only failure of the examples run on v2-dev. ffrfBladedRotor.py has the same evaluation and passes only because it reaches the process timeout first. Fix: take the window before the last stored time; this is the same for a complete run.
   - date resolved: **2026-12-13 03:40**, date raised: 2026-12-13

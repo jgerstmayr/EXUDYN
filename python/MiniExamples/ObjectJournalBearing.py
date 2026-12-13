@@ -20,10 +20,10 @@ mbs = SC.AddSystem()
 oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
 nGround = mbs.AddNode(NodePointGround(referenceCoordinates=[0,0,0]))
 
-#a journal under its weight in a fixed bearing, started at 100 rad/s: it floats on the film, which slows it down
+#a planar journal under its weight in a fixed bearing, started at 100 rad/s: it floats on the film, which slows it down
 m, R, c, L = 10., 0.02, 1e-4, 0.01
-node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,0]+eulerParameters0, initialVelocities=[0,0,0]+list(AngularVelocity2EulerParameters_t([0,0,100], eulerParameters0))))
-journal = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[1e-3,1e-3,1e-3,0,0,0]))
+node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0,0,0], initialVelocities=[0,0,100]))
+journal = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=m, inertia=1e-3))
 mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=journal)), loadVector=[0,-9.81,0]))
 mJournal = mbs.AddMarker(MarkerBodyRigid(bodyNumber=journal))
 mBearing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))

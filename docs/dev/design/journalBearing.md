@@ -261,8 +261,8 @@ used by the force, with the viscosity at the temperature of the visualization st
 bar of `visualizationSettings.contour` (`EncodeContourColor` with the range of the bearing, so independent of
 `contour.outputVariable`); if no `contour.outputVariable` is selected, the color bar shows the pressure
 (`GraphicsData::SetItemColorBar`, the ranges of several bearings joined - with an automatic range per bearing their
-colors differ, `pressureRange` makes them comparable). The force arrow as for the contacts (`contact.show.forces`), at
-the surface of the drawn journal. The path of the journal center is not drawn by the item: the sensor traces draw
+colors differ, `pressureRange` makes them comparable). The force arrow as for the contacts (`contact.show.forces`), on
+the line of the force through the drawn journal axis, at its surface on the side of the pressure. The path of the journal center is not drawn by the item: the sensor traces draw
 Position sensors only, so the demo draws the path by a `graphicsDataUserFunction` and the locus in a scope (section 11,
 C6). With the `forceUserFunction` or an inactive connector there is no pressure: the film is white and no hill is
 drawn. The raytracer gets the triangles like any other graphics. A 2D section is the special case of a short bearing
@@ -332,7 +332,7 @@ From the teaching examples, decided by the maintainer 2026-12-12:
 | C4 | a logarithmic slider | yes | RG6.51, #4103 |
 | C5 | the realtime factor changed during the simulation | yes, the paced time accumulated step by step | RG4.89, #4097 |
 | C6 | the trace of a point magnified about a reference | no, on the assumption that a sensor user function can magnify the trace | - |
-| D1 | the planar bearing (`ObjectRigidBody2D` with `MarkerBodyRigid`) on the item page and as a mini example | not decided | - |
+| D1 | the planar bearing (`ObjectRigidBody2D` with `MarkerBodyRigid`) on the item page and as a mini example | yes (2026-12-13): the mini example is the planar journal, the description names the 2D body | RG4.106 |
 | D2 | the steady locus of the short bearing $\tan\beta = \pi\sqrt{1-\varepsilon^2}/(4\varepsilon)$ on the item page | not decided; the item page gives the attitude angle of the steady state | - |
 
 C6 does not hold as assumed: the sensor traces draw only sensors of `OutputVariableType.Position`, and a

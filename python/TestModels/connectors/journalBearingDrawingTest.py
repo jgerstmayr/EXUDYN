@@ -8,7 +8,8 @@
 #           the film white, the colors of the hill from the color bar of contour, its normals outward. On raytraced
 #           images along the axis: the drawn journal at the center plus k times the eccentricity with the radius
 #           R_B - k c, k limited to 0.7 R_B/c; the farthest point of the hill at 1.2 R_B + s pMax, in the direction of
-#           the angle thetaPMax of the output Info; the color bar of the pressure.
+#           the angle thetaPMax of the output Info; the color bar of the pressure. The force arrows on the line of the
+#           force through the journal axis, meeting at the journal surface on the side of the pressure.
 #           The result is the number of checks passed plus the triangle counts divided by 1e4.
 #
 # Author:   Johannes Gerstmayr
@@ -58,9 +59,10 @@ def Triangles(SC):
     return SC.renderer.GetGraphicsData()['triangles']
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the defaults: the drawing of the bearing, the journal and the force as before the settings existed (1.14.349)
-reference = {exu.JournalBearingModel.Short: [34.05486297607422, 2951.999755859375],
-             exu.JournalBearingModel.Long: [111.18193054199219, 2951.999755859375]}
+#the defaults: the drawing of the bearing, the journal and the force as before the settings existed (1.14.349), the
+#force arrows through the axis (2026-12-13, #4138)
+reference = {exu.JournalBearingModel.Short: [34.227970123291016, 2951.999755859375],
+             exu.JournalBearingModel.Long: [108.48585510253906, 2951.999755859375]}
 for model in [exu.JournalBearingModel.Short, exu.JournalBearingModel.Long]:
     SC, mbs, oBearing = Bearing(model)
     v = SC.visualizationSettings
@@ -82,6 +84,24 @@ for model in [exu.JournalBearingModel.Short, exu.JournalBearingModel.Long]:
     jb.pressureTiling = [10, 3]
     jb.pressureRange = [0, 1e5]
     Check(len(Triangles(SC)['points']) == 384, 'the scale, tiling and range alone draw nothing')
+
+#the force arrows alone: every point near the line of the force through the journal axis, the two arrows meeting at
+#the journal surface on the side of the pressure, the far end of the red one outside the journal
+for model in [exu.JournalBearingModel.Short, exu.JournalBearingModel.Long]:
+    SC, mbs, oBearing = Bearing(model)
+    v = SC.visualizationSettings
+    v.contact.show.forces = True
+    force = np.array(mbs.GetObjectOutput(oBearing, OV.Force))
+    direction = force/cMath.norm(force)
+    v.contact.forcesFactor = 0.5*R/cMath.norm(force) #arrows of half the radius
+    v.contact.forcesRadius = 0.02*R
+    center = np.array([0.5*c, 0, 0])
+    points = np.array(Triangles(SC)['points']).reshape(-1, 3) - center
+    along = points @ direction
+    distance = np.sqrt(np.sum((points - np.outer(along, direction))**2, axis=1))
+    exu.Print(model, 'force arrows: largest distance from the line', np.max(distance), ', along the line', np.min(along), 'to', np.max(along))
+    Check(np.max(distance) < 0.2*(R - c) and np.min(along) < -(R - c) and abs(np.sort(along)[len(along)//2] + (R - c)) < R,
+          'the force arrows on the line through the axis, at the surface on the side of the pressure')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the counts of the film and the hill: nHalf facets over each half of the circumference, nLength over the length; the

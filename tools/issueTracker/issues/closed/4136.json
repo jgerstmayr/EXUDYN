@@ -2,11 +2,14 @@
   "number": 4136,
   "title": "The planar journal bearing as the mini example of ObjectJournalBearing",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXAMPLE",
   "priority": "LOW",
   "effort": "LOW",
   "description": "Suggestion D1 of the teaching examples (journalBearing.md section 11) is not decided: the mini example uses a 3D rigid body with Euler parameters, while the demo and the teaching examples use ObjectRigidBody2D with MarkerBodyRigid, the simpler model for a journal in a plane. Proposal: the mini example as the planar bearing, and a sentence on the item page that the 2D body works with the rigid markers. Found in the cleanup review of RG26.",
   "dateRaised": "2026-12-13",
-  "deadline": "2027-06-11"
+  "deadline": "2027-06-11",
+  "dateResolved": "2026-12-13 08:31",
+  "resolvedAuthor": "Claude-JG",
+  "resolvedInVersion": "1.14.359"
 }

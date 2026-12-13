@@ -304,9 +304,13 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 		radiusJournal = radiusBearing - k * clearance;
 	}
 
-	if (drawForces) //the force of the film on the journal, marker 0, at the drawn journal surface towards the eccentricity (#3339)
+	if (drawForces) //the force on the journal, marker 0, on its line through the drawn journal axis, met at the journal surface on the side of the pressure (#4138)
 	{
-		DrawContactForce(visualizationSettings, vSystem, itemID, positionJournal + radiusJournal * radial, force);
+		const Real forceNorm = force.GetL2Norm();
+		if (forceNorm != 0.)
+		{
+			DrawContactForce(visualizationSettings, vSystem, itemID, positionJournal - (radiusJournal / forceNorm) * force, force);
+		}
 	}
 	if (drawCylinders)
 	{

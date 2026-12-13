@@ -102,9 +102,7 @@ when there is more time; RG14 is done by someone else.
 - **RG4** Implementation problems and bugs
   - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
   - RG4.105 Sensor traces of user sensors and other sensors of three values (#4135)
-  - RG4.106 The planar journal bearing as the mini example of ObjectJournalBearing (#4136)
   - RG4.107 The size of OutputVariableType.Info checked against its component names (#4137)
-  - RG4.108 The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
   - RG4.109 A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
   - RG4.110 A link check of the minimal build (#4140)
 - **RG5** Performance
@@ -155,7 +153,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 7 | Implementation problems and bugs |
+| RG4 | OPEN | 5 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -662,17 +660,17 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 Found in the cleanup review of RG26 (2026-12-13): decision C6 assumed a user sensor could magnify the trace; traces draw Position sensors only. M.
 
-### **OPEN_RG4.106** The planar journal bearing as the mini example of ObjectJournalBearing (#4136)
+### **CLOSED_RG4.106** The planar journal bearing as the mini example of ObjectJournalBearing (#4136)
 
-Found in the cleanup review of RG26 (2026-12-13): suggestion D1 of journalBearing.md section 11, not decided. S.
+#4136. Found in the cleanup review of RG26 (2026-12-13): suggestion D1 of journalBearing.md section 11, not decided. S. Done 2026-12-13: the mini example as the planar journal (ObjectRigidBody2D with MarkerBodyRigid), a sentence in the overall description, D1 decided in the design note; reference -8.02141824739392e-05 -> -8.021494411272222e-05. [log](exudynRevisionLog1.15.md#rg4-106)
 
 ### **OPEN_RG4.107** The size of OutputVariableType.Info checked against its component names (#4137)
 
 Found in the cleanup review of RG26 (2026-12-13). S.
 
-### **OPEN_RG4.108** The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
+### **CLOSED_RG4.108** The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
 
-Maintainer 2026-12-13: the forces seem at the wrong place, too much off the axis. Follows RG26.5. S.
+#4138. Maintainer 2026-12-13: the forces seem at the wrong place, too much off the axis. Follows RG26.5. S. Done 2026-12-13: the force arrows on the line of the force through the drawn journal axis, meeting at the journal surface on the side of the pressure; checked on raytraced images, journalBearingDrawingTest 27.2682 -> 29.2682. [log](exudynRevisionLog1.15.md#rg4-108)
 
 ### **OPEN_RG4.109** A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
 
