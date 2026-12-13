@@ -75,8 +75,9 @@ slowDown = WallTime(4, 1) #expected T/8 + T/2 = 0.5 s
 speedUp = WallTime(1, 4)  #expected T/2 + T/8 = 0.5 s
 exu.Print('wall times: 4 -> 1:', round(slowDown, 3), 's, 1 -> 4:', round(speedUp, 3), 's, expected 0.5 s each')
 #a sleep of the waiting loop lasts up to some ms longer: at factor 4 the paced time is then ahead by 4 times that,
-#which shortens the rest of the run
-Check(0.44 < slowDown < 0.68, 'factor 4 -> 1: the run stalled or did not wait, ' + str(slowDown) + ' s')
+#which shortens the rest of the run; under load (pytest -n 8) 0.44 s was measured for 4 -> 1, while the error
+#of #4097 gave 0.80 s for it (stalled) and 0.41 s for 1 -> 4 (jumped ahead)
+Check(0.40 < slowDown < 0.68, 'factor 4 -> 1: the run stalled or did not wait, ' + str(slowDown) + ' s')
 Check(0.44 < speedUp < 0.68, 'factor 1 -> 4: the run jumped ahead or did not wait, ' + str(speedUp) + ' s')
 Check(simulationSettings.timeIntegration.realtime.factor == 4, 'the factor set by the user function is not in the settings')
 
