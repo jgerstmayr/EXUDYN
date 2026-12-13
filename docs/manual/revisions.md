@@ -1277,6 +1277,10 @@ The development versions after 1.14.6, which lead to 1.15.
   `SolveDynamic` or `SolveStatic`; only a drawing copied the state of the solver into the visualization state, so they
   gave the state of the last image or of `Assemble`. With a running renderer the visualization state stays the one
   drawn last.
+- **The labels in an image without a window show the current values** (#4141): `RedrawAndGetImage(useRaytracer=True)`
+  without a window calls the user function of the controls for each label of the view before it draws them (with
+  `interactive.controls.showInImages`), so that the labels of `WindowControls` show the state of the image; only a frame of the
+  window called them, so such an image showed the texts of the labels when they were added.
 - **The file headers say where Claude Code wrote or changed a file** (#4018): the C++ and Python files created with
   Claude Code since September 2026 carry `AI-use: Implemented by Anthropic Claude Code`, with the author
   `Johannes Gerstmayr (Maintainer / Prompting)`, the files changed with it `AI-use: Modified by Anthropic Claude

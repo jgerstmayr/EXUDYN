@@ -117,6 +117,8 @@ private:
 	void UpdateGraphicsDataWithoutWindow();
 	//! UpdateGraphicsDataWithoutWindow and the scene size of the view, for the clipping planes and the zoom
 	void ComputeSceneSizeWithoutWindow(Index viewID);
+	//! the label functions of the view called for their texts, for an image without a window
+	void UpdateLabelsWithoutWindow(Index viewID);
 public:
 	//public access to alleviate pybind interface:
 	MainGraphicsMaterialList materials;			//!< also accessible with Pybind11

@@ -205,8 +205,7 @@ void PyProcessExecuteQueue() //call python function and execute string as python
 }
 
 //! call the user function of the controls, f(id, data) with data = [state, 0, 0], for the queued events, and with
-//! data = [0, 0, 0] for each label after a label was drawn (#4101), in the main (Python) thread (#3400); an error in
-//! it is a warning, as for the key press function
+//! data = [0, 0, 0] for each label after a label was drawn (#4101), in the main (Python) thread (#3400)
 void PyProcessRendererControlQueue()
 {
 	EXUstd::WaitAndLockSemaphore(queuedRendererControlListAtomicFlag);
@@ -222,6 +221,12 @@ void PyProcessRendererControlQueue()
 		if (events.size()) { userFunction = GetGlfwRenderer().GetControlUserFunction(); }
 	}
 #endif //USE_GLFW_GRAPHICS
+	PyCallControlUserFunction(userFunction, events);
+}
+
+//! an error in the user function of the controls is a warning, as for the key press function
+void PyCallControlUserFunction(const std::function<void(Index, std::vector<Real>)>& userFunction, const std::vector<std::pair<Index, Real>>& events)
+{
 	if (!userFunction) { return; }
 	deactivateGlobalPyRuntimeErrorFlag = true; //errors will not crash the render window
 	for (const std::pair<Index, Real>& event : events)

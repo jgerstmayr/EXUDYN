@@ -74,7 +74,8 @@ class WindowControls:
     """The buttons, sliders and labels of the render window, each with its own Python function: the class sets the
     one user function of SC.renderer (SetControlUserFunction) and calls the function of the element that changed, with
     its state - 0 or 1 for a button, the value of a slider; the function of a label gives its text after each frame that
-    shows it. The functions are called in the main thread while a simulation runs or in SC.renderer.DoIdleTasks. An
+    shows it and before an image without a window that shows it, RedrawAndGetImage(useRaytracer=True). The functions
+    are called in the main thread while a simulation runs or in SC.renderer.DoIdleTasks. An
     element without a location is placed in a column at the left side of the window, one below the other, starting
     below the texts which the renderer writes at the top left corner. An argument that is None takes its value from
     SC.visualizationSettings.interactive.controls when an element is added, as does the look of an element (fontSize,
@@ -199,8 +200,8 @@ class WindowControls:
     def Label(self, function, location=None, period=0., **kwargs):
         """Add a label (SC.renderer.AddLabel; fontSize, color, backgroundColor and view as keyword arguments as there), a
         text that shows a value while the model runs; function() gives the text after each frame that shows the label,
-        at most once per period; an error in it is a warning, given once until the function succeeds again, and the label
-        keeps its text
+        and before an image without a window that shows it, at most once per period; an error in it is a warning, given
+        once until the function succeeds again, and the label keeps its text
 
         Args:
             function: function() returning the text, or any value converted with str(); a str for a fixed text

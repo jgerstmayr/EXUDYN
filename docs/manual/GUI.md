@@ -251,8 +251,9 @@ and `SC.renderer.AddLabel` add one and return its ID:
 
 All elements call **one user function**, `SC.renderer.SetControlUserFunction(f)` with `f(controlID, data)` and
 `data = [state, 0, 0]`: 0 or 1 for a button, the value of a slider, and 0 for each label after a frame that shows a
-label, so that the function can update its text. As the key press function, it is called in the main (Python)
-thread, from a queue that the renderer fills, while a simulation runs or in `SC.renderer.DoIdleTasks()`; of a slider
+label, so that the function can update its text; an image without a window that shows the labels,
+`RedrawAndGetImage(useRaytracer=True)` with `controls.showInImages`, calls it for each label before it is drawn. As
+the key press function, it is called in the main (Python) thread, from a queue that the renderer fills, while a simulation runs or in `SC.renderer.DoIdleTasks()`; of a slider
 that is dragged only its last value waits. `SetControlState`, `GetControlState`, `GetControls`, `DeleteControl` and
 `ClearControls` change and read them from Python; `SC.renderer.GetDictionary()` contains them, without the user
 function.
@@ -277,7 +278,8 @@ argument that is None (default) is the setting of the same name in `visualizatio
 0.25, 0.3, 0.07, 0.005 and 12 points), so that one setting changes the column of all `WindowControls`. With the color bar
 of a contour plot shown, `top` must be about 0.5, so that the column does not overlap it; the value depends on the
 aspect ratio of the window and the font sizes. The function of a label returns
-its text; it is called after each frame that shows the label, at most once per `period` seconds if given, and by
+its text; it is called after each frame that shows the label and before an image without a window that shows it, at
+most once per `period` seconds if given, and by
 `UpdateLabels()`. An error of the function after a frame is a warning (`renderer.callbackFailed`), given once with the
 ID and the text of the label, which keeps its text, and again only after the function has succeeded in between;
 `UpdateLabels()` raises it:
