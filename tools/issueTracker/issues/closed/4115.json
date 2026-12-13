@@ -1,0 +1,15 @@
+{
+  "number": 4115,
+  "title": "ObjectJournalBearing: the friction torque of the film and the outputs",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "journalBearing.md sections 4 and 6; decisions J2 (full Couette shear over the circumference) and J4 (the teaching quantities by a Python function in exudyn.machines; the pressure through one C++ function; an output type for such special values proposed to the maintainer first) of 2026-12-12.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-13 01:33",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "`ObjectJournalBearing` has the friction torque of the oil film on the journal and the bearing (Petroff's torque at the center, `cavitatedShear` for the cavitated region), the outputs DisplacementLocal, ForceLocal and Torque, and the new output `OutputVariableType.Info` with the eccentricity ratio, attitude angle, Sommerfeld number, smallest film thickness, largest pressure and power loss, named in the legends of scopes and PlotSensor; `exudyn.machines.JournalBearingState` and the closed forms `SommerfeldNumber`, `EccentricityFromSommerfeld`, `AttitudeAngle` evaluate a bearing, `exudyn.cUtilities.JournalBearingPressure` gives its pressure.",
+  "resolvedInVersion": "1.14.351"
+}

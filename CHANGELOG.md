@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 346 | 1.14.349 |
+| 1.14 | Parker | 348 | 1.14.351 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.351** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: the friction torque of the film and the outputs (#4115)
+  - description: journalBearing.md sections 4 and 6; decisions J2 (full Couette shear over the circumference) and J4 (the teaching quantities by a Python function in exudyn.machines; the pressure through one C++ function; an output type for such special values proposed to the maintainer first) of 2026-12-12.
+  - **notes:** \`ObjectJournalBearing\` has the friction torque of the oil film on the journal and the bearing (Petroff's torque at the center, \`cavitatedShear\` for the cavitated region), the outputs DisplacementLocal, ForceLocal and Torque, and the new output \`OutputVariableType.Info\` with the eccentricity ratio, attitude angle, Sommerfeld number, smallest film thickness, largest pressure and power loss, named in the legends of scopes and PlotSensor; \`exudyn.machines.JournalBearingState\` and the closed forms \`SommerfeldNumber\`, \`EccentricityFromSommerfeld\`, \`AttitudeAngle\` evaluate a bearing, \`exudyn.cUtilities.JournalBearingPressure\` gives its pressure.
+  - date resolved: **2026-12-13 01:33**, date raised: 2026-12-12
+- **1.14.350** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: the exact moving boundary of the positive pressure, filmBoundary=ZeroPressure as default (#4114)
+  - description: journalBearing.md section 3; decision J1 of the maintainer 2026-12-12: ZeroPressure the default, FixedPiFilm selectable, a release note.
+  - **notes:** \`ObjectJournalBearing\` integrates the positive pressure of the oil film between the two angles where it vanishes, which move with the squeeze velocity (\`filmBoundary=exu.JournalBearingFilm.ZeroPressure\`, the default), so that a squeeze motion gets the exact force; the former fixed half film is \`JournalBearingFilm.FixedPiFilm\`.
+  - date resolved: **2026-12-13 01:33**, date raised: 2026-12-12
 - **1.14.349** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The minimal source list of sources.json lacks ScopePlot.cpp and RendererControls.cpp (#4131)
   - description: Found in RG4.98: files of the minimal list call ScopePlot and RendererControls, so setup.py --minimal probably does not link; to be tried and the list completed (or the calls kept out of the minimal build).
   - **notes:** The minimal build (setup.py --minimal) links again: its source list has the files its sources call.

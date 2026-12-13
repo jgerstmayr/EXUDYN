@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.349.dev1
+- Exudyn version = 1.14.351.dev1
 - last change = 2026-12-13
 - Number of issues = 4132
-- Number of resolved issues = 4102 (349 in current version)
+- Number of resolved issues = 4104 (351 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12621,12 +12621,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: mixed friction, the asperity contact from a transition gap with friction (#4116)
   - description: journalBearing.md section 5; decision J3 of the maintainer 2026-12-12: the contact law as in the contact primitives, with an exponent of default 1; no static friction coefficient.
-  - date raised: 2026-12-12
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the friction torque of the film and the outputs (#4115)
-  - description: journalBearing.md sections 4 and 6; decisions J2 (full Couette shear over the circumference) and J4 (the teaching quantities by a Python function in exudyn.machines; the pressure through one C++ function; an output type for such special values proposed to the maintainer first) of 2026-12-12.
-  - date raised: 2026-12-12
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the exact moving boundary of the positive pressure, filmBoundary=ZeroPressure as default (#4114)
-  - description: journalBearing.md section 3; decision J1 of the maintainer 2026-12-12: ZeroPressure the default, FixedPiFilm selectable, a release note.
   - date raised: 2026-12-12
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
   - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.

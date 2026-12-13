@@ -8726,3 +8726,114 @@ Done by a sub-agent in a worktree (wt_fix499, branch fix499, venvP312):
 - Gates: see RG4.99 (run together). Commit f19669be1 on fix499.
 - **Finding**: nothing checks that the minimal build links, so it breaks silently whenever a file of the list calls a
   new file; a link of `--minimal` in the release checks (or in `gen_sources.py --check`) would catch it.
+
+<a id="rg26-2"></a>
+### RG26.2 — The film boundary of ObjectJournalBearing: the positive pressure over the moving boundaries (2026-12-13, #4114)
+
+Done by a sub-agent in a worktree (wt_jb2623, branch jb2623, venvP313):
+- Found: the film forces of Flores et al. integrate the pressure over the fixed half $[0, \pi]$ from the largest gap,
+  whatever the squeeze rate. A journal pushed onto the film of a bearing without rotation (pure squeeze) moves
+  sideways by 0.116 c in 0.2 s (journalBearingFilmTest.py), from the tangential force $4K\varepsilon\dot\varepsilon/(1-\varepsilon^2)^2$
+  of the fixed half. The pressure of both models has the factor $a\sin\theta - b\cos\theta$, the rest positive.
+- Done (decision J1): `filmBoundary` of the new enum `exu.JournalBearingFilm`, `FixedPiFilm` (the former formulas,
+  unchanged) and `ZeroPressure` (default): the positive pressure over $[\theta_1, \theta_1+\pi]$,
+  $\theta_1 = \mathrm{atan2}(b, a)$, short bearing $a = w\varepsilon$, $b = 2\dot\varepsilon$, long bearing (the constants
+  of Alshaer and Lankarani 2023: periodic Sommerfeld solution, $p = 0$ at $\cos\theta = 0$ for the squeeze part)
+  $a = w\varepsilon/(2+\varepsilon^2)$, $b = \dot\varepsilon$. Re-derived, not copied: the forces in closed form with
+  Sommerfeld's substitution $\tan(\delta/2) = \sqrt{(1-\varepsilon)/(1+\varepsilon)}\tan(\theta/2)$, written continuous
+  in $\theta$ ($\delta = \theta + 2\arctan((k-1)\sin\theta/((1+k) - (k-1)\cos\theta))$, $k-1$ without cancellation);
+  the sin-cos parts by $-\cos^2/(2v^2)$ (short) and $-\cos^2/v$ (long), as differences $-2\varepsilon c_1^3/(1-\varepsilon^2 c_1^2)^{(2)}$.
+  The long bearing's antiderivatives of $\cos^2$, $\sin^2$ carry $1/\varepsilon^2$ that cancels (1.8 relative error at
+  $\varepsilon = 10^{-8}$, 1e-8 at 1e-4, 2.5e-14 at 0.1, measured against mpmath): below $\varepsilon = 0.15$ a 16-point
+  Gauss rule of the smooth integrand (1.3e-15 at 0.15, 1.4e-14 at 0.2); the short bearing needs no switch (polynomial
+  in $\cos\delta$). The force is continuous in the state (the integrals are periodic in $\theta_1$ and vanish with
+  $(a,b)$), the $|w|$ of #3345 is not needed. New header src/Utilities/JournalBearingFilm.h (`ExuJournalBearing::Film`,
+  `Motion`, `SommerfeldAngle`, `ShortBearingIntegrals`, `LongBearingIntegrals`, `FilmForce`), used by
+  CObjectJournalBearing.cpp; the Jacobian stays numerical ($p = 0$ at the boundaries).
+- Verification (journalBearingFilmTest.py, new): the item's force against a quadrature of the positive pressure of the
+  test's own pressure formulas (sign changes found on a grid and by bisection, 100 panels of 20 Gauss points),
+  $\varepsilon \in$ {0, 1e-6, 1e-3, 0.1, 0.149, 0.151, 0.4, 0.8, 0.95, 0.99}, 12 motions (both signs of $\omega$, pure
+  squeeze of both signs, $\dot\varepsilon/(\varepsilon w)$ up to $\pm 100$, a turning attitude $\dot\gamma$, $\omega = 10^{-3}$):
+  largest relative error 1.6e-12 (short, at 0.99; 7.8e-14 at 0.8, 2e-14 below 0.4), long 9.0e-13 at 0.99; pure squeeze
+  $|F_t|/|F_r|$ = 1.3e-16; the steady state of ZeroPressure against FixedPiFilm 1.2e-15; the FixedPiFilm squeeze
+  tangential force against its closed form 3.2e-14. A journal pushed down onto the film without rotation: ZeroPressure
+  stays on the line of the load (1.6e-51 c sideways), FixedPiFilm moves 0.116 c sideways. Result 8.927225565821438.
+- References: journalBearingTest.py runs with the new default (the journals reach the same steady states):
+  14.7890033780527 -> 15.789003378137934 (dated comment): the eccentricities differ by 8.5e-11 after the transient;
+  the user function (the fixed pi-film) is now compared with a new journal with `filmBoundary=FixedPiFilm` (+1 check:
+  FixedPiFilm and ZeroPressure float at the same eccentricity, 4e-17 c), and the mirrored journals turning the other
+  way agree to 1.5e-17 instead of 1e-4 c (tolerance tightened to 1e-12 c). Mini example ObjectJournalBearing.py
+  -7.819684920461297e-05 -> -7.819684920039933e-05 (dated comment). parameterConversionReference.txt recorded
+  (filmBoundary).
+- Documentation: the item page (the pressures of both models, the moving boundary, FixedPiFilm with the old closed
+  forms), the enum page (generated), docs/manual/theoryContact.md, revisions.md (What can break a script),
+  docs/dev/internals/contactPrimitives.md section 6, design note section 1.
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel` ALL 604 test models
+  and 134 mini examples successful, changed: journalBearingTest.py and ObjectJournalBearing.py as above, new
+  journalBearingFilmTest.py; pytest (serially, no xdist): all passed except test_checkPythonMath, which found
+  np.sin, np.cos and np.linalg.norm in the new test - it uses exudyn.cMath now (the same result) and passes; checkAll:
+  only the known solver.py `__all__` order. Commit 71a9c673d on jb2623.
+  Not done: the two examples of Alshaer and Lankarani (Table 1, the crank-slider), which the design note lists as
+  qualitative test cases.
+
+<a id="rg26-3"></a>
+### RG26.3 — The friction torque and the outputs of ObjectJournalBearing, OutputVariableType.Info (2026-12-13, #4115)
+
+Done by a sub-agent in a worktree (wt_jb2623, branch jb2623, venvP313):
+- Found: the film acted on the journal with its force only; a journal turning in a fixed bearing kept its speed, and
+  power loss, friction coefficient or Sommerfeld number had to be computed by the user from the displacement.
+- Done (J2): the friction torque on the journal (`ExuJournalBearing::FilmTorque`)
+  $M_J = -\frac{\mu\omega R^3L}{c}\left(I_f + \kappa\left(\frac{2\pi}{\sqrt{1-\varepsilon^2}} - I_f\right)\right) - \frac{e}{2}F_t$,
+  the Couette shear over the film $[\theta_1, \theta_1+\pi]$ ($I_f = \int R/h\,d\theta = (\delta(\theta_1+\pi) - \delta(\theta_1))/\sqrt{1-\varepsilon^2}$,
+  the same Sommerfeld substitution) and, weighted by the new parameter `cavitatedShear` $\kappa$ (default 1, cheap: one
+  more term), the cavitated rest, and the moment of the film force; $\omega$ relative to the bearing, $\varepsilon$
+  limited by maximumEccentricityRatio. It acts as $M_J$ times the axis on the journal and negative on the bearing with
+  the moment of the offset (the connector interface), so the angular momentum is conserved. The pressure $p(\theta)$ in
+  one function `ExuJournalBearing::MidplanePressure` (for RG26.5), `MaximumPressure` (72 samples over the film, golden
+  section), exposed as `exudyn.cUtilities.JournalBearingPressure`. Outputs DisplacementLocal (in the frame of marker 1),
+  ForceLocal $[F_r, F_t, 0]$, Torque, and Info.
+- Done (J4): `OutputVariableType.Info`, bit 38 (after ForceCoordinates, before UserType; the comment of the free bits
+  updated): the values special to an item, a vector with names. Mechanism of the default names: the definition gives
+  `ItemOutputVariable(OVInfo, ..., components=[(name, description), ...])` (required for Info); the generator writes
+  `GetOutputVariableComponentNames(OutputVariableType)` into the C object (virtual in CObject, empty by default), the
+  component list into the table of the item page, and `outputVariableComponentNames` into `exudyn.types.items`. The
+  scope legend takes them by `CSensor::ComponentNamesOrDefault(cSystemData)` (object and body sensors), PlotSensor from
+  `exudyn.types` - both only if the sensor has no `componentNames` (RG6.48), which still replace them. Info of
+  ObjectJournalBearing: [eps, eps_t, omega, omegaWedge, beta, So, h0, pMax, thetaPMax, powerLoss] - $e/c$ (not limited),
+  $\dot\varepsilon$, $\omega$, $w = \omega - 2\dot\gamma$, the attitude angle atan2($F_t$, $-F_r$) of the total force, the
+  Sommerfeld number $|F|/(2RL)\,\psi^2/(\mu|w|)$ (0 for $\mu|w| = 0$), $c - e$, the largest midplane pressure and its angle
+  in $(-\pi, \pi]$ (0 with a user function), $P = -M_J\omega$.
+- Done: `exudyn.machines.SommerfeldNumber` (short: $(L/D)^2\pi\varepsilon/(2s^2)\sqrt{s + (4\varepsilon/\pi)^2}$ as in
+  gleitlagerModell.py; long: $6\varepsilon\sqrt{\varepsilon^2 + \pi^2 s/4}/((2+\varepsilon^2)s)$, derived from the steady
+  force), `EccentricityFromSommerfeld` (bisection), `AttitudeAngle` (Short, Long, Guembel), `JournalBearingState(mbs,
+  objectNumber, configuration)` (parameters, outputs, the Info values by name, friction coefficient, Petroff's
+  coefficient, the pressure over the circumference, the steady closed forms). Pre-assembly checks of filmBoundary and
+  cavitatedShear <= 1.
+- Verification (journalBearingTorqueTest.py, new): the centered journal against Petroff $-2\pi\mu R^3L\omega/c$ (and
+  half of it for $\kappa = 0$), both models: 6.0e-15; the torque off the center against a 40-point Gauss quadrature of
+  $1/(1+\varepsilon\cos\theta)$ over the film, $\varepsilon$ 0.1/0.6/0.95, five motions (both signs, squeeze, pure
+  squeeze), $\kappa$ 1/0.4/0: 6.2e-14; Info of the steady state against the closed forms (attitude angle, Sommerfeld
+  number, $h_0$, pMax against a grid of 200001 points, power loss, DisplacementLocal, ForceLocal): 2.7e-10, thetaPMax
+  1.3e-5 (the grid); JournalBearingState against Info and its steady forms: 1.5e-13; JournalBearingPressure against
+  the pressure of the models (ZeroPressure both models, FixedPiFilm short): 7.0e-16; two free bodies of isotropic
+  inertia (journal at 200 rad/s, bearing at rest): after 0.05 s 134.6 and 65.4 rad/s, the total angular momentum
+  changes by 7.9e-7 relative, the error of the time integration (2.0e-7 at half the step); PlotSensor labels
+  'bearing, eps', 'bearing, powerLoss' from the default names; the scope legend (raytracer image, no window) equally
+  wide with the default names and with the same names given. Result 12.999994161657172.
+- References (dated comments): journalBearingTest.py 15.789003378137934 -> 15.789005005353138 (polar inertia 100 so
+  that the speed changes by 1e-5 in 2 s; the user function of the fixed pi-film returns the friction torque, closed
+  form $-2\pi\mu\omega R^3L/(c\sqrt{s}) - e F_t/2$, and still agrees with FixedPiFilm to 2e-14 m);
+  journalBearingFilmTest.py 8.927225565821438 -> 8.927348714648161 (the torque turns the dropped journal of
+  FixedPiFilm, sideways 0.114 c instead of 0.116 c); connectorOutputsVisualizationTest.py 124 -> 128 (four new
+  outputs); mini example ObjectJournalBearing.py -7.819684920039933e-05 -> -8.02141824739392e-05 (the journal slows
+  down, its comment says so). parameterConversionReference.txt recorded (cavitatedShear).
+- Documentation: the item page (friction torque, Info sections, the outputs), theoryContact.md, revisions.md (What can
+  break a script: the torque; What is new to use: Info, the outputs, the machines functions), contactPrimitives.md
+  section 6 (the torque, Info and the name mechanism; the stale "sum of the angular velocities" corrected to the
+  angular velocity relative to the bearing).
+- Gates (venvP313): build ok; regenerate.py clean after the commit; `runTestSuite.py --parallel` ALL 605 test models
+  and 134 mini examples successful; pytest (serially, no xdist): all passed; checkAll: only the known solver.py `__all__` order.
+  Commit 9de631038 on jb2623 (after 71a9c673d of RG26.2).
+- Not done / open: demos/contactPrimitivesShowcase.py (not in the suite) now has journals that slow down by the
+  friction torque - to be looked at; the suite reports the event `warnings.renderer.callbackFailed` 0 -> 2 against its baseline
+  (a remark, not a failure); the journal bearing tests have no controls, the origin was not traced.

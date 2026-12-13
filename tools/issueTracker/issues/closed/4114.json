@@ -1,0 +1,15 @@
+{
+  "number": 4114,
+  "title": "ObjectJournalBearing: the exact moving boundary of the positive pressure, filmBoundary=ZeroPressure as default",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "journalBearing.md section 3; decision J1 of the maintainer 2026-12-12: ZeroPressure the default, FixedPiFilm selectable, a release note.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-13 01:33",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "`ObjectJournalBearing` integrates the positive pressure of the oil film between the two angles where it vanishes, which move with the squeeze velocity (`filmBoundary=exu.JournalBearingFilm.ZeroPressure`, the default), so that a squeeze motion gets the exact force; the former fixed half film is `JournalBearingFilm.FixedPiFilm`.",
+  "resolvedInVersion": "1.14.350"
+}
