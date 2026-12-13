@@ -168,7 +168,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 - **output**: the Sommerfeld number, a float
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBearingMixedFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingMixedFrictionTest.py) (TM), [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/journalBearingDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/journalBearingDemo.py) (Ex), [`journalBearingMixedFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingMixedFrictionTest.py) (TM), [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)
 
 
 (sec-machines-eccentricityfromsommerfeld)=
@@ -199,7 +199,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBear
 - **output**: the attitude angle in radians, pi/2 at epsilon = 0 and 0 at epsilon = 1; a float, or a numpy array for an array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBearingTemperatureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTemperatureTest.py) (TM), [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/journalBearingDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/journalBearingDemo.py) (Ex), [`journalBearingTemperatureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTemperatureTest.py) (TM), [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)
 
 
 (sec-machines-waltherviscosity)=

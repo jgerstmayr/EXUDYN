@@ -6,9 +6,10 @@
 #           roller rolling down a ramp onto the floor (ObjectContactCylinderTriangle); a truncated cone rolling in a
 #           circle (ObjectContactConeTriangle); an icosahedron tumbling down a wedge into a cube
 #           (ObjectContactConvexConvex); a ring swinging on a fixed shaft (ObjectContactCylinderCylinder with
-#           isHollowCylinder1); a rotor floating in a lubricated journal bearing (ObjectJournalBearing). The contact
-#           forces are drawn as arrows, red on the first and green on the second marker of a contact. With
-#           useRaytracer = True the SolutionViewer shows the raytraced scene, with soft shadows.
+#           isHollowCylinder1); a rotor floating in a lubricated journal bearing (ObjectJournalBearing), driven by a
+#           torque equal to the friction torque of the film, so that it keeps its speed. The contact forces are drawn
+#           as arrows, red on the first and green on the second marker of a contact. With useRaytracer = True the
+#           SolutionViewer shows the raytraced scene, with soft shadows.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-07
@@ -150,7 +151,9 @@ mbs.CreateGround(graphicsDataList=[graphics.Cylinder(pAxis=[-0.3, 4, 0.4], vAxis
                  + [graphics.Brick(centerPoint=[x, 4, 0.22], size=[0.04, 0.04, 0.44], color=graphics.color.grey) for x in [-0.32, 0.32]])
 
 #lane 5: a rotor of 50 rad/s floating in a journal bearing along y with 5 mm clearance; the viscosity of the infinitely
-#short bearing for the eccentricity ratio 0.9 under its weight, where it floats stably; released below the center
+#short bearing for the eccentricity ratio 0.9 under its weight, where it floats stably; released below the center;
+#driven by the friction torque of the film in this state, (mu R^3 L omega/c) 2 pi/sqrt(1-eps^2) + (e/2) F_t, which
+#would slow it down from 50 to 30 rad/s in the 3 seconds
 R, c, Lb, omega, epsilon = 0.1, 0.005, 0.1, 50, 0.9
 rotorInertia = InertiaCylinder(density=2700, length=Lb, outerRadius=R - c, axis=1)
 s2 = 1 - epsilon**2
@@ -162,6 +165,10 @@ rotor = Body([0, 5, 0.3 - epsilon*c], rotorInertia,
 mbs.AddObject(ObjectJournalBearing(markerNumbers=[Marker(rotor, HTrotateX(0.5*np.pi)), Marker(oGround, HTtranslate([0, 5, 0.3]) @ HTrotateX(0.5*np.pi))],
                                    journalRadius=R - c, bearingRadius=R, bearingLength=Lb, viscosity=viscosity, contactStiffness=1e7,
                                    visualization=VObjectJournalBearing(show=True)))
+Rj = R - c
+frictionTorque = (viscosity*Rj**3*Lb*omega/c*2*np.pi/cMath.sqrt(s2)
+                  + 0.5*epsilon*c*rotorInertia.Mass()*g*np.pi*cMath.sqrt(s2)/cMath.sqrt(np.pi**2*s2 + 16*epsilon**2)) #F_t = W sin(beta)
+mbs.AddLoad(LoadTorqueVector(markerNumber=Marker(rotor), loadVector=[0, frictionTorque, 0]))
 mbs.CreateGround(graphicsDataList=[graphics.Cylinder(pAxis=[0, 4.95, 0.3], vAxis=[0, 0.1, 0], radius=0.14, radiusInner=R, color=graphics.color.grey, nTiles=32),
                                    graphics.Brick(centerPoint=[0, 5, 0.08], size=[0.2, 0.1, 0.16], color=graphics.color.grey)])
 mbs.Assemble()
