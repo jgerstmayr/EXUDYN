@@ -334,6 +334,13 @@ The development versions after 1.14.6, which lead to 1.15.
   evaluate them ([journalBearingTemperatureTest.py](../../python/TestModels/connectors/journalBearingTemperatureTest.py)).
   The power loss of Info includes the power of the film force on the squeeze motion, which it dissipates; in the
   steady state it is unchanged.
+- **A demo of the journal bearing** (#4128): [journalBearingDemo.py](../../python/Examples/demos/journalBearingDemo.py)
+  runs a journal bearing in the render window: sliders for the speed and the load, a run-up, an extra damper, the
+  pressure hill on and off; the bearing drawn with the gap magnified, the film and the pressure; the scopes show the
+  locus of the journal center against Guembel's half circle and the short and the long bearing, the eccentricity
+  ratio over the Sommerfeld number and the attitude angle from `OutputVariableType.Info`, or the Stribeck curve of
+  the mixed friction. In `demos/contactPrimitivesShowcase.py` the rotor in the journal bearing is driven by a torque
+  equal to the friction torque of the film, so that it keeps its speed.
 - **Item handles and parameter IDs** (#3878): the index that the system returns - from `mbs.Add...`, the
   `mbs.Create...` functions, `mbs.Get...Number` and the parameters holding indices - gives access to its item:
   `oMass.mass = 2`, `oSpring.markerNumbers[1].bodyNumber`, `oSpring.visualization.show = False`, `oMass.typeName`,

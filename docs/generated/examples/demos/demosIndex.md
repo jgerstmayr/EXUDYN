@@ -17,6 +17,7 @@ This section includes the demos: larger models that show what Exudyn can do - co
 | {doc}`flexibleBoomNGsolve.py <flexibleBoomNGsolve>` | A hydraulic crane boom: a slender aluminium plate of 2 m - tapered, with rounded ends, a lug for the cylinder and ... |
 | {doc}`hydraulicTipper.py <hydraulicTipper>` | A truck on a quay tilts its bed with a hydraulic cylinder and tips four crates into a pit, then lowers the bed |
 | {doc}`involuteGearGraphics.py <involuteGearGraphics>` | Test bearing model with two ball bearings on rigid shaft |
+| {doc}`journalBearingDemo.py <journalBearingDemo>` | A hydrodynamic journal bearing in the render window, for teaching: a journal of 50 mm diameter in a bearing of 25 mm ... |
 | {doc}`marbleSpiral.py <marbleSpiral>` | Five glass marbles roll down a banked spiral track of two helical rails (two turns), leave it on a short exit and drop ... |
 | {doc}`pistonEngine.py <pistonEngine>` | Create piston engine with variable number of pistons, crank and piston angles |
 | {doc}`robotsDrawing.py <robotsDrawing>` | Two UR5 robots draw the same figure on their tables at the same time: a square with rounded corners and a circle inside ... |
