@@ -16,7 +16,8 @@ You can view and download this file on Github: [journalBearingMixedFrictionTest.
 #           against k delta^n + d e_t, the friction force equals mu F_N in full sliding and mu F_N v_s/v_reg below
 #           v_reg, its moment R F_f in the torque, the power losses of Info; no friction for a journal turning with the
 #           bearing; transitionGap=0 is the contact beyond the clearance, as the former contact. Two free bodies with
-#           asperity friction keep their linear and angular momentum. A run-up of a loaded journal from 0.1 to 3000
+#           asperity friction keep their linear and angular momentum. A loaded journal sliding on the asperities
+#           climbs the bore to the attitude angle -arctan(dynamicFriction). A run-up of a loaded journal from 0.1 to 3000
 #           1/min in a fixed bearing gives the Stribeck curve: the asperities carry the load at a low speed (friction
 #           coefficient about dynamicFriction), the film takes it over, the smallest friction coefficient near the
 #           speed at which the short bearing theory has h0 = transitionGap, and the film friction at the end.
@@ -194,6 +195,37 @@ errorMomentum = max(cMath.norm(linear1 - linear0)/(mFree*0.02), cMath.norm(angul
 exu.Print('free bodies: journal', omegaJournal, ', bearing body', omegaBearing, 'rad/s; the work of the asperity friction',
           contactWork, 'J; change of the momenta, relative:', errorMomentum)
 checks += [errorMomentum < 1e-5, omegaBearing > 0.1*omega0, contactWork > 0]
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the climb of a loaded journal sliding on the asperities without film, at 5 1/min: the friction balances the tangential
+#part of the load at the attitude angle -arctan(mu_d) of the center, against the direction of rotation; a damper
+#settles the swinging of the journal, which the sliding friction does not damp
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+oGround = mbs.CreateGround()
+nClimb = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0, 0, 0], initialCoordinates=[0, -(c - hTr + F/kAsp), 0],
+                                     initialVelocities=[0, 0, 5*rpm]))
+oClimb = mbs.AddObject(ObjectRigidBody2D(nodeNumber=nClimb, mass=m, inertia=0.5*m*R**2))
+mClimb = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oClimb))
+mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerBodyPosition(bodyNumber=oClimb)), loadVector=[0, -F, 0]))
+oClimbBearing = mbs.AddObject(ObjectJournalBearing(markerNumbers=[mClimb, mGround], journalRadius=R, bearingRadius=R + c,
+                                                   bearingLength=B, viscosity=0, transitionGap=hTr, contactStiffness=kAsp,
+                                                   contactDamping=dAsp, dynamicFriction=muD, frictionProportionalZone=vReg))
+mbs.AddObject(ObjectConnectorCartesianSpringDamper(markerNumbers=[mGround, mClimb], stiffness=[0, 0, 0], damping=[3e5, 3e5, 0]))
+mbs.AddObject(ObjectConnectorCoordinate(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0)),
+                                                       mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nClimb, coordinate=2))],
+                                        velocityLevel=True, offset=5*rpm))
+mbs.Assemble()
+simulationSettings = exu.SimulationSettings()
+simulationSettings.timeIntegration.numberOfSteps = 2500
+simulationSettings.timeIntegration.endTime = 0.05
+simulationSettings.solution.file.write = False
+mbs.SolveDynamic(simulationSettings)
+eClimb = mbs.GetObjectOutput(oClimbBearing, OV.Displacement)
+climbAngle = cMath.atan2(eClimb[0], -eClimb[1]) #from the load direction -y to the eccentricity, positive about z
+exu.Print('climb on the asperities: attitude angle', climbAngle, 'against -arctan(mu_d) =', -cMath.atan(muD))
+checks += [RelativeError(climbAngle, -cMath.atan(muD)) < 1e-8]
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the Stribeck curve: a run-up of a loaded journal (planar rigid body) in a fixed bearing, the angular velocity prescribed

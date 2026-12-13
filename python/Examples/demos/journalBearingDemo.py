@@ -8,9 +8,9 @@
 #           locus tan(beta) = pi sqrt(1-eps^2)/(4 eps)). The ObjectJournalBearing is the infinitely short bearing with
 #           the moving boundary of the film (filmBoundary ZeroPressure), the friction torque of the film and the
 #           asperity contact with friction below the transition gap of 3 um (mixed friction), so the Stribeck curve
-#           follows from the model. The item draws the bearing in 3D, the gap 500 times magnified, the film and the
-#           pressure hill colored by the pressure (connectors.journalBearings); the theory lines and the trace of the
-#           drawn journal center are added. The scopes show the locus against the theory lines (Guembel, short, long),
+#           follows from the model. The item draws the bearing in 3D, the gap 500 times magnified, the film, the
+#           pressure hill colored by the pressure and the turning basis of the drawn journal (connectors.journalBearings);
+#           the theory lines and the trace of the drawn journal center are added. The scopes show the locus against the theory lines (Guembel, short, long),
 #           the eccentricity ratio over the Sommerfeld number and the attitude angle over the eccentricity ratio, from
 #           the values of OutputVariableType.Info; the button 'Stribeck scopes' shows instead the friction coefficient
 #           and the smallest film thickness over the speed. Controls: sliders for speed (logarithmic) and load, a
@@ -126,10 +126,7 @@ v.general.showSolverInformation = False
 v.general.showSolutionInformation = False
 v.general.graphicsUpdateInterval = 0.02
 v.general.autoFitScene = False
-v.nodes.drawSimplified = False
-v.nodes.showBasis = True #show rotating basis
-v.nodes.show = True
-v.nodes.basisSize = 0.02
+v.nodes.drawSimplified = False         #the basis of the drawn journal as arrows
 v.markers.show = False
 v.loads.show = False
 v.openGL.lineWidth = 2
@@ -143,6 +140,8 @@ jb = v.connectors.journalBearings
 jb.gapMagnification = gapMagnification
 jb.showFilm = True
 jb.showPressure = True
+jb.showBasisJournal = True              #the turning basis at the drawn journal; the node stays at the real position
+jb.basisSize = 0.02
 jb.pressureScale = 0.5*R/(10*F/(2*R*L))  #10 times the mean pressure drawn as half the radius
 jb.pressureTiling = [144, 8]
 v.contour.automaticRange = False        #the colors of the pressure fixed: red at 6 times the mean pressure

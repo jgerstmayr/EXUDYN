@@ -3307,6 +3307,14 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsJournalBearings& data) 
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.basisSize;
+    d["type"] = "float";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "the length of the axes of showBasisJournal and showBasisBearing, drawn as the bases of the nodes: lines with nodes.drawSimplified, else arrows";
+    structureDict["basisSize"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.gapMagnification;
     d["type"] = "PFloat";
     d["size"] = std::vector<int>{1};
@@ -3328,6 +3336,22 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsJournalBearings& data) 
     d["size"] = std::vector<int>{2};
     d["description"] = "the number of facets of the film and the pressure hill over the circumference and over the length";
     structureDict["pressureTiling"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.showBasisBearing;
+    d["type"] = "bool";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "draw the basis of the bearing, the three axes of the orientation of marker 1, at the center of the bearing";
+    structureDict["showBasisBearing"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.showBasisJournal;
+    d["type"] = "bool";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "draw the basis of the journal, the three axes of the orientation of marker 0, at the center of the drawn journal: the center of the journal plus (k-1) times the eccentricity with the gapMagnification k; the basis of its node (nodes.showBasis) stays at the real position";
+    structureDict["showBasisJournal"] = d;
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
@@ -3360,9 +3384,12 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsJournalBearings& data) 
 inline py::dict GetDictionary(const VSettingsJournalBearings& data) {
     auto structureDict = py::dict();
     structureDict["alphaTransparency"] = data.alphaTransparency;
+    structureDict["basisSize"] = data.basisSize;
     structureDict["gapMagnification"] = data.gapMagnification;
     structureDict["pressureScale"] = data.pressureScale;
     structureDict["pressureTiling"] = EPyUtils::ToPythonMember(data.pressureTiling);
+    structureDict["showBasisBearing"] = data.showBasisBearing;
+    structureDict["showBasisJournal"] = data.showBasisJournal;
     structureDict["showFilm"] = data.showFilm;
     structureDict["showPressure"] = data.showPressure;
     structureDict["surfaceGap"] = data.surfaceGap;
@@ -3372,9 +3399,12 @@ inline py::dict GetDictionary(const VSettingsJournalBearings& data) {
 //! AUTO: write access to data structure; converting dictionary d into structure
 inline void SetDictionary(VSettingsJournalBearings& data, const py::dict& d) {
     EPyUtils::FromPython(d["alphaTransparency"], data.alphaTransparency, EPyUtils::RangeCheck::nonNegative, "VSettingsJournalBearings.alphaTransparency");
+    EPyUtils::FromPython(d["basisSize"], data.basisSize, "VSettingsJournalBearings.basisSize");
     EPyUtils::FromPython(d["gapMagnification"], data.gapMagnification, EPyUtils::RangeCheck::positive, "VSettingsJournalBearings.gapMagnification");
     EPyUtils::FromPython(d["pressureScale"], data.pressureScale, EPyUtils::RangeCheck::nonNegative, "VSettingsJournalBearings.pressureScale");
     EPyUtils::FromPython(d["pressureTiling"], data.pressureTiling, "VSettingsJournalBearings.pressureTiling");
+    EPyUtils::FromPython(d["showBasisBearing"], data.showBasisBearing, "VSettingsJournalBearings.showBasisBearing");
+    EPyUtils::FromPython(d["showBasisJournal"], data.showBasisJournal, "VSettingsJournalBearings.showBasisJournal");
     EPyUtils::FromPython(d["showFilm"], data.showFilm, "VSettingsJournalBearings.showFilm");
     EPyUtils::FromPython(d["showPressure"], data.showPressure, "VSettingsJournalBearings.showPressure");
     EPyUtils::FromPython(d["surfaceGap"], data.surfaceGap, EPyUtils::RangeCheck::nonNegative, "VSettingsJournalBearings.surfaceGap");

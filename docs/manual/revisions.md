@@ -327,7 +327,9 @@ The development versions after 1.14.6, which lead to 1.15.
     (`contactStiffness`, `contactDamping`, `contactStiffnessExponent`) and the regularized Coulomb friction
     (`dynamicFriction`, `frictionProportionalZone`) at the sliding velocity of the journal surface, its force and its
     torque on both markers. The load is shared between the film and the asperities, so that a run-up gives the
-    Stribeck curve without a Stribeck function
+    Stribeck curve without a Stribeck function. A journal sliding on the asperities climbs the bore against the
+    direction of rotation only to the attitude angle arctan(`dynamicFriction`), 4.6° for 0.08, while the film moves it
+    the other way; the item page says what to expect (#4152)
     ([journalBearingMixedFrictionTest.py](../../python/TestModels/connectors/journalBearingMixedFrictionTest.py)).
   - *A temperature*: `viscosityTemperature` [A, B, C] gives the viscosity of Vogel at the `temperature` [K], or at the
     coordinate of an optional `temperatureNode` (a `NodeGenericODE1`) with the lumped thermal model of the bearing -
@@ -348,8 +350,10 @@ The development versions after 1.14.6, which lead to 1.15.
     (#4146) - with the color bar of the pressure; seen
     along the axis, a short bearing shows the section of the film with the profile of its pressure. The film, its white
     part included, and the hill have the opacity `alphaTransparency`, and `surfaceGap` keeps them apart from the
-    surfaces of the drawn tube, which would flicker where they coincide (#4145). The defaults draw
-    as before; the body graphics of the journal stay at its real position
+    surfaces of the drawn tube, which would flicker where they coincide (#4145). `showBasisJournal` and
+    `showBasisBearing` draw the bases of the drawn journal and of the bearing at their drawn centers, of the length
+    `basisSize` (#4153). The defaults draw as before; the body graphics and the node basis of the journal stay at its
+    real position
     ([journalBearingDrawingTest.py](../../python/TestModels/connectors/journalBearingDrawingTest.py)).
 
   `exudyn.machines` computes the steady closed forms - `SommerfeldNumber`, `EccentricityFromSommerfeld`,

@@ -8,7 +8,7 @@
 *				  Lankarani, Koshy (2009), and the friction torque of the film, Utilities/JournalBearingFilm.h; the asperity
 *				  contact with friction below the transition gap; or the force and the torque of the forceUserFunction
 *				- the viscosity of a temperature and the lumped thermal model of the optional temperatureNode
-*				- the drawing with the clearance magnified, the film and the pressure hill
+*				- the drawing with the clearance magnified, the film, the pressure hill and the bases
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
@@ -271,7 +271,8 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 	const VSettingsJournalBearings& settings = visualizationSettings.connectors.journalBearings;
 	const bool drawForces = DrawContactForces(visualizationSettings, parameters.forceUserFunction) && parameters.activeConnector;
 	const bool drawCylinders = visualizationSettings.contact.show.cylinders;
-	if (!drawForces && !drawCylinders && !settings.showFilm && !settings.showPressure) { return; }
+	if (!drawForces && !drawCylinders && !settings.showFilm && !settings.showPressure && !settings.showBasisJournal &&
+		!settings.showBasisBearing) { return; }
 
 	MarkerDataStructure markerData;
 	VisualizationMarkerData(*vSystem->systemData, cItem->GetMarkerNumbers(), markerData);
@@ -316,6 +317,18 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 		const Real radiusBore = settings.showFilm ? (1. + settings.surfaceGap) * radiusBearing : radiusBearing;
 		EXUvis::DrawCylinder(positionBearing - 0.5 * axisL, axisL, 1.2 * radiusBearing, cylinderColor, vSystem->graphicsData, itemID,
 			visualizationSettings.general.cylinderTiling, radiusBore);
+	}
+	//the bases of the drawn journal and of the bearing, with the orientations of their markers, drawn as the node bases (#4153)
+	const bool basis3D = !visualizationSettings.nodes.drawSimplified;
+	if (settings.showBasisJournal)
+	{
+		EXUvis::DrawOrthonormalBasis(positionJournal, markerData.GetMarkerData(0).orientation, settings.basisSize, 0.025*settings.basisSize,
+			vSystem->graphicsData, itemID, 1.f, basis3D, visualizationSettings.general.axesTiling);
+	}
+	if (settings.showBasisBearing)
+	{
+		EXUvis::DrawOrthonormalBasis(positionBearing, A, settings.basisSize, 0.025*settings.basisSize,
+			vSystem->graphicsData, itemID, 1.f, basis3D, visualizationSettings.general.axesTiling);
 	}
 	if (!settings.showFilm && !settings.showPressure) { return; }
 
