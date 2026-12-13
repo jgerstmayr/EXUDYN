@@ -116,6 +116,10 @@ class ObjectFFRFreducedOrderInterface:
 
         Args:
             femInterface: a FEMmodel with modeBasis, nodes, surface, mass and stiffness matrix; if femInterface=None, an empty ObjectFFRFreducedOrderInterface instance is created which may be used to load data with LoadFromFile()
+            rigidBodyNodeType: the rotation parameters of the rigid body node of the reference frame, an exu.NodeType or
+                its string: 'NodeType.RotationEulerParameters', 'NodeType.RotationRotationVector' or
+                'NodeType.RotationRxyz'; eulerParametersRef of the functions that add the object requires Euler
+                parameters
             roundMassMatrix: use this value to set entries of reduced mass matrix to zero which are below the threshold
             roundStiffnessMatrix: use this value to set entries of reduced stiffness matrix to zero which are below the threshold
         """
@@ -965,14 +969,15 @@ def _InterfaceConstraintMatrix(indices, boundaryNodesList, weightsList, centers,
 
 def _UnitConstraintModes(solve, n, rowsC, firstRow, unit, scale, withoutRigidMotion):
     """the static modes of an averaging interface: unit values of its constraints (the rows from firstRow on of the
-    saddle-point solve of n coordinates and rowsC constraints scaled by scale), the others zero, scaled to the largest
-    displacement 1; withoutRigidMotion: the first interface, whose rigid motion defines the frame, gives its fields only"""
+    saddle-point solve of n coordinates and rowsC constraints scaled by scale), the others zero, scaled together so that
+    their largest displacement has the magnitude 1; withoutRigidMotion: the first interface, whose rigid motion
+    defines the frame, gives its fields only"""
     fUnit = np.zeros((n + rowsC, unit.shape[0]))
     fUnit[n + firstRow:n + firstRow + unit.shape[0], :] = scale*unit
     modes = solve(fUnit)[:n, :] #without the Lagrange multipliers
     if withoutRigidMotion:
         modes = modes[:, 6:]
-    maxDisplacement = np.amax(modes) if modes.shape[1] else 1.
+    maxDisplacement = np.max(np.abs(modes)) if modes.shape[1] else 1. #the largest magnitude, which keeps the signs
     return (1/(maxDisplacement if maxDisplacement != 0 else 1))*modes
 
 def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNodesList, weightsList, centers, nodesPos,
@@ -1903,6 +1908,9 @@ class _CMSMixin:
     def CheckMassOrthogonality(self, tolerance=1e-8):
         """the largest off-diagonal entry of the modal mass matrix of modeBasis, normalized; eigenmodes are orthogonal,
         Hurty-Craig-Bampton modes are not (their static modes couple); by exudyn.analysis.modal.CheckMassOrthogonality
+
+        Args:
+            tolerance: the largest normalized off-diagonal entry for which the modes count as orthogonal
 
         Returns:
             :dict: 'maxOffDiagonal', 'pair' (i, j) of it, 'orthogonal' (maxOffDiagonal <= tolerance)

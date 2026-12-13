@@ -275,6 +275,8 @@ class _NGsolveMixin:
         Args:
             mesh: a previously created `ngs.mesh` (NGsolve mesh, see examples)
             boundaryNamesList: a List of boundary names used to define mesh boundaries or None; if given, node sets are only created for the given boundary names
+            warnNodeSets: True: a warning where the node weights of a boundary cannot be computed from the surface
+                areas, which are then equal, or where no node sets can be computed, which gives an empty list
 
         Returns:
             list of nodeSets according to FEMmodel nodeSets structure, a dictionary with 'Name', 'NodeNumbers' and 'NodeWeights'

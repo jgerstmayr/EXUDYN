@@ -312,6 +312,18 @@ The development versions after 1.14.6, which lead to 1.15.
   from modes in another basis than the body's (a stiffening matrix of a rotor moved by 1-2 percent). A mode may change
   its sign once, and so may the modal coordinates of a reduced body; the modes of a repeated eigenvalue can still turn
   within their space.
+- **The static modes of RBE3 and FlexibleIE interfaces are scaled to the largest displacement magnitude 1** (#4157):
+  `ComputeHurtyCraigBamptonModes` divided the static modes of an averaging interface by their largest positive
+  displacement, so that a larger negative one gave a displacement above 1 - an interface of nodes uneven about its
+  center in mm, whose unit rotations move nodes by more than 1 - and modes without positive displacements were left
+  unscaled or turned. The modes keep their signs; where they are scaled differently, the modal coordinates of the
+  reduced body scale with them, and the motion of the body is the same.
+- **`ReadMatrixFromAnsysMMF` reads the header of the Matrix Market file** (#4160): a `general` file gives its entries as
+  they are, a `symmetric` one, as Ansys writes it, its triangle and the mirrored off-diagonal entries, a
+  `skew-symmetric` one those mirrored with the opposite sign, and a file without header line is read as symmetric;
+  before, every file was mirrored, which added to every off-diagonal entry of a general file its transposed one. The array (dense) format
+  is refused with a `ValueError` that names `FEMmodel.ReadMassMatrixFromMatrixMarket`, which reads it
+  ([ansysMatrixMarketTest.py](../../python/TestModels/fem/ansysMatrixMarketTest.py)).
 - **The settings of the icon bar are `visualizationSettings.general.iconBar`, and the buttons, sliders and labels are
   in the images by default** (#4143, #4147): `general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout` and
   `iconBarStartTime` are `general.iconBar.scaling`, `foldDistance`, `timeout` and `startTime`, for all views; whether

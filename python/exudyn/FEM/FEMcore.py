@@ -629,6 +629,8 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
 
         Args:
             mbs: multibody system to which the GenericODE2 is added
+            color: the color [red, green, blue, alpha] of the surface, each in [0, 1]; a mesh with colors of its
+                materials (GetSurfaceFaceColors) is drawn in those
 
         Returns:
             return list [oGenericODE2, nodeList] containing object number of GenericODE2 as well as the list of mbs node numbers of all NodePoint nodes

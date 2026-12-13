@@ -291,8 +291,17 @@ class _MeshMixin:
         return np.nonzero(distance <= margin)[0]
 
     def GetNodeAtPoint(self, point, tolerance = 1e-5, raiseException = True):
-        """get node number for node at given point, e.g. p=[0.1,0.5,-0.2], using a tolerance (+/-) if coordinates are available only with reduced accuracy
-        if not found, it returns an invalid index
+        """get the node number of the node at a given point, e.g. point=[0.1,0.5,-0.2]: the first node whose
+        coordinates differ from those of the point by at most tolerance each
+
+        Args:
+            point: the point, 3 coordinates
+            tolerance: the largest difference (+/-) of each coordinate, for coordinates available only with reduced
+                accuracy
+            raiseException: True: a ValueError if no node is found; False: -1 is returned then
+
+        Returns:
+            the node number, or -1 if no node is found and raiseException is False
         """
         positions = self._NodePositions('GetNodeAtPoint')
         found = np.nonzero(np.max(np.abs(positions - np.asarray(point, dtype=float)), axis=1, initial=0.) <= tolerance)[0]
@@ -304,8 +313,16 @@ class _MeshMixin:
         return -1 #invalid index, only if no exception raised
 
     def GetNodesInPlane(self, point, normal,  tolerance = 1e-5):
-        """get node numbers in plane defined by point p and (normalized) normal vector n using a tolerance for the distance to the plane
-        if not found, it returns an empty list
+        """get the node numbers of the nodes in the plane defined by a point and the normal vector, using a tolerance
+        for the distance to the plane
+
+        Args:
+            point: a point of the plane, 3 coordinates
+            normal: the normal vector of the plane, normalized (its length scales the distance)
+            tolerance: the largest distance of a node from the plane
+
+        Returns:
+            the list of node numbers; an empty list if no node is found
         """
         positions = self._NodePositions('GetNodesInPlane')
         (point, normal) = (np.asarray(point, dtype=float), np.asarray(normal, dtype=float))
@@ -328,7 +345,17 @@ class _MeshMixin:
         return [int(i) for i in np.nonzero(inside)[0]]
 
     def GetNodesOnLine(self, p1, p2, tolerance=1e-5):
-        """get node numbers lying on line defined by points p1 and p2 and tolerance, which is accepted for points slightly outside the surface
+        """get the node numbers of the nodes on the line segment from p1 to p2, using a tolerance for the distance to
+        the segment
+
+        Args:
+            p1: the start point of the segment, 3 coordinates
+            p2: the end point of the segment, 3 coordinates
+            tolerance: the largest distance of a node from the line, and how far beyond the end points along the
+                line a node may lie
+
+        Returns:
+            the list of node numbers; an empty list if no node is found
         """
         return self.GetNodesOnCylinder(p1, p2, radius=0, tolerance=tolerance)
 

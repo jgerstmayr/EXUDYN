@@ -13,7 +13,8 @@
 #           RBE2 face follows its rigid motions in its static modes and is fixed in the others, the eigenvalues those of
 #           the dense problem with the RBE2 face fixed and the RBE3 constraints; the types saved with the FEMmodel;
 #           (6) without computationMode the modes of RBE2 and one warning per call, none if every interface has its
-#           own 'type'.
+#           own 'type'; (7) the static modes of an RBE3 face of uneven nodes in mm, whose largest displacement is
+#           negative, scaled to the largest magnitude 1.
 #           The result is the number of failed checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -195,6 +196,21 @@ Check(Warned(lambda: fem.ComputeHurtyCraigBamptonModes([dict(interfaces[0], type
       'a warning if an interface has no type')
 Check([interface['type'] for interface in fem.interfaces] == ['RBE3', 'RBE2'], 'the interface without type is RBE2')
 exu.config.suppressWarnings = suppressWarnings
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(7) the static modes of an averaging interface are scaled to the largest displacement magnitude 1, also where it is
+#negative: a block in mm, an RBE3 face of uneven nodes about its center, whose rotations move nodes by more than 1
+fem7 = FEMmodel()
+fem7.CreateBlockMesh(size=[1000, 100, 100], divisions=[10, 2, 2], elementType='Hex8')
+fem7.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7.85e-9, youngsModulus=2.1e5, poissonsRatio=0.3))
+positions = fem7.GetNodePositionsAsArray()
+uneven = [node for node in fem7.GetNodesInPlane([1000, 0, 0], [1, 0, 0])
+          if positions[node, 2] < 1e-9 or (positions[node, 1] < 1e-9 and positions[node, 2] < 60)]
+fem7.ComputeHurtyCraigBamptonModes([list(fem7.GetNodesInPlane([0, 0, 0], [1, 0, 0])), uneven], 2,
+                                   computationMode=HCBstaticModeSelection.RBE3)
+staticModes = fem7.modeBasis['matrix'][:, :6] #those of the second interface; the first gives the frame
+Check(abs(np.max(np.abs(staticModes)) - 1) < 1e-14 and np.min(staticModes) < -1 + 1e-14,
+      'RBE3: the static modes scaled to the largest magnitude 1, which is negative')
 
 testResult = failed
 exu.Print('solution of hurtyCraigBamptonModesTest=', testResult)
