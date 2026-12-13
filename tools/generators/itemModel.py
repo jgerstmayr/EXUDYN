@@ -350,6 +350,9 @@ def OutputVariablesString(entries):
     parts = []
     for entry in entries:
         description = entry['description']
+        if entry.get('components'): #the components of a vector, with their names (#4115)
+            description += '; the components: ' + '; '.join('[' + str(i) + '] `' + name + '`: ' + text
+                                                          for (i, (name, text)) in enumerate(entry['components']))
         quote = chr(34) if "'" in description else "'"
         parts.append("'" + entry['outputVariable'].name + "':" + quote + description + quote)
     return '{' + ', '.join(parts) + '}'
@@ -570,6 +573,12 @@ def Header(definition, key):
     if key in booleanHeaderKeys:
         return 'True' if value else 'False'
     return Mangle(str(value), key, 'items')
+
+
+def OutputVariableComponentNames(definition):
+    """the names of the components of the output variables that give them, {name of the variable: [names]}"""
+    return {entry['outputVariable'].name: [name for (name, text) in entry['components']]
+            for entry in definition.get('outputVariables', []) or [] if entry.get('components')}
 
 
 def OutputVariableNames(definition):

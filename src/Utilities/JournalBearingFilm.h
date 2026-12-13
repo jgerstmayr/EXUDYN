@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @brief        the oil film of ObjectJournalBearing: the force of the infinitely short bearing (Ocvirk) and of the
 *               infinitely long bearing (Sommerfeld), with the fixed pi-film or the moving boundary of the positive
-*               pressure
+*               pressure, the pressure in the midplane and the friction torque
 * @details		Details:
 *				- the angle theta is measured from the largest gap, positive about the axis of the bearing; the film
 *				  thickness is h = c (1 + epsilon cos(theta)); the force on the journal is Fr along the eccentricity
@@ -46,6 +46,33 @@ namespace ExuJournalBearing {
 		Real epsilon_t;
 		Real wedgeVelocity;
 	};
+
+	//! the factors of the pressure a sin(theta) - b cos(theta), which alone changes its sign: short bearing a = w epsilon,
+	//! b = 2 epsilon_t; long bearing a = w epsilon/(2 + epsilon^2), b = epsilon_t
+	inline void PressureFactors(const Film& film, const Motion& motion, Real& a, Real& b)
+	{
+		Real epsilon = motion.epsilon;
+		if (film.model == JournalBearingModel::Short)
+		{
+			a = motion.wedgeVelocity * epsilon;
+			b = 2. * motion.epsilon_t;
+		}
+		else
+		{
+			a = motion.wedgeVelocity * epsilon / (2. + epsilon * epsilon);
+			b = motion.epsilon_t;
+		}
+	}
+
+	//! the angle where the region of the film starts, which is [theta1, theta1 + pi]: with ZeroPressure atan2(b, a), with
+	//! FixedPiFilm 0, or pi for a negative wedge velocity, the half on the other side
+	inline Real FilmStart(const Film& film, const Motion& motion)
+	{
+		if (film.boundary == JournalBearingFilm::FixedPiFilm) { return (motion.wedgeVelocity < 0.) ? EXUstd::pi : 0.; }
+		Real a, b;
+		PressureFactors(film, motion, a, b);
+		return EM::Atan2(b, a);
+	}
 
 	//! the angle delta of Sommerfeld's substitution, tan(delta/2) = sqrt((1-epsilon)/(1+epsilon)) tan(theta/2), continuous
 	//! in theta, delta = theta at multiples of pi; 1 + epsilon cos(theta) = (1-epsilon^2)/(1 - epsilon cos(delta))
@@ -157,11 +184,12 @@ namespace ExuJournalBearing {
 			}
 			return;
 		}
-		Real Ir, It;
+		Real Ir, It, a, b;
+		PressureFactors(film, motion, a, b);
 		if (film.model == JournalBearingModel::Short)
 		{
 			//p = 3 mu L^2/(4 c^2) (w epsilon sin - 2 epsilon_t cos)/v^3 in the midplane, parabolic over the length
-			ShortBearingIntegrals(epsilon, w * epsilon, 2. * epsilon_t, Ir, It);
+			ShortBearingIntegrals(epsilon, a, b, Ir, It);
 			Real K = film.mu * film.R * film.L * film.L * film.L / (2. * film.c * film.c);
 			Fr = K * Ir;
 			Ft = K * It;
@@ -169,11 +197,132 @@ namespace ExuJournalBearing {
 		else
 		{
 			//p = 6 mu R^2/c^2 (w epsilon/(2 + epsilon^2) sin - epsilon_t cos) (2 + epsilon cos)/v^2, Alshaer and Lankarani (2023)
-			LongBearingIntegrals(epsilon, w * epsilon / (2. + e2), epsilon_t, Ir, It);
+			LongBearingIntegrals(epsilon, a, b, Ir, It);
 			Real K = 6. * film.mu * film.L * film.R * film.R * film.R / (film.c * film.c);
 			Fr = K * Ir;
 			Ft = K * It;
 		}
+	}
+
+	//! the pressure of the film in the midplane at the angle theta, the pressure FilmForce integrates: with ZeroPressure the
+	//! positive part of the pressure of the model; with FixedPiFilm the pressure in the half from the largest gap in the
+	//! direction of rotation, negative where the squeeze dominates, and 0 in the other half - for the long bearing the
+	//! pressure that vanishes at both ends of the half, of the closed forms of Flores et al.; for a negative wedge velocity
+	//! the half on the other side, mirrored (the squeeze part of its Ft is not mirrored in FilmForce)
+	inline Real MidplanePressure(const Film& film, const Motion& motion, Real theta)
+	{
+		Real epsilon = motion.epsilon;
+		Real epsilon_t = motion.epsilon_t;
+		Real w = motion.wedgeVelocity;
+		Real pi = EXUstd::pi;
+		Real e2 = epsilon * epsilon;
+		if (film.boundary == JournalBearingFilm::FixedPiFilm)
+		{
+			Real t = theta - 2. * pi * std::floor(theta / (2. * pi)); //in [0, 2 pi)
+			if (w < 0.)
+			{
+				t = 2. * pi - t;
+				w = -w;
+			}
+			if (t > pi) { return 0.; }
+			Real cs = EM::Cos(t);
+			Real sn = EM::Sin(t);
+			Real v = 1. + epsilon * cs;
+			if (film.model == JournalBearingModel::Short)
+			{
+				return 3. * film.mu * film.L * film.L / (4. * film.c * film.c) * (w * epsilon * sn - 2. * epsilon_t * cs) / (v * v * v);
+			}
+			//dp/dtheta = 6 mu R^2/c^2 (w epsilon cos + 2 epsilon_t sin + C)/v^3, p(0) = p(pi) = 0
+			Real s = 1. - e2;
+			Real delta = SommerfeldAngle(t, epsilon);
+			Real integral3 = (delta - 2. * epsilon * EM::Sin(delta) + e2 * (0.5 * delta + 0.25 * EM::Sin(2. * delta))) / (s * s * sqrt(s)); //int_0^t 1/v^3
+			Real p = w * epsilon * sn * (2. + epsilon * cs) / ((2. + e2) * v * v)
+				+ epsilon_t * (1. - cs) * (2. + epsilon + epsilon * cs) / (v * v * (1. + epsilon) * (1. + epsilon))
+				- 8. * epsilon_t * sqrt(s) / (pi * (2. + e2)) * integral3;
+			return 6. * film.mu * film.R * film.R / (film.c * film.c) * p;
+		}
+		Real a, b;
+		PressureFactors(film, motion, a, b);
+		Real cs = EM::Cos(theta);
+		Real v = 1. + epsilon * cs;
+		Real p;
+		if (film.model == JournalBearingModel::Short)
+		{
+			p = 3. * film.mu * film.L * film.L / (4. * film.c * film.c) * (a * EM::Sin(theta) - b * cs) / (v * v * v);
+		}
+		else
+		{
+			p = 6. * film.mu * film.R * film.R / (film.c * film.c) * (a * EM::Sin(theta) - b * cs) * (2. + epsilon * cs) / (v * v);
+		}
+		return EXUstd::Maximum(p, 0.);
+	}
+
+	//! the largest pressure in the midplane and its angle in (-pi, pi]: sampled over the region of the film and refined by
+	//! golden section about the largest sample; 0, 0 without a positive pressure
+	inline void MaximumPressure(const Film& film, const Motion& motion, Real& pMax, Real& thetaMax)
+	{
+		pMax = 0.;
+		thetaMax = 0.;
+		Real start = FilmStart(film, motion);
+		const Index n = 72;
+		Real h = EXUstd::pi / n;
+		Index best = -1;
+		for (Index i = 0; i <= n; i++)
+		{
+			Real p = MidplanePressure(film, motion, start + i * h);
+			if (p > pMax)
+			{
+				pMax = p;
+				best = i;
+			}
+		}
+		if (best < 0) { return; }
+		Real lo = start + EXUstd::Maximum(best - 1, (Index)0) * h;
+		Real hi = start + EXUstd::Minimum(best + 1, n) * h;
+		const Real ratio = 0.5 * (sqrt(5.) - 1.);
+		Real x1 = hi - ratio * (hi - lo);
+		Real x2 = lo + ratio * (hi - lo);
+		Real p1 = MidplanePressure(film, motion, x1);
+		Real p2 = MidplanePressure(film, motion, x2);
+		for (Index k = 0; k < 60; k++)
+		{
+			if (p1 > p2)
+			{
+				hi = x2; x2 = x1; p2 = p1;
+				x1 = hi - ratio * (hi - lo);
+				p1 = MidplanePressure(film, motion, x1);
+			}
+			else
+			{
+				lo = x1; x1 = x2; p1 = p2;
+				x2 = lo + ratio * (hi - lo);
+				p2 = MidplanePressure(film, motion, x2);
+			}
+		}
+		Real theta = 0.5 * (lo + hi);
+		Real p = MidplanePressure(film, motion, theta);
+		if (p > pMax)
+		{
+			pMax = p;
+		}
+		else
+		{
+			theta = start + best * h;
+		}
+		thetaMax = theta - 2. * EXUstd::pi * std::ceil((theta - EXUstd::pi) / (2. * EXUstd::pi)); //in (-pi, pi]
+	}
+
+	//! the friction torque of the film on the journal about the axis: the Couette shear of the angular velocity omega of the
+	//! journal relative to the bearing, over the region of the film and cavitatedShear times that over the rest, and the
+	//! part of the pressure, -e/2 Ft, with the tangential force Ft of the film
+	inline Real FilmTorque(const Film& film, const Motion& motion, Real omega, Real Ft, Real cavitatedShear)
+	{
+		Real epsilon = motion.epsilon;
+		Real rootS = sqrt(1. - epsilon * epsilon);
+		Real start = FilmStart(film, motion);
+		Real region = (SommerfeldAngle(start + EXUstd::pi, epsilon) - SommerfeldAngle(start, epsilon)) / rootS; //int dtheta/v over the film
+		Real integral = region + cavitatedShear * (2. * EXUstd::pi / rootS - region);
+		return -film.mu * omega * film.R * film.R * film.R * film.L / film.c * integral - 0.5 * epsilon * film.c * Ft;
 	}
 
 } //namespace ExuJournalBearing

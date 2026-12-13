@@ -203,8 +203,8 @@ The contact point of a point is the middle of its points on both shapes.
 
 ObjectJournalBearing (#3335) is a separate item, not an option of the hollow contact: its force depends on the film, not
 on contact points, and it has no data node. Its kinematics are the eccentricity of the journal center normal to the axis
-(the local z axis of marker 1), its rate with the bearing turning with its marker, and the sum of the angular velocities
-about the axis; tilt is not considered.
+(the local z axis of marker 1), its rate with the bearing turning with its marker, and the angular velocity of the
+journal relative to the bearing about the axis; tilt is not considered.
 
 - The film force in the frame of the eccentricity, the infinitely short bearing of Ocvirk and the infinitely long
   bearing of Sommerfeld (`JournalBearingModel` Short, Long), with their squeeze terms; $\varepsilon$ limited by
@@ -224,6 +224,17 @@ about the axis; tilt is not considered.
   is unchanged and changes its sign with $w$ (#3345): the steady equilibrium is the exact mirror for the other
   direction, and $F_r$ stays continuous. The exact mirror of the whole force made the squeeze term of $F_t$ jump where
   $w$ changes its sign, which it does at the start from the center, and Newton failed.
+- The friction torque (#4115) on the journal, `ExuJournalBearing::FilmTorque`:
+  $M_J = -\frac{\mu\omega R^3 L}{c}\left(I_f + \kappa\left(\frac{2\pi}{\sqrt{1-\varepsilon^2}} - I_f\right)\right)
+  - \frac{e}{2}F_t$, with $I_f = \int R/h\,d\theta$ over the film $[\theta_1, \theta_1 + \pi]$ by the same
+  substitution, $\kappa$ = `cavitatedShear`, $\omega$ the angular velocity relative to the bearing and $F_t$ the
+  tangential film force; the bearing gets $-M_J$ about the axis with the moment of the offset, so the angular momentum is
+  conserved. `ExuJournalBearing::MidplanePressure` is the pressure the force integrates; `MaximumPressure` samples the
+  film and refines by golden section; `exudyn.cUtilities.JournalBearingPressure` calls the first.
+- `OutputVariableType.Info` (#4115) holds the values special to an item; the names of its components are given in the
+  definition (`ItemOutputVariable(..., components=[(name, description)])`), from which the generator writes
+  `GetOutputVariableComponentNames` of the C object and `outputVariableComponentNames` of `exudyn.types`; a scope takes
+  them by `CSensor::ComponentNamesOrDefault`, PlotSensor from `exudyn.types`, when the sensor has no `componentNames`.
 - Finite bearings are not built in: `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity,
   angularVelocityJournal, angularVelocityBearing, axisBearing, axisJournal)` replaces model and contact and returns the
   force and the torque on the journal; the bearing gets the negative force and torque with the moment of the offset.

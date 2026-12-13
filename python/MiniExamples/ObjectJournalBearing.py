@@ -20,7 +20,7 @@ mbs = SC.AddSystem()
 oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
 nGround = mbs.AddNode(NodePointGround(referenceCoordinates=[0,0,0]))
 
-#a journal under its weight in a fixed bearing, turning at 100 rad/s: it floats on the film
+#a journal under its weight in a fixed bearing, started at 100 rad/s: it floats on the film, which slows it down
 m, R, c, L = 10., 0.02, 1e-4, 0.01
 node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0,0,0]+eulerParameters0, initialVelocities=[0,0,0]+list(AngularVelocity2EulerParameters_t([0,0,100], eulerParameters0))))
 journal = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[1e-3,1e-3,1e-3,0,0,0]))

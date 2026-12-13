@@ -97,6 +97,9 @@ def LocalTwist(HT: HT, twist: Twist) -> Twist:
 def RelativeTwist(HT0: HT, twist0: Twist, HT1: HT, twist1: Twist) -> Twist: 
     r"""The velocity of frame 1 relative to frame 0 in the components of frame 0, the time derivative of HT0.Relative(HT1): $[\Rot_0\tp (\vv_1 - \vv_0 - \tomega_0 \times (\pv_1 - \pv_0)),\; \Rot_0\tp (\tomega_1 - \tomega_0)]$; computed by RigidBodyMath::RelativeTwist of the C++ code."""
     ...
+def JournalBearingPressure(theta: ArrayLike, epsilon: float, epsilon_t: float, wedgeVelocity: float, journalRadius: float, clearance: float, bearingLength: float, viscosity: float, bearingModel: Any, filmBoundary: Any) -> NDArray: 
+    r"""The pressure of the oil film of ObjectJournalBearing in the midplane at the angles theta (a list or numpy array; from the largest gap, positive about the axis of the bearing), as a numpy array: the pressure the film force of the item integrates, for the eccentricity ratio epsilon (below 1), its rate epsilon_t, the wedge velocity $\omega - 2\dot\gamma$, the journal radius, the radial clearance, the length and the viscosity, the bearingModel (exu.JournalBearingModel) and the filmBoundary (exu.JournalBearingFilm); with ZeroPressure the positive pressure, with FixedPiFilm the pressure in the half from the largest gap in the direction of rotation and 0 in the other; computed by ExuJournalBearing::MidplanePressure of the C++ code, the function of the item."""
+    ...
 
 #stub information for class KinematicChain functions
 class KinematicChain:

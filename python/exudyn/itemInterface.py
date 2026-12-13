@@ -11132,9 +11132,9 @@ class VObjectJournalBearing:
         return str(dict(self))
 
 class ObjectJournalBearing:
-    """A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque.
+    """A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque.
     
-    The axial motion and the tilting of the journal are free; other joints or connectors must supply them.
+    The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
     
     Args:
         name: connector's unique name; type: str
@@ -11152,6 +11152,8 @@ class ObjectJournalBearing:
         bearingModel: the model of the film, see JournalBearingModel: Short (Ocvirk) or Long (Sommerfeld); the integers 0, 1 are accepted as well
 
         filmBoundary: the region of the film over which the pressure is integrated, see JournalBearingFilm: ZeroPressure, the positive pressure between the two angles where it vanishes, or FixedPiFilm, the half of the circumference from the largest gap; the integers 0, 1 are accepted as well
+
+        cavitatedShear: the share of the Couette shear in the cavitated region of the film in the friction torque, between 0 and 1: 1 the full shear of the circumference (Petroff), 0 the shear of the region of positive pressure only [SI:1]; type: float
 
         maximumEccentricityRatio: the largest eccentricity ratio :math:`e/c` the film force is evaluated at, below 1, where it is singular [SI:1]; type: float
 
@@ -11173,10 +11175,10 @@ class ObjectJournalBearing:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, journalRadius, bearingRadius, bearingLength, viscosity, bearingModel,
-         filmBoundary, maximumEccentricityRatio, contactStiffness, contactDamping, activeConnector,
-         forceUserFunction, Vshow, Vcolor,) = range(83968, 83983)
+         filmBoundary, cavitatedShear, maximumEccentricityRatio, contactStiffness, contactDamping,
+         activeConnector, forceUserFunction, Vshow, Vcolor,) = range(83968, 83984)
 
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], journalRadius = 0., bearingRadius = 0., bearingLength = 0., viscosity = 0., bearingModel = exudyn.JournalBearingModel.Short, filmBoundary = exudyn.JournalBearingFilm.ZeroPressure, maximumEccentricityRatio = 0.99, contactStiffness = 0., contactDamping = 0., activeConnector = True, forceUserFunction: Union[ObjectJournalBearingForceUserFunction, int] = 0, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], journalRadius = 0., bearingRadius = 0., bearingLength = 0., viscosity = 0., bearingModel = exudyn.JournalBearingModel.Short, filmBoundary = exudyn.JournalBearingFilm.ZeroPressure, cavitatedShear = 1., maximumEccentricityRatio = 0.99, contactStiffness = 0., contactDamping = 0., activeConnector = True, forceUserFunction: Union[ObjectJournalBearingForceUserFunction, int] = 0, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.journalRadius = journalRadius
@@ -11185,6 +11187,7 @@ class ObjectJournalBearing:
         self.viscosity = viscosity
         self.bearingModel = bearingModel
         self.filmBoundary = filmBoundary
+        self.cavitatedShear = cavitatedShear
         self.maximumEccentricityRatio = maximumEccentricityRatio
         self.contactStiffness = contactStiffness
         self.contactDamping = contactDamping
@@ -11202,6 +11205,7 @@ class ObjectJournalBearing:
         yield 'viscosity', self.viscosity
         yield 'bearingModel', self.bearingModel
         yield 'filmBoundary', self.filmBoundary
+        yield 'cavitatedShear', self.cavitatedShear
         yield 'maximumEccentricityRatio', self.maximumEccentricityRatio
         yield 'contactStiffness', self.contactStiffness
         yield 'contactDamping', self.contactDamping

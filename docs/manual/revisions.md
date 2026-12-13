@@ -96,6 +96,12 @@ The development versions after 1.14.6, which lead to 1.15.
   and no tangential force, which the fixed half gave it, so that the locus of a journal starting from the center or
   after a load step, and the damping of the film, change. `filmBoundary=exu.JournalBearingFilm.FixedPiFilm` gives
   the former results ([journalBearingFilmTest.py](../../python/TestModels/connectors/journalBearingFilmTest.py)).
+- **`ObjectJournalBearing` has a friction torque** (#4115): the film acts with the torque of its Couette shear and
+  the moment of the film force on the journal, and with the negative torque on the bearing, so that the angular
+  momentum is conserved; a journal turning without a drive slows down, a free bearing body is taken along. The new
+  parameter `cavitatedShear` (default 1, the full shear of the circumference, Petroff's torque at the center) weights
+  the shear of the cavitated region. A model whose journals turned freely at a constant speed needs a drive, or a
+  large polar inertia, to keep the speed ([journalBearingTorqueTest.py](../../python/TestModels/connectors/journalBearingTorqueTest.py)).
 - **The `forceUserFunction` of `ObjectJournalBearing` returns the force and the torque** (#4119): its arguments are
   `(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing,
   axisBearing, axisJournal)` - the full vector from the bearing center to the journal center (the eccentricity is its
@@ -294,6 +300,15 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
+- **The values of a journal bearing, `OutputVariableType.Info`** (#4115): an output of the values special to an item,
+  with default names of its components for the legends of PlotSensor and of the scopes, which `componentNames` of the
+  sensor replaces. `ObjectJournalBearing` gives in it the eccentricity ratio and its rate, the angular velocity and
+  the wedge velocity, the attitude angle, the Sommerfeld number, the smallest film thickness, the largest pressure and
+  its angle, and the power loss; further the outputs `DisplacementLocal`, `ForceLocal` (the radial and the tangential
+  force) and `Torque`. `exudyn.machines` computes the steady closed forms - `SommerfeldNumber`,
+  `EccentricityFromSommerfeld`, `AttitudeAngle` (short, long, Guembel) - and `JournalBearingState` collects the state
+  of a bearing with the pressure over the circumference, which `exudyn.cUtilities.JournalBearingPressure` computes
+  with the function of the item.
 - **Item handles and parameter IDs** (#3878): the index that the system returns - from `mbs.Add...`, the
   `mbs.Create...` functions, `mbs.Get...Number` and the parameters holding indices - gives access to its item:
   `oMass.mass = 2`, `oSpring.markerNumbers[1].bodyNumber`, `oSpring.visualization.show = False`, `oMass.typeName`,

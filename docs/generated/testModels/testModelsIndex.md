@@ -82,6 +82,7 @@ The test models of [connectors](https://github.com/jgerstmayr/EXUDYN/tree/master
 | {doc}`inactiveConnectorForceTest.py <inactiveConnectorForceTest>` | An inactive connector (activeConnector = False) adds no force, and reports none (#984): each penalty connector and ... |
 | {doc}`journalBearingFilmTest.py <journalBearingFilmTest>` | The film boundary of ObjectJournalBearing (#4114): with filmBoundary=ZeroPressure the film force is the integral of the ... |
 | {doc}`journalBearingTest.py <journalBearingTest>` | ObjectJournalBearing (#3335): the film force of the short bearing at the closed-form equilibrium of Ocvirk - the ... |
+| {doc}`journalBearingTorqueTest.py <journalBearingTorqueTest>` | The friction torque and the outputs of ObjectJournalBearing (#4115): the torque of the centered journal equals ... |
 | {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |
 | {doc}`loadUserFunctionTest.py <loadUserFunctionTest>` | The loadVectorUserFunction of a force (CreateForce) on a mass point with a spring-damper, in two cases: 1) a symbolic ... |
 | {doc}`ode1LoadsJacobianTest.py <ode1LoadsJacobianTest>` | The Jacobian of loads that depend on ODE1 coordinates (#1548): a first-order lag y' = (u - y)/T driven by a ... |

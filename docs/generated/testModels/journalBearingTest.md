@@ -13,10 +13,10 @@ You can view and download this file on Github: [journalBearingTest.py](https://g
 # Details:  ObjectJournalBearing (#3335): the film force of the short bearing at the closed-form equilibrium of Ocvirk -
 #           the eccentricity ratio of the load capacity W = mu omega R L^3/(4 c^2) eps/(1-eps^2)^2
 #           sqrt(pi^2 (1-eps^2) + 16 eps^2) = m g and the attitude angle arctan(pi sqrt(1-eps^2)/(4 eps)) - carries m g;
-#           then journals under their weight, turning at a constant angular velocity in fixed bearings, float on the
+#           then journals under their weight, turning in fixed bearings (a large polar inertia against the friction torque), float on the
 #           film near that equilibrium (a small whirl decays slowly; at eccentricity ratios below about 0.8 a rigid rotor
 #           whirls, so the loads are chosen above): the short bearing, the long bearing against the steady force of
-#           Sommerfeld, the short bearing of the fixed pi-film as forceUserFunction against the built-in one with
+#           Sommerfeld, the short bearing of the fixed pi-film with its friction torque as forceUserFunction against the built-in one with
 #           filmBoundary=FixedPiFilm, which floats at the same eccentricity as the default ZeroPressure (#4114); without
 #           viscosity the journal rests on the contact, m g/k beyond the clearance; journals turning the other way float
 #           at the mirrored eccentricities (#3345); a bearing turning about its axis, together with the journal (no film
@@ -54,7 +54,8 @@ checks = []
 def Journal(y, omega=omegaShort, displacement=[0, 0, 0], **bearing):
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, y, 0] + eulerParameters0, initialCoordinates=displacement + [0]*4,
                                        initialVelocities=[0, 0, 0] + list(AngularVelocity2EulerParameters_t([0, 0, omega], eulerParameters0))))
-    journal = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[1e-3, 1e-3, 2e-3, 0, 0, 0]))
+    #the polar inertia large: the friction torque of the film changes the angular velocity by 1e-5 relative in 2 s
+    journal = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[1e-3, 1e-3, 100, 0, 0, 0]))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=journal)), loadVector=[0, -g, 0]))
     mBearing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, y, 0])))
     return mbs.AddObject(ObjectJournalBearing(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=journal)), mBearing],
@@ -87,7 +88,10 @@ def UFshortBearing(mbs, t, itemNumber, relativePosition, relativeVelocity, angul
     s = 1 - e2
     Fr = -K*(2*e2*w/(s*s) + np.pi*(1 + 2*e2)*eps_t/((s*s)*cMath.sqrt(s)))
     Ft = K*(np.pi*eps*w/(2*s*cMath.sqrt(s)) + 4*eps*eps_t/(s*s))
-    return [Fr*ur[0] + Ft*ut[0], Fr*ur[1] + Ft*ut[1], Fr*ur[2] + Ft*ut[2], 0, 0, 0] #the force and no torque
+    #the friction torque: the Couette shear over the circumference, the integral of R/h is 2 pi/sqrt(1-eps^2), and the
+    #moment of the film force
+    M = -mu*angularVelocity*R*R*R*L/c*2*np.pi/cMath.sqrt(s) - 0.5*eps*c*Ft
+    return [Fr*ur[0] + Ft*ut[0], Fr*ur[1] + Ft*ut[1], Fr*ur[2] + Ft*ut[2], M*a[0], M*a[1], M*a[2]] #the force and the torque
 
 bShort = Journal(0, viscosity=mu, bearingModel=exu.JournalBearingModel.Short)
 bLong = Journal(0.1, omega=omegaLong, viscosity=mu, bearingModel=exu.JournalBearingModel.Long)

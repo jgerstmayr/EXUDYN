@@ -825,6 +825,15 @@ def ItemCppHeaders(definition):
                                          + outputVariableName + ' : (Index64)0) +')
             sList[indexComp] = sList[indexComp][0:len(sList[indexComp])-1]
             sList[indexComp] += ');\n    }\n\n'
+            #the names of the components, the default names of the sensor values for the legends (#4115)
+            componentNames = OutputVariableComponentNames(definition)
+            if len(componentNames) != 0:
+                sList[indexComp] += (space4 + '//! AUTO:  the names of the components of an output variable; empty for the others\n'
+                                     + space4 + 'virtual StringList GetOutputVariableComponentNames(OutputVariableType variableType) const override\n    {\n')
+                for (variableName, names) in componentNames.items():
+                    sList[indexComp] += (space8 + 'if (variableType == OutputVariableType::' + variableName + ') { return StringList({ '
+                                         + ', '.join('"' + name + '"' for name in names) + ' }); }\n')
+                sList[indexComp] += space8 + 'return StringList();\n    }\n\n'
         else:
             print("ERROR: ",definition['className'], ": output variables only possible for Objects and Nodes")
 

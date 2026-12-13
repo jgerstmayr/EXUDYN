@@ -3,7 +3,8 @@
 #
 # Details:  The machines library includes helper functions and classes for
 #           mechanical engineering and machine elements: involute gears, ball bearings, the
-#           ISO metric screw threads and roller chain drives
+#           ISO metric screw threads, roller chain drives, and the journal bearing: the steady closed forms
+#           and the state of ObjectJournalBearing
 #
 # Author:   Johannes Gerstmayr
 # Date:     2023-01-06
@@ -17,12 +18,14 @@ import numpy as np
 from math import radians
 from exudyn.cMath import cos, sin, sqrt, tan, atan, atan2, pi
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform (#2962)
+from exudyn import cUtilities
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'Involute', 'ApproxInvolute', 'InvInvolute', 'InvoluteGear', 'InvoluteGearMesh', 'MetricThreadSizes', 'MetricThread',
     'GetBallBearingData', 'CreateBallBearing',
     'rollerChainDimensions', 'RollerChain', 'RollerChainSprocket', 'RollerChainDrive',
+    'SommerfeldNumber', 'EccentricityFromSommerfeld', 'AttitudeAngle', 'JournalBearingState',
     ]
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1202,3 +1205,161 @@ class RollerChainDrive:
                 frictionProportionalZone=frictionProportionalZone, contactModel=contactModel, maximumContactRegions=nRegions,
                 visualization=eii.VObjectContactCurveCircles(show=showContact))))
         return result
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#journal bearings: the steady closed forms and the state of ObjectJournalBearing
+
+def _BearingModelName(bearingModel):
+    """'Short' or 'Long' of an exu.JournalBearingModel, its int or the string"""
+    if isinstance(bearingModel, str):
+        name = bearingModel
+    else:
+        name = 'Short' if int(bearingModel) == int(exu.JournalBearingModel.Short) else 'Long'
+    if name not in ['Short', 'Long']:
+        raise ValueError("journal bearing: bearingModel must be exu.JournalBearingModel.Short or .Long, or 'Short' or 'Long'; got "
+                         + repr(bearingModel))
+    return name
+
+def SommerfeldNumber(epsilon, lengthToDiameter=None, bearingModel=exu.JournalBearingModel.Short):
+    r"""The Sommerfeld number $\mathrm{So} = \bar p \psi^2/(\mu \omega)$ of a journal bearing in the steady state, with the
+    mean pressure $\bar p = F/(L D)$ of the load $F$, the relative clearance $\psi = c/R$, the viscosity $\mu$ and the
+    angular velocity $\omega$ (DIN 31652, the bearing fixed), from the closed form of the infinitely short bearing (Ocvirk),
+    $\mathrm{So} = (L/D)^2 \frac{\pi\varepsilon}{2(1-\varepsilon^2)^2}\sqrt{1 - \varepsilon^2 + (4\varepsilon/\pi)^2}$, or the
+    infinitely long bearing (Sommerfeld, half film),
+    $\mathrm{So} = \frac{6\varepsilon\sqrt{\varepsilon^2 + \pi^2(1-\varepsilon^2)/4}}{(2+\varepsilon^2)(1-\varepsilon^2)}$,
+    as ObjectJournalBearing computes them.
+
+    Args:
+        epsilon: the eccentricity ratio $\varepsilon = e/c$, $0 \le \varepsilon < 1$
+        lengthToDiameter: the ratio $L/D$ of the length and the diameter $D = 2R$ of the journal; needed for the short bearing
+        bearingModel: exu.JournalBearingModel.Short or Long
+
+    Returns:
+        the Sommerfeld number, a float
+    """
+    if not 0 <= epsilon < 1:
+        raise ValueError('SommerfeldNumber: epsilon must be in [0, 1); got ' + str(epsilon))
+    s = 1 - epsilon*epsilon
+    if _BearingModelName(bearingModel) == 'Short':
+        if lengthToDiameter is None:
+            raise ValueError('SommerfeldNumber: the short bearing needs lengthToDiameter')
+        return lengthToDiameter**2*pi*epsilon/(2*s*s)*sqrt(s + (4*epsilon/pi)**2)
+    return 6*epsilon*sqrt(epsilon*epsilon + 0.25*pi*pi*s)/((2 + epsilon*epsilon)*s)
+
+def EccentricityFromSommerfeld(sommerfeldNumber, lengthToDiameter=None, bearingModel=exu.JournalBearingModel.Short):
+    """The eccentricity ratio of the steady state of a journal bearing at a Sommerfeld number, the inverse of
+    SommerfeldNumber (which grows with epsilon), by bisection to 1e-15.
+
+    Args:
+        sommerfeldNumber: the Sommerfeld number, >= 0
+        lengthToDiameter: the ratio L/D; needed for the short bearing
+        bearingModel: exu.JournalBearingModel.Short or Long
+
+    Returns:
+        the eccentricity ratio epsilon in [0, 1), a float
+    """
+    if sommerfeldNumber < 0:
+        raise ValueError('EccentricityFromSommerfeld: sommerfeldNumber must be >= 0; got ' + str(sommerfeldNumber))
+    lo, hi = 0., 1. - 1e-15
+    for i in range(60):
+        epsilon = 0.5*(lo + hi)
+        if SommerfeldNumber(epsilon, lengthToDiameter, bearingModel) < sommerfeldNumber:
+            lo = epsilon
+        else:
+            hi = epsilon
+    return 0.5*(lo + hi)
+
+def AttitudeAngle(epsilon, locus='Short'):
+    r"""The attitude angle $\beta$ of a journal bearing in the steady state, from the direction of the load to the line of
+    the centers, in the direction of rotation: the locus of the journal center over the eccentricity ratio. The infinitely
+    short bearing $\tan\beta = \pi\sqrt{1-\varepsilon^2}/(4\varepsilon)$, the infinitely long bearing (half film)
+    $\tan\beta = \pi\sqrt{1-\varepsilon^2}/(2\varepsilon)$, and Guembel's semicircle $\cos\beta = \varepsilon$, the
+    center on a half circle of the diameter c.
+
+    Args:
+        epsilon: the eccentricity ratio, 0 <= epsilon <= 1; a float or a numpy array
+        locus: 'Short', 'Long' (or exu.JournalBearingModel.Short, .Long) or 'Guembel'
+
+    Returns:
+        the attitude angle in radians, pi/2 at epsilon = 0 and 0 at epsilon = 1; a float, or a numpy array for an array
+    """
+    name = locus if (isinstance(locus, str) and locus == 'Guembel') else _BearingModelName(locus)
+    epsilon = float(epsilon) if np.ndim(epsilon) == 0 else np.asarray(epsilon, dtype=float)
+    if name == 'Guembel':
+        result = cMath.acos(epsilon)
+    else:
+        result = cMath.atan2(pi*np.sqrt(1 - epsilon**2), (4 if name == 'Short' else 2)*epsilon)
+    return float(result) if np.ndim(result) == 0 else np.asarray(result)
+
+def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.Current, nTheta=360):
+    r"""The state of an ObjectJournalBearing for teaching and evaluation: its parameters, its outputs - the values of the
+    output Info among them -, the pressure in the midplane over the circumference, and the steady closed forms at the
+    current eccentricity ratio and load. The pressure is computed by exudyn.cUtilities.JournalBearingPressure, the
+    function the item uses.
+
+    Args:
+        mbs: the MainSystem
+        objectNumber: the object number of the ObjectJournalBearing
+        configuration: the configuration of the outputs, e.g. exu.ConfigurationType.Current or Visualization
+        nTheta: the number of angles of the pressure over the circumference
+
+    Returns:
+        a dict of floats and numpy arrays, in SI units:
+        'journalRadius' R, 'bearingRadius', 'clearance' c, 'relativeClearance' psi = c/R, 'bearingLength' L,
+        'lengthToDiameter' L/(2R), 'viscosity' mu, 'bearingModel', 'filmBoundary';
+        'eccentricity' (global vector), 'eccentricityLocal' (in the frame of marker 1), 'force' (on the journal, global),
+        'forceLocal' [Fr, Ft, 0], 'torque' (the friction torque on the journal, global), 'frictionTorque' (about the axis; nan with a
+        forceUserFunction at omega = 0);
+        from Info: 'epsilon' e/c, 'epsilon_t', 'omega' (of the journal relative to the bearing), 'wedgeVelocity'
+        omega - 2 gamma_t, 'attitudeAngle' beta, 'sommerfeldNumber', 'h0' the smallest film thickness, 'pMax', 'thetaPMax',
+        'powerLoss';
+        'meanPressure' F/(L D), 'frictionCoefficient' |M|/(F R), 'petroffFrictionCoefficient' 2 pi mu |omega| R^2 L/(c F)
+        (the centered journal), 'theta' and 'pressure' (the angles from the largest gap, positive about the axis, and the
+        pressure in the midplane);
+        the steady closed forms: 'steadySommerfeldNumber' at epsilon, 'steadyEccentricity' at the Sommerfeld number,
+        'steadyAttitudeAngle' at epsilon (for epsilon below 1)
+    """
+    item = mbs.GetObject(objectNumber)
+    if item['objectType'] != 'JournalBearing':
+        raise ValueError('JournalBearingState: object ' + str(objectNumber) + ' is a ' + item['objectType']
+                         + ', not an ObjectJournalBearing')
+    R, RB, L, mu = item['journalRadius'], item['bearingRadius'], item['bearingLength'], item['viscosity']
+    c = RB - R
+    model = item['bearingModel']
+    state = {'journalRadius': R, 'bearingRadius': RB, 'clearance': c, 'relativeClearance': c/R, 'bearingLength': L,
+             'lengthToDiameter': L/(2*R), 'viscosity': mu, 'bearingModel': model, 'filmBoundary': item['filmBoundary']}
+    OV = exu.OutputVariableType
+    def Output(variableType):
+        return np.array(mbs.GetObjectOutput(objectNumber, variableType, configuration))
+    state['eccentricity'] = Output(OV.Displacement)
+    state['eccentricityLocal'] = Output(OV.DisplacementLocal)
+    state['force'] = Output(OV.Force)
+    state['forceLocal'] = Output(OV.ForceLocal)
+    state['torque'] = Output(OV.Torque)
+    info = Output(OV.Info)
+    for (key, value) in zip(['epsilon', 'epsilon_t', 'omega', 'wedgeVelocity', 'attitudeAngle', 'sommerfeldNumber', 'h0',
+                             'pMax', 'thetaPMax', 'powerLoss'], info):
+        state[key] = float(value)
+    F = float(cMath.norm(state['force']))
+    omega = state['omega']
+    epsilonFilm = min(state['epsilon'], item['maximumEccentricityRatio'])
+    if omega != 0: #the torque about the axis from the power loss P = -M omega
+        state['frictionTorque'] = -state['powerLoss']/omega
+    elif item['forceUserFunction'] == 0: #at rest only the moment of the film force about the journal center
+        state['frictionTorque'] = -0.5*epsilonFilm*c*float(state['forceLocal'][1])
+    else:
+        state['frictionTorque'] = float('nan')
+    state['meanPressure'] = F/(2*R*L)
+    state['frictionCoefficient'] = abs(state['frictionTorque'])/(F*R) if F > 0 else 0.
+    state['petroffFrictionCoefficient'] = 2*pi*mu*abs(omega)*R*R*L/(c*F) if F > 0 else 0.
+    theta = np.linspace(-pi, pi, nTheta + 1)
+    state['theta'] = theta
+    state['pressure'] = (np.zeros(len(theta)) if item['forceUserFunction'] != 0 else
+                         cUtilities.JournalBearingPressure(theta, epsilonFilm, state['epsilon_t'], state['wedgeVelocity'], R, c, L,
+                                                           mu, model, item['filmBoundary']))
+    LD = state['lengthToDiameter']
+    if state['epsilon'] < 1:
+        state['steadySommerfeldNumber'] = SommerfeldNumber(state['epsilon'], LD, model)
+        state['steadyAttitudeAngle'] = AttitudeAngle(state['epsilon'], model)
+    state['steadyEccentricity'] = EccentricityFromSommerfeld(state['sommerfeldNumber'], LD, model)
+    return state

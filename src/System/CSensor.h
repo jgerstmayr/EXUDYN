@@ -183,6 +183,10 @@ public:
 		return StringList();
 	}
 
+	//! the names of the sensor values for the legends: componentNames, or if empty, those the object of an object or
+	//! body sensor gives to its output variable, e.g. Info (#4115); empty if none
+	StringList ComponentNamesOrDefault(const CSystemData& cSystemData) const;
+
 	//! RotationVector (#3824): the principal rotation vector in values is continued from the previous value of the
 	//! sensor - the last stored row, or before the first write of a simulation the row set by SetStoredDataRow - to the
 	//! candidate (|theta| + 2 pi k) n, k an integer, closest to it; returns false if the continued value is more than

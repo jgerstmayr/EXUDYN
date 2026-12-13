@@ -780,15 +780,21 @@ def ItemFunction(type=Required, destination=Required, pythonName=Required,
 
 
 #%%************************************************************************************************
-def ItemOutputVariable(outputVariable, description, condition=None):
+def ItemOutputVariable(outputVariable, description, condition=None, components=None):
     """One output variable an item provides. outputVariable is a constant from
     outputVariableTypes.py (OVPosition, OVForceLocal, ...), so a typo is a NameError here rather
     than a key that silently never matches; description is the text shown in the reference
     tables, and may be one of the shared texts in outputVariableDescriptions.py. condition: a C++
     expression of the computational object; the item provides the variable only where it is true,
-    e.g. where a user function is given (#2989)."""
+    e.g. where a user function is given (#2989). components: the components of a vector output,
+    a list of (name, description) - the names are the default names of the sensor values for the
+    legends (CObject::GetOutputVariableComponentNames, exudyn.types), the descriptions go into
+    the table of the page; for OVInfo they are required (#4115)."""
 
-    return {'outputVariable': outputVariable, 'description': description, 'condition': condition}
+    if outputVariable.name == 'Info' and not components:
+        raise ValueError('ItemOutputVariable(OVInfo): the components (name, description) are required')
+    return {'outputVariable': outputVariable, 'description': description, 'condition': condition,
+            'components': components}
 
 
 #%%************************************************************************************************

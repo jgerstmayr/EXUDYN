@@ -91,6 +91,21 @@ void SensorRotationVector(const Vector& rotation, Vector& value)
 	value.CopyFrom(EXUlie::LogSO3Vector(A));
 }
 
+StringList CSensor::ComponentNamesOrDefault(const CSystemData& cSystemData) const
+{
+	StringList names = GetComponentNames();
+	SensorType type = GetType();
+	if (names.size() == 0 && (type == SensorType::Object || type == SensorType::Body))
+	{
+		Index objectNumber = GetObjectNumber();
+		if (objectNumber >= 0 && objectNumber < cSystemData.GetCObjects().NumberOfItems())
+		{
+			return cSystemData.GetCObjects()[objectNumber]->GetOutputVariableComponentNames(GetOutputVariableType());
+		}
+	}
+	return names;
+}
+
 bool CSensor::ContinueRotationVector(Vector& values) const
 {
 	Vector3D previous;

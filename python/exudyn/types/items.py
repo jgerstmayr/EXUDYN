@@ -2026,7 +2026,8 @@ items = {
     'kind': 'Object',
     'types': ['Connector'],
     'requestedMarkerTypes': ['Position', 'Orientation'],
-    'outputVariables': ['Displacement', 'Velocity', 'Distance', 'Director1', 'Force'],
+    'outputVariables': ['Displacement', 'Velocity', 'Distance', 'Director1', 'Force', 'DisplacementLocal', 'ForceLocal', 'Torque', 'Info'],
+    'outputVariableComponentNames': {'Info': ['eps', 'eps_t', 'omega', 'omegaWedge', 'beta', 'So', 'h0', 'pMax', 'thetaPMax', 'powerLoss']},
     'parameters': {
       'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "connector's unique name"},
       'markerNumbers': {'type': 'ArrayMarkerIndex', 'size': '2', 'range': '', 'default': '[ exudyn.InvalidIndex(), exudyn.InvalidIndex() ]', 'mustBeGiven': False, 'description': 'list of markers: the center of the journal (marker 0) and the center of the bearing (marker 1), whose local z axis is the axis of the bearing'},
@@ -2036,6 +2037,7 @@ items = {
       'viscosity': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'dynamic viscosity of the lubricant [SI:Pa s]'},
       'bearingModel': {'type': 'JournalBearingModel', 'size': '', 'range': '', 'default': 'exudyn.JournalBearingModel.Short', 'mustBeGiven': False, 'description': 'the model of the film, see JournalBearingModel: Short (Ocvirk) or Long (Sommerfeld); the integers 0, 1 are accepted as well'},
       'filmBoundary': {'type': 'JournalBearingFilm', 'size': '', 'range': '', 'default': 'exudyn.JournalBearingFilm.ZeroPressure', 'mustBeGiven': False, 'description': 'the region of the film over which the pressure is integrated, see JournalBearingFilm: ZeroPressure, the positive pressure between the two angles where it vanishes, or FixedPiFilm, the half of the circumference from the largest gap; the integers 0, 1 are accepted as well'},
+      'cavitatedShear': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '1.', 'mustBeGiven': False, 'description': 'the share of the Couette shear in the cavitated region of the film in the friction torque, between 0 and 1: 1 the full shear of the circumference (Petroff), 0 the shear of the region of positive pressure only [SI:1]'},
       'maximumEccentricityRatio': {'type': 'PReal', 'size': '', 'range': '> 0', 'default': '0.99', 'mustBeGiven': False, 'description': 'the largest eccentricity ratio :math:`e/c` the film force is evaluated at, below 1, where it is singular [SI:1]'},
       'contactStiffness': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]'},
       'contactDamping': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]'},

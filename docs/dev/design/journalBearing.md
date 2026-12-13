@@ -34,9 +34,13 @@ axial motion and the tilting are free. It computes
 - a `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal,
   angularVelocityBearing, axisBearing, axisJournal)` returning the force and the torque on the journal (6 values), which
   replaces the model and the contact (#4119);
-- the force on marker 0 at the journal center, its negative on marker 1 with the moment of the offset; **no friction
-  torque**, no moment of a misalignment (the eccentricity is taken normal to the axis of the bearing only);
-- outputs Displacement (eccentricity), Velocity, Distance (smallest film thickness $h_0$), Director1, Force;
+- the force on marker 0 at the journal center, its negative on marker 1 with the moment of the offset; the friction
+  torque of section 4 (RG26.3, #4115, `cavitatedShear` for $\kappa$) on the journal and negative on the bearing; no
+  moment of a misalignment (the eccentricity is taken normal to the axis of the bearing only);
+- outputs Displacement (eccentricity), DisplacementLocal, Velocity, Distance (smallest film thickness $h_0$),
+  Director1, Force, ForceLocal $[F_r, F_t, 0]$, Torque and Info (section 6); the pressure $p(	heta)$ in
+  `ExuJournalBearing::MidplanePressure`, in Python `exudyn.cUtilities.JournalBearingPressure`, and
+  `exudyn.machines.JournalBearingState` with the steady closed forms;
 - the drawing: a tube for the bearing, a cylinder for the journal, both at their real size and position, and the force
   arrows of `contact.show.forces`.
 

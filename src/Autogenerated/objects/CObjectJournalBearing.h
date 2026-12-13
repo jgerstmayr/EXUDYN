@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-13  00:29:55 (last modified)
+* @date         2026-12-13  00:58:46 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -25,6 +25,7 @@
 #include <functional> //! AUTO: needed for std::function
 #include "Pymodules/PythonUserFunctions.h" //! AUTO: needed for user functions, without pybind11
 namespace py = pybind11;            //! AUTO: "py" used throughout in code
+#include "Utilities/JournalBearingFilm.h" //ExuJournalBearing::Motion
 
 //! AUTO: Parameters for class CObjectJournalBearingParameters
 class CObjectJournalBearingParameters // AUTO:
@@ -37,6 +38,7 @@ public: // AUTO:
     Real viscosity;                               //!< AUTO: must be >= 0; dynamic viscosity of the lubricant [SI:Pa s]
     JournalBearingModel bearingModel;             //!< AUTO: the model of the film, see JournalBearingModel: Short (Ocvirk) or Long (Sommerfeld); the integers 0, 1 are accepted as well
     JournalBearingFilm filmBoundary;              //!< AUTO: the region of the film over which the pressure is integrated, see JournalBearingFilm: ZeroPressure, the positive pressure between the two angles where it vanishes, or FixedPiFilm, the half of the circumference from the largest gap; the integers 0, 1 are accepted as well
+    Real cavitatedShear;                          //!< AUTO: must be >= 0; the share of the Couette shear in the cavitated region of the film in the friction torque, between 0 and 1: 1 the full shear of the circumference (Petroff), 0 the shear of the region of positive pressure only [SI:1]
     Real maximumEccentricityRatio;                //!< AUTO: must be > 0; the largest eccentricity ratio \f$e/c\f$ the film force is evaluated at, below 1, where it is singular [SI:1]
     Real contactStiffness;                        //!< AUTO: must be >= 0; stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]
     Real contactDamping;                          //!< AUTO: must be >= 0; damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]
@@ -52,6 +54,7 @@ public: // AUTO:
         viscosity = 0.;
         bearingModel = JournalBearingModel::Short;
         filmBoundary = JournalBearingFilm::ZeroPressure;
+        cavitatedShear = 1.;
         maximumEccentricityRatio = 0.99;
         contactStiffness = 0.;
         contactDamping = 0.;
@@ -63,7 +66,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectJournalBearing
-* @brief        A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them.
+* @brief        A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -110,8 +113,14 @@ public: // AUTO:
     //! AUTO:  call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places
     void EvaluateUserFunctionForce(Vector3D& force, Vector3D& torque, const MainSystemBase& mainSystem, Real t, const Vector3D& relativePosition, const Vector3D& relativeVelocity, const Vector3D& angularVelocityJournal, const Vector3D& angularVelocityBearing, const Vector3D& axisBearing, const Vector3D& axisJournal) const;
 
-    //! AUTO:  the eccentricity, its rate, the radial direction and the force and the torque of the film and the contact on marker 0
-    void ComputeBearingForce(const MarkerDataStructure& markerData, Vector3D& eccentricity, Vector3D& eccentricity_t, Vector3D& radial, Vector3D& force, Vector3D& torque) const;
+    //! AUTO:  the eccentricity, its rate, the radial direction, the force and the torque of the film and the contact on marker 0, the motion of the film and the angular velocity of the journal relative to the bearing about the axis
+    void ComputeBearingForce(const MarkerDataStructure& markerData, Vector3D& eccentricity, Vector3D& eccentricity_t, Vector3D& radial, Vector3D& force, Vector3D& torque, ExuJournalBearing::Motion& motion, Real& angularVelocity) const;
+
+    //! AUTO:  the geometry, the viscosity and the model of the film
+    ExuJournalBearing::Film GetFilm() const
+    {
+        return ExuJournalBearing::Film{ parameters.journalRadius, parameters.bearingRadius - parameters.journalRadius, parameters.bearingLength, parameters.viscosity, parameters.bearingModel, parameters.filmBoundary };
+    }
 
     //! AUTO:  default (read) function to return Marker numbers
     virtual const ArrayIndex& GetMarkerNumbers() const override
@@ -192,7 +201,18 @@ public: // AUTO:
             (Index64)OutputVariableType::Velocity +
             (Index64)OutputVariableType::Distance +
             (Index64)OutputVariableType::Director1 +
-            (Index64)OutputVariableType::Force );
+            (Index64)OutputVariableType::Force +
+            (Index64)OutputVariableType::DisplacementLocal +
+            (Index64)OutputVariableType::ForceLocal +
+            (Index64)OutputVariableType::Torque +
+            (Index64)OutputVariableType::Info );
+    }
+
+    //! AUTO:  the names of the components of an output variable; empty for the others
+    virtual StringList GetOutputVariableComponentNames(OutputVariableType variableType) const override
+    {
+        if (variableType == OutputVariableType::Info) { return StringList({ "eps", "eps_t", "omega", "omegaWedge", "beta", "So", "h0", "pMax", "thetaPMax", "powerLoss" }); }
+        return StringList();
     }
 
 };

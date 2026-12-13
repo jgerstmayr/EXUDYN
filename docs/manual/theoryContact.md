@@ -747,7 +747,12 @@ W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt
 $$
 
 with the viscosity $\mu$, the angular velocity $\omega$, the journal radius $R$ and the length $L$. A rigid rotor whirls
-at eccentricity ratios below about 0.8. The `forceUserFunction` adds further bearing models: it gets the full relative
+at eccentricity ratios below about 0.8. The film acts with a friction torque about the axis, on the journal and
+negative on the bearing: the Couette shear over the film, and with the weight `cavitatedShear` over the cavitated rest
+of the circumference, and the moment of the film force; the centered journal gets Petroff's torque
+$M = -2\pi\mu R^3 L \omega/c$. The output `Info` gives the values of the bearing - the eccentricity ratio, the
+attitude angle, the Sommerfeld number, the smallest film thickness, the largest pressure and the power loss among them;
+`exudyn.machines.JournalBearingState` evaluates them together with the steady closed forms. The `forceUserFunction` adds further bearing models: it gets the full relative
 position and velocity of the journal center, seen from the bearing, the angular velocities and the axes of the journal
 and the bearing, and returns the force and the torque on the journal, so that also a bearing of finite length or a
 misaligned journal can be modelled.
