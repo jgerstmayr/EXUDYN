@@ -67,21 +67,30 @@ namespace Solids
 		return ThermalStretch(material, temperature);
 	}
 
-	//! the second Piola-Kirchhoff stress S (Voigt) and, if computeTangent, D = dS/dE of the deformation gradient F with
-	//! the thermal stretch theta: the solid law of the elastic part Fe = F / theta, S = theta S(Fe), D = D(Fe) / theta;
+	//! the displacement gradient He = Fe - I of the elastic part Fe = F / theta of the deformation gradient F = I + H with
+	//! the thermal stretch theta: (H - (theta - 1) I) / theta
+	inline Matrix3D ElasticDisplacementGradient(const Matrix3D& H, Real theta)
+	{
+		if (theta == 1.) { return H; }
+		Matrix3D He = H;
+		for (Index a = 0; a < 3; a++) { He(a, a) -= theta - 1.; }
+		He *= 1. / theta;
+		return He;
+	}
+
+	//! the second Piola-Kirchhoff stress S (Voigt) and, if computeTangent, D = dS/dE of the displacement gradient H with
+	//! the thermal stretch theta: the solid law of the elastic part Fe = (I + H) / theta, S = theta S(Fe), D = D(Fe) / theta;
 	//! the strain energy density per reference volume is theta^3 psi(Fe) (#3533)
-	inline void ThermoelasticStress(const CMaterial& material, const Matrix3D& F, Real theta, Vector6D& S, Matrix6D& D, bool computeTangent)
+	inline void ThermoelasticStress(const CMaterial& material, const Matrix3D& H, Real theta, Vector6D& S, Matrix6D& D, bool computeTangent)
 	{
 		Matrix3D Stensor;
 		if (theta == 1.)
 		{
-			MaterialSolid::Stress(material, F, Stensor, D, computeTangent);
+			MaterialSolid::Stress(material, H, Stensor, D, computeTangent);
 			MaterialSolid::ToVoigt(Stensor, S);
 			return;
 		}
-		Matrix3D Fe = F;
-		Fe *= 1. / theta;
-		MaterialSolid::Stress(material, Fe, Stensor, D, computeTangent);
+		MaterialSolid::Stress(material, ElasticDisplacementGradient(H, theta), Stensor, D, computeTangent);
 		MaterialSolid::ToVoigt(Stensor, S);
 		S *= theta;
 		if (computeTangent) { D *= 1. / theta; }
@@ -422,12 +431,7 @@ namespace Solids
 	inline Vector6D HistoryStrain(bool linear, const Matrix3D& H)
 	{
 		if (linear) { return LinearStrain(H, 1.); }
-		Matrix3D F = H;
-		for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
-		Matrix3D E = F.GetTransposed() * F;
-		for (Index a = 0; a < 3; a++) { E(a, a) -= 1.; }
-		E *= 0.5;
-		return StrainToVoigt(E);
+		return StrainToVoigt(MaterialSolid::GreenLagrangeStrain(H));
 	}
 
 	//! the radial return of J2 plasticity with linear isotropic hardening, additive in the strain (#3545): the stress S
@@ -553,7 +557,7 @@ namespace Solids
 		CMaterial isochoricMaterial(material);
 		if (dilatation) { CheckMeanDilatation(material, temperatures); isochoricMaterial.bulkModulus = 0.; }
 		const CMaterial& pointMaterial = dilatation ? isochoricMaterial : material;
-		Real referenceVolume = 0., volume = 0.;
+		Real referenceVolume = 0., volumeChange = 0.; //V and v - V, the latter of det F - 1 without cancellation
 		Real volume_q[maxCoordinates]; //dv/dq
 		Real volume_qq[maxCoordinates][maxCoordinates]; //d^2 v/dq^2, only with the Jacobian
 		if (dilatation)
@@ -609,7 +613,7 @@ namespace Solids
 			}
 			else
 			{
-				ThermoelasticStress(pointMaterial, F, theta, S, D, computeJacobian);
+				ThermoelasticStress(pointMaterial, H, theta, S, D, computeJacobian);
 				if (thermal) //S = theta S(F/theta), dS/dtheta = (S - D C)/theta, C = 2 E + I
 				{
 					S_theta = S - D * (2. * HistoryStrain(false, H) + unitVoigt);
@@ -654,7 +658,7 @@ namespace Solids
 					}
 				}
 				referenceVolume += w;
-				volume += w * J;
+				volumeChange += w * MaterialSolid::DeterminantMinusOne(H);
 				if (computeJacobian)
 				{
 					for (Index i = 0; i < nNodes; i++) { for (Index a = 0; a < 3; a++) {
@@ -751,7 +755,7 @@ namespace Solids
 		if (dilatation) //the pressure p = U'(theta) = K (theta - 1), f += p dv/dq, K_v = K/V dv/dq dv/dq^T + p d^2v/dq^2
 		{
 			const Real K = material.bulkModulus;
-			const Real pressure = K * (volume / referenceVolume - 1.);
+			const Real pressure = K * volumeChange / referenceVolume;
 			for (Index c = 0; c < n; c++) { forces[c] += pressure * volume_q[c]; }
 			if (computeJacobian)
 			{
@@ -823,7 +827,7 @@ namespace Solids
 		const bool dilatation = meanDilatation && !linear; //the isochoric energy at the points, K/2 (theta - 1)^2 V (#3544)
 		CMaterial isochoricMaterial(material);
 		if (dilatation) { CheckMeanDilatation(material, temperatures); isochoricMaterial.bulkModulus = 0.; }
-		Real referenceVolume = 0., volume = 0.;
+		Real referenceVolume = 0., volumeChange = 0.;
 		for (Index g = 0; g < nPoints; g++)
 		{
 			const Matrix3D H = NodalGradient(nNodes, &gradients[g * nNodes * 3], u);
@@ -851,33 +855,33 @@ namespace Solids
 			}
 			else
 			{
-				Matrix3D F = H;
-				for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
-				F *= 1. / theta; //the elastic part, its energy per volume of the stress-free state, theta^3 per reference volume
-				energy += weights[g] * theta * theta * theta * MaterialSolid::StrainEnergyDensity(dilatation ? isochoricMaterial : material, F);
+				//the elastic part, its energy per volume of the stress-free state, theta^3 per reference volume
+				const Matrix3D He = ElasticDisplacementGradient(H, theta);
+				energy += weights[g] * theta * theta * theta * MaterialSolid::StrainEnergyDensity(dilatation ? isochoricMaterial : material, He);
 				referenceVolume += weights[g];
-				volume += weights[g] * F.GetDeterminant();
+				volumeChange += weights[g] * MaterialSolid::DeterminantMinusOne(He);
 			}
 		}
 		if (dilatation && referenceVolume != 0.)
 		{
-			const Real thetaMean = volume / referenceVolume;
-			energy += 0.5 * material.bulkModulus * (thetaMean - 1.) * (thetaMean - 1.) * referenceVolume;
+			const Real thetaMeanMinusOne = volumeChange / referenceVolume;
+			energy += 0.5 * material.bulkModulus * thetaMeanMinusOne * thetaMeanMinusOne * referenceVolume;
 		}
 		return energy;
 	}
 
-	//! the deformation gradient at natural coordinates p, of the reference positions X and the nodal displacements u
-	inline Matrix3D DeformationGradient(Index nNodes, const Vector3D& p, const ElementVector& X, const ElementVector& u)
+	//! the displacement gradient H = F - I at natural coordinates p, of the reference positions X and the nodal
+	//! displacements u
+	inline Matrix3D DisplacementGradient(Index nNodes, const Vector3D& p, const ElementVector& X, const ElementVector& u)
 	{
 		Real N[maxNodes], grad[maxNodes][3];
 		ReferenceGradients(nNodes, p, X, N, grad);
-		Matrix3D F(EXUmath::unitMatrix3D);
+		Matrix3D H(3, 3, 0.);
 		for (Index i = 0; i < nNodes; i++)
 		{
-			for (Index a = 0; a < 3; a++) { for (Index b = 0; b < 3; b++) { F(a, b) += u[3 * i + a] * grad[i][b]; } }
+			for (Index a = 0; a < 3; a++) { for (Index b = 0; b < 3; b++) { H(a, b) += u[3 * i + a] * grad[i][b]; } }
 		}
-		return F;
+		return H;
 	}
 
 	//! the components of a Voigt vector: the strains, the stresses, the initial stress
@@ -968,9 +972,9 @@ namespace Solids
 	{
 		const bool userLaw = material.solidLaw == MaterialSolidLaw::User;
 		if (userLaw) { CheckUserLaw(material, userContext); }
-		const Matrix3D F = DeformationGradient(nNodes, p, X, u);
-		Matrix3D H = F;
-		for (Index a = 0; a < 3; a++) { H(a, a) -= 1.; }
+		const Matrix3D H = DisplacementGradient(nNodes, p, X, u);
+		Matrix3D F = H;
+		for (Index a = 0; a < 3; a++) { F(a, a) += 1.; }
 		Real theta = 1.; //the thermal stretch at p
 		if (temperatures != nullptr)
 		{
@@ -983,7 +987,7 @@ namespace Solids
 		Matrix3D S, E;
 		if (plasticStrain) //J2 plasticity: MaterialSolidBasic, no temperature (CheckPlasticity)
 		{
-			E = 0.5 * (linear ? (H + H.GetTransposed()) : (F.GetTransposed() * F - EXUmath::unitMatrix3D));
+			E = linear ? 0.5 * (H + H.GetTransposed()) : MaterialSolid::GreenLagrangeStrain(H);
 			Matrix6D D0;
 			MaterialSolid::LinearElasticity(material, D0);
 			Vector6D elasticStrain = StrainToVoigt(E);
@@ -992,7 +996,7 @@ namespace Solids
 		}
 		else if (userLaw) //the stress at the strain rate 0 (#3688)
 		{
-			E = linear ? 0.5 * (H + H.GetTransposed()) : 0.5 * (F.GetTransposed() * F - EXUmath::unitMatrix3D);
+			E = linear ? 0.5 * (H + H.GetTransposed()) : MaterialSolid::GreenLagrangeStrain(H);
 			Real N[maxNodes], dN[maxNodes][3];
 			ShapeFunctions(nNodes, p, N, dN);
 			Vector3D Xp(0.);
@@ -1014,11 +1018,10 @@ namespace Solids
 		}
 		else
 		{
-			E = 0.5 * (F.GetTransposed() * F);
-			for (Index a = 0; a < 3; a++) { E(a, a) -= 0.5; }
+			E = MaterialSolid::GreenLagrangeStrain(H);
 			Matrix6D unused;
 			Vector6D SVoigt;
-			ThermoelasticStress(material, F, theta, SVoigt, unused, false);
+			ThermoelasticStress(material, H, theta, SVoigt, unused, false);
 			S = FromVoigt(SVoigt);
 		}
 		if (initialStress) { S += FromVoigt(Vector6D({ initialStress[0], initialStress[1], initialStress[2], initialStress[3], initialStress[4], initialStress[5] })); }
@@ -1029,13 +1032,11 @@ namespace Solids
 		}
 		else if (variableType == OutputVariableType::StrainLocal) { result = StrainToVoigt(E); }
 		else if (variableType == OutputVariableType::StressLocal) { MaterialSolid::ToVoigt(S, result); }
-		else if (variableType == OutputVariableType::Strain) //Euler-Almansi
+		else if (variableType == OutputVariableType::Strain) //Euler-Almansi (I - F^-T F^-1)/2 = F^-T E F^-1, of the total strain E
 		{
 			const Matrix3D Finv = F.GetInverse();
-			Matrix3D e = Finv.GetTransposed() * Finv;
-			e *= -0.5;
-			for (Index a = 0; a < 3; a++) { e(a, a) += 0.5; }
-			result = StrainToVoigt(e);
+			const Matrix3D Etotal = linear ? MaterialSolid::GreenLagrangeStrain(H) : E;
+			result = StrainToVoigt(Finv.GetTransposed() * Etotal * Finv);
 		}
 		else //Cauchy
 		{

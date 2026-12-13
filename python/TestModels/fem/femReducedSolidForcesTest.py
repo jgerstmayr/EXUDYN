@@ -112,7 +112,6 @@ def Settings(endTime, numberOfSteps, spectralRadius=0.8):
     settings.timeIntegration.numberOfSteps = numberOfSteps
     settings.timeIntegration.generalizedAlpha.spectralRadius = spectralRadius
     settings.timeIntegration.newton.relativeTolerance = 1e-8
-    settings.timeIntegration.newton.absoluteTolerance = 1e-8 #the stiff coordinates of the modal derivatives
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     return settings
 

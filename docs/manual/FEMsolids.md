@@ -59,15 +59,19 @@ well, take the same formulas with their own shape functions in the natural coord
 
 ## Strains
 
-The deformation gradient and the Green-Lagrange strain are
+The displacement gradient, the deformation gradient and the Green-Lagrange strain are
 
 $$
-\Fm = \Im + \sum_i \uv_i \otimes \nabla_X N_i , \qquad \Em = \frac{1}{2} \left( \Fm\tp \Fm - \Im \right) ,
+\Hm = \sum_i \uv_i \otimes \nabla_X N_i , \qquad \Fm = \Im + \Hm , \qquad
+\Em = \frac{1}{2} \left( \Fm\tp \Fm - \Im \right) = \frac{1}{2} \left( \Hm + \Hm\tp + \Hm\tp \Hm \right) ,
 $$
 
 with the gradients $\nabla_X N_i$ in the reference configuration, computed once. They are evaluated with the
-displacements rather than with differences of positions, which keeps the round-off of a large body at rest far below
-the Newton tolerance. The rate of the strain is $\dot\Em = \mathrm{sym}(\Fm\tp \dot\Fm)$, zero for a rigid body motion.
+displacements rather than with differences of positions, and the strain with the last form, of $\Hm$: so the round-off
+of the strain and the stress scales with the strain, and stays far below the Newton tolerance for a large or stiff body
+at small deformation; the laws of Neo-Hooke and Mooney-Rivlin are evaluated in the same way, with $\ln J$ and the
+deviators of $\Em$ from $\Hm$. The rate of the strain is $\dot\Em = \mathrm{sym}(\Fm\tp \dot\Fm)$, zero for a rigid
+body motion.
 
 All strains and stresses are written as Voigt vectors in the order $[xx,\, yy,\, zz,\, yz,\, xz,\, xy]$, the strains with
 the engineering shear strains $2 E_{yz}$, $2 E_{xz}$, $2 E_{xy}$, the order of `FEMmodel.ComputePostProcessingModes`.

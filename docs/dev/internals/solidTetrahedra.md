@@ -40,12 +40,17 @@ per body, the mass inverse of the explicit solvers -, while loads on it act (#35
 ## 2. Kinematics, forces, Jacobian
 
 Total Lagrangian on the reference positions $\mathbf{X}_i$ (NodePoint reference coordinates) and the displacements $\uv_i$
-(the NodePoint coordinates): $\Fm = \Im + \sum_i \uv_i \otimes \nabla_X N_i$, $\Em = \frac{1}{2}(\Fm\tp\Fm - \Im)$,
+(the NodePoint coordinates): $\Hm = \sum_i \uv_i \otimes \nabla_X N_i$, $\Fm = \Im + \Hm$,
+$\Em = \frac{1}{2}(\Fm\tp\Fm - \Im) = \frac{1}{2}(\Hm + \Hm\tp + \Hm\tp\Hm)$, computed in the last form
+(`MaterialSolid::GreenLagrangeStrain`), and the hyperelastic laws with $J - 1$ and $\ln J$ of $\Hm$ and
+$\Im - \Cm^{-1} = 2\Cm^{-1}\Em$, so that the round-off of the stress scales with the strain (#4151),
 $\Sm$ and $\mathbb{D} = \partial\Sm/\partial\Em$ from the law, the forces $\fv_i = \int_{V_0}\Fm\Sm\nabla_X N_i\,dV$
 on the left-hand side and the tangent
 $\Km_{ij} = \int_{V_0}(\nabla_X N_i\tp\Sm\nabla_X N_j\,\Im + \Bm_i\tp\mathbb{D}\Bm_j)\,dV$ (Voigt order xx, yy, zz,
 yz, xz, xy, engineering shear strains). The elements compute with the displacements, not with differences of
-positions: the positions left a round-off residual of 5e-8 of the weight of a steel block, above the Newton tolerance.
+positions: the positions left a round-off residual of 5e-8 of the weight of a steel block, above the Newton tolerance;
+$\frac{1}{2}(\Fm\tp\Fm - \Im)$ left one of $10^{-16}$ of the Young's modulus in the stress at any strain, a floor of the
+residual in the stiff columns of an enriched reduced basis.
 With `linearKinematics` the strain is $\mathrm{sym}(\nabla_X\uv)$ and the law the linear elasticity of its small-strain
 limit. For a material without history and user law (`MaterialIsLinearForLinearStrain`) `CObjectSolidFEM` then computes
 $\Km_e$, $\Dm_e$ and the forces $\fv_{0,e}$ at $\uv = \dot\uv = 0$ of each element once in `PreCompute`

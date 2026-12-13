@@ -22,8 +22,9 @@ You can view and download this file on Github: [femMeshEvaluatorTest.py](https:/
 #           element set against the system, an element in two element sets in ComputeMassAndStiffnessMatrices as in the
 #           evaluator (the material of the last set, the mass once), the tangent of prestressState with and without
 #           meanDilatation for Mooney-Rivlin against the system; (3) a cantilever of HEX20 bent by a tip load, solved by Newton
-#           on the internal forces and the tangent of the evaluator, against the static solver of CreateSolidFEM.
-#           The result is the number of failed checks plus the tip displacement of (3).
+#           on the internal forces and the tangent of the evaluator, against the static solver of CreateSolidFEM;
+#           (4) the internal forces of a steel bar at displacements of 1e-12 m against K u for the three laws, the
+#           round-off of the strain. The result is the number of failed checks plus the tip displacement of (3).
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -234,6 +235,22 @@ exu.Print('femMeshEvaluatorTest: cantilever, the displacements against the stati
 Check(error < 1e-9, 'the Newton solution of the evaluator against the static solver')
 energySystem = float(np.ravel(mbs.GetObjectOutputBody(oMesh, exu.OutputVariableType.PotentialEnergy, localPosition=[0, 0, 0]))[0])
 Check(abs(ev.StrainEnergy(u)/energySystem - 1) < 1e-9, 'the strain energy of the static state against the elements of the system')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(4) the round-off of the strain: a steel bar of TET10 at random displacements of 1e-12 m, the internal forces of the
+#    three laws against the linear stiffness, K u; the strain of the displacement gradient keeps the error at the size
+#    of the strain (2e-10 here), where 1/2 (F^T F - I) left 1e-6, the round-off of 1 times the Young's modulus
+femBar = FEMmodel()
+femBar.CreateBlockMesh(size=[1, 0.1, 0.1], divisions=[10, 2, 2], elementType='Tet10')
+uSmall = 1e-12*np.random.default_rng(1).standard_normal(3*femBar.NumberOfNodes())
+for steel in [MaterialSolidBasic(density=7800., youngsModulus=2.1e11, poissonsRatio=0.3),
+              MaterialSolidNeoHooke(density=7800., youngsModulus=2.1e11, poissonsRatio=0.3),
+              MaterialSolidMooneyRivlin(density=7800., c10=3e10, c01=1e10, bulkModulus=1.75e11)]:
+    femBar.ComputeMassAndStiffnessMatrices(steel)
+    forcesLinear = femBar.GetStiffnessMatrix() @ uSmall
+    error = np.max(np.abs(MeshEvaluator(femBar, steel).InternalForces(uSmall) - forcesLinear))/np.max(np.abs(forcesLinear))
+    exu.Print('femMeshEvaluatorTest: the forces at displacements of 1e-12 against K u,', type(steel).__name__, error)
+    Check(error < 1e-8, 'the round-off of the forces at small strain of ' + type(steel).__name__)
 
 if not testIsActive: #the static state
     SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displacement

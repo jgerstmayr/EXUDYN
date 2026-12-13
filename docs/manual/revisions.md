@@ -41,6 +41,14 @@ The development versions after 1.14.6, which lead to 1.15.
   with all of them, its faces in their colors; the nodal stresses, strains, temperatures and histories are averaged
   over the elements of one material at a node, the first of its materials in `materialNumbers`, as they jump between
   materials ([solidFEMMaterialsTest.py](../../python/TestModels/solids/solidFEMMaterialsTest.py)).
+- **The Green-Lagrange strain of the solids from the displacement gradient** (#4151): the solid elements
+  (`ObjectSolidTetrahedron`, `ObjectSolidElement`, `ObjectSolidFEM`, the hyper-reduced bodies and `MeshEvaluator`)
+  compute $\Em = \frac{1}{2}(\Hm + \Hm\tp + \Hm\tp\Hm)$ instead of $\frac{1}{2}(\Fm\tp\Fm - \Im)$, and Neo-Hooke and
+  Mooney-Rivlin their stresses with $\ln J$ and the deviators of $\Em$ from $\Hm$, so that the round-off of the
+  stresses scales with the strain instead of being about $10^{-16}$ of the Young's modulus at any deformation. Newton
+  reaches the default `absoluteTolerance` also for stiff bodies at small strain: the hyper-reduced steel beam spinning
+  up of `ffrfSpinUpSolidTest.py` (enriched basis) takes with the default 1001 steps and 37 Jacobians instead of 6607
+  steps and 13832 Jacobians. Results of the solids change at the level of the Newton tolerance.
 - **Python 3.10 is no longer supported** (#3799): wheels and tests cover Python 3.11 to 3.15, and `requires-python` is
   `>=3.11`.
 - **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
