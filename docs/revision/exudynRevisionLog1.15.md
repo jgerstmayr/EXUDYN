@@ -8653,3 +8653,76 @@ Done by a sub-agent in a worktree (wt_rt498, branch rt498, venvP312):
   Raytracing.cpp and GlfwClientExtended.cpp, which are in it, call them - `setup.py --minimal` would not link (not
   tried). A slider without a space in `format` shows 'stiffness2.5' with the default format '{:.3g}'. The raytraced
   renderer text 'Solver finished successfully' ends in '@' (a character the bitmap font of the raytracer lacks?).
+
+<a id="rg4-99"></a>
+### RG4.99 — The raytraced text: the mean of the font pixels each pixel covers (2026-12-13, #4129)
+
+Done by a sub-agent in a worktree (wt_fix499, branch fix499, venvP312):
+- **Found**: no wrong character and no mapping error. The message is `u8"Solver finished successfully \U0001F642"`
+  (CSolverBase.cpp); `GetUnicodeCharacterFromUTF8` maps U+1F642 to glyph 190, the smiley of charBitmap64, the same
+  in OpenGL and in the raytracer. `Raytracer::RasterizeCharacter` sampled the 64-pixel font with one source pixel
+  per image pixel (nearest neighbour); at the usual 8 to 20 pixels (factor about 0.16 at 1024x768) the thin strokes of
+  the smiley (eyes and mouth about 3 font pixels, letters about 6) were hit or missed by chance, so that the face
+  turned into an '@'. OpenGL uses GL_LINEAR without mipmaps, which also samples only 2x2 font pixels; not compared in
+  a window (none may be opened).
+- **Done**: `RasterizeCharacter` takes the mean of all font pixels that an image pixel covers (a box filter over
+  `[dx/f, (dx+1)/f) x [dy/f, (dy+1)/f)`, at least one pixel), for RGBA; for a font larger than 64 pixels it is the
+  former nearest sample. About 16 to 40 reads per text pixel, not seen in the timings of the suite.
+- **Check** (raytraced, no window; C:/DATA/cpp/ClaudeTemp_nosync/wt_fix499_out, probe.py, ink.py; old image
+  wt_rt498_out/wc_end.png): the smiley shows its eyes and mouth at multiSampling 1 and 2 (smiley_old_new.png,
+  final_crop.png); the letters are anti-aliased, slightly lighter. Ink (the darkening summed over a label 'HEIGHT')
+  relative to the area of the font size, 7/10/14 against 28 points: before 0.907/1.013/0.967, now 1.040/1.044/1.019
+  (before measured with the minimal build of RG4.101, which has the old Raytracing.cpp).
+- **Test**: rendererControlsTest.py checks the ink of 'HEIGHT' at 7 against 28 points within 6 % of the area ratio
+  (0.91 before, 1.04 now). Result unchanged (-0.5).
+- **Changed result**: raytracerNOGLFWtest.py 0.28116347876044 -> 0.28115402115529 (its 3D text), dated comment in
+  runTestSuiteRefSol.py.
+- Docs: revisions.md.
+- Gates (venvP312, with RG4.100 and RG4.101): build ok; regenerate clean after the commits; runTestSuite.py --parallel
+  603 test models and 134 mini examples successful after the one reference above; pytest -n 8 passed (exit 0);
+  checkAll: only the known solver.py `__all__` order. Commit f9c026eea on fix499.
+
+<a id="rg4-100"></a>
+### RG4.100 — A space between the text and the value of a slider (2026-12-13, #4130)
+
+Done by a sub-agent in a worktree (wt_fix499, branch fix499, venvP312):
+- **Found**: `WindowControls.Slider` already had the default `'= {:.3g}'`; the default `"{:.3g}"` was that of
+  `SC.renderer.AddSlider` (definitions/pybindRenderer.py and `Control::format` in RendererControls.h).
+  `RendererControls::DisplayedText` added a space only when the format had a text before `{}`, so `'{:.3g}'` gave
+  'stiffness2.5'.
+- **Done**: the default of AddSlider and of `Control::format` is `'= {:.3g}'`, as WindowControls and the examples
+  ('= {:.2f} rad'); `DisplayedText` puts a space between the text and the formatted value whenever neither has one,
+  so `'{:.3g} Ns/m'` shows 'damping 2.5 Ns/m'. Descriptions of AddSlider, WindowControls.Slider and GUI.md say "after
+  the text and a space" and name the default; the example 'q1 = {:.2f}' of AddSlider (which repeated the text) is
+  now '= {:.2f} rad'.
+- **Check** (raytraced, no window; C:/DATA/cpp/ClaudeTemp_nosync/wt_fix499_out/final_crop.png): 'stiffness = 2.5' with
+  the default, 'damping 2.5 Ns/m' with '{:.3g} Ns/m'.
+- **Test**: rendererControlsTest.py - GetControls gives the default format '= {:.3g}'; the raytraced image of a
+  slider with '{:.3g} m' equals that with ' {:.3g} m'. Result unchanged (-0.5).
+- Docs: AddSlider description (Renderer.md, stubs regenerated), WindowControls.Slider docstring, GUI.md,
+  revisions.md.
+- Gates: see RG4.99 (run together). Commit 99255cb82 on fix499.
+
+<a id="rg4-101"></a>
+### RG4.101 — The minimal build links again (2026-12-13, #4131)
+
+Done by a sub-agent in a worktree (wt_fix499, branch fix499, venvP312):
+- **Found**: the 'minimal' list of sources.json is not derived: tools/gen_sources.py carries it over from the
+  existing file and only checks that it is a subset of 'all' (WORKFLOW.md §2 says so). `setup.py --minimal`
+  (`exudev build --minimal --no-install`, in a copy of HEAD in C:/DATA/cpp/ClaudeTemp_nosync/wt_fix499_min, its own
+  build/ and dist/) failed to link with 23 unresolved symbols - not only ScopePlot and RendererControls, also IconBar,
+  CSolverImplicitRungeKutta, CObjectGenericDAE, CObjectContactSurfaceSurface, CObjectContactCurveSurface,
+  CObjectKinematicTree, CMarkerBeamCurve, CNodeUser, CMarkerNodeUser, CMarkerBodyUser, and in a second round
+  CObjectANCFCable::ComputeShapeFunctions. The minimal build had not been linked for a while.
+- **Done**: the 13 files added to 'minimal' (64 -> 77): src/Graphics/ScopePlot.cpp, RendererControls.cpp, IconBar.cpp,
+  src/Solver/CSolverImplicitRungeKutta.cpp, src/ImplObjects/CObjectGenericDAE.cpp, CObjectContactSurfaceSurface.cpp,
+  CObjectContactCurveSurface.cpp, CObjectKinematicTree.cpp, CObjectANCFCable.cpp, src/ImplMarkers/CMarkerBeamCurve.cpp,
+  CMarkerNodeUser.cpp, CMarkerBodyUser.cpp, src/ImplNodes/CNodeUser.cpp. No #ifdef changed.
+  `gen_sources.py --check`: OK (183 sources, 77 minimal).
+- **Check**: the minimal wheel links (third round, exit 0); installed with `pip install --no-deps --no-index --target`
+  into a scratch folder (venvP312 itself untouched), imported via PYTHONPATH: a mass point on a spring-damper solved
+  (y = -0.5) and a raytraced image 1024x768 made. Not checked: the minimal build on Linux; the item list of the
+  minimal module.
+- Gates: see RG4.99 (run together). Commit f19669be1 on fix499.
+- **Finding**: nothing checks that the minimal build links, so it breaks silently whenever a file of the list calls a
+  new file; a link of `--minimal` in the release checks (or in `gen_sources.py --check`) would catch it.

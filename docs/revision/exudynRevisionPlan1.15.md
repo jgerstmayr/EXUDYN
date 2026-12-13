@@ -101,9 +101,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
-  - RG4.99 The raytraced renderer message ends in a wrong character
-  - RG4.100 The default format of WindowControls.Slider: a space between the text and the value
-  - RG4.101 The minimal build: ScopePlot.cpp and RendererControls.cpp in the minimal source list
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -159,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 4 | Implementation problems and bugs |
+| RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -638,17 +635,17 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4127. Maintainer 2026-12-12: the controls and the scopes stay in the recorded frames of an animation; today only OpenGL draws the elements (over the frame, into saved frames with general.iconBarAndControlsInImages), the offline raytracer and RedrawAndGetImage(useRaytracer=True) without a window do not, contrary to the description of the flag. One builder of the primitives for both renderers, as for the scopes; the tests of the elements on raytraced images. M. Done 2026-12-12: RendererControls::BuildControls builds the buttons, sliders and labels as one list of primitives, which OpenGL draws in the window and the raytracer into RedrawAndGetImage(useRaytracer=True) with iconBarAndControlsInImages; the icon bar stays OpenGL only; rendererControlsTest.py measures frame, text and knob on the raytraced image (#4127). [log](exudynRevisionLog1.15.md#rg4-98)
 
-### **OPEN_RG4.99** The raytraced renderer message ends in a wrong character
+### **CLOSED_RG4.99** The raytraced renderer message ends in a wrong character
 
-#4129. Found in RG4.98 (2026-12-13). S.
+#4129. Found in RG4.98 (2026-12-13). S. Done 2026-12-13: the smiley of glyph 190 was correct but sampled with one font pixel per image pixel; the raytracer now takes the mean of the covered font pixels (box filter), the smiley is readable, text anti-aliased; ink test in rendererControlsTest.py, raytracerNOGLFWtest.py reference updated. [log](exudynRevisionLog1.15.md#rg4-99)
 
-### **OPEN_RG4.100** The default format of WindowControls.Slider: a space between the text and the value
+### **CLOSED_RG4.100** The default format of WindowControls.Slider: a space between the text and the value
 
-#4130. Found in RG4.98 (2026-12-13). S.
+#4130. Found in RG4.98 (2026-12-13). S. Done 2026-12-13: the default format of SC.renderer.AddSlider is '= {:.3g}' as in WindowControls, and DisplayedText puts a space between the text and a value that starts without one; checks in rendererControlsTest.py. [log](exudynRevisionLog1.15.md#rg4-100)
 
-### **OPEN_RG4.101** The minimal build: ScopePlot.cpp and RendererControls.cpp in the minimal source list
+### **CLOSED_RG4.101** The minimal build: ScopePlot.cpp and RendererControls.cpp in the minimal source list
 
-#4131. Found in RG4.98 (2026-12-13). S.
+#4131. Found in RG4.98 (2026-12-13). S. Done 2026-12-13: setup.py --minimal failed with 23 unresolved symbols; 13 files added to the minimal list of sources.json (64 -> 77), the minimal wheel links, imports, solves and raytraces (built in a scratch copy). [log](exudynRevisionLog1.15.md#rg4-101)
 
 ## **OPEN_RG5** Performance
 

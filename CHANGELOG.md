@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 343 | 1.14.346 |
+| 1.14 | Parker | 346 | 1.14.349 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.349** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The minimal source list of sources.json lacks ScopePlot.cpp and RendererControls.cpp (#4131)
+  - description: Found in RG4.98: files of the minimal list call ScopePlot and RendererControls, so setup.py --minimal probably does not link; to be tried and the list completed (or the calls kept out of the minimal build).
+  - **notes:** The minimal build (setup.py --minimal) links again: its source list has the files its sources call.
+  - date resolved: **2026-12-13 01:09**, date raised: 2026-12-13
+- **1.14.348** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` WindowControls.Slider with the default format shows the text and the value without a space (#4130)
+  - description: Found in RG4.98: a slider with the default format {:.3g} shows "stiffness2.5"; a space (or " = ") between the text and the value.
+  - **notes:** A slider of the render window shows a space between its text and its value: the default format of SC.renderer.AddSlider is '= {:.3g}' as in WindowControls.Slider, and a format that starts without a space gets one.
+  - date resolved: **2026-12-13 01:09**, date raised: 2026-12-13
+- **1.14.347** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The raytraced text "Solver finished successfully" ends in a wrong character (#4129)
+  - description: Found in RG4.98: in a raytraced image without a window the renderer message "Solver finished successfully" ends in "@"; probably a character (a symbol or a non-ASCII character) that the bitmap font of the raytracer lacks or maps wrongly. The same text drawn by OpenGL to be compared.
+  - **notes:** Text in raytraced images is drawn with the mean of the font pixels each image pixel covers, so that thin strokes stay visible at small sizes; the smiley after "Solver finished successfully" looked like '@'.
+  - date resolved: **2026-12-13 01:09**, date raised: 2026-12-13
 - **1.14.346** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The raytracer draws the buttons, sliders and labels with iconBarAndControlsInImages, also without a render window (#4127)
   - description: The elements of the render window (AddButton, AddSlider, AddLabel) are drawn by OpenGL only (GlfwClient DrawControls), on top of the frame; in the window, also over a raytraced frame, and into the saved frames with general.iconBarAndControlsInImages. RedrawAndGetImage(useRaytracer=True) without a render window and the frames of the offline raytracer have the scopes but not the elements, although the description of iconBarAndControlsInImages says they are in RedrawAndGetImage. Maintainer 2026-12-12: the controls and scopes are to stay in the recorded frames of an animation; the raytracer draws the elements as it draws the scopes (one builder of their primitives for both renderers, as ScopePlot), so that they are in every recorded frame and can be tested in raytraced images.
   - **notes:** With visualizationSettings.general.iconBarAndControlsInImages, the buttons, sliders and labels of the render window are also in the raytraced images of RedrawAndGetImage(useRaytracer=True), drawn from the same primitives as in the OpenGL window, so that every recorded frame shows them with the scopes.

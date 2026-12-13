@@ -1,0 +1,15 @@
+{
+  "number": 4130,
+  "title": "WindowControls.Slider with the default format shows the text and the value without a space",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in RG4.98: a slider with the default format {:.3g} shows \"stiffness2.5\"; a space (or \" = \") between the text and the value.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "dateResolved": "2026-12-13 01:09",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A slider of the render window shows a space between its text and its value: the default format of SC.renderer.AddSlider is '= {:.3g}' as in WindowControls.Slider, and a format that starts without a space gets one.",
+  "resolvedInVersion": "1.14.348"
+}
