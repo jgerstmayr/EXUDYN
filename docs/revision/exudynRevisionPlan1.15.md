@@ -120,7 +120,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
 - **RG10** Tooling and process
-  - RG10.38 Authorship and AI use in the file headers: the files created or modified by Claude Code since 2026-09-09 say so
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -160,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
-| RG10 | OPEN | 1 | Tooling and process |
+| RG10 | OPEN | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
@@ -1237,9 +1236,9 @@ Done 2026-12-05 (agent): Examples/robotics/serialRobotBacklashFriction.py; joint
 
 #3911, found by three agents of 2026-12-05; Maintainer 2026-12-05: do it. Done 2026-12-05. [log](exudynRevisionLog1.15.md#rg10-30)
 
-### **OPEN_RG10.38** Authorship and AI use in the file headers: the files created or modified by Claude Code since 2026-09-09 say so
+### **CLOSED_RG10.38** Authorship and AI use in the file headers: the files created or modified by Claude Code since 2026-09-09 say so
 
-#4018. First the wording and the criteria (decided by the maintainer), then the list of files and one scripted change, the rule in CODING_STYLE.md and a check.
+#4018. First the wording and the criteria (decided by the maintainer), then the list of files and one scripted change, the rule in CODING_STYLE.md and a check. Done 2026-12-13: author roles and AI-use lines in 1505 headers (879 Implemented by, 625 Modified by, 1 Assisted by) from the git trailer, with the maintainer's special cases in a table of tools/aiUseHeaders.py; the rule in CODING_STYLE.md section 7 and the check in tools/checkAll.py. [log](exudynRevisionLog1.15.md#rg10-38)
 
 ## **CLOSED_RG11** Misc
 

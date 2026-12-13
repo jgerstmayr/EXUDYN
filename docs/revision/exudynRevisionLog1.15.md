@@ -9349,3 +9349,55 @@ Done by a sub-agent in a worktree (wt_rg652, branch rg652, venvP312), 2026-12-13
 - Gates (venvP312): build OK; regenerate clean after commit; `runTestSuite.py --parallel` ALL 609 TestModel and 134
   mini example tests successful, no reference value changed; pytest -q in python/testing 2486 passed, 20 skipped, 0 failed; `checkAll.py` only solver.py
   `__all__` order.
+
+<a id="rg10-38"></a>
+### RG10.38 — Authorship and AI use in the file headers (2026-12-13, #4018)
+
+Done by a sub-agent in a worktree (wt_ai1038, branch ai1038b from v2-dev c50fdafb4, venvP315); the wording decided by
+the maintainer on 2026-12-10, the roles and the special cases on 2026-12-13. A first run on an older v2-dev (branch
+ai1038) was not merged; its script was taken over and extended. The list of files for the review:
+`C:\DATA\cpp\ClaudeTemp_nosync\RG10.38_fileList.md`.
+- **The commits**: since 2026-09-09 all commits of Claude Code carry the trailer `Co-Authored-By: Claude` (one,
+  9874f8a60, only inside its subject line by a quoting slip); without it are 4 of the maintainer and 11 of Sebastian
+  Weyrer (proposals and fixes, 2026-10-29 to 12-02); two of his commits carry the trailer (Claude Code used by him).
+  No commit before 2026-09-09 has it.
+- **The criteria** (`tools/aiUseHeaders.py`, one `git log -M --name-status` since 2026-09-09, merges excluded):
+  created = the commit adding the file has the trailer, unless the header has an older date or says "split from
+  x.cpp" / "moved from x.h" (then modified: the package exudyn.FEM, the pybind definitions, CSystemAssemble.cpp, old
+  test models, ...); modified = a commit with the trailer changed the content (36 files only moved are none). Only
+  hand-written .h, .cpp, .py under src/, python/, tools/, definitions/; generated files are left out.
+- **The roles**: created - `Johannes Gerstmayr (Maintainer / Prompting)`, `AI-use: Implemented by Anthropic Claude
+  Code`; modified - every mention of the maintainer in the author line gets `(Original implementation / Maintainer /
+  Prompting)`, and his co-authors `(Original implementation)`, one for names in a row (`M. Pieber, K. Ntarladima,
+  R. Winkler (Original implementation) and J. Gerstmayr (Original implementation / Maintainer / Prompting)`), or
+  `(Original co-implementation of the X)` where the line said what they did (`Stefan Holzinger (Original
+  co-implementation of the Ansys import utilities)`, Joachim Schöberl for NGsolve);
+  other authors' lines are kept, `AI-use: Modified by Anthropic Claude Code`; C++ writes `Gerstmayr Johannes`. A
+  table `exceptions` in the script (25 entries) holds the rest: NGsolveLinearFEM.py (Joachim Schöberl (Original
+  co-implementation)), mainSystemExtensions.py ("and others (see functions)"), the MSD2024Gerstmayr scripts and the 11 definition files (derived from older files: modified), the ROS 2 examples and
+  rosInterface.py (`Martin Sereinig, Peter Manzl (Original implementation for ROS 1), Johannes Gerstmayr (Maintainer /
+  Prompting)`), the 7 ANCFThinPlate test models (`Michael Pieber (Design / Prompting)`, Implemented by),
+  createFFRFReducedOrderObjectTest.py (Sebastian Weyrer, `Assisted by`), PortableMath.cpp (the port said in its
+  details), and 4 lines kept that name the maintainer only as helper, source or editor.
+- **Counts**: 1505 files - created 879 (C++ 120; Python: test models 489, testing 100, tools and definitions 77,
+  examples 45, library 41, performance models 7), modified 625 (C++ 215; Python: examples 183, test models 131,
+  library 46, tools and definitions 39, performance models 7, testing 4), assisted 1. 30 headers without an author
+  line got one in their style; two more had one the first run did not recognize (`// Author:` in
+  symmetricBasisBenchmark.cpp, `@author:` in the docstring of autoGenerateHelper.py). Left out: 585 generated
+  .h/.cpp/.py, 1257 Markdown and 2915 other files touched by Claude Code.
+- The script writes the author and AI-use lines in the syntax and alignment of the file (`# AI-use:   ` in Python,
+  `* @AI-use\t\t` in C++), keeps line endings, encoding and dates, and is idempotent also over the wording of the first
+  run (a second `--write` writes nothing); `--cases` shows every author line that changes other than by the plain
+  rule. The AI-use field is recognized only as a field (`AI-use:` or `@AI-use`), not in a text about it.
+- **Rule and check**: CODING_STYLE.md section 7 states the three AI-use values and the four roles (`Maintainer /
+  Prompting`, `Original implementation`, `Design / Prompting` - the form recommended for a contributor who designs and
+  prompts, `Original co-implementation`); CLAUDE.md one line under "The common way"; tools/checkAll.py fails on a C++
+  or Python file changed by a commit with the trailer without an AI-use line of the three values (about 2.5 s; skipped
+  without history or in a shallow clone). The documentation of the Python library shows the AI-use field of the module
+  headers (`AI-use` in the header tags of utilityDocsModel.py).
+- Gates (venvP315): build OK (comments only); regenerate.py: 889 generated files changed (the header lines in the
+  pages of examples, test models and library modules, and the line numbers of the source links of shifted library
+  functions), committed, then a no-op; runTestSuite.py --parallel: all 604 test models and 134 mini examples pass, no
+  reference changed; pytest (serial) exit 0; checkAll: the new check OK, the known solver.py `__all__` order only.
+- Commits on ai1038b: 548891a12 (script, rule, check), 5a2187158 (the headers), 92c107a1c (the regenerated pages); after the
+  maintainer's decision on the co-authors: 6d9c66be7 (rule), 24fb3b244 (39 headers), 7a72297df (25 regenerated pages).
