@@ -185,21 +185,12 @@ void CObjectJournalBearing::GetOutputVariableConnector(OutputVariableType variab
 			sideFlow = ExuJournalBearing::SideFlow(film, motion);
 		}
 		Real powerLoss = contact.filmPowerLoss + contact.powerLoss; //the film and the asperities (#4116, #4118)
-		value.SetNumberOfItems(14);
-		value[0] = e / c;
-		value[1] = motion.epsilon_t;
-		value[2] = angularVelocity;
-		value[3] = motion.wedgeVelocity;
-		value[4] = beta;
-		value[5] = sommerfeld;
-		value[6] = c - e;
-		value[7] = pMax;
-		value[8] = thetaPMax;
-		value[9] = powerLoss;
-		value[10] = contact.normalForce;
-		value[11] = contact.powerLoss;
-		value[12] = film.mu;
-		value[13] = sideFlow;
+		const Real info[] = { e / c, motion.epsilon_t, angularVelocity, motion.wedgeVelocity, beta, sommerfeld, c - e,
+			pMax, thetaPMax, powerLoss, contact.normalForce, contact.powerLoss, film.mu, sideFlow };
+		static_assert(sizeof(info) / sizeof(info[0]) == numberOfComponentsInfo,
+			"CObjectJournalBearing: Info must give one value per name of its components in the definition (#4137)");
+		value.SetNumberOfItems(numberOfComponentsInfo);
+		for (Index i = 0; i < numberOfComponentsInfo; i++) { value[i] = info[i]; }
 		break;
 	}
 	default:

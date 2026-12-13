@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-13  08:20:24 (last modified)
+* @date         2026-12-13  08:41:47 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -268,6 +268,9 @@ public: // AUTO:
             (Index64)OutputVariableType::Info +
             (Index64)OutputVariableType::Temperature );
     }
+
+    //! AUTO:  the number of components of the output variable Info, one per name of GetOutputVariableComponentNames
+    static constexpr Index numberOfComponentsInfo = 14;
 
     //! AUTO:  the names of the components of an output variable; empty for the others
     virtual StringList GetOutputVariableComponentNames(OutputVariableType variableType) const override
