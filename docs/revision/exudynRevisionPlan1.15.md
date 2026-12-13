@@ -101,8 +101,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
-  - RG4.113 exudev crashes printing a linker message that the console code page cannot encode (#4149)
-  - RG4.114 exudev generate with --no-conda names the generator environment (#4150)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -154,7 +152,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 3 | Implementation problems and bugs |
+| RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -689,13 +687,13 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4142. Found in RG4.105 (2026-12-13). S. Done 2026-12-13: GetGraphicsData appends the sensor trace lines of the main view (the one builder SensorTraceLines, shared with OpenGL and the raytracer), each line with the item of its sensor; sensorTraceUserFunctionTest.py counts them. [log](exudynRevisionLog1.15.md#rg4-112)
 
-### **OPEN_RG4.113** exudev crashes printing a linker message that the console code page cannot encode (#4149)
+### **CLOSED_RG4.113** exudev crashes printing a linker message that the console code page cannot encode (#4149)
 
-#4149. Found in RG4.110 (2026-12-13); maintainer 2026-12-13: raise it. S.
+#4149. Found in RG4.110 (2026-12-13); maintainer 2026-12-13: raise it. S. Done 2026-12-13: the driver's stdout and stderr replace what their code page cannot encode; tested in test_exudev.py (#4149). [log](exudynRevisionLog1.15.md#rg4-113)
 
-### **OPEN_RG4.114** exudev generate with --no-conda names the generator environment (#4150)
+### **CLOSED_RG4.114** exudev generate with --no-conda names the generator environment (#4150)
 
-#4150. Found in RG4.110 (2026-12-13); maintainer 2026-12-13: raise it. S.
+#4150. Found in RG4.110 (2026-12-13); maintainer 2026-12-13: raise it. S. Done 2026-12-13: with --no-conda the step of generate names the environment of the running interpreter; tested in test_exudev.py (#4150). [log](exudynRevisionLog1.15.md#rg4-114)
 
 ## **OPEN_RG5** Performance
 
@@ -2352,6 +2350,10 @@ Maintainer 2026-12-12: the scripts and data of the paper are in tmp/HolzingerRot
 #### **CLOSED_RG16.16.24** The stiffened reduced rotor independent of the signs of its modes; the rotor examples rerun with fixed signs
 
 #4083. Found in RG16.16.23: random mode signs moved the results of the paper's scripts by up to 5.7 percent, which a consistent reduced body must not do; the fixed signs of RG16.16.23.1 make the runs repeatable but hide it. Find where the sign enters (a stiffening matrix computed in another basis than the body), fix it, and test that flipping the sign of a mode leaves the results unchanged. Maintainer 2026-12-12: approved; Young's modulus of the two-disk rotor not scaled (the factor 1.0007 is below 1e-3); the numbers of ffrfRotorWithDisks.py and ffrfBladedRotor.py rerun with the fixed signs. M. Done 2026-12-12: the sign enters only in the paper's scripts (K_omega from a second eigensolution, helper.ComputeSTSOMatrix); Exudyn's stiffened reduced body is invariant to the signs of its modes to 1e-13, tested in ffrfParametricStiffeningRotorTest.py; the two-disk rotor with the paper's Young's modulus, the examples rerun (only the two-disk numbers changed, by the modulus) (#4083). [log](exudynRevisionLog1.15.md#rg16-16-24)
+
+#### **CLOSED_RG16.16.25** ffrfRotorWithDisks.py: the time histories of the full mesh only with 'full'; ffrfRotorTwoDisksTest.py holds the angle by a pair of rim nodes (#4155)
+
+#4155. Maintainer 2026-12-13 after RG16.16.22: the full-mesh transients doubled the run time of the short version; the single rim node of the test is the unstable pattern, not to be copied. S. Done 2026-12-13: the full-mesh time histories of ffrfRotorWithDisks.py only with 'full', the short version back to 2 and 6 minutes; ffrfRotorTwoDisksTest.py holds the angle by the pair of rim nodes, its result unchanged (#4155). [log](exudynRevisionLog1.15.md#rg16-16-25)
 
 ### **OPEN_RG16.17** Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
 

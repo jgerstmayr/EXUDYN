@@ -2,12 +2,16 @@
   "number": 4150,
   "title": "exudev generate with --no-conda names the generator environment instead of the running one",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "LOW",
   "effort": "LOW",
   "description": "Found in RG4.110 (2026-12-13): with --no-conda, exudev generate labels its step with runner.generatorEnvironment, while it runs in the current environment; Minimal() has the corrected label.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "tools/exudev/commands.py"
+  "dateResolved": "2026-12-13 19:50",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/exudev/commands.py",
+  "releaseNotes": "exudev generate --no-conda names the environment it actually runs in.",
+  "resolvedInVersion": "1.14.378"
 }

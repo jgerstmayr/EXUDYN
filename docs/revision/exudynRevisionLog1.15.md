@@ -9790,3 +9790,31 @@ Done by a sub-agent in a worktree (branch rg161622, venvP315):
   skipped for ngsolve/h5py), 134 mini examples OK; pytest -q in python/testing all pass (test_checkPythonMath found
   np.cos/np.sin in the new model at first - cMath now); checkAll.py only the known solver.py __all__ order.
   Commit 362e8b02d on branch rg161622.
+
+<a id="rg4-113"></a>
+### RG4.113 — exudev and the characters a redirected output cannot encode (2026-12-13, #4149)
+
+- Found in RG4.110: with the output redirected to a file on Windows (code page cp1252), a linker message of MSVC with
+  U+FFFD (the German "aufgelöst") raised UnicodeEncodeError in the print of the driver.
+- Done: `Main` of tools/exudev/__main__.py reconfigures stdout and stderr with `errors='replace'`; such a character is
+  printed as "?". The output of the tools was already read with `errors='replace'`.
+- Test: test_exudev.py `testTheDriverReplacesWhatTheCodePageCannotEncode` (a cp1252 stdout; fails without the change).
+
+<a id="rg4-114"></a>
+### RG4.114 — exudev generate --no-conda names the running environment (2026-12-13, #4150)
+
+- `Generate` labelled its step with `runner.generatorEnvironment` (venvExuP313) also with --no-conda, where it runs in
+  the current interpreter; now it takes `RunningTarget(options)` as `Minimal` and `Build` do (#3911).
+- Test: test_exudev.py `testGenerateWithNoCondaNamesTheRunningEnvironment`.
+
+<a id="rg16-16-25"></a>
+### RG16.16.25 — ffrfRotorWithDisks.py: the full-mesh transients only with 'full'; ffrfRotorTwoDisksTest.py with the pair of rim nodes (2026-12-13, #4155)
+
+- ffrfRotorWithDisks.py: the time histories of the full mesh in the turning frame (RG16.16.22) doubled the short
+  version (2 to 3 min two disks, 6 to 12 min thick disk, 150-200 s per speed of the thick-disk mesh); they run only
+  with the argument 'full' (0.1 s), the header says so and names the results of the first 0.02 s as those of 'full'.
+  The short version of the two-disk rotor rerun: unchanged (steady state of the full mesh at 18 speeds 7.3 s; the
+  left bearing point at 900 Hz 9.487e-5 m proposed, 1.177e-4 m conventional).
+- ffrfRotorTwoDisksTest.py held the angle of the full mesh by a single rim node fixed in y, the pattern unstable in
+  time integration (#4076); it uses the pair of opposite rim nodes of the examples, so it is not copied. Only the
+  static solution is used: the result unchanged (0.6058117809940925).

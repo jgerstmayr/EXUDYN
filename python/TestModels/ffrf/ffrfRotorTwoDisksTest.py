@@ -99,8 +99,10 @@ def BearingStiffness(Omega):
     return np.kron(np.eye(2), [[kB, -dB*Omega, 0], [dB*Omega, kB, 0], [0, 0, kB]])
 oBearings = mbs.AddObject(ObjectGenericODE2(nodeNumbers=[nodes[node] for node in bearingNodes], massMatrix=np.zeros((6, 6)),
                                             stiffnessMatrix=BearingStiffness(0.), dampingMatrix=dB*np.eye(6)))
-mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0)),
-                                                  mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[fem.GetNodeAtPoint([rShaft, 0, 0])], coordinate=1))]))
+#the angle about the axis held by two opposite rim nodes of the shaft end, their tangential displacements equal, which
+#leaves the lateral motion free (a single rim node held would make the rotor anisotropic, unstable in time integration)
+mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[fem.GetNodeAtPoint([rShaft, 0, 0])], coordinate=1)),
+                                                  mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[fem.GetNodeAtPoint([-rShaft, 0, 0])], coordinate=1))]))
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 simulationSettings.staticSolver.verboseMode = 0

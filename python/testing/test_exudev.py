@@ -360,3 +360,23 @@ def testMinimalBuildsInAScratchCopyAndReleaseRunsIt():
     assert all('install' not in step.label for step in [copy, build, remove])
     import inspect
     assert 'Minimal(' in inspect.getsource(commands.Release)
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def testGenerateWithNoCondaNamesTheRunningEnvironment():
+    """#4150: generate --no-conda labelled its step with the generator environment, while it runs in the current one"""
+    options = Options(env=None, verbose=False, dryRun=True, noConda=True, check=False, no_run=False, all_checks=False)
+    [regenerate] = commands.Generate(options)
+    assert regenerate.label == 'regenerate (' + os.path.basename(sys.prefix) + ')'
+    assert regenerate.argv[0] == sys.executable
+
+
+def testTheDriverReplacesWhatTheCodePageCannotEncode():
+    """#4149: a linker message with a character the code page of a redirected output cannot encode stopped the driver"""
+    import subprocess
+    script = ('import sys, io, importlib.util; sys.stdout = io.TextIOWrapper(io.BytesIO(), encoding="cp1252"); '
+              'sys.argv = ["exudev"]; spec = importlib.util.spec_from_file_location("exudevMain", '
+              + repr(os.path.join(driverDirectory, '__main__.py')) + '); main = importlib.util.module_from_spec(spec); '
+              'spec.loader.exec_module(main); main.Main(); print("aufgel" + chr(0xfffd) + "st"); sys.stdout.flush()')
+    result = subprocess.run([sys.executable, '-c', script], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr

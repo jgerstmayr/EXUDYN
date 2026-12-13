@@ -576,6 +576,12 @@ def BuildParsers():
 
 #%%******************************************************************************************************
 def Main():
+    #the output of the tools passes through, and a character the code page of a redirected stream cannot
+    #encode (a linker message of MSVC) is replaced instead of stopping the driver (#4149)
+    for stream in [sys.stdout, sys.stderr]:
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(errors='replace')
+
     parser = BuildParsers()
     options = parser.parse_args()
 

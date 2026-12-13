@@ -22,7 +22,7 @@
 #           over the speed (Figs. 5 and 9), for the full mesh the static solution in the turning frame, i.e. the steady
 #           whirl, for the reduced bodies by time integration as in the paper. With the argument 'full' the curves
 #           have the time spans, the steps and the speeds of the paper (much longer); the default is a short version.
-#           The time histories of the full mesh in the turning frame cover the first 0.02 s (with 'full' 0.1 s).
+#           The time histories of the full mesh in the turning frame, its first 0.1 s, only with 'full'.
 #           The references are the results of the paper's scripts and Ansys data, computed with a newer Exudyn on the
 #           original files (the paper's own results are not available).
 #           - two disks: Exudyn's Hex8 of the mesh with the materials of the paper give the mass of the Ansys matrices,
@@ -35,7 +35,7 @@
 #             largest steady deflection of the full mesh 5.8e-5 m (Ansys and the scripts 6.1e-5 and 6.0e-5 m); the left
 #             bearing point at 900 Hz with the steps of the paper: proposed approach 9.5e-5 m, at most 4.0e-6 m from
 #             Ansys (9.9e-5 m; the scripts 9.8e-5 m, 7.3e-6 m from Ansys), conventional 1.18e-4 m (scripts 1.18e-4 m);
-#             the full mesh in the first 0.02 s of the short version 9.8e-5 m at 900 Hz and 3.83e-5 m at 500 Hz, on
+#             the full mesh (with 'full') in its first 0.02 s 9.8e-5 m at 900 Hz and 3.83e-5 m at 500 Hz, on
 #             the curve of the proposed approach (3.82e-5 m);
 #           - thick disk: the Hex8 of Exudyn are stiff in bending in this mesh (148.6 Hz against 136.6 Hz of Ansys),
 #             the mesh is converted to Hex20: free-free 137.2, 618.4, 656.3, 1524.5 Hz (Ansys 136.6, 618.0, 659.3,
@@ -44,10 +44,10 @@
 #             paper 37 and 422 Hz, Ansys 1.9e-3 m at 420 Hz, the scripts 1.7e-3 m at 420 Hz), the conventional reduced
 #             body diverges from 300 Hz; at 10000 rpm with the steps of the paper the proposed approach gives 3.96e-5 m at the left bearing
 #             point and 3.51e-4 m in the middle (Ansys 4.04e-5 and 3.53e-4 m, the scripts 3.96e-5 and 3.53e-4 m); the
-#             full mesh in the first 0.02 s of the short version follows the reduced bodies at 30 Hz and at 10000 rpm
+#             full mesh (with 'full') in its first 0.02 s follows the reduced bodies at 30 Hz and at 10000 rpm
 #             up to 0.01 s, then reaches 4.04e-5 m at the left bearing point at 0.016 s, where the reduced bodies reach
 #             about 3e-5 m.
-#           The short version runs 3 minutes (two disks) and 12 minutes (thick disk); it starts the renderer and prints
+#           The short version runs 2 minutes (two disks) and 6 minutes (thick disk); it starts the renderer and prints
 #           the progress of the simulations.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -122,7 +122,7 @@ else: #Section 4.2 of the paper
     paperCriticalSpeeds = 'Ansys above 416 Hz (4 speeds only), the paper 37 Hz and 422 Hz'
 if not fullCurves: #the short version: shorter time spans and larger steps
     (transientTime, steadyTime, steadyWindow, stepSize) = (min(transientTime, 0.2), 0.5, 0.1, 2e-5)
-fullMeshTime = 0.1 if fullCurves else 0.02 #the full mesh in time, the first part of the transients
+fullMeshTime = 0.1 #the full mesh in time, the first part of the transients, only with 'full'
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the mesh of the paper; Exudyn's Hex8 are too stiff in bending in the mesh of the thick disk, which is converted to Hex20
@@ -318,8 +318,9 @@ for f in transientSpeedsHz:
                       '%.3e' % np.max(np.abs(transients[(model, f)][:, 2])), 'm')
         except exu.SolverError:
             pass
-#the full mesh in the turning frame from the undeformed state, the displacement turned into the fixed frame
-for f in transientSpeedsHz:
+#the full mesh in the turning frame from the undeformed state, the displacement turned into the fixed frame; only with
+#'full', as it takes 150-200 s per speed for the thick disk
+for f in (transientSpeedsHz if fullCurves else []):
     timer = time.time()
     Omega = 2*np.pi*f
     (sensorsFull, nodesFull, SetSpeed) = FullRotor(Omega)

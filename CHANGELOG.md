@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 373 | 1.14.376 |
+| 1.14 | Parker | 376 | 1.14.379 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.379** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ffrfRotorWithDisks.py: the time histories of the full mesh only with 'full'; ffrfRotorTwoDisksTest.py holds the angle by a pair of rim nodes (#4155)
+  - description: Follow-up of \#4076 (RG16.16.22): the time histories of the full mesh in the turning frame doubled the run time of the short version of ffrfRotorWithDisks.py (2 to 3 min two disks, 6 to 12 min thick disk); they run only with the argument 'full'. ffrfRotorTwoDisksTest.py held the angle of the full mesh by a single rim node, the pattern that is unstable in time integration; it uses the pair of opposite rim nodes as the examples, so it is not copied (its static result is the same). Maintainer 2026-12-13.
+  - **notes:** ffrfRotorWithDisks.py computes the time histories of the full mesh only with the argument 'full'; ffrfRotorTwoDisksTest.py holds the angle of the full mesh by two opposite rim nodes, as the examples do.
+  - date resolved: **2026-12-13 19:50**, date raised: 2026-12-13
+- **1.14.378** <span class="textred">`BUG`</span> `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudev generate with --no-conda names the generator environment instead of the running one (#4150)
+  - description: Found in RG4.110 (2026-12-13): with --no-conda, exudev generate labels its step with runner.generatorEnvironment, while it runs in the current environment; Minimal() has the corrected label.
+  - **notes:** exudev generate --no-conda names the environment it actually runs in.
+  - date resolved: **2026-12-13 19:50**, date raised: 2026-12-13
+- **1.14.377** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudev crashes printing a linker message that the console code page cannot encode (#4149)
+  - description: Found in RG4.110 (2026-12-13): with the output of exudev redirected to a file on Windows, a linker message with a character that cp1252 cannot encode (the German 'aufgeloest' of MSVC, arriving as U+FFFD) raises UnicodeEncodeError in the print of the driver; exudev build is affected as exudev minimal. It works with PYTHONIOENCODING=utf-8 or in a console. The driver should print the output of the tools with errors='replace' or reconfigure its streams.
+  - **notes:** exudev no longer stops when its redirected output cannot encode a character of a tool's message (a linker message of MSVC); the character is replaced.
+  - date resolved: **2026-12-13 19:50**, date raised: 2026-12-13
 - **1.14.376** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
   - **notes:** The full mesh of a rotor in the turning frame (LoadDistributed FrameMotion) follows the same mesh turning in the fixed frame in time when its angle is held by two opposite nodes; a single node held in the turning frame makes the rotor anisotropic and unstable, which the rotor examples did.

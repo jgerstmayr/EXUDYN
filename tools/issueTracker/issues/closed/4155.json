@@ -1,0 +1,16 @@
+{
+  "number": 4155,
+  "title": "ffrfRotorWithDisks.py: the time histories of the full mesh only with 'full'; ffrfRotorTwoDisksTest.py holds the angle by a pair of rim nodes",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "Follow-up of #4076 (RG16.16.22): the time histories of the full mesh in the turning frame doubled the run time of the short version of ffrfRotorWithDisks.py (2 to 3 min two disks, 6 to 12 min thick disk); they run only with the argument 'full'. ffrfRotorTwoDisksTest.py held the angle of the full mesh by a single rim node, the pattern that is unstable in time integration; it uses the pair of opposite rim nodes as the examples, so it is not copied (its static result is the same). Maintainer 2026-12-13.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "dateResolved": "2026-12-13 19:50",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/ffrfRotorWithDisks.py",
+  "releaseNotes": "ffrfRotorWithDisks.py computes the time histories of the full mesh only with the argument 'full'; ffrfRotorTwoDisksTest.py holds the angle of the full mesh by two opposite rim nodes, as the examples do.",
+  "resolvedInVersion": "1.14.379"
+}

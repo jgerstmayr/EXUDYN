@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.376.dev1
+- Exudyn version = 1.14.379.dev1
 - last change = 2026-12-13
-- Number of issues = 4155
-- Number of resolved issues = 4129 (376 in current version)
+- Number of issues = 4156
+- Number of resolved issues = 4132 (379 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12691,9 +12691,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` exudev generate with --no-conda names the generator environment instead of the running one (#4150)
-  - description: Found in RG4.110 (2026-12-13): with --no-conda, exudev generate labels its step with runner.generatorEnvironment, while it runs in the current environment; Minimal() has the corrected label.
-  - date raised: 2026-12-13
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` exudev crashes printing a linker message that the console code page cannot encode (#4149)
-  - description: Found in RG4.110 (2026-12-13): with the output of exudev redirected to a file on Windows, a linker message with a character that cp1252 cannot encode (the German 'aufgeloest' of MSVC, arriving as U+FFFD) raises UnicodeEncodeError in the print of the driver; exudev build is affected as exudev minimal. It works with PYTHONIOENCODING=utf-8 or in a console. The driver should print the output of the tools with errors='replace' or reconfigure its streams.
-  - date raised: 2026-12-13

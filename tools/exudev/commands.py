@@ -324,7 +324,7 @@ def RegenerationVerdict(environment, options):
 def Generate(options):
     """Regenerate everything that is generated, and optionally run the checking tools."""
     root = runner.RepositoryRoot()
-    environment = options.env or runner.generatorEnvironment
+    environment = options.env or (RunningTarget(options)[1] if options.noConda else runner.generatorEnvironment)
 
     argv = ['python', 'tools/regenerate.py']
     if options.check:
