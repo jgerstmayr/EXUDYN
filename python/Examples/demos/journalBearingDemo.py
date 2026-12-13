@@ -41,10 +41,10 @@ F, m = 5000., 20.                       #load [N] downwards and mass [kg] of the
 hTransition, kAsperity, dAsperity, muDry = 3e-6, 5e9, 2e5, 0.1 #asperity contact: transition gap, stiffness, damping, friction
 dExtra = 3e5                            #extra damper [N s/m]
 gapMagnification = 500                  #the gap drawn 500 times magnified: the journal radius 12.5 mm in the drawing
-rpm = 2*np.pi/60                        #1/min -> rad/s
-nMax = 30000.                           #largest speed [1/min]
-#the speed follows the slider with the ramp nRampRate [1/min/s] of the simulated time; at the realtime factor 0.2 the
-#window shows 8000 1/min per second: a new speed is reached in about 1 s, while the journal visibly follows its locus
+rpm = 2*np.pi/60                        #rpm -> rad/s
+nMax = 30000.                           #largest speed [rpm]
+#the speed follows the slider with the ramp nRampRate [rpm/s] of the simulated time; at the realtime factor 0.2 the
+#window shows 8000 rpm per second: a new speed is reached in about 1 s, while the journal visibly follows its locus
 nRampRate, realtimeFactor = 40000., 0.2
 runUpTime = 3.                          #the run-up from 1 to nMax, exponentially, in simulated seconds
 
@@ -101,7 +101,7 @@ def PreStep(mbs, t):
     """the speed: the ramp towards the slider or the run-up; the time span of the path and the scopes"""
     if state['runUpStart'] is not None:
         tau = min((t - state['runUpStart'])/runUpTime, 1.)
-        state['omega'] = nMax**tau*rpm #from 1 to nMax 1/min
+        state['omega'] = nMax**tau*rpm #from 1 to nMax rpm
     else:
         dOmega = state['nTarget']*rpm - state['omega']
         dMax = nRampRate*rpm*max(t - state['tLast'], 0.)
@@ -126,7 +126,10 @@ v.general.showSolutionInformation = False
 v.general.graphicsUpdateInterval = 0.02
 v.general.autoFitScene = False
 v.general.iconBarAndControlsInImages = True
-v.nodes.show = False
+v.nodes.drawSimplified = False
+v.nodes.showBasis = True #show rotating basis
+v.nodes.show = True
+v.nodes.basisSize = 0.02
 v.markers.show = False
 v.loads.show = False
 v.openGL.lineWidth = 2
@@ -187,7 +190,7 @@ def SetScopes(stribeck):
                    'color': color, 'name': name} for locus, color, name in lociTheory]
     else:
         window.scope1.sensors = [[sStribeck, 1, sStribeck, 0, 0]] #mu over n
-        window.scope1.xLabel = 'n (1/min)'
+        window.scope1.xLabel = 'n (rpm)'
         window.scope1.yLabel = 'mu'
         window.scope1.logX, window.scope1.logY = True, True
         window.scope1.minMaxX = [1, nMax]
@@ -196,7 +199,7 @@ def SetScopes(stribeck):
         lines += [{'type': 'Line', 'points': [[n, 2*np.pi*viscosity*n*rpm*R**2*L/(c*state['load'])] for n in nP], 'scope': 1,
                    'color': [0.2, 0.6, 0.2, 1], 'name': 'Petroff'}]
         window.scope2.sensors = [[sInfo, 6, sStribeck, 0, 0]] #h0 over n
-        window.scope2.xLabel = 'n (1/min)'
+        window.scope2.xLabel = 'n (rpm)'
         window.scope2.yLabel = 'h0 (m)'
         window.scope2.logX = True
         window.scope2.minMaxX = [1, nMax]
@@ -210,7 +213,7 @@ SetScopes(0)
 controls = WindowControls(SC, columnWidth=0.2, rowHeight=0.05, top=0.3) #above them: the time and the color bar of the pressure
 def SetSpeed(value):
     state['nTarget'], state['runUpStart'] = value, None
-sSpeed = controls.Slider('n', minMax=[1, nMax], value=1, format='= {:.0f} 1/min', log=True, function=SetSpeed)
+sSpeed = controls.Slider('n', minMax=[10, nMax], value=10, format='= {:.0f} rpm', log=True, function=SetSpeed)
 def SetLoad(value):
     state['load'] = value*1e3
     mbs.SetLoadParameter(lLoad, 'loadVector', [0, -state['load'], 0])
@@ -220,7 +223,7 @@ def ClearPath(buttonState=1):
 def RunUp(buttonState):
     ClearPath()
     state['runUpStart'] = mbs.systemData.GetTime()
-bRunUp = controls.Button('run-up 1..30000 1/min', function=RunUp)
+bRunUp = controls.Button('run-up 1..30k rpm', function=RunUp)
 bDamping = controls.Button('extra damping', toggle=True, state=1,
                            function=lambda buttonState: mbs.SetObjectParameter(oDamper, 'activeConnector', bool(buttonState)))
 controls.Button('pressure', toggle=True, state=1, function=lambda buttonState: setattr(jb, 'showPressure', bool(buttonState)))
@@ -228,9 +231,9 @@ controls.Button('clear path', function=ClearPath)
 bStribeck = controls.Button('Stribeck scopes', toggle=True, state=0, function=SetScopes)
 def Info(): return mbs.GetObjectOutput(oBearing, exu.OutputVariableType.Info)
 def SommerfeldText(So): return '{:.3g}'.format(So) if 0 < So < 1e6 else '-' #no Sommerfeld number at rest
-controls.Label(lambda: 'n = {:.0f} 1/min, So = {}'.format(Info()[2]/rpm, SommerfeldText(Info()[5])))
-controls.Label(lambda: 'eps = {:.3f}, beta = {:.1f} deg'.format(Info()[0], Info()[4]*180/np.pi))
-controls.Label(lambda: 'h0 = {:.2f} um, mu = {:.4f}'.format(Info()[6]*1e6, mbs.GetSensorValues(sStribeck)[1]))
+controls.Label(lambda: 'n={:.0f}rpm, So={}'.format(Info()[2]/rpm, SommerfeldText(Info()[5])))
+controls.Label(lambda: 'eps={:.3f}, beta={:.1f}°'.format(Info()[0], Info()[4]*180/np.pi))
+controls.Label(lambda: 'h0={:.2f}um, mu={:.4f}'.format(Info()[6]*1e6, mbs.GetSensorValues(sStribeck)[1]))
 
 suppress = exu.special.userInterface.suppressRenderer
 simulationSettings = exu.SimulationSettings()
@@ -241,7 +244,7 @@ simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.realtime.active = not suppress
 simulationSettings.timeIntegration.realtime.factor = realtimeFactor
 simulationSettings.solution.file.write = False
-simulationSettings.solution.sensors.writePeriod = 5e-4 #8 values per turn of the oil whirl at 30000 1/min
+simulationSettings.solution.sensors.writePeriod = 5e-4 #8 values per turn of the oil whirl at 30000 rpm
 
 #without a window (the test of the examples), the functions are called as a click would call them
 if suppress:

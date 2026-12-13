@@ -1,0 +1,11 @@
+{
+  "number": 4144,
+  "title": "visualizationSettings.controls: the look of WindowControls (font size, element height, position, gap) and the controls and scopes in images",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "A group visualizationSettings.controls for the buttons, sliders and labels of WindowControls: whether the controls and the scopes are in saved and raytraced images (default True), the defaults of the font size, of the element height and width, of the position offset and of the vertical gap, which WindowControls takes where its arguments are not given. Maintainer's request 2026-12-13.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}

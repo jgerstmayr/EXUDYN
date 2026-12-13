@@ -1,0 +1,11 @@
+{
+  "number": 4146,
+  "title": "Journal bearing drawing: the pressure colors from the range settings of contour instead of connectors.journalBearings.pressureRange",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "The color range of the pressure follows the options of the contour plot (contour.automaticRange, minValue, maxValue, as far as they apply) instead of its own setting pressureRange, which is new in 1.15 and goes. Maintainer's request 2026-12-13.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}

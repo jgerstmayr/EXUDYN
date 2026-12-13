@@ -1,0 +1,11 @@
+{
+  "number": 4145,
+  "title": "Journal bearing drawing: the film transparent like the pressure, one transparency setting, a gap between the film ring and the pressure hill",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "The white (cavitated) part of the oil film is drawn opaque while the pressure colors are transparent; one setting connectors.journalBearings for the transparency of the film and the pressure; the color ring of the film and the pressure hill show depth fighting (also in the raytracer), so a relative gap between the rings, a setting with the default about 0.01. Maintainer's request 2026-12-13.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}
