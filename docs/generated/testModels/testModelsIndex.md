@@ -273,6 +273,7 @@ The test models of [solids](https://github.com/jgerstmayr/EXUDYN/tree/master/pyt
 | {doc}`solidFEMMaterialsTest.py <solidFEMMaterialsTest>` | ObjectSolidFEM of several materials (materialNumbers, elementMaterials): a bar of TET10 elements of two materials, ... |
 | {doc}`solidFEMPlasticityTest.py <solidFEMPlasticityTest>` | J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each element in its ... |
 | {doc}`solidFEMPressureTest.py <solidFEMPressureTest>` | The surface pressure on ObjectSolidFEM by LoadSurfacePressure on a MarkerSuperElementSurface, the faces from ... |
+| {doc}`solidFEMRotorTurningFrameTest.py <solidFEMRotorTurningFrameTest>` | The transient of a rotor in the frame turning with its speed, LoadDistributed with the FrameMotion field, against the ... |
 | {doc}`solidFEMTest.py <solidFEMTest>` | ObjectSolidFEM (#3531), the mesh of solid tetrahedra, on the Abaqus block meshes C3D4 and C3D10 (4 x 1 x 1, steel): the ... |
 | {doc}`solidHeatEquationTest.py <solidHeatEquationTest>` | The heat equation of ObjectSolidFEM (#3916): the temperatures of the mesh nodes are the ODE1 coordinates of a ... |
 | {doc}`solidInitialStressTest.py <solidInitialStressTest>` | The initial stress of the solid tetrahedra (#3597): initialStress of ObjectSolidFEM, one row of 6 values (Voigt) per ... |

@@ -603,6 +603,13 @@ The development versions after 1.14.6, which lead to 1.15.
   examples build a mesh of the same geometry
   ([ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py),
   [ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py)).
+- **The transient of the full mesh of a rotor in the turning frame** (#4076): `ObjectSolidFEM` with
+  `LoadDistributed` of type `FrameMotion` follows the same mesh turning in the fixed frame in time, when its angle
+  about the axis is held by two opposite nodes; held by a single node fixed in the turning frame, the rotor is
+  anisotropic and its transient grows above the rigid-body critical speeds, while its static solution is right. The
+  rotor examples ffrfRotorWithDisks.py and ffrfBladedRotor.py hold it by two nodes, ffrfRotorWithDisks.py with the
+  full mesh in the time histories
+  ([solidFEMRotorTurningFrameTest.py](../../python/TestModels/solids/solidFEMRotorTurningFrameTest.py)).
 - **A stiffened reduced body does not depend on the signs of its modes** (#4083): the geometric and the parametric
   stiffening matrices are computed in the basis of the body, which moves the same with its modes of any sign, to
   1e-13; stiffening matrices of another basis, even of a second eigensolution of the same mesh, change the motion by

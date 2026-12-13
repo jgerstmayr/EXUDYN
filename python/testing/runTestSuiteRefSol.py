@@ -300,6 +300,7 @@ def TestExamplesReferenceSolution():
         'solidThermalExpansionTest.py':0, #new 2026-11-16: LawThermalExpansion and the nodal temperatures of the solid tetrahedra: free and clamped cube, bent bar, Jacobians; failed checks (#3533)
         'solidFEMMaterialsTest.py':0.3724042660987423, #new 2026-12-10: ObjectSolidFEM of two materials against one object per material, plastic history in one, nodal stresses per material, MeshNodalOutputs, heat conduction, DeleteMaterial, refusals (#4028)
         'solidFEMFrameMotionTest.py':0.07140476886588938, #new 2026-12-10: LoadDistributed FrameMotion on ObjectSolidFEM: the derivatives against differences, a thin rotating disk against the plane-stress solution, the Southwell coefficient of a rotating cantilever against Hodges and Rutkowski with the gyroscopic eigenvalues, the spin-up beam in the rotating frame against ObjectBeamGeometricallyExact2D (#4033)
+        'solidFEMRotorTurningFrameTest.py':0.44336051208423477, #new 2026-12-13: a mass point on a spring fixed in space and a rotor of ObjectSolidFEM in the turning frame with LoadDistributed FrameMotion against the analytic solution and the rotor turning in the fixed frame; the angle held by a single node grows, by two opposite nodes not (#4076)
         'solidHeatEquationTest.py':0, #new 2026-12-05: the heat equation of ObjectSolidFEM: transient and steady conduction, heat source, convection, thermal expansion by the computed temperature, Jacobians, threads; failed checks (#3916)
         'staticSolverODE1Test.py':9.828181818181818, #new 2026-12-05: SolveStatic with ODE1 coordinates held at their initial values and solved for the steady state, next to an ODE2 spring (#3917)
         'hurtyCraigBamptonModesTest.py':0, #new 2026-12-05: ComputeHurtyCraigBamptonModes with noStaticModes against the fixed-boundary eigenvalues; fem.interfaces saved and loaded in NPZ, PKL, HDF5; failed checks (#3913, #3914)
@@ -665,6 +666,7 @@ def SlowTests():
     return {
         'femParametricStiffeningTest.py': 8.0, #the Hurty-Craig-Bampton modes of four stiffness matrices twice (degree 2 and 3), the full mesh at five states (2026-12-11)
         'solidFEMFrameMotionTest.py': 5.5, #the spin-up of the full mesh and the eigenvalues of the rotating beam
+        'solidFEMRotorTurningFrameTest.py': 1.5, #the rotor in the fixed and the turning frame in time, two dense complex eigenvalue problems (2026-12-13)
         'ffrfGeometricStiffeningTest.py': 3.6, #the spin-up beam three times, the rotor with two bases (2026-12-10)
         'ffrfSpinUpSolidTest.py': 3.3, #the spin-up of the full mesh, the reduced bodies and the beam, the training of the hyper-reduced body (2026-12-12)
         'ffrfRotorTwoDisksTest.py': 8.0, #the static whirl of the full mesh at three speeds, two reduced bodies over 0.3 s (2026-12-11)

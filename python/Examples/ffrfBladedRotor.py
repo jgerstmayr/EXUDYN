@@ -260,9 +260,11 @@ def FullRotor(Omega):
         return (np.array(K.todense() if sparse.issparse(K) else K), np.array(D.todense() if sparse.issparse(D) else D))
     (K, D) = BearingMatrices(0.)
     oBearings = mbs.AddObject(ObjectGenericODE2(nodeNumbers=[nodes[k] for k in seatNodes], massMatrix=0*K, stiffnessMatrix=K, dampingMatrix=D))
-    #the angle about the axis held at a node of the seat at the end of the shaft
-    mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0)),
-                                                      mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[NodeAt([rS, 0, z0])], coordinate=1))]))
+    #the angle about the axis held by two opposite nodes of the seat at the end of the shaft, their tangential
+    #displacements equal, which leaves the lateral motion free (a single node held in the turning frame would tie its
+    #lateral motion to the angle, an anisotropic rotor, unstable in time)
+    mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[NodeAt([rS, 0, z0])], coordinate=1)),
+                                                      mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[NodeAt([-rS, 0, z0])], coordinate=1))]))
     def PreStep(mbs, t): #the bearings and gravity at the end of the step, where the implicit integrator fulfills the equations
         angle = Omega*(t + mbs.variables['stepSize'])
         (K, D) = BearingMatrices(angle)
