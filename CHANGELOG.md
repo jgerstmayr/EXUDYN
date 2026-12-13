@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 360 | 1.14.363 |
+| 1.14 | Parker | 362 | 1.14.365 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.365** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` visualizationSettings.controls: the look of WindowControls (font size, element height, position, gap) and the controls and scopes in images (#4144)
+  - description: A group visualizationSettings.controls for the buttons, sliders and labels of WindowControls: whether the controls and the scopes are in saved and raytraced images (default True), the defaults of the font size, of the element height and width, of the position offset and of the vertical gap, which WindowControls takes where its arguments are not given. Maintainer's request 2026-12-13.
+  - **notes:** visualizationSettings.controls sets the font size and colors of buttons, sliders and labels added without them and the column of exudyn.interactive.WindowControls (left, top, columnWidth, rowHeight, rowGap), and controls.showInImages puts the scopes into the images together with the controls.
+  - date resolved: **2026-12-13 12:58**, date raised: 2026-12-13
+- **1.14.364** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` visualizationSettings.iconBar: the settings of the icon bar in their own group, not in saved images by default (#4143)
+  - description: The settings general.iconBarScaling, iconBarFoldDistance, iconBarTimeout and iconBarStartTime move into a group visualizationSettings.iconBar; general.iconBarAndControlsInImages is split: the icon bar in images (iconBar, default False) and the controls and scopes in images (controls, default True, see the controls group). The former names exist in 1.14.6 and are deprecated for one year, pointing to the new ones. Maintainer's request 2026-12-13.
+  - **notes:** The settings of the icon bar are visualizationSettings.iconBar (scaling, foldDistance, timeout, startTime, showInImages), and general.iconBarAndControlsInImages is split into iconBar.showInImages (default False) and controls.showInImages (default True, the buttons, sliders and labels in the images); the former general.iconBar\* names are deprecated until 2028.
+  - date resolved: **2026-12-13 12:58**, date raised: 2026-12-13
 - **1.14.363** `CHANGE` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
   - description: \#4124 (RG4.95) draws a text wider than its element on a background and frame grown to the text. The maintainer (2026-12-13) keeps the size of the frame as given: the text is drawn in full, centered on the element, beyond the border of the frame; GUI.md says so.
   - **notes:** A text wider than its button, slider or label is drawn in full beyond the frame, which keeps the size given by the location, with a thin halo in the background color so that it stays readable on the scene.

@@ -9274,3 +9274,78 @@ Done by a sub-agent in a worktree (wt_rg4109, branch rg4109, venvP314):
   AddSlider, AddLabel), the revisions.md entry of #4124 now describing the text beyond the frame (#4124, #4139).
 - Gates (venvP314): build ok; regenerate clean (only line-ending churn, which git normalizes); runTestSuite --parallel:
   ALL 608 TestModel and 134 MINI EXAMPLE tests successful; pytest and checkAll see the report.
+
+<a id="rg6-52"></a>
+### RG6.52 — The icon bar settings in visualizationSettings.iconBar, the icon bar not in images by default (2026-12-13, #4143)
+
+Done by a sub-agent in a worktree (wt_rg652, branch rg652, venvP312), 2026-12-13:
+
+- **Found**: the icon bar had four settings in `visualizationSettings.general` (`iconBarScaling` 0.7,
+  `iconBarFoldDistance` 20 px, `iconBarTimeout` 300 ms, `iconBarStartTime` 5000 ms), and one flag,
+  `general.iconBarAndControlsInImages` (default False), put both the icon bar and the buttons, sliders and labels into
+  the saved images of the window (OpenGL: drawn before `SaveImage`) and the controls into the images the raytracer
+  makes without a window (`Raytracer`, `RTS.isCalledFromMainThread`). The scopes were in every image anyway.
+- **Deprecation mechanism**: a deprecated member (`cFlags=SFDeprecated`, `deprecated=Deprecated(since, expires)`,
+  description = new path from the top structure) forwards to ONE target, also into another group (C++ getter/setter
+  through `backlink`, the dictionary list of `DictionariesGetSet.h` for `SetDictionary`, the deprecation page, the
+  stubs, `exudev scripts`). The generator drops a member at the first regeneration in its expiry year
+  (`expDate <= yearStr` in `structureHeaderEmitter.py`), so `Deprecated('1.14.363', 2028)` keeps the names through
+  2027 - one year; with 2027 they would be gone in January 2027.
+- **Done**: new group `visualizationSettings.iconBar` (`VSettingsIconBar`): `scaling`, `foldDistance`, `timeout`,
+  `startTime`, `showInImages` (default False); and `visualizationSettings.controls` (`VSettingsControls`) with
+  `showInImages` (default True). `general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout`,
+  `iconBarStartTime` forward to `iconBar.*`; `general.iconBarAndControlsInImages` forwards to `iconBar.showInImages`
+  only - the mechanism has one target; the controls are in the images by default now, so `True` gives the images as
+  before, and `False` (the former default) now has the controls in the images, which is the intended new default.
+  `view0..3.window.showIconBar` stays per view; its description says the look and timing are those of `iconBar`.
+  `GlfwRenderer::Render` draws the controls and the icon bar each before or after `SaveImage` by its own flag; the
+  raytracer draws the controls with `controls.showInImages`.
+- Uses updated: `GlfwClientExtended.cpp`, `GlfwClient.h` (comment), `Raytracing.cpp`, the descriptions of
+  `AddButton/AddSlider/AddLabel`, `docs/manual/GUI.md` (icon bar, scopes, controls, software rendering),
+  `docs/dev/internals/scope.md`, `journalBearingDemo.py` (its `iconBarAndControlsInImages = True` removed: the
+  controls are in the images by default, the icon bar is no longer wanted there), `revisions.md` (What can break).
+- Test: `rendererControlsTest.py` switches `controls.showInImages` (defaults checked; the plain raytraced image now
+  with `controls.showInImages = False`); `test_iconBar.py` +2 tests: the defaults of `iconBar`/`controls`, each former
+  name forwards both ways, warns once per session (after `exu.special.deprecations.Reset()`), is counted twice in
+  `exu.diagnostics.deprecation.counts`, and `SetDictionary({'general': {'iconBarTimeout': 777}})` reaches
+  `iconBar.timeout`. The icon bar itself is drawn by OpenGL into a window only, so "icon bar in the image" is not
+  testable without a window. `parameterConversionReference.txt` re-recorded (the members moved from
+  `VisualizationSettings.general` to `.iconBar`/`.controls`, 9+/4-).
+- Gates (venvP312): build OK; regenerate clean after commit; `runTestSuite.py --parallel` ALL 609 TestModel and 134
+  mini example tests successful, no reference value changed; pytest -q in python/testing 2486 passed, 20 skipped, 0 failed; `checkAll.py` only the known
+  solver.py `__all__` order.
+
+<a id="rg6-53"></a>
+### RG6.53 — visualizationSettings.controls: the look of WindowControls, the controls and scopes in images (2026-12-13, #4144)
+
+Done by a sub-agent in a worktree (wt_rg652, branch rg652, venvP312), 2026-12-13:
+
+- **Found**: `WindowControls.__init__(columnWidth=0.3, rowHeight=0.07, top=0.25, fontSize=14)` and in `_Location` a
+  hard-coded left edge 0.01 and gap 0.01; `SC.renderer.AddButton/AddSlider/AddLabel` had `fontSize=12.` and colors
+  None -> `RendererControls::Control` defaults `[0,0,0,1]` and `[0.85,0.87,0.9,0.8]`. `RendererControls` hard-codes
+  the frame (0.45 of the background), the pressed shade (0.75), track and knob proportions - internal geometry, not
+  offered as settings. The scopes were in every image (OpenGL `RenderScopes` before `SaveImage`, the raytracer always).
+- **Done**: `visualizationSettings.controls` (`VSettingsControls`, beside `showInImages` of RG6.52): `fontSize` (14),
+  `textColor` ([0,0,0,1]), `backgroundColor` ([0.85,0.87,0.9,0.8]), `left` (0.01), `top` (0.25), `columnWidth` (0.3),
+  `rowHeight` (0.07), `rowGap` (0.01). The five lengths are `TReal` (double), so that the positions of
+  `WindowControls` stay the former ones to the bit (float32 0.07 would shift every row by 3e-10 and break the exact
+  check of rendererControlsTest). `MainRenderer::AddControl` fills a missing `fontSize`, `color`, `backgroundColor`
+  from `controls` when the element is added (the arguments of AddButton/AddSlider/AddLabel `fontSize` now `float |
+  None`, default None); `WindowControls(columnWidth=None, rowHeight=None, top=None, fontSize=None, left=None,
+  rowGap=None)` reads the settings when an element is added (`_Setting`); a given argument wins.
+  `controls.showInImages` now also covers the scopes: OpenGL draws `RenderScopes` after `SaveImage` with False (the
+  overlay projection is still set there), the raytracer leaves them out of the images made without the window; a
+  window with the raytracer keeps them in its frames (OpenGL does not draw over the raytraced frame), as documented.
+- **Look**: all examples use WindowControls with font 14 and the former geometry -> unchanged (raytraced images of a
+  default and a changed `controls` checked). The only change: a direct `AddButton/AddSlider/AddLabel` without
+  fontSize has 14 instead of 12 points (no example does this; revisions.md says so).
+- Docs: GUI.md (scopes, look of the elements, WindowControls column), internals/scope.md, the descriptions of
+  AddButton/AddSlider/AddLabel and the docstring of WindowControls; revisions.md (What is new).
+- Test: rendererControlsTest.py - the scopes (a ground node with a stored position sensor, scope0) are in the
+  raytraced image with `controls.showInImages` and not without; an element added without look takes `controls`
+  (14/black/grey before, 20/red/blue after changing the settings), a given look wins; a WindowControls column from
+  `controls` (left 0.05, top 0.1, rowGap 0.03, columnWidth 0.2) with its `rowHeight` argument 0.1 and fontSize 20 from
+  the settings. Result unchanged (-0.5). `parameterConversionReference.txt` re-recorded (+3 rows for the new members).
+- Gates (venvP312): build OK; regenerate clean after commit; `runTestSuite.py --parallel` ALL 609 TestModel and 134
+  mini example tests successful, no reference value changed; pytest -q in python/testing 2486 passed, 20 skipped, 0 failed; `checkAll.py` only solver.py
+  `__all__` order.

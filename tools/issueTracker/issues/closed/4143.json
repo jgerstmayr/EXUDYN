@@ -2,10 +2,14 @@
   "number": 4143,
   "title": "visualizationSettings.iconBar: the settings of the icon bar in their own group, not in saved images by default",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "The settings general.iconBarScaling, iconBarFoldDistance, iconBarTimeout and iconBarStartTime move into a group visualizationSettings.iconBar; general.iconBarAndControlsInImages is split: the icon bar in images (iconBar, default False) and the controls and scopes in images (controls, default True, see the controls group). The former names exist in 1.14.6 and are deprecated for one year, pointing to the new ones. Maintainer's request 2026-12-13.",
   "dateRaised": "2026-12-13",
-  "deadline": "2027-06-11"
+  "deadline": "2027-06-11",
+  "dateResolved": "2026-12-13 12:58",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The settings of the icon bar are visualizationSettings.iconBar (scaling, foldDistance, timeout, startTime, showInImages), and general.iconBarAndControlsInImages is split into iconBar.showInImages (default False) and controls.showInImages (default True, the buttons, sliders and labels in the images); the former general.iconBar* names are deprecated until 2028.",
+  "resolvedInVersion": "1.14.364"
 }

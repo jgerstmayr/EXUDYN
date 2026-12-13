@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.363.dev1
+- Exudyn version = 1.14.365.dev1
 - last change = 2026-12-13
 - Number of issues = 4147
-- Number of resolved issues = 4116 (363 in current version)
+- Number of resolved issues = 4118 (365 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12615,12 +12615,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-13
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Journal bearing drawing: the film transparent like the pressure, one transparency setting, a gap between the film ring and the pressure hill (#4145)
   - description: The white (cavitated) part of the oil film is drawn opaque while the pressure colors are transparent; one setting connectors.journalBearings for the transparency of the film and the pressure; the color ring of the film and the pressure hill show depth fighting (also in the raytracer), so a relative gap between the rings, a setting with the default about 0.01. Maintainer's request 2026-12-13.
-  - date raised: 2026-12-13
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` visualizationSettings.controls: the look of WindowControls (font size, element height, position, gap) and the controls and scopes in images (#4144)
-  - description: A group visualizationSettings.controls for the buttons, sliders and labels of WindowControls: whether the controls and the scopes are in saved and raytraced images (default True), the defaults of the font size, of the element height and width, of the position offset and of the vertical gap, which WindowControls takes where its arguments are not given. Maintainer's request 2026-12-13.
-  - date raised: 2026-12-13
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` visualizationSettings.iconBar: the settings of the icon bar in their own group, not in saved images by default (#4143)
-  - description: The settings general.iconBarScaling, iconBarFoldDistance, iconBarTimeout and iconBarStartTime move into a group visualizationSettings.iconBar; general.iconBarAndControlsInImages is split: the icon bar in images (iconBar, default False) and the controls and scopes in images (controls, default True, see the controls group). The former names exist in 1.14.6 and are deprecated for one year, pointing to the new ones. Maintainer's request 2026-12-13.
   - date raised: 2026-12-13
 - `DOCU` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` GetGraphicsData leaves out the sensor traces (#4142)
   - description: Found in RG4.105 (2026-12-13): the trace lines of visualizationSettings.sensors.traces are added only inside the raytracer and the OpenGL renderer, not to the graphics data, so SC.renderer.GetGraphicsData(), described as what the renderer would draw, has no traces and a test must count pixels of a raytraced image. Either add the trace lines (items \[-1, 0, code\]) or say in the description that they are not included.
