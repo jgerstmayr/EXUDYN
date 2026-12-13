@@ -137,7 +137,7 @@ iteration.
 
 - `temperature`: one prescribed temperature per mesh node, or empty; not with `temperatureNodeNumber`.
 - `dataNodeNumbers`: for a material with a history, one `NodeGenericData` per element in the order of the rows of
-`elementNodes`, if a material has a history, each with `mbs.GetMaterialHistorySize(material)` values of the
+`elementNodes`, each with `mbs.GetMaterialHistorySize(material)` values of the
 material of its element per integration point of the element, none for a material without (section
 [](#sec-theory-solids-history)). The data nodes are nodes of the object after the mesh nodes; the mesh node
 numbers of the markers, the outputs and `elementNodes` count only the mesh nodes. A material with a history is

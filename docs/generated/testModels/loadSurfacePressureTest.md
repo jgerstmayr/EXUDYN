@@ -16,7 +16,8 @@ You can view and download this file on Github: [loadSurfacePressureTest.py](http
 #           while Follower changes the forces, and its analytic Jacobian agrees with the numerical Jacobian of the
 #           whole system; (3) the static solve with numberOfLoadSteps = 4: the parameter pressure is scaled by the
 #           load factor, the loadUserFunction is not; GetLoadValues gives the pressure; (4) refused at Assemble:
-#           BodyFixed on ObjectSolidFEM, a marker that is not a surface, and an ObjectFFRFreducedOrder. The result
+#           BodyFixed on ObjectSolidFEM, a marker that is not a surface, and Follower on an ObjectFFRFreducedOrder,
+#           which takes BodyFixed only. The result
 #           is the number of failed checks plus the final displacement of the face under the user function.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)

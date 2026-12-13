@@ -135,7 +135,8 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
                                   nodeNumbers, colors, initialTemperature, parameters)
     return [oMesh, list(nodeNumbers)]
 
-#the criterion counted against the zero-energy modes of the stiffness, see docs/dev/design/solidElements.md (#3992)
+#the criterion counted against the zero-energy modes of the stiffness, see docs/dev/internals/solidTetrahedra.md
+#section 10 (#3992)
 def _WarnHex20InRows(fem, elements):
     """warn about the Hex20 elements of CreateSolidFEM with the reduced rule that have a neighbour across a face in
     fewer than two of their three local directions - a single element, a row of elements one element thick in two
@@ -276,20 +277,21 @@ def CreateSolidElementsFromFEM(mbs, objectSolidFEM, elements=None, point=None, a
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def InitialStressFromFunction(mbs, objectNumber, function):
-    """the initial stress of an ObjectSolidFEM or ObjectSolidTetrahedron from a stress field given by a function of the
-    reference position, evaluated once at the integration points of the object, in the form of its parameter
-    initialStress
+    """the initial stress of an ObjectSolidFEM, ObjectSolidTetrahedron or ObjectSolidElement from a stress field given
+    by a function of the reference position, evaluated once at the integration points of the object, in the form of
+    its parameter initialStress
 
     Args:
         mbs: the system of the object, after mbs.Assemble(), as the points are those of the object
-        objectNumber: the number of an ObjectSolidFEM or ObjectSolidTetrahedron
+        objectNumber: the number of an ObjectSolidFEM, ObjectSolidTetrahedron or ObjectSolidElement
         function: function(position, point), of the reference position of an integration point (numpy array of 3, global
             coordinates of the reference configuration) and its number, the row of initialStress; it returns the stress
             there as a 3 x 3 matrix or as 6 values in Voigt form [xx, yy, zz, yz, xz, xy]; or a constant stress, as 3 x 3 or 6 values
 
     Returns:
-        for ObjectSolidFEM a numpy array of one row of 6 values per integration point, for ObjectSolidTetrahedron a list of 6
-        values per point; set it with mbs.SetObjectParameter(objectNumber, 'initialStress', ...) and assemble again
+        for ObjectSolidFEM a numpy array of one row of 6 values per integration point, for ObjectSolidTetrahedron and
+        ObjectSolidElement a list of 6 values per point; set it with
+        mbs.SetObjectParameter(objectNumber, 'initialStress', ...) and assemble again
 
     Example:
         #a hoop stress of 1e6 Pa in a ring about the z axis
@@ -312,7 +314,7 @@ def InitialStressFromFunction(mbs, objectNumber, function):
         stress = np.array([Voigt(function(position, point)) for (point, position) in enumerate(positions)])
     else:
         stress = np.tile(Voigt(function), (len(positions), 1))
-    if mbs.GetObject(objectNumber)['objectType'] == 'SolidTetrahedron':
+    if mbs.GetObject(objectNumber)['objectType'] in ('SolidTetrahedron', 'SolidElement'):
         return list(stress.flatten())
     return stress
 

@@ -1,6 +1,6 @@
 # The solid elements inside
 
-How `ObjectSolidFEM` (a mesh of one element type), `ObjectSolidTetrahedron` (one tetrahedron) and `ObjectSolidElement` (one
+How `ObjectSolidFEM` (a mesh of one or several element types), `ObjectSolidTetrahedron` (one tetrahedron) and `ObjectSolidElement` (one
 hexahedron, wedge or pyramid) compute: the shared element kernel, the integration, the materials and their history,
 the outputs, the surface pressure, the parallel tasks, the heat equation of the mesh, the element types beyond the
 tetrahedra and meshes of several types, the decisions and the measurements. For whoever changes these objects; the theory a user needs is the manual section
@@ -153,7 +153,8 @@ directions to 1e-11 for ObjectANCFCable2D, ObjectBeamGeometricallyExact2D and Ob
 
 One mesh of $10^5$ elements is one item; it gives the system several tasks instead (#3530):
 `CObject::NumberOfTasks`, `ComputeODE2LHSTask`, `ComputeJacobianODE2Task`, `CObjectBody::ComputeMassMatrixTask`, one
-task per `elementsPerTask` elements (default 64), put into the task lists of {doc}`parallelRegions` like items. The
+task per `elementsPerTask` elements (default 64; in a mesh of several types the cost of that many elements of the
+mean cost, points x nodes^2 each), put into the task lists of {doc}`parallelRegions` like items. The
 Jacobian and the mass matrix are appended as element triplets (900 per TET10), not summed into a fixed pattern: the
 factorization costs 60-80 percent of a step and the Jacobian 2-7 percent, so a pattern did not pay. Single elements
 are items of the loops as they are.
@@ -290,16 +291,18 @@ rules of each type are on the item page; here what is behind them.
   the same stiffness. Its triangles are linear and its base bilinear, conforming with Tet4 and Hex8; the faces are
   those of C3D5, orientation included.
 - **What stays with the tetrahedra**: the history (J2, Maxwell, a `MaterialSolidUser` with history variables), the
-  history output are refused at `Assemble` with a message naming the type; the element would need a data node per
-  element as `ObjectSolidTetrahedron` (`docs/dev/design/FEMredesign.md`). Thermal strain from prescribed temperatures,
+  history output are refused at `Assemble` with a message naming the type (`SolidElementInfo`), in `ObjectSolidElement`
+  and per element in `ObjectSolidFEM` (#4168). Thermal strain from prescribed temperatures,
   the user law without history, mean dilatation, initial stress, the distributed loads and the outputs at positions,
   nodes and points work per type. The heat equation of `ObjectSolidFEM` takes every type (section 9: the conduction
   by the gradients and weights of the element, `LumpedVolumes` and `FaceMassMatrix` by the node count), also across
   the types of one mesh; a single element takes no temperature node.
-- **Meshes of one and of several types**: `ObjectSolidFEM` takes the elements of any one type, the type from the
-  number of columns of `elementNodes`; its loops were written with the node count and the point count of the type
-  (strides `e * nPoints * nNodes * 3`, `e * nNodes * nNodes`, `e * (3 nNodes)^2`), so only the checks, the rule
-  (`enforceFullIntegration`) and the refusal of the history for the other types are per type.
+- **Meshes of one and of several types**: `ObjectSolidFEM` takes the elements of any mix of types, the type of an
+  element from the entries of its row of `elementNodes` before the -1 padding (`RowNodeCount`); every loop takes the
+  nodes, the points and the starts of the data of its element from `Layout(e)` - in a mesh of several types the
+  `ElementLayout` per element, in a mesh of one type the strides of one element (`uniformLayout`), with the results
+  of a mesh of one type to the bit and its speed within a few percent (#4075); the checks, the rule
+  (`enforceFullIntegration`) and the refusal of the history are per element and type.
   `CreateSolidFEM` adds one `ObjectSolidFEM` for a mesh of one type or of several, its `elementNodes`
   `GetSolidElements(elementSet, padded=True)` - the rows the element numbers, so `convectionFaces` and the faces of
   `GetSolidElementFaces` fit it, and its nodes the mesh nodes of its elements in the order of the mesh -, its

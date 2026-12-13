@@ -330,49 +330,26 @@ poses of the interfaces, a new superelement beside `ObjectFFRFreducedOrder`.
 
 ### S7. `ObjectSolidFEM` of several element types (built 2026-12-12, RG15.11)
 
-Built in the sub-steps RG15.11.1 to RG15.11.5 after the evaluation of RG15.11 (log of revision 1.15), with these
-differences to the sketch below: no `elementTypes` parameter (the type is the number of entries before the -1 padding);
-the elements in the order given; a mesh of one type keeps the strides of one element, the per-element offsets are for a
-mesh of several types; `CreateSolidFEM` creates one object of any mix and no `ObjectSolidElement`;
-`CreateSolidTetrahedraFromFEM` became `CreateSolidElementsFromFEM`; a history material is still for the tetrahedra
-only (RG15.11.6). The user documentation is FEMsolids.md, section *A mesh of several element types*.
+One `ObjectSolidFEM` holds a mesh of all seven types, so that the superelement markers, the interfaces of a reduced
+body and the outputs see the whole mesh. As built (RG15.11.1 to RG15.11.5, #4068, #4075, #4080, #4086, #4062):
+- `elementNodes` has the columns of the largest element, the rows of the smaller elements padded with -1; the type of
+  an element is the number of its entries before the padding (no parameter `elementTypes`); the elements in the order
+  given. The padding was kept against blocks per type or a flat list (RG15.11.9): its memory is small against the data
+  of an element.
+- Per element its nodes, its points and the starts of its data (`ElementLayout`); a mesh of one type keeps the strides
+  of one element (`uniformLayout`), so its results stay the same to the bit and its speed within a few percent; the
+  parallel tasks split the elements by their cost, points x nodes^2.
+- A nonzero `numberOfIntegrationPoints` must be a rule of every type of the mesh; `initialStress`, the history and the
+  outputs at the points by the point offsets of each element; `convectionFaces` with the faces of the type of the
+  element; the materials per element independent of the type.
+- `FEMmodel.GetSolidElements(padded=True)` gives the padded matrix; `CreateSolidFEM` creates one object of any mix,
+  `CreateSolidElementsFromFEM` single elements of any type on its nodes; `ComputeMassAndStiffnessMatrices`,
+  `ComputePostProcessingModes` and `MeshNodalOutputs` take any mix. `ObjectSolidElement` objects built by hand stay as
+  they are.
+- A material with a history is for the tetrahedra only (#4168).
 
-
-Written 2026-12-08 by decision 1 of solidElements.md: Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 are built first as
-the single element `ObjectSolidElement`; a mesh of these types is a set of single elements on the mesh nodes, slower
-and without markers across the types. This section sketches the later `ObjectSolidFEM` that holds an imported mesh of
-all seven types as one object, so that the superelement markers, the interfaces of a reduced body and the outputs see
-the whole mesh.
-
-**Interface.** Backward compatible: a mesh of one type keeps its rectangular `elementNodes`.
-
-| parameter | today | with several types |
-|---|---|---|
-| `elementNodes` | `MatrixI`, 4 or 10 columns | `MatrixI` with as many columns as the largest element, the rows of the smaller elements padded with -1; a numpy array with `np.full(..., -1)`, so that the user and the `FEMmodel` keep one array |
-| `elementTypes` (new) | - | `ArrayIndex`, the number of nodes per row (4, 5, 6, 8, 10, 15, 20); empty: every row has the type of the column count, as today. The number of nodes is the key of the type, as in the kernel |
-| `numberOfIntegrationPoints` | one count for all elements | 0: the default of each type; a count other than 0 must be allowed for every type present (else an error); a count per type later only if asked |
-| `initialStress` | one row per integration point, element by element | the same, the rows of an element starting at its point offset |
-| `convectionFaces` | [element, face 0..3] | [element, face of its type]; the pressure is `LoadSurfacePressure` on a surface marker |
-| `dataNodeNumbers` | one per element | the same; a material with history requires all elements to be tetrahedra (solidElements.md section 4) |
-| `materialNumbers`, `elementMaterials` | the materials, the index of each element (built 2026-12-10, #4028) | the same, independent of the type |
-| outputs at the integration points | one row per point | the same, by the point offsets |
-
-**C++ data.** Per element its number of nodes, and the offsets into the arrays of today, which are already flat:
-`pointStart[e]` (the weights, the rows of `initialStress` and of the history), `gradientStart[e]` (points x nodes x
-3), `massStart[e]` (nodes^2), `stiffnessStart[e]` ((3 nodes)^2 with `constantStiffness`); `nodeElements` encodes
-element * 20 + local node. The kernel is called with the number of nodes of the element, as `ObjectSolidElement` does;
-the element vectors and matrices have the sizes of 20 nodes (solidElements.md section 2). The parallel tasks split the
-elements by their cost (points x nodes^2) instead of their count. A mesh of one type takes the offsets of today
-(constant strides), so that a tetrahedral mesh keeps its speed and its results to the bit.
-
-**FEMmodel.** `GetSolidElements` returns the padded matrix with the types (an argument, so that its result for one
-type stays), `CreateSolidFEM` adds one object for all blocks instead of the `ObjectSolidElement` per element of
-decision 1, `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` follow; `MeshNodalOutputs` takes
-the types.
-
-**Open, for the build.** Whether `ObjectSolidElement` objects already in a model are replaced by `CreateSolidFEM`
-only (a model built by hand keeps them); the order of the elements (as given, or sorted by type internally for the
-loops); the timing of the offsets against the strides on a large Tet10 mesh.
+The user documentation is FEMsolids.md, section *A mesh of several element types*; the inside
+[internals/solidTetrahedra.md](../internals/solidTetrahedra.md) section 10.
 
 ---
 
