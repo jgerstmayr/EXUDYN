@@ -640,7 +640,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=TFloat2,
             pythonName='pressureRange',
             defaultValue='Float2({0.f,0.f})',
-            description=r'`[pmin, pmax]` the range of the pressure colors; both 0: automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]'),
+            description=r'`[pmin, pmax]` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]'),
         ],
     ))
 

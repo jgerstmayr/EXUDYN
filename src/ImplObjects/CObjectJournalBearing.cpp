@@ -5,8 +5,10 @@
 *				  rate and the angular velocity of the journal about the axis, both relative to the bearing
 *				- the force of the film: the infinitely short bearing (Ocvirk) or the infinitely long bearing
 *				  (Sommerfeld), over the region of positive pressure or the fixed pi-film of Flores, Ambrosio, Claro,
-*				  Lankarani, Koshy (2009), and the friction torque of the film, Utilities/JournalBearingFilm.h; a penalty
-*				  contact beyond the clearance; or the force and the torque of the forceUserFunction
+*				  Lankarani, Koshy (2009), and the friction torque of the film, Utilities/JournalBearingFilm.h; the asperity
+*				  contact with friction below the transition gap; or the force and the torque of the forceUserFunction
+*				- the viscosity of a temperature and the lumped thermal model of the optional temperatureNode
+*				- the drawing with the clearance magnified, the film and the pressure hill
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-07
@@ -177,7 +179,7 @@ void CObjectJournalBearing::GetOutputVariableConnector(OutputVariableType variab
 		Real pMax = 0.;
 		Real thetaPMax = 0.;
 		Real sideFlow = 0.;
-		if (parameters.activeConnector && !parameters.forceUserFunction)
+		if (HasFilmModel())
 		{
 			ExuJournalBearing::MaximumPressure(film, motion, pMax, thetaPMax);
 			sideFlow = ExuJournalBearing::SideFlow(film, motion);
@@ -220,7 +222,7 @@ Real CObjectJournalBearing::GetViscosity(ConfigurationType configuration) const
 	if (vogel[0] == 0.) { return parameters.viscosity; }
 	Real temperature = GetTemperature(configuration);
 	CHECKandTHROW(temperature > vogel[2], "ObjectJournalBearing: the temperature " + EXUstd::ToString(temperature) +
-		" is not above C = " + EXUstd::ToString(vogel[2]) + " of viscosityTemperature = [A, B, C], where the viscosity of Vogel is defined", ExudynValueError);
+		" K is not above C = " + EXUstd::ToString(vogel[2]) + " K of viscosityTemperature = [A, B, C], where the viscosity of Vogel is defined", ExudynValueError);
 	return ExuJournalBearing::VogelViscosity(vogel[0], vogel[1], vogel[2], temperature);
 }
 
@@ -234,7 +236,7 @@ void CObjectJournalBearing::ComputePowerLossAndSideFlow(const MarkerDataStructur
 	ComputeBearingForce(markerData, eccentricity, eccentricity_t, radial, force, torque, motion, angularVelocity, &contact);
 	powerLoss = contact.filmPowerLoss + contact.powerLoss;
 	sideFlow = 0.;
-	if (parameters.activeConnector && !parameters.forceUserFunction)
+	if (HasFilmModel())
 	{
 		sideFlow = ExuJournalBearing::SideFlow(GetFilm(markerData.GetConfiguration()), motion);
 	}
@@ -322,8 +324,8 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 
 	//the pressure over the region of the film [theta1, theta1 + pi], theta from the largest gap, positive about the axis,
 	//the direction u(theta) = -(cos(theta) u_r + sin(theta) u_t); the cavitated rest without pressure
-	const bool hasPressure = parameters.activeConnector && !parameters.forceUserFunction;
-	const ExuJournalBearing::Film film = cItem->GetFilm();
+	const bool hasPressure = cItem->HasFilmModel();
+	const ExuJournalBearing::Film film = cItem->GetFilm(markerData.GetConfiguration()); //the viscosity of the state drawn, as the force
 	const Vector3D tangent = axis.CrossProduct(radial);
 	const Index nHalf = EXUstd::Maximum((Index)2, (settings.pressureTiling[0] + 1) / 2); //facets over each half
 	const Index nLength = EXUstd::Maximum((Index)1, settings.pressureTiling[1]);

@@ -743,7 +743,7 @@ class VSettingsJournalBearings:
     gapMagnification: float
     """the factor :math:`k` by which the clearance :math:`c` and the eccentricity are drawn: the journal at the center of the bearing plus :math:`k` times the eccentricity, with the radius :math:`R_B - k c`; :math:`k` is at least 1 and limited so that this radius is at least :math:`0.3 R_B`; the body graphics of the journal stay where they are, the user switches them off."""
     pressureRange: Tuple[float,float]
-    """``[pmin, pmax]`` the range of the pressure colors; both 0: automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]."""
+    """``[pmin, pmax]`` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]."""
     pressureScale: float
     """the height :math:`s` of the pressure hill per pressure; 0: automatic, the largest pressure drawn as :math:`0.5 R_B` [SI:m/Pa]."""
     pressureTiling: Tuple[int,int]

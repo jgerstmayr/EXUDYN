@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-13  02:18:12 (last modified)
+* @date         2026-12-13  03:38:20 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -146,6 +146,12 @@ public: // AUTO:
     ExuJournalBearing::Film GetFilm(ConfigurationType configuration = ConfigurationType::Current) const
     {
         return ExuJournalBearing::Film{ parameters.journalRadius, parameters.bearingRadius - parameters.journalRadius, parameters.bearingLength, GetViscosity(configuration), parameters.bearingModel, parameters.filmBoundary };
+    }
+
+    //! AUTO:  true if the film of the built-in model acts: the connector is active and has no forceUserFunction; else there is no pressure, side flow or largest pressure
+    bool HasFilmModel() const
+    {
+        return parameters.activeConnector && !parameters.forceUserFunction;
     }
 
     //! AUTO:  the temperature of the film: the coordinate of the temperatureNode in the configuration, else the parameter temperature

@@ -252,7 +252,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBear
 (sec-machines-journalbearingstate)=
 ## Function: JournalBearingState
 
-[`JournalBearingState(mbs, objectNumber, configuration = exu.ConfigurationType.Current, nTheta = 360)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L1356)
+[`JournalBearingState(mbs, objectNumber, configuration = exu.ConfigurationType.Current, nTheta = 360)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L1362)
 
 - **function description**: The state of an ObjectJournalBearing for teaching and evaluation: its parameters, its outputs - the values of the output Info among them -, the pressure in the midplane over the circumference, and the steady closed forms at the current eccentricity ratio and load. The pressure is computed by exudyn.cUtilities.JournalBearingPressure, the function the item uses.
 - **input**:

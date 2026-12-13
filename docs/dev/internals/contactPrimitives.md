@@ -249,6 +249,13 @@ journal relative to the bearing about the axis; tilt is not considered.
   definition (`ItemOutputVariable(..., components=[(name, description)])`), from which the generator writes
   `GetOutputVariableComponentNames` of the C object and `outputVariableComponentNames` of `exudyn.types`; a scope takes
   them by `CSensor::ComponentNamesOrDefault`, PlotSensor from `exudyn.types`, when the sensor has no `componentNames`.
+  `exudyn.machines.JournalBearingState` takes the order of the values from `exudyn.types` as well.
+- The drawing (#4117), `VisualizationObjectJournalBearing::UpdateGraphics` with `connectors.journalBearings`: the force
+  and the film from the visualization state (`VisualizationMarkerData`, the viscosity of its temperature), the region of
+  the film from `FilmStart`, the pressure at the samples from `MidplanePressure` - the functions of the force; colors by
+  `EncodeContourColor` in the range of the bearing, whose color bar `GraphicsData::SetItemColorBar` joins over the
+  bearings (a string literal as the key, read by the render thread without a lock). `HasFilmModel()` - active and
+  without `forceUserFunction` - decides for Info, the side flow and the drawing whether there is a pressure.
 - Finite bearings are not built in: `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity,
   angularVelocityJournal, angularVelocityBearing, axisBearing, axisJournal)` replaces model and contact and returns the
   force and the torque on the journal; the bearing gets the negative force and torque with the moment of the offset.
@@ -303,7 +310,10 @@ journal relative to the bearing about the axis; tilt is not considered.
 | `capsulePrimitiveContactTest.py` | capsules parallel, crossed, on a cap, on a side; sphere, capsule, cylinder, cone on a box on 1, 2, 3, 3 points; graphics.Capsule |
 | `contactPlasticityTest.py` | elastic and plastic cube with pull-off force against closed forms |
 | `contactUserFunctionTest.py` | Python and symbolic user functions against the law |
-| `journalBearingTest.py` | the closed-form equilibrium of the short bearing, floating journals in both directions, the user function, the dry contact |
+| `journalBearingTest.py` | the closed-form equilibrium of the short bearing, floating journals in both directions, a turning bearing, the user function, the dry contact |
+| `journalBearingFilmTest.py` | the closed forms of `ZeroPressure` against a quadrature of the positive pressure; the steady state of `FixedPiFilm`; a journal dropped onto the film |
+| `journalBearingTorqueTest.py` | the friction torque against Petroff and a quadrature, Info against the steady closed forms and `JournalBearingState`, the default names of Info in the legends, the angular momentum of free bodies |
 | `journalBearingMixedFrictionTest.py` | the asperity contact against its law, the momenta of free bodies, the Stribeck curve of a run-up |
 | `journalBearingTemperatureTest.py` | Vogel fitted to an oil, the side flow against its quadrature, the thermal ODE against its solution, a heated bearing |
+| `journalBearingDrawingTest.py` | the graphics data of the defaults unchanged, the triangles of the film and the pressure hill, raytraced images of the magnified gap and the hill |
 | `createPrimitiveContactsTest.py`, `contactPrimitivesTableTest.py` | the Create functions; all primitive contacts on a shaken table |

@@ -3289,7 +3289,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsJournalBearings& data) 
     d["value"] = EPyUtils::ToPythonMember(data.pressureRange);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{2};
-    d["description"] = "`[pmin, pmax]` the range of the pressure colors; both 0: automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]";
+    d["description"] = "`[pmin, pmax]` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]";
     structureDict["pressureRange"] = d;
 
     d = py::dict(); //reset local dict

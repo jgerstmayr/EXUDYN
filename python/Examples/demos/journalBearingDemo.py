@@ -8,7 +8,7 @@
 #           locus tan(beta) = pi sqrt(1-eps^2)/(4 eps)). The ObjectJournalBearing is the infinitely short bearing with
 #           the moving boundary of the film (filmBoundary ZeroPressure), the friction torque of the film and the
 #           asperity contact with friction below the transition gap of 3 um (mixed friction), so the Stribeck curve
-#           follows from the model. The item draws the bearing in 3D, the gap 300 times magnified, the film and the
+#           follows from the model. The item draws the bearing in 3D, the gap 500 times magnified, the film and the
 #           pressure hill colored by the pressure (connectors.journalBearings); the theory lines and the path of the
 #           drawn journal center are added. The scopes show the locus against the theory lines (Guembel, short, long),
 #           the eccentricity ratio over the Sommerfeld number and the attitude angle over the eccentricity ratio, from
