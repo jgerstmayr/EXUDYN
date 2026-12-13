@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.376.dev1
 - last change = 2026-12-13
-- Number of issues = 4149
+- Number of issues = 4155
 - Number of resolved issues = 4129 (376 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` interactive.controls.offset moves the controls live, CTRL+left drag moves them with the mouse (#4154)
+  - description: Maintainer 2026-12-13, from the proposal of RG6.53.1 (\#4147): interactive.controls.offset \[dx, dy\], relative to the window, added by the renderer to every element at every frame (OpenGL, raytracer, mouse hit-test), so that a script or the settings dialog moves the column live; dragging with CTRL + left mouse button over an element moves all elements by writing the offset. The settings that act only when WindowControls adds an element (left, top, columnWidth, rowHeight, rowGap) say so in a short NOTE. The column laid out by the C++ is not done.
+  - date raised: 2026-12-13
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` connectors.journalBearings: the bases of the journal and of the bearing at their drawn, magnified positions (#4153)
+  - description: Maintainer 2026-12-13: the node basis of the journal is drawn at its real position, off the drawn journal with gapMagnification; the bearing drawing gets showBasisJournal and showBasisBearing (default False) and basisSize (as nodes.basisSize), drawing a basis at the center of the drawn journal (at the magnified displacement) and at the center of the bearing cylinder.
+  - date raised: 2026-12-13
+- `CHECK` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the friction below the transition gap moves the journal less to the side than expected (#4152)
+  - description: Maintainer 2026-12-13, journalBearingDemo.py: with a larger contact stiffness and the friction of the bearing, which acts below the transition gap, the journal moves to the left by the friction as expected, but much less than expected: at eps about 0.98, 5 rpm and the Stribeck friction mu = 0.08 the friction does not dominate; frictionProportionalZone does not change it. Check whether that is expected (the share of the hydrodynamic and of the contact force at that eps and speed, the friction force and torque, its direction and its point of action) or whether the terms of the friction force or torque are wrong.
+  - date raised: 2026-12-13
+- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The Green-Lagrange strain of the solids from the displacement gradient, without the round-off of F^T F - I (#4151)
+  - description: Found in RG16.17.4.2 (\#4106, 2026-12-13): MaterialSolid::Stress forms E = 1/2 (F^T F - I), which leaves an absolute strain error of about eps at any deformation; in the stiff modal rows of an enriched reduced basis (steel spin-up) the residual floor is about 1e-8, so Newton with the default absolute tolerance 1e-10 needs 21.4 s instead of 0.48 s (1e-6, the same motion). E = 1/2 (H + H^T + H^T H) with H the displacement gradient avoids the cancellation; for all solid elements and materials, the results moving at round-off. Maintainer 2026-12-13: raise it.
+  - date raised: 2026-12-13
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` Newton's absolute tolerance at the round-off level of stiff reduced coordinates (#4106)
   - description: With an enriched reduced basis (modal derivatives, nonlinear snapshots) the default newton.absoluteTolerance 1e-10 lies at the round-off of the residual of the stiff coordinates: the spin-up of ffrfSpinUpSolidTest took 27 s (6398 steps, 13289 Jacobians) against 0.73 s with 1e-6, the same result. A tolerance scaled to the stiffness (or the size) of the coordinates would remove the need to set it by hand; the tests set 1e-6 now.
   - date raised: 2026-12-12
@@ -12679,3 +12691,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` exudev generate with --no-conda names the generator environment instead of the running one (#4150)
+  - description: Found in RG4.110 (2026-12-13): with --no-conda, exudev generate labels its step with runner.generatorEnvironment, while it runs in the current environment; Minimal() has the corrected label.
+  - date raised: 2026-12-13
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` exudev crashes printing a linker message that the console code page cannot encode (#4149)
+  - description: Found in RG4.110 (2026-12-13): with the output of exudev redirected to a file on Windows, a linker message with a character that cp1252 cannot encode (the German 'aufgeloest' of MSVC, arriving as U+FFFD) raises UnicodeEncodeError in the print of the driver; exudev build is affected as exudev minimal. It works with PYTHONIOENCODING=utf-8 or in a console. The driver should print the output of the tools with errors='replace' or reconfigure its streams.
+  - date raised: 2026-12-13

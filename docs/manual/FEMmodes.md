@@ -1044,7 +1044,8 @@ In a system, `CreateFFRFReducedOrderObject(..., hyperReduction=True)` adds the r
 item `ObjectReducedSolidForces` acts on the modal coordinates (the `NodeGenericODE2`) of `ObjectFFRFreducedOrder`,
 whose `stiffnessMatrixReduced` is then zero, and evaluates the sampled elements of `fem.hyperReduction` in C++ with the
 materials of the training, St. Venant-Kirchhoff or hyperelastic; its Jacobian is the analytic, symmetric tangent
-$\sum_e \xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$, and its output `PotentialEnergy` the
+$\sum_e \xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$ - 12 to 150 microseconds per sampled element and the main
+cost of a step, so that a cheaper tangent would make it faster - and its output `PotentialEnergy` the
 sampled strain energy. The interface markers of `CreateFFRFReducedOrderObject` take the rotation of the best fit of
 the interface nodes (`MarkerRotationMode.BestFit`), as the deformation of a large deflection is no longer small. The
 damping is still computed from the linear stiffness. Geometric and parametric stiffening are not combined with it: the

@@ -32,7 +32,9 @@ From the repository root, in PowerShell with `venvExuP313` active. Only the line
 upload touch a remote; each push to GitHub needs the 2FA.
 
 ### 1. Prepare
-1. All issues of the release resolved, the working tree clean, `exudev build --complete` green.
+1. All issues of the release resolved, the working tree clean, `exudev build --complete` green, and `exudev minimal`
+   green: the minimal source list of `sources.json` links (a build in a scratch copy, about 1.5 minutes; `exudev
+   release` runs it as well).
 2. The release version - a decision of the maintainer ([CLAUDE.md](https://github.com/jgerstmayr/EXUDYN/blob/master/CLAUDE.md), *Ask before*):
    ```powershell
    exudev issue mode --release
