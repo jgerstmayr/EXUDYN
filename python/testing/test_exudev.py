@@ -345,3 +345,18 @@ def testTheBuildTakesTheNewestCompleteWindowsSdk(onPlatform, monkeypatch, tmp_pa
 
     onPlatform('linux')
     assert commands.WindowsSdkEnvironment(options) == {}
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def testMinimalBuildsInAScratchCopyAndReleaseRunsIt():
+    """#4140: the minimal build failed to link and nothing noticed; 'exudev minimal' builds the minimal list
+    in tmp/minimalBuild, without the fast module and without installing, and 'exudev release' runs it"""
+    options = Options(env=None, verbose=False, dryRun=True, noConda=True)
+    [copy, build, remove] = commands.Minimal(options)
+    assert copy.action is not None and remove.action is not None
+    assert build.cwd == commands.MinimalBuildDirectory() and build.argv[1:4] == ['-m', 'pip', 'wheel']
+    assert build.env['EXUDYN_MINIMAL_CPP_FILES'] == '1' and build.env['EXUDYN_COMPILE_EXUDYN_FAST'] == '0'
+    assert all(os.path.exists(os.path.join(repositoryRoot, name)) for name in commands.minimalBuildSources)
+    assert all('install' not in step.label for step in [copy, build, remove])
+    import inspect
+    assert 'Minimal(' in inspect.getsource(commands.Release)

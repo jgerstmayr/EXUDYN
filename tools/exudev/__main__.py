@@ -373,6 +373,14 @@ def BuildParsers():
 
     BuildParser(subParsers, [globalParser, versionParser, fastParser])
 
+    minimal = subParsers.add_parser('minimal', parents=[globalParser, environmentParser],
+        help='check that the minimal build links (in a scratch copy, nothing installed)',
+        description='Build the wheel of the "minimal" list of sources.json (setup.py --minimal) in a '
+                    'copy of the sources in tmp/minimalBuild, so that build/ and dist/ stay as they '
+                    'are, and install nothing. The list is kept by hand: a source missing from it '
+                    'fails at the link. About 90 s; part of "exudev release".')
+    minimal.set_defaults(function=commands.Minimal)
+
     test = subParsers.add_parser('test', parents=[globalParser, versionParser, fastParser],
         help='run the test suite (runTestSuite.py)',
         description='Run python/testing/runTestSuite.py. "--exit-code" is always passed, because '

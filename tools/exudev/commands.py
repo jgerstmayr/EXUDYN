@@ -528,6 +528,54 @@ def Build(options):
 
 
 #%%******************************************************************************************************
+#what setup.py builds from - the files of an sdist (MANIFEST.in), as they are in the working tree
+minimalBuildSources = ['setup.py', 'pyproject.toml', 'sources.json', 'version.txt', 'README.rst', 'LICENSE.txt',
+                       'MANIFEST.in', 'src', 'include', 'libs', 'python/exudyn', 'tools/generators']
+
+def MinimalBuildDirectory():
+    return os.path.join(runner.RepositoryRoot(), 'tmp', 'minimalBuild')
+
+
+def Minimal(options):
+    """Check that the minimal build links: the wheel of the 'minimal' list of sources.json, built in a
+    scratch copy of the sources, tmp/minimalBuild, so that build/ and dist/ of the repository stay as
+    they are; nothing is installed. The list is kept by hand, and a file of it that calls a source
+    missing from it fails only at the link (#4140)."""
+    root = runner.RepositoryRoot()
+    scratch = MinimalBuildDirectory()
+    environment = options.env or (RunningTarget(options)[1] if options.noConda else runner.generatorEnvironment)
+
+    def Copy():
+        shutil.rmtree(scratch, ignore_errors=True)
+        for name in minimalBuildSources:
+            source = os.path.join(root, name)
+            if os.path.isdir(source):
+                shutil.copytree(source, os.path.join(scratch, name),
+                                ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+            else:
+                os.makedirs(os.path.dirname(os.path.join(scratch, name)), exist_ok=True)
+                shutil.copy2(source, os.path.join(scratch, name))
+        return 0
+
+    def Remove():
+        shutil.rmtree(scratch, ignore_errors=True)
+        return 0
+
+    buildEnvironment = BuildEnvironment(OptionsWith(options, minimal=True, fast=False, no_parallel=False,
+                                                    unittests=False, no_glfw=False))
+
+    return [Step('copy the sources to ' + os.path.relpath(scratch, root), action=Copy,
+                 note='remove ' + os.path.relpath(scratch, root) + ', then copy ' + ', '.join(minimalBuildSources)),
+            Step('build the minimal wheel (' + environment + ')',
+                 argv=runner.InEnvironment(environment, ['python', '-m', 'pip', 'wheel', '.', '-w', 'dist',
+                                                         '--no-deps', '-v'], options),
+                 cwd=scratch, env=buildEnvironment,
+                 lineFilter=None if options.verbose else BuildProgress(['exudynCPP (minimal)'])),
+            Step('remove ' + os.path.relpath(scratch, root), action=Remove,
+                 note='only after a successful build; a failed one stays for inspection')]
+
+
+#%%******************************************************************************************************
 def Complete(options):
     """'build --complete': clean, regenerate, docs, every wheel, every test. Subtract parts with
     --no-clean, --no-docs, --no-tests, --no-install."""
@@ -764,6 +812,8 @@ def Release(options):
                   action=lambda: CheckReleaseReady(options),
                   note='issue store consistent, published pages current, working tree clean, '
                        'release named, tag ' + ReleaseTagName() + ' still free')]
+
+    steps += Minimal(OptionsWith(options, env=None))     #the minimal source list links (#4140)
 
     completeOptions = OptionsWith(options, complete=True, release_checks=True,
                                   no_clean=False, no_tests=False,
