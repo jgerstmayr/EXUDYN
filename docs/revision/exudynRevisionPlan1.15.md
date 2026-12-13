@@ -2213,9 +2213,11 @@ With #4062 (the explicit solvers and the lumped-mass inverse per body with share
 
 #4111. Decided by the maintainer 2026-12-12: the check of #4062 skips the shared coordinates that are fixed to the ground. S. Done 2026-12-12: `computeMassMatrixInversePerBody` allows bodies that share coordinates eliminated by an active CoordinateConstraint to the ground (fixed or prescribed), as the solver sets these itself; a shared free coordinate is still refused; solidFEMMixedMeshSolversTest.py with two clamped blocks (#4111). [log](exudynRevisionLog1.15.md#rg15-11-5-1) [log](exudynRevisionLog1.15.md#rg15-11-5-1)
 
-#### **OPEN_RG15.11.6** History materials for the other element types (optional)
+#### **CLOSED_RG15.11.6** History materials for the other element types (optional)
 
 S-M.
+
+Not done; closed 2026-12-13 by the maintainer as a known gap: a mesh of other element types for a history material is converted into tetrahedra (RG15.11.13).
 
 #### **CLOSED_RG15.11.7** ObjectSolidFEM checks its triangle mesh also without a temperature node
 
@@ -2244,6 +2246,10 @@ Maintainer 2026-12-12 at the merge of RG15.11.2: check the alternatives to the -
 #### **CLOSED_RG15.11.12** LoadSurfacePressure on an ObjectSolidFEM with data nodes
 
 #4088. Found in RG15.11.4: CMarkerSuperElementSurface::GetSurfaceODE2Coordinates loops over all nodes of the object, the data nodes included, so a LoadSurfacePressure on a MarkerSuperElementSurface of an ObjectSolidFEM of a history material fails at the first solve with an internal error. S. Done 2026-12-12: the surface and curve markers of superelements take only the nodes with ODE2 coordinates; the pressure on a mesh of J2 plasticity and of the heat equation in solidFEMPressureTest.py (#4088). [log](exudynRevisionLog1.15.md#rg15-11-12)
+
+#### **OPEN_RG15.11.13** A mesh of hexahedra, wedges and pyramids converted into tetrahedra (#4168)
+
+#4168. Maintainer 2026-12-13: the recommended way to use a history material with a mesh of other element types; gmsh and netgen re-mesh a geometry but do not split an existing mesh. S-M.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 

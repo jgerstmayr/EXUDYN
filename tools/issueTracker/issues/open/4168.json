@@ -1,0 +1,11 @@
+{
+  "number": 4168,
+  "title": "FEM: a mesh of hexahedra, wedges and pyramids converted into tetrahedra",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "History materials (plasticity, viscoelasticity, user laws with history) are implemented for the tetrahedra only. A mesh of other element types is converted into tetrahedra: every hexahedron, wedge and pyramid split into tetrahedra, conforming between neighbours (the face diagonals chosen by the global node numbers), linear elements into Tet4, quadratic ones into Tet10 with the missing mid nodes interpolated. Element sets, node sets and surfaces are kept.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}

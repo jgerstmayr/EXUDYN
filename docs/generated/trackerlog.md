@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.386.dev1
 - last change = 2026-12-13
-- Number of issues = 4168
+- Number of issues = 4169
 - Number of resolved issues = 4139 (386 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` FEM: a mesh of hexahedra, wedges and pyramids converted into tetrahedra (#4168)
+  - description: History materials (plasticity, viscoelasticity, user laws with history) are implemented for the tetrahedra only. A mesh of other element types is converted into tetrahedra: every hexahedron, wedge and pyramid split into tetrahedra, conforming between neighbours (the face diagonals chosen by the global node numbers), linear elements into Tet4, quadratic ones into Tet10 with the missing mid nodes interpolated. Element sets, node sets and surfaces are kept.
+  - date raised: 2026-12-13
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open (#4165)
   - description: From the cleanup review of RG16.16 (2026-12-13): stiffening.py, the stiffening terms and the Jacobian of ObjectFFRFreducedOrder in C++, the reduced Campbell diagram, the parametric models, inside; the design note has largely served for tier 3, section 5 keeps only the open points (P9 accelerations, R4 test variants).
   - date raised: 2026-12-13

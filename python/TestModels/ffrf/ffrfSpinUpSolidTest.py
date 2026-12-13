@@ -120,8 +120,6 @@ def SpinUp(model, endTime, numberOfSteps):
     if model == 'solid':
         simulationSettings.timeIntegration.computeLoadsJacobian = 2 #the centrifugal and Euler stiffness, the Coriolis matrix
         simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-    if model == 'hyper': #the stiff coordinates of the stretch: the default 1e-10 lies at the round-off of the residual
-        simulationSettings.timeIntegration.newton.absoluteTolerance = 1e-6
     simulationSettings.solution.file.write = False
     simulationSettings.solution.sensors.writePeriod = endTime/numberOfSteps
     mbs.SolveDynamic(simulationSettings)
