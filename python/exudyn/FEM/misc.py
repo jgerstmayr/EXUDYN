@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  The sparse matrix helpers and the file-mode helper of exudyn.FEM.
+# Details:  The sparse matrix helpers, the file-mode helper and the helpers of shared interface nodes of exudyn.FEM.
 #
 # Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
@@ -28,7 +28,7 @@ def CompressedRowSparseToDenseMatrix(sparseData):
         a dense matrix as np.array
     """
     if IsListOrArray(sparseData):
-        #does not work, if there are no entry in highest rows and columns
+        #the size from the largest row or column index with an entry
         n = int(max(np.max(sparseData[:,0]),np.max(sparseData[:,1])))+1 #rows and columns indices are 0-based ==> add 1 for size!
         m = np.zeros((n,n))
         for row in sparseData:
@@ -40,19 +40,9 @@ def CompressedRowSparseToDenseMatrix(sparseData):
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def _VectorDiadicUnitMatrix3D(v):
-    """compute diadic product of vector v and a 3D unit matrix = diadic(v,I$_{3x3}$); used for ObjectFFRF and CMS implementation
+    """compute the dyadic product of vector v and the 3x3 unit matrix; used for ObjectFFRF and CMS implementation
     """
     return np.kron(np.array(v), np.eye(3)).T
-
-
-#+++++++++++++++++++++++++++
-def _CyclicCompareReversed(list1, list2):
-    """compare cyclic two lists, reverse second list; return True, if any cyclic shifted lists are same, False otherwise
-    """
-    revList1 = np.flip(list1,0)
-    for i in range(len(list2)):
-        if (revList1 == np.roll(list2,i)).all(): return True
-    return False
 
 
 def SparseTripletsToScipySparseCSR(sparseTriplets):

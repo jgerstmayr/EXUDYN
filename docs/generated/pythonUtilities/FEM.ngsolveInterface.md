@@ -28,7 +28,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getnodesofngsolveboundary)=
 ### Class function: GetNodesOfNGsolveBoundary
 
-[`GetNodesOfNGsolveBoundary(self, mesh, boundaryName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L267)
+[`GetNodesOfNGsolveBoundary(self, mesh, boundaryName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L260)
 
 - **class function description**: internal function to get ngsolve mesh nodes of boundary with name boundaryName
 
@@ -36,7 +36,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-createngsolveboundarynodesets)=
 ### Class function: CreateNGsolveBoundaryNodeSets
 
-[`CreateNGsolveBoundaryNodeSets(self, mesh, boundaryNamesList = None, warnNodeSets = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L281)
+[`CreateNGsolveBoundaryNodeSets(self, mesh, boundaryNamesList = None, warnNodeSets = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L272)
 
 - **class function description**: create node sets for given (or all) boundaries in NGsolve; node sets are added to existing node sets
 - **input**:
@@ -48,7 +48,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-importmeshfromngsolve)=
 ### Class function: ImportMeshFromNGsolve
 
-[`ImportMeshFromNGsolve(self, mesh, density = None, youngsModulus = None, poissonsRatio = None, materials = None, createBoundaryNodeSets = True, boundaryNamesList = None, verbose = False, meshOrder = 1, material = None, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L331)
+[`ImportMeshFromNGsolve(self, mesh, density = None, youngsModulus = None, poissonsRatio = None, materials = None, createBoundaryNodeSets = True, boundaryNamesList = None, verbose = False, meshOrder = 1, material = None, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L322)
 
 - **class function description**: import mesh from NETGEN/NGsolve and setup mechanical problem
 - **input**:
@@ -64,7 +64,7 @@ The methods of the class FEMmodel defined in this module; the class is described
   - `verbose`: set True to print out some status information
 - **output**: creates according nodes, elements, in FEM and returns [bfM, bfK, fes] which are the (mass matrix M, stiffness matrix K) bilinear forms and the finite element space fes; the elements are 'Tet4' (meshOrder=1) or 'Tet10' (meshOrder=2) in the node order of Abaqus C3D4 and C3D10 - the corners positively oriented, then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh, named as the material; the materials are stored as by SetMaterial (per element set with several materials), and the finite element space fes is kept for ComputePostProcessingModes(..., backend='ngsolve'), as long as the nodes are not changed
 - **author**: Johannes Gerstmayr, Joachim Schöberl
-- **notes**: The interface to NETGEN/NGsolve has been created together with Joachim Schöberl, main developer of NETGEN/NGsolve [Schoeberl1997; NGsolve2014]; Thank's a lot! download NGsolve at: https://ngsolve.org/ NGsolve needs Python 3.7 (64bit) ==> use according EXUDYN version! note that node/element indices in the NGsolve mesh are 1-based and need to be converted to 0-base! setting ngsolve.SetNumThreads(nt) you can select the number of treads that are used for assemble or other functionality with NGsolve functionality
+- **notes**: The interface to NETGEN/NGsolve has been created together with Joachim Schöberl, main developer of NETGEN/NGsolve [Schoeberl1997; NGsolve2014]; thanks a lot! download NGsolve at: https://ngsolve.org/ note that node/element indices in the NGsolve mesh are 1-based and need to be converted to 0-base! setting ngsolve.SetNumThreads(nt) you can select the number of threads that are used for assemble or other functionality with NGsolve functionality
 
 *example*:
 
@@ -75,7 +75,7 @@ The methods of the class FEMmodel defined in this module; the class is described
                'steel':{'youngsModulus':2.1e11, 'poissonsRatio':0.3, 'density':7800},
                'aluminum':{'youngsModulus':7e10, 'poissonsRatio':0.35, 'density':2700},
                }
-  fem.ImportMeshFromNGsolve(self, mesh, materials)
+  fem.ImportMeshFromNGsolve(mesh, materials=materials)
   #==> fem has now nodes, elements, node sets, etc. set according to mesh
 ```
 
@@ -84,7 +84,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computeeigenmodesngsolve)=
 ### Class function: ComputeEigenmodesNGsolve
 
-[`ComputeEigenmodesNGsolve(self, bfM, bfK, nEigenModes, maxEigensolveIterations = 40, excludeRigidBodyModes = 0, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L638)
+[`ComputeEigenmodesNGsolve(self, bfM, bfK, nEigenModes, maxEigensolveIterations = 40, excludeRigidBodyModes = 0, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L628)
 
 - **DEPRECATED** (since 1.14.225, removed in 2031): use ComputeEigenmodes(nEigenModes, excludeRigidBodyModes, backend='ngsolve')
 - **class function description**: calls ComputeEigenmodes(nEigenModes, excludeRigidBodyModes, backend='ngsolve'): the nEigenModes smallest eigenvalues and their eigenmodes with the sparse Cholesky factorization of NGsolve
@@ -102,7 +102,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computehurtycraigbamptonmodesngsolve)=
 ### Class function: ComputeHurtyCraigBamptonModesNGsolve
 
-[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, interfaces, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L661)
+[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, interfaces, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L651)
 
 - **DEPRECATED** (since 1.14.225, removed in 2031): use ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, backend='ngsolve')
 - **class function description**: calls ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, backend='ngsolve') with computationMode=HCBstaticModeSelection.RBE2: the Hurty-Craig-Bampton modes of rigid interfaces with the sparse Cholesky factorization of NGsolve; ComputeHurtyCraigBamptonModes takes the other interface types as well
@@ -120,7 +120,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computepostprocessingmodesngsolve)=
 ### Class function: ComputePostProcessingModesNGsolve
 
-[`ComputePostProcessingModesNGsolve(self, fes, material = 0, outputVariableType = 'OutputVariableType.StressLocal', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L689)
+[`ComputePostProcessingModesNGsolve(self, fes, material = 0, outputVariableType = 'OutputVariableType.StressLocal', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L679)
 
 - **DEPRECATED** (since 1.14.225, removed in 2031): use ComputePostProcessingModes(material, outputVariableType, backend='ngsolve')
 - **class function description**: ComputePostProcessingModes(material, outputVariableType, backend='ngsolve') with the finite element space fes given (the backend takes the one stored by ImportMeshFromNGsolve): the stress or strain modes of modeBasis, set into the nodal space of fes by NGsolve
@@ -136,7 +136,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-createnonlinearfemobjectgenericode2ngsolve)=
 ### Class function: CreateNonlinearFEMObjectGenericODE2NGsolve
 
-[`CreateNonlinearFEMObjectGenericODE2NGsolve(self, mbs, mesh, density = None, youngsModulus = None, poissonsRatio = None, meshOrder = 1, color = (0.9,0.4,0.4,1.), material = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L710)
+[`CreateNonlinearFEMObjectGenericODE2NGsolve(self, mbs, mesh, density = None, youngsModulus = None, poissonsRatio = None, meshOrder = 1, color = (0.9,0.4,0.4,1.), material = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L700)
 
 - **class function description**: create GenericODE2 object fully nonlinear FEM model using NGsolve; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic nonlinear FEM subsystem undergoing large deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder
 - **input**:
@@ -150,4 +150,4 @@ The methods of the class FEMmodel defined in this module; the class is described
   - `material`: instead of density, youngsModulus and poissonsRatio: a MaterialSolidBasic item, its dict, or its number in mbs
 - **output**: return list [oGenericODE2, nodeList] containing object number of GenericODE2 as well as the list of mbs node numbers of all NodePoint nodes
 - **author**: Johannes Gerstmayr, Joachim Schöberl
-- **notes**: The interface to NETGEN/NGsolve has been created together with Joachim Schöberl, main developer of NETGEN/NGsolve [Schoeberl1997; NGsolve2014]; Thank's a lot! download NGsolve at: https://ngsolve.org/ NGsolve needs Python 3.7 (64bit) ==> use according EXUDYN version! note that node/element indices in the NGsolve mesh are 1-based and need to be converted to 0-base!
+- **notes**: The interface to NETGEN/NGsolve has been created together with Joachim Schöberl, main developer of NETGEN/NGsolve [Schoeberl1997; NGsolve2014]; thanks a lot! download NGsolve at: https://ngsolve.org/ note that node/element indices in the NGsolve mesh are 1-based and need to be converted to 0-base!

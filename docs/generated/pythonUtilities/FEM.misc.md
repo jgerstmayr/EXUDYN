@@ -3,7 +3,7 @@
 (sec-module-fem.misc)=
 # Module: FEM.misc
 
-The sparse matrix helpers and the file-mode helper of exudyn.FEM.
+The sparse matrix helpers, the file-mode helper and the helpers of shared interface nodes of exudyn.FEM.
 
 - **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 - **AI-use**: Modified by Anthropic Claude Code
@@ -23,6 +23,6 @@ The sparse matrix helpers and the file-mode helper of exudyn.FEM.
 (sec-fem-sparsetripletstoscipysparsecsr)=
 ## Function: SparseTripletsToScipySparseCSR
 
-[`SparseTripletsToScipySparseCSR(sparseTriplets)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/misc.py#L58)
+[`SparseTripletsToScipySparseCSR(sparseTriplets)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/misc.py#L48)
 
 - **function description**: convert list of sparse triplets (or numpy array with one sparse triplet per row) into scipy.sparse csr_matrix

@@ -13,6 +13,7 @@
 
 import exudyn as exu
 import numpy as np
+from .mesh import _solidElementFaces, _FaceCorners
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = []
@@ -24,13 +25,6 @@ _gmshElementTypes = {4: ('Tet4', [0, 1, 2, 3]), 11: ('Tet10', [0, 1, 2, 3, 4, 5,
                      17: ('Hex20', [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 13, 9, 16, 18, 19, 17, 10, 12, 14, 15]),
                      6: ('Wedge6', list(range(6))), 18: ('Wedge15', [0, 1, 2, 3, 4, 5, 6, 9, 7, 12, 14, 13, 8, 10, 11]),
                      7: ('Pyramid5', list(range(5)))}
-#the corners of the faces S1, S2, ... of the solid elements in the node order of Abaqus
-_solidFaceCorners = {'Tet4': [[0, 1, 2], [0, 1, 3], [1, 2, 3], [0, 2, 3]],
-                     'Hex8': [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]],
-                     'Wedge6': [[0, 1, 2], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]],
-                     'Pyramid5': [[0, 1, 2, 3], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]]}
-_solidFaceCorners.update({'Tet10': _solidFaceCorners['Tet4'], 'Hex20': _solidFaceCorners['Hex8'],
-                          'Wedge15': _solidFaceCorners['Wedge6']})
 
 def _GmshSections(fileName):
     """the sections of a gmsh .msh file as a dict {name: [lines]}, e.g. 'Nodes' with the lines between $Nodes and
@@ -164,7 +158,7 @@ class _GmshImportMixin:
                     if elementType == 'Name':
                         continue
                     for element in elements:
-                        for (face, corners) in enumerate(_solidFaceCorners[elementType]):
+                        for (face, corners) in enumerate([_FaceCorners(f) for f in _solidElementFaces[elementType]]):
                             faceOf[tuple(sorted(element[corners]))] = (e, face)
                         e += 1
         for ((dim, group), blocks) in boundary.items():

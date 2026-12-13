@@ -127,10 +127,8 @@ def ReadMatrixFromAnsysMMF(fileName, verbose=False):
     offset = 0 #compute offset of comments and others
     while fileLines[offset][0] == '%':
         offset += 1
-        #del fileLines[0]
     
     # delete size information in fileLines
-    #del fileLines[0]
     offset += 1
 
     # put CSR data into this list
@@ -150,10 +148,6 @@ def ReadMatrixFromAnsysMMF(fileName, verbose=False):
                 dataList+=[[row[1],row[0],row[2]]]
         lineCnt+=1
 
-    # do not use scipy sparse format for now, as it needs to resort indices first!
-    # from scipy.sparse import csr_matrix
-    # dataList = np.array(dataList)
-    # return csr_matrix((dataList[:,2],(dataList[:,0].astype(int),dataList[:,1].astype(int))))
     return np.array(dataList)
 
 
@@ -182,7 +176,7 @@ def ReadMatrixDOFmappingVectorFromAnsysTxt(fileName):
 
     if int(rowStr[0]) != nLines-lineOffset-1:
         raise ValueError("ReadMatrixDOFmappingVectorFromAnsysTxt: number of lines do not match the number of DOF: nDOF="+str(nDOF)+
-                         ", #data lines="+ str(nLines-lineOffset-1)) #removed arg_str() => Stefan
+                         ", #data lines="+ str(nLines-lineOffset-1))
 
     lineOffset+=1
 
@@ -234,47 +228,17 @@ def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=False):
     # number of mesh nodes
     numberOfNodes = len(fileLines)
     
-    # allocate memory
-    # unsorted lists
-    unsortedNodalCoordinates = [None]*(numberOfNodes)
-    unsortedNodeNumberList   = [None]*(numberOfNodes)
-    currentNodalCoordinates  = np.zeros(3)
-    unsortedNodeDictList     = [None]*(numberOfNodes)
-    # sorted lists
-    #sortedNodalCoordinates = [None]*(numberOfNodes)
-    sortedNodalCoordinates = np.zeros((numberOfNodes,3),dtype=float)
-    sortedNodeNumberList   = [None]*(numberOfNodes)
-    sortedNodeListDict     = [None]*(numberOfNodes)
-    
-    lineCtr = 0
+    # the node number (1-based) and the coordinates of every line, the decimal comma read as a point
+    nodeDictList = []
     for line in fileLines:
-        #if lineCtr%10000 == 0: exu.Print("read node",lineCtr)
-        # remove '\n' from value at line end
         currentLine = line.rsplit()
-            
-        # add node index (one based) and corresponding nodal coordinates to node dict   
-        currentNodalCoordinates = currentLine[1:]   
-        for i in range(len(currentNodalCoordinates)): 
-            currentNodalCoordinates[i] = float(currentNodalCoordinates[i].replace(",","."))   
-        
-        # add items to corresponding list
-        unsortedNodeNumberList[lineCtr]   = int(currentLine[0])
-        unsortedNodalCoordinates[lineCtr] = currentNodalCoordinates
-        unsortedNodeDictList[lineCtr]     = {"nodeNr":int(currentLine[0]), "nodalCoordinates": currentNodalCoordinates}
-            
-        # increase line counter
-        lineCtr += 1        
-        
-    
-    # sort node list w.r.t. increasing node numbers
-    sortedNodeListDict = sorted(unsortedNodeDictList, key = lambda i: i["nodeNr"])
-    dictCtr = 0
-    for dict_ in sortedNodeListDict:
-        
-        sortedNodalCoordinates[dictCtr] = sortedNodeListDict[dictCtr]["nodalCoordinates"]
-        sortedNodeNumberList[dictCtr]   = sortedNodeListDict[dictCtr]["nodeNr"]
-        dictCtr += 1
-    
+        nodeDictList += [{"nodeNr":int(currentLine[0]), "nodalCoordinates":[float(value.replace(",",".")) for value in currentLine[1:]]}]
+
+    # the coordinates sorted by increasing node numbers
+    sortedNodalCoordinates = np.zeros((numberOfNodes,3),dtype=float)
+    for (i, nodeDict) in enumerate(sorted(nodeDictList, key = lambda i: i["nodeNr"])):
+        sortedNodalCoordinates[i] = nodeDict["nodalCoordinates"]
+
     return sortedNodalCoordinates
 
 
@@ -314,14 +278,12 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False):
     del fileLines[0]
         
     # number of mesh nodes
-    #numberOfElements = len(fileLines) #do not trust this, could be changed with one additional line
     numberOfElements = 0
 
     #check file consistency => first columns should contain element number (1-based)
     for i in range(len(fileLines)):
         line = fileLines[i]
         n = int(line.rsplit()[0])
-        #exu.Print("element:", n)
         if n == i+1: 
             numberOfElements = n
         else:
@@ -336,7 +298,6 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False):
     for lineCtr in range(numberOfElements):
         if lineCtr%10000 == 0 and lineCtr !=0: 
             if verbose: exu.Print("read element",lineCtr," / ", numberOfElements)
-        #if lineCtr%10000 == 0: exu.Print("read element",lineCtr)
         line = fileLines[lineCtr]
         
         # split current line at \n
@@ -355,12 +316,10 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False):
         # clear current node index list (nodes that form the current element)
         currentNodeIndexList = []
         
-    #elementsDict = {'Name':'elements', 'Tet4':[], 'Hex8':elementConnectivityList}
     elementsDict = {'Name':'elements'}
 
     if verbose: exu.Print("create element dictionaries...")
     for lineCtr in range(numberOfElements):
-        line = fileLines[lineCtr]
         if elementTypeList[lineCtr] not in elementsDict:
             elementsDict[elementTypeList[lineCtr]] = []
         elementsDict[elementTypeList[lineCtr]] += [elementConnectivityList[lineCtr]]
@@ -375,6 +334,23 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False):
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, where):
+    """the matrix exported from Ansys as scipy CSR, its rows and columns in the order of the node coordinates"""
+    if sparse:
+        triplets = ReadMatrixFromAnsysMMF(fileName, verbose)
+    else:
+        triplets = _ScipySparseToTriplets(scipy.sparse.csr_matrix(np.loadtxt(fileName,delimiter=','))) #the non-zero entries
+
+    sorting = ReadMatrixDOFmappingVectorFromAnsysTxt(dofMappingVectorFile)
+    if len(sorting) <= max(triplets[:,0]):
+        raise ValueError(where + ": dofMappingVectorFile and matrix size do not fit")
+
+    sorting = np.array(sorting)
+    triplets[:,0] = sorting[triplets[:,0].astype(int)] #rows and columns in the order of the nodes
+    triplets[:,1] = sorting[triplets[:,1].astype(int)]
+    return SparseTripletsToScipySparseCSR(triplets)
+
+
 class _AnsysImportMixin:
     """the import of Ansys files; a part of FEMmodel, which holds the data"""
 
@@ -552,41 +528,27 @@ class _AnsysImportMixin:
 
 
     def ReadMassMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse=True, verbose=False):
-        """read mass matrix from CSV format (exported from Ansys)
+        """read the mass matrix exported from Ansys
+
+        Args:
+            fileName: the matrix, in the MMF format of Ansys (sparse=True) or as a dense CSV file (sparse=False)
+            dofMappingVectorFile: the mapping of the matrix rows to the node coordinates, see ReadMatrixDOFmappingVectorFromAnsysTxt
+            sparse: True for the MMF format, False for the CSV file
+            verbose: if True, the progress is printed
         """
-        if sparse:
-            self.massMatrix = ReadMatrixFromAnsysMMF(fileName, verbose)
-        else:
-            M = np.loadtxt(fileName,delimiter=',')
-            self.massMatrix = _ScipySparseToTriplets(scipy.sparse.csr_matrix(M)) #the non-zero entries
-
-        sorting = ReadMatrixDOFmappingVectorFromAnsysTxt(dofMappingVectorFile)
-        if len(sorting) < max(self.massMatrix[:,0]):
-            raise ValueError("ReadMassMatrixFromAnsys: dofMappingVectorFile and matrix size do not fit")
-
-        sorting = np.array(sorting)
-        self.massMatrix[:,0] = sorting[self.massMatrix[:,0].astype(int)] #rows and columns in the order of the nodes
-        self.massMatrix[:,1] = sorting[self.massMatrix[:,1].astype(int)]
-        self.massMatrix = SparseTripletsToScipySparseCSR(self.massMatrix)
+        self.massMatrix = _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, 'ReadMassMatrixFromAnsys')
 
     def ReadStiffnessMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse=True, verbose=False):
-        """read stiffness matrix from CSV format (exported from Ansys)
+        """read the stiffness matrix exported from Ansys
+
+        Args:
+            fileName: the matrix, in the MMF format of Ansys (sparse=True) or as a dense CSV file (sparse=False)
+            dofMappingVectorFile: the mapping of the matrix rows to the node coordinates, see ReadMatrixDOFmappingVectorFromAnsysTxt
+            sparse: True for the MMF format, False for the CSV file
+            verbose: if True, the progress is printed
         """
-        if sparse:
-            self.stiffnessMatrix = ReadMatrixFromAnsysMMF(fileName, verbose) 
-        else:
-            K = np.loadtxt(fileName,delimiter=',')
-            self.stiffnessMatrix = _ScipySparseToTriplets(scipy.sparse.csr_matrix(K)) #the non-zero entries
+        self.stiffnessMatrix = _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, 'ReadStiffnessMatrixFromAnsys')
 
-        sorting = ReadMatrixDOFmappingVectorFromAnsysTxt(dofMappingVectorFile)
-        if len(sorting) < max(self.stiffnessMatrix[:,0]):
-            raise ValueError("ReadStiffnessMatrixFromAnsys: dofMappingVectorFile and matrix size do not fit")
-
-        sorting = np.array(sorting)
-        self.stiffnessMatrix[:,0] = sorting[self.stiffnessMatrix[:,0].astype(int)] #rows and columns in the order of the nodes
-        self.stiffnessMatrix[:,1] = sorting[self.stiffnessMatrix[:,1].astype(int)]
-        self.stiffnessMatrix = SparseTripletsToScipySparseCSR(self.stiffnessMatrix)
-                    
     def ReadNodalCoordinatesFromAnsys(self, fileName, verbose=False):
         """read nodal coordinates (exported from Ansys as .txt-File)
         """

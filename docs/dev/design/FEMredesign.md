@@ -1,73 +1,63 @@
 # FEM: the open design of exudyn.FEM, reduced and solid bodies
 
-A design note of the open work on `exudyn.FEM`, on reduced bodies (`ObjectFFRFreducedOrder`) and on the solid
+A design note of the work on `exudyn.FEM`, on reduced bodies (`ObjectFFRFreducedOrder`) and on the solid
 elements (`ObjectSolidFEM`): the linear component mode synthesis chain, mesh sources, free-interface bases,
 rotordynamics with stress stiffening, and geometrically nonlinear reduced bodies. It gives each feature its method,
 what it builds on, its function interface, and a triage. What is built is described in the internals pages:
-- [internals/femPackage.md](../internals/femPackage.md): the package, the mixins of `FEMinterface`, decisions D1-D12;
+- [internals/femPackage.md](../internals/femPackage.md): the package, the mixins of `FEMmodel`, decisions D1-D12;
 - [internals/superElements.md](../internals/superElements.md): the markers of reduced and solid bodies, BestFit;
 - [internals/interfaceElements.md](../internals/interfaceElements.md): FlexibleIE, PolynomialIE, `GetInterface`, the
   interface joint and spring-damper;
 - [internals/solidTetrahedra.md](../internals/solidTetrahedra.md): the element kernel;
 - [internals/surfaces.md](../internals/surfaces.md): the surface markers;
-- [internals/materials.md](../internals/materials.md): the material items.
+- [internals/materials.md](../internals/materials.md): the material items;
+- [internals/sparseSolvers.md](../internals/sparseSolvers.md): `exudyn.solver.SparseFactorization`.
 
 The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, continuation) is a separate note,
 [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md). The modal tools on matrices (MAC, effective masses, modal
 damping, mode tracking) and the rotordynamics of any model are in `exudyn.analysis`
-([internals/analysisPackage.md](../internals/analysisPackage.md)). Checked against the code on 2026-12-07; the sub-steps are those of
-RG15.7, in the order of section 7.
+([internals/analysisPackage.md](../internals/analysisPackage.md)).
 
-The new functions live in the class `FEMmodel`, which takes the place of `FEMinterface`. `FEMinterface` becomes its
-deprecated subclass, with the old names and arguments (L0, maintainer 2026-12-07). The data and the files stay the
-same. In this note `fem` is a `FEMmodel`, and `FEMinterface` names the class of today.
+**Tiers 1 and 2 are built** (RG15.3.3 and RG15.7, closed 2026-12-13): the functions live in the class `FEMmodel`;
+`FEMinterface` is its deprecated subclass with the old names and arguments, removed in 2031. Sections 2 and 3 say
+per work package what was built and where it deviates from the plan; the details and the measurements are in the log
+of revision 1.15 (anchors `rg15-7-...`). What is left of them is listed at the end of section 3. Tiers 3 and 4 are the
+open work (sections 4-6). In this note `fem` is a `FEMmodel`.
 
 ---
 
 ## 0. Summary and triage
 
 **Decisions of the maintainer (2026-12-05):**
-- The linear CMS chain comes first: the functions users run today should be fast, robust and alike.
+- The linear CMS chain comes first: the functions users run should be fast, robust and alike.
 - The matrices are the seam between the paths (section 1.2).
 - The analysis of nonlinear dynamics stays in its own note.
 - The tiers are ordered by dependency and value, not tied to a release.
 
 **Decisions of the maintainer (2026-12-07):**
 - `FEMinterface` is deprecated as a whole, not function by function. The new class is `FEMmodel`, and `FEMinterface`
-  becomes its subclass with the old signatures (L0).
+  is its subclass with the old signatures (L0).
 - Deprecations last four years: `FEMinterface` is deprecated since 1.15 and removed in 2031 (CODING_STYLE.md §10.5,
   DECISIONS.md D20).
 
-| tier | features | builds on | paths | effort |
+| tier | features | builds on | paths | state |
 |---|---|---|---|---|
-| **1. Linear CMS chain** | L0 the class `FEMmodel`, `FEMinterface` its deprecated subclass; L1 HCB on interface dicts, sparse and with one factorization; L2 vectorized node selection and weights; L3 stress modes in C++; L4 surface and weights in C++; L5 the data of the `FEMmodel`; L6 one function for the reduced body; L7 NGsolve as a backend; L8 a factorization of Exudyn's sparse solvers (after a timing); L9 modal tools and a tested Campbell diagram; L10 (merged into L0); L11 the deprecation of `KirchhoffMaterial` | the existing CMS.py, mesh.py, the element kernel | all | S-M each; about 4-6 weeks of agent work in total |
-| **2. Sources, substructures, free interfaces** | S1 the Abaqus parser completed; S2 gmsh, Ansys `.cdb`, Matrix Market; S3 NGsolve-free sister examples; S4 merged meshes and ties; S5 free-interface bases and the mean-axis frame; S6 mesh tools | L1, L4, L5 | all | S-M each |
+| **1. Linear CMS chain** | L0 the class `FEMmodel`, `FEMinterface` its deprecated subclass; L1 HCB on interface dicts, sparse and with one factorization; L2 vectorized node selection and weights; L3 stress modes in C++; L4 one surface extraction; L5 the data of the `FEMmodel`; L6 one function for the reduced body; L7 NGsolve as a backend; L8 PARDISO as a backend; L9 modal tools and a tested Campbell diagram; L10 (merged into L0); L11 the deprecation of `KirchhoffMaterial` | CMS.py, mesh.py, the element kernel | all | built (RG15.3.3, RG15.7) |
+| **2. Sources, substructures, free interfaces** | S1 the Abaqus parser completed; S2 gmsh, Ansys `.cdb`, Matrix Market; S3 NGsolve-free sister examples; S4 merged meshes and ties; S5 free-interface bases and the mean-axis frame; S6 mesh tools | L1, L4, L5 | all | built (RG15.7), S6 in part; S7 built by RG15.11 |
 | **3. Rotordynamics** | R0 mesh evaluator; R1 tangent at a prestressed state; R2 Euler and Coriolis loads of a moving frame; R3 geometric stiffening matrices; R4 the stiffening in the reduced body; R5 reduced Campbell diagram; R6 parametric prestressed models | L1, L8, S5, the element kernel (through a temporary system, section 5.2) | SolidFEM kernel only | M each, R4 L |
 | **4. Nonlinear reduced bodies** | N1 enriched basis (modal derivatives, snapshots); N2 ECSW training of the whole force, streamed; N3 the item of the hyper-reduced force, the interface markers; N4 the range of BestFit; N5 exact SVK tensors; N6 quadratic manifold (not planned) | R0, L8 | SolidFEM kernel only | M-L |
 
-`noStaticModes` of `ComputeHurtyCraigBamptonModes` gives the fixed-boundary eigen modes, and `fem.interfaces` is
-saved and loaded with the `FEMinterface` (both fixed after checking this note, #3913, #3914).
-
 ---
 
-## 1. The three paths and the seam
+## 1. The paths and the seam
 
-### 1.1 Today
+### 1.1 The paths
 
 | path | mesh | matrices | modes | stress modes | body |
 |---|---|---|---|---|---|
-| **FEMinterface** (own or imported) | `CreateBlockMesh`, `ImportFromAbaqusInputFile`, `ReadNodalCoordinatesFromAnsys`, `ReadElementsFromAnsys` | imported (`ReadMassMatrixFromAbaqus`, ..., `...FromAnsys`) or `ComputeMassAndStiffnessMatrices(material)` from the element kernel | `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes` (dense), `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE) | `ComputePostProcessingModes` (Tet4 in a Python loop with a pool, Tet10 vectorized) | `mbs.CreateFFRFReducedOrderObject`, `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, `CreateLinearFEMObjectGenericODE2` |
-| **NGsolve** | `ImportMeshFromNGsolve` (boundary node sets from the boundary names) | from NGsolve's bilinear forms | `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve` (RBE2 only) | `ComputePostProcessingModesNGsolve` | the same; `CreateNonlinearFEMObjectGenericODE2NGsolve` (nonlinear, user function) |
-| **SolidFEM** | any `FEMinterface` with TET4/TET10 | the kernel, as above | the same | none of its own | `nonlinear.CreateSolidFEM`, `CreateSolidElementsFromFEM`, `InitialStressFromFunction` |
-
-The parallel functions differ in their arguments:
-- `verbose` against `verboseMode` and `timerTreshold`.
-- The NGsolve variants take the NGsolve objects (`bfM`, `bfK`, `fes`).
-- The NGsolve HCB has no weights, no computation mode, no `excludeRigidBodyMotion`.
-- The material is `material=` in the newer functions, `density, youngsModulus, poissonsRatio` or `materials` in the
-  older ones.
-- The reduced body takes `positionRef`, `rotationMatrixRef` in `AddObjectFFRFreducedOrder`, but `referencePosition`,
-  `referenceRotationMatrix` in `CreateFFRFReducedOrderObject`.
+| **native** (own or imported mesh) | `CreateBlockMesh`, `CreateExtrudedMesh`, `CreateCylinderMesh`, `CreateRotorMesh`; `ImportFromAbaqusInputFile`, `ImportFromGmsh`, `ImportFromAnsysArchive`, the Ansys text exports | imported (Abaqus, Ansys, Matrix Market) or `ComputeMassAndStiffnessMatrices(material)` from the element kernel | `ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes`, `ComputeInertiaReliefModes`, `ComputeFreeInterfaceModes`; the factorization by `backend` (`'native'` SuperLU, `'pardiso'`, `'ngsolve'`) | `ComputePostProcessingModes` (C++, `exudyn.cFEM.MeshNodalOutputs`) | `mbs.CreateFFRFReducedOrderObject`, `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, `CreateLinearFEMObjectGenericODE2` |
+| **NGsolve** | `ImportMeshFromNGsolve` (boundary node sets from the boundary names, the materials per region) | from NGsolve's bilinear forms | the same functions, `backend='ngsolve'` for the factorization | `ComputePostProcessingModes(..., backend='ngsolve')` | the same; `CreateNonlinearFEMObjectGenericODE2NGsolve` (nonlinear, user function, D6) |
+| **SolidFEM** | any `FEMmodel` with solid elements | the kernel, as above | the same | none of its own | `nonlinear.CreateSolidFEM`, `CreateSolidElementsFromFEM`, `InitialStressFromFunction` |
 
 ### 1.2 The seam: the `FEMmodel` with its matrices
 
@@ -76,643 +66,267 @@ Every path ends in the same data, and every function after it takes only the `FE
 ```
 mesh source                          the seam (FEMmodel)                             path-independent functions
 -------------------------            -----------------------------------------       ----------------------------------
-CreateBlockMesh, S6  -->  nodes['Position'], elements (TET4/TET10, ...)   GetNodesIn..., GetInterface (L2)
-Abaqus, Ansys, gmsh (S1, S2)    -->  nodeSets, elementSets, surfaceSets (L5)    -->  ComputeEigenmodes (L7)
+CreateBlockMesh, S6  -->  nodes['Position'], elements (Tet4 ... Hex20)    GetNodesIn..., GetInterface (L2)
+Abaqus, Ansys, gmsh (S1, S2)    -->  nodeSets, elementSets, surfaceSets (L5)    -->  ComputeEigenmodes (L7, L8)
 ImportMeshFromNGsolve           -->  metaData: units, material per element set      ComputeHurtyCraigBamptonModes (L1)
-                                     massMatrix, stiffnessMatrix (CSR)               ComputeFreeInterfaceModes (S5)
-matrices: imported, or               [_ngsolve: the forms, for the backend L7]       ComputePostProcessingModes (L3)
+                                     massMatrix, stiffnessMatrix (CSR), ties (S4)    ComputeFreeInterfaceModes (S5)
+matrices: imported, or               [_ngsolve: the space fes, for L7]               ComputePostProcessingModes (L3)
 ComputeMassAndStiffnessMatrices                                                      CreateFFRFReducedOrderObject (L6)
 (the element kernel)                                                                 CreateSolidFEM, the R and N features
 ```
 
 Rules:
-1. A function after the seam has **one name and one argument list for all paths**. Where NGsolve is faster, it is a
-   `backend='ngsolve'` of the same function (L7). The backend changes the linear algebra (the factorization, the
-   eigensolver, the element integration of the stress modes), not the method: interfaces, weights, constraint rows and
-   the assembly of the basis stay in the package code. So the NGsolve backend of the HCB modes gets RBE3,
-   FlexibleIE and PolynomialIE as well.
+1. A function after the seam has **one name and one argument list for all paths**. NGsolve and PARDISO are a
+   `backend` of the same function (L7, L8). The backend changes the linear algebra (the factorization, the element
+   integration of the stress modes), not the method: interfaces, weights, constraint rows and the assembly of the
+   basis stay in the package code, so all interface types and ties work with every backend.
 2. The `...NGsolve` computations (`ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve`,
-   `ComputePostProcessingModesNGsolve`) are thin wrappers in `FEMinterface` only. `FEMmodel` has `backend='ngsolve'`
-   instead. `ImportMeshFromNGsolve` is a mesh source and stays in `FEMmodel`, as do
-   `CreateNonlinearFEMObjectGenericODE2NGsolve` (D6) and `KirchhoffMaterial` until L11.
-3. A result does not depend on the path beyond rounding when the mesh is the same and has straight edges. Tests run
-   both paths on one mesh where NGsolve is installed (`ComputeMassAndStiffnessMatrices` equals NGsolve's matrices to
-   rounding today).
+   `ComputePostProcessingModesNGsolve`) are deprecated wrappers of the backend, removed with `FEMinterface` in 2031.
+   `ImportMeshFromNGsolve` is a mesh source and stays, as does `CreateNonlinearFEMObjectGenericODE2NGsolve` (D6).
+3. A result does not depend on the path beyond rounding when the mesh is the same and has straight edges
+   (`ComputeMassAndStiffnessMatrices` equals NGsolve's matrices to rounding).
 
 ### 1.3 What needs the element kernel
 
 Tiers 3 and 4, the nonlinear materials (`MaterialSolidUser`, plasticity), initial stress and the embedded points need
 the **element kernel** (`src/Solids/SolidKernel.h`), not a particular mesh source. A mesh from NGsolve, Abaqus or
-gmsh with TET4/TET10 elements serves them all. Only imported matrices without elements (an Ansys matrix export
-alone) are limited to the linear chain. These features are therefore "internal" in the sense of Exudyn's own element
-code: the speed-dependent stiffening of rotors (R) is the first of them.
+gmsh with solid elements serves them all. Only imported matrices without elements (an Ansys matrix export alone) are
+limited to the linear chain. These features are therefore "internal" in the sense of Exudyn's own element code: the
+speed-dependent stiffening of rotors (R) is the first of them.
 
 ### 1.4 Conventions of `FEMmodel`
 
-Every function of `FEMmodel` follows these from L0 on, without aliases. The old names and arguments are only in
-`FEMinterface` (L0).
+Every function of `FEMmodel` follows these, without aliases. The old names and arguments are only in `FEMinterface`
+(L0).
 
-| topic | today | convention |
+| topic | convention | the old form, in `FEMinterface` only |
 |---|---|---|
-| capitalization | `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes`, `InternalComputePostprocessingMode` | "Eigenmodes", "PostProcessing"; internal functions private (`_...`) |
-| geometric names | `GetNodesInCube(pMin, pMax)` takes a box | `GetNodesInBox` |
-| numbers of modes | `nModes` (`ComputeEigenmodes`), `nEigenModes` (HCB) | `nEigenModes` |
-| materials | `youngsModulus, poissonsRatio, density`, `materials` dicts, `KirchhoffMaterial` | `material=` (an item, its dict, or `{elementSetName: material}`) |
-| reference frame | `positionRef`, `rotationMatrixRef`, `referencePosition` | `referencePosition`, `referenceRotationMatrix`, `initialVelocity`, `initialAngularVelocity`, as in the `mbs.Create...` functions; `AddObjectFFRFreducedOrder` keeps its arguments (L6) |
-| interfaces | `boundaryNodesList` and `boundaryNodesWeights` in parallel | the interface dicts of `GetInterface` (L1) |
-| results | stored in the object, returned by some functions | stored and returned |
-| backend | separate `...NGsolve` functions | `backend='scipy'` (default) or `'ngsolve'` (L7) |
-| verbose | `verbose`, `verboseMode`, `timerTreshold` | `verbose` only |
-| errors | differently formatted `ValueError`s | `"FEMmodel.Method: ..."` |
+| capitalization | "Eigenmodes", "PostProcessing"; internal functions private (`_...`) | `ComputeEigenModesWithBoundaryNodes`, `InternalComputePostprocessingMode` |
+| geometric names | `GetNodesInBox` | `GetNodesInCube(pMin, pMax)` |
+| numbers of modes | `nEigenModes` | `nModes` of `ComputeEigenmodes` |
+| materials | `material=` (an item, its dict, or `{elementSetName: material}`) | `youngsModulus, poissonsRatio, density`, `materials` dicts, `KirchhoffMaterial` (deprecated) |
+| reference frame | `referencePosition`, `referenceRotationMatrix`, `initialVelocity`, `initialAngularVelocity`, as in the `mbs.Create...` functions; `AddObjectFFRFreducedOrder` keeps its arguments (L6) | `positionRef`, `rotationMatrixRef` |
+| interfaces | the interface dicts of `GetInterface`, or node lists (L1) | `boundaryNodesList` and `boundaryNodesWeights` in parallel |
+| results | stored and returned | - |
+| backend | `backend='native'` (default), `'pardiso'` or `'ngsolve'` (L7, L8) | the `...NGsolve` functions |
+| verbose | `verbose` only | `verboseMode`, `timerTreshold` |
+| errors | `"FEMmodel.Method: ..."` | - |
 
 ### 1.5 Decisions already taken
 
 These are in internals/femPackage.md:
-- **D5:** `KirchhoffMaterial` keeps its name; every function takes material items.
+- **D5:** `KirchhoffMaterial` keeps its name; every function takes material items; deprecated since 1.15 (L11).
 - **D7:** no added dependency. No `meshio`, `gmsh` or `pypardiso`; the importers are parsers of the package.
 - **D8:** no `rotordynamics.py` in `exudyn.FEM`; the gyroscopic matrix stays in CMS.py. The Campbell diagram of a
   `FEMmodel` is computed by `exudyn.analysis.rotordynamics`, which `FEMmodel.ComputeCampbellDiagram` calls
-  (internals/analysisPackage.md, decision 8; with L9).
+  (internals/analysisPackage.md, decision 8).
 - **D10:** a VTU export is an option, not planned.
 - **D12:** SciPy is required by `exudyn.FEM`.
 
-Taken on 2026-12-07 and in internals/femPackage.md since L0: `FEMmodel` takes the place of `FEMinterface`, which
-is deprecated as a whole (L0).
-
 ---
 
-## 2. Tier 1: the linear CMS chain
+## 2. Tier 1: the linear CMS chain (built)
 
 ### L0. `FEMmodel`, and `FEMinterface` as its deprecated subclass
 
-**Why:**
-- The breaking part of tier 1 is small: about eight names in five functions, plus the three `...NGsolve`
-  computations. But it lies in the largest functions (the HCB modes, the NGsolve path), and about 30 functions follow
-  in tiers 1-4.
-- Deprecating per argument would leave the alias handling in all of them until 2031, removed one by one.
-- With L0, all old signatures live in one file, which is deleted in 2031 in one commit. The name also stops clashing
-  with `fem.interfaces`, the interfaces of the HCB modes.
-- The evaluation of the options is in `tmp/FEMinterfaceDeprecation.md` (not published).
-
-**Structure:**
-
-```python
-class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):   #FEMcore.py; the conventions of section 1.4
-    ...
-
-class FEMinterface(FEMmodel):                                          #FEM/legacy.py; removed in 2031
-    def __init__(self):                                                #one DeprecationWarning per session,
-        ...                                                            #CODING_STYLE.md section 10.5, since 1.15
-        super().__init__()
-    def ComputeHurtyCraigBamptonModes(self, boundaryNodesList, nEigenModes, ..., boundaryNodesWeights=[],
-                                      verboseMode=False, timerTreshold=10000):   #the old signature, converted
-        return super().ComputeHurtyCraigBamptonModes(interfaces=..., nEigenModes=nEigenModes, verbose=...)
-    #the same for ComputeEigenmodes(nModes), ComputeEigenModesWithBoundaryNodes, GetNodesInCube,
-    #InternalComputePostprocessingMode, and the three ...NGsolve computations as wrappers of backend='ngsolve'
-```
-
-**Rules:**
-- **The data and the file format do not change.** They belong to `FEMmodel`; L5 only adds fields.
-  - `LoadFromFile` reads every old file into both classes.
-  - The consumers (`mbs.CreateFFRFReducedOrderObject`, `ObjectFFRFreducedOrderInterface`, `ObjectFFRFinterface`,
-    `nonlinear.CreateSolidFEM`, `CMSObjectComputeNorm`) test `isinstance(fem, FEMmodel)` and take both classes.
-- **`FEMinterface` only converts.** It overrides the functions whose name or arguments changed, maps them to
-  `FEMmodel`, and holds no computation of its own. An old script gets the results of `FEMmodel` to rounding, and it
-  inherits the new functions as well.
-- **The warning** names `FEMmodel` and the changed arguments. It comes once per session, at `FEMinterface()`.
-- **The library uses no deprecated name.** All models, examples, notebooks and the manual move to `FEMmodel` in the
-  same step: 101 files create a `FEMinterface()` today (32 examples, 66 test models, 3 mini examples), which is
-  scripted. The reference values stay.
-- `FEMmodel` is exported by `exudyn.FEM`. `FEMinterface` stays in `__all__` until 2031.
-
-**Test:** a test model that uses the deprecated names on purpose (maintainer 2026-12-07: a deprecation is tested until it
-is removed; CODING_STYLE.md section 10.5), `femInterfaceLegacyTest.py`: the old signatures give the results of
-`FEMmodel`, the warning comes once and every use is counted, a file of `FEMinterface` loads into `FEMmodel`, and
-`mbs.CreateFFRFReducedOrderObject` takes a `FEMinterface`. `test_femPublicInterface.py` keeps checking the signatures of
+Built 2026-12-07 (RG15.3.3, #3929). `class FEMmodel(_MeshMixin, ..., _CMSMixin, ...)` in FEMcore.py;
+`class FEMinterface(FEMmodel)` in FEM/legacy.py, which only converts: it overrides the functions whose name or
+arguments changed, maps them to `FEMmodel` and holds no computation of its own; one `DeprecationWarning` per session at
+`FEMinterface()`. The data and the file format are those of `FEMmodel`; `LoadFromFile` reads every old file into both
+classes, and the consumers (`mbs.CreateFFRFReducedOrderObject`, `ObjectFFRFreducedOrderInterface`,
+`ObjectFFRFinterface`, `nonlinear.CreateSolidFEM`, `CMSObjectComputeNorm`) take both. The library uses no deprecated
+name: the 101 models, examples and notebooks moved to `FEMmodel`, the reference values unchanged.
+`mbs.CreateFFRFReducedOrderObject(femInterface=...)` and `ObjectFFRFreducedOrderInterface(femInterface)` keep their
+argument name. `@Deprecated` decorates classes as well. Tests: `femInterfaceLegacyTest.py` (the old signatures give
+the results of `FEMmodel`, the warning once, every use counted); `test_femPublicInterface.py` checks the signatures of
 `FEMinterface` against 1.13.6.
-
-**Built 2026-12-07 (#3929):**
-- `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, ...)`: the signature of L1 with the present algorithm; an
-  interface is a node list (equal weights) or a dict with `'nodes'` and `'weights'`, e.g. of `GetInterface`; for
-  FlexibleIE/PolynomialIE a dict of `GetInterface` brings its fields, `interfaceFields` computes them for all. The
-  sparse algorithm of L1 follows.
-- The three `...NGsolve` functions stay in `FEMmodel` until L7, with `nEigenModes` and `interfaces`;
-  `FEMinterface` keeps their old arguments.
-- `@Deprecated` decorates a class as well (deprecationModel, `exudev scripts`, the list of deprecations).
-- `mbs.CreateFFRFReducedOrderObject(femInterface=...)` and `ObjectFFRFreducedOrderInterface(femInterface)` keep their
-  argument name (option C: no change for users).
 
 ### L1. Hurty-Craig-Bampton on interface dicts, sparse, one factorization
 
-**Today:**
-- The static modes of all computation modes come from the saddle-point system $[[\mathbf{K}, \mathbf{C}^\mathrm{T}],
-  [\mathbf{C}, \mathbf{0}]]$ with `factorized`, but the constraint matrix $\mathbf{C}$ is built dense.
-- The eigenmodes take the null space of the constraints by a dense SVD per interface.
-- `eigsh` (shift-invert) factorizes again, without a start vector.
-- The function is about 400 lines.
-- `GetInterface` is called inside it and stored in `fem.interfaces`, but the input is still `boundaryNodesList` plus
-  `boundaryNodesWeights`.
-
-**Method:**
-- **Constraint rows:** each interface gives sparse rows $\mathbf{C}_k$:
-  - 6 for RBE2/RBE3: the weighted mean translation and rotation;
-  - 6 plus the field amplitudes for FlexibleIE/PolynomialIE.
-- **Static modes:** from the saddle-point system with one sparse LU.
-- **Fixed-interface eigenmodes:** from the same system with the interface conditions as constraints. No null-space SVD
-  is needed: shift-invert with the saddle-point factorization as `OPinv` (projected by the constraints).
-- **One factorization** serves both. The start vector `v0` is fixed, so results repeat.
-- The basis is assembled and mass-orthonormalized as today.
-
-**Interface:**
-
-```python
-fem.ComputeHurtyCraigBamptonModes(interfaces=None, nEigenModes=8,
-    computationMode=HCBstaticModeSelection.RBE2, excludeRigidBodyMotion=True,
-    useSparseSolver=True, backend='scipy', verbose=False,
-    ) -> modeBasis   #stored in fem.modeBasis, fem.eigenValues, fem.interfaces
-#FEMinterface keeps the old signature (boundaryNodesList, nEigenModes, ..., boundaryNodesWeights, interfaceFields,
-#verboseMode, timerTreshold) and converts it to this one (L0)
-```
-
-- `interfaces` is a list of the dicts of `GetInterface(nodeList, weights, fields)`, or of plain node lists, which are
-  converted.
-- A dict may carry its own `'type'` (RBE2, RBE3, FlexibleIE, ...) to mix interface types in one basis (decision P2).
-
-**Internal helpers** (the 400 lines split):
-- `_InterfaceConstraintRows(interface)`
-- `_StaticModes(factorization, C)`
-- `_FixedInterfaceModes(factorization, C, nEigenModes)`
-- `_AssembleBasis(...)`
-
-**Tests:**
-- The present HCB tests unchanged to rounding.
-- An interface of 5000 nodes: time and memory against the dense code.
-- The same results twice in one run.
-
-Built 2026-12-07 (#3934, #3931): `FEM/linearAlgebra.py` holds `_Factorize` (SuperLU; a symmetric CSR matrix factorized as
-its transpose, as `eigsh` does, so that the eigenvectors stay those of before to the bit), `_SaddlePointSolve` and
-`_SmallestEigenvalues` (shift-invert about 0 from the fixed start vector, optionally with the constraints of a
-saddle-point solve; dense `eigh` for small systems). A sparse LU of the whole saddle-point matrix fills in along the
-dense constraint rows of a large interface (139 s for 5041 nodes); `_SaddlePointSolve` factorizes K plus springs on
-three nodes, which hold the rigid motion, and takes the constraint rows and the springs by the Schur complement of
-their few columns (9.4 s). The constraint rows are scaled to the stiffness: unscaled, the LU loses digits, the
-eigenvalues were 1e-10 off and the static modes of before fulfilled their constraints only to 1e-8. RBE3 against the
-code of before: 441 interface nodes 0.3 s and 0.01 GB against 6.7 s and 1.0 GB, 1681 nodes 2.0 s against out of
-memory. RBE2: one factorization of Kii for the static modes and the eigenmodes. The function is split into
-`_InterfaceNodesAndWeights`, `_CheckInterfaceRotation`, `_RigidInterfaceMapping`, `_InterfaceConstraintRows`,
-`_FixedBoundaryModes` and `_ConstrainedInterfaceModes`. The dense solver kept storing all eigenvalues until #3935.
-
-P2 built 2026-12-07 (#3938): `_InterfaceTypes` reads the `'type'` of each dict (a member or its name, else
-`computationMode`); one type for all takes the code of that type, unchanged. Different types go to
-`_MixedInterfaceModes`: the coordinates of the RBE2/PolynomialIE nodes are eliminated (prescribed by the rigid motion
-and fields of their interface in its static modes, zero elsewhere - the RBE2 elimination, not constraints with extra
-unknowns), the RBE3/FlexibleIE rows act on the other coordinates, and `_SaddlePointSolve` of those serves all static
-modes and the eigenmodes. Called with one type, it reproduces the code of each of the four to 1e-14 (pytest
-`test_femMixedInterfaces.py`). `fem.interfaces` holds all interfaces with their `'type'` as a name.
+Built 2026-12-07 (#3934, #3931; P2 #3938):
+`fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, useSparseSolver, computationMode, ..., backend, frame)`,
+an interface a node list (equal weights) or a dict of `GetInterface` with its weights and fields.
+- **The linear algebra in one place**, `FEM/linearAlgebra.py` (P4): `_Factorize`, `_SaddlePointSolve` and
+  `_SmallestEigenvalues` (shift-invert from a fixed start vector, so that results repeat; dense `eigh` for small
+  systems). A sparse LU of the whole saddle-point matrix fills in along the dense constraint rows of a large interface
+  (139 s for 5041 nodes); `_SaddlePointSolve` factorizes K plus springs on three nodes, which hold the rigid motion,
+  and takes the constraint rows and the springs by the Schur complement of their few columns (9.4 s). The constraint
+  rows are scaled to the stiffness, else the LU loses digits. RBE3: 441 interface nodes 0.3 s and 0.01 GB against
+  6.7 s and 1.0 GB of the dense code, 1681 nodes 2.0 s against out of memory. RBE2: one factorization of $K_{ii}$ for
+  the static modes and the eigenmodes.
+- **The function split** into `_InterfaceNodesAndWeights`, `_CheckInterfaceRotation`, `_RigidInterfaceMapping`,
+  `_InterfaceConstraintRows`, `_FixedBoundaryModes` and `_ConstrainedInterfaceModes`.
+- **P2, the type per interface:** a dict may carry its own `'type'`; different types go to `_MixedInterfaceModes`
+  (the RBE2/PolynomialIE nodes eliminated, the RBE3/FlexibleIE rows as constraints on the other coordinates, one
+  `_SaddlePointSolve`); with one type it reproduces the code of each of the four to 1e-14
+  (`test_femMixedInterfaces.py`).
+- Later: the frame as the enum `HCBframe` (`firstInterface`, `meanAxis`, `none`; RG15.7.18, #3971), which replaces
+  `excludeRigidBodyMotion` (deprecated, #3993); `computationMode=None` computes RBE2 and warns (RG15.7.28, #4059).
 
 ### L2. Node selection and weights, vectorized
 
-`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnCylinder`, `GetNodesOnCircle`: each one numpy
-expression on the node array, same signatures and results. `GetNodesInCube` is the deprecated name of `GetNodesInBox` (FEMinterface).
-`GetNodeWeightsFromSurfaceAreas` is vectorized with `np.add.at` over the triangles. Test: the present results and a
-timing on 10^6 nodes.
-
-Built 2026-12-07 (#3932): one numpy expression per function selects the candidates within the tolerance plus a margin of rounding, and each candidate is checked by the expression of the single node, so that the nodes are the same to the bit; the weights take the triangles of the interface by one mask and add their areas in the order of before (no `np.add.at`, whose sums could differ in the last bit). On 10^6 nodes a plane takes 0.02 s against 1.5 s of the loop. `GetNodesOnLine` takes its tolerance.
+Built 2026-12-07 (#3932): `GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnLine`,
+`GetNodesOnCylinder`, `GetNodesOnCircle` select the candidates by one numpy expression with a margin of rounding and
+check each by the expression of the single node, so that the nodes are the same to the bit; on 10^6 nodes a plane
+takes 0.02 s against 1.5 s. `GetNodeWeightsFromSurfaceAreas` takes the triangles of the interface by one mask and
+adds their areas in the order of before.
 
 ### L3. Postprocessing (stress and strain) modes in C++
 
-**Today:**
-- Tet4: a Python loop over elements and modes with a multiprocessing pool.
-- Tet10: vectorized in numpy (all ten nodes).
-- NGsolve: a variant of its own.
-- `ObjectSolidFEM` computes `StressLocal`/`StrainLocal` at the nodes, averaged over the elements of a node, but only
-  for the state of the system.
+Built 2026-12-07 (#3939): `exudyn.cFEM.MeshNodalOutputs(positions, elements, displacementFields, material,
+outputVariableType, numberOfThreads)` (src/Pymodules/PySolidMeshOutputs.h) evaluates `StrainOrStressAt` of the
+element kernel, linear, averaged at the nodes, in threads over the fields; a list of materials with
+`elementMaterials`. `ComputePostProcessingModes(material=None, outputVariableType, numberOfThreads, backend)` takes
+the materials of `metaData` by default. Against the Python code it replaced 1e-15, against `ObjectSolidFEM`
+StressLocal/StrainLocal in the state of each mode 1e-13 (postProcessingModesTest.py).
 
-**Method:** a stateless function on the element kernel, for a matrix of displacement fields, parallel over modes.
+### L4. One surface extraction
 
-```python
-out = exudyn.cFEM.MeshNodalOutputs(positions, elements, displacementFields, material,
-                                              outputVariableType=exu.OutputVariableType.StressLocal,
-                                              numberOfThreads=0)
-# positions n x 3, elements e x 4 or e x 10 (C3D4/C3D10 order), displacementFields 3n x m
-# returns n x 6m, the layout of fem.postProcessingModes['matrix']
-fem.ComputePostProcessingModes(material=None, outputVariableType=..., backend='cpp')   #'ngsolve' as L7
-```
-
-- `material=None` takes the material per element set from `fem.metaData` (L5).
-- This replaces `_Tet4`, the pool and the numpy Tet10 code.
-- Test: against `ComputePostProcessingModesNGsolve` (TET4 exact, TET10 at the corners) and against
-  `ObjectSolidFEM.StressLocal` at the state of one mode.
-
-Built 2026-12-07 (#3939): `src/Pymodules/PySolidMeshOutputs.h`, header only, included by Pybind_manual_classes.cpp;
-`StrainOrStressAt` of Solids/SolidKernel.h with `linear=true`, the material from its item dict by a `MainMaterial`
-on the stack (SolidUser refused: its user function needs the object); a list of materials with `elementMaterials`, so
-that a node on the border of two element sets averages the stresses of both materials; threads of its own over the
-fields (the GIL released), as the raytracer. `ComputePostProcessingModes(material=None, outputVariableType,
-numberOfThreads=0)`; `backend` comes with L7, which adds the second one. Against the Python code of before 1e-15 (Tet4
-and Tet10; on a small block 0.001 s against 0.078 s for Tet4, 0.002 s against 0.008 s for Tet10); against `ObjectSolidFEM` StressLocal/StrainLocal in the state of each
-mode 1e-13, also per element set at the inner nodes of a set (test model postProcessingModesTest.py); the comparison
-with NGsolve was not made (NGsolve is not in the environment of the suite). `_Tet4`, `_Tet10NodalStrainModes` and the
-pool are removed; `FEMinterface.InternalComputePostprocessingMode` calls the C++ function.
-
-### L4. Surface extraction and node weights in C++
-
-```python
-surf = exudyn.cUtilities.SolidMeshSurface(elements)   #faces of one element only, by hashing the sorted corners
-# returns dict: 'trigs' (outward), 'trigs6' (TET10), 'elementFaces' ([element, face] rows), 'patches' (connected sets)
-weights = exudyn.cUtilities.SurfaceNodeWeights(positions, trigs, nodeList)   #internals/femPackage.md section 3
-```
-
-- One implementation for `VolumeToSurfaceElements` and `_SolidElementsSurface`. Today these are two Python codes;
-  `VolumeToSurfaceElements` is linear in time since #3753.
-- The connected patches are candidates for interfaces, e.g. cylindrical bores.
-- Measure first: if `VolumeToSurfaceElements` is fast enough, L4 is only the merge of the two Python codes plus the
-  patches. C++ only when the timing asks for it.
-- **Measured 2026-12-09** (#3994, `tools/benchmarks/femFactorizationTiming.py`, Tet10 blocks, Ryzen 9 9950X):
-  `VolumeToSurfaceElements` 0.035 / 0.23 / 0.50 s and `_SolidElementsSurface` 0.13 / 0.68 / 1.7 s at 54k / 212k / 471k
-  coordinates (12k / 49k / 111k elements), against 1.1 / 5.4 / 11.7 s for the mass and stiffness matrices of the
-  same mesh. Both are linear and take less than 5 % of the matrices. **No C++ needed:** L4 is the merge onto the
-  code of `VolumeToSurfaceElements` (3-4 times faster than `_SolidElementsSurface`) plus the patches.
-
-Built 2026-12-09 (#3999): one numpy implementation `_SolidMeshSurface` in mesh.py for `VolumeToSurfaceElements`,
-`CreateSolidFEM` and the Hex20 warning, the triangles unchanged to the bit and 10-20 times faster; the patches as
-`GetSolidSurfacePatches(elementSet, featureAngle)`, the faces as `GetSolidSurfaceFaces`. No C++.
+Measured 2026-12-09 (#3994, `tools/benchmarks/femFactorizationTiming.py`): the surface of a Tet10 mesh takes less
+than 5 % of the time of its matrices, so no C++. Built 2026-12-09 (RG15.7.23, #3999): one numpy implementation
+`_SolidMeshSurface` in mesh.py for `VolumeToSurfaceElements`, `CreateSolidFEM` and the Hex20 warning, 10-20 times
+faster, the triangles unchanged to the bit; the faces as `GetSolidSurfaceFaces`, the connected patches as
+`GetSolidSurfacePatches(elementSet, featureAngle=pi/5)` (RG15.7.24, #4004); internals/femPackage.md section 3.
 
 ### L5. The data of the `FEMmodel`
 
-- `nodes` has exactly one `'Position'` set. This is documented and checked where the mesh is set, not in every
-  function.
-- `surfaceSets`: faces as `[element, face]` rows, the form of `GetSolidElementFaces` and of `convectionFaces` of
-  `ObjectSolidFEM`. Used for pressures (through `GetSolidElementFaceNodes`), ties and interfaces.
-- `GetNodeSet(name)`, `GetElementSet(name)`, and set operations (union, intersection, difference).
-- `metaData`: units (SI), the source file, the material per element set. The importers (S1) and `CreateSolidFEM`
-  fill and read it.
-- One file holds a reduced body: mesh, sets, modes, reduced matrices, stress modes, interfaces and `metaData`
-  (`GetDictionary`/`SaveToFile` write `interfaces` and `metaData` already); `surfaceSets` are added to it.
-- `CreateLinearFEMObjectGenericODE2` stays. Its relation to `ObjectSolidFEM` with `linearKinematics` (constant
-  element stiffness since #3857) is documented.
-- `CMSObjectComputeNorm` is extended to `ObjectSolidFEM`.
-
-Built 2026-12-07 (#3930): `AddNodeSet(name, nodeNumbers, weights, boundary)`, `AddElementSet`, `AddSurfaceSet`, `GetNodeSet`, `GetElementSet`, `GetSurfaceSet`, `CombineSets(name, setNames, operation, kind)`; the numbers sorted and unique, the element numbers and faces relative to all elements; `SetMaterial(material, elementSet)` and `GetMaterial` with `metaData['materials']` as `[{'elementSet': '' or name, 'material': dict}]`, filled by `ComputeMassAndStiffnessMatrices` and read by it and by `CreateSolidFEM` without a material; `metaData['units']`; the `Position` check in `SetWithDictionary`. `CreateFFRFReducedOrderObject` names its markers after the boundary node sets only. The importers fill the sets with S1 and S2 (RG15.7.10).
+Built 2026-12-07 (#3930): `AddNodeSet`, `AddElementSet`, `AddSurfaceSet`, `GetNodeSet`, `GetElementSet`,
+`GetSurfaceSet`, `CombineSets(name, setNames, operation, kind)`; `surfaceSets` as `[element, face]` rows (the form of
+`GetSolidElementFaces`); `SetMaterial(material, elementSet)` and `GetMaterial` with `metaData['materials']`, filled by
+the importers and `ComputeMassAndStiffnessMatrices` and read by `CreateSolidFEM` and `ComputePostProcessingModes`;
+`metaData['units']`; the check of the one `'Position'` node list where the mesh is set. One file holds a reduced body
+with its sets, modes, interfaces, ties and `metaData`. `CMSObjectComputeNorm` takes `ObjectSolidFEM` as well.
 
 ### L6. One function for the reduced body
 
-`mbs.CreateFFRFReducedOrderObject(...)` is the function, and it takes a `FEMmodel`, so it also takes a
-`FEMinterface`. `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` calls the same code and keeps its
-signature, `positionRef` and `rotationMatrixRef` included. It is not deprecated: users who want the new names use the
-`mbs` function. The interface class keeps the data (the reduced matrices, the invariants) for the user-function path
-(D6). `ObjectFFRFreducedOrderInterface` and `ObjectFFRFinterface` are not deprecated.
-
-Checked 2026-12-07 (#3933): `CreateFFRFReducedOrderObject` builds the body with `AddObjectFFRFreducedOrder` and adds the
-markers; one code, tested in femModelSetsTest.py.
+Checked 2026-12-07 (#3933): `mbs.CreateFFRFReducedOrderObject(...)` builds the body with
+`ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` and adds the markers; one code, tested in
+femModelSetsTest.py. `AddObjectFFRFreducedOrder` keeps its signature (`positionRef`, `rotationMatrixRef`) and is not
+deprecated, nor are `ObjectFFRFreducedOrderInterface` and `ObjectFFRFinterface`, which keep the data for the
+user-function path (D6).
 
 ### L7. NGsolve as a backend
 
-- `ImportMeshFromNGsolve` stores the NGsolve objects (`fes`, the forms) privately in the `FEMmodel`.
-- `ComputeEigenmodes(..., backend='ngsolve')`, `ComputeHurtyCraigBamptonModes(..., backend='ngsolve')` and
-  `ComputePostProcessingModes(..., backend='ngsolve')` use them. They raise a clear error when the mesh was not
-  imported from NGsolve or NGsolve is missing.
-- In the HCB modes NGsolve provides the factorization and the eigensolver; the interfaces are those of L1. All
-  interface types then work with NGsolve.
-- The `...NGsolve` functions of `FEMinterface` call these (L0).
-
-Built 2026-12-09 (#3988): `backend='native'` (default) or `'ngsolve'` on `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes`
-and `ComputePostProcessingModes`; `'native'` and not `'scipy'`, as the stress modes of the native backend are C++.
+Built 2026-12-09 (#3988): `backend='native'` (default) or `'ngsolve'` on `ComputeEigenmodes`,
+`ComputeHurtyCraigBamptonModes` and `ComputePostProcessingModes`; `'native'` and not `'scipy'`, as the stress modes of
+the native backend are C++.
 - The eigenmodes and the HCB modes run the code of L1 with the sparse Cholesky factorization of NGsolve
-  (`linearAlgebra._NGsolveFactorize`, a scipy matrix by `CreateFromCOO`, the solves with a `MultiVector`); the
-  eigensolver stays ARPACK over this factorization, not PINVIT: the constraint rows of RBE3/FlexibleIE need the
-  saddle-point solve, and PINVIT with 40 iterations from a random start was not converged (8 percent off on a coarse
-  mesh, different in each run, its fixed shift `K + 1e6 M` depends on the units). So all interface types and ties work,
-  for any mesh - the forms of NGsolve are not needed -, and the results are those of `'native'` to 1e-12 (fixed
-  nodes) or 1e-8 (the free modes, which `'ngsolve'` shifts on the negative axis while `'native'` factorizes the
-  singular K); 4 to 5 times faster on 70000 coordinates (Tet10, 23000 nodes: 25 s against 5 s), slower below about
-  1000 coordinates. The threads of NGsolve (`TaskManager`, 3 ms to start) are used for the factorization, the solves
-  of many right-hand sides and the single solves of the eigensolver from 10000 coordinates on.
-- The stress modes set the strains or stresses into the nodal space of the `fes` of `ImportMeshFromNGsolve`, which keeps
-  `fes` and the node array in `_ngsolve` (a `ValueError` once the nodes are replaced: `Transform`, `Merge`,
-  `LoadFromFile`); against the C++ code 5e-16 (Tet4) and 1.5e-14 (Tet10), 20 times slower.
-- `ImportMeshFromNGsolve` stores its materials (`SetMaterial`, per element set with several), for `material=None`;
-  the regions of one material name are one element set (NGsolveFFRF.py has two regions 'filling', which gave two sets
-  of one name).
-- The three `...NGsolve` functions stay in `FEMmodel` as wrappers of the backend, not only in `FEMinterface` as P1
-  says: all NGsolve examples call them on a `FEMmodel`. Deprecated 2026-12-09 (#3993, removed in 2031 with `FEMinterface`),
-  as `excludeRigidBodyMotion`; the examples call the backend.
+  (`linearAlgebra._NGsolveFactorize`); the eigensolver stays ARPACK over it, not PINVIT, which did not converge
+  repeatably. So all interface types and ties work for any mesh, the results are those of `'native'` to 1e-12 (fixed
+  nodes) or 1e-8 (free modes), 4 to 5 times faster on 70000 coordinates, slower below about 1000.
+- The stress modes set the strains or stresses into the nodal space of the `fes` that `ImportMeshFromNGsolve` keeps in
+  `_ngsolve` (a `ValueError` once the nodes are replaced); against the C++ code 5e-16 (Tet4) and 1.5e-14 (Tet10).
+- Deviation from P1: the three `...NGsolve` functions are deprecated wrappers in `FEMmodel` (#3993), not in
+  `FEMinterface` only, as all NGsolve examples called them on a `FEMmodel`; the examples call the backend.
 
-### L8. A factorization of Exudyn's sparse solvers, measured first
+### L8. PARDISO as a backend
 
-pypardiso is not taken (D7). Exudyn loads MKL PARDISO at run time when MKL is installed
-(`exu.special.solver.PardisoInfo()`, internals/sparseSolvers.md) and has Eigen's SparseLU.
-
-1. **Timing first:** SuperLU, NGsolve, EigenSparse and PARDISO on 50k, 200k and 500k coordinates, for the static
-   modes and the shift-invert eigensolve.
-2. **If the factorization dominates:**
-
-```python
-F = exudyn.solver.SparseFactorization(K, solverType=exu.LinearSolverType.EigenSparse)   #name: decision P4
-X = F.Solve(B)     #many right-hand sides; used in L1 and as OPinv of eigsh
-```
-
-Until then, and as its seam, the factorization and the eigenvalue problems of `exudyn.FEM` go through one private
-module, `FEM/linearAlgebra.py` (P4); L8 adds Exudyn's solvers there. This goes with revision1.15 step RG5.9. The static modes need $6 n_\mathrm{interfaces}$ solves, the modal
-derivatives of N1 many more, so the factorization is the central cost and is reused.
-
-**Measured 2026-12-09** (#3994, `tools/benchmarks/femFactorizationTiming.py`; Tet10 block 2 x 1 x 1 clamped at
-x = 0, steel; Ryzen 9 9950X, 16 cores, 61 GB; scipy 1.18.1, NGsolve 6.2.2608, MKL of Anaconda; each case in its own
-process, stopped above 16 GB or 600 s). Seconds; the free coordinates 52,920 / 209,088 / 465,948:
-
-| solver | factorization | 12 solves | eigensolve (20 modes, 100 solves) | peak memory |
-|---|---|---|---|---|
-| SuperLU (scipy `factorized`, backend native) | 27.7 / above 16 GB / above 16 GB | 0.52 / - / - | 35.0 / - / - | 2.0 GB / - / - |
-| NGsolve sparse Cholesky (backend ngsolve) | 2.1 / 20.9 / above 16 GB | 0.45 / 2.8 / - | 6.7 / 45.3 / - | 1.2 / 8.0 GB / - |
-| EigenSparse (SparseLU, static solve) | 20.6 / above 16 GB / above 16 GB | 0.09 (1 solve) / - / - | - | 3.9 GB / - / - |
-| PardisoMKL, Exudyn's defaults (minimum degree) | 6.8 / 151.4 / above 16 GB | 0.11 (1 solve) / 0.92 / - | - | 2.2 / 12.9 GB / - |
-| PardisoMKL with METIS (`pardiso.parameters = {1: 2}`) | 2.9 / 36.4 / not run | 0.07 / 0.44 (1 solve) / - | - | 1.8 / 8.7 GB / - |
-
-- The factorization dominates: the 12 solves of the static modes cost 2-13 % of it, the eigensolve 1.3-3.2 times it.
-- SuperLU, today's native backend, and EigenSparse end between 50k and 200k coordinates, by memory and time
-  (SuperLU with `permc_spec='MMD_AT_PLUS_A'` 17.6 s at 50k: better, not enough).
-- At 466k coordinates every case stopped above 16 GB, partly because the mesh and the Python assembly of K and M
-  already take 11 GB.
-- **L8 is needed**, because the native backend has no factorization beyond about 100k coordinates without NGsolve. It
-  goes through PARDISO with the nested dissection (METIS) and, for the symmetric K and saddle-point systems, the
-  symmetric matrix types (2, -2). Exudyn uses type 11 (unsymmetric) and minimum degree today, 2-4 times slower than
-  METIS here. EigenSparse (SparseLU) is no candidate; a Cholesky of Eigen (SimplicialLLT) was not measured, as
-  `EigenSparseSymmetric` is not available in the static solver. Without MKL, the fallback is SuperLU up to about
-  50k coordinates, with NGsolve recommended above.
-
-**Built 2026-12-09** (RG15.7.22, #3998; internals/sparseSolvers.md section 3): `exudyn.solver.SparseFactorization(A,
-symmetric, positiveDefinite, parameters)`, `Solve(B)`, `Factorize(A)` and `Info()`, PARDISO only (`solverType` keeps
-the place for others), METIS and `iparm[7] = 0`; in `exudyn.FEM` selected by `backend='pardiso'` of
-`ComputeEigenmodes` and `ComputeHurtyCraigBamptonModes`, whose backend chooses the factorization (the maintainer
-2026-12-10; first an argument `linearSolver` of its own, #4004); not in `ComputePostProcessingModes`, whose `backend`
-chooses the space of the stresses. Type 2 for $K_{ii}$, $K + U U^T$ and
-the negatively shifted free mesh, -2 for a positive shift. 53k / 209k / 466k coordinates: factorization 0.67 / 6.4 /
-28.4 s, eigensolve 2.6 / 18.1 / 61.2 s, 1.4 / 5.3 / 11.1 GB. The default path, SuperLU, orders by
-`permc_spec='MMD_AT_PLUS_A'` now: 21.7 instead of 32 s at 53k, and 209k is reached (360 s, 10.4 GB).
+Measured 2026-12-09 (#3994; Tet10 block, 53k / 209k / 466k coordinates; the table in the log, RG15.7.8): the
+factorization dominates the HCB modes; SuperLU and EigenSparse end between 50k and 200k coordinates by memory and
+time; PARDISO with METIS and the symmetric types is the fastest native solver. Built 2026-12-09 (RG15.7.22, #3998;
+internals/sparseSolvers.md section 3): `exudyn.solver.SparseFactorization(A, symmetric, positiveDefinite,
+parameters)`, PARDISO only, METIS; selected by `backend='pardiso'` of `ComputeEigenmodes` and
+`ComputeHurtyCraigBamptonModes` (RG15.7.24, #4004). Factorization 0.67 / 6.4 / 28.4 s, eigensolve 2.6 / 18.1 / 61.2 s,
+1.4 / 5.3 / 11.1 GB. The default SuperLU orders by `permc_spec='MMD_AT_PLUS_A'`: 21.7 instead of 32 s at 53k, 209k
+reached (360 s).
 
 ### L9. Modal tools and a tested Campbell diagram
 
-- **Modal tools:** MAC, participation factors and effective masses, the check of mass orthogonality, the modal
-  damping matrix and the mode tracking are functions on matrices of `exudyn.analysis.modal`
-  ([internals/analysisPackage.md](../internals/analysisPackage.md)). Here come the `FEMmodel` methods that call them with the
-  matrices of the mesh or of the reduced body, e.g. `fem.ComputeModalDampingMatrix(dampingRatios)`, which stores
-  `dampingMatrixReduced` (today Rayleigh only), and the rigid-body directions built from the node positions.
-- **Static check** of a reduced model against the full matrices: the static response to interface loads.
-- **Campbell diagram:**
-  - `ComputeCampbellDiagram` has a dense and a sparse (`eigs`) branch and no test.
-  - Add a test against the analytic splitting of a disk rotor, and mode tracking by MAC between speeds
-    (`TrackModes` of `analysis.modal`).
-  - `GetGyroscopicMatrix` uses `np.dot` on a sparse matrix; replace it by `@`.
-  - The reduced version is R5.
-
-The FE parts in CMS.py, as `FEMmodel` methods.
-
 Built 2026-12-08 (#3941): `GetRigidBodyDirections(center)`, `ComputeModalMasses(directions)`,
 `CheckMassOrthogonality(tolerance)`, `ComputeMAC(modes)` on the mass matrix and `modeBasis`; `CheckStaticResponse(forces,
-fixedNodes)`, the full static solution against the one in the span of the modes that hold the fixed nodes (the null
-space of their rows); modal damping as `dampingRatios` of `AddObjectFFRFreducedOrder` and
-`CreateFFRFReducedOrderObject` (on the eigenmodes of the reduced matrices, added to Rayleigh), not a method of the
-`FEMmodel`, as the reduced matrices are built there. `ComputeCampbellDiagram`: the sparse branch shifted on the
-negative real axis (ARPACK did not converge at speed 0 on the Jordan blocks of a free mesh), one frequency per
-eigenvalue pair (the distinct values merged equal frequencies, the rows differed in length), dense and sparse agree to
-1e-6; the analytic check is the whirl of the free translations at the speed. Mode tracking by `TrackModes` comes with
-decision 8 (RG13.18.5.4), when the function calls `exudyn.analysis.ComputeCampbellDiagram`. The eigenvalues are those of
-the computed modes for both solvers (#3935, RG15.7.15).
+fixedNodes)`, the full static solution against the one in the span of the modes; modal damping as `dampingRatios` of
+`AddObjectFFRFreducedOrder` and `CreateFFRFReducedOrderObject`, by default in the free-free modes
+(`dampingModes='freeFree'`, RG15.7.19, #3972), with `ComputeFreeFreeDampingRatios(accuracyTolerance)` (RG15.7.17,
+RG15.7.20; #3964, #3983). `ComputeCampbellDiagram` on `exudyn.analysis.rotordynamics`, dense and sparse agreeing to
+1e-6, tested against the whirl of the free translations; the eigenvalues of `ComputeEigenmodes` alike for both
+solvers (RG15.7.15, #3935).
 
 ### L10. Conventions and aliases (merged into L0)
 
-The table of section 1.4 is applied to the existing functions by L0, without aliases in `FEMmodel`:
-- `ComputeEigenModesWithBoundaryNodes` becomes `ComputeEigenmodesWithBoundaryNodes`;
-- `GetNodesInCube` becomes `GetNodesInBox`;
-- `verbose` replaces `verboseMode`;
-- `material=` everywhere.
-
-The old names stay in `FEMinterface`. The conventions of functions that L1, L3 and L7 rewrite come with those steps.
-
 ### L11. The deprecation of `KirchhoffMaterial`
 
-D5: the name stays, the class is deprecated in 1.14.x. The warning with the expiry year (2031) is not yet in
-`ngsolveInterface.py`. It comes once the material items cover all its uses, in particular the several regions of the
-NGsolve import.
-
-Done 2026-12-09 (#3995): every use in the library, the examples and the tests was the material of the stress modes,
-which a `MaterialSolidBasic` covers (one material), `{name: material}` or `material=None` (the materials of
-`ImportMeshFromNGsolve`, per region) for several regions, both backends. `KirchhoffMaterial` is the deprecated subclass
-of the private `_KirchhoffMaterial`, which the library uses inside without a warning; its methods (`Strain2Stress`,
-`LameParameters`, ...) are used by no example.
+Done 2026-12-09 (#3995): every use was the material of the stress modes, which a `MaterialSolidBasic`, `{name:
+material}` or the materials stored by `ImportMeshFromNGsolve` cover. `KirchhoffMaterial` is the deprecated subclass
+of the private `_KirchhoffMaterial`, which the library uses inside; removed in 2031.
 
 ---
 
-## 3. Tier 2: mesh sources, substructures, free interfaces
+## 3. Tier 2: mesh sources, substructures, free interfaces (built)
 
 ### S1. The Abaqus parser completed
 
-**Today:** `ImportFromAbaqusInputFile` reads the nodes and **one** `*Element` block (C3D4, C3D10 (+H, MH, HS),
-C3D8(R), C3D20(R)) of one part, and the surface triangles.
-
-**Missing:**
-- several blocks and types;
-- `*Nset`, `*Elset` (with `generate`), `*Surface` into `surfaceSets` (L5);
-- several instances with `*Assembly` transformations;
-- `*Include`;
-- C3D6/C3D15;
-- `*Material`/`*Elastic`/`*Density` as material items per element set in `metaData`.
-
-`*MATRIX OUTPUT` with constrained nodes or rotational DOFs needs the DOF mapping.
-
-Built 2026-12-08 (#3943): the first two - a keyword parser (`_AbaqusKeywords`: keyword, options, data lines), every
-`*Element` block of the part or instance one entry of `elements` (the element numbers of the sets count the blocks in
-the order of the file), labels of any order mapped, `*Nset`/`*Elset` with `generate` and set names in the data,
-`*Surface` of type ELEMENT from element sets or labels with S1... as the local faces 0... (the numbering of
-`GetSolidElementFaces` and of `VolumeToSurfaceElements` for hexahedra), the sets and surfaces of the assembly that
-refer to the instance; internal sets only through the surfaces.
-
-Built 2026-12-08 (#3946): instances, *Include and the wedges. `typeName='Assembly'` reads every `*Instance` in the
-order of the file - its own mesh, else that of its part - with the keys `instance.label` and `instance.set` (the
-names as in Abaqus), placed by `_AbaqusInstancePositions` (the translation of the first data line, then the rotation
-of the second about the axis from a to b, in degrees, as Abaqus applies them); the sets of the assembly by their
-`instance=` or by `instance.name` in the data. The instances are not joined (`MergeCoincidentNodes`, `TieSurfaces`).
-`typeName='Instance'` is placed as well. `_AbaqusKeywords` puts the keywords of the file of `*Include` (relative to
-the including file) in its place, their lines named `file:line`. C3D6 and C3D15 are `Wedge6` and `Wedge15`; their
-faces S1 to S5 (two triangles, three quads) are in `VolumeToSurfaceElements`, oriented with the other types by
-`_OutwardFaces`. Left: the materials (RG15.7.10.3).
-
-Built 2026-12-08 (#3951): the reader in `FEM/importAbaqus.py`. `*Material` with isotropic `*Elastic` and `*Density`
-(other sub-keywords skipped) assigned by `*Solid Section` as `MaterialSolidBasic`: one material of the mesh if one
-material covers all elements, else one per element set, an internal set of a section added as an element set. The
-node labels in `metaData['nodeLabels']` (`instance.label` for an assembly) map `*MATRIX OUTPUT, FORMAT=MATRIX INPUT`
-(node, direction, node, direction, value); `FORMAT=COORDINATE` by the equation numbers, with a `dofMapping` where
-equations are left out; one written triangle is made symmetric.
+Built 2026-12-08 in FEM/importAbaqus.py: a keyword parser, every `*Element` block of a part or instance one entry of
+`elements`, `*Nset`/`*Elset` with `generate`, `*Surface` of type ELEMENT as surface sets (#3943); `typeName='Assembly'`
+with the instances placed by their transformations, `*Include`, the wedges C3D6/C3D15 (#3946); `*Material` with
+isotropic `*Elastic` and `*Density` assigned by `*Solid Section` per element set, `*MATRIX OUTPUT` mapped by the node
+labels in `metaData['nodeLabels']` (#3951). The export: `ExportToAbaqusInputFile` in FEM/meshExport.py (#3952).
 
 ### S2. gmsh, Ansys `.cdb`, Matrix Market
 
-Built 2026-12-08 (#3953): `ImportFromGmsh` in `FEM/importGmsh.py`: `$Nodes`, `$Elements` by entity blocks, the
-physical groups through `$Entities`; each block of solid elements one entry of `elements`; the mid nodes of Tet10,
-Hex20 and Wedge15 permuted to the order of Abaqus; a group of volumes an element set, of surfaces a surface set (the
-faces found by their corners) and a node set, of points or curves a node set. Built 2026-12-08 (#3957):
-`ImportFromAnsysArchive` in `FEM/importAnsys.py`, with the readers of the Ansys text exports: the fixed-width blocks
-by their format lines, the degenerate bricks as wedges, pyramids and tetrahedra, `CMBLOCK` as node and element sets,
-the isotropic materials of `MP`/`MPDATA`; one entry of `elements` per element type.
-
-- **gmsh `.msh` version 4 ASCII:** nodes, tetrahedra, and physical groups as sets.
-- **Ansys `.cdb`:** `NBLOCK`/`EBLOCK`, and the components as sets.
-- **Matrix Market:** through `scipy.io.mmread`.
-- Each is a parser of the package (D7). Further formats (Nastran bulk, MED, binary) are left to the user's
-  conversion, e.g. to Abaqus `.inp`.
-
-```python
-fem.ImportFromGmsh(fileName, verbose=False)        #fills nodes, elements, nodeSets/elementSets from physical groups
-fem.ImportFromAnsysArchive(fileName, verbose=False)
-```
+Built 2026-12-08, each a parser of the package (D7): `ImportFromGmsh` (FEM/importGmsh.py, .msh version 4 ASCII; the
+solid elements with the mid nodes in the order of Abaqus, the physical groups as element, surface and node sets;
+#3953); `ImportFromAnsysArchive` (FEM/importAnsys.py, `.cdb`: `NBLOCK`, `EBLOCK` with the degenerate bricks as wedges,
+pyramids and tetrahedra, `CMBLOCK` as sets, the isotropic materials of `MP`/`MPDATA`; #3957); the matrices of Matrix
+Market files by `scipy.io.mmread` (#3954). Further formats (Nastran bulk, MED, binary) are left to the user's
+conversion, e.g. to Abaqus `.inp`.
 
 ### S3. NGsolve-free sister examples
 
-`NGsolveCMStutorial.py` and `CMSexampleCourse.py` each get a sister without NGsolve:
-`CreateBlockMesh` or an Abaqus/gmsh file, `ComputeMassAndStiffnessMatrices`, the same modes. The demos
-`flexBodyDemoSlidingRails.py` and `flexBodyDemoTiedBodies.py` already run without NGsolve.
+Built 2026-12-09 (#4001): `CMStutorial.py` (sister of `NGsolveCMStutorial.py`) and `CMSexampleCourseNative.py`
+(sister of `CMSexampleCourse.py`), the meshes from `QuadMeshBetweenLines`, `CreateExtrudedMesh` and `Merge`; a finer
+sister mesh within 0.3 % of the frequencies of a fine NGsolve mesh. The demos `flexBodyDemoSlidingRails.py` and
+`flexBodyDemoTiedBodies.py` run without NGsolve as well.
 
 ### S4. Merged meshes and ties
 
-- **Today:** two reduced or solid bodies are joined at interfaces by `ObjectJointInterface` (Lagrange multipliers,
-  poses and field amplitudes) and `ObjectConnectorInterfaceSpringDamper` (an elastic layer integrated over the
-  interface) - internals/interfaceElements.md. This covers ties between bodies in the multibody model.
-- **Missing, on the level of the mesh before the reduction:**
-  1. `fem.MergeCoincidentNodes(tolerance)`, and `fem.Merge(otherFem, tolerance)`: parts meshed separately with matching
-     faces become one mesh.
-  2. A surface tie of non-matching meshes (as Abaqus `*TIE`). Each node of the slave surface is projected onto the
-     master faces, $\mathbf{u}_s = \sum_k N_k(\xi_s, \eta_s)\,\mathbf{u}_{m,k}$. The tie acts on the matrices by
-     $\mathbf{u} = \mathbf{T}\tilde{\mathbf{u}}$, $\tilde{\mathbf{K}} = \mathbf{T}^\mathrm{T}\mathbf{K}\mathbf{T}$,
-     so that one reduced body is built from several parts:
-
-```python
-fem.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)   #eliminates the slave nodes from M, K
-```
-
-Built 2026-12-08 (#3944): item 1 - `Merge(otherFem, tolerance=None)` (nodes and element lists appended, the sets
-shifted, names must differ, the matrices block-diagonal, the materials kept only if equal, returns the new numbers of
-the nodes of both) and `MergeCoincidentNodes(tolerance)` (cKDTree pairs, connected components, numbered by their
-first node; the elements, node sets with summed weights and the matrices by T^T M T; an element whose nodes merge
-raises). Both delete the modes, as they refer to the separate nodes.
-
-Item 2 decided 2026-12-08 (maintainer): eliminating the slave nodes from M and K would break the convention of the
-`FEMmodel` that the rows of the matrices are the coordinates of all nodes (the modes, the sets, the drawing and the
-markers rely on it), so the tie is a set of constraint rows C u = 0 (u_s - sum N_k u_m,k = 0) in the solves, not an
-elimination u = T u~ inside each of them.
-
-Built 2026-12-08 (#3945): `TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance=1e-6)` stores per tie the slave
-nodes (the nodes of the slave faces that are not nodes of the master faces), the nodes of their master face and the
-shape functions there (Tet4 linear, Tet10 the six quadratic ones) in `fem.ties`, saved with the `FEMmodel`. The
-master face of a slave node: the candidates of a cKDTree of the face centers, the projection on the plane of the
-corners clamped into the triangle, the nearest; a node farther than tolerance raises. `_TieConstraintMatrix` gives
-the rows on all coordinates. The solves: `ComputeEigenmodes` and the free modes of `ComputeHurtyCraigBamptonModes` by
-`_TiedEigenmodes`, the saddle-point matrix of K - sigma M with sigma = -1e-6 max(diag K)/max(diag M) (a free tied body
-is singular at 0 also with the constraints) and `_SmallestEigenvalues(sigma=...)`; `ComputeEigenmodesWithBoundaryNodes`
-and `CheckStaticResponse` on the inner coordinates (the rows zero there dropped), unshifted; the interfaces of
-`ComputeHurtyCraigBamptonModes` take the path of interfaces of different types, `_MixedInterfaceModes`, whose
-saddle-point matrix gets the tie rows after those of the averaging interfaces, their part on the rigid interfaces
-prescribed in the static modes. The parts are separate in K, so `_ComponentAnchors` anchors each connected component of
-the nodes in K for `_SaddlePointSolve`. The dense solver, `ComputeCampbellDiagram` (on the matrices), the NGsolve
-functions, `Merge` and `MergeCoincidentNodes` raise with ties.
+Built 2026-12-08: `Merge(otherFem, tolerance=None)` and `MergeCoincidentNodes(tolerance)` (#3944); both delete the
+modes. `TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance=1e-6)` (#3945) stores per tie the slave nodes, the
+nodes of their master face and the shape functions there in `fem.ties`, saved with the `FEMmodel`. Decided by the
+maintainer 2026-12-08: the tie is a set of constraint rows $\mathbf{C}\mathbf{u} = \mathbf{0}$ in the solves
+(`_TieConstraintMatrix`), not an elimination $\mathbf{u} = \mathbf{T}\tilde{\mathbf{u}}$ of the matrices, which would
+break the convention that the rows of the matrices are the coordinates of all nodes. The eigenmodes take the ties by
+`_TiedEigenmodes` (shifted, as a free tied body is singular at 0), the HCB modes by `_MixedInterfaceModes`, each
+connected part anchored by `_ComponentAnchors`; the dense solver, `ComputeCampbellDiagram`, the deprecated NGsolve
+functions, `Merge` and `MergeCoincidentNodes` raise with ties. Between bodies in the multibody model,
+`ObjectJointInterface` and `ObjectConnectorInterfaceSpringDamper` join interfaces (internals/interfaceElements.md).
 
 ### S5. Free-interface bases and the mean-axis frame
 
-Users name inertia relief, Herting, Rubin and the mean-axis frame as the component mode synthesis features of
-commercial codes that Exudyn lacks (maintainer 2026-11-30).
+Built 2026-12-09 (RG15.7.14, #3987): `ComputeInertiaReliefModes(loadVectors, appendToBasis=True)`,
+`ComputeFreeInterfaceModes(interfaces, nEigenModes, computationMode=RBE3, useSparseSolver=True, interfaceFields=())`
+and `CheckMeanAxisConditions(modes=None)`, documented in FEMmodes.md, *Reference conditions*; the frame
+`HCBframe.meanAxis` of the HCB modes (#3971). Deviations from the sketch: no `support` (the inertia relief is one
+saddle-point solve with the six rows $\boldsymbol{\Phi}_r^\mathrm{T}\mathbf{M}$), `useSparseSolver` instead of
+`backend`, only RBE3 and FlexibleIE interfaces (a rigid interface is not free).
 
-**Today:**
-- `ComputeHurtyCraigBamptonModes` gives fixed-interface modes with the frame at interface 0
-  (`excludeRigidBodyMotion=True`).
-- `ComputeEigenmodes` gives free-free modes.
-- Built (RG15.7.14): `ComputeInertiaReliefModes(loadVectors, appendToBasis=True)`,
-  `ComputeFreeInterfaceModes(interfaces, nEigenModes, computationMode=RBE3, useSparseSolver=True, interfaceFields=())`
-  and `CheckMeanAxisConditions(modes=None)`, documented in FEMmodes.md, *Reference conditions*. Deviations from the
-  interface below: no `support` (the inertia relief is one saddle-point solve with the six rows
-  $\boldsymbol{\Phi}_r^\mathrm{T}\mathbf{M}$, which needs none), `useSparseSolver` instead of `backend` (one backend),
-  only RBE3 and FlexibleIE interfaces (a rigid interface is not free). Open: `frameOrigin` of
-  `CreateFFRFReducedOrderObject`, the momentum check in a simulation.
-
-**Not considered:** the global boundary coordinate formulation (GBCF). Its coordinates are the global poses of the
-interfaces and the frame is built from them, so it is a new C++ superelement beside `ObjectFFRFreducedOrder`.
-
-#### What changes where
-
-`ObjectFFRFreducedOrder` computes the full FFRF mass matrix and quadratic velocity vector of any basis
-$\boldsymbol{\Psi}$, and `CreateFFRFReducedOrderObject` projects them. The only requirement on the basis is that it
-contains no rigid body motion, otherwise the mass matrix would be singular. Therefore:
-
-- **Inertia relief, Herting and Rubin are a mode computation only:** they live in CMS.py, with no change of the C++
-  object.
-- **The mean-axis frame is a property of the basis**, not of the object.
-  - The linearized Tisserand (Buckens) conditions $\boldsymbol{\Phi}_r^\mathrm{T}\mathbf{M}\boldsymbol{\Psi} = \mathbf{0}$
-    are linear in the modal coordinates. A basis that fulfills them keeps them for every $\boldsymbol{\zeta}$.
-  - The span of the six rigid body modes does not depend on the point they rotate about, so the conditions do not
-    depend on the origin of the frame. With the origin at the centre of mass, the translation also decouples from the
-    rotation.
-  - Such a basis gives $\mathbf{M}_{\Phi_t\Psi} = \mathbf{0}$, and the constant part of $\mathbf{M}_{rf}$ vanishes.
-  - Only the exact (nonlinear) Tisserand frame would need constraints in the object; it is not proposed.
-- **The frame is no longer at an interface:** joints act on `MarkerSuperElementRigid` or
-  `MarkerSuperElementInterface` at the interfaces, not on the reference node. A free-interface example shows the
-  difference.
-
-#### The modes
-
-- $\boldsymbol{\Phi}_r$ ($n \times 6$) are the rigid body modes. The mass-orthogonal projector is
-  $\mathbf{P} = \mathbf{I} - \mathbf{M}\boldsymbol{\Phi}_r(\boldsymbol{\Phi}_r^\mathrm{T}\mathbf{M}\boldsymbol{\Phi}_r)^{-1}\boldsymbol{\Phi}_r^\mathrm{T}$.
-  - It removes from a load the part balanced by the rigid body inertia.
-  - $\mathbf{P}^\mathrm{T}$ removes the rigid motion from a displacement.
-- $\mathbf{G}_e$ is the flexibility with a statically determinate support. The result does not depend on the choice
-  of support, so interface 0 clamped serves.
-
-| basis | content | span |
-|---|---|---|
-| inertia relief | $\boldsymbol{\Psi}_{ir} = \mathbf{P}^\mathrm{T}\mathbf{G}_e\mathbf{P}\mathbf{F}$ for load vectors $\mathbf{F}$ | static response of a free body |
-| Herting | free-interface modes $\boldsymbol{\Phi}_n$ plus $\boldsymbol{\Psi}_{ir}$ of the interface loads | $[\boldsymbol{\Phi}_n,\ \boldsymbol{\Psi}_{ir}]$ |
-| Rubin | $\boldsymbol{\Phi}_n$ plus residual attachment modes $\mathbf{G}_{res}\mathbf{F}_b$, $\mathbf{G}_{res} = \mathbf{P}^\mathrm{T}\mathbf{G}_e\mathbf{P} - \boldsymbol{\Phi}_n\boldsymbol{\Lambda}_n^{-1}\boldsymbol{\Phi}_n^\mathrm{T}$ | the same as Herting |
-
-**Herting and Rubin give the same reduced model here.**
-- Their residual attachment modes differ by $\boldsymbol{\Phi}_n\boldsymbol{\Lambda}_n^{-1}\boldsymbol{\Phi}_n^\mathrm{T}\mathbf{F}_b$,
-  which lies in the span of $\boldsymbol{\Phi}_n$, so the two bases span the same space.
-- They differ only in their coordinates, and MacNeal's variant also neglects the residual inertia.
-- Exudyn projects the full $\mathbf{M}$, $\mathbf{K}$ and connects by markers, so one computation gives both.
-- Interface displacements as coordinates would matter only for assembling substructures by coordinates; Exudyn does
-  that by joints.
-- Every mode of the table is mass-orthogonal to $\boldsymbol{\Phi}_r$, so these bases give the mean-axis frame at
-  once.
-
-#### Interface
-
-```python
-fem.ComputeInertiaReliefModes(loadVectors, support=None, appendToBasis=True)
-#  loadVectors: 3n x k (unit nodal loads, gravity, a centrifugal field, interface wrenches); support: interface 0 by default
-fem.ComputeFreeInterfaceModes(interfaces, nEigenModes, computationMode=HCBstaticModeSelection.RBE3, backend='scipy')
-#  free-free modes without the six rigid ones + inertia-relief modes of the six unit wrenches (and fields) per interface,
-#  distributed by the weights of the interface dicts (L1); mass-orthonormalized; about 150 lines on the L1 machinery
-fem.CheckMeanAxisConditions(basis=None) -> float   #|Phi_r^T M Psi| relative to the norms; documents the frame of any basis
-mbs.CreateFFRFReducedOrderObject(..., frameOrigin='centerOfMass')   #shifts the reference position on request
-```
-
-**Tests:**
-- The free-free frequencies of a beam against the analytic values.
-- A body with two interfaces: frequencies with HCB and with the free-interface basis against the full model, both
-  free and with the interfaces in joints. The free-interface methods converge slower for interfaces held by joints,
-  the fixed-interface methods for free interfaces; this belongs in the documentation of the choice.
-- The linear momentum of the elastic part is zero in a simulation with the mean-axis frame.
-
-**Documentation:** the CMS theory section (theoryModal.md) gets the frame (interface-attached or mean-axis), the two
-families of bases, and when to choose which.
+The method, as built: the basis contains no rigid-body motion, so `ObjectFFRFreducedOrder` needs no change.
+Inertia relief, Herting and Rubin are a mode computation only; Herting and Rubin span the same space here (their
+residual attachment modes differ by a part in the span of the free-interface modes) and Exudyn projects the full
+matrices and connects by markers, so one computation gives both. Every such mode is mass-orthogonal to the rigid-body
+modes $\boldsymbol{\Phi}_r$, which is the linearized Tisserand (Buckens) condition
+$\boldsymbol{\Phi}_r^\mathrm{T}\mathbf{M}\boldsymbol{\Psi} = \mathbf{0}$: the mean-axis frame is a property of the
+basis, independent of the origin of the frame. With such a frame, joints act on the interface markers, not on the
+reference node. The global boundary coordinate formulation (GBCF) is not considered: its coordinates are the global
+poses of the interfaces, a new superelement beside `ObjectFFRFreducedOrder`.
 
 ### S6. Mesh tools
 
-| tool | content | file |
+| tool | content | state |
 |---|---|---|
-| structured meshes | cylinder and tube; extrusion and revolution of a triangulation; TET4 to TET10; refinement | mesh.py |
-| mesh checks | inverted and degenerate elements, unused and duplicate nodes, connected components; returns True/False, with `verbose` | mesh.py |
-| units | `fem.ScaleGeometry(factor)` for mm-t-s meshes | FEMcore.py |
-| load distribution | nodal loads from a pressure on a surface set; modal loads | mesh.py, CMS.py |
-| fixed-base reduced bodies | CMS without a floating frame, for foundations and housings: `CreateLinearFEMObjectGenericODE2` with a mode basis, or `ObjectFFRFreducedOrder` on a fixed node | CMS.py |
-| hexahedra, wedges | import and surface; the elements are `ObjectSolidElement` (solidElements.md), in one mesh object by S7 | mesh.py |
-| thermal | thermal load cases of reduced bodies; temperature fields once the heat equation exists (revision1.15 step RG15.2) | CMS.py |
+| mesh checks | `CheckMesh`: inverted and degenerate elements, unused and duplicate nodes, connected components | built (#3996) |
+| units | `ScaleGeometry(factor)` | built (#3997) |
+| structured meshes | `CreateCylinderMesh`, `CreateRotorMesh` (#4000); `CreateBlockMesh` placed by an HT, `Transform`, the 2D quad meshes, `CreateExtrudedMesh` straight or along a screw, the hexahedra split (RG15.7.16, #3947-#3950); linear to quadratic meshes (#4007) | built |
+| load distribution | nodal loads from a pressure or a traction on a surface set | built (#4006) |
+| | the revolution of a triangulation, refinement, modal loads | open |
+| fixed-base reduced bodies | CMS without a floating frame, for foundations and housings: `CreateLinearFEMObjectGenericODE2` with a mode basis, or `ObjectFFRFreducedOrder` on a fixed node | open |
+| thermal | thermal load cases of reduced bodies; temperature fields from the heat equation of RG15.2 | open |
 
+### Left of tiers 1 and 2
+
+- `frameOrigin='centerOfMass'` of `CreateFFRFReducedOrderObject`, which shifts the reference position of a mean-axis
+  basis (S5).
+- The momentum check of the elastic part in a simulation with the mean-axis frame (S5).
+- The open tools of S6.
 
 ### S7. `ObjectSolidFEM` of several element types (built 2026-12-12, RG15.11)
 
@@ -1455,29 +1069,12 @@ and nothing of the FFRF (6.2). Reconsidered only if a test of RG16.17.4 needs fe
 ## 7. Work packages
 
 Effort: S is under a day of agent work, M a few days, L a week or more. Each includes its test model and
-documentation.
+documentation. The work packages L0-L11 and S1-S5 are built (sections 2 and 3, RG15.3.3 and RG15.7), S6 in part
+and S7 by RG15.11; the rest of tiers 1 and 2 is listed at the end of section 3.
 
 | WP | content | depends on | effort |
 |---|---|---|---|
-| **L0** | `FEMmodel`; `FEMinterface` its deprecated subclass in FEM/legacy.py; the conventions of 1.4; the 101 models and the manual migrated | - | M |
-| **L1** | HCB on interface dicts, constraint rows, one factorization, `v0`, helpers | L0 | M |
-| **L2** | vectorized node selection and weights, `GetNodesInBox` | - | S |
-| **L3** | `MeshNodalOutputs` in C++, `ComputePostProcessingModes(backend=...)` | L5 (material per set) | S-M |
-| L4 | one surface extraction, patches; C++ if the timing asks | - | S |
-| **L5** | `surfaceSets`, set functions, the material per element set in `metaData`, the Position check | - | S |
-| **L6** | `AddObjectFFRFreducedOrder` through `CreateFFRFReducedOrderObject` | - | S |
-| **L7** | NGsolve as a backend; the `...NGsolve` functions as wrappers | L1, L3 | M |
-| L8 | timing table; `SparseFactorization` if needed (RG5.9) | L1 | M |
-| **L9** | the `FEMmodel` methods of the modal tools (`analysis.modal`), static check; Campbell test, sparse `GetGyroscopicMatrix` | modal tools of `analysis.modal` | S-M |
-| L10 | merged into L0 | - | - |
-| L11 | `KirchhoffMaterial` deprecation warning | material items cover the NGsolve regions | S |
-| S1 | Abaqus parser completed | L5 | M |
-| S2 | gmsh, Ansys `.cdb`, Matrix Market | L5 | S-M |
-| S3 | NGsolve-free sister examples | S1 or S2 | S |
-| S4 | `MergeCoincidentNodes`, `Merge`, `TieSurfaces` | L4, L5 | M |
-| **S5** | `ComputeInertiaReliefModes`, `ComputeFreeInterfaceModes`, `CheckMeanAxisConditions`, `frameOrigin` | L1 | M |
-| S6 | mesh tools | L5 | S each |
-| S7 | `ObjectSolidFEM` of several element types (built 2026-12-12, RG15.11) | RG15.8 | M-L |
+| S6 | the open mesh tools of section 3 | L5 | S each |
 | R0 | mesh evaluator: the temporary system (tier 3), then C++ for all types (tier 4) | - | M |
 | R1 | `prestressState` | the temporary system | S |
 | R2 | Euler and Coriolis frame loads in `ObjectSolidFEM` | - | S-M |
@@ -1492,35 +1089,14 @@ documentation.
 | N5 | SVK tensors in Python, the reference | R0 | S |
 | N6 | quadratic manifold | not planned | - |
 
-**Sequence:**
-1. L0, L5, L2, L6, L1, L3, L9, L7; L4, L8 and L11 when measured or ready.
-2. S5, S1/S2, S3, S4, S6.
-3. R3, R4 (prototype, then C++) - the first visible result: the rotor of RG16.16.1 and the spin-up beam - then R5,
+**Sequence** (tiers 1 and 2 built in this order: L0, L5, L2, L6, L1, L3, L9, L7, L4, L8, L11; S5, S1/S2, S3, S4, S6):
+1. R3, R4 (prototype, then C++) - the first visible result: the rotor of RG16.16.1 and the spin-up beam - then R5,
    R2, R1 and R6; R0 in C++ with tier 4.
-4. N1, N2 with N5 as its reference and the Python prototype, N3, then N4.
+2. N1, N2 with N5 as its reference and the Python prototype, N3, then N4.
 
-**The sub-steps of tiers 1 and 2, in this order** (decided 2026-12-07; the plan steps RG15.3.3 and RG15.7.x). The
-small steps that others build on come first; each is one commit with its test and documentation. `FEMmodel` came
-before all others: every later step is written for it only. The decisions each needs are those of section 8; P1, P2
-and P4 to P11 are decided.
-
-| step | sub-step | WP | needs | effort |
-|---|---|---|---|---|
-| RG15.3.3 | The class `FEMmodel`; `FEMinterface` its deprecated subclass with the old signatures; the conventions of section 1.4; the models, examples and manual migrated | L0, L10 | - | M (done 2026-12-07, #3929) |
-| RG15.7.1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S (done 2026-12-07, #3930) |
-| RG15.7.2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S (done 2026-12-07, #3932) |
-| RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S (done 2026-12-07, #3933: found one code already) |
-| RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M (built 2026-12-07, #3934, #3931; P2 #3938) |
-| RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M (built 2026-12-07, #3939) |
-| RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | internals/analysisPackage.md decision 7 | S-M (built 2026-12-08, #3941; #3935 by RG15.7.15) |
-| RG15.7.7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, RG15.7.4, RG15.7.5 | M |
-| RG15.7.8 | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4, RG15.7.4 | S, M |
-| RG15.7.9 | the `KirchhoffMaterial` warning, when the material items cover the regions of the NGsolve import | L11 | - | S |
-| RG15.7.10 | The Abaqus parser completed, gmsh, Ansys `.cdb` and Matrix Market; one sub-step and one test per format | S1, S2 | RG15.7.1 | M |
-| RG15.7.11 | NGsolve-free sister examples of the CMS tutorials | S3 | RG15.7.10 | S |
-| RG15.7.12 | Merged meshes and surface ties | S4 | RG15.7.1 | M |
-| RG15.7.13 | Mesh tools, one at a time | S6 | RG15.7.1 | S each |
-| RG15.7.14 | Inertia relief, free-interface bases, the mean-axis frame | S5 | RG15.7.4 | M |
+**The sub-steps of tiers 1 and 2** were RG15.3.3 (L0) and RG15.7.1 to RG15.7.29, in the order decided 2026-12-07,
+small foundations first, each one commit with its test and documentation, all written for `FEMmodel` only; the
+plan of revision 1.15 lists them with their issues, the log their results.
 
 **The sub-steps of tiers 3 and 4** (the plan steps RG16.15-RG16.17, added 2026-12-10, in the sequence above; tier 4
 as section 6 stands, revised first by RG16.17.1):
@@ -1566,10 +1142,10 @@ as section 6 stands, revised first by RG16.17.1):
 
 | # | question | recommendation |
 |---|---|---|
-| P1 | NGsolve: `backend='ngsolve'` on the common functions of `FEMmodel`, or separate `...NGsolve` functions with aligned arguments in `FEMmodel` | **decided 2026-12-07**: backend (L7); the old functions as wrappers in `FEMinterface` only, removed with it |
+| P1 | NGsolve: `backend='ngsolve'` on the common functions of `FEMmodel`, or separate `...NGsolve` functions with aligned arguments in `FEMmodel` | **decided 2026-12-07**: backend (L7); the old functions as wrappers, removed with `FEMinterface` - built as deprecated wrappers in `FEMmodel` (L7) |
 | P2 | interface type per interface (`'type'` in the interface dict) to mix RBE2, RBE3 and FlexibleIE in one basis | **decided 2026-12-07**: yes, after L1; `computationMode` stays the default |
 | P3 | the old HCB arguments (`boundaryNodesList`, `boundaryNodesWeights`, `verboseMode`, `timerTreshold`) | **decided 2026-12-07** by L0: only in `FEMinterface` |
-| P4 | name and place of the factorization class (L8) | **decided 2026-12-07**: one place inside `exudyn.FEM` for the sparse factorization and the eigenvalue problems from L1 on (`FEM/linearAlgebra.py`, private functions: the factorization of a matrix or a saddle-point system, its solves with many right-hand sides, shift-invert `eigsh` with a fixed start vector, a dense path for small systems). L1, L7, L9 and S5 call it. `exudyn.solver.SparseFactorization` of L8 comes after the timing and plugs in there. |
+| P4 | name and place of the factorization class (L8) | **decided 2026-12-07**: one place inside `exudyn.FEM` for the sparse factorization and the eigenvalue problems from L1 on (`FEM/linearAlgebra.py`, private functions: the factorization of a matrix or a saddle-point system, its solves with many right-hand sides, shift-invert `eigsh` with a fixed start vector, a dense path for small systems). L1, L7, L9 and S5 call it; `exudyn.solver.SparseFactorization` of L8 plugs in there as `backend='pardiso'`. |
 | P5 | free-interface reduction: a function `ComputeFreeInterfaceModes` or a computation mode of the HCB function; inertia relief first | **decided 2026-12-07**: a function of its own, beside the HCB function; `ComputeInertiaReliefModes` first (smallest, most uses: gravity, centrifugal shapes for R3) |
 | P6 | geometric stiffening: parameters of `ObjectFFRFreducedOrder` or a separate item | **decided 2026-12-07**: parameters of `ObjectFFRFreducedOrder` - it needs the angular velocity of the rigid body node, which the object has |
 | P7 | the frame of nonlinear models | **decided 2026-12-07**: the interface-attached frame as default; the mean-axis frame of S5 for free rotors and disks |
