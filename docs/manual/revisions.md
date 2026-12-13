@@ -811,6 +811,11 @@ The development versions after 1.14.6, which lead to 1.15.
   sub-ticks at 2 to 9 times them; values <= 0 are left out; `minMaxX`, `minMaxY` and the static graphics of
   `SC.renderer.scopes` are values, and the fitted range, the zoom and the drag act on the logarithms
   ({ref}`sec-gui-scopes`, [scopeLogAxesTest.py](../../python/TestModels/graphics/scopeLogAxesTest.py)).
+- **Sensor traces of user sensors** (#4135): a sensor listed in `sensors.traces.listOfPositionSensors` is drawn as a
+  trace whatever its type, if it stores three values - a `SensorUserFunction` gives the path of a point magnified
+  about a reference, such as the journal center in the magnified gap of journalBearingDemo.py; vectors and triads
+  are paired with it as with a Position sensor. Without a list, the Position sensors are drawn, as before
+  ([sensorTraceUserFunctionTest.py](../../python/TestModels/graphics/sensorTraceUserFunctionTest.py)).
 - **`mbs.CreateRigidBody(create2D=True)` with a center of mass** in the plane of motion, passed to
   `ObjectRigidBody2D.centerOfMass` (#3816).
 - **Bodies without mass**: when mass 0 works with the implicit, the static and the explicit solvers,

@@ -469,7 +469,10 @@ bool VisualizationSystemContainer::GetSensorsPositionsVectorsLists(Index mbsNumb
         if (positionSensorIndex >= 0 && positionSensorIndex < cSystem.GetSystemData().GetCSensors().NumberOfItems())
         {
             const CSensor& sensor = *cSystem.GetSystemData().GetCSensors()[positionSensorIndex];
-            if (EXUstd::IsOfType(sensor.GetOutputVariableType(), OutputVariableType::Position))
+            //a listed sensor of any type is drawn if its rows have 3 values, e.g. a SensorUserFunction (#4135);
+            //without a list, the Position sensors only
+            bool isListed = traces.listOfPositionSensors.NumberOfItems() != 0;
+            if (isListed || EXUstd::IsOfType(sensor.GetOutputVariableType(), OutputVariableType::Position))
             {
                 sensor.LockInternalStorage(); //the solver appends rows while this thread reads them (#3237)
                 const ResizableMatrix& data = sensor.GetInternalStorage();
