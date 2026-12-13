@@ -24,6 +24,8 @@
 #include "Utilities/BasicFunctions.h"	//includes stdoutput.h
 #include "Utilities/ResizableArray.h"	
 #include <atomic> //for output buffer semaphore
+#include <functional>
+#include <vector>
 
 //! special enum transferred from renderer to python interface
 namespace ProcessID
@@ -124,6 +126,9 @@ void PyProcessRendererKeyQueue();
 
 //! process waiting queue: the user function of the buttons, sliders and labels (#3400)
 void PyProcessRendererControlQueue();
+
+//! call the user function of the buttons, sliders and labels with [state, 0, 0] for each event (id, state), in the main thread
+void PyCallControlUserFunction(const std::function<void(Index, std::vector<Real>)>& userFunction, const std::vector<std::pair<Index, Real>>& events);
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //! specific process called:

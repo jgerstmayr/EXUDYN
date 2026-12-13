@@ -35,6 +35,7 @@
 
 #include "Graphics/Raytracing.h"
 #include "Graphics/TextureStore.h"
+#include "Main/rendererPythonInterface.h" //PyCallControlUserFunction
 
 #include "System/versionCpp.h"
 #include "Main/Experimental.h"
@@ -686,6 +687,7 @@ py::array_t<uint8_t> MainRenderer::RedrawAndGetImage(bool useRaytracer, Index vi
 		stateMachine.Reset();
 
 		UpdateGraphicsDataWithoutWindow();
+		if (!IsActive() && VSC.GetVisualizationSettings().controls.showInImages) { UpdateLabelsWithoutWindow(viewID); }
 
 		raytracer.SoftwareRenderer(viewID, &VSC, stateMachine, true, true); //storeImage=true
 
@@ -1054,6 +1056,22 @@ void MainRenderer::UpdateGraphicsDataWithoutWindow()
 	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
 	VSC.UpdateGraphicsDataNow();
 	VSC.UpdateGraphicsData();
+}
+
+//! the texts of the labels of a view for an image without a window: no window frame asks for them, so a label would
+//! keep the text of its last frame or of its creation (#4141)
+void MainRenderer::UpdateLabelsWithoutWindow(Index viewID)
+{
+	RendererControls::ControlList& controls = mainSystemContainer->GetVisualizationSystemContainer().rendererControls;
+	std::vector<std::pair<Index, Real>> labels;
+	EXUstd::WaitAndLockSemaphore(controls.lock);
+	std::function<void(Index, std::vector<Real>)> userFunction = controls.userFunction;
+	for (const RendererControls::Control& control : controls.items)
+	{
+		if (control.type == RendererControls::ControlType::Label && control.view == viewID) { labels.push_back(std::pair<Index, Real>(control.id, 0.)); }
+	}
+	EXUstd::ReleaseSemaphore(controls.lock);
+	PyCallControlUserFunction(userFunction, labels); //the function sets the texts, which takes the lock
 }
 
 void MainRenderer::ComputeSceneSizeWithoutWindow(Index viewID)

@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The buttons, sliders and labels of the render window (#3400, #4101, #4125, #4127), without a window:
+# Details:  The buttons, sliders and labels of the render window (#3400, #4101, #4125, #4127, #4141), without a window:
 #           SC.renderer.AddButton, AddSlider and AddLabel return their IDs, SetControlState and GetControlState set and
 #           give [state, 0, 0], SetControlText sets a text, the user function f(id, data) is called with
 #           callUserFunction as a click calls it, a slider with log=True keeps its value on a logarithmic track,
@@ -12,7 +12,7 @@
 #           than its element drawn in full beyond the frame, which keeps its location, and the scopes; without, nothing.
 #           An element added without fontSize, color or backgroundColor takes them from visualizationSettings.controls.
 #           exudyn.interactive.WindowControls calls the function of each element, takes the text of a label from its
-#           function, warns once about a label function that raises, and places elements without location in a column,
+#           function, also for a raytraced image without a window, warns once about a label function that raises, and places elements without location in a column,
 #           whose position and size are those of visualizationSettings.controls unless its arguments give them.
 #           A mass on a spring-damper is simulated with the stiffness and the gravity set through the controls, a
 #           label shows its height.
@@ -279,6 +279,15 @@ simulationSettings.solution.storeInternal = not testIsActive #for the SolutionVi
 mbs.SolveDynamic(simulationSettings)
 y = mbs.GetObjectOutputBody(oMass, exu.OutputVariableType.Position)[1]
 Check(abs(y + 0.5) < 1e-10, 'without gravity the mass stays at the unloaded length: ' + str(y))
+#the raytraced image without a window calls the label functions, with controls.showInImages: no frame of a window does
+mbs.systemData.SetODE2Coordinates([0, -0.2, 0], configuration=exu.ConfigurationType.Current)
+SC.visualizationSettings.view0.window.renderWindowSize = [160, 120]
+SC.visualizationSettings.controls.showInImages = False
+renderer.RedrawAndGetImage(useRaytracer=True)
+Check(renderer.GetControls()[3]['text'] == 'y = -0.500 m', 'without controls.showInImages an image calls the label functions')
+SC.visualizationSettings.controls.showInImages = True
+renderer.RedrawAndGetImage(useRaytracer=True)
+Check(renderer.GetControls()[3]['text'] == 'y = -0.700 m', 'the label in an image without a window: ' + renderer.GetControls()[3]['text'])
 mbs.systemData.SetODE2Coordinates([0, -0.1, 0], configuration=exu.ConfigurationType.Current)
 windowControls.UpdateLabels() #as after a frame that shows the labels
 Check(renderer.GetControls()[3]['text'] == 'y = -0.600 m', 'the label shows the state of the model: ' + renderer.GetControls()[3]['text'])

@@ -283,7 +283,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='AddSlider', cName='AddSlider',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AddLabel', cName='AddLabel',
-                        description="Add a label to the render window, a text without state that takes no mouse; after a frame that shows it, the user function is called with its ID and data = [0, 0, 0], so that it can update the text with SetControlText; "+controlLookDescription+"; returns the ID of the element; it is in saved and raytraced images only if visualizationSettings.controls.showInImages is True",
+                        description="Add a label to the render window, a text without state that takes no mouse; after a frame that shows it, and before a raytraced image without a window that shows it, the user function is called with its ID and data = [0, 0, 0], so that it can update the text with SetControlText; "+controlLookDescription+"; returns the ID of the element; it is in saved and raytraced images only if visualizationSettings.controls.showInImages is True",
                         example = r"""lSpeed = SC.renderer.AddLabel('n = 0 rpm', location=[[0.02, 0.9], [0.2, 0.96]])""",
                         argList=['text', 'location', 'fontSize', 'color', 'backgroundColor', 'view'],
                         argTypes=['str', 'list[list[float]] | None', 'float | None', 'list[float] | None', 'list[float] | None', 'int'],
@@ -300,7 +300,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='SetControlText', cName='SetContr
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetControlUserFunction', cName='SetControlUserFunction',
-                        description="Set the one user function of the buttons, sliders and labels, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider, and 0 for a label after a frame that shows it; the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it",
+                        description="Set the one user function of the buttons, sliders and labels, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider, and 0 for a label after a frame that shows it, or before a raytraced image without a window that shows it (RedrawAndGetImage(useRaytracer=True)); the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it",
                         example = r"""def UFcontrols(controlID, data):\\    print('element', controlID, 'state', data[0])\\SC.renderer.SetControlUserFunction(UFcontrols)""",
                         argList=['function'],
                         argTypes=['Callable[[int, list[float]], None] | None'],
