@@ -1407,9 +1407,9 @@ void Raytracer::SensorTraceLines(VisualizationSystemContainerBase* visualization
 	Matrix3DList triads;
 	Vector values;
 	GLLine line;
-	line.itemID = -1;
-	auto Add = [&lines, &line](const Float3& p0, const Float3& p1, const Float4& color)
+	auto Add = [&lines, &line, &traces](const Float3& p0, const Float3& p1, const Float4& color, Index sensorNumber)
 	{
+		line.itemID = Index2ItemID(sensorNumber, ItemType::Sensor, traces.sensorsMbsNumber); //the sensor that drew the line
 		line.point1 = p0; line.point2 = p1; line.color1 = color; line.color2 = color;
 		lines.Append(line);
 	};
@@ -1440,7 +1440,7 @@ void Raytracer::SensorTraceLines(VisualizationSystemContainerBase* visualization
 			{
 				if (j % positionsShowEvery == 0 || j == n - 1)
 				{
-					if (jLast != -1) { Add(P(jLast), P(j), color); }
+					if (jLast != -1) { Add(P(jLast), P(j), color, positionSensorIndex); }
 					jLast = j;
 				}
 			}
@@ -1450,7 +1450,7 @@ void Raytracer::SensorTraceLines(VisualizationSystemContainerBase* visualization
 			if (j < vectors.NumberOfItems() && (j % vectorsShowEvery == 0 || j == vectors.NumberOfItems() - 1))
 			{
 				const Vector3D& v = vectors[j];
-				Add(P(j), P(j) + vectorScaling * Float3({ (float)v[0], (float)v[1], (float)v[2] }), color);
+				Add(P(j), P(j) + vectorScaling * Float3({ (float)v[0], (float)v[1], (float)v[2] }), color, vectorSensorIndex);
 			}
 			if (j < triads.NumberOfItems() && (j % triadsShowEvery == 0 || j == triads.NumberOfItems() - 1))
 			{
@@ -1458,7 +1458,7 @@ void Raytracer::SensorTraceLines(VisualizationSystemContainerBase* visualization
 				for (Index k = 0; k < 3; k++)
 				{
 					Float4 axisColor({ k == 0 ? 1.f : 0.f, k == 1 ? 1.f : 0.f, k == 2 ? 1.f : 0.f, color[3] });
-					Add(P(j), P(j) + triadSize * Float3({ (float)m(0, k), (float)m(1, k), (float)m(2, k) }), axisColor);
+					Add(P(j), P(j) + triadSize * Float3({ (float)m(0, k), (float)m(1, k), (float)m(2, k) }), axisColor, triadSensorIndex);
 				}
 			}
 		}

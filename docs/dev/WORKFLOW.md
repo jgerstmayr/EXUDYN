@@ -721,7 +721,9 @@ It compares the vcxproj, `sources.json` and the files on disk **case-exactly**, 
 `src/tests/X.cpp` and `src/Tests/X.cpp` are the same file on Windows and two different ones on
 Linux. Commit `sources.json` with the change; an sdist without it cannot build. The `minimal`
 list in that file is *not* derived — `--minimal` also defines `EXUDYN_MINIMAL_COMPILATION`, so it
-still has to be kept in sync with the C++ `#ifdef`s by hand.
+still has to be kept in sync with the C++ `#ifdef`s by hand. `exudev minimal` builds it in a scratch copy and fails at
+the link when a file of the list calls a source missing from it; it takes about 90 s and runs in `exudev release`,
+not in the gates of a commit - run it by hand after adding a source that a file of the minimal list calls.
 
 ### 3. The full test suite passes
 

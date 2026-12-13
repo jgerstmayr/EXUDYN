@@ -7,7 +7,8 @@
 #           radius - as the path of a journal center in the magnified gap of a bearing. A listed sensor of any type is
 #           drawn if it stores 3 values; without a list, only the sensors of OutputVariableType Position are drawn.
 #           A vector sensor paired with the user sensor is drawn at its positions. Checked on the raytracer image,
-#           which RedrawAndGetImage returns without a window.
+#           which RedrawAndGetImage returns without a window, and by the trace lines of each sensor in
+#           SC.renderer.GetGraphicsData().
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -83,27 +84,36 @@ def Extent(image, channel):
     columns = np.nonzero(mask)[1]
     return np.ptp(columns) if len(columns) else 0
 
+def TraceLines(sensorNumber):
+    """the number of lines that the sensor draws, from the graphics data"""
+    items = SC.renderer.GetGraphicsData()['lines']['items']
+    return int(np.sum((items[:, 0] == 0) & (items[:, 1] == int(exu.ItemType.Sensor)) & (items[:, 2] == sensorNumber)))
+
+nRows = len(mbs.GetSensorStoredData(sMagnified)) #a trace has a line between each two stored rows
 pixelsPerMeter = 240/0.6
 #the user sensor listed: drawn, of the magnified radius
 traces.listOfPositionSensors = [sMagnified]
 red = Extent(Image(), 0)
 Check(abs(red - 2*magnification*r*pixelsPerMeter) < 6, 'the listed user sensor: ' + str(red) + ' pixels')
+Check(TraceLines(sMagnified) == nRows-1 and TraceLines(sPosition) == 0, 'the listed user sensor: lines ' + str([TraceLines(sMagnified), TraceLines(sPosition)]))
 
 #no list: the Position sensor only (red, its index 0), the user sensor (green, its index 1) not
 traces.listOfPositionSensors = []
 image = Image()
 red, green = Extent(image, 0), Extent(image, 1)
 Check(red < 2*r*pixelsPerMeter + 4 and green == 0, 'without a list: ' + str([red, green]) + ' pixels')
+Check(TraceLines(sPosition) == nRows-1 and TraceLines(sMagnified) == 0, 'without a list: lines ' + str([TraceLines(sPosition), TraceLines(sMagnified)]))
 
 #both listed: the Position sensor red and small, the user sensor green and magnified
 traces.listOfPositionSensors = [sPosition, sMagnified]
 image = Image()
 red, green = Extent(image, 0), Extent(image, 1)
 Check(red < 2*r*pixelsPerMeter + 4 and abs(green - 2*magnification*r*pixelsPerMeter) < 6, 'both listed: ' + str([red, green]) + ' pixels')
+Check(TraceLines(sPosition) == nRows-1 and TraceLines(sMagnified) == nRows-1, 'both listed: lines ' + str([TraceLines(sPosition), TraceLines(sMagnified)]))
 
 #a listed sensor of 2 values is not drawn
 traces.listOfPositionSensors = [sTwo]
-Check(Extent(Image(), 0) == 0, 'a sensor of 2 values')
+Check(Extent(Image(), 0) == 0 and TraceLines(sTwo) == 0, 'a sensor of 2 values')
 
 #the velocity vectors at the positions of the user sensor: drawn about the magnified circle
 traces.listOfPositionSensors = [sMagnified]
@@ -117,6 +127,7 @@ mask = (image[:, :, 0] > 150) & (image[:, :, 1] < 100) & (image[:, :, 2] < 100)
 rows, columns = np.nonzero(mask)
 Check(len(columns) > 5 and abs(columns.mean() - (160 + magnification*r*pixelsPerMeter)) < 3 and np.ptp(rows) > 0.5*r*omega*pixelsPerMeter,
       'the vector at the user sensor: ' + str([columns.mean() if len(columns) else None, np.ptp(rows) if len(rows) else None]))
+Check(TraceLines(sVelocity) == 1 and TraceLines(sMagnified) == 0, 'the vector at the user sensor: lines ' + str([TraceLines(sVelocity), TraceLines(sMagnified)]))
 
 u = testError
 exu.Print('solution of sensorTraceUserFunctionTest=', u)

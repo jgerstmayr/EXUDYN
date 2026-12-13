@@ -745,6 +745,10 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 			nLines3 += list[i]->glLines3.NumberOfItems();
 		}
 	}
+	//the sensor traces, which the renderers add to the lines of the main view (#4142)
+	ResizableArray<GLLine> traceLines;
+	Raytracer::SensorTraceLines(&VSC, VSC.GetVisualizationSettings(), traceLines, 0);
+	nLines += traceLines.NumberOfItems();
 	for (auto data : list)
 	{
 		nLines += data->glLines.NumberOfItems();
@@ -807,16 +811,20 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 	int item[3];
 	Index iData = 0;
 	std::array<Float3, 6> nodeNormals;
-	for (auto data : list)
+	auto AddLines = [&](const ResizableArray<GLLine>& lineList)
 	{
-		for (const ResizableArray<GLLine>* lineList : { &data->glLines, &linesRefined[iData] })
-		for (const GLLine& line : *lineList)
+		for (const GLLine& line : lineList)
 		{
 			GraphicsDataItem(line.itemID, item);
 			for (Index k = 0; k < 3; k++) { li(iLine, k) = item[k]; lp(iLine, 0, k) = line.point1[k]; lp(iLine, 1, k) = line.point2[k]; }
 			for (Index k = 0; k < 4; k++) { lc(iLine, 0, k) = RGBA(line.color1)[k]; lc(iLine, 1, k) = RGBA(line.color2)[k]; }
 			iLine++;
 		}
+	};
+	for (auto data : list)
+	{
+		AddLines(data->glLines);
+		AddLines(linesRefined[iData]);
 		for (const GLSphere& sphere : data->glSpheres)
 		{
 			GraphicsDataItem(sphere.itemID, item);
@@ -888,6 +896,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 		}
 		iData++;
 	}
+	AddLines(traceLines);
 
 	//the textured triangles with the name of their texture and their texture coordinates (#3030)
 	py::ssize_t nTextured = 0;
