@@ -10212,6 +10212,12 @@ source before #4151 built into it, venvP312).
   3.4e-7 at 1e-11) comes from `EnrichBasis`, whose columns of nearly equal singular values are fixed only to
   eps/gap within their span (the basis moved by 6.5e-9 for a 1e-13 perturbation); the span and the sampled elements
   stay, the environments do not reach it (their snapshots agree bit for bit).
+- **Correction (2026-12-14, main session)**: the sensitivity is not an orientation within the span. Measured on the
+  basis of ffrfHyperReducedLinkTest.py (57 added columns, the smallest gap between singular values 5.7e-4 relative,
+  no ties): perturbed shapes of 1e-16, 1e-13, 1e-11 move the added columns by 1.7e-11, 2.1e-9, 3.0e-7 and their span
+  by 1.7e-11, 1.7e-9, 9.8e-8 (the columns of the smallest singular values, near the cut at the tolerance); a
+  canonical orientation (Ritz vectors of the stiffness in the added span) leaves it at 7e-11, 8e-9, 7e-7. It is the
+  conditioning of the truncated decomposition near the cut, not fixed by an orientation; no issue raised.
 - **Reference**: ffrfHyperReducedLinkTest.py 0.0672166414519975 -> 0.06473314234541987 (the position error of the
   link 0.63 instead of 0.66 percent of its length, the torque error 5.8 instead of 6.1 percent; the checks unchanged).
   femHyperReducedForceTest.py, femReducedSolidForcesTest.py and ffrfSpinUpSolidTest.py, the other users of
