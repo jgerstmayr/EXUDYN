@@ -105,6 +105,8 @@ when there is more time; RG14 is done by someone else.
   - RG4.107 The size of OutputVariableType.Info checked against its component names (#4137)
   - RG4.109 A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
   - RG4.110 A link check of the minimal build (#4140)
+  - RG4.111 RedrawAndGetImage without a window after journalBearingDemo.py: the items and labels of the start (#4141)
+  - RG4.112 GetGraphicsData leaves out the sensor traces (#4142)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -153,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 5 | Implementation problems and bugs |
+| RG4 | OPEN | 7 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -679,6 +681,14 @@ Maintainer 2026-12-13, against the frame grown to the text of RG4.95: keep the f
 ### **OPEN_RG4.110** A link check of the minimal build (#4140)
 
 Found in RG4.101: the minimal build failed unnoticed. Maintainer 2026-12-13: raise it. S.
+
+### **OPEN_RG4.111** RedrawAndGetImage without a window after journalBearingDemo.py: the items and labels of the start (#4141)
+
+Found in RG4.105 (2026-12-13); reproduction in tmp/staleImage. M.
+
+### **OPEN_RG4.112** GetGraphicsData leaves out the sensor traces (#4142)
+
+Found in RG4.105 (2026-12-13). S.
 
 ## **OPEN_RG5** Performance
 

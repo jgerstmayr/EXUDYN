@@ -1,0 +1,13 @@
+{
+  "number": 4142,
+  "title": "GetGraphicsData leaves out the sensor traces",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "Found in RG4.105 (2026-12-13): the trace lines of visualizationSettings.sensors.traces are added only inside the raytracer and the OpenGL renderer, not to the graphics data, so SC.renderer.GetGraphicsData(), described as what the renderer would draw, has no traces and a test must count pixels of a raytraced image. Either add the trace lines (items [-1, 0, code]) or say in the description that they are not included.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "file": "src/Main/MainSystemContainer.cpp"
+}
