@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 369 | 1.14.372 |
+| 1.14 | Parker | 372 | 1.14.375 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.375** `CHECK` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The SVK tensors as a reference, and the range of BestFit at large interface rotations (#4148)
+  - description: Revision1.15 step RG16.17.5 (N4, N5 of FEMredesign.md): the range of the BestFit interface markers measured on the link tests of RG16.17.4; the tensor force of the Saint Venant-Kirchhoff material from RG16.17.3 against ECSW on the same tests, deciding P21 (the tensors as an evaluation of the item for SVK).
+  - **notes:** (documentation only) The range of the BestFit markers of a hyper-reduced body measured on a link bent up to 3.5 rad, and the cost of the St. Venant-Kirchhoff tensors against the sampled force, in the FEM manual.
+  - date resolved: **2026-12-13 16:57**, date raised: 2026-12-13
+- **1.14.374** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
+  - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.
+  - **notes:** \`FEMmodel.ComputeNonlinearSnapshots\` warns (\`FEM.snapshotsMoveClampedInterface\`) when its snapshots move the interface at which a basis of \`frame='firstInterface'\` is clamped, e.g. with \`interfaces=\[\]\` and inertia relief, as their rigid-body motion would become soft modes of the enriched basis.
+  - date resolved: **2026-12-13 16:57**, date raised: 2026-12-12
+- **1.14.373** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectReducedSolidForces: a reduced link between two interfaces in a joint chain at large deflection (#4105)
+  - description: Remaining part of the hyper-reduced force: a reduced link with two interfaces (BestFit markers) in a chain of joints, deflected far into the nonlinear range, against the same link as ObjectSolidFEM; the basis with modal derivatives and the static snapshots of both interfaces. Needed before the hyper-reduced bodies are used in mechanisms.
+  - **notes:** (test only) A test model of a hyper-reduced link between two joints at large deflection, bent by 1 rad and twisted by 0.5 rad, against \`ObjectSolidFEM\`: \`ffrfHyperReducedLinkTest.py\`.
+  - date resolved: **2026-12-13 16:57**, date raised: 2026-12-12
 - **1.14.372** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage without a window after journalBearingDemo.py shows the items and the control labels of the start (#4141)
   - description: Found in RG4.105 (2026-12-13). After journalBearingDemo.py solved to t = 0.3 s without a window (EXUDYN\_SUPPRESS\_UI\_WINDOW\_OPEN=1, with or without SC.renderer.Start()), SC.renderer.RedrawAndGetImage(useRaytracer=True) draws the journal, the film and the force arrows of the start state and the labels of the start (n = 0, eps = 0.920), while the time text, the scopes and Info() in Current (eps = 0.600) and the node in Visualization are current; the path trace is missing. Two images in a row are equal; mbs.systemIsConsistent is True. A rigid body with a sphere (with or without Start, graphicsUpdateInterval 0.02, DoIdleTasks) is drawn at its end state, so something of the demo keeps the graphics data (and the labels) from being rebuilt: candidates the sensor user function, the controls, the PreStep that sets visualization settings and SetObjectParameter. Reproduction: tmp/staleImage/probe4.py journalBearingDemo.py 0.3 nostart out.png (run in python/Examples/demos). Matters for images and recordings made without a window. \[2026-12-13, Claude-JG\]: Analysis (RG4.111): only the labels were stale; the journal, the film, the arrows and the path trace were the end state already (the fix of \#4133). The labels of WindowControls got their texts only from the frames of a window.
   - **notes:** RedrawAndGetImage(useRaytracer=True) without a window calls the label functions of the controls (WindowControls.Label) before it draws them, so that the labels in the image show the current values instead of the texts they had when they were added.

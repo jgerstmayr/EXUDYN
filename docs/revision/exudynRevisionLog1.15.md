@@ -9581,3 +9581,159 @@ Done by a sub-agent in a worktree (wt_rg4111, branch rg4111, venvP311):
   'eps=0.600, beta=46.3°', 'h0=10.00um, mu=0.0064' with the end state of journal, film, arrows and path trace.
 - Gates (venvP311): build ok, regenerate no-op after the commit, runTestSuite.py --parallel 609 test models and 134 mini examples ok (97 s), pytest ok,
   checkAll ok (known: solver.py `__all__` order).
+
+<a id="rg16-17-4-1"></a>
+### RG16.17.4.1 — A reduced link between two interfaces in a joint chain at large deflection against ObjectSolidFEM (2026-12-13, #4105)
+
+Done by a sub-agent in a worktree (wt_rg1617, branch rg1617, venvP313); test and documentation, no library change.
+
+- **The model** (`python/TestModels/ffrf/ffrfHyperReducedLinkTest.py`, new): a TET10 bar 1 x 0.1 x 0.1 (10 x 1 x 1 cells,
+  60 elements, 567 coordinates), St. Venant-Kirchhoff E = 1e7, in a chain hub - link - guide: the hub (rigid body,
+  all coordinates prescribed) turns by 90 degrees about z and is fixed to the first interface (GenericJoint, all axes),
+  the guide (rigid body) is fixed to the second interface, its position free and its rotation prescribed, so that the
+  link is bent by 1 rad and twisted by 0.5 rad relative to the hub - the strains of a bar bent to a radius of its
+  length -, a smooth ramp over 2 s (a third of the lowest bending period), 100 steps of generalized-alpha. The joints
+  are the same for ObjectSolidFEM and the reduced link; `MarkerSuperElementRigid` on the interface nodes and weights
+  (`CreateBlockMesh` has no named boundaries, so the markers are added by the model, in BestFit as
+  `CreateFFRFReducedOrderObject(hyperReduction=True)` sets them).
+- **The basis**: Hurty-Craig-Bampton modes of both interfaces (RBE2, frame at the first: the 6 static modes of the
+  second interface and 4 eigenmodes, 10 columns), the modal derivatives of these modes (tolerance 1e-2: 10), the nonlinear snapshots of the second
+  interface moved in the 6 directions and the 60 paths of pairs, amplitudes 0.05 L and 1 rad, 2 steps (144 states);
+  `EnrichBasis` (1e-3) gives m = 67; `TrainECSW` (1e-2) samples 53 of 60 elements. Preprocessing 2.5 s.
+- **Result**: the end of the link (the guide) within 0.66 % of L of ObjectSolidFEM over the motion, the joint torque
+  within 6.1 % of its largest value (end: (-16.8, 43.3, 83.6) against (-16.1, 39.3, 79.7)); the force of all elements
+  (the Galerkin force, all weights 1) gives 0.73 % and 6.5 %: the error is that of the basis, not of the sampling. The
+  markers in `MarkerRotationMode.Alternative` give 14 % and three times the torque (checked: more than five times the
+  error of BestFit). Result 0.0672166414519975 (failed checks + the two errors), 3.6 s serially; in SlowTests (4.0 s).
+- **Found while building it** (measurements in `C:/DATA/cpp/ClaudeTemp_nosync/wt_rg1617_out/linkProto.py`): without the
+  pairs (single directions, 36 states, m = 39) the error is 9 % and 13 times the torque with the torsion, 3.7 % without
+  it - a bent end both translates and turns, which single-direction paths do not combine; the application's tip
+  moments as load paths (`loadVectors`, 8 paths) instead of the pairs give 0.9-1.5 % and 20 % of the torque; 8 instead
+  of 4 eigenmodes do not help (1.1-1.3 %). On 20 x 1 x 1 cells (120 elements) 58 elements are sampled at 1e-2.
+- **Raytraced images** (`C:/DATA/cpp/ClaudeTemp_nosync/wt_rg1617_out/link_*_start.png`, `link_*_end.png`, solid, reduced,
+  alternative): at the start the straight bar between the plates of the hub and the guide; at the end the hub turned
+  by 90 degrees, the bar bent to an arc of about a radian and twisted, its end face in the guide; the reduced link as
+  the full mesh; with Alternative markers the arc is flatter and the end face leaves the guide.
+- Docs: FEMmodes.md (the hyper-reduced force: the link), revisions.md (the entry of `ObjectReducedSolidForces`),
+  FEMredesign.md (tests of tier 4). Registered in runTestSuiteRefSol.py (reference and SlowTests).
+- Gates (venvP313): see the report (build not needed: no library change; regenerate.py a no-op after the commit;
+  runTestSuite.py --parallel 610 test models and 134 mini examples successful; pytest exit 0; checkAll only the known
+  solver.py `__all__` order).
+
+<a id="rg16-17-4-3"></a>
+### RG16.17.4.3 — ComputeNonlinearSnapshots: a warning for the rigid motion in the snapshots of a clamped body (2026-12-13, #4107)
+
+Done by a sub-agent in a worktree (wt_rg1617, branch rg1617, venvP313):
+- Found: the pitfall of RG16.17.4 is not only `interfaces=[]` (inertia relief): any support other than the interface at
+  which the basis is clamped - e.g. `interfaces=[tip]`, which clamps the tip - moves the clamped interface of a basis of
+  `frame='firstInterface'`, and the snapshots then carry the rigid-body motion relative to it into `EnrichBasis`. So the
+  check measures the condition instead of the arguments.
+- Done: `FEMmodel.ComputeNonlinearSnapshots` (reducedNonlinear.py) warns with the key `FEM.snapshotsMoveClampedInterface`
+  when the basis has `frame='firstInterface'` and interfaces, and the largest displacement of the nodes of its first
+  interface in the snapshots exceeds 1e-3 of the largest displacement of the snapshots; the message gives the ratio and
+  the remedy (`interfaces=None, support=None`). The docstring of `support` says that the support must be that of the
+  body in its model. No refusal: a user may want such shapes on purpose, and the snapshots of a free basis (frame
+  `none`, `meanAxis`) are not affected.
+- Test: femEnrichedBasisTest.py extended (result unchanged 0.8495726710101492): the snapshots of the three tip loads with
+  the default support give no warning, the tip load with `interfaces=[]` gives one (the root moved by 0.74 of the
+  largest displacement); the warning is printed when the model runs alone and suppressed in the suite
+  (`exu.config.suppressWarnings` saved and restored). The other users of `ComputeNonlinearSnapshots` in the suite
+  (femHyperReducedForceTest, femReducedSolidForcesTest, ffrfSpinUpSolidTest) give no warning.
+- Docs: FEMmodes.md (the support of the snapshots), revisions.md (*Errors that say more*), FEMredesign.md N3.
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; runTestSuite.py --parallel: all 609 test models and
+  134 mini examples successful, no reference value changed; pytest in python/testing: exit 0; checkAll: only the known
+  solver.py `__all__` order. Commit 5274790cb on branch rg1617.
+
+<a id="rg16-17-5"></a>
+### RG16.17.5 — The range of BestFit on the link, the SVK tensors against ECSW: P21 (2026-12-13, #4148)
+
+Done by a sub-agent in a worktree (wt_rg1617, branch rg1617, venvP313); measurements and documentation, no library
+change. Scripts and results in `C:/DATA/cpp/ClaudeTemp_nosync/wt_rg1617_out/` (`measureBestFit.py`,
+`bestfit_*.txt`, `measureTensors.py`, `tensors.txt`).
+
+- **BestFit range** on the link of ffrfHyperReducedLinkTest.py (m = 67, 53 of 60 elements, snapshots trained at 1 rad
+  with pairs; the guide bent by theta and twisted by theta/2; error of the end in % of L / of the joint torque in % of
+  its largest value):
+
+  | theta [rad] | BestFit | all elements | Alternative |
+  |---|---|---|---|
+  | 0.25 | 0.50 / 6.9 | — | 0.65 / 10 |
+  | 0.5 | 0.44 / 4.9 | — | 1.8 / 25 |
+  | 1 | 0.66 / 6.1 | 0.73 / 6.5 | 14 / 3x |
+  | 1.5 | 1.2 / 9.4 | — | 48 / 17x |
+  | 2 | 1.2 / 12 | — | 64 / 49x |
+  | 2.5 | 0.60 / 13 | 0.57 / 13 | 120 / 114x |
+  | 3 | 2.2 / 15 | 2.3 / 15 | 108 / 234x |
+  | 3.5 | 4.7 / 23 | 4.9 / 23 | 99 / 384x |
+
+  BestFit does not break down in the range: the error grows smoothly and is that of the basis (all elements give the
+  same). Alternative is usable only to about 0.25 rad. Training the snapshots at 1.5 rad is worse (4.8 % / 36 % at
+  1 rad, m = 77); at 2 rad the snapshots do not converge. Pure bending without torsion: 0.37 % at 1 rad, 0.70 % at
+  2 rad, 1.9 % at 3 rad; Alternative diverges at 3 rad.
+- **SVK tensors against ECSW** (`ComputeReducedSVKTensors` against `ObjectReducedSolidForces`, per evaluation):
+
+  | case | m | sampled | tensors: build, size | ECSW force error | tensors: force / tangent | item: force / Jacobian |
+  |---|---|---|---|---|---|---|
+  | cantilever, HCB and derivatives | 7 | 23/60 | 0.05 s, 35 derivatives | 8.3e-4 | 0.007 / 0.005 ms | 0.018 / 0.28 ms |
+  | spin-up, enriched | 18 | 55/60 | 0.26 s, 189 derivatives, 0.8 MB | 1.3e-4 | 0.018 / 0.012 ms | 0.055 / 1.0 ms |
+  | link, enriched | 67 | 53/60 | 6.8 s, 2345 derivatives, 154 MB | 2.1e-2 | 4.5 / 3.8 ms | 0.20 / 7.8 ms |
+
+  The tensors reproduce the projected force of the mesh to 5e-11, 3e-8 (round-off of the stiff modes, cf. #4106) and
+  4e-11; the item reproduces the evaluator's ECSW to 1e-15.
+- **Recommendation for P21**: no evaluation of the item by tensors. They are faster only up to m of about 20, and there
+  the Jacobian of the item (about 1 ms) dominates, not its force; at m = 67, the basis a link needs, they are twenty
+  times slower and take 154 MB, and they hold only for SVK. The ECSW error is small against the basis error. The
+  tensors stay the Python reference. The online cost of the item is its Jacobian, 12 to 150 µs per sampled element:
+  a cheaper tangent is the measure that would pay (proposed as a new issue).
+- Docs: FEMredesign.md (N4 measured, N5 measured with the recommendation, the P21 row), FEMmodes.md (the range of the
+  link), revisions.md (the entry of `ObjectReducedSolidForces`).
+- Gates (venvP313): no build needed (docs only); regenerate.py a no-op before and after the commit; checkAll only the
+  known solver.py `__all__` order; suite and pytest not rerun (no code change; they passed on the previous commit).
+
+<a id="rg16-17-4-2"></a>
+### RG16.17.4.2 — Newton's absolute tolerance and the stiff coordinates of an enriched reduced basis: analysis (2026-12-13, #4106)
+
+Done by a sub-agent in a worktree (wt_rg1617, branch rg1617, venvP313); analysis only, no change committed: the cause
+lies in the element kernel of all solids, not in the reduced body or the Newton settings.
+
+- **Reproduced** on the hyper-reduced spin-up beam of ffrfSpinUpSolidTest.py (m = 18, 55 of 60 TET10, steel; scripts in
+  `C:/DATA/cpp/ClaudeTemp_nosync/wt_rg1617_out/probe*.py`): `newton.absoluteTolerance` 1e-10 (default): 21.4 s, 6607
+  steps instead of 1000, 39965 Newton iterations, 13832 Jacobians, 723 rejected modified-Newton steps, 985 events
+  `newtonRoundOff`; 1e-8: 1.8 s, 1340 steps, 1004 Jacobians; 1e-6: 0.48 s, 1001 steps, 4780 iterations, 37 Jacobians.
+  The motion is the same (smallest tip deflection -1.00033472 in all three).
+- **The residual has a floor independent of the deformation**: already in the first step at t = 0, with the beam
+  undeformed (q of the order 1e-10), Newton stagnates at a residual of 1-3e-8 with a contraction of 0.5-2 per
+  iteration. Rows: the stiff modal rows (modal derivatives and snapshots, psi^T K psi up to 6.2e11) carry 1e-8, the
+  bending rows 1e-10, the rigid-body rows 1e-18. The linear body with the same enriched basis (stiffnessMatrixReduced =
+  K_r instead of the item) converges with the default in one Jacobian (226 steps, 840 iterations to 0.3 T_s, 0.012 s
+  against 28 s with the item).
+- **Its source is the Green-Lagrange strain of the kernel**: `MaterialSolid::Stress` (src/System/CMaterialSolid.h)
+  computes E = 1/2 (F^T F - I) from F = I + H; at small strain the subtraction leaves an absolute error of eps in E
+  whatever the strain, a stress noise of E_Young eps (2e-5 Pa for steel) and nodal force noise of about sigma l^2.
+  Measured: the item force at q and q + d differs from J d by 1.3e-8 for every d from 1e-14 to 1e-10 (|J d| from 3e-3
+  to 20); the force of the whole mesh projected, at q of 1e-12, differs from Psi^T K_0 Psi q by 1.4e-9 in the stiff rows
+  and 9e-11 in the bending rows. The high-frequency columns (thickness and membrane shapes) collect the noise of the
+  nodes, the smooth bending modes average it out. So the floor grows with Young's modulus, the element size and the
+  stiffness of the columns: femReducedSolidForcesTest (E = 1e7) needs 1e-8, the steel spin-up 1e-6.
+- **Why the solver's round-off acceptance comes late**: `newton.roundOffFactor` (#3643) accepts a stagnating iteration
+  when the increment is below 100 eps times the largest coordinate, reference included; the modal coordinates have the
+  reference 0 and the frame angle is about 0 at the start, so it does not apply there, and later only after two
+  stagnating full-Newton iterations with their own Jacobian (the 985 events). ObjectSolidFEM, with the same noise in
+  its nodal forces, is accepted at once, as its coordinates have the reference positions.
+- **Scaling the coordinates instead**: the enriched columns scaled so that psi^T K psi <= 1e6 (no longer
+  mass-normalized, the weights of the hyper-reduction kept): the default tolerance takes 0.71 s (1006 steps, 64
+  Jacobians), the same motion (end values 7e-6 apart); <= 1e8: 22.8 s. The floor of a row scales with its column, but
+  the threshold depends on the material, the mesh and the tolerance.
+
+Options (none implemented; the tests keep 1e-6 and 1e-8):
+- **A (recommended)**: the Green-Lagrange strain from the displacement gradient, E = 1/2 (H + H^T + H^T H), in
+  `MaterialSolid::Stress` and the strain energy, the kernel passing H, which it has; for Neo-Hooke and Mooney-Rivlin
+  C^-1 - I = -C^-1 (C - I) and ln J = log1p(tr H + ...) from H. The floor then scales with the strain and the relative
+  tolerance takes over; for all solids (ObjectSolidFEM, ObjectSolidElement, MeshEvaluator, the item), the results of
+  the solid tests change at the round-off level. Its own issue, C++ kernel, S-M.
+- B: the enriched columns of `EnrichBasis` scaled to a limited stiffness: works below a problem-dependent threshold,
+  gives up the mass-orthonormal columns; not recommended.
+- C: the solver: a scale for coordinates of zero reference in the round-off acceptance, or a residual weighted per row
+  by the Jacobian diagonal; the general Newton, for all models; not recommended now.
+- D: the item reporting its own round-off (eps sum_e w_e |Psi_e^T| |f_e|) as a floor to Newton: a new interface between
+  items and the solver; not recommended.

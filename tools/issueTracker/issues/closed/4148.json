@@ -2,12 +2,16 @@
   "number": 4148,
   "title": "The SVK tensors as a reference, and the range of BestFit at large interface rotations",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "Revision1.15 step RG16.17.5 (N4, N5 of FEMredesign.md): the range of the BestFit interface markers measured on the link tests of RG16.17.4; the tensor force of the Saint Venant-Kirchhoff material from RG16.17.3 against ECSW on the same tests, deciding P21 (the tensors as an evaluation of the item for SVK).",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "python/exudyn/FEM/hyperReduction.py"
+  "dateResolved": "2026-12-13 16:57",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/hyperReduction.py",
+  "releaseNotes": "(documentation only) The range of the BestFit markers of a hyper-reduced body measured on a link bent up to 3.5 rad, and the cost of the St. Venant-Kirchhoff tensors against the sampled force, in the FEM manual.",
+  "resolvedInVersion": "1.14.375"
 }

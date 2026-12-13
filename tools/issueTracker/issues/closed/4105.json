@@ -2,10 +2,14 @@
   "number": 4105,
   "title": "ObjectReducedSolidForces: a reduced link between two interfaces in a joint chain at large deflection",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "MEDIUM",
   "description": "Remaining part of the hyper-reduced force: a reduced link with two interfaces (BestFit markers) in a chain of joints, deflected far into the nonlinear range, against the same link as ObjectSolidFEM; the basis with modal derivatives and the static snapshots of both interfaces. Needed before the hyper-reduced bodies are used in mechanisms.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-13 16:57",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "(test only) A test model of a hyper-reduced link between two joints at large deflection, bent by 1 rad and twisted by 0.5 rad, against `ObjectSolidFEM`: `ffrfHyperReducedLinkTest.py`.",
+  "resolvedInVersion": "1.14.373"
 }
