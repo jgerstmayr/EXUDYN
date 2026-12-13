@@ -800,7 +800,7 @@ outcome: !ExudynValueError float=0.0 float=2.0 float=2.5 !ExudynTypeError float=
   SimulationSettings.timeIntegration.newton.numericalDifferentiation: minimumCoordinateSize(attribute,dict) relativeEpsilon(attribute,dict)
   VisualizationSettings.bodies.beams: drawVerticalFactor(attribute,dict)
   VisualizationSettings.bodies.shells: drawNormalFactor(attribute,dict)
-  VisualizationSettings.connectors.journalBearings: pressureScale(attribute,dict)
+  VisualizationSettings.connectors.journalBearings: alphaTransparency(attribute,dict) pressureScale(attribute,dict) surfaceGap(attribute,dict)
   VisualizationSettings.contact: forcesRadius(attribute,dict) pointsSize(attribute,dict) surfaceNormalsLength(attribute,dict)
   VisualizationSettings.contour.advanced: minimumRelativeRange(attribute,dict)
   VisualizationSettings.dialogs: alphaTransparency(attribute,dict) columnWidthName(attribute,dict) columnWidthType(attribute,dict) columnWidthValue(attribute,dict) fontScaling(attribute,dict)

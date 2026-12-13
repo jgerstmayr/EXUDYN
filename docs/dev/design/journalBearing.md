@@ -251,9 +251,11 @@ and can be switched in the visualization settings dialog:
 |---|---|---|---|
 | `gapMagnification` | float > 0, drawn as at least 1 | 1 | the clearance and the eccentricity drawn $k$ times: the journal cylinder at the bearing center $+ k\,\mathbf e$ with the radius $R_B - k c$; $k$ limited so that $R_B - kc \geq 0.3 R_B$. The body graphics of the journal stay where they are, the user switches them off (J5) |
 | `showFilm` | bool | False | the oil film as a ring between the drawn journal and the bore: its two end faces and the bore, colored by the midplane pressure $p(\theta)$, white in the cavitated half $[\theta_1 + \pi, \theta_1 + 2\pi]$ |
-| `showPressure` | bool | False | the pressure hill over the region of the film $[\theta_1, \theta_1 + \pi]$ and the length, at the radius $1.2 R_B + s\,p(\theta, z)$ - outside the drawn tube, whose outer radius is $1.2 R_B$ - parabolic over $z$ for the short bearing, constant for the long one with its end faces |
+| `showPressure` | bool | False | the pressure hill over the region of the film $[\theta_1, \theta_1 + \pi]$ and the length, at the radius $(1.2 + g) R_B + s\,p(\theta, z)$ - outside the drawn tube, whose outer radius is $1.2 R_B$ - parabolic over $z$ for the short bearing, constant for the long one with its end faces |
 | `pressureScale` | float | 0 | $s$ [m/Pa]; 0: automatic, the largest pressure drawn as $0.5 R_B$ |
 | `pressureTiling` | Index2 | [72, 8] | the facets over the circumference (half of them over the film) and over the length |
+| `alphaTransparency` | float | 1 | the opacity of the film, its white cavitated part included, and of the hill; for the bearings in place of `contour.alphaTransparency` (whose default is also 1) |
+| `surfaceGap` | float | 0.01 | $g$: the gap between the drawn tube and the film and the hill, relative to $R_B$: with `showFilm` the bore of the tube at $(1+g) R_B$ (the film keeps the bore $R_B$), the foot of the hill at $(1.2 + g) R_B$. Coinciding surfaces flicker in OpenGL and show stripes in the raytracer (depth fighting); 0 draws them coinciding |
 | `pressureRange` | Float2 | [0, 0] | the color range [Pa]; no range ($p_{max} \le p_{min}$): automatic per frame and bearing, $[\min(0, p_{min}), p_{max}]$ of the sampled midplane pressure |
 
 The pressure is `ExuJournalBearing::MidplanePressure` at the samples, the region of the film from `FilmStart`, both

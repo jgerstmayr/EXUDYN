@@ -243,7 +243,7 @@ VSettingsBodies has the following items:
 (sec-vsettingsjournalbearings)=
 ### VSettingsJournalBearings
 
-Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors and alphaTransparency); the color bar shows the range of the pressure if contour.outputVariable is _None.
+Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors); the color bar shows the range of the pressure if contour.outputVariable is _None.
 
 Reached as `SC.visualizationSettings.connectors.journalBearings`.
 
@@ -254,12 +254,14 @@ VSettingsJournalBearings has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `alphaTransparency` | UFloat | 1 | the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings |
 | `gapMagnification` | PFloat | 1 | the factor $k$ by which the clearance $c$ and the eccentricity are drawn: the journal at the center of the bearing plus $k$ times the eccentricity, with the radius $R_B - k c$; $k$ is at least 1 and limited so that this radius is at least $0.3 R_B$; the body graphics of the journal stay where they are, the user switches them off |
 | `pressureRange` | Float2 | [0.,0.] | `[pmin, pmax]` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa] |
 | `pressureScale` | UFloat | 0 | the height $s$ of the pressure hill per pressure; 0: automatic, the largest pressure drawn as $0.5 R_B$ [SI:m/Pa] |
 | `pressureTiling` | Index2 | [72,8] | the number of facets of the film and the pressure hill over the circumference and over the length |
 | `showFilm` | bool | False | draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region |
-| `showPressure` | bool | False | draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius $1.2 R_B + s\,p(\theta, z)$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long |
+| `showPressure` | bool | False | draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius $(1.2+g) R_B + s\,p(\theta, z)$ with the surfaceGap $g$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long |
+| `surfaceGap` | UFloat | 0.01 | the gap $g$ between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius $R_B$: with showFilm the bore of the tube is drawn at $(1+g) R_B$ (the film keeps the bore $R_B$), and the hill starts at $(1.2+g) R_B$; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding |
 
 
 

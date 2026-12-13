@@ -14,9 +14,11 @@ You can view and download this file on Github: [journalBearingDrawingTest.py](ht
 #           defaults the graphics data equal those of the drawing before the settings existed (counts and sums of the
 #           points and colors); the triangles of the film and of the pressure hill counted with the switches and the
 #           tiling, for the short and the long bearing and with a user function (no pressure); the cavitated half of
-#           the film white, the colors of the hill from the color bar of contour, its normals outward. On raytraced
+#           the film white, the colors of the hill from the color bar of contour, its normals outward; the film, its
+#           white part included, and the hill with the opacity alphaTransparency; the surfaceGap between the tube and
+#           the bore of the film and the foot of the hill (no coinciding surfaces, #4145). On raytraced
 #           images along the axis: the drawn journal at the center plus k times the eccentricity with the radius
-#           R_B - k c, k limited to 0.7 R_B/c; the farthest point of the hill at 1.2 R_B + s pMax, in the direction of
+#           R_B - k c, k limited to 0.7 R_B/c; the farthest point of the hill at (1.2+g) R_B + s pMax, in the direction of
 #           the angle thetaPMax of the output Info; the color bar of the pressure. The force arrows on the line of the
 #           force through the journal axis, meeting at the journal surface on the side of the pressure.
 #           The result is the number of checks passed plus the triangle counts divided by 1e4.
@@ -79,7 +81,8 @@ for model in [exu.JournalBearingModel.Short, exu.JournalBearingModel.Long]:
     v.contact.show.forces = True
     jb = v.connectors.journalBearings
     Check(jb.gapMagnification == 1 and not jb.showFilm and not jb.showPressure and jb.pressureScale == 0
-          and list(jb.pressureTiling) == [72, 8] and list(jb.pressureRange) == [0, 0], 'the defaults of journalBearings')
+          and list(jb.pressureTiling) == [72, 8] and list(jb.pressureRange) == [0, 0]
+          and jb.alphaTransparency == 1 and abs(jb.surfaceGap - 0.01) < 1e-7, 'the defaults of journalBearings')
     triangles = Triangles(SC)
     lines = SC.renderer.GetGraphicsData()['lines']
     pointSum = float(np.sum(np.abs(np.array(triangles['points']))))
@@ -92,6 +95,8 @@ for model in [exu.JournalBearingModel.Short, exu.JournalBearingModel.Long]:
     jb.pressureScale = 1e-6
     jb.pressureTiling = [10, 3]
     jb.pressureRange = [0, 1e5]
+    jb.alphaTransparency = 0.5
+    jb.surfaceGap = 0.1
     Check(len(Triangles(SC)['points']) == 384, 'the scale, tiling and range alone draw nothing')
 
 #the force arrows alone: every point near the line of the force through the journal axis, the two arrows meeting at
@@ -168,6 +173,29 @@ points = np.array(triangles['points'])
 normals = np.array(triangles['normals'])
 outward = np.sum(normals[:, 0, 0:2]*np.mean(points[:, :, 0:2], axis=1), axis=1)
 Check(np.all(outward > 0), 'the normals of the hill outward')
+#the foot of the hill a gap outside the tube: (1.2+g) R_B
+g = jb.surfaceGap
+radii = np.sqrt(np.sum(points[:, :, 0:2]**2, axis=2))
+Check(abs(np.min(radii) - (1.2 + g)*R) < 1e-6*R, 'the foot of the hill at (1.2+g) R_B')
+
+#the opacity alphaTransparency for the film, its white part included, and the hill
+jb.alphaTransparency = 0.4
+jb.showFilm = True
+colors = np.array(Triangles(SC)['colors'])
+Check(np.all(np.abs(colors[:, :, 3] - 0.4) < 1e-6), 'the film and the hill with the opacity alphaTransparency')
+jb.alphaTransparency = 1
+#the tube and the film: the bore of the film at R_B, the bore of the tube at (1+g) R_B, no surface of the tube at R_B
+jb.showPressure = False
+def PointsAtRadius(radius):
+    points = np.array(Triangles(SC)['points']).reshape(-1, 3)
+    return int(np.sum(np.abs(np.sqrt(np.sum(points[:, 0:2]**2, axis=1)) - radius) < 1e-6*R))
+nFilmBore = PointsAtRadius(R)
+v.contact.show.cylinders = True
+Check(nFilmBore > 0 and PointsAtRadius(R) == nFilmBore and PointsAtRadius((1 + g)*R) > 0, 'the bore of the tube a gap outside the film')
+jb.surfaceGap = 0 #coinciding surfaces, as drawn without the gap
+Check(PointsAtRadius(R) > nFilmBore, 'surfaceGap 0: the bore of the tube at R_B')
+jb.surfaceGap = g
+v.contact.show.cylinders = False
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #raytraced images along the axis, orthographic: the drawn journal and the hill
@@ -241,8 +269,8 @@ radius[radius > 2*R] = 0 #the texts at the border of the image
 farthest = np.argmax(radius)
 angleExpected = cMath.atan2(-cMath.sin(thetaPMax), -cMath.cos(thetaPMax)) #u(theta) = -(cos(theta) e_x + sin(theta) e_y)
 angleError = abs((cMath.atan2(y[farthest], x[farthest]) - angleExpected + np.pi) % (2*np.pi) - np.pi)
-exu.Print('hill: farthest at', radius[farthest], ', expected', 1.2*R + s*pMax, '; angle error', angleError*180/np.pi, 'deg')
-Check(abs(radius[farthest] - (1.2*R + s*pMax)) < 2/pixelsPerMeter, 'the height of the hill s pMax')
+exu.Print('hill: farthest at', radius[farthest], ', expected', (1.2 + g)*R + s*pMax, '; angle error', angleError*180/np.pi, 'deg')
+Check(abs(radius[farthest] - ((1.2 + g)*R + s*pMax)) < 2/pixelsPerMeter, 'the height of the hill s pMax')
 Check(angleError < 4*np.pi/180, 'the largest pressure at the angle thetaPMax')
 
 if not testIsActive: #the bearing of the last image, with the color bar

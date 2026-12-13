@@ -311,9 +311,10 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 		//the journal, a bit longer than the bearing
 		EXUvis::DrawCylinder(positionJournal - 0.6 * axisL, 1.2 * axisL, radiusJournal, cylinderColor, vSystem->graphicsData, itemID,
 			visualizationSettings.general.cylinderTiling);
-		//the bearing as a tube
+		//the bearing as a tube; with the film its bore a gap outside the bore of the film, against depth fighting (#4145)
+		const Real radiusBore = settings.showFilm ? (1. + settings.surfaceGap) * radiusBearing : radiusBearing;
 		EXUvis::DrawCylinder(positionBearing - 0.5 * axisL, axisL, 1.2 * radiusBearing, cylinderColor, vSystem->graphicsData, itemID,
-			visualizationSettings.general.cylinderTiling, radiusBearing);
+			visualizationSettings.general.cylinderTiling, radiusBore);
 	}
 	if (!settings.showFilm && !settings.showPressure) { return; }
 
@@ -344,7 +345,7 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 		pMin = settings.pressureRange[0];
 		pMax = settings.pressureRange[1];
 	}
-	const float alpha = visualizationSettings.contour.alphaTransparency;
+	const float alpha = settings.alphaTransparency; //the film, its white region included, and the hill (#4145)
 	const Real range = pMax - pMin;
 	auto PressureColor = [pMin, range, alpha](Real p) { return EXUvis::EncodeContourColor(range > 0. ? (float)((p - pMin) / range) : 0.f, alpha); };
 	if (hasPressure) { vSystem->graphicsData.SetItemColorBar(colorBarTitle, (float)pMin, (float)pMax); }
@@ -354,6 +355,7 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 	if (settings.showFilm) //the ring between the drawn journal and the bore: its end faces and the bore
 	{
 		Vector3D zEnd = 0.5 * L * axis;
+		const Float4 white({ 1.f, 1.f, 1.f, EXUstd::Minimum(EXUstd::Maximum(alpha, 0.f), 1.f) });
 		for (Index region = 0; region < 2; region++) //the film, the cavitated region
 		{
 			for (Index i = 0; i < nHalf; i++)
@@ -362,8 +364,8 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 				Real thetaB = theta1 + EXUstd::pi * (region + (Real)(i + 1) / nHalf);
 				Vector3D uA = Direction(thetaA);
 				Vector3D uB = Direction(thetaB);
-				Float4 colorA = region == 0 ? PressureColor(pressure[i]) : EXUvis::white;
-				Float4 colorB = region == 0 ? PressureColor(pressure[i + 1]) : EXUvis::white;
+				Float4 colorA = region == 0 ? PressureColor(pressure[i]) : white;
+				Float4 colorB = region == 0 ? PressureColor(pressure[i + 1]) : white;
 				std::array<Float4, 4> colors = { colorA, colorA, colorB, colorB };
 				for (Real side : {1., -1.})
 				{
@@ -381,7 +383,7 @@ void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettin
 	}
 	if (settings.showPressure && hasPressure) //the hill outside the drawn bearing over the region of the film
 	{
-		const Real radius0 = 1.2 * radiusBearing; //the outer radius of the drawn bearing
+		const Real radius0 = (1.2 + settings.surfaceGap) * radiusBearing; //a gap outside the outer radius of the drawn bearing (#4145)
 		Real scale = settings.pressureScale;
 		if (scale == 0.)
 		{

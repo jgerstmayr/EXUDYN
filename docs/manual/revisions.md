@@ -327,7 +327,9 @@ The development versions after 1.14.6, which lead to 1.15.
     magnified (`gapMagnification`), the oil film as a ring colored by the pressure and white where it is cavitated
     (`showFilm`), and the pressure as a hill outside the bearing (`showPressure`, `pressureScale`, `pressureTiling`), in
     the colors of `contour`, with the color bar of the pressure in the range `pressureRange` or of the bearing; seen
-    along the axis, a short bearing shows the section of the film with the profile of its pressure. The defaults draw
+    along the axis, a short bearing shows the section of the film with the profile of its pressure. The film, its white
+    part included, and the hill have the opacity `alphaTransparency`, and `surfaceGap` keeps them apart from the
+    surfaces of the drawn tube, which would flicker where they coincide (#4145). The defaults draw
     as before; the body graphics of the journal stay at its real position
     ([journalBearingDrawingTest.py](../../python/TestModels/connectors/journalBearingDrawingTest.py)).
 
