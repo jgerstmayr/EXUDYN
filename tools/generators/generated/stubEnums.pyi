@@ -80,7 +80,7 @@ class ConfigurationType(Enum):
     StartOfStep = int
     """during computation, this refers to the solution at the start of the step = end of last step, to which the solver falls back if convergence fails"""
     Visualization = int
-    """this is a state completely de-coupled from computation, used for visualization"""
+    """this is a state completely de-coupled from computation, used for visualization: the state drawn last by a running renderer, the end state after a solve without a running renderer, or a state written by the user, e.g. with SetSolutionState"""
     EndOfEnumList = int
     """this marks the end of the list, usually not important to the user"""
 

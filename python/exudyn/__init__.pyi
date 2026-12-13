@@ -307,7 +307,7 @@ class ConfigurationType(Enum):
     StartOfStep = int
     """during computation, this refers to the solution at the start of the step = end of last step, to which the solver falls back if convergence fails"""
     Visualization = int
-    """this is a state completely de-coupled from computation, used for visualization"""
+    """this is a state completely de-coupled from computation, used for visualization: the state drawn last by a running renderer, the end state after a solve without a running renderer, or a state written by the user, e.g. with SetSolutionState"""
     EndOfEnumList = int
     """this marks the end of the list, usually not important to the user"""
 
@@ -2649,7 +2649,7 @@ class VSettingsOpenGLAdvanced:
     initialModelRotation: ArrayLike
     """initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; only used in case that modelCentricView=True."""
     initialZoom: float
-    """initial zoom of scene; overwritten/ignored if autoFitScene = True."""
+    """initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True."""
     lightModelLocalViewer: bool
     """True: the camera origin is used to compute shininess effects (more realistic); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER,...)."""
     lightModelTwoSide: bool
@@ -4460,7 +4460,7 @@ class MainSystem:
         ...
     @overload
     def GetObjectOutput(self, objectNumber: ObjectIndex, variableType: OutputVariableType, configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
-        """Get object's current output variable from object number (type ObjectIndex) and OutputVariableType; a connector gives its outputs in the Current and the Visualization configuration, the latter from its markers and Lagrange multipliers in the visualization state (as for drawing in a graphicsDataUserFunction); connectors whose outputs need more than these, such as coordinate markers or the continuous angle of a torsional spring, and ConstraintEquation raise a NotImplementedFeatureError in the Visualization configuration; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)."""
+        """Get object's current output variable from object number (type ObjectIndex) and OutputVariableType; a connector gives its outputs in the Current and the Visualization configuration, the latter from its markers and Lagrange multipliers in the visualization state (as for drawing in a graphicsDataUserFunction), which is the end state after a solve without a running renderer; connectors whose outputs need more than these, such as coordinate markers or the continuous angle of a torsional spring, and ConstraintEquation raise a NotImplementedFeatureError in the Visualization configuration; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)."""
         ...
     @overload
     def GetObjectOutputBody(self, objectNumber: ObjectIndex, variableType: OutputVariableType, localPosition: [float,float,float]=[0,0,0], configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
@@ -4934,7 +4934,7 @@ class Renderer:
         ...
     @overload
     def SetModelView(self, zoom: float=0, rotationVector: [float,float,float]=[0,0,0], centerPoint: [float,float,float]=[0,0,0], viewID: int=0) -> None: 
-        """Adjusts the current view in renderState; rotationVector and centerPoint transform the modelView while zoom equals the visible scene height; rotationVector is the axis of rotation times the angle in radiant; zoom=0 fits the scene in the rotation given, as ZoomAll: zoom and centerPoint are computed from the scene and the centerPoint given is not used; use this function in particular for raytracing before RedrawAndGetImage() or with regular OpenGL after renderer.Start(); you can also store the renderState and write the full renderState alternatively; NOTE: without an active renderer, the first call initializes renderState from visualizationSettings and computes the scene size of the view; the view set is kept for the following images.
+        """Adjusts the current view in renderState; rotationVector and centerPoint transform the modelView while zoom is half the visible height of the scene, from the center to the top border of the window (in a model-centric perspective view: in the plane of the centerPoint); rotationVector is the axis of rotation times the angle in radiant; zoom=0 fits the scene in the rotation given, as ZoomAll: zoom and centerPoint are computed from the scene and the centerPoint given is not used; use this function in particular for raytracing before RedrawAndGetImage() or with regular OpenGL after renderer.Start(); you can also store the renderState and write the full renderState alternatively; NOTE: without an active renderer, the first call initializes renderState from visualizationSettings and computes the scene size of the view; the view set is kept for the following images.
         
         Examples:
             SC.renderer.SetModelView(10,[0,0,pi],[2.5,0,0])

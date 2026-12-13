@@ -1279,7 +1279,7 @@ class VSettingsOpenGLAdvanced:
     initialModelRotation: ArrayLike
     """initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; only used in case that modelCentricView=True."""
     initialZoom: float
-    """initial zoom of scene; overwritten/ignored if autoFitScene = True."""
+    """initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True."""
     lightModelLocalViewer: bool
     """True: the camera origin is used to compute shininess effects (more realistic); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER,...)."""
     lightModelTwoSide: bool

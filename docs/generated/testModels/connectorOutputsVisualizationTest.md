@@ -16,8 +16,11 @@ You can view and download this file on Github: [connectorOutputsVisualizationTes
 #           contacts in the visualization configuration must equal the one computed in the current configuration of
 #           that call; ConstraintEquation raises in the visualization configuration, and so do the connectors whose
 #           outputs depend on more than their markers (a coordinate marker, the data of a contact of spheres, the
-#           continuous angle of a torsional spring), and all connectors in ConfigurationType.Initial.
-#           The result is the number of the compared outputs plus the number of the refused ones.
+#           continuous angle of a torsional spring), and all connectors in ConfigurationType.Initial. After the solve,
+#           without a render window, the visualization state is the end state: every output in the visualization
+#           configuration equals the one in the current configuration.
+#           The result is the number of the compared outputs plus the number of the refused ones, plus the number of
+#           the outputs compared after the solve.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-12
@@ -189,8 +192,19 @@ simulationSettings.timeIntegration.endTime = 0.2
 simulationSettings.timeIntegration.verboseMode = 0
 mbs.SolveDynamic(simulationSettings)
 
-exu.Print('compared outputs:', len(results['compared']), ', max. difference:', results['maxError'], ', refused:', len(results['refused']), '+', initialRefused)
-u = len(results['compared']) + len(results['refused']) + initialRefused
+#after the solve without a render window, the visualization state is the end state
+endCompared = 0
+for (o, variableType) in results['compared']:
+    current = np.array(mbs.GetObjectOutput(o, variableType, CT.Current))
+    visualization = np.array(mbs.GetObjectOutput(o, variableType, CT.Visualization))
+    error = np.max(np.abs(visualization - current), initial=0.)
+    if error != 0:
+        exu.Print('after the solve, output', variableType, 'of', mbs.GetObject(o)['objectType'], 'differs by', error)
+    results['maxError'] = max(results['maxError'], error)
+    endCompared += 1
+
+exu.Print('compared outputs:', len(results['compared']), '+', endCompared, ', max. difference:', results['maxError'], ', refused:', len(results['refused']), '+', initialRefused)
+u = len(results['compared']) + len(results['refused']) + initialRefused + endCompared
 if results['maxError'] != 0:
     u += 1e3
 exu.Print('solution of connectorOutputsVisualizationTest =', u)

@@ -988,6 +988,19 @@ void CSolverBase::FinalizeSolver(CSystem& computationalSystem, const SimulationS
 	computationalSystem.GetPostProcessData()->simulationFinished = true; //signal that last step should be rendered
 	computationalSystem.GetPostProcessData()->simulationRunning = false;
 
+	//without a running renderer nobody copies the solver's state into the visualization state: the end state is the
+	//visualization state, as a drawing would set it, so that ConfigurationType.Visualization gives it (#4133)
+	if (!computationalSystem.GetPostProcessData()->VisualizationIsRunning())
+	{
+		PostProcessData& postProcessData = *computationalSystem.GetPostProcessData();
+		CData& cData = computationalSystem.GetSystemData().GetCData();
+		EXUstd::WaitAndLockSemaphore(postProcessData.accessState);
+		cData.visualizationState = cData.currentState;
+		cData.visualizationStateFromUser = false;
+		postProcessData.SetVisualizationStateUpdateAvailable(false); //an older pending update does not overwrite it
+		EXUstd::ReleaseSemaphore(postProcessData.accessState);
+	}
+
 	//clean up memory of large matrices
 	if (simulationSettings.cleanUpMemory) { data.CleanUpMemory(); }
 
