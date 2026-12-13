@@ -208,8 +208,8 @@ journal relative to the bearing about the axis; tilt is not considered.
 
 - The film force in the frame of the eccentricity, the infinitely short bearing of Ocvirk and the infinitely long
   bearing of Sommerfeld (`JournalBearingModel` Short, Long), with their squeeze terms; $\varepsilon$ limited by
-  `maximumEccentricityRatio` (below 1, where the forces are singular). Beyond the clearance a linear penalty contact
-  $k_c (e - c) + d_c \dot e$ is added. The force acts on the line through the journal center. The film in
+  `maximumEccentricityRatio` (below 1, where the forces are singular). The force acts on the line through the journal
+  center. The film in
   src/Utilities/JournalBearingFilm.h (`ExuJournalBearing::FilmForce`).
 - `filmBoundary` (#4114): `ZeroPressure` integrates the positive pressure over $[\theta_1, \theta_1 + \pi]$,
   $\theta_1 = \mathrm{atan2}(b, a)$ from the factor $a\sin\theta - b\cos\theta$ of the pressure (design note
@@ -231,6 +231,20 @@ journal relative to the bearing about the axis; tilt is not considered.
   tangential film force; the bearing gets $-M_J$ about the axis with the moment of the offset, so the angular momentum is
   conserved. `ExuJournalBearing::MidplanePressure` is the pressure the force integrates; `MaximumPressure` samples the
   film and refines by golden section; `exudyn.cUtilities.JournalBearingPressure` calls the first.
+- The asperity contact of the mixed friction (#4116): where $h_0 = c - e$ is below `transitionGap` (0: beyond the
+  clearance), `ContactPrimitiveForce` of ContactPrimitiveForce.h - the law of the contact primitives - with the gap
+  $h_0 - h_{tr}$, the normal along the eccentricity and the velocity of the bearing relative to the journal at the
+  contact point, through a parameter struct of the item's values with `ContactImpactModel::Linear` (no data node,
+  no impact model); the friction at the sliding velocity $v_s = R\omega + \dot{\mathbf e}\cdot\mathbf u_t$ seen from
+  the bearing, its force in the force on the journal, its moment $R F_f$ in the torque, so the connector interface
+  gives the bearing the negative force and torque with the moment of the offset. `ComputeBearingForce` fills an
+  `ExuJournalBearing::Contact` (normal force, sliding velocity, friction force, power loss) for Info.
+- The temperature (#4118): `GetTemperature(configuration)` is the coordinate of `temperatureNode` (a
+  `NodeGenericODE1`) in the configuration of the marker data, else the parameter `temperature`; `GetViscosity` is
+  Vogel's `ExuJournalBearing::VogelViscosity` when `viscosityTemperature` has A != 0, and `GetFilm` takes it.
+  `ComputeODE1RHS` is the lumped heat balance with the power of film and asperities and the side flow
+  `ExuJournalBearing::SideFlow` of the short bearing (0 for the long one); the ODE1 Jacobians are numerical
+  (`GetAvailableJacobians`).
 - `OutputVariableType.Info` (#4115) holds the values special to an item; the names of its components are given in the
   definition (`ItemOutputVariable(..., components=[(name, description)])`), from which the generator writes
   `GetOutputVariableComponentNames` of the C object and `outputVariableComponentNames` of `exudyn.types`; a scope takes
@@ -290,4 +304,6 @@ journal relative to the bearing about the axis; tilt is not considered.
 | `contactPlasticityTest.py` | elastic and plastic cube with pull-off force against closed forms |
 | `contactUserFunctionTest.py` | Python and symbolic user functions against the law |
 | `journalBearingTest.py` | the closed-form equilibrium of the short bearing, floating journals in both directions, the user function, the dry contact |
+| `journalBearingMixedFrictionTest.py` | the asperity contact against its law, the momenta of free bodies, the Stribeck curve of a run-up |
+| `journalBearingTemperatureTest.py` | Vogel fitted to an oil, the side flow against its quadrature, the thermal ODE against its solution, a heated bearing |
 | `createPrimitiveContactsTest.py`, `contactPrimitivesTableTest.py` | the Create functions; all primitive contacts on a shaken table |

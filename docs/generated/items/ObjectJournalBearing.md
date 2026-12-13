@@ -6,13 +6,14 @@
 (sec-item-objectjournalbearing)=
 # ObjectJournalBearing
 
-A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
+A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
 
 Author: Gerstmayr Johannes
 
 ## Interface
 
 - Markers it acts on: those providing `Position` and `Orientation`: [](#sec-item-markerbodyrigid), [](#sec-item-markernoderigid), [](#sec-item-markersuperelementrigid), [](#sec-item-markersuperelementinterface), [](#sec-item-markerkinematictreerigid), [](#sec-item-markerbodyuser)
+- Nodes: see the detailed description
 
 ## Parameters
 
@@ -25,13 +26,26 @@ The parameters of the item; in a dictionary, its type is 'JournalBearing':
 | **journalRadius** | PReal |  | 0. | (symbol: $R_J$) radius of the journal [SI:m]; **must be given**: the default is only a placeholder |
 | **bearingRadius** | PReal |  | 0. | (symbol: $R_B$) radius of the bearing, larger than journalRadius; the clearance is $c = R_B - R_J$ [SI:m]; **must be given**: the default is only a placeholder |
 | **bearingLength** | PReal |  | 0. | (symbol: $L$) length of the bearing along its axis [SI:m]; **must be given**: the default is only a placeholder |
-| **viscosity** | UReal |  | 0. | (symbol: $\mu$) dynamic viscosity of the lubricant [SI:Pa s] |
+| **viscosity** | UReal |  | 0. | (symbol: $\mu$) dynamic viscosity of the lubricant, used if the first value of viscosityTemperature is 0 [SI:Pa s] |
+| **viscosityTemperature** | Vector3D | 3 | [0.,0.,0.] | (symbol: $[A, B, C]$) the viscosity of a temperature, $\mu(T) = A \exp(B/(T - C))$ of Vogel, with $A$ in Pa s and $B$, $C$ in K; `exudyn.machines.VogelParameters` gives them from the kinematic viscosities at 40 °C and 100 °C; $A = 0$: the constant viscosity |
+| **temperature** | Real |  | 313.15 | (symbol: $T$) the temperature of the film [SI:K], for viscosityTemperature, without a temperatureNode |
 | **bearingModel** | JournalBearingModel |  | JournalBearingModel.Short | the model of the film, see JournalBearingModel: Short (Ocvirk) or Long (Sommerfeld); the integers 0, 1 are accepted as well |
 | **filmBoundary** | JournalBearingFilm |  | JournalBearingFilm.ZeroPressure | the region of the film over which the pressure is integrated, see JournalBearingFilm: ZeroPressure, the positive pressure between the two angles where it vanishes, or FixedPiFilm, the half of the circumference from the largest gap; the integers 0, 1 are accepted as well |
 | **cavitatedShear** | UReal |  | 1. | (symbol: $\kappa$) the share of the Couette shear in the cavitated region of the film in the friction torque, between 0 and 1: 1 the full shear of the circumference (Petroff), 0 the shear of the region of positive pressure only [SI:1] |
 | **maximumEccentricityRatio** | PReal |  | 0.99 | (symbol: $\varepsilon_{max}$) the largest eccentricity ratio $e/c$ the film force is evaluated at, below 1, where it is singular [SI:1] |
-| **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m] |
-| **contactDamping** | UReal |  | 0. | (symbol: $d_c$) damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)] |
+| **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) stiffness of the asperity contact, which acts where the smallest film thickness is below transitionGap [SI:N/m] (units in case that $n_\mathrm{exp}=1$) |
+| **contactDamping** | UReal |  | 0. | (symbol: $d_c$) linear damping of the asperity contact [SI:N/(m s)] |
+| **contactStiffnessExponent** | PReal |  | 1. | (symbol: $n_\mathrm{exp}$) exponent in the law of the asperity contact, as in the contact primitives [SI:1]; 1 is linear |
+| **transitionGap** | UReal |  | 0. | (symbol: $h_{tr}$) the smallest film thickness below which the asperities of journal and bearing touch, about the sum of their roughness depths $R_{z,J} + R_{z,B}$ [SI:m]; 0: the contact acts where the eccentricity exceeds the clearance |
+| **dynamicFriction** | UReal |  | 0. | (symbol: $\mu_d$) the friction coefficient of the asperity contact, the regularized Coulomb friction of the contact primitives [SI:1] |
+| **frictionProportionalZone** | UReal |  | 0.001 | (symbol: $v_{reg}$) limit of the sliding velocity up to which the friction of the asperity contact is proportional to it [SI:m/s], as in the contact primitives |
+| **temperatureNode** | NodeIndex |  | invalid (-1) | (symbol: $n_T$) optional: a NodeGenericODE1 of one coordinate with the reference value 0, whose coordinate is the temperature $T$ [K] of the film and the bearing, the state of the lumped thermal model (see Temperature); its initial value the initial temperature |
+| **heatCapacity** | UReal |  | 0. | (symbol: $C_{th}$) heat capacity of the bearing shell and the oil in it, for the temperatureNode, > 0 [SI:J/K] |
+| **heatTransfer** | UReal |  | 0. | (symbol: $\alpha A$) heat transfer coefficient times area from the bearing to the ambient, for the temperatureNode [SI:W/K] |
+| **ambientTemperature** | Real |  | 293.15 | (symbol: $T_{amb}$) ambient temperature, for the temperatureNode [SI:K] |
+| **oilInletTemperature** | Real |  | 313.15 | (symbol: $T_{in}$) temperature of the oil supplied, which replaces the side flow, for the temperatureNode [SI:K] |
+| **oilDensity** | UReal |  | 0. | (symbol: $\rho$) density of the oil, for the heat carried away by the side flow [SI:kg/m^3] |
+| **oilHeatCapacity** | UReal |  | 0. | (symbol: $c_p$) specific heat capacity of the oil, for the heat carried away by the side flow [SI:J/(kg K)] |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
 | **forceUserFunction** | ObjectJournalBearingForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^6$) A Python function which replaces the force of the bearing model and of the contact and returns the force and the torque of the film on marker 0, the journal; see description below |
 | **visualization** | VObjectJournalBearing |  |  | parameters for visualization of item |
@@ -67,8 +81,9 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Force |  | global force of the film and the contact on marker 0, the journal; marker 1 gets its negative |
 | DisplacementLocal |  | the eccentricity in the frame of marker 1, the bearing; its third component, along the axis, is 0 |
 | ForceLocal | $[F_r, F_t, 0]$ | the force of the film and the contact on the journal along the eccentricity and normal to it, positive about the axis |
-| Torque |  | global torque of the film on marker 0, the journal, about the axis of the bearing: the friction torque |
-| Info |  | the values of the bearing, see Info in the description; the components: [0] `eps`: the eccentricity ratio $e/c$; [1] `eps_t`: $\dot\varepsilon$, in 1/s; [2] `omega`: the angular velocity $\omega$ of the journal relative to the bearing, in rad/s; [3] `omegaWedge`: the wedge velocity $\omega - 2\dot\gamma$, in rad/s; [4] `beta`: the attitude angle $\beta$, in rad; [5] `So`: the Sommerfeld number; [6] `h0`: the smallest film thickness $h_0$, in m; [7] `pMax`: the largest pressure in the midplane, in Pa; [8] `thetaPMax`: the angle of pMax, in rad; [9] `powerLoss`: the power loss $P$ of the film, in W |
+| Torque |  | global torque of the film and the asperity contact on marker 0, the journal, about the axis of the bearing: the friction torque |
+| Info |  | the values of the bearing, see Info in the description; the components: [0] `eps`: the eccentricity ratio $e/c$; [1] `eps_t`: $\dot\varepsilon$, in 1/s; [2] `omega`: the angular velocity $\omega$ of the journal relative to the bearing, in rad/s; [3] `omegaWedge`: the wedge velocity $\omega - 2\dot\gamma$, in rad/s; [4] `beta`: the attitude angle $\beta$, in rad; [5] `So`: the Sommerfeld number; [6] `h0`: the smallest film thickness $h_0$, in m; [7] `pMax`: the largest pressure in the midplane, in Pa; [8] `thetaPMax`: the angle of pMax, in rad; [9] `powerLoss`: the power loss $P = P_f + P_a$ of the film and the asperities, in W; [10] `contactForce`: the normal force $f_N$ of the asperity contact, in N; [11] `contactPowerLoss`: the power loss $P_a$ of the friction of the asperities, in W; [12] `viscosity`: the viscosity $\mu$ at the temperature, in Pa s; [13] `sideFlow`: the side flow $Q_s$ of the film, in m^3/s |
+| Temperature |  | the temperature of the film: the coordinate of the temperatureNode, else the parameter temperature |
 
 (description-objectjournalbearing)=
 ## Detailed description
@@ -149,11 +164,10 @@ eccentricity.
 For a steady load ($\dot\varepsilon = \dot\gamma = 0$) the short bearing carries
 $W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2}$
 at the attitude angle $\arctan\frac{\pi \sqrt{1-\varepsilon^2}}{4 \varepsilon}$. The ratio $\varepsilon$ is limited to
-$\varepsilon_{max}$ = `maximumEccentricityRatio`, where the film forces become singular; where the eccentricity
-exceeds the clearance, the penalty contact $-(k_c (e - c) + d_c \dot e)\, \LU{0}{\uv}_r$ is added, with
-`contactStiffness` and `contactDamping`. The force acts on marker 0 (the output Force) and its negative on marker 1, on
-the line through the center of the journal. The `forceUserFunction` replaces the force of the model and of the
-contact: it gets the relative position and velocity of the journal center, the angular velocities and the axes of
+$\varepsilon_{max}$ = `maximumEccentricityRatio`, where the film forces become singular; the contact of the
+asperities is added to the film force (see Mixed friction). The force acts on marker 0 (the output Force) and its
+negative on marker 1, on the line through the center of the journal. The `forceUserFunction` replaces the force of
+the model and of the contact: it gets the relative position and velocity of the journal center, the angular velocities and the axes of
 the journal and the bearing, and returns the force and the torque on the journal at its center; marker 1 gets the
 negative force on the same line of action and the negative torque.
 
@@ -172,7 +186,60 @@ $\kappa$ = `cavitatedShear` the share of the shear in the cavitated rest: $\kapp
 of the circumference (Petroff for the centered journal, $M_J = -2\pi\mu R^3 L \omega/c$), $\kappa = 0$ the shear
 of the region of the film only. The torque $M_J \LU{0}{\av}$ acts on marker 0, and marker 1 gets
 $-M_J \LU{0}{\av}$ with the moment of the offset of the force, so that the film neither creates nor destroys
-angular momentum. The power loss of the film, which heats the oil, is $P = -M_J \omega$.
+angular momentum. In the steady state the power loss of the film, which heats the oil, is $P_f = -M_J \omega$ (see Temperature).
+
+### Mixed friction
+
+Where the smallest film thickness $h_0 = c - e$ falls below the transition gap $h_{tr}$ = `transitionGap` (about the
+sum of the roughness depths of journal and bearing), the asperities touch, with the overlap $\delta = h_{tr} - h_0$
+and the contact law of the contact primitives, the normal force on the journal
+$f_N = k_c \delta^{n_\mathrm{exp}} + d_c \dot e$ against $\LU{0}{\uv}_r$, with `contactStiffness`,
+`contactStiffnessExponent` and `contactDamping`; $h_{tr} = 0$ (the default) is a contact beyond the clearance. The
+asperities carry the part of the load that the film does not carry: at a low speed the film is thin and the
+asperities carry most of it, with a rising speed the film takes it over - the Stribeck curve follows from the model,
+without a Stribeck function. The friction of the contact is the regularized Coulomb friction of the contact primitives,
+with $\mu_d$ = `dynamicFriction` and $v_{reg}$ = `frictionProportionalZone`: the force
+$-\mu_d f_N\, v_s/\max(|v_s|, v_{reg})\, \LU{0}{\uv}_t$ on the journal at the contact point $R \LU{0}{\uv}_r$ from
+its center, with the sliding velocity of the journal surface relative to the bearing
+$v_s = R\,\omega + \LU{0}{\dot{\mathbf{e}}}\tp \LU{0}{\uv}_t$, both seen from the bearing, so that
+$v_s = R_J \omega_J - (R_J + e)\omega_B + \ldots$ for the angular velocities $\omega_J$, $\omega_B$ in a fixed frame.
+Only a pressing normal force gives friction. The friction force $f_t$ is part of the force on the journal; its moment
+$R f_t \LU{0}{\av}$ about the center of the journal is added to the torque, and marker 1 gets the negative
+force and torque with the moment of the offset, as for the film. Its power loss is $P_a = \mu_d f_N v_s^2/\max(|v_s|, v_{reg})$.
+
+### Temperature
+
+The viscosity $\mu$ is `viscosity`, or, if the first value of `viscosityTemperature` $= [A, B, C]$ is not 0, the
+viscosity of Vogel at the temperature $T$ of the film,
+
+$$
+\mu(T) = A \exp\left(\frac{B}{T - C}\right) ,
+$$
+
+with $T$ in K above $C$; `exudyn.machines.VogelParameters` gives $A$, $B$, $C$ of an oil from its kinematic viscosities
+at 40 °C and 100 °C and its density. $T$ is the parameter `temperature`, which a PreStepUserFunction may change, or
+the coordinate of the optional `temperatureNode`, a `NodeGenericODE1` of one coordinate (its reference value 0, its
+initial value the initial temperature), with the lumped thermal model of the bearing shell and the oil in it,
+
+$$
+C_{th}\, \dot T = P - \alpha A\, (T - T_{amb}) - \rho\, c_p\, Q_s\, (T - T_{in}) ,
+$$
+
+`heatCapacity` $C_{th}$, `heatTransfer` $\alpha A$, `ambientTemperature` $T_{amb}$, `oilInletTemperature` $T_{in}$,
+`oilDensity` $\rho$, `oilHeatCapacity` $c_p$: the power loss $P$ heats the bearing, the ambient and the oil leaving
+at the ends, replaced by oil of $T_{in}$, cool it; for $C_{th} \to 0$ it is the steady energy balance of the
+effective temperature method. The power loss of the film is the power it takes from the motion and does not store,
+$P_f = -M_J\omega - \LU{0}{\fv}\tp\LU{0}{\dot{\mathbf{e}}}$ with the film force $\LU{0}{\fv}$ - in the steady state
+$-M_J\omega$ -, and $P = P_f + P_a$. The side flow $Q_s$ is the oil leaving the region of positive pressure at both
+ends, by the axial pressure gradient of the short bearing,
+
+$$
+Q_s = R c L \sqrt{(w\varepsilon)^2 + (2\dot\varepsilon)^2} ,
+$$
+
+with `FixedPiFilm` $Q_s = R c L |w| \varepsilon$; both are $Q_s = \varepsilon\omega R c L$ in the steady state. The
+infinitely long bearing has no axial flow, $Q_s = 0$; there the oil supply is not modelled, and only the heat transfer
+cools the bearing. The {ref}`ODE1 <ODE1>` Jacobians of the thermal model and of the force by the temperature are numerical.
 
 ### Info
 
@@ -183,7 +250,9 @@ axis, $\tan\beta = F_t/(-F_r)$ with the force on the journal; the Sommerfeld num
 $\mathrm{So} = \bar p \psi^2/(\mu |\omega - 2\dot\gamma|)$ with the mean pressure $\bar p = |\LU{0}{\fv}|/(2 R L)$ and
 the relative clearance $\psi = c/R$ (0 without wedge velocity or viscosity); the smallest film thickness $h_0 = c - e$;
 the largest pressure $p_{max}$ in the midplane and its angle $\theta$ (from the largest gap, positive about the axis,
-in $(-\pi, \pi]$; both 0 with the `forceUserFunction`); the power loss $P$. The names of the components are the
+in $(-\pi, \pi]$; both 0 with the `forceUserFunction`); the power loss $P = P_f + P_a$ of the film and the
+asperities; the normal force $f_N$ of the asperity contact and its power loss $P_a$; the viscosity $\mu$ at the
+temperature and the side flow $Q_s$. The output Temperature is the temperature $T$. The names of the components are the
 legends of a sensor of Info in the scopes and in `PlotSensor`, if the sensor has no `componentNames`.
 `exudyn.machines.JournalBearingState` gives these values together with the pressure over the circumference and the
 steady closed forms (`SommerfeldNumber`, `EccentricityFromSommerfeld`, `AttitudeAngle`); the pressure is computed by
@@ -272,4 +341,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(mbs.systemData.NumberOfObjects()-1, 
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/contactPrimitivesShowcase.py) (Ex), [`connectorOutputsVisualizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorOutputsVisualizationTest.py) (TM), [`journalBearingDrawingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingDrawingTest.py) (TM), [`journalBearingFilmTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingFilmTest.py) (TM), [`journalBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTest.py) (TM), [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/contactPrimitivesShowcase.py) (Ex), [`connectorOutputsVisualizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorOutputsVisualizationTest.py) (TM), [`journalBearingDrawingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingDrawingTest.py) (TM), [`journalBearingFilmTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingFilmTest.py) (TM), [`journalBearingMixedFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingMixedFrictionTest.py) (TM), [`journalBearingTemperatureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTemperatureTest.py) (TM), [`journalBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTest.py) (TM), [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)

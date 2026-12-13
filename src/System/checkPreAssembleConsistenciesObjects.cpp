@@ -1417,6 +1417,38 @@ bool MainObjectJournalBearing::CheckPreAssembleConsistency(const MainSystem& mai
 			EXUstd::ToString(parameters.cavitatedShear) + ")";
 		return false;
 	}
+	//the viscosity of a temperature and the thermal model (#4118)
+	const Vector3D& vogel = parameters.viscosityTemperature;
+	if (vogel[0] < 0.)
+	{
+		errorString = "ObjectJournalBearing: viscosityTemperature = [A, B, C] needs A >= 0 (found " + EXUstd::ToString(vogel[0]) + ")";
+		return false;
+	}
+	if (vogel[0] != 0. && parameters.temperatureNode == EXUstd::InvalidIndex && !(parameters.temperature > vogel[2]))
+	{
+		errorString = "ObjectJournalBearing: temperature must be above C of viscosityTemperature = [A, B, C], where the viscosity of Vogel is defined (found " +
+			EXUstd::ToString(parameters.temperature) + " and C = " + EXUstd::ToString(vogel[2]) + ")";
+		return false;
+	}
+	if (parameters.temperatureNode != EXUstd::InvalidIndex)
+	{
+		const CNode* node = cObject->GetCNode(0);
+		if (!EXUstd::IsOfType(node->GetType(), Node::GenericODE1) || node->GetNumberOfODE1Coordinates() != 1)
+		{
+			errorString = "ObjectJournalBearing: temperatureNode must be a NodeGenericODE1 with one coordinate";
+			return false;
+		}
+		if (node->GetReferenceCoordinateVector()[0] != 0.)
+		{
+			errorString = "ObjectJournalBearing: the NodeGenericODE1 of temperatureNode must have the reference value 0; its initial value is the initial temperature";
+			return false;
+		}
+		if (!(parameters.heatCapacity > 0.))
+		{
+			errorString = "ObjectJournalBearing: heatCapacity must be > 0 with a temperatureNode";
+			return false;
+		}
+	}
 	return true;
 }
 

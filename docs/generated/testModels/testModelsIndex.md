@@ -82,6 +82,8 @@ The test models of [connectors](https://github.com/jgerstmayr/EXUDYN/tree/master
 | {doc}`inactiveConnectorForceTest.py <inactiveConnectorForceTest>` | An inactive connector (activeConnector = False) adds no force, and reports none (#984): each penalty connector and ... |
 | {doc}`journalBearingDrawingTest.py <journalBearingDrawingTest>` | The drawing of ObjectJournalBearing with visualizationSettings.connectors.journalBearings (#4117): with the defaults ... |
 | {doc}`journalBearingFilmTest.py <journalBearingFilmTest>` | The film boundary of ObjectJournalBearing (#4114): with filmBoundary=ZeroPressure the film force is the integral of the ... |
+| {doc}`journalBearingMixedFrictionTest.py <journalBearingMixedFrictionTest>` | The mixed friction of ObjectJournalBearing: the asperity contact below transitionGap with the contact law of the ... |
+| {doc}`journalBearingTemperatureTest.py <journalBearingTemperatureTest>` | The temperature of ObjectJournalBearing: exudyn.machines.VogelParameters of an ISO VG 46 oil against its kinematic ... |
 | {doc}`journalBearingTest.py <journalBearingTest>` | ObjectJournalBearing (#3335): the film force of the short bearing at the closed-form equilibrium of Ocvirk - the ... |
 | {doc}`journalBearingTorqueTest.py <journalBearingTorqueTest>` | The friction torque and the outputs of ObjectJournalBearing (#4115): the torque of the centered journal equals ... |
 | {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |

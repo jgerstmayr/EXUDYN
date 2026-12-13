@@ -733,8 +733,8 @@ $c = R_B - R_J$, whose axis is the local z axis of marker 1: it gives only the f
 motion and the tilting of the journal are supplied by other joints or connectors. The oil film carries the journal by
 the force of the infinitely short bearing (Ocvirk) or of the infinitely long bearing (Sommerfeld),
 `exu.JournalBearingModel`, as functions of the eccentricity ratio $\varepsilon = e/c$, its rate, the rate of the
-attitude angle and the angular velocity of the journal, all relative to the bearing; a penalty contact acts where
-$e > c$. The oil carries no tension: with `filmBoundary` = `exu.JournalBearingFilm.ZeroPressure` the force is the
+attitude angle and the angular velocity of the journal, all relative to the bearing; the asperities of journal and
+bearing touch where the smallest film thickness $h_0 = c - e$ is below `transitionGap` (0: where $e > c$). The oil carries no tension: with `filmBoundary` = `exu.JournalBearingFilm.ZeroPressure` the force is the
 integral of the positive pressure, over the half of the circumference between the two angles where the pressure
 vanishes, which move with the rate of the eccentricity (Alshaer and Lankarani 2023 for the long bearing), in closed
 form; `FixedPiFilm` integrates over the half from the largest gap whatever the rate, after Flores, Ambrosio, Claro,
@@ -756,6 +756,25 @@ attitude angle, the Sommerfeld number, the smallest film thickness, the largest 
 position and velocity of the journal center, seen from the bearing, the angular velocities and the axes of the journal
 and the bearing, and returns the force and the torque on the journal, so that also a bearing of finite length or a
 misaligned journal can be modelled.
+
+The asperity contact gives the mixed friction: the normal force follows the contact law of the contact primitives
+above without an impact model, $f_N = k_c\,\delta^{n_\mathrm{exp}} + d_c \dot e$ with the overlap $\delta = h_{tr} - h_0$ (`contactStiffness`,
+`contactStiffnessExponent`, `contactDamping`), and the friction is the regularized Coulomb friction of the contact
+primitives, `dynamicFriction` and `frictionProportionalZone`, at the sliding velocity of the journal surface relative
+to the bearing, $v_s = R\,\omega + \dot{\mathbf{e}}\cdot\mathbf{u}_t$; it acts tangentially at the contact point, its moment
+on both markers. The load is shared between the film and the asperities: at a low speed the asperities carry it and the
+friction coefficient $M/(F R)$ is about `dynamicFriction`, with a rising speed the film takes over, and the friction
+coefficient is smallest where $h_0$ reaches the transition gap - the Stribeck curve is a result of the model, not a
+function of it.
+
+The viscosity of a mineral oil falls by about half per 15 K, so the temperature of the film decides the operating
+point. With `viscosityTemperature` $= [A, B, C]$ the viscosity is that of Vogel, $\mu(T) = A\exp(B/(T - C))$, at the
+temperature `temperature` or at the coordinate of a `temperatureNode`; `exudyn.machines.VogelParameters` fits $A$, $B$,
+$C$ to the kinematic viscosities at 40 °C and 100 °C of an oil (Ubbelohde-Walther, ASTM D341). The temperature node
+carries the lumped thermal model $C_{th}\dot T = P - \alpha A (T - T_{amb}) - \rho c_p Q_s (T - T_{in})$ of the
+effective temperature method: the power loss of film and asperities heats the bearing, the heat transfer to the
+ambient and the side flow $Q_s$ of the short bearing, $\varepsilon\omega R c L$ in the steady state, replaced by oil of
+the inlet temperature, cool it. A heated bearing runs with thinner oil at a larger eccentricity.
 
 ## Contact relations for ANCF cable $g_i$ (marker $m0$) and sphere $g_j$ (marker $m1$)
 

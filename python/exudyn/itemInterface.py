@@ -11132,7 +11132,7 @@ class VObjectJournalBearing:
         return str(dict(self))
 
 class ObjectJournalBearing:
-    """A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque.
+    r"""A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque.
     
     The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
     
@@ -11147,7 +11147,11 @@ class ObjectJournalBearing:
 
         bearingLength: length of the bearing along its axis [SI:m]; type: float
 
-        viscosity: dynamic viscosity of the lubricant [SI:Pa s]; type: float
+        viscosity: dynamic viscosity of the lubricant, used if the first value of viscosityTemperature is 0 [SI:Pa s]; type: float
+
+        viscosityTemperature: the viscosity of a temperature, :math:`\mu(T) = A \exp(B/(T - C))` of Vogel, with :math:`A` in Pa s and :math:`B`, :math:`C` in K; ``exudyn.machines.VogelParameters`` gives them from the kinematic viscosities at 40 °C and 100 °C; :math:`A = 0`: the constant viscosity; type: [float,float,float]
+
+        temperature: the temperature of the film [SI:K], for viscosityTemperature, without a temperatureNode; type: float
 
         bearingModel: the model of the film, see JournalBearingModel: Short (Ocvirk) or Long (Sommerfeld); the integers 0, 1 are accepted as well
 
@@ -11157,9 +11161,31 @@ class ObjectJournalBearing:
 
         maximumEccentricityRatio: the largest eccentricity ratio :math:`e/c` the film force is evaluated at, below 1, where it is singular [SI:1]; type: float
 
-        contactStiffness: stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]; type: float
+        contactStiffness: stiffness of the asperity contact, which acts where the smallest film thickness is below transitionGap [SI:N/m] (units in case that :math:`n_\mathrm{exp}=1`); type: float
 
-        contactDamping: damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]; type: float
+        contactDamping: linear damping of the asperity contact [SI:N/(m s)]; type: float
+
+        contactStiffnessExponent: exponent in the law of the asperity contact, as in the contact primitives [SI:1]; 1 is linear; type: float
+
+        transitionGap: the smallest film thickness below which the asperities of journal and bearing touch, about the sum of their roughness depths :math:`R_{z,J} + R_{z,B}` [SI:m]; 0: the contact acts where the eccentricity exceeds the clearance; type: float
+
+        dynamicFriction: the friction coefficient of the asperity contact, the regularized Coulomb friction of the contact primitives [SI:1]; type: float
+
+        frictionProportionalZone: limit of the sliding velocity up to which the friction of the asperity contact is proportional to it [SI:m/s], as in the contact primitives; type: float
+
+        temperatureNode: optional: a NodeGenericODE1 of one coordinate with the reference value 0, whose coordinate is the temperature :math:`T` [K] of the film and the bearing, the state of the lumped thermal model (see Temperature); its initial value the initial temperature; type: NodeIndex
+
+        heatCapacity: heat capacity of the bearing shell and the oil in it, for the temperatureNode, > 0 [SI:J/K]; type: float
+
+        heatTransfer: heat transfer coefficient times area from the bearing to the ambient, for the temperatureNode [SI:W/K]; type: float
+
+        ambientTemperature: ambient temperature, for the temperatureNode [SI:K]; type: float
+
+        oilInletTemperature: temperature of the oil supplied, which replaces the side flow, for the temperatureNode [SI:K]; type: float
+
+        oilDensity: density of the oil, for the heat carried away by the side flow [SI:kg/m^3]; type: float
+
+        oilHeatCapacity: specific heat capacity of the oil, for the heat carried away by the side flow [SI:J/(kg K)]; type: float
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -11174,23 +11200,38 @@ class ObjectJournalBearing:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumbers, journalRadius, bearingRadius, bearingLength, viscosity, bearingModel,
-         filmBoundary, cavitatedShear, maximumEccentricityRatio, contactStiffness, contactDamping,
-         activeConnector, forceUserFunction, Vshow, Vcolor,) = range(83968, 83984)
+        (name, markerNumbers, journalRadius, bearingRadius, bearingLength, viscosity, viscosityTemperature,
+         temperature, bearingModel, filmBoundary, cavitatedShear, maximumEccentricityRatio, contactStiffness,
+         contactDamping, contactStiffnessExponent, transitionGap, dynamicFriction, frictionProportionalZone,
+         temperatureNode, heatCapacity, heatTransfer, ambientTemperature, oilInletTemperature, oilDensity,
+         oilHeatCapacity, activeConnector, forceUserFunction, Vshow, Vcolor,) = range(83968, 83997)
 
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], journalRadius = 0., bearingRadius = 0., bearingLength = 0., viscosity = 0., bearingModel = exudyn.JournalBearingModel.Short, filmBoundary = exudyn.JournalBearingFilm.ZeroPressure, cavitatedShear = 1., maximumEccentricityRatio = 0.99, contactStiffness = 0., contactDamping = 0., activeConnector = True, forceUserFunction: Union[ObjectJournalBearingForceUserFunction, int] = 0, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], journalRadius = 0., bearingRadius = 0., bearingLength = 0., viscosity = 0., viscosityTemperature = [0.,0.,0.], temperature = 313.15, bearingModel = exudyn.JournalBearingModel.Short, filmBoundary = exudyn.JournalBearingFilm.ZeroPressure, cavitatedShear = 1., maximumEccentricityRatio = 0.99, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., transitionGap = 0., dynamicFriction = 0., frictionProportionalZone = 0.001, temperatureNode = exudyn.InvalidIndex(), heatCapacity = 0., heatTransfer = 0., ambientTemperature = 293.15, oilInletTemperature = 313.15, oilDensity = 0., oilHeatCapacity = 0., activeConnector = True, forceUserFunction: Union[ObjectJournalBearingForceUserFunction, int] = 0, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.journalRadius = journalRadius
         self.bearingRadius = bearingRadius
         self.bearingLength = bearingLength
         self.viscosity = viscosity
+        self.viscosityTemperature = np.array(viscosityTemperature)
+        self.temperature = temperature
         self.bearingModel = bearingModel
         self.filmBoundary = filmBoundary
         self.cavitatedShear = cavitatedShear
         self.maximumEccentricityRatio = maximumEccentricityRatio
         self.contactStiffness = contactStiffness
         self.contactDamping = contactDamping
+        self.contactStiffnessExponent = contactStiffnessExponent
+        self.transitionGap = transitionGap
+        self.dynamicFriction = dynamicFriction
+        self.frictionProportionalZone = frictionProportionalZone
+        self.temperatureNode = temperatureNode
+        self.heatCapacity = heatCapacity
+        self.heatTransfer = heatTransfer
+        self.ambientTemperature = ambientTemperature
+        self.oilInletTemperature = oilInletTemperature
+        self.oilDensity = oilDensity
+        self.oilHeatCapacity = oilHeatCapacity
         self.activeConnector = activeConnector
         self.forceUserFunction = forceUserFunction
         self.visualization = _ItemVisualization(visualization, VObjectJournalBearing)
@@ -11203,12 +11244,25 @@ class ObjectJournalBearing:
         yield 'bearingRadius', self.bearingRadius
         yield 'bearingLength', self.bearingLength
         yield 'viscosity', self.viscosity
+        yield 'viscosityTemperature', self.viscosityTemperature
+        yield 'temperature', self.temperature
         yield 'bearingModel', self.bearingModel
         yield 'filmBoundary', self.filmBoundary
         yield 'cavitatedShear', self.cavitatedShear
         yield 'maximumEccentricityRatio', self.maximumEccentricityRatio
         yield 'contactStiffness', self.contactStiffness
         yield 'contactDamping', self.contactDamping
+        yield 'contactStiffnessExponent', self.contactStiffnessExponent
+        yield 'transitionGap', self.transitionGap
+        yield 'dynamicFriction', self.dynamicFriction
+        yield 'frictionProportionalZone', self.frictionProportionalZone
+        yield 'temperatureNode', self.temperatureNode
+        yield 'heatCapacity', self.heatCapacity
+        yield 'heatTransfer', self.heatTransfer
+        yield 'ambientTemperature', self.ambientTemperature
+        yield 'oilInletTemperature', self.oilInletTemperature
+        yield 'oilDensity', self.oilDensity
+        yield 'oilHeatCapacity', self.oilHeatCapacity
         yield 'activeConnector', self.activeConnector
         yield 'forceUserFunction', self.forceUserFunction
         yield 'Vshow', dict(self.visualization)["show"]

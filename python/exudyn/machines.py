@@ -25,7 +25,8 @@ __all__ = [
     'Involute', 'ApproxInvolute', 'InvInvolute', 'InvoluteGear', 'InvoluteGearMesh', 'MetricThreadSizes', 'MetricThread',
     'GetBallBearingData', 'CreateBallBearing',
     'rollerChainDimensions', 'RollerChain', 'RollerChainSprocket', 'RollerChainDrive',
-    'SommerfeldNumber', 'EccentricityFromSommerfeld', 'AttitudeAngle', 'JournalBearingState',
+    'SommerfeldNumber', 'EccentricityFromSommerfeld', 'AttitudeAngle',
+    'WaltherViscosity', 'VogelParameters', 'VogelViscosity', 'JournalBearingState',
     ]
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1291,6 +1292,67 @@ def AttitudeAngle(epsilon, locus='Short'):
         result = cMath.atan2(pi*np.sqrt(1 - epsilon**2), (4 if name == 'Short' else 2)*epsilon)
     return float(result) if np.ndim(result) == 0 else np.asarray(result)
 
+def WaltherViscosity(temperature, kinematicViscosity40, kinematicViscosity100):
+    r"""The kinematic viscosity of a mineral oil at a temperature by the equation of Ubbelohde and Walther (ASTM D341),
+    $\log_{10}\log_{10}(\nu + 0.7) = a - b \log_{10} T$ with $\nu$ in mm^2/s and $T$ in K, through the kinematic
+    viscosities at 40 °C and 100 °C, the data of an oil (ISO 3448: the ISO VG class is the viscosity at 40 °C in
+    mm^2/s).
+
+    Args:
+        temperature: the temperature in K; a float or a numpy array
+        kinematicViscosity40: the kinematic viscosity at 40 °C (313.15 K), in m^2/s, e.g. 46e-6 for ISO VG 46
+        kinematicViscosity100: the kinematic viscosity at 100 °C (373.15 K), in m^2/s
+
+    Returns:
+        the kinematic viscosity in m^2/s, a float or a numpy array
+    """
+    ln10 = cMath.log(10.)
+    def Log10(x): return cMath.log(x)/ln10
+    def W(nu): return Log10(Log10(nu*1e6 + 0.7))
+    x40, x100 = Log10(313.15), Log10(373.15)
+    b = (W(kinematicViscosity40) - W(kinematicViscosity100))/(x100 - x40)
+    a = W(kinematicViscosity40) + b*x40
+    temperature = float(temperature) if np.ndim(temperature) == 0 else np.asarray(temperature, dtype=float)
+    return (cMath.pow(10., cMath.pow(10., a - b*Log10(temperature))) - 0.7)*1e-6
+
+def VogelParameters(kinematicViscosity40, kinematicViscosity100, density):
+    r"""The parameters [A, B, C] of the viscosity of Vogel, $\mu(T) = A \exp(B/(T - C))$, for `viscosityTemperature` of
+    ObjectJournalBearing, from the data of an oil: the dynamic viscosity of WaltherViscosity (ASTM D341) times the
+    density, fitted exactly at 40 °C, 70 °C and 100 °C. Between these temperatures the two laws agree to about 0.1
+    percent; for an ISO VG 46 oil 1.7 percent at 20 °C and 0.2 percent at 120 °C.
+
+    Args:
+        kinematicViscosity40: the kinematic viscosity at 40 °C, in m^2/s, e.g. 46e-6 for ISO VG 46
+        kinematicViscosity100: the kinematic viscosity at 100 °C, in m^2/s, e.g. about 6.8e-6 for ISO VG 46 of the
+            viscosity index 100
+        density: the density of the oil in kg/m^3, taken constant, e.g. 870
+
+    Returns:
+        [A, B, C] with A in Pa s, B and C in K
+    """
+    T = [313.15, 343.15, 373.15]
+    lnMu = [cMath.log(density*WaltherViscosity(t, kinematicViscosity40, kinematicViscosity100)) for t in T]
+    r = (lnMu[0] - lnMu[1])/(lnMu[1] - lnMu[2])
+    k = (T[1] - T[0])/(T[2] - T[1])
+    C = (k*T[2] - r*T[0])/(k - r)
+    B = (lnMu[0] - lnMu[1])/(1/(T[0] - C) - 1/(T[1] - C))
+    A = cMath.exp(lnMu[0] - B/(T[0] - C))
+    return [float(A), float(B), float(C)]
+
+def VogelViscosity(temperature, viscosityTemperature):
+    r"""The dynamic viscosity $\mu(T) = A \exp(B/(T - C))$ of Vogel, as ObjectJournalBearing computes it.
+
+    Args:
+        temperature: the temperature in K, above C; a float or a numpy array
+        viscosityTemperature: [A, B, C], e.g. of VogelParameters
+
+    Returns:
+        the dynamic viscosity in Pa s, a float or a numpy array
+    """
+    A, B, C = viscosityTemperature
+    temperature = float(temperature) if np.ndim(temperature) == 0 else np.asarray(temperature, dtype=float)
+    return A*cMath.exp(B/(temperature - C))
+
 def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.Current, nTheta=360):
     r"""The state of an ObjectJournalBearing for teaching and evaluation: its parameters, its outputs - the values of the
     output Info among them -, the pressure in the midplane over the circumference, and the steady closed forms at the
@@ -1306,13 +1368,15 @@ def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.C
     Returns:
         a dict of floats and numpy arrays, in SI units:
         'journalRadius' R, 'bearingRadius', 'clearance' c, 'relativeClearance' psi = c/R, 'bearingLength' L,
-        'lengthToDiameter' L/(2R), 'viscosity' mu, 'bearingModel', 'filmBoundary';
+        'lengthToDiameter' L/(2R), 'bearingModel', 'filmBoundary';
         'eccentricity' (global vector), 'eccentricityLocal' (in the frame of marker 1), 'force' (on the journal, global),
-        'forceLocal' [Fr, Ft, 0], 'torque' (the friction torque on the journal, global), 'frictionTorque' (about the axis; nan with a
-        forceUserFunction at omega = 0);
+        'forceLocal' [Fr, Ft, 0], 'torque' (the friction torque of the film and the asperities on the journal, global),
+        'frictionTorque' (its component about the axis of the bearing);
         from Info: 'epsilon' e/c, 'epsilon_t', 'omega' (of the journal relative to the bearing), 'wedgeVelocity'
         omega - 2 gamma_t, 'attitudeAngle' beta, 'sommerfeldNumber', 'h0' the smallest film thickness, 'pMax', 'thetaPMax',
-        'powerLoss';
+        'powerLoss' (of the film and the asperities), 'contactForce' (the normal force of the asperity contact),
+        'contactPowerLoss', 'viscosity' mu (at the temperature), 'sideFlow';
+        'temperature' (of the output Temperature);
         'meanPressure' F/(L D), 'frictionCoefficient' |M|/(F R), 'petroffFrictionCoefficient' 2 pi mu |omega| R^2 L/(c F)
         (the centered journal), 'theta' and 'pressure' (the angles from the largest gap, positive about the axis, and the
         pressure in the midplane);
@@ -1338,17 +1402,15 @@ def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.C
     state['torque'] = Output(OV.Torque)
     info = Output(OV.Info)
     for (key, value) in zip(['epsilon', 'epsilon_t', 'omega', 'wedgeVelocity', 'attitudeAngle', 'sommerfeldNumber', 'h0',
-                             'pMax', 'thetaPMax', 'powerLoss'], info):
+                             'pMax', 'thetaPMax', 'powerLoss', 'contactForce', 'contactPowerLoss', 'viscosity', 'sideFlow'], info):
         state[key] = float(value)
+    state['temperature'] = float(np.ravel(Output(OV.Temperature))[0])
+    mu = state['viscosity']
     F = float(cMath.norm(state['force']))
     omega = state['omega']
     epsilonFilm = min(state['epsilon'], item['maximumEccentricityRatio'])
-    if omega != 0: #the torque about the axis from the power loss P = -M omega
-        state['frictionTorque'] = -state['powerLoss']/omega
-    elif item['forceUserFunction'] == 0: #at rest only the moment of the film force about the journal center
-        state['frictionTorque'] = -0.5*epsilonFilm*c*float(state['forceLocal'][1])
-    else:
-        state['frictionTorque'] = float('nan')
+    rotationBearing = np.array(mbs.GetMarkerOutput(item['markerNumbers'][1], OV.RotationMatrix, configuration)).reshape(3, 3)
+    state['frictionTorque'] = float(state['torque'] @ rotationBearing[:, 2]) #about the axis, the local z axis of marker 1
     state['meanPressure'] = F/(2*R*L)
     state['frictionCoefficient'] = abs(state['frictionTorque'])/(F*R) if F > 0 else 0.
     state['petroffFrictionCoefficient'] = 2*pi*mu*abs(omega)*R*R*L/(c*F) if F > 0 else 0.
