@@ -3,7 +3,7 @@
 #
 # Details:  Test of the SphereSphere contact module
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting) and Sebastian Weyrer
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting) and Sebastian Weyrer (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-01-07
 #

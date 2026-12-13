@@ -3,7 +3,7 @@
 #
 # Details:  This file serves as an input to testGymCartpole.py
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Grzegorz Orzechowski
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Grzegorz Orzechowski (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-05-17
 # Update:   2023-05-20: derive from gym.Env to ensure compatibility with newer stable-baselines3

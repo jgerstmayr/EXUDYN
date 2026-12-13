@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @brief        Implementation of CObjectContactSphereSphere
 *
-* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting) and Weyrer Sebastian
+* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting) and Weyrer Sebastian (Original implementation)
 * @AI-use       Modified by Anthropic Claude Code
 * @date         2025-04-01 (generated)
 *

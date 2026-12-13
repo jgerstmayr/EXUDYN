@@ -3,7 +3,7 @@
 #
 # Details:  Linear FEM model using NGsolve and ObjectGenericODE2
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Andreas Zwoelfer
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Andreas Zwoelfer (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-10-05
 #

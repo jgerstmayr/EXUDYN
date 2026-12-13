@@ -7,7 +7,7 @@
 #           and visualize a set of results
 #           NOTE: the real speedup using multiprocessing or cluster is about 3 on a 4-core machine, but not the value given by dispy!
 #
-# Author:   Stefan Holzinger, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# Author:   Stefan Holzinger (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-04-11
 #

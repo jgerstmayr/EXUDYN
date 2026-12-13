@@ -6,7 +6,7 @@
 #
 # Details:  ANCF ALE with moving continuous and discrete masses
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Michael Pieber
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Michael Pieber (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-01-04
 # Testet with exudyn version:  1.1.71

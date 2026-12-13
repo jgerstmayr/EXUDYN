@@ -10,7 +10,7 @@
 #           of the benchmark instead, the mean of 10 runs without graphics and sensors. As test model it runs 0.5 s.
 #           Ref.: https://www.iftomm-multibody.org/benchmark/problem/Spatial_rigid_slider-crank_mechanism/
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-16
 #

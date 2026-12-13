@@ -4,7 +4,7 @@
 # Details:  The signal library supports processing of signals for import (e.g. measurement data)
 #           and for filtering result data.
 #
-# Authors:  Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger
+# Authors:  Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-12-10
 #

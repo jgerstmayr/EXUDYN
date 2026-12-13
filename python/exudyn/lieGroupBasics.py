@@ -6,7 +6,7 @@
 #               For details on Lie group methods used here, see the references \cite{Henderson1977, Simo1988, Bruels2011, Sonneville2014, Sonneville2017, Terze2016, Mueller2017}.
 #               Lie group methods for rotation vector are described in Holzinger and Gerstmayr \cite{HolzingerGerstmayr2020, Holzinger2021}.
 #               
-# Author:   Stefan Holzinger, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# Author:   Stefan Holzinger (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-09-11
 #

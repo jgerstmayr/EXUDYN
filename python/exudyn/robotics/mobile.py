@@ -6,7 +6,7 @@
 #           specific friction angle of rolling disc is used to model rolls of mecanum wheels
 #           
 #
-# Author:   Martin Sereinig, Peter Manzl and Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# Author:   Martin Sereinig, Peter Manzl (Original implementation) and Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-10-01
 # Updated:  2023-09-15

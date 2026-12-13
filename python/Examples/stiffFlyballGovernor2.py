@@ -7,7 +7,7 @@
 #
 # Model:    Flyball governor as redundant multibody system
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-13
 #

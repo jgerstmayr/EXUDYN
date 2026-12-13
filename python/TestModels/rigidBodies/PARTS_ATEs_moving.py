@@ -5,7 +5,7 @@
 #           bodies with revolute joints and of prismatic joints with spring-dampers, the elements connected by
 #           Cartesian spring-dampers; a dynamic simulation of the truss
 #
-# Author:   Michael Pieber and Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# Author:   Michael Pieber (Original implementation) and Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-01-14
 #

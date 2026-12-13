@@ -3,7 +3,7 @@
 #
 # Details:  Test for computation of complex eigenvalues with ODE2 equations + algebraic joint constraints
 #
-# Author:   Michael Pieber, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# Author:   Michael Pieber (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-05-03
 #

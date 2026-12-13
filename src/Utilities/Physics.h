@@ -2,7 +2,7 @@
 * @brief		namespace ExuPhysics
 *				helper functions and classes related to physics properties, etc.
 *
-* @author		Manzl Peter, Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @author		Manzl Peter (Original implementation), Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
 * @AI-use		Modified by Anthropic Claude Code
 * @date			2021-08-11 (generated)
 * @date			2021-08-11 (last modified)

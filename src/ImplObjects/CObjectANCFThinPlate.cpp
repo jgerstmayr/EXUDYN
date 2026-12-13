@@ -4,7 +4,7 @@
 *               Based on Python implementation: plateNodePointMeshTest.py
 * 
 * 
-* @author       Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Michael Pieber
+* @author       Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Michael Pieber (Original implementation)
 * @AI-use       Modified by Anthropic Claude Code
 * @date         2026-01-02
 *

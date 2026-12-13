@@ -5,7 +5,7 @@
 #           these methods are integrated into the C++ kernel as a larger set of explicit Lie group methods 
 #           and automatically used, if Lie group Nodes are used
 #               
-# Author:   Stefan Holzinger, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# Author:   Stefan Holzinger (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-09-11
 #

@@ -4,7 +4,7 @@
 # Details:  Example to compute eigenfrequencies of a rotor
 #           NOTE that this example requires files from a subdirectory testData as provided on github
 #
-# Author:   Stefan Holzinver, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# Author:   Stefan Holzinver (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-05-18
 #
