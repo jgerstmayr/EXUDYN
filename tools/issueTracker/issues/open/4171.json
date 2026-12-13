@@ -1,0 +1,13 @@
+{
+  "number": 4171,
+  "title": "DeleteFonts runs GL calls after glfwTerminate; the sphere display lists are never deleted",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in the inventory of the renderer (2026-12-13): FinishRunLoop calls glfwTerminate before DeleteFonts, which deletes textures and display lists without a current context; the display lists of the spheres (InitGLlists) are never deleted.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "file": "src/Graphics/GlfwClient.cpp",
+  "line": "2059"
+}

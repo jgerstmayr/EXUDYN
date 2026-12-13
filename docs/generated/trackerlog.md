@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.386.dev1
 - last change = 2026-12-13
-- Number of issues = 4169
+- Number of issues = 4172
 - Number of resolved issues = 4139 (386 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12700,6 +12700,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` DeleteFonts runs GL calls after glfwTerminate; the sphere display lists are never deleted (#4171)
+  - description: Found in the inventory of the renderer (2026-12-13): FinishRunLoop calls glfwTerminate before DeleteFonts, which deletes textures and display lists without a current context; the display lists of the spheres (InitGLlists) are never deleted.
+  - date raised: 2026-12-13
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The multisampling hint of the render window: the condition is always true, GL\_MULTISAMPLE enabled before the context is current (#4170)
+  - description: Found in the inventory of the renderer (2026-12-13): the condition multiSampling \>= 2 \|\| multiSampling \<= 4 \|\| ... is true for every value, so every value of openGL.multiSampling is passed to GLFW\_SAMPLES; glEnable(GL\_MULTISAMPLE) runs before the context of the new window is current.
+  - date raised: 2026-12-13
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` renderer.DisableView of a secondary view stops the whole renderer (#4169)
+  - description: Found in the inventory of the renderer (2026-12-13), by reading: CloseViewWindow sets the global stopRenderer before closing the window of view 1-3, and RunLoop ends when stopRenderer is set, so DisableView(1) would end the render loop of all views. Not yet reproduced.
+  - date raised: 2026-12-13
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ffrfHyperReducedLinkTest.py gives 4 percent different results in venvP315 and venvExuP313 (#4161)
   - description: Found in the cleanup review of RG15.7 (2026-12-13): 0.06473314234514725 in venvP315 (Python 3.15, numpy 2.5.3, scipy 1.18.1) against the reference 0.0672166414519975 in venvExuP313 (Python 3.13, numpy 2.5.5, scipy 1.18.1), the same source. A difference far above round-off: an ill-conditioned choice (sampled elements, snapshot SVD, eigenvector signs or order) depends on the environment. Find it and make the result independent of it.
   - date raised: 2026-12-13

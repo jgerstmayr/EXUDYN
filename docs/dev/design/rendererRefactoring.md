@@ -1,0 +1,335 @@
+# The renderer refactoring: graphics data, GLFW client, renderer interface
+
+The design of the refactoring of the graphics data, the GLFW client and the OpenGL renderer, which comes before and
+independently of a new renderer. Its companion [modernRenderer.md](modernRenderer.md) designs the new renderer that
+plugs into the interface built here. Sources (2026-12-13):
+
+- `tmp/Renderer2.0/renderingModern.md` - the first evaluation (APIs, quality features, phases);
+- `tmp/Renderer2.0/inventory.md` - the inventory of today's code: every class, static, thread access and Python entry
+  point, with file:line; the tables of section 5 below are built on it;
+- `tmp/Renderer2.0/sokolTest/README.md` - the measured prototype of sokol_gfx with GLFW (GL and D3D11, several windows,
+  threads, read-back, picking, performance).
+
+| part | state | plan |
+|---|---|---|
+| sections 1-7 | design, for discussion | a new group "GLFW client and graphics data" (proposed in section 6) |
+| section 8 | open questions | - |
+
+**Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
+`GetGraphicsData` output, the same settings. The legacy OpenGL 1.x renderer stays the renderer of this group; it gets
+faster where the data allows it (retained meshes), not new features.
+
+---
+
+## 1. What the refactoring is for
+
+1. **Retained meshes for bodies.** Today every update flushes the graphics data and rebuilds it
+   (`VisualizationSystem.cpp:313`); a rigid body copies its `BodyGraphicsData` and transforms every vertex and normal on
+   the CPU (`AppendMovedTriangles`, `VisualizationPrimitives.cpp:557-575`), a ground body copies its static geometry
+   again. After the refactoring a body emits an **instance** - a reference to its mesh and a transformation. The legacy
+   renderer draws a mesh as a **display list** with `glMultMatrixf`, the new renderer as a GPU buffer; nothing is copied
+   per update.
+2. **No global renderer state.** `GlfwRenderer` is a class of static members only (33 static data members, about 140
+   static functions, one instance `glfwRenderer`); one mouse state machine serves all views. It becomes objects: one
+   renderer service, one object per view.
+3. **One interface for the renderers.** OpenGL and the CPU raytracer are called from different places today, and the
+   raytracer pushes its image into the window itself (`DrawImageRGBA`). A `RenderBackend` interface takes the legacy
+   OpenGL code, the raytracer and later the modern renderer.
+4. **Thread safety that holds by construction.** The render thread reads the graphics data without the lock, writes into
+   `visualizationSettings` and `RenderState` while Python reads and writes them, and shares one global raytracer with the
+   Python thread (inventory section 7). The refactoring gives each shared structure one owner and one access rule.
+5. **The bugs found by the inventory** (section 6, step 1).
+
+Not part of this group: shaders, a new GL context type, sokol, new visual features - all in
+[modernRenderer.md](modernRenderer.md).
+
+**Limits.** The work stays in C++. Exceptions, named early:
+- the generated visualization items: the member type of `graphicsData` (section 3.2) - a change in
+  `definitions/` and the item generator, invisible in Python;
+- `exudyn.special.renderer.useMeshInstances` (an experimental switch for the transition, section 6) - removed at the
+  end of the group.
+No user-visible setting, function or output changes.
+
+---
+
+## 2. The structure after the refactoring
+
+```
+SystemContainer
+  VisualizationSystemContainer (VSC)           unchanged role: settings, views' RenderState, materials, controls, scopes
+    VisualizationSystem  (one per MainSystem)
+      GraphicsData  shown / building           double buffer (3.4)
+        primitive arrays  (as today)           lines, lines3, spheres, circles, texts, triangles, triangles6, textured
+        instances                              (mesh, transform, itemID, flags)                     NEW (3.1)
+        split cache                            triangles6 / lines3 split once per build             NEW (3.5)
+    MeshStore                                  immutable meshes (shared_ptr), from BodyGraphicsData  NEW (3.2)
+
+RendererService  (one object, was: static GlfwRenderer)
+  GlfwPlatform          glfwInit/Terminate, event loop, render thread, macOS single-thread mode
+  ViewWindow[4]         per view: GLFWwindow, link to RenderState, ViewInput (mouse mode, drag), icon bar state,
+                        scope mouse state, content scale, its RenderBackend instance
+  InputController       key and mouse callbacks (window user pointer -> ViewWindow), key table
+  OverlayBuilder        static overlay, scopes, controls, icon bar -> OverlayGraphics (pixel primitives, CPU)
+  ImageExporter         read-back, PNG/TGA in a worker thread, image data for RedrawAndGetImage
+  SelectionState        highlight, status message (process-wide, as today)
+  UIBridge              the Python queues of rendererPythonInterface.cpp (process-wide, one Python main thread)
+
+RenderBackend (interface)
+  LegacyGLBackend       today's drawing code, display lists for meshes
+  RaytraceBackend       Raytracer per view; its image presented by the window's GL code
+  (ModernBackend)       modernRenderer.md
+```
+
+---
+
+## 3. The graphics data
+
+### 3.1 Instances
+
+```cpp
+//! a body drawn by a reference to its mesh: the mesh in body coordinates, the transformation to global coordinates
+class GLInstance
+{
+public:
+	Index itemID;                       //!< as for every primitive
+	std::shared_ptr<const GraphicsMesh> mesh;   //!< immutable; kept alive by the instance while a frame draws it
+	Matrix3DF rotation;                 //!< body to global
+	Float3 position;
+	Float4 colorOverride;               //!< [-1,...]: the colors of the mesh
+	uint8_t flags;                      //!< e.g. drawn with contour colors: never an instance (see below)
+};
+ResizableArray<GLInstance> glInstances;   //!< member of GraphicsData
+```
+
+Who emits instances, and who stays with primitives:
+
+| drawing | today | after |
+|---|---|---|
+| `ObjectRigidBody`, `RigidBody2D`, `MassPoint`, `MassPoint2D`, `Mass1D`, `RotationalMass1D` | `AddBodyGraphicsData` (copy + transform) | `AddBodyGraphicsDataInstance` (one `GLInstance`) |
+| `ObjectGround` | `AddBodyGraphicsData` at the reference position, every update | one instance; the mesh is never copied |
+| `ObjectKinematicTree` | `AddBodyGraphicsData` per link | one instance per link |
+| contour colors on rigid bodies (`contour.rigidBodiesColored`) | `AddBodyGraphicsDataColored` | unchanged: the colors depend on the state |
+| `ObjectUserBody` (`AddBodyGraphicsDataMapped`) and every `graphicsDataUserFunction` | per update from Python | unchanged (a new mesh per update gains nothing) |
+| flexible bodies, beams, shells, solids, FFRF, nodes, markers, loads, sensors, connectors, contact | primitives | unchanged in this group; unit meshes for the tessellated cylinders, cones and spheres of nodes, markers and joints are a later step (section 6, step 9) |
+
+### 3.2 Meshes: `GraphicsMesh` and the `MeshStore`
+
+- `GraphicsMesh` is today's `BodyGraphicsData` content (the eight primitive arrays in body coordinates), plus its
+  bounding box, made **immutable**: it is built once when Python writes `graphicsData` (`PyWriteBodyGraphicsDataList`,
+  `VisualizationSystemContainer.cpp:625`) and never changed afterwards. A new `graphicsData` from Python builds a new
+  mesh.
+- The visualization item holds `std::shared_ptr<const GraphicsMesh>` (generated member, `definitions/`), the instance
+  holds another. So a `ModifyObject` from Python while the render thread draws the old frame is safe: the old mesh lives
+  until the last instance that refers to it is dropped. Today the same situation relies on `SystemAccessGuard` during the
+  build and on the copy into `GraphicsData`.
+- `BodyGraphicsData` (the class) stays as the builder and as the Python-facing conversion (`PyGetBodyGraphicsDataList`
+  reads the mesh back unchanged).
+- Each mesh carries a process-unique `meshID` (a counter): the backends key their GPU or display-list caches by it and
+  drop entries whose mesh has died (a `weak_ptr` per cache entry, or an expiry list filled by the mesh destructor).
+
+### 3.3 Flattening: one function for everything that needs global triangles
+
+`GraphicsData::Flatten(ResizableArray<...>& ...)` writes the instances as global primitives, in the order of the items,
+exactly as `AddBodyGraphicsData` writes them today. It is used by:
+- `renderer.GetGraphicsData()` - **the output stays identical** (the graphics fingerprints of
+  `python/testing/graphicsReferences` and their 136 MiniExample references do not change);
+- the CPU raytracer (until it gets a two-level search tree, modernRenderer.md section 6);
+- the legacy renderer where a display list does not fit: shadow volumes (`openGL.shadow > 0`), transparency with depth
+  sorting (`openGL.advanced.depthSorting`), `GL_SELECT` picking, a highlighted item, clipping planes (whole-triangle
+  culling on the CPU today);
+- `ComputeMaxScene` uses the transformed bounding box of the mesh instead (8 points per instance).
+
+### 3.4 Double buffer and the lock
+
+- `VisualizationSystem` holds two `GraphicsData`: `building` (written by `UpdateGraphicsData`) and `shown` (read by the
+  renderers, `GetGraphicsData`, `ComputeMaxScene`). The builder fills `building` without holding the reading side up and
+  swaps the two under the lock at the end.
+- Readers hold a **read guard** for the whole frame (a counter of readers plus the lock for the swap), so the swap waits
+  for a frame to end, and a frame never sees a half-built graphics data - also when Python rebuilds through
+  `RedrawAndGetImage(useRaytracer=True)` or `GetGraphicsData` while a window runs (inventory section 1.2).
+- Memory: two copies of the primitive arrays; with instances the large part (body meshes) is no longer in them.
+
+### 3.5 Texts and the split cache
+
+- `GLText::text` is a `char*` allocated with `new[]` per text and update. It becomes an offset into a character arena
+  of the `GraphicsData` (`std::vector<char>`, cleared with the arrays): no allocation per text, no `delete[]` loop in
+  `FlushData`, and `ResizableArray` keeps its plain copies.
+- `SplitTriangles6` and `SplitLines3` run per frame and per view in both renderers (`GlfwClient.cpp:2848-2850`,
+  `Raytracing.cpp:1571, 1656`). The split is stored in the `GraphicsData` at the end of the build, together with the
+  `curvedTriangleTilingAngle` it used; a renderer re-splits only if the setting changed since.
+
+### 3.6 Legacy drawing of instances
+
+- `LegacyGLBackend` compiles a display list per mesh and draw mode (faces; edges) the first time it draws the mesh, in
+  the GL context shared by the views, and keeps it in a cache keyed by `meshID`.
+- Per instance: `glPushMatrix`, `glMultMatrixf(rotation, position)`, `glCallList`, `glPopMatrix`. Normals: the
+  transformation is a rotation, so `GL_NORMALIZE` (already on) is enough.
+- `colorOverride`, the selection highlight, transparency (`faceTransparencyGlobal`, `facesTransparent` of the view),
+  shadows, clipping and `GL_SELECT` take the flattened path of section 3.3 for the instances concerned - exactly the
+  drawing of today. The fast path covers the common case: opaque bodies without shadows.
+- Expected gain (to be measured in the step, with a performance model of 1000 rigid bodies x 10,000 triangles): the
+  CPU work of the build falls from all vertices to one matrix per body; the drawing from one `glBegin` per triangle to
+  one display list per body (prototype: display lists 1.08 ms against 285 ms immediate mode for 10 M triangles).
+
+---
+
+## 4. The GLFW client
+
+### 4.1 From statics to objects
+
+The static members of `GlfwRenderer` (inventory section 2) move as follows:
+
+| group (inventory 2.x) | members | new owner |
+|---|---|---|
+| windows and views (2.1) | `renderViews`, `contentScaling`, `iconBarStates`, `scopeMouseStates`, function-local textures of `DrawImageRGBA`, `scopeGraphics`, `controlGraphics` | `ViewWindow` (per view); scratch arrays per frame in the backend |
+| threading, lifecycle (2.2) | `rendererActive`, `stopRenderer` (become `std::atomic<bool>`), `useMultiThreadedRendering`, `rendererThread`, `rendererError`, `renderFunctionRunning`, `showMessageSemaphore`, `idleOperationDepth`, `pollEventsInIdleTasks`, `rendererTasksCount`, `verboseRenderer` | `RendererService` / `GlfwPlatform` |
+| timing (2.3) | `lastGraphicsUpdate`, `lastEventUpdate`, `rendererStartTime`, `lastTryCloseWindow`, `lastTimeAutoRotate`, `doAutoRotate`, `callBackRefreshSignal`, `iconBarStandardUpdateInterval` | `RendererService`; auto rotation per `ViewWindow` |
+| mouse, keys, selection, message (2.4) | `stateMachine` (one `RenderStateMachine` for all views) | split: mouse mode, drag start, stored rotation -> `ViewInput` per view; highlight and status message -> `SelectionState` (process-wide, as the settings `interactive.highlight*` are) |
+| fonts, text (2.5) | `bitmapFont`, `textureNumberRGBbitmap`, `bitmapFontListBase`, `charBuffer`, `depthMask` | `LegacyGLBackend` (GL names belong to the context); `bitmapFont` shared read-only (CPU data) |
+| display lists, scratch (2.6) | `spheresListBase`, `lines3Split`, `triangles6Split`, `triangles6Edges`, `traceLines`, `sphereShadowTriangles`, `graphicsDataStatic` | `LegacyGLBackend`; the splits move to the graphics data (3.5); `graphicsDataStatic` -> `OverlayBuilder` output per view |
+| textures (2.7) | `sceneTextures` | the backend (GPU copies, keyed by the versions of the global `TextureStore`, which stays process-wide by design, #3029) |
+| links (2.8) | `graphicsDataList`, `visSettings`, `basicVisualizationSystemContainer` | `RendererService` members (still one SystemContainer shown at a time) |
+| raytracer (2.9) | global `raytracer`, `inSoftwareRenderer` | one `Raytracer` per `RaytraceBackend` (per view) and one for windowless calls from Python; the re-entry guard disappears |
+| others (2.10) | `scopeMessage`, `visualizationSystemUpdateGraphicsDataTimeoutWarned`, `GraphicsDataContext` statics | stay (Python-thread or warn-once statics), documented as such |
+
+`glfwRenderer` remains the one instance, now a normal object (`RendererService rendererService`); the free functions
+that Python calls (`PyStartOpenGLRenderer`, ...) call its member functions. `RenderViewList::GetViewID` (linear search
+per callback) is replaced by `glfwSetWindowUserPointer(window, &viewWindow)`.
+
+### 4.2 Input
+
+`key_callback` is 580 lines (`GlfwClient.cpp:221-801`). The `InputController` splits it into a table of key bindings
+(key, modifiers, action function, help text) - the same table that `docs/generated/keyBindings.md` is generated from
+today by its own list, which then reads the table. The mouse callbacks act on the `ViewInput` of their view: a drag in
+view 2 no longer changes the mode of view 0.
+
+### 4.3 Overlays
+
+The overlays are already built on the CPU for both renderers, except the icon bar (inventory 10.1). The
+`OverlayBuilder` produces one `OverlayGraphics` per view and frame (pixel coordinates: lines, triangles, textured
+quads, texts): the static overlay (`GetGraphicsDataStatic`, `AddRuler`), sensor traces, scopes (`BuildScopes`),
+controls (`BuildControls`) and the icon bar (its layout and hit testing from `GlfwClientExtended.cpp:484-1058`, its
+images from `IconBar::DrawIcon`). Every backend draws `OverlayGraphics`; the raytracer could then also put the icon bar
+into its images (not done unless asked).
+
+### 4.4 The renderer interface
+
+```cpp
+class RenderBackend
+{
+public:
+	virtual ~RenderBackend() = default;
+	virtual bool Initialize(ViewWindow& view) = 0;            //!< resources in the view's context
+	virtual void RenderView(ViewWindow& view, const FrameInput& frame) = 0;   //!< scene + overlay -> the window
+	virtual bool Pick(ViewWindow& view, Index x, Index y, PickResult& result) = 0;
+	virtual bool ReadImage(ViewWindow& view, ImageBuffer& image) = 0;  //!< the last frame, for ImageExporter
+	virtual void Shutdown(ViewWindow& view) = 0;
+};
+//! all a backend reads in a frame: the shown graphics data of each system (read guard held), the hidden systems, the
+//! settings snapshot, the camera of the view, the overlay
+struct FrameInput { ... };
+```
+
+- `LegacyGLBackend` is today's `Render3Dobjects`, `RenderGraphicsData`, shadows, text, `MouseSelectOpenGL`,
+  `SaveSceneToFile`, moved and not rewritten (plus display lists for instances, 3.6).
+- `RaytraceBackend` calls its `Raytracer` and gives the image to `ViewWindow::PresentImage`, which the window's GL code
+  draws (today `DrawImageRGBA`, one static texture for all views, re-uploaded each frame: becomes a texture per view,
+  uploaded with `glTexSubImage2D`). The raytracer no longer calls GL or `GlfwPollEvents` itself.
+- Which backend a view uses: `view*.camera.useRaytracer`, as today. The modern renderer is chosen as described in
+  modernRenderer.md section 2.
+
+### 4.5 Threads
+
+The threading model stays (render thread on Windows and Linux, single-threaded on macOS and with
+`general.useMultiThreadedRendering=False`, the event-pump rules of #2643 and #2878). What changes:
+
+| shared data | today | after |
+|---|---|---|
+| graphics data | lock only for flush and build | double buffer, read guard per frame (3.4) |
+| `visualizationSettings` read by the render thread | read live, while Python writes | a **snapshot** copied at frame start under a settings lock; the frame reads only the snapshot |
+| `visualizationSettings` written by the render thread (35 places: key and icon toggles, `saveImageFileCounter`, ZoomAll camera, window geometry) | direct writes | through `SettingsChange` requests applied under the same lock |
+| `RenderState` (per view) | written by both without lock | a small lock per view; `GetState`/`SetState` copy under it |
+| `rendererActive`, `stopRenderer`, `PostProcessData` flags | plain `bool` | `std::atomic<bool>` |
+| raytracer | one global object, `bool inSoftwareRenderer` | one per backend and one for Python calls |
+| `glfwInit` or window failure | `exit(EXIT_FAILURE)` ends Python | `rendererError` set, `Start()` returns False with the message |
+
+Python writes into `visualizationSettings` through the generated property setters, which take no lock; the snapshot
+makes a torn read affect one frame at most. Locking the setters is a generator change and not part of this group.
+
+---
+
+## 5. What happens to each C++ structure
+
+| structure (file) | change | step |
+|---|---|---|
+| `GLLine`, `GLLine3`, `GLSphere`, `GLCircleXY`, `GLTriangle`, `GLTexturedTriangle`, `GLTriangle6` (`GraphicsData.h`) | unchanged | - |
+| `GLText` | `char* text` -> offset into the character arena | 2 |
+| `hMatrix4f`, commented members `isStatic`, `isRigid`, `transformation` | removed (replaced by `GLInstance`) | 2 |
+| `GraphicsData` | + `glInstances`, + split cache, + character arena, + `Flatten`; lock semantics as 3.4 | 2, 3 |
+| `BodyGraphicsData`, `BodyGraphicsDataList` (`VisualizationSystemContainer.h`) | builder of `GraphicsMesh`; the items hold `shared_ptr<const GraphicsMesh>` | 3 |
+| `VisualizationSystem` | two `GraphicsData` (shown/building); `systemData`, `mainSystemUF` backlinks ("REMOVE") stay until a step removes them | 2 |
+| `VisualizationSystemData` | unchanged | - |
+| `PostProcessData` | flags `std::atomic` | 8 |
+| `RenderState` (`VisualizationSystemContainerBase.h`) | camera math stays (shared, GL-free); + per-view lock; mouse fields filled by `ViewInput` | 8 |
+| `VisualizationSystemContainerBase` | stays the renderer's view of the model; + `GetSettingsSnapshot`, `ApplySettingsChange` | 8 |
+| `VisualizationSystemContainer`, `RenderViewDataVSC` | + `MeshStore` access; image request data unchanged | 3 |
+| `RenderView`, `RenderViewList` (`GlfwClient.h`) | -> `ViewWindow`, array in `RendererService` | 4 |
+| `GlfwRenderer` (static) | -> `RendererService` + `GlfwPlatform` + `InputController` + `LegacyGLBackend` | 4-7 |
+| `RenderStateMachine`, `RendererMode` (`GlfwClientBase.h`) | split into `ViewInput` (per view) and `SelectionState` | 5 |
+| `DrawImageRGBA` (`GlfwClientBase.h`) | -> `ViewWindow::PresentImage`, texture per view | 7 |
+| `GetGraphicsDataStatic`, `AddRuler`, `ItemColorBarData` (`Raytracing.cpp`) | move to `OverlayBuilder` (they are not raytracer code) | 6 |
+| `Raytracer` and its structs (`Raytracing.h`) | instance per backend; no GL calls; `SensorTraceLines` to `OverlayBuilder` | 7, 8 |
+| `BitmapFont` (`GlfwClientBitmapText.h`) | shared CPU font; dead `DrawString` with `glBitmap` removed | 1 |
+| `OpenGLText` (`GlfwClientText.h`) | into `LegacyGLBackend` | 7 |
+| `TextureStore`, `Texture` | unchanged (process-wide, versioned); GPU copies per backend | 7 |
+| `ScopePlot::*`, `RendererControls::*` | unchanged (CPU); their drawing via `OverlayGraphics` | 6 |
+| `IconBar` (namespace) | unchanged (CPU images); layout and hit testing from `GlfwRenderer` move to `OverlayBuilder`/`InputController` | 6 |
+| `KeepXErrorHandler`, `RendererThread`, `ScopedIdleOperation` | into `GlfwPlatform`, unchanged | 4 |
+| `EXUvis::AddBodyGraphicsData` (`VisualizationPrimitives.cpp`) | + `AddBodyGraphicsDataInstance`; the copying variant stays for `Flatten` | 3 |
+| `EXUvis::SplitTriangles6`, `SplitLines3` | called once per build (3.5) | 2 |
+| `rendererPythonInterface.cpp` queues | owned by `UIBridge`, unchanged semantics | 4 |
+| `MainRenderer` (`MainSystemContainer.cpp`, `SC.renderer`) | unchanged API; calls `rendererService` | 4 |
+
+---
+
+## 6. Steps (proposed: a new group "GLFW client and graphics data")
+
+Each step: no visible change, the full suite, the graphics fingerprints and the image tests of step 1 unchanged.
+
+| step | content | effort |
+|---|---|---|
+| 1 | **Safety net and the bugs of the inventory.** (a) An image test of the legacy OpenGL renderer: a hidden GLFW window (`GLFW_VISIBLE` false), a set of models rendered at a fixed size, compared with stored images by the tolerant metric of `graphicsRegression.py`; runs only where a GL context can be created (skipped on CI without GPU). (b) The bugs found while reading: `CloseViewWindow` stops the whole renderer (#4169); the always-true multisampling condition and `glEnable(GL_MULTISAMPLE)` before the context is current (#4170); `DeleteFonts` after `glfwTerminate`, sphere lists never deleted (#4171); dead code (`BitmapFont::DrawString`, `fontScale`, `hMatrix4f`, `detachGLFWthread`, debug globals of the raytracer). | M |
+| 2 | **Graphics data.** Character arena for texts; split cache for triangles6 and lines3; double buffer with read guard (3.4). Measure the build time of the performance models before and after. | M |
+| 3 | **Meshes and instances.** `GraphicsMesh`, `MeshStore`, the item member as `shared_ptr` (definitions), `GLInstance`, `AddBodyGraphicsDataInstance` for the bodies of the table in 3.1, `Flatten` for `GetGraphicsData`, the raytracer and the special cases; display lists per mesh in the legacy renderer (3.6). `exudyn.special.renderer.useMeshInstances` (default True; False draws everything flattened, to compare) for the duration of the group. A performance model with 1000 rigid bodies. | L |
+| 4 | **`RendererService` and `ViewWindow`.** The static class becomes objects (4.1), mechanically; callbacks with the window user pointer; `GlfwPlatform` holds GLFW, the thread, the macOS rules. | L |
+| 5 | **Input per view.** `InputController`, the key table (4.2), `ViewInput` per view, `SelectionState`. | M |
+| 6 | **Overlays.** `OverlayBuilder` and `OverlayGraphics` for all overlays including the icon bar (4.3). | M |
+| 7 | **`RenderBackend`.** `LegacyGLBackend` and `RaytraceBackend` behind the interface (4.4); `PresentImage` per view; the raytracer without GL calls. | M |
+| 8 | **Threads.** Settings snapshot and change requests, `RenderState` lock, atomics, raytracer per backend, no `exit()` (4.5). | M |
+| 9 | **Unit meshes for the small shapes** (optional, by measurement): cylinders, cones, spheres, cubes of nodes, markers, joints and loads as instances of shared unit meshes with a scaling transformation, instead of tessellating them in every update. | M |
+| 10 | Cleanup review; `useMeshInstances` removed; internals page `docs/dev/internals/renderer.md` from sections 2-4 of this note. | S |
+
+Steps 2 and 3 are the data change that the maintainer named as the first work (2026-12-13); steps 4-8 are the client.
+Steps 1-3 do not depend on the decision for the modern renderer.
+
+---
+
+## 7. Tests
+
+- The graphics fingerprints (`python/testing/graphicsReferences`, `test_graphicsRegression.py`,
+  `test_graphicsMiniExamples.py`) are the contract of `GetGraphicsData`; they must not change. `CheckBrickTransformations`
+  checks the rigid-body transformation through the flattened output, so it also checks `Flatten`.
+- New in step 1: legacy OpenGL images (hidden window), so that steps 3-8 can show that the drawing is unchanged.
+- New in step 3: a test that a `ModifyObject` of `graphicsData` during a running renderer draws the new mesh and keeps
+  no dead cache entries (count of meshes in the store and in the backend cache).
+- Performance models: the build time and the frame time for many rigid bodies, recorded like the solver timings.
+
+---
+
+## 8. Open questions for the maintainer
+
+1. The item member as `shared_ptr<const GraphicsMesh>` (3.2) changes the generated visualization classes; the
+   alternative is a mesh store indexed by number with explicit release. Recommended: `shared_ptr`.
+2. The legacy image test of step 1 needs a GPU and a hidden window; it runs locally and is skipped elsewhere. Accepted?
+3. `exudyn.special.renderer.useMeshInstances` as the temporary switch of step 3 (rather than a compile switch), so that
+   one build can compare both paths.

@@ -1,0 +1,13 @@
+{
+  "number": 4169,
+  "title": "renderer.DisableView of a secondary view stops the whole renderer",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in the inventory of the renderer (2026-12-13), by reading: CloseViewWindow sets the global stopRenderer before closing the window of view 1-3, and RunLoop ends when stopRenderer is set, so DisableView(1) would end the render loop of all views. Not yet reproduced.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "file": "src/Graphics/GlfwClient.cpp",
+  "line": "1737"
+}
