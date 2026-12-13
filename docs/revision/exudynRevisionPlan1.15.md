@@ -119,7 +119,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
-- **RG10** Tooling and process
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -159,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
-| RG10 | OPEN | 0 | Tooling and process |
+| RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
@@ -1230,7 +1229,9 @@ Done 2026-12-05 (agent): Examples/robotics/serialRobotBacklashFriction.py; joint
 
 #3910, found by the ROS 2 interface (RG11.15). Maintainer 2026-12-05: evaluate first; a general way to stop counting the allocations of a PreStepUserFunction by a flag of exudyn.special may be considered; for the specific cases such as the offsets of connectors, possibly a way without allocation, e.g. the vectors with a limited local memory, which would be more efficient anyway. Done 2026-12-05: the vector parameters are copied in place, KinematicChain keeps the work memory of StaticTorques and InverseDynamics, the existing exudyn.solver.solverCheckMemoryAllocations is read and switches the check off. [log](exudynRevisionLog1.15.md#rg9-44)
 
-## **OPEN_RG10** Tooling and process
+## **CLOSED_RG10** Tooling and process
+
+Closed 2026-12-13 with its cleanup review: tools/aiUseHeaders.py stays as the writer of the header lines that the check of checkAll.py asks for, its exceptions in one table; nothing left over.
 
 ### **CLOSED_RG10.30** exudev build --no-conda labels, tests and installs for the running interpreter
 
