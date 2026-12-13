@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.379.dev1
 - last change = 2026-12-13
-- Number of issues = 4156
+- Number of issues = 4162
 - Number of resolved issues = 4132 (379 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `LOW EFF` `raised by: Claude-JG` FEM: the missing and malformed Args of the older readers and node functions (#4159)
+  - description: From the cleanup review of RG15.7 (2026-12-13): ReadMatrixFromAnsysMMF, the Ansys text readers, ReadNodalCoordinatesFromAnsys, ReadElementsFromAnsys, GetNodeAtPoint, GetNodesInPlane, GetNodesOnLine (text copied from the cylinder function), CreateLinearFEMObjectGenericODE2 (color), CreateNGsolveBoundaryNodeSets (warnNodeSets), CheckMassOrthogonality (tolerance), rigidBodyNodeType of ObjectFFRFreducedOrderInterface.
+  - date raised: 2026-12-13
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ngsolveInterface.py: the duplicated material code, the swallowed kwargs of ImportMeshFromNGsolve, GetNodesOfNGsolveBoundary, SecondOrder called twice (#4158)
+  - description: From the cleanup review of RG15.7 (2026-12-13): the materials-to-CoefficientFunction block twice (about lines 133 and 402), the Lame formula four times, Strain2Stress three times; ImportMeshFromNGsolve takes undocumented \*\*kwargs that swallow misspelled arguments (removal needs a deprecation); GetNodesOfNGsolveBoundary is public, unused and duplicates the loop of CreateNGsolveBoundaryNodeSets (deprecate); CreateNonlinearFEMObjectGenericODE2NGsolve calls mesh.ngmesh.SecondOrder() itself and again through ImportMeshFromNGsolve (check whether harmless). Testable only with NGsolve (venvP314).
+  - date raised: 2026-12-13
+- `FIX` `MEDIUM EFF` `raised by: Claude-JG` CMS.py: the duplicated helpers merged, each with its check of identical results (#4156)
+  - description: From the cleanup review of RG15.7 (2026-12-13): the negative eigenvalue shift (CMS.py about line 979 and linearAlgebra.py), the second moment of the interface weights (three times), set-or-append of the basis (inertia relief and static response), \_RowsDependent, the fieldsGiven test, the reshape of load vectors, the tie rows on a column subset (\_TieRows and an inline copy), the dense conversion of modal.py (four times), the eigenmodes with and without ties (three branches, not quite identical). One implementation each, results identical or at round-off.
+  - date raised: 2026-12-13
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` interactive.controls.offset moves the controls live, CTRL+left drag moves them with the mouse (#4154)
   - description: Maintainer 2026-12-13, from the proposal of RG6.53.1 (\#4147): interactive.controls.offset \[dx, dy\], relative to the window, added by the renderer to every element at every frame (OpenGL, raytracer, mouse hit-test), so that a script or the settings dialog moves the column live; dragging with CTRL + left mouse button over an element moves all elements by writing the offset. The settings that act only when WindowControls adds an element (left, top, columnWidth, rowHeight, rowGap) say so in a short NOTE. The column laid out by the C++ is not done.
   - date raised: 2026-12-13
@@ -12691,3 +12700,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ffrfHyperReducedLinkTest.py gives 4 percent different results in venvP315 and venvExuP313 (#4161)
+  - description: Found in the cleanup review of RG15.7 (2026-12-13): 0.06473314234514725 in venvP315 (Python 3.15, numpy 2.5.3, scipy 1.18.1) against the reference 0.0672166414519975 in venvExuP313 (Python 3.13, numpy 2.5.5, scipy 1.18.1), the same source. A difference far above round-off: an ill-conditioned choice (sampled elements, snapshot SVD, eigenvector signs or order) depends on the environment. Find it and make the result independent of it.
+  - date raised: 2026-12-13
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ReadMatrixFromAnsysMMF ignores the Matrix Market header and always mirrors the off-diagonal entries (#4160)
+  - description: From the cleanup review of RG15.7 (2026-12-13): a 'general' (non-symmetric) file would get its off-diagonal entries doubled; read the header, compare with scipy.io.mmread.
+  - date raised: 2026-12-13
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` CMS.py scales modes by the signed maximum instead of the largest absolute displacement (#4157)
+  - description: From the cleanup review of RG15.7 (2026-12-13): maxDisplacement = np.amax(modes) (CMS.py about line 1022) takes the signed maximum, while the docstring says scaled to the largest displacement 1; a mode with a larger negative entry is scaled wrongly. max(abs); results may move.
+  - date raised: 2026-12-13

@@ -1,0 +1,12 @@
+{
+  "number": 4157,
+  "title": "CMS.py scales modes by the signed maximum instead of the largest absolute displacement",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "From the cleanup review of RG15.7 (2026-12-13): maxDisplacement = np.amax(modes) (CMS.py about line 1022) takes the signed maximum, while the docstring says scaled to the largest displacement 1; a mode with a larger negative entry is scaled wrongly. max(abs); results may move.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "file": "python/exudyn/FEM/CMS.py"
+}

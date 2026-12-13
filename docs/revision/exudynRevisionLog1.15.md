@@ -9818,3 +9818,71 @@ Done by a sub-agent in a worktree (branch rg161622, venvP315):
 - ffrfRotorTwoDisksTest.py held the angle of the full mesh by a single rim node fixed in y, the pattern unstable in
   time integration (#4076); it uses the pair of opposite rim nodes of the examples, so it is not copied. Only the
   static solution is used: the result unchanged (0.6058117809940925).
+
+<a id="rg15-7-closed"></a>
+### RG15.7 closed — the cleanup review (2026-12-13, sub-agent)
+
+Done by a sub-agent in a worktree (branch `review157`, venvP315):
+- Read once more: the code of the steps RG15.7.1 to RG15.7.29 in `exudyn.FEM` (CMS.py, FEMcore.py, mesh.py,
+  linearAlgebra.py, legacy.py, misc.py, the importers of Abaqus, Ansys, gmsh and Matrix Market, meshExport.py,
+  meshGenerators.py, ngsolveInterface.py) and `exudyn.analysis.modal`; the manual (FEM.md, FEMmodes.md, FEMsolids.md),
+  internals/femPackage.md and the design note FEMredesign.md; the CMS examples and the test models only for stale
+  comments. Left to the parallel review of RG16.15/RG16.16: FFRF.py, stiffening.py, reducedNonlinear.py and the
+  stiffening, hyperReduction and MeshEvaluator parts of CMS.py and FEMcore.py.
+  Changed, no reference value moved:
+  - Dead code removed: `CMS._Tet10ShapeDerivatives` with `_tet10Edges` (unused since CheckMesh took the Jacobians
+    from C++, RG15.7.13.1) and `misc._CyclicCompareReversed`; the dead locals of `GetNodeWeightsFromSurfaceAreas`
+    (a debug print behind `verboseMode=False`) and of `ReadNodalCoordinatesFromAnsysTxt` (four lists filled and never
+    read), the flag `errorOccured` of the deprecated `ReadNodesFromAbaqusInp` (never set; its file now closed by
+    `with`, the `finally` raised a NameError when the file did not open).
+  - Duplicates merged: `ReadMassMatrixFromAnsys` and `ReadStiffnessMatrixFromAnsys` were the same code for two
+    attributes, now `importAnsys._ReadAnsysMatrix` (its size check `<=`, it let one index past the mapping through
+    to an IndexError); the face table `_solidFaceCorners` of importGmsh.py repeated the corners of
+    `mesh._solidElementFaces`, which it now takes (the faces are matched by their sorted corners, so the sets are
+    the same); one import of `ComputeModalDampingMatrix` in `AddObjectFFRFreducedOrder` instead of one per branch.
+  - Commented-out code and leftovers removed: about 60 lines in CMS.py (`CMSObjectComputeNorm`, the constructor of
+    `ObjectFFRFreducedOrderInterface`, the mass matrix container), FEMcore.py (the reduced matrices, the surface
+    conversion of `SetWithDictionary`, `AddElasticSupportAtNode`, `CreateLinearFEMObjectGenericODE2`), importAnsys.py,
+    importers.py and ngsolveInterface.py (the index loops, the 2D strain, the boundary loop, the nonlinear NGsolve
+    object).
+  - Texts: `LoadFromFile` of both classes "existing values are not overwritten" and "returns file version" (they
+    replace the data and return None); `SaveToFile(fileVersion)` "the default value will change in future";
+    `AddObjectFFRFreducedOrderWithUserFunctions` named an argument `userfunctions` that does not exist and
+    `UFmassMatrix` had the description of `UFforce`; the HCB docstring cited the label `sec:theory:CMS` (now
+    `sec-theory-cms`), "50.000 nodes ... 1-2 minutes" (now the backends), `excludeRigidBodyMotion` without its
+    deprecation; the `femInterface` argument named a member `surfaceTriangles` that does not exist; the shift of
+    `_SmallestEigenvalues` "about 0" (it is sigma); `planeStress` "currently not used" (it is used); "NGsolve needs
+    Python 3.7"; the example of `ImportMeshFromNGsolve` passed `self`; error prefixes that named no existing function
+    (`GetNodeWeightsFromSurfaces`, `GetNodesMeanPositions`, `ResortIndicesOfNGvector` in the inverse function); the
+    "inward, as in VolumeToSurfaceElements" of the pyramid split (that function is outward); typos. abaqusImportTest.py
+    gave "sparse solver gives non-repeatable results" as its reason for the dense solver, which is no longer so
+    (fixed start vector, L1).
+  - FEMmodes.md: `linearSolver` (replaced by `backend='pardiso'`, RG15.7.24) and `nModes` (`nEigenModes`).
+    internals/femPackage.md: the row of CMS.py lists the inertia-relief, free-interface and modal tools, the ties and
+    `HCBframe`; D8 says that the Campbell diagram is computed by `exudyn.analysis.rotordynamics` (it was "until then").
+  - FEMredesign.md: sections 0 to 3 say what is built, briefly, per work package, with the deviations and the issues;
+    the descriptions of the state before (1.1 "Today", the "Today:"/"Missing:" paragraphs of L1, L3, S1, S4, S5, the
+    method sketches) are gone - the log and the internals pages hold them; 1.4 gives the convention and the old form
+    in `FEMinterface`; section 7 keeps the work packages of tiers 3 and 4 and S6, section 8 P1 and P4 say how they
+    were built. 1666 to 1242 lines. Section S7 (RG15.11) and sections 4-6 not touched.
+- Checked and kept: no unused imports and no issue numbers or plan steps in the docstrings of these files; every
+  `Args` entry of the public methods of `_CMSMixin` matches its signature except `tolerance` of
+  `CheckMassOrthogonality`; the deprecations (`FEMinterface`, the `...NGsolve` wrappers, `excludeRigidBodyMotion`,
+  `KirchhoffMaterial`) each with its test; the manual pages without stale text; the Ansys text readers and the
+  deprecated Abaqus reader are not duplicates of `ImportFromAnsysArchive`/`ImportFromAbaqusInputFile` (other formats
+  or other results).
+- Left of RG15.7 (FEMredesign.md, end of section 3): `frameOrigin='centerOfMass'` of `CreateFFRFReducedOrderObject`
+  and the momentum check of the mean-axis frame in a simulation, proposed by RG15.7.14 but never raised; the open
+  tools of S6.
+- Raised: #4156 (the duplicated helpers of CMS.py, RG1.9.25), #4157 (the signed maximum of the mode scaling, RG1.9.26),
+  #4158 (ngsolveInterface.py: the material code, **kwargs of ImportMeshFromNGsolve, GetNodesOfNGsolveBoundary,
+  SecondOrder twice, RG1.9.27), #4159 (the Args of the older readers, RG1.9.28), #4160 (ReadMatrixFromAnsysMMF and
+  the header, RG1.9.29), #4161 (ffrfHyperReducedLinkTest.py 4 percent apart between venvP315 and venvExuP313, the
+  same source, RG16.17.6). Not raised, listed in FEMredesign.md section 3: `frameOrigin` and the momentum check.
+- Proposed in the report: the duplicated helpers of CMS.py; the stale and missing docstrings of the older readers
+  and of `ObjectFFRFreducedOrderInterface`; `**kwargs` of `ImportMeshFromNGsolve`; the unused public
+  `GetNodesOfNGsolveBoundary`; the signed maximum of the mode scaling; `frameOrigin` and the momentum check.
+- Gates (venvP315): build; regenerate (generated pages of exudyn.FEM follow the docstrings); suite --parallel: 610 of
+  611 test models and all 134 mini examples successful - `ffrfHyperReducedLinkTest.py` fails with 0.0647331423451
+  against 0.0672166414520, with the Python files of v2-dev as well (not of this change, RG16.17.4.1); pytest;
+  checkAll.
