@@ -16,17 +16,22 @@ readers).
 
 [`ReadMatrixFromAnsysMMF(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L86)
 
-- **function description**: This function reads either the mass or stiffness matrix from an Ansys Matrix Market Format (MMF). The corresponding matrix can either be exported as dense matrix or sparse matrix.
-- **input**: fileName of MMF file
-- **output**: internal compressed row sparse matrix (as (nrows x 3) numpy array)
+- **function description**: This function reads either the mass or stiffness matrix from an Ansys Matrix Market Format (MMF) file in the coordinate format, as Ansys exports the sparse matrices. The header line '%%MatrixMarket matrix coordinate real general' gives all entries; with 'symmetric', as Ansys writes it, the file holds one triangle and the off-diagonal entries are mirrored ('skew-symmetric': mirrored with the opposite sign); a file without header line is read as symmetric.
+- **input**:
+  - `fileName`: the MMF file
+  - `verbose`: True: print the progress
+- **output**: the non-zero entries as triplets [row, column, value] with 0-based indices, a numpy array of nEntries x 3
 - **author**: Stefan Holzinger
-- **notes**: A MMF file can be created in Ansys by placing the following APDL code inside the solution tree in Ansys Workbench: !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ! APDL code that exports sparse stiffnes and mass matrix in MMF format. If ! the dense matrix is needed, replace *SMAT with *DMAT in the following ! APDL code. ! Export the stiffness matrix in MMF format *SMAT,MatKD,D,IMPORT,FULL,file.full,STIFF *EXPORT,MatKD,MMF,fileNameStiffnessMatrix,,, ! Export the mass matrix in MMF format *SMAT,MatMD,D,IMPORT,FULL,file.full,MASS *EXPORT,MatMD,MMF,fileNameMassMatrix,,, !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! In case a lumped mass matrix is needed, place the following APDL Code inside the Modal Analysis Tree: !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ! APDL code to force Ansys to use a lumped mass formulation (if available for ! used elements) LUMPM, ON, , 0 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+- **notes**: A MMF file can be created in Ansys by placing the following APDL code inside the solution tree in Ansys Workbench: !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ! APDL code that exports sparse stiffnes and mass matrix in MMF format. If ! the dense matrix is needed, replace *SMAT with *DMAT in the following ! APDL code. ! Export the stiffness matrix in MMF format *SMAT,MatKD,D,IMPORT,FULL,file.full,STIFF *EXPORT,MatKD,MMF,fileNameStiffnessMatrix,,, ! Export the mass matrix in MMF format *SMAT,MatMD,D,IMPORT,FULL,file.full,MASS *EXPORT,MatMD,MMF,fileNameMassMatrix,,, !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! In case a lumped mass matrix is needed, place the following APDL Code inside the Modal Analysis Tree: !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ! APDL code to force Ansys to use a lumped mass formulation (if available for ! used elements) LUMPM, ON, , 0 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! A file in the array format (dense) is read by FEMmodel.ReadMassMatrixFromMatrixMarket.
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ansysMatrixMarketTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/ansysMatrixMarketTest.py) (TM)
 
 
 (sec-fem-readmatrixdofmappingvectorfromansystxt)=
 ## Function: ReadMatrixDOFmappingVectorFromAnsysTxt
 
-[`ReadMatrixDOFmappingVectorFromAnsysTxt(fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L155)
+[`ReadMatrixDOFmappingVectorFromAnsysTxt(fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L156)
 
 - **function description**: read sorting vector for ANSYS mass and stiffness matrices and return sorting vector as np.array the file contains sorting for nodes and applies this sorting to the DOF (assuming 3 DOF per node!) the resulting sorted vector is already converted to 0-based indices
 
@@ -34,7 +39,7 @@ readers).
 (sec-fem-readnodalcoordinatesfromansystxt)=
 ## Function: ReadNodalCoordinatesFromAnsysTxt
 
-[`ReadNodalCoordinatesFromAnsysTxt(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L198)
+[`ReadNodalCoordinatesFromAnsysTxt(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L199)
 
 - **function description**: This function reads the nodal coordinates exported from Ansys.
 - **input**: fileName (file name ending must be .txt!)
@@ -46,7 +51,7 @@ readers).
 (sec-fem-readelementsfromansystxt)=
 ## Function: ReadElementsFromAnsysTxt
 
-[`ReadElementsFromAnsysTxt(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L250)
+[`ReadElementsFromAnsysTxt(fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L251)
 
 - **function description**: This function reads the nodal coordinates exported from Ansys.
 - **input**: fileName (file name ending must be .txt!)
@@ -64,7 +69,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-importfromansysarchive)=
 ### Class function: ImportFromAnsysArchive
 
-[`ImportFromAnsysArchive(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L357)
+[`ImportFromAnsysArchive(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L358)
 
 - **class function description**: import the mesh of an Ansys archive file (.cdb, written by CDWRITE): the nodes of NBLOCK, the solid elements of EBLOCK, the components of CMBLOCK as node and element sets and the isotropic materials (EX, PRXY or NUXY, DENS of MP or MPDATA) by SetMaterial. The nodes are numbered from 0 in the order of the file, their numbers in metaData['nodeLabels']; the elements of one type (Tet4, Tet10, Hex8, ...) are one entry of elements, named by the type, in the order of the file; the degenerate bricks (a prism, a pyramid or a tetrahedron by repeated corners) become Wedge6, Pyramid5, Tet4, Wedge15 and Tet10 in the node order of Abaqus. A material that differs between the elements gets an element set 'material' + number. The existing nodes, elements, sets, materials and surface are replaced
 - **input**:
@@ -86,7 +91,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readmassmatrixfromansys)=
 ### Class function: ReadMassMatrixFromAnsys
 
-[`ReadMassMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L530)
+[`ReadMassMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L531)
 
 - **class function description**: read the mass matrix exported from Ansys
 - **input**:
@@ -99,7 +104,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readstiffnessmatrixfromansys)=
 ### Class function: ReadStiffnessMatrixFromAnsys
 
-[`ReadStiffnessMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L541)
+[`ReadStiffnessMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L542)
 
 - **class function description**: read the stiffness matrix exported from Ansys
 - **input**:
@@ -112,7 +117,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readnodalcoordinatesfromansys)=
 ### Class function: ReadNodalCoordinatesFromAnsys
 
-[`ReadNodalCoordinatesFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L552)
+[`ReadNodalCoordinatesFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L553)
 
 - **class function description**: read nodal coordinates (exported from Ansys as .txt-File)
 
@@ -120,6 +125,6 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readelementsfromansys)=
 ### Class function: ReadElementsFromAnsys
 
-[`ReadElementsFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L559)
+[`ReadElementsFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAnsys.py#L560)
 
 - **class function description**: read elements (exported from Ansys as .txt-File)

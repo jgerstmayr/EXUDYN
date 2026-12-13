@@ -85,14 +85,18 @@ def _AnsysSolidElement(nodes, nNodesType):
 @docmeta(author='Stefan Holzinger')
 def ReadMatrixFromAnsysMMF(fileName, verbose=False):
     """This function reads either the mass or stiffness matrix from an Ansys
-    Matrix Market Format (MMF). The corresponding matrix can either be exported
-    as dense matrix or sparse matrix.
+    Matrix Market Format (MMF) file in the coordinate format, as Ansys exports
+    the sparse matrices. The header line '%%MatrixMarket matrix coordinate real
+    general' gives all entries; with 'symmetric', as Ansys writes it, the file
+    holds one triangle and the off-diagonal entries are mirrored ('skew-symmetric':
+    mirrored with the opposite sign); a file without header line is read as symmetric.
 
     Args:
-        fileName of MMF file
+        fileName: the MMF file
+        verbose: True: print the progress
 
     Returns:
-        internal compressed row sparse matrix (as (nrows x 3) numpy array)
+        the non-zero entries as triplets [row, column, value] with 0-based indices, a numpy array of nEntries x 3
 
     Note:
           A MMF file can be created in Ansys by placing the following APDL code inside
@@ -115,40 +119,37 @@ def ReadMatrixFromAnsysMMF(fileName, verbose=False):
           ! used elements)
           LUMPM, ON, , 0
           !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        A file in the array format (dense) is read by FEMmodel.ReadMassMatrixFromMatrixMarket.
     """
+    where = 'ReadMatrixFromAnsysMMF'
     if verbose: exu.Print("Start read matrix")
-    # read file
-    fileLines = []
-    file=open(fileName,'r') 
-    fileLines = file.readlines()
-    file.close()
-    
-    # delete text infos
-    offset = 0 #compute offset of comments and others
-    while fileLines[offset][0] == '%':
-        offset += 1
-    
-    # delete size information in fileLines
-    offset += 1
+    with open(fileName, 'r') as file:
+        fileLines = file.readlines()
 
-    # put CSR data into this list
-    dataList = []
-    
-    # read row and col indices as well as corresponding matrix values
-    lineCnt = 0
-    for line in fileLines:
-        if lineCnt%500000 == 0 and lineCnt !=0: 
-            if verbose: exu.Print("parse line",lineCnt," / ", len(fileLines))
-        if lineCnt>=offset:
-            rowStr = line.rsplit()
-            
-            row=[int(rowStr[0])-1, int(rowStr[1])-1, float(rowStr[2])] #convert to 0-based format
-            dataList+=[row]
-            if row[0] != row[1]: #Ansys only stores half of matrix==>add symmetric terms except diagonal terms!
-                dataList+=[[row[1],row[0],row[2]]]
-        lineCnt+=1
+    symmetry = 'symmetric' #Ansys writes one triangle of its symmetric matrices
+    if fileLines and fileLines[0].lower().startswith('%%matrixmarket'):
+        header = fileLines[0].lower().split()
+        if len(header) < 5 or header[1] != 'matrix':
+            raise ValueError(where + ': the header line of ' + fileName + ' is not "%%MatrixMarket matrix <format> <field> <symmetry>": '
+                             + fileLines[0].strip())
+        if header[2] != 'coordinate' or header[3] not in ('real', 'integer', 'double'):
+            raise ValueError(where + ': ' + fileName + ' is "' + ' '.join(header[2:4]) + '"; only "coordinate real" is read here; '
+                             'use FEMmodel.ReadMassMatrixFromMatrixMarket or ReadStiffnessMatrixFromMatrixMarket')
+        symmetry = header[4]
+        if symmetry not in ('general', 'symmetric', 'skew-symmetric'):
+            raise ValueError(where + ': ' + fileName + ' has the unknown symmetry "' + symmetry + '"; expected general, symmetric or skew-symmetric')
 
-    return np.array(dataList)
+    lines = [line for line in fileLines if line.strip() != '' and line.lstrip()[0] != '%'] #the size line, then the entries
+    if verbose: exu.Print("parse", len(lines) - 1, "entries")
+    entries = np.loadtxt(lines[1:], ndmin=2) if len(lines) > 1 else np.zeros((0, 3))
+    data = np.column_stack((entries[:, 0] - 1, entries[:, 1] - 1, entries[:, 2])) #0-based
+    if symmetry != 'general':
+        offDiagonal = data[data[:, 0] != data[:, 1]]
+        mirrored = offDiagonal[:, [1, 0, 2]]
+        if symmetry == 'skew-symmetric':
+            mirrored[:, 2] *= -1
+        data = np.vstack((data, mirrored))
+    return data
 
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
