@@ -984,7 +984,10 @@ that the mass matrix, the quadratic velocity vector and the markers of the reduc
   with the interfaces clamped or by inertia relief for a free body, from one factorization of $\Km_0$;
   $\boldsymbol{\theta}_{ii}/2$ is the second-order displacement of the load that gives $\boldsymbol{\psi}_i$ linearly;
 - `ComputeNonlinearSnapshots` gives nonlinear static states of the mesh: the interfaces turned as rigid surfaces in
-  the six directions with both signs and in pairs, the first interface clamped, and the states of given loads;
+  the six directions with both signs and in pairs, the first interface clamped, and the states of given loads; the
+  support is that of the body in its model - a basis clamped at its first interface takes snapshots with this
+  interface clamped, as by default, since snapshots by inertia relief (`interfaces=[]`) would put its rigid-body
+  motion into the basis as soft modes, for which a warning is given;
 - `EnrichBasis` removes the part of the shapes in the span of the basis, compresses the rest by the singular value
   decomposition in the mass metric and appends it, mass-orthonormal, with the existing columns unchanged.
 

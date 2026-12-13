@@ -1344,7 +1344,8 @@ ecsw = fem.TrainECSW(material=None, snapshotCoordinates=Q, tolerance=1e-3, linea
   `geometricStiffening` and `parametricStiffening`. The damping of the body is computed with the linear stiffness. The
   snapshots of `ComputeNonlinearSnapshots` need the support of the application: with `interfaces=[]` (inertia relief)
   the snapshots of a clamped beam carry rigid motion into the basis, in the spin-up beam a soft mode of 7 rad/s and
-  twice the deflection.
+  twice the deflection; the warning `FEM.snapshotsMoveClampedInterface` (RG16.17.4.3) says so when the snapshots move
+  the clamped interface of a basis of `frame='firstInterface'` by more than 1e-3 of their largest displacement.
 - **Prototype** in RG16.17.3 through `forceUserFunction`, on the measured errors of 6.2, before the C++ item.
 
 **The interface markers of a nonlinear reduced body.** `MarkerSuperElementPosition` and `MarkerSuperElementRigid`

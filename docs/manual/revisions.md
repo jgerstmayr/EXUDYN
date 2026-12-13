@@ -1292,6 +1292,12 @@ The development versions after 1.14.6, which lead to 1.15.
   thick in two directions -, where the rule leaves spurious zero-energy modes, and recommend
   `enforceFullIntegration=True`
   ([solidElementReducedIntegrationTest.py](../../python/TestModels/solids/solidElementReducedIntegrationTest.py)).
+- **Nonlinear snapshots that move the clamped interface of the basis** (#4107): `FEMmodel.ComputeNonlinearSnapshots`
+  warns (`FEM.snapshotsMoveClampedInterface`) when its snapshots move the interface at which a basis of
+  `frame='firstInterface'` is clamped - with `interfaces=[]` the loads are balanced by inertia relief -, as their
+  rigid-body motion becomes soft modes of the enriched basis (a mode of 7 rad/s and twice the deflection of a spin-up
+  beam); the default `interfaces=None` clamps that interface
+  ([femEnrichedBasisTest.py](../../python/TestModels/fem/femEnrichedBasisTest.py)).
 - **A restitution coefficient of zero** with the impact model `GonthierCarvalhoMartins` (in
   `ObjectConnectorCoordinateSpringDamperExt` and the contact items) is refused at `Assemble` also with
   `exu.special.exceptions.parameterRangeChecks=False`; the damping divides by it (#3898).
