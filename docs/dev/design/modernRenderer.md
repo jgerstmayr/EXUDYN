@@ -13,9 +13,10 @@ were weighed are in the sources (2026-12-13):
 
 | part | state | plan |
 |---|---|---|
-| sections 1-6 | design, for discussion | a new group "Modern renderer" (proposed in section 7), after steps 1-3 of the refactoring |
+| sections 1-6 | design; decisions 1-6 and the clipping agreed by the maintainer (2026-12-14) | a new group "Modern renderer" (proposed in section 7), after steps 1-3 of the refactoring |
 | section 8 | the later features, kept with priorities | parts of the group or later groups |
-| section 9 | open questions | - |
+| section 9 | where the renderer can fail during the transition | the safeguards are parts of M0, M1, M7 |
+| section 10 | open questions | - |
 
 **Priority.** A sustainable, stable renderer at parity with today's comes first; the quality features of the first
 evaluation (section 8) come after parity and never at the cost of stability.
@@ -53,8 +54,10 @@ evaluation (section 8) come after parity and never at the cost of stability.
    adds members to `openGL` or `openGL.advanced`. The materials are `raytracer.material0..9` as today (`VSC::materials`),
    so a material looks alike in the raytracer and in the modern renderer. Per view, `view*.camera.useRaytracer` selects
    the raytracer as today.
-7. **The legacy renderer stays during the transition** behind the interface, selected per process (section 2); it is
-   removed when the modern one has been the default for one release without a reason to switch back.
+7. **The legacy renderer stays during the transition** behind the interface, selected per process (section 2). When
+   it is removed is decided after M7, from the tests of the modern renderer on all platforms with GL 4.1: if they show
+   problems, the legacy renderer stays as the fallback also while D3D11 and Metal come (M8, M9), which then need the
+   GL window path next to the D3D11/Metal one (section 2).
 
 ---
 
@@ -64,8 +67,8 @@ evaluation (section 8) come after parity and never at the cost of stability.
 |---|---|---|
 | development (steps M1-M6) | compile switch `EXUDYN_MODERN_RENDERER` (in `BasicDefinitions.h`, off by default; `exudev build --modern-renderer`); a build with it has both renderers | `exudyn.special.renderer.useModern = True` before `renderer.Start()` chooses the modern one for all views of the process; default False |
 | parity (M7) | switch on by default | default `useModern = True`; `False` brings back the legacy renderer |
-| D3D11 / Metal (M8, M9) | backend chosen at compile time per platform (Windows D3D11, macOS Metal, Linux GL) | the legacy renderer needs GL and cannot draw into D3D11 or Metal windows: it is removed before (M10 before M8, question 9.2) |
-| removal (M10) | legacy code and `EXUDYN_MODERN_RENDERER` removed | `special.renderer.useModern` deprecated |
+| D3D11 / Metal (M8, M9) | backend chosen at compile time per platform (Windows D3D11, macOS Metal, Linux GL) | the legacy renderer needs GL and cannot draw into D3D11 or Metal windows; if it is still the fallback (decided after M7), `useModern = False` creates GL windows with the legacy renderer and the default creates D3D11/Metal windows - two window paths in `GlfwPlatform`, chosen once per process before the first window |
+| removal (M10) | legacy code and `EXUDYN_MODERN_RENDERER` removed; time decided after M7 | `special.renderer.useModern` deprecated |
 
 Why per process and not per view: the renderer of a view is chosen when its window and resources are created; a
 per-view switch of the realtime renderer would double every resource cache and gains nothing for the user. The per-view
@@ -117,7 +120,7 @@ Frame of one view (the order of today's `Render3Dobjects`, so that images match)
 | stencil shadow volumes per triangle and light | shadow map per light with `shadow > 0` (hard, with PCF); the shadow strength of `light*.shadow` kept |
 | `faceTransparencyGlobal`, CPU depth sort | the same per-item sort; order-independent transparency later |
 | `GL_SELECT` picking | ID target (R32UI) at 1x, one pixel read back (prototype: exact, < 0.1 ms) |
-| clipping by whole-triangle culling on the CPU | a clip plane in the shaders (exact cut, as the raytracer draws it) - a visible improvement, accepted |
+| clipping by whole-triangle culling on the CPU | a clip plane in the shaders (exact cut, as the raytracer draws it) - a visible improvement, wanted; the cut shows the surface triangles only, the quantities in the interior of finite elements on the cut face are a later feature |
 | bitmap text, textured quads per character | one atlas texture of the same bitmap font, one draw per text batch |
 | textures (`TextureStore`, `GL_REPLACE`/`MODULATE`, mask) | the same modes in the shader |
 | `glReadPixels` from the back buffer | offscreen target of the requested size, read back through the native handle (prototype question 4), PNG in a worker thread |
@@ -162,10 +165,10 @@ context (the prototype ran in the default compatibility context); a GL loader (t
 | M4 | picking by the ID target; highlight; clipping plane in the shaders | S-M |
 | M5 | shadows (shadow maps with PCF), transparency as today | M |
 | M6 | image export (offscreen, any size, read-back, PNG in a worker thread), `RedrawAndGetImage` | S-M |
-| M7 | parity: image tests against legacy, performance models, macOS GL 4.1; the modern renderer becomes the default | M |
-| M8 | D3D11 backend: `sokol-shdc` stage in `tools/generators`, swapchains per window, WARP; default on Windows; image tests on CI | M-L |
+| M7 | parity: image tests against legacy, performance models, tests on Windows, Linux and macOS GL 4.1; the modern renderer becomes the default; the decision when the legacy renderer goes | M |
+| M8 | D3D11 backend: `sokol-shdc` stage in `tools/generators`, swapchains per window, WARP; default on Windows; image tests on CI; the GL window path kept for the legacy renderer if it stays the fallback | M-L |
 | M9 | Metal backend on macOS (Objective-C glue, `CAMetalLayer`) | M-L |
-| M10 | removal of the legacy renderer after one release as default; cleanup review | M |
+| M10 | removal of the legacy renderer, at the time decided after M7; cleanup review | M |
 
 The quality features of section 8 follow M7 as their own steps, each with a setting in `openGL` and off where it costs
 much.
@@ -195,16 +198,25 @@ From `renderingModern.md` sections 5 and 9; none is needed for parity. Priority 
 
 ---
 
-## 9. Open questions for the maintainer
+## 9. Where the renderer can fail during the transition
 
-1. sokol_gfx as the API layer, OpenGL first and D3D11/Metal by switching the backend (decisions 1-3) - instead of own
-   OpenGL code now and sokol later.
-2. With D3D11 (Windows) or Metal (macOS) as the compiled backend, the legacy renderer cannot draw into the same
-   windows. Proposal: the legacy renderer is removed before (M10 before M8), or the D3D11 build keeps a GL fallback for
-   the legacy renderer only during one release. Recommended: M10 before M8 - one renderer on GL at parity, then switch
-   its backend.
-3. The renderer chosen per process (`exudyn.special.renderer.useModern`), the realtime/raytracer choice per view as
-   today, no new settings group; new features as members of `openGL` (section 2, decision 6).
-4. The clipping plane exact in the shader (a visible change against today's whole-triangle culling) - accepted as an
-   improvement?
-5. Minimum: GL 4.1 for the modern renderer; machines below fall back to the legacy renderer while it exists.
+The user never gets a build in which no renderer works: the legacy renderer is the default until M7 and stays
+selectable until M10, and the raytracer and `GetGraphicsData` do not depend on the realtime renderer. The places where
+the modern renderer can draw nothing, and what prevents a user from being left without a picture:
+
+| where | what fails | safeguard |
+|---|---|---|
+| M1-M6 | the modern renderer is incomplete: before M3 no texts or overlay, before M4 no picking, before M5 no shadows, before M6 no image export | only in builds with `EXUDYN_MODERN_RENDERER` and `useModern = True`; the default stays legacy |
+| M7, Windows | no GL 4.1 context: old Intel iGPUs, Remote Desktop without GPU (GL 1.1 of Windows), some VMs | context creation checked at `Start()`; below GL 4.1 the legacy renderer is taken with a warning (automatic fallback, M1) |
+| M7, Linux | the one-context glue for views 1-3 (GLX; Wayland through EGL) is untested; Mesa without GPU gives llvmpipe (GL 4.5, slow) | tested in M0 on X11 and Wayland; a failure of the glue closes views 1-3 with a warning, view 0 still draws |
+| M7, macOS | a core context has no fixed-function drawing, so the legacy and the modern renderer cannot share a context there (prototype); untested on this machine | the renderer is chosen before the first window (`useModern` read at `Start()`, a later change warns); the macOS test of M7 needs a Mac |
+| M8, M9 | a D3D11/Metal build: the legacy renderer cannot draw into these windows | if the legacy renderer stays the fallback, the GL window path stays in the build (section 2); WARP draws D3D11 without a GPU |
+| the refactoring, steps 4, 7, 8 | the client is moved from statics to objects, the backends behind an interface, the threads changed: a mistake can stop the legacy renderer itself | each step lands only with the legacy image test of its step 1 and the suite; macOS (single-threaded mode) needs a test on a Mac per step |
+
+---
+
+## 10. Open questions for the maintainer
+
+1. The two new groups as proposed (rendererRefactoring.md section 6, steps 1-10; this note section 7, M0-M10), with
+   #4169-#4171 in step 1 of the first.
+2. The automatic fallback to the legacy renderer when no GL 4.1 context can be created (section 9), with a warning.

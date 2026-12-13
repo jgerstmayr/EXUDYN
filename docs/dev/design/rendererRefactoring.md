@@ -12,8 +12,8 @@ plugs into the interface built here. Sources (2026-12-13):
 
 | part | state | plan |
 |---|---|---|
-| sections 1-7 | design, for discussion | a new group "GLFW client and graphics data" (proposed in section 6) |
-| section 8 | open questions | - |
+| sections 1-7 | design, agreed in its direction by the maintainer (2026-12-14) | a new group "GLFW client and graphics data" (proposed in section 6) |
+| section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
 `GetGraphicsData` output, the same settings. The legacy OpenGL 1.x renderer stays the renderer of this group; it gets
@@ -326,10 +326,12 @@ Steps 1-3 do not depend on the decision for the modern renderer.
 
 ---
 
-## 8. Open questions for the maintainer
+## 8. Decisions and open questions
 
-1. The item member as `shared_ptr<const GraphicsMesh>` (3.2) changes the generated visualization classes; the
-   alternative is a mesh store indexed by number with explicit release. Recommended: `shared_ptr`.
-2. The legacy image test of step 1 needs a GPU and a hidden window; it runs locally and is skipped elsewhere. Accepted?
-3. `exudyn.special.renderer.useMeshInstances` as the temporary switch of step 3 (rather than a compile switch), so that
+Agreed by the maintainer (2026-12-14): the item member as `shared_ptr<const GraphicsMesh>` (3.2); the legacy image test
+of step 1 with a hidden window, run locally and skipped where no GL context can be created.
+
+Open:
+1. `exudyn.special.renderer.useMeshInstances` as the temporary switch of step 3 (rather than a compile switch), so that
    one build can compare both paths.
+2. The group as proposed in section 6, with #4169-#4171 in step 1.
