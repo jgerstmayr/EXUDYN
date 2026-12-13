@@ -7,7 +7,8 @@
 #           elements (ECSW), and the exact cubic force of a Saint Venant-Kirchhoff material as its reference; the forces and
 #           tangents of the mesh from the MeshEvaluator, for all element types.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

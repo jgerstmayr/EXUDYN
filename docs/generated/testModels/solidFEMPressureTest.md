@@ -21,7 +21,8 @@ You can view and download this file on Github: [solidFEMPressureTest.py](https:/
 #           the displacements of the elastic cube, above it the uniaxial strain of linear isotropic hardening. The result
 #           is the number of failed checks plus the radial displacement of (4).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-19
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

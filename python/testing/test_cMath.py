@@ -6,7 +6,8 @@
 #           same shape for a list or an array, and norm the same bits for any order; exudyn.cMath, exudyn.cUtilities and
 #           exudyn.cFEM have what their __all__ and their stubs say.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-10 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or
 #           modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

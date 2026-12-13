@@ -7,7 +7,8 @@
                     - use LinkedDataMatrix to link data to a (part of a) matrix (without memory allocation)
                     - use ResizableMatrix to allow a matrix to allocate more data than currently needed (no memory allocation when matrix size changes)
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			1997-05-15 (generated)
 * @date			2019-05-13 (last modified)
 * @pre			Indizes of []-operator run from 0 to dataSize-1;

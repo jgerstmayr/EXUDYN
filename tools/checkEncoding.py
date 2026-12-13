@@ -17,7 +17,8 @@
 #           python tools/checkEncoding.py --check    the same, exit non-zero on a finding (CI)
 #           python tools/checkEncoding.py --write    convert the offenders from cp1252 to UTF-8
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-18 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

@@ -4,7 +4,8 @@
 #           visual, the material color, the orientation of a closed mesh outward, the graphics put on the links of a
 #           Robot; the Collada mesh with its unit, node transformation and material colors, a mirroring scale
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

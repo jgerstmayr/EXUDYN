@@ -6,7 +6,8 @@
 				- velocities: J xDot = -R_t; accelerations: J xDDot = -d^2/ds^2 R(x + s xDot, t + s);
 				  multipliers: one Newton correction of R with the velocities and the inertia loads M qDDot
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use		Implemented by Anthropic Claude Code
 * @date			2026-12-06 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

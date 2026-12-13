@@ -13,7 +13,8 @@
 #           same commands. The schedule of the mission, MissionCommands(), is also used by the model itself, without
 #           this node, for its run without ROS 2 peers.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Martin Sereinig (Original implementation for ROS 1), Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2026-12-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

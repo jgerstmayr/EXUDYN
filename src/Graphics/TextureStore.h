@@ -3,7 +3,8 @@
 * @brief        The textures of the scene, shared by all SystemContainers and views (#2155, #3029): added from Python
 *               by name with SC.renderer.AddTexture, referenced by name in the graphics data and by number in C++
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-10-18 (generated)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

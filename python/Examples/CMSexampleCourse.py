@@ -4,7 +4,8 @@
 # Details:  Create flexible multibody system, meshed with Netgen; CMSexampleCourseNative.py is the same model without
 #           NGsolve
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-09-10
 # Python version: Python 3.7, 64bits, Anaconda3  + ngsolve + webgui_jupyter_widgets
 # Jupyter:  requires upgrade of scipy and uninstall and install tk (tkinter)

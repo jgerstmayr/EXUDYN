@@ -6,12 +6,13 @@
 The demos library includes basic demos which are available directly after installation;
 For advanced demos, see python/Examples and python/TestModels
 
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2023-01-12
 
 (sec-demos-demosolutionfile)=
 ## Function: DemoSolutionFile
 
-[`DemoSolutionFile(name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/demos.py#L30)
+[`DemoSolutionFile(name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/demos.py#L31)
 
 - **function description**: The solution file of a demo, in a directory that is created if it does not exist.
 - **input**:
@@ -22,7 +23,7 @@ For advanced demos, see python/Examples and python/TestModels
 (sec-demos-demo1)=
 ## Function: Demo1
 
-[`Demo1(showAll = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/demos.py#L53)
+[`Demo1(showAll = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/demos.py#L54)
 
 - **function description**: very simple demo to show that exudyn is correctly installed; does not require graphics; similar to Examples/myFirstExample.py
 
@@ -33,7 +34,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`xExudynConf
 (sec-demos-demo2)=
 ## Function: Demo2
 
-[`Demo2(showAll = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/demos.py#L82)
+[`Demo2(showAll = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/demos.py#L83)
 
 - **function description**: advanced demo, showing that graphics is available; similar to Examples/rigid3Dexample.py
 

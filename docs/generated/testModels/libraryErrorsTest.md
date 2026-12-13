@@ -18,7 +18,8 @@ You can view and download this file on Github: [libraryErrorsTest.py](https://gi
 #           triangle inequality, graphics.SolidOfRevolution draws for nTiles < 2, Generatrix2Polynomial warns for a
 #           roll that is not convex and not for the mecanum roll.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

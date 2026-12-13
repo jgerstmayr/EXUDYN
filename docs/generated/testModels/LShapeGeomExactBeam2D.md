@@ -16,7 +16,8 @@ You can view and download this file on Github: [LShapeGeomExactBeam2D.py](https:
 #           the element length is 0.25m, the material is steel and height is 0.05m and with 0.1m; 
 #           the L-shape is fixed at the left end to ground and a tip load of [1e6,0,0] is applied to the tip.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-03-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

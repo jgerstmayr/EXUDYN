@@ -8,7 +8,8 @@
                     - data can be copied with memcopy
                     - efficient implementation for 2D/3D case (PLANNED)
 
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2018-04-25 (generated)
 * @date			2018-04-30 (last modified)
 * @pre			Indizes of []-operator run from 0 to dataSize-1;

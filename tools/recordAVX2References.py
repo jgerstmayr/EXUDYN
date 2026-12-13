@@ -12,7 +12,8 @@
 #           python tools/recordAVX2References.py LOG             the entries from LOG
 #           python tools/recordAVX2References.py --write [LOG]   the entries written into runTestSuiteRefSol.py
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-06 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

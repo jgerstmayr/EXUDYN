@@ -18,7 +18,8 @@ You can view and download this file on Github: [flexibleBeamsFalling.py](https:/
 #           contact along each beam - where they lie between the floor and the other rod.
 #           Printed: the heights of the middles of the beams at the end and the events of exudyn.diagnostics.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

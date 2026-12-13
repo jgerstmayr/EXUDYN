@@ -18,7 +18,8 @@
 #           python tools/checkPdfLog.py --write-baseline    accept what the log has now
 #           exudev docs --pdf --check                       build the PDF and check it
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-05
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

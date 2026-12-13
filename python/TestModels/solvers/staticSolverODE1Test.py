@@ -6,7 +6,8 @@
 #           ydot = A y + f, keep their initial values; with False they are solved for the steady state
 #           y = -A^{-1} f. The ODE2 coordinate takes its static deflection in both cases.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

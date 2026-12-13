@@ -7,7 +7,8 @@
 #           evaluated into the triplets of the sparse matrix. The same functions as Python user functions return
 #           dense numpy arrays; both are solved with the sparse and with the dense linear solver and must agree.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-17
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

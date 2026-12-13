@@ -9,6 +9,9 @@
 #
 #per call: (solver time of the run - solver time of the same model without the user function) / number of calls;
 #allocations: Exudyn vectors, arrays and matrices per call (exu.special.InfoStat), not std::vector
+#
+#Author:   Johannes Gerstmayr (Maintainer / Prompting)
+#AI-use:   Implemented by Anthropic Claude Code
 import argparse
 import json
 import os

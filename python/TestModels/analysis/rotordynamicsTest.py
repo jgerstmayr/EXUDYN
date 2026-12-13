@@ -10,7 +10,8 @@
 #           the 1x line near sqrt(k/m)); ComputeStabilityThreshold against Omega_s = sqrt(k/m) (1 + ce/ci).
 #           The result is the critical speed, the threshold and two tilt frequencies, and the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

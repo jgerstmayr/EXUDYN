@@ -23,7 +23,8 @@ You can view and download this file on Github: [contactCircleCurveTest.py](https
 #               tube and the height of the center against the geometry.
 #           The result is the number of passed checks plus the velocity of (b).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -23,7 +23,8 @@ You can view and download this file on Github: [ANCFBeam3NodeTest.py](https://gi
 #               about the two axes of its cross section, against the moments of inertia of the section.
 #           The result is the number of passed checks plus the tip deflection of (a) with 3-node elements in mm.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

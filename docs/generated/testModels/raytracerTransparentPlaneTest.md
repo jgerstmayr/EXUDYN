@@ -17,7 +17,8 @@ You can view and download this file on Github: [raytracerTransparentPlaneTest.py
 #           10 of 255 is counted; the spheres and the edges of the plane are left out. The result is the number of
 #           these pixels, 0, plus the share of plane pixels in the image, rounded to two digits.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -13,7 +13,8 @@ You can view and download this file on Github: [solverExplicitODE1ODE2test.py](h
 # Details:  test model for ODE1 and ODE2 coordinates
 #           test explicit integrators
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-06-19
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

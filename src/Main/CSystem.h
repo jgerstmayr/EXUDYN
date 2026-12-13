@@ -4,7 +4,8 @@
 * @details		Details:
  				- a computational system, containing data and functions to be solved with a solver
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2018-05-17 (generated)
 * @pre			...
 *

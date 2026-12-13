@@ -16,7 +16,8 @@ You can view and download this file on Github: [implicitRungeKuttaLieGroupTest.p
 #           five methods (Radau5, #3318) against the same model with Euler parameters; the composition keeps a rotation of 1e-12 rad.
 #           The result is the number of checks that pass plus the Newton iterations per step of the five methods.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -22,7 +22,8 @@ You can view and download this file on Github: [jointForceBasicTest.py](https://
 #           (generalized-alpha with index 3 and index 2, TrapezoidalIndex2). The result is the number of failed checks
 #           plus the sum of the y components of the forces of (2), those with the markers swapped negated.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-17
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -18,7 +18,8 @@ You can view and download this file on Github: [symbolicExportTest.py](https://g
 #           random arguments; the format 'symbolic' records the same flat program again; the format 'sympy' gives the
 #           same values, if sympy is installed (it is optional), and refuses isfinite.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

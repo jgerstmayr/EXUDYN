@@ -8,12 +8,13 @@ The library is built on Denavit-Hartenberg Parameters and
 Homogeneous Transformations (HT) to describe transformations and coordinate systems
 
 - **Author**: Martin Sereinig
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2021-22-09
 
 (sec-special-velocitymanipulability)=
 ## Function: VelocityManipulability
 
-[`VelocityManipulability(robot, HT, mode)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L29)
+[`VelocityManipulability(robot, HT, mode)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L30)
 
 - **function description**: compute velocity manipulability measure for given pose (homogeneous  transformation)
 - **input**:
@@ -31,7 +32,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 (sec-special-forcemanipulability)=
 ## Function: ForceManipulability
 
-[`ForceManipulability(robot, HT, mode, singularWeight = 100)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L63)
+[`ForceManipulability(robot, HT, mode, singularWeight = 100)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L64)
 
 - **function description**: compute force manipulability measure for given pose (homogeneous  transformation)
 - **input**:
@@ -50,7 +51,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 (sec-special-stiffnessmanipulability)=
 ## Function: StiffnessManipulability
 
-[`StiffnessManipulability(robot, JointStiffness, HT, mode, singularWeight = 1000)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L104)
+[`StiffnessManipulability(robot, JointStiffness, HT, mode, singularWeight = 1000)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L105)
 
 - **function description**: compute cartesian stiffness measure for given pose (homogeneous transformation)
 - **input**:
@@ -69,7 +70,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 (sec-special-jointjacobian)=
 ## Function: JointJacobian
 
-[`JointJacobian(robot, HTJoint, HTLink)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L152)
+[`JointJacobian(robot, HTJoint, HTLink)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L153)
 
 - **function description**: compute joint jacobian for each frame for given pose (homogeneous transformation)
 - **input**:
@@ -86,7 +87,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 (sec-special-massmatrix)=
 ## Function: MassMatrix
 
-[`MassMatrix(robot, HT, jointJacobian)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L211)
+[`MassMatrix(robot, HT, jointJacobian)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L212)
 
 - **function description**: compute mass matrix from jointJacobian
 - **input**:
@@ -104,7 +105,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-special-dynamicmanipulability)=
 ## Function: DynamicManipulability
 
-[`DynamicManipulability(robot, HT, MassMatrix, Tmax, mode, singularWeight = 1000)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L245)
+[`DynamicManipulability(robot, HT, MassMatrix, Tmax, mode, singularWeight = 1000)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L246)
 
 - **function description**: compute dynamic manipulability measure for given pose (homogeneous transformation)
 - **input**:
@@ -125,7 +126,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 (sec-special-calculateallmeasures)=
 ## Function: CalculateAllMeasures
 
-[`CalculateAllMeasures(robot, robotDic, q, mode, flag = [0,0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L296)
+[`CalculateAllMeasures(robot, robotDic, q, mode, flag = [0,0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/special.py#L297)
 
 - **function description**: calculation of 4 different manipulability measures using a certain serial robot
 - **input**:

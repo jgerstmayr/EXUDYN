@@ -6,14 +6,15 @@
 The processing module supports multiple execution of EXUDYN models.
 It includes parameter variation and (genetic) optimization functionality.
 
-- **Author**: Johannes Gerstmayr, Stefan Holzinger
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (Original implementation)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-11-17 (2022-02-04 modified by Stefan Holzinger)
 - **Notes**: Parallel processing, which requires multiprocessing library, can lead to considerable speedup (measured speedup factor > 50 on 80 core machine). The progess bar during multiprocessing requires the library tqdm.
 
 (sec-processing-getversionplatformstring)=
 ## Function: GetVersionPlatformString
 
-[`GetVersionPlatformString()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L38)
+[`GetVersionPlatformString()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L39)
 
 - **function description**: internal function to return Exudyn version string, which allows to identify how results have been obtained writes something like 'Exudyn version = 1.11.158.dev1; Python3.13.15; Windows x86_64 AVX2 FLOAT64; Windows10 V10.0.19044; AMD64; Intel64 Family 6 Model 142 Stepping 10, GenuineIntel'
 - **notes**: If exudyn C++ module is not available, it outputs the Python version
@@ -22,7 +23,7 @@ It includes parameter variation and (genetic) optimization functionality.
 (sec-processing-processparameterlist)=
 ## Function: ProcessParameterList
 
-[`ProcessParameterList(parameterFunction, parameterList, useMultiProcessing, clusterHostNames = [], **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L150)
+[`ProcessParameterList(parameterFunction, parameterList, useMultiProcessing, clusterHostNames = [], **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L151)
 
 - **function description**: processes parameterFunction for given parameters in parameterList, see ParameterVariation
 - **input**:
@@ -59,7 +60,7 @@ It includes parameter variation and (genetic) optimization functionality.
 (sec-processing-parametervariation)=
 ## Function: ParameterVariation
 
-[`ParameterVariation(parameterFunction, parameters, useLogSpace = False, debugMode = False, addComputationIndex = False, useMultiProcessing = False, showProgress = True, parameterFunctionData = {}, clusterHostNames = [], numberOfThreads = None, resultsFile = '', **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L387)
+[`ParameterVariation(parameterFunction, parameters, useLogSpace = False, debugMode = False, addComputationIndex = False, useMultiProcessing = False, showProgress = True, parameterFunctionData = {}, clusterHostNames = [], numberOfThreads = None, resultsFile = '', **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L388)
 
 - **function description**: calls successively the function parameterFunction(parameterDict) with variation of parameters in given range; parameterDict is a dictionary, containing the current values of parameters, e.g., parameterDict=['mass':13, 'stiffness':12000] to be computed and returns a value or a list of values which is then stored for each parameter
 - **input**:
@@ -95,7 +96,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`dispyParame
 (sec-processing-geneticoptimization)=
 ## Function: GeneticOptimization
 
-[`GeneticOptimization(objectiveFunction, parameters, populationSize = 100, numberOfGenerations = 10, elitistRatio = 0.1, crossoverProbability = 0.25, crossoverAmount = 0.5, rangeReductionFactor = 0.7, distanceFactor = 0.1, childDistribution = "uniform", distanceFactorGenerations = -1, debugMode = False, addComputationIndex = False, useMultiProcessing = False, showProgress = True, clusterHostNames = [], parameterFunctionData = {}, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L532)
+[`GeneticOptimization(objectiveFunction, parameters, populationSize = 100, numberOfGenerations = 10, elitistRatio = 0.1, crossoverProbability = 0.25, crossoverAmount = 0.5, rangeReductionFactor = 0.7, distanceFactor = 0.1, childDistribution = "uniform", distanceFactorGenerations = -1, debugMode = False, addComputationIndex = False, useMultiProcessing = False, showProgress = True, clusterHostNames = [], parameterFunctionData = {}, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L533)
 
 - **function description**: compute minimum of given objectiveFunction
 - **input**:
@@ -139,7 +140,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOpti
 (sec-processing-minimize)=
 ## Function: Minimize
 
-[`Minimize(objectiveFunction, parameters, initialGuess = [], method = 'Nelder-Mead', tol = 1e-4, options = {}, enforceBounds = True, debugMode = False, showProgress = True, addComputationIndex = False, storeFunctionValues = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L907)
+[`Minimize(objectiveFunction, parameters, initialGuess = [], method = 'Nelder-Mead', tol = 1e-4, options = {}, enforceBounds = True, debugMode = False, showProgress = True, addComputationIndex = False, storeFunctionValues = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L908)
 
 - **function description**: Compute minimum of given objectiveFunction. This function is based on scipy.optimize.minimize() and it provides the same interface as GeneticOptimization(). Note that in special cases, you should copy this function and adapt to your needs.
 - **input**:
@@ -167,7 +168,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`minimizeExa
 (sec-processing-computesensitivities)=
 ## Function: ComputeSensitivities
 
-[`ComputeSensitivities(parameterFunction, parameters, scaledByReference = False, debugMode = False, addComputationIndex = False, useMultiProcessing = False, showProgress = True, parameterFunctionData = dict(), **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1117)
+[`ComputeSensitivities(parameterFunction, parameters, scaledByReference = False, debugMode = False, addComputationIndex = False, useMultiProcessing = False, showProgress = True, parameterFunctionData = dict(), **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1118)
 
 - **function description**: Perform a sensitivity analysis by successively calling the function parameterFunction(parameterList[i]) with a one at a time variation of parameters in the defined increments. e.g., parameterList[0] =['mass':13, 'stiffness':12000] to be computed and returns a value or a list of values which is then stored for each parameter
 - **input**:
@@ -199,7 +200,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ComputeSens
 (sec-processing-plotoptimizationresults2d)=
 ## Function: PlotOptimizationResults2D
 
-[`PlotOptimizationResults2D(parameterList, valueList, xLogScale = False, yLogScale = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1250)
+[`PlotOptimizationResults2D(parameterList, valueList, xLogScale = False, yLogScale = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1251)
 
 - **function description**: visualize results of optimization for every parameter (2D plots)
 - **input**:
@@ -216,7 +217,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOpti
 (sec-processing-plotsensitivityresults)=
 ## Function: PlotSensitivityResults
 
-[`PlotSensitivityResults(valRef, valuesSorted, sensitivity, fVar = None, strYAxis = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1309)
+[`PlotSensitivityResults(valRef, valuesSorted, sensitivity, fVar = None, strYAxis = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/processing.py#L1310)
 
 - **function description**: visualize results of Sensitivityanalyis for every parameter (2D plots)
 - **input**:

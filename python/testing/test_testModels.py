@@ -16,7 +16,8 @@
 #           pytest test_testModels.py -k ANCF         a subset by name
 #           pytest test_testModels.py -n 8            with pytest-xdist installed
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-16 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

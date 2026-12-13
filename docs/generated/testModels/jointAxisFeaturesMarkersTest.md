@@ -20,7 +20,8 @@ You can view and download this file on Github: [jointAxisFeaturesMarkersTest.py]
 #           joints. A disc on a revolute joint with axisFeatures turns twice, measured over the turns by SensorMarker
 #           with Coordinates on the joint coordinate marker and by SensorObject with RotationVector on the joint.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

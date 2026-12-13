@@ -2,7 +2,8 @@
 * @brief        The scopes of a view (#3237): the stored sensor values up to the visualization time, reduced to what
 *               the plot can show, and the layout of axes, ticks, grid, lines and legend in pixels of the window
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-04
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

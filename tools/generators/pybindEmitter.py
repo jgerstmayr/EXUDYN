@@ -16,7 +16,8 @@
 #
 # Usage:    python tools/generators/pybindEmitter.py
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2018-05-18 (created as autoGeneratePyBindings.py), 2026-09-14 (emitter)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

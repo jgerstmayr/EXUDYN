@@ -20,7 +20,8 @@ You can view and download this file on Github: [symbolicSystemExportTest.py](htt
 #           release tests (EXUDYN_TEST_COMPILE_EXPORTS=1), the numpy exports always. Run directly, the
 #           SolutionViewer shows the motion.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-15
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

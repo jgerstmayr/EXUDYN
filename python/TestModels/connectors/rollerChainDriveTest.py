@@ -12,7 +12,8 @@
 #             sprocket: the chain cannot slip, so the driven sprocket turns by z1/z2 of the driver's angle.
 #           Run alone, it shows the drive in the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

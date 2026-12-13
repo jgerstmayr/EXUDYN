@@ -2,7 +2,8 @@
 * @brief        The icons of the icon bar of the renderer (#3026): drawn by code into RGBA images when the renderer
 *               starts, kept as textures 'exudyn.icon.<name>' of the TextureStore; no files
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-10-19
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

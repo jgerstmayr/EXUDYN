@@ -8,13 +8,14 @@ This library follows mostly the algorithms of Roy Featherstone, see http://royfe
 His code is availble in MATLAB as well as described in the Springer Handbook of Robotics [Siciliano2016].
 The main formalisms are based on 6x6 matrices, so-called Plücker transformations, denoted as {ref}`T66 <T66>`, as defined by Featherstone.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2021-06-22
 
 (sec-kinematictree-masscominertia2t66)=
 ## Function: MassCOMinertia2T66
 
-[`MassCOMinertia2T66(mass, centerOfMass, inertia)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L69)
+[`MassCOMinertia2T66(mass, centerOfMass, inertia)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L70)
 
 - **function description**: convert mass, COM and inertia into 6x6 inertia matrix
 - **input**:
@@ -27,7 +28,7 @@ The main formalisms are based on 6x6 matrices, so-called Plücker transformation
 (sec-kinematictree-inertia2t66)=
 ## Function: Inertia2T66
 
-[`Inertia2T66(inertia)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L85)
+[`Inertia2T66(inertia)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L86)
 
 - **function description**: convert inertia as produced with RigidBodyInertia class into 6x6 inertia matrix (as used in KinematicTree66, Featherstone / Handbook of robotics [Siciliano2016])
 - **output**: 6x6 numpy array for further use in minimal coordinates formulation
@@ -40,7 +41,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-inertia66tomasscominertia)=
 ## Function: Inertia66toMassCOMinertia
 
-[`Inertia66toMassCOMinertia(inertia66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L103)
+[`Inertia66toMassCOMinertia(inertia66)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L104)
 
 - **function description**: convert 6x6 inertia matrix into mass, COM and inertia
 - **input**: 6x6 numpy array containing rigid body inertia according to Featherstone / Handbook of robotics [Siciliano2016]
@@ -50,7 +51,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-jointtransformmotionsubspace66)=
 ## Function: JointTransformMotionSubspace66
 
-[`JointTransformMotionSubspace66(jointType, q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L134)
+[`JointTransformMotionSubspace66(jointType, q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L135)
 
 - **function description**: return 6x6 Plücker joint transformation matrix evaluated for scalar joint coordinate q and motion subspace ('free modes' in Table 2.6 in Handbook of robotics [Siciliano2016])
 
@@ -61,7 +62,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-jointtransformmotionsubspace)=
 ## Function: JointTransformMotionSubspace
 
-[`JointTransformMotionSubspace(jointType, q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L156)
+[`JointTransformMotionSubspace(jointType, q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L157)
 
 - **function description**: return list containing rotation matrix, translation vector, rotation axis and translation axis for joint transformation
 
@@ -72,7 +73,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-crm)=
 ## Function: CRM
 
-[`CRM(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L440)
+[`CRM(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L441)
 
 - **function description**: computes cross product operator for motion from 6D vector v; CRM(v) @ m computes the cross product of v and motion m
 
@@ -80,7 +81,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-crf)=
 ## Function: CRF
 
-[`CRF(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L450)
+[`CRF(v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L451)
 
 - **function description**: computes cross product operator for force from 6D vector v; CRF(v) @ f computes the cross product of v and force f
 
@@ -95,7 +96,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree33---init--)=
 ### Class function: __init__
 
-[`__init__(self, listOfJointTypes, listOfRotations, listOfOffsets, listOfInertia3D, listOfCOM, listOfMass, listOfParents = [], gravity = [0,0,-9.81])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L176)
+[`__init__(self, listOfJointTypes, listOfRotations, listOfOffsets, listOfInertia3D, listOfCOM, listOfMass, listOfParents = [], gravity = [0,0,-9.81])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L177)
 
 - **class function description**: initialize kinematic tree
 - **input**:
@@ -112,7 +113,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree33-size)=
 ### Class function: Size
 
-[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L228)
+[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L229)
 
 - **class function description**: return number of joints, defined by size of jointTypes
 
@@ -120,7 +121,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree33-xl)=
 ### Class function: XL
 
-[`XL(self, i)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L235)
+[`XL(self, i)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L236)
 
 - **class function description**: return [A, p] containing rotation matrix and offset for joint j
 
@@ -128,7 +129,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree33-forwarddynamicscrb)=
 ### Class function: ForwardDynamicsCRB
 
-[`ForwardDynamicsCRB(self, q = [], q_t = [], torques = [], forces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L241)
+[`ForwardDynamicsCRB(self, q = [], q_t = [], torques = [], forces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L242)
 
 - **class function description**: compute forward dynamics using composite rigid body algorithm
 - **input**:
@@ -142,7 +143,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree33-computemassmatrixandforceterms)=
 ### Class function: ComputeMassMatrixAndForceTerms
 
-[`ComputeMassMatrixAndForceTerms(self, q, q_t, externalForces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L264)
+[`ComputeMassMatrixAndForceTerms(self, q, q_t, externalForces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L265)
 
 - **class function description**: compute generalized mass matrix M and generalized force terms for kinematic tree, using current state (joint) variables q and joint velocities q_t. The generalized force terms f = fGeneralized contain Coriolis and gravity if given in the kinematicTree.
 - **input**:
@@ -165,7 +166,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree66---init--)=
 ### Class function: __init__
 
-[`__init__(self, listOfJointTypes, listOfTransformations, listOfInertias, listOfParents = [], gravity = [0,0,-9.81])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L466)
+[`__init__(self, listOfJointTypes, listOfTransformations, listOfInertias, listOfParents = [], gravity = [0,0,-9.81])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L467)
 
 - **class function description**: initialize kinematic tree
 - **input**:
@@ -179,7 +180,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree66-size)=
 ### Class function: Size
 
-[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L503)
+[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L504)
 
 - **class function description**: return number of joints, defined by size of jointTypes
 
@@ -187,7 +188,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree66-xl)=
 ### Class function: XL
 
-[`XL(self, i)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L508)
+[`XL(self, i)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L509)
 
 - **class function description**: return 6D transformation of joint i, given by transformation
 
@@ -195,7 +196,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree66-forwarddynamicscrb)=
 ### Class function: ForwardDynamicsCRB
 
-[`ForwardDynamicsCRB(self, q = [], q_t = [], torques = [], forces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L514)
+[`ForwardDynamicsCRB(self, q = [], q_t = [], torques = [], forces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L515)
 
 - **class function description**: compute forward dynamics using composite rigid body algorithm
 - **input**:
@@ -209,7 +210,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree66-computemassmatrixandforceterms)=
 ### Class function: ComputeMassMatrixAndForceTerms
 
-[`ComputeMassMatrixAndForceTerms(self, q, q_t, externalForces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L537)
+[`ComputeMassMatrixAndForceTerms(self, q, q_t, externalForces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L538)
 
 - **class function description**: compute generalized mass matrix M and generalized force terms for kinematic tree, using current state (joint) variables q and joint velocities q_t. The generalized force terms f = fGeneralized contain Coriolis and gravity if given in the kinematicTree.
 - **input**:
@@ -222,7 +223,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-kinematictree-kinematictree66-addexternalforces)=
 ### Class function: AddExternalForces
 
-[`AddExternalForces(self, Xup, fvp, externalForces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L611)
+[`AddExternalForces(self, Xup, fvp, externalForces = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/kinematicTree.py#L612)
 
 - **class function description**: add action of external forces to forces fvp and return new composed vector of forces fvp
 - **input**:

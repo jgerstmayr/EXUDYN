@@ -9,7 +9,8 @@
 #
 # Usage:    python tools/generators/itemInterfaceEmitter.py [--output FILE]
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2026-09-14 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

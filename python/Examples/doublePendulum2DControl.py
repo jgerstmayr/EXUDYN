@@ -5,7 +5,8 @@
 #           This example shows jacobian settings for considering dependencies of controlled loads;
 #           This way leads to efficient and stable integration of feedback-controlled bodies
 #
-# Author:   Johannes Gerstmayr (with "help" of Bing AI)
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting; with "help" of Bing AI)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-05-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

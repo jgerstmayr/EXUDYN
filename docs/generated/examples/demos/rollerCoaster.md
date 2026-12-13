@@ -17,7 +17,8 @@ You can view and download this file on Github: [rollerCoaster.py](https://github
 #           so that the car follows the banking and its angular velocity and acceleration are continuous. The energy
 #           is kept; the joint force divided by the weight of the car is the load factor felt in it.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

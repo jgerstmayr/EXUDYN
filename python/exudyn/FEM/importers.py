@@ -5,7 +5,8 @@
 #           the deprecated reader of Abaqus nodes; the Abaqus import is in importAbaqus.py, the Ansys import in
 #           importAnsys.py.
 #
-# Author:   Johannes Gerstmayr; Stefan Holzinger (Abaqus and Ansys import utilities)
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting); Stefan Holzinger (Original co-implementation of the Abaqus and Ansys import utilities)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

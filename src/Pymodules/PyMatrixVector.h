@@ -2,7 +2,8 @@
 * @brief		binding to some Exudyn Matrix and Vector classes,
 *               especially to lists of Exudyn ConstSizeVector and ConstSizeMatrix for interaction with Python
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2022-04-24 (generated)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

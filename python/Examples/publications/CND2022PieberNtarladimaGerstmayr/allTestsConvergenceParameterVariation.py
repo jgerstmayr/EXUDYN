@@ -12,7 +12,8 @@
 #           
 #           
 #           
-# Author:   M. Pieber, K. Ntarladima, R. Winkler and J. Gerstmayr
+# Author:   M. Pieber, K. Ntarladima, R. Winkler (Original implementation) and J. Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-01-04
 # Testet with exudyn version:  1.1.71
 #

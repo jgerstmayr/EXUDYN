@@ -6,6 +6,7 @@
 #           Note: added the according dependencies for the sensors in order to improve Newton convergence
 #
 # Author:   Lukas Gerhold
+# AI-use:   Modified by Anthropic Claude Code
 # Edited:   Johannes Gerstmayr
 # Date:     2024-05-06
 #

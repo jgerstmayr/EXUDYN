@@ -20,7 +20,8 @@ You can view and download this file on Github: [restartFileTest.py](https://gith
 #           the same for the explicit RK44 solver, with springs instead of the joints. A restart file of another system raises; without a
 #           file the simulation starts at its start time.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

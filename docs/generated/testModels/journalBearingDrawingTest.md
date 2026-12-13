@@ -21,7 +21,8 @@ You can view and download this file on Github: [journalBearingDrawingTest.py](ht
 #           force through the journal axis, meeting at the journal surface on the side of the pressure.
 #           The result is the number of checks passed plus the triangle counts divided by 1e4.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

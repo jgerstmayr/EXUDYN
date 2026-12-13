@@ -19,7 +19,8 @@ You can view and download this file on Github: [solutionViewerPreStepUserFunctio
 #           function is called with the time of each shown step before it is drawn. Space starts the
 #           viewer in 'Continuous run' and stops it in 'Static'.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

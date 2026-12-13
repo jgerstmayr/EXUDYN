@@ -15,7 +15,8 @@ You can view and download this file on Github: [zoomToItemTest.py](https://githu
 #           a node, a marker and a load; an item that draws nothing returns False and leaves the view; a wrong index
 #           is refused. CTRL+A does the same for the item selected in the render window.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -14,7 +14,8 @@ You can view and download this file on Github: [mainSystemExtensionsTests.py](ht
 #           which are tested already in other functions or cannot be tested with test suite;
 #           all tests are self-contained and are included as examples for docu
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-05-19
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

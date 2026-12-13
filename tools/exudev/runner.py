@@ -16,7 +16,8 @@
 #           interpreter - the conda base, a WSL python, whatever is on PATH - and therefore uses
 #           the standard library only, with syntax that works on Python 3.8.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-18 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

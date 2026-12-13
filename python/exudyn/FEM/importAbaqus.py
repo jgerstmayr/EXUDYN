@@ -4,7 +4,8 @@
 # Details:  The import of Abaqus input files and of the matrices of *MATRIX OUTPUT: the keyword parser and the methods
 #           of FEMmodel (the mixin _AbaqusImportMixin).
 #
-# Author:   Johannes Gerstmayr; Stefan Holzinger (Abaqus import utilities)
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting); Stefan Holzinger (Original co-implementation of the Abaqus import utilities)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-03-10 (created as FEM.py), 2026-12-08 (the Abaqus import in a file of its own)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

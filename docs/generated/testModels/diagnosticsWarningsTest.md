@@ -15,7 +15,8 @@ You can view and download this file on Github: [diagnosticsWarningsTest.py](http
 #           the script, printed for the first maxPrintedEvents of each class, counted but not printed with
 #           exudyn.config.suppressWarnings, and stored up to maxReportedRecords.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

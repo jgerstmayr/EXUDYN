@@ -8,12 +8,13 @@ which return the according robot dictionary;
 the library is built on Denavit-Hartenberg Parameters and
 Homogeneous Transformations (HT) to describe transformations and coordinate systems
 
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2021-01-10
 
 (sec-models-manipulator3rsimple)=
 ## Function: Manipulator3RSimple
 
-[`Manipulator3RSimple()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L46)
+[`Manipulator3RSimple()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L47)
 
 - **function description**: generate 3R manipulator as myRobot dictionary, settings are done in function
 - **output**: myRobot dictionary
@@ -27,7 +28,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`numericalIn
 (sec-models-manipulatorfrankaemikapanda)=
 ## Function: ManipulatorFrankaEmikaPanda
 
-[`ManipulatorFrankaEmikaPanda(useDH = False, gripper = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L140)
+[`ManipulatorFrankaEmikaPanda(useDH = False, gripper = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L141)
 
 - **function description**: generate Franka Emika Panda manipulator as myRobot dictionary, settings are done in function
 - **input**:
@@ -44,7 +45,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-models-manipulatorpanda)=
 ## Function: ManipulatorPANDA
 
-[`ManipulatorPANDA()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L350)
+[`ManipulatorPANDA()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L351)
 
 - **DEPRECATED** (since 1.13.0, removed in 2029): use ManipulatorFrankaEmikaPanda
 - **function description**: the former name of ManipulatorFrankaEmikaPanda
@@ -53,7 +54,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-models-manipulatorur5)=
 ## Function: ManipulatorUR5
 
-[`ManipulatorUR5(useDH = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L359)
+[`ManipulatorUR5(useDH = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L360)
 
 - **function description**: generate UR5 manipulator as myRobot dictionary, settings are done in function
 - **input**:
@@ -69,7 +70,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robot
 (sec-models-manipulatorpuma560)=
 ## Function: ManipulatorPuma560
 
-[`ManipulatorPuma560()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L507)
+[`ManipulatorPuma560()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L508)
 
 - **function description**: generate puma560 manipulator as myRobot dictionary, settings are done in function
 - **output**: myRobot dictionary
@@ -83,7 +84,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/hu
 (sec-models-manipulatorstaublitx2-90l)=
 ## Function: ManipulatorStaubliTX2_90L
 
-[`ManipulatorStaubliTX2_90L()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L612)
+[`ManipulatorStaubliTX2_90L()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L613)
 
 - **function description**: generate the Staubli TX2-90L manipulator as robot dictionary, with the joint frames of its URDF (dhMode 'jointFrames': per link the joint type and the translation from the previous joint frame; all link frames parallel at q = 0, the arm upright); a 6R robot with a spherical wrist, for KinematicChain.InverseKinematicsAnalytic
 - **output**: robot dictionary for LinkDict2Robot
@@ -96,7 +97,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-models-manipulatorur10)=
 ## Function: ManipulatorUR10
 
-[`ManipulatorUR10()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L666)
+[`ManipulatorUR10()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L667)
 
 - **function description**: generate the UR10 manipulator as robot dictionary, with the joint frames and the parameters of its URDF
 - **output**: robot dictionary for LinkDict2Robot
@@ -106,7 +107,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-models-manipulatorkukalbriiwa14)=
 ## Function: ManipulatorKukaLBRiiwa14
 
-[`ManipulatorKukaLBRiiwa14()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L710)
+[`ManipulatorKukaLBRiiwa14()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L711)
 
 - **function description**: generate the KUKA LBR iiwa 14 R820, a 7-axis manipulator, as robot dictionary, with the joint frames and limits of its URDF
 - **output**: robot dictionary for LinkDict2Robot
@@ -116,7 +117,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-models-quadrupedanymalb)=
 ## Function: QuadrupedANYmalB
 
-[`QuadrupedANYmalB()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L758)
+[`QuadrupedANYmalB()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L759)
 
 - **function description**: generate the ANYmal B, a quadruped robot, as robot dictionary, a tree with 12 joints, with the joint frames and the parameters of its URDF
 - **output**: robot dictionary for LinkDict2Robot; the link dicts have their parent; 'baseInertia' is the inertia of the base for a floating base
@@ -129,7 +130,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/qu
 (sec-models-linkdict2robot)=
 ## Function: LinkDict2Robot
 
-[`LinkDict2Robot(robotLinkDict, robotClass = None, initialConfiguration = None, friction = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L825)
+[`LinkDict2Robot(robotLinkDict, robotClass = None, initialConfiguration = None, friction = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L826)
 
 - **function description**: generate serial manipulator as robotClass object from robotLinkDict
 - **input**:
@@ -148,7 +149,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 (sec-models-linkdictmoddhkk2robot)=
 ## Function: LinkDictModDHKK2Robot
 
-[`LinkDictModDHKK2Robot(robotLinkDict, robotClass = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L939)
+[`LinkDictModDHKK2Robot(robotLinkDict, robotClass = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/models.py#L940)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use LinkDict2Robot
 - **function description**: special test function to generate serial manipulator as robotClass object from robotLinkDict using inertia parameters defined in stdDH coordinates, but creating robot from modDHKK; will be ERASED in future

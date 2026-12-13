@@ -25,7 +25,8 @@ You can view and download this file on Github: [contactCurveCurveFrictionTest.py
 #               same motion as with the built-in law.
 #           The result is the number of passed checks plus the sliding distance of (a).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -22,6 +22,8 @@
 #
 # Contents: VSettingsGeneral, VSettingsContourAdvanced, VSettingsContour, VSettingsNodes, VSettingsBeams, VSettingsShells, ...
 #
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

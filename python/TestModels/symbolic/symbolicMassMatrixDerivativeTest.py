@@ -9,7 +9,8 @@
 #           Jacobian of the system, and once the Jacobian without the term, as Exudyn has it; mbs.SolveDynamic for
 #           comparison. All three give the same solution; the Newton iterations show the effect.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-02
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

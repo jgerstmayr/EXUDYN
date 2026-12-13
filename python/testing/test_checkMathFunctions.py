@@ -4,7 +4,8 @@
 # Details:  tools/checkMathFunctions.py refuses a call of the library's math functions in the C++ code, which would
 #           escape the switch EXUDYN_PORTABLE_MATH, and a 'using namespace EM;' in a header (#2953); the sources pass.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-10 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or
 #           modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

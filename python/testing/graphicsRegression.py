@@ -24,7 +24,8 @@
 #           of the default and, per variant, only the groups that differ from it, so that thirty
 #           settings on one model stay a file of the size of one: CheckVariantsAgainstReference.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-27
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

@@ -8,13 +8,14 @@ and the curve markers take, one row per segment - screw segments (lines, circula
 segments from Hermite data, quintic transitions between two curves, and C2 cubic and C4 quintic splines
 through points, with a rotation-minimizing director.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-11-22
 
 (sec-curves-curvematrix)=
 ## Function: CurveMatrix
 
-[`CurveMatrix(segments)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L55)
+[`CurveMatrix(segments)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L56)
 
 - **function description**: the matrix of a curve from its segments, one row per segment as PolynomialSegment, ScrewSegment, ... return them, padded with zeros to the longest row; the curve markers and exudyn.cUtilities.Curve take it
 - **input**:
@@ -28,7 +29,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexibleBea
 (sec-curves-curvestate)=
 ## Function: CurveState
 
-[`CurveState(segments, s = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L75)
+[`CurveState(segments, s = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L76)
 
 - **function description**: the curve at the curve parameter s (default: its end), evaluated with the segment that contains s, as the dict of exudyn.cUtilities.Curve.Evaluate: 'position' (r, r', r'', r''' by s), 'frame', 'frame_s', 'curvature', 'curvature_s'; for chaining segments and for TransitionSegment
 - **input**:
@@ -43,7 +44,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/rolle
 (sec-curves-polynomialsegment)=
 ## Function: PolynomialSegment
 
-[`PolynomialSegment(controlPoints, directorPoints, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L92)
+[`PolynomialSegment(controlPoints, directorPoints, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L93)
 
 - **function description**: the row of a polynomial segment in Bernstein form, cubic or quintic
 - **input**:
@@ -56,7 +57,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/rolle
 (sec-curves-screwsegment)=
 ## Function: ScrewSegment
 
-[`ScrewSegment(position, rotationMatrix, curvature, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L113)
+[`ScrewSegment(position, rotationMatrix, curvature, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L114)
 
 - **function description**: the row of a screw segment: the frame R(s) = R0 exp(s omega~) along the unit tangent R(s) e_x, exact in position, frame, curvature and torsion
 - **input**:
@@ -70,7 +71,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/rolle
 (sec-curves-linesegment)=
 ## Function: LineSegment
 
-[`LineSegment(start, end, normal = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L135)
+[`LineSegment(start, end, normal = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L136)
 
 - **function description**: the row of a straight segment from start to end, a screw segment without curvature
 - **input**:
@@ -86,7 +87,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexibleBea
 (sec-curves-arcsegment)=
 ## Function: ArcSegment
 
-[`ArcSegment(start, tangent, normal, radius, angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L150)
+[`ArcSegment(start, tangent, normal, radius, angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L151)
 
 - **function description**: the row of a circular arc, a screw segment
 - **input**:
@@ -104,7 +105,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/flexB
 (sec-curves-helixsegment)=
 ## Function: HelixSegment
 
-[`HelixSegment(start, tangent, normal, curvature, torsion, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L167)
+[`HelixSegment(start, tangent, normal, curvature, torsion, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L168)
 
 - **function description**: the row of a helix, a screw segment with constant curvature and torsion
 - **input**:
@@ -123,7 +124,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 (sec-curves-hermitesegment)=
 ## Function: HermiteSegment
 
-[`HermiteSegment(position0, position1, tangent0, tangent1, length = None, secondDerivative0 = None, secondDerivative1 = None, director0 = None, director1 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L191)
+[`HermiteSegment(position0, position1, tangent0, tangent1, length = None, secondDerivative0 = None, secondDerivative1 = None, director0 = None, director1 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L192)
 
 - **function description**: the row of a polynomial segment from Hermite data at its ends: cubic from the positions and the first derivatives by s, quintic with the second derivatives as well; the director interpolated linearly between director0 and director1
 - **input**:
@@ -145,7 +146,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-transitionsegment)=
 ## Function: TransitionSegment
 
-[`TransitionSegment(state0, state1, length = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L228)
+[`TransitionSegment(state0, state1, length = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L229)
 
 - **function description**: the row of a quintic segment from the end of one curve to the start of another with the same position, tangent and curvature at both ends (the role of the clothoid in track design), so that the curve stays C2 from a line into an arc; the director from the normals of the frames
 - **input**:
@@ -161,7 +162,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 (sec-curves-rotationminimizingdirectors)=
 ## Function: RotationMinimizingDirectors
 
-[`RotationMinimizingDirectors(positions, tangents, normal0 = None, closed = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L245)
+[`RotationMinimizingDirectors(positions, tangents, normal0 = None, closed = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L246)
 
 - **function description**: the rotation-minimizing frame along points of a curve by the double reflection of Wang et al. (2008): the normal of each point from the previous one, without rotation about the tangent
 - **input**:
@@ -175,7 +176,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 (sec-curves-splinecurve)=
 ## Function: SplineCurve
 
-[`SplineCurve(points, degree = 3, closed = False, directors = None, normal0 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L327)
+[`SplineCurve(points, degree = 3, closed = False, directors = None, normal0 = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L328)
 
 - **function description**: the matrix of a spline through points: cubic (degree=3), C2, or quintic (degree=5), C4, with the curve parameter s the length of the chords between the points (close to the arc length); an open curve with the natural ends (the derivatives from (degree+1)/2 to degree-1 zero at both ends), a closed curve periodic
 - **input**:
@@ -214,7 +215,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder---init--)=
 ### Class function: __init__
 
-[`__init__(self, position = [0, 0, 0], rotationMatrix = None, tangent = [1, 0, 0], up = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L422)
+[`__init__(self, position = [0, 0, 0], rotationMatrix = None, tangent = [1, 0, 0], up = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L423)
 
 - **class function description**: the builder at the start of the curve
 - **input**:
@@ -227,7 +228,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-line)=
 ### Class function: Line
 
-[`Line(self, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L464)
+[`Line(self, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L465)
 
 - **class function description**: a straight piece of length along the current tangent
 
@@ -235,7 +236,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-twist)=
 ### Class function: Twist
 
-[`Twist(self, angle, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L469)
+[`Twist(self, angle, length)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L470)
 
 - **class function description**: a straight piece of length along which the director turns by angle (radians) about the tangent
 
@@ -243,7 +244,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-arc)=
 ### Class function: Arc
 
-[`Arc(self, radius, angle, bank = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L474)
+[`Arc(self, radius, angle, bank = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L475)
 
 - **class function description**: a circular arc of radius and angle (radians), towards the director turned by bank (radians) about the tangent: bank 0 bends towards n, pi/2 towards b = t x n (with up = z: to the right), -pi/2 to the left; the frame turns with the arc, without twist
 
@@ -251,7 +252,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-helix)=
 ### Class function: Helix
 
-[`Helix(self, radius, pitch, turns, bank = 0., rightHanded = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L481)
+[`Helix(self, radius, pitch, turns, bank = 0., rightHanded = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L482)
 
 - **class function description**: a helix of radius and pitch (the rise per turn) with turns turns, starting along the current tangent, its axis on the side of the director turned by bank; the director of the helix is its principal normal (the frame of the screw), towards the axis
 
@@ -259,7 +260,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-transition)=
 ### Class function: Transition
 
-[`Transition(self, length, radius = None, bank = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L492)
+[`Transition(self, length, radius = None, bank = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L493)
 
 - **class function description**: a quintic piece of length from the current curvature to the curvature 1/radius (None: a straight end) towards the director turned by bank, the curvature changing linearly along it as in a clothoid; it joins a line and an arc with continuous curvature (C2)
 
@@ -267,7 +268,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-points)=
 ### Class function: Points
 
-[`Points(self, points, frames = None, twist = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L545)
+[`Points(self, points, frames = None, twist = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L546)
 
 - **class function description**: a C2 quintic spline from the current position through points; the tangent and the second derivative at each point from the circle through it and its neighbours, so that circles and lines are kept to round-off; the curve parameter close to the arc length
 - **input**:
@@ -280,7 +281,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-function)=
 ### Class function: Function
 
-[`Function(self, r, t0, t1, tolerance = 1e-6, twist = 0., maxSegments = 4096)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L602)
+[`Function(self, r, t0, t1, tolerance = 1e-6, twist = 0., maxSegments = 4096)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L603)
 
 - **class function description**: a curve r(t) for t from t0 to t1, as a C2 quintic spline whose curve parameter is the arc length: the points at equal arc length, with the tangent and the curvature of r there; the number of segments doubled until the largest deviation from r at the middles of the segments is below tolerance, which deviations then records; the curve is moved so that r(t0) lies at the current position, and it should start along the current tangent for a smooth joint
 - **input**:
@@ -296,7 +297,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-close)=
 ### Class function: Close
 
-[`Close(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L674)
+[`Close(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L675)
 
 - **class function description**: a quintic piece from the current position back to the start, with the tangents, curvatures and directors of both ends, so that the curve is closed and C2 at the start (for a C1 start, the start of the first piece)
 
@@ -304,7 +305,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-segments)=
 ### Class function: Segments
 
-[`Segments(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L692)
+[`Segments(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L693)
 
 - **class function description**: the matrix of the segments, for the curve markers, cUtilities.Curve and GenerateBeamElementsAlongCurve
 
@@ -312,7 +313,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-length)=
 ### Class function: Length
 
-[`Length(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L697)
+[`Length(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L698)
 
 - **class function description**: the curve parameter at the end, the sum of the lengths of the segments
 
@@ -320,7 +321,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 (sec-curves-curvebuilder-state)=
 ### Class function: State
 
-[`State(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L701)
+[`State(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/curves.py#L702)
 
 - **class function description**: the position, the frame and the second derivative by the arc length at the current end of the curve
 

@@ -11,7 +11,8 @@
 #           bodies jump, and, run directly for 2 s, they come nearly to rest (spheres and cylinders roll on). As a test only the first 0.4 s are computed, through the
 #           pulse and the first impacts. Run directly, the SolutionViewer shows the table with the contact forces.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

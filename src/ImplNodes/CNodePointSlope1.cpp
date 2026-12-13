@@ -1,7 +1,8 @@
 /** ***********************************************************************************************
 * @brief		Implementation for NodePointSlope1
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2019-06-15 (generated)
 * @pre			...
 *

@@ -15,7 +15,8 @@ You can view and download this file on Github: [gridGeomExactBeam2D.py](https://
 # Model:    Planar model of beams arranged at grid (horizontal and vertical lines), rigidly connected;
 #           The grid has a size of 16 elements in x-direction and 4 elements in y-direction.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-03-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

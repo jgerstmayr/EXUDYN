@@ -5,12 +5,13 @@
 
 The utilities contains general helper functions for the robotics module: the lidar sensors
 
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2023-04-15
 
 (sec-utilities-addlidar)=
 ## Function: AddLidar
 
-[`AddLidar(mbs, generalContactIndex, positionOrMarker, minDistance = 0, maxDistance = 1e7, cylinderRadius = 0, lineLength = 1, numberOfSensors = 100, angleStart = 0, angleEnd = 2*np.pi, inclination = 0, rotation = np.eye(3), selectedTypeIndex = exudyn.ContactTypeIndex.IndexEndOfEnumList, storeInternal = False, fileName = '', measureVelocity = False, addGraphicsObject = True, drawDisplaced = True, color = [1.0, 0.0, 0.0, 1.0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L25)
+[`AddLidar(mbs, generalContactIndex, positionOrMarker, minDistance = 0, maxDistance = 1e7, cylinderRadius = 0, lineLength = 1, numberOfSensors = 100, angleStart = 0, angleEnd = 2*np.pi, inclination = 0, rotation = np.eye(3), selectedTypeIndex = exudyn.ContactTypeIndex.IndexEndOfEnumList, storeInternal = False, fileName = '', measureVelocity = False, addGraphicsObject = True, drawDisplaced = True, color = [1.0, 0.0, 0.0, 1.0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L26)
 
 - **function description**: Function to add many distance sensors to represent Lidar; sensors can be either placed on absolute position or attached to rigid body marker
 - **input**:
@@ -42,7 +43,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-utilities-getroboticstoolboxinternalmodel)=
 ## Function: GetRoboticsToolboxInternalModel
 
-[`GetRoboticsToolboxInternalModel(*args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L89)
+[`GetRoboticsToolboxInternalModel(*args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L90)
 
 - **DEPRECATED** (since 1.13.0, removed in 2029): use robotics.urdfImport.GetRoboticsToolboxInternalModel
 - **function description**: moved to exudyn.robotics.urdfImport
@@ -54,7 +55,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-utilities-loadurdfrobot)=
 ## Function: LoadURDFrobot
 
-[`LoadURDFrobot(*args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L94)
+[`LoadURDFrobot(*args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L95)
 
 - **DEPRECATED** (since 1.13.0, removed in 2029): use robotics.urdfImport.LoadURDFrobot
 - **function description**: moved to exudyn.robotics.urdfImport
@@ -66,7 +67,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-utilities-geturdfrobotdata)=
 ## Function: GetURDFrobotData
 
-[`GetURDFrobotData(*args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L99)
+[`GetURDFrobotData(*args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/utilities.py#L100)
 
 - **DEPRECATED** (since 1.13.0, removed in 2029): use robotics.urdfImport.GetURDFrobotData
 - **function description**: moved to exudyn.robotics.urdfImport

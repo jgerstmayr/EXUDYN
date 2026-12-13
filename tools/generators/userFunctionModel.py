@@ -21,7 +21,8 @@
 # Usage:    from userFunctionModel import ReadUserFunction
 #           python tools/generators/userFunctionModel.py     #read every user function and print it
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-25 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

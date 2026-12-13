@@ -2,7 +2,8 @@
 * @class        CSensor
 * @brief        A sensor is used to measure output variables of nodes, objects and markers
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use       Modified by Anthropic Claude Code
 * @date         2020-01-22 (generated)
 * @date         2020-01-22 (generated)
 *

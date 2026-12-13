@@ -6,7 +6,8 @@
 The full floating frame of reference formulation with Python user functions (ObjectFFRFinterface), the
 research file of exudyn.FEM.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
 
 (sec-module-fem-class-objectffrfinterface)=
@@ -18,7 +19,7 @@ research file of exudyn.FEM.
 (sec-fem-objectffrfinterface---init--)=
 ### Class function: __init__
 
-[`__init__(self, femInterface)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L31)
+[`__init__(self, femInterface)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L32)
 
 - **class function description**: initialize ObjectFFRFinterface with FEMmodel class initializes the ObjectFFRFinterface with nodes, modes, surface description and systemmatrices from FEMmodel data is then transfered to mbs object with classFunction AddObjectFFRF(...)
 
@@ -26,7 +27,7 @@ research file of exudyn.FEM.
 (sec-fem-objectffrfinterface-addobjectffrf)=
 ### Class function: AddObjectFFRF
 
-[`AddObjectFFRF(self, exu, mbs, positionRef = (0,0,0), eulerParametersRef = (1,0,0,0), initialVelocity = (0,0,0), initialAngularVelocity = (0,0,0), gravity = (0,0,0), constrainRigidBodyMotion = True, massProportionalDamping = 0, stiffnessProportionalDamping = 0, color = (0.1,0.9,0.1,1.))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L69)
+[`AddObjectFFRF(self, exu, mbs, positionRef = (0,0,0), eulerParametersRef = (1,0,0,0), initialVelocity = (0,0,0), initialAngularVelocity = (0,0,0), gravity = (0,0,0), constrainRigidBodyMotion = True, massProportionalDamping = 0, stiffnessProportionalDamping = 0, color = (0.1,0.9,0.1,1.))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L70)
 
 - **class function description**: add according nodes, objects and constraints for FFRF object to MainSystem mbs; the reference frame is a NodeRigidBodyEP (Euler parameters); ObjectFFRF also takes a frame node on Tait-Bryan angles (NodeRigidBodyRxyz), added by hand
 - **input**:
@@ -44,7 +45,7 @@ research file of exudyn.FEM.
 (sec-fem-objectffrfinterface-ufforce)=
 ### Class function: UFforce
 
-[`UFforce(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L173)
+[`UFforce(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L174)
 
 - **class function description**: optional forceUserFunction for ObjectFFRF (per default, this user function is ignored)
 
@@ -52,7 +53,7 @@ research file of exudyn.FEM.
 (sec-fem-objectffrfinterface-ufmassgenericode2)=
 ### Class function: UFmassGenericODE2
 
-[`UFmassGenericODE2(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L220)
+[`UFmassGenericODE2(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L221)
 
 - **class function description**: optional massMatrixUserFunction for ObjectFFRF (per default, this user function is ignored)
 

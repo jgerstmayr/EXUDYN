@@ -15,6 +15,7 @@ You can view and download this file on Github: [mobileMecanumWheelRobotWithLidar
 #           Lidar data into global frame. 
 #
 # Author:   Peter Manzl
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-04-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

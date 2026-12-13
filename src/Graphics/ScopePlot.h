@@ -2,7 +2,8 @@
 * @brief        The scopes of a view (#3237): stored sensor values plotted in a region of the render window, built as
 *               one list of rectangles, lines and texts in pixels of the window, which OpenGL and the raytracer draw
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-04
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

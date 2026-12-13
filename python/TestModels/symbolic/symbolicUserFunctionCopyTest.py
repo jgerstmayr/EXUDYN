@@ -6,7 +6,8 @@
 #           and computes the same motion. A mass on a spring, driven by a load whose user function
 #           is symbolic; the result is the position of the copy after 1 s, which equals the original.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

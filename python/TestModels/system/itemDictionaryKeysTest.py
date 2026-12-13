@@ -8,7 +8,8 @@
 #           in their dictionary - the type key, name, the parameters, the visualization parameters 'V...' - is
 #           accepted, for every item type, and so is a former name of a parameter.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

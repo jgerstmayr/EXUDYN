@@ -5,14 +5,15 @@
 
 Beam utility functions, e.g. for creation of sequences of straight or curved beams.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2022-01-30 (created)
 - **Notes**: For a list of plot colors useful for matplotlib, see also utilities.PlotLineCode(...)
 
 (sec-beams-generatestraightlineancfcable2d)=
 ## Function: GenerateStraightLineANCFCable2D
 
-[`GenerateStraightLineANCFCable2D(mbs, positionOfNode0, positionOfNode1, numberOfElements, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0,0], fixedConstraintsNode1 = [0,0,0,0], nodeNumber0 = -1, nodeNumber1 = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L33)
+[`GenerateStraightLineANCFCable2D(mbs, positionOfNode0, positionOfNode1, numberOfElements, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0,0], fixedConstraintsNode1 = [0,0,0,0], nodeNumber0 = -1, nodeNumber1 = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L34)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use beams.GenerateBeamElementsAlongLine
 - **function description**: generate 2D ANCF cable elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal constraints
@@ -41,7 +42,7 @@ Beam utility functions, e.g. for creation of sequences of straight or curved bea
 (sec-beams-generatestraightlineancfcable)=
 ## Function: GenerateStraightLineANCFCable
 
-[`GenerateStraightLineANCFCable(mbs, positionOfNode0, positionOfNode1, numberOfElements, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0, 0,0,0], fixedConstraintsNode1 = [0,0,0, 0,0,0], nodeNumber0 = -1, nodeNumber1 = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L69)
+[`GenerateStraightLineANCFCable(mbs, positionOfNode0, positionOfNode1, numberOfElements, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0, 0,0,0], fixedConstraintsNode1 = [0,0,0, 0,0,0], nodeNumber0 = -1, nodeNumber1 = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L70)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use beams.GenerateBeamElementsAlongLine
 - **function description**: generate 3D ANCF cable elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal constraints
@@ -69,7 +70,7 @@ Beam utility functions, e.g. for creation of sequences of straight or curved bea
 (sec-beams-generatebeamelementsalongline)=
 ## Function: GenerateBeamElementsAlongLine
 
-[`GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfElements, beamTemplate = None, gravity = [0,0,0], groundConstraintsStart = None, groundConstraintsEnd = None, nodeNumberStart = None, nodeNumberEnd = None, EI = None, EA = None, GA = None, axisY = None, nodeType = exudyn.NodeType.RotationEulerParameters, beamSection = None, beamType = 'ObjectANCFBeam')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L140)
+[`GenerateBeamElementsAlongLine(mbs, positionStart, positionEnd, numberOfElements, beamTemplate = None, gravity = [0,0,0], groundConstraintsStart = None, groundConstraintsEnd = None, nodeNumberStart = None, nodeNumberEnd = None, EI = None, EA = None, GA = None, axisY = None, nodeType = exudyn.NodeType.RotationEulerParameters, beamSection = None, beamType = 'ObjectANCFBeam')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L141)
 
 - **function description**: create beam elements of any beam type along a straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal ground constraints
 - **input**:
@@ -121,7 +122,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
 (sec-beams-generatebeamelementsalongcurve)=
 ## Function: GenerateBeamElementsAlongCurve
 
-[`GenerateBeamElementsAlongCurve(mbs, curve, beamTemplate = None, numberOfElements = None, globalElementMaxLength = None, nodesAtJoints = True, closed = None, nodeType = exudyn.NodeType.RotationEulerParameters, gravity = [0,0,0], groundConstraintsStart = None, groundConstraintsEnd = None, addCurveMarker = False, beamSection = None, beamType = 'ObjectANCFBeam')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L279)
+[`GenerateBeamElementsAlongCurve(mbs, curve, beamTemplate = None, numberOfElements = None, globalElementMaxLength = None, nodesAtJoints = True, closed = None, nodeType = exudyn.NodeType.RotationEulerParameters, gravity = [0,0,0], groundConstraintsStart = None, groundConstraintsEnd = None, addCurveMarker = False, beamSection = None, beamType = 'ObjectANCFBeam')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L280)
 
 - **function description**: create beam elements of any beam type along a curve of exudyn.curves; the nodes lie on the curve with its frame [t, n, b] as the frame of the cross section (n the local y-axis); the curved reference configuration is stress-free: the ANCF elements get strainIsRelativeToReference = 1, ObjectBeamGeometricallyExact2D includeReferenceRotations = True and the reference curvature of its element (the 2-node element the length of its chord; the quadratic axis of the 3-node element follows the curve to a small strain), and ObjectBeamGeometricallyExact takes its nodes as reference anyway
 - **input**:
@@ -169,7 +170,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 (sec-beams-generatestraightbeam)=
 ## Function: GenerateStraightBeam
 
-[`GenerateStraightBeam(mbs, positionOfNode0, positionOfNode1, numberOfElements, beamTemplate, gravity = [0,0,0], fixedConstraintsNode0 = None, fixedConstraintsNode1 = None, nodeNumber0 = -1, nodeNumber1 = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L436)
+[`GenerateStraightBeam(mbs, positionOfNode0, positionOfNode1, numberOfElements, beamTemplate, gravity = [0,0,0], fixedConstraintsNode0 = None, fixedConstraintsNode1 = None, nodeNumber0 = -1, nodeNumber1 = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L437)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use beams.GenerateBeamElementsAlongLine
 - **function description**: generic function to create beam elements along straight line given by two points; applies discretization (numberOfElements) and may apply gravity as well as nodal constraints
@@ -213,7 +214,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 (sec-beams-generatecirculararcancfcable2d)=
 ## Function: GenerateCircularArcANCFCable2D
 
-[`GenerateCircularArcANCFCable2D(mbs, positionOfNode0, radius, startAngle, arcAngle, numberOfElements, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0,0], fixedConstraintsNode1 = [0,0,0,0], nodeNumber0 = -1, nodeNumber1 = -1, setCurvedReferenceConfiguration = True, verboseMode = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L484)
+[`GenerateCircularArcANCFCable2D(mbs, positionOfNode0, radius, startAngle, arcAngle, numberOfElements, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0,0], fixedConstraintsNode1 = [0,0,0,0], nodeNumber0 = -1, nodeNumber1 = -1, setCurvedReferenceConfiguration = True, verboseMode = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L485)
 
 - **function description**: generate cable elements along circular arc with given start point, radius, start angle (measured relative to $x$-axis, in positive rotation sense) and angle of arc
 - **input**:
@@ -240,7 +241,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFbeltDri
 (sec-beams-createreevingcurve)=
 ## Function: CreateReevingCurve
 
-[`CreateReevingCurve(circleList, drawingLinesPerCircle = 64, numberOfANCFnodes = -1, removeLastLine = False, removeFirstLine = False, radialOffset = 0., closedCurve = False, graphicsElementsPerCircle = 64, graphicsNodeSize = 0, colorCircles = [0.,0.5,1.,1.], colorLines = [1.,0.5,0.,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L631)
+[`CreateReevingCurve(circleList, drawingLinesPerCircle = 64, numberOfANCFnodes = -1, removeLastLine = False, removeFirstLine = False, radialOffset = 0., closedCurve = False, graphicsElementsPerCircle = 64, graphicsNodeSize = 0, colorCircles = [0.,0.5,1.,1.], colorLines = [1.,0.5,0.,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L632)
 
 - **function description**: CreateReevingCurve for creating the geometry of a reeving system based on circles with radius and left/right side of passing the circles; left/right is seen in the direction passing from one to the next circle
 - **input**:
@@ -281,7 +282,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-beams-pointsandslopes2ancfcable2d)=
 ## Function: PointsAndSlopes2ANCFCable2D
 
-[`PointsAndSlopes2ANCFCable2D(mbs, ancfPointsSlopes, elementLengths, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0,0], fixedConstraintsNode1 = [0,0,0,0], firstNodeIsLastNode = True, elementCurvatures = [], graphicsSizeConstraints = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L877)
+[`PointsAndSlopes2ANCFCable2D(mbs, ancfPointsSlopes, elementLengths, cableTemplate, massProportionalLoad = [0,0,0], fixedConstraintsNode0 = [0,0,0,0], fixedConstraintsNode1 = [0,0,0,0], firstNodeIsLastNode = True, elementCurvatures = [], graphicsSizeConstraints = -1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L878)
 
 - **function description**: Create nodes and ANCFCable2D elements in MainSystem mbs from a given set of nodes, elements lengths and a template for the cable, based on output of function CreateReevingCurve(...); function works similar to GenerateStraightLineANCFCable2D, but for arbitrary geometry (curved elements); optionally add loads and constraints
 - **input**:
@@ -304,7 +305,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-beams-generateslidingjoint)=
 ## Function: GenerateSlidingJoint
 
-[`GenerateSlidingJoint(mbs, cableObjectList, markerBodyPositionOfSlidingBody, localMarkerIndexOfStartCable = 0, slidingCoordinateStartPosition = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L976)
+[`GenerateSlidingJoint(mbs, cableObjectList, markerBodyPositionOfSlidingBody, localMarkerIndexOfStartCable = 0, slidingCoordinateStartPosition = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L977)
 
 - **function description**: generate a sliding joint from a list of cables, marker to a sliding body, etc.
 - **output**: returns the sliding joint object
@@ -316,7 +317,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
 (sec-beams-generatealeslidingjoint)=
 ## Function: GenerateAleSlidingJoint
 
-[`GenerateAleSlidingJoint(mbs, cableObjectList, markerBodyPositionOfSlidingBody, AleNode, localMarkerIndexOfStartCable = 0, AleSlidingOffset = 0, activeConnector = True, penaltyStiffness = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L1006)
+[`GenerateAleSlidingJoint(mbs, cableObjectList, markerBodyPositionOfSlidingBody, AleNode, localMarkerIndexOfStartCable = 0, AleSlidingOffset = 0, activeConnector = True, penaltyStiffness = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/beams.py#L1007)
 
 - **function description**: generate an ALE sliding joint from a list of cables, marker to a sliding body, etc.
 - **output**: returns the sliding joint object

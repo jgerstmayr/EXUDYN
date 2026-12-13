@@ -9,7 +9,8 @@
 #           give their attributes; GetItemDict() gives the dict of mbs.GetMaterial. Bound to exu.MaterialIndex by
 #           @extends, installed in mainSystemExtensions.py.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04 (created)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -10,7 +10,8 @@
 #           by the compiler of setuptools; CompiledSystem loads an export - the compiled library by ctypes, or the numpy
 #           file - as a SymbolicSystemBase, on which the solvers of exudyn.symbolics.solvers run.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-15 (created)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

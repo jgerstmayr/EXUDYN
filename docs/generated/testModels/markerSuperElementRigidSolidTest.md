@@ -22,7 +22,8 @@ You can view and download this file on Github: [markerSuperElementRigidSolidTest
 #           solution in load steps. Run directly, it runs several rotations up to 2.5 rad with the full mesh and
 #           shows the bent cantilever in the renderer; the test suite runs a coarse mesh at 1 rad.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-20
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

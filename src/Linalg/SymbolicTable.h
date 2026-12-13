@@ -9,7 +9,8 @@
 				- the forward derivative of one operation, shared by FlatProgram and SymbolicProgram
 				- design: docs/dev/design/symbolicSystem.md section 12.7, R1; the expression tree stays for the recording
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use		Implemented by Anthropic Claude Code
 * @date			2026-10-29
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 * @note			Bug reports, support and further information:

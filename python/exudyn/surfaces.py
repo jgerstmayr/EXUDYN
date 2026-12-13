@@ -5,7 +5,8 @@
 #           exudyn.cUtilities.Surface and the surface markers take, one row per patch - planes, parts of cylinders, of
 #           ellipsoids and spheres, exact, Bezier patches, and the smooth Gregory triangles over a triangle mesh.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-26
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

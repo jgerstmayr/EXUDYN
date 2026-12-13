@@ -18,7 +18,8 @@
 *				- the user (a joint, a contact) keeps the segment as a state and switches it after the Newton iteration
 *				  with SwitchSegment, never inside it (internals/curves.md section 5)
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use		Implemented by Anthropic Claude Code
 * @date			2026-11-22
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

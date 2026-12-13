@@ -15,13 +15,14 @@ one-pass derivatives of the dense product to the bit (#3199).
 IfThenElse, a branch decided by the type of its condition: exudyn.symbolic.IfThenElse for a symbolic one,
 a Python if for a number, so that a condition known at the recording records only its branch (#3203).
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-11-01 (created)
 
 (sec-utilities-sampletime)=
 ## Function: SampleTime
 
-[`SampleTime(t, period, offset = 0., functions = exudyn.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L33)
+[`SampleTime(t, period, offset = 0., functions = exudyn.symbolic)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L34)
 
 - **function description**: the discrete time of the samples at offset + k*period: the last sampling instant at or before t, offset + period*floor((t - offset)/period), with a tolerance of 1e-12 period, so that a time computed as k*h with a step size h that divides the period counts as its sampling instant
 - **input**:
@@ -46,7 +47,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`genericDAED
 (sec-utilities-noisetable)=
 ## Function: NoiseTable
 
-[`NoiseTable(step, length, seed = 0, amplitude = 1., distribution = 'uniform', outside = 'periodic')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L75)
+[`NoiseTable(step, length, seed = 0, amplitude = 1., distribution = 'uniform', outside = 'periodic')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L76)
 
 - **function description**: the exudyn.symbolic.LookupTable of Noise: round(length/step) random values of numpy.random.default_rng(seed) at the times i*step, linearly interpolated; the same values for the same arguments, in every run, step size, Newton iteration and order of evaluation; created once for each set of arguments
 - **input**:
@@ -65,7 +66,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicLoo
 (sec-utilities-noise)=
 ## Function: Noise
 
-[`Noise(t, step, length, seed = 0, amplitude = 1., distribution = 'uniform', outside = 'periodic')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L97)
+[`Noise(t, step, length, seed = 0, amplitude = 1., distribution = 'uniform', outside = 'periodic')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L98)
 
 - **function description**: a random signal of the time t, the value of NoiseTable(step, length, seed, amplitude, distribution, outside) at t: repeatable for each time, continuous and piecewise linear between the random values; held between samples by Noise(SampleTime(t, period), ...)
 - **input**:
@@ -93,7 +94,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicLoo
 (sec-utilities-ifthenelse)=
 ## Function: IfThenElse
 
-[`IfThenElse(condition, ifTrue, ifFalse)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L121)
+[`IfThenElse(condition, ifTrue, ifFalse)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L122)
 
 - **function description**: ifTrue if the condition is true, else ifFalse, decided by the type of the condition: for an exudyn.symbolic.Real - an expression of the variables of a recording - exudyn.symbolic.IfThenElse, which records both branches and decides at every evaluation; for a number or a bool a Python if, so that a recording takes only the branch of a condition known when it is recorded, such as a setting of the script. The parameters of a recorded user function are symbolic, so a condition on them records both branches
 - **input**:
@@ -134,7 +135,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 (sec-utilities-sparsematrix-frommatrix)=
 ### Class function: FromMatrix
 
-[`FromMatrix(matrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L178)
+[`FromMatrix(matrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L179)
 
 - **class function description**: the sparse matrix of the entries of a dense one that are not the number 0: a list of rows of numbers and exudyn.symbolic.Real, or a numpy array
 - **input**:
@@ -145,7 +146,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 (sec-utilities-sparsematrix-shape)=
 ### Class function: shape
 
-[`shape(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L194)
+[`shape(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L195)
 
 - **class function description**: (rows, columns)
 
@@ -153,7 +154,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 (sec-utilities-sparsematrix-nnz)=
 ### Class function: nnz
 
-[`nnz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L199)
+[`nnz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L200)
 
 - **class function description**: the number of entries of the pattern
 
@@ -161,7 +162,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 (sec-utilities-sparsematrix-triplets)=
 ### Class function: Triplets
 
-[`Triplets(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L203)
+[`Triplets(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L204)
 
 - **class function description**: the entries as list of (row, column, value), by rows and columns
 
@@ -169,7 +170,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 (sec-utilities-sparsematrix---matmul--)=
 ### Class function: __matmul__
 
-[`__matmul__(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L216)
+[`__matmul__(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L217)
 
 - **class function description**: A v, a vector: per row the sum of the products of its entries in the order of the columns; an empty row is 0
 
@@ -177,7 +178,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 (sec-utilities-sparsematrix-t)=
 ### Class function: T
 
-[`T(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L229)
+[`T(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L230)
 
 - **class function description**: the transposed matrix, a SparseMatrix of the same entries
 
@@ -185,7 +186,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 (sec-utilities-sparsematrix---mul--)=
 ### Class function: __mul__
 
-[`__mul__(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L233)
+[`__mul__(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L234)
 
 - **class function description**: s A, the factor times each entry
 
@@ -193,7 +194,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 (sec-utilities-sparsematrix---add--)=
 ### Class function: __add__
 
-[`__add__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L239)
+[`__add__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L240)
 
 - **class function description**: A + B, on the union of the patterns
 
@@ -201,7 +202,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 (sec-utilities-sparsematrix-todense)=
 ### Class function: ToDense
 
-[`ToDense(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L245)
+[`ToDense(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/utilities.py#L246)
 
 - **class function description**: the dense matrix, an exudyn.symbolic.Matrix if an entry is symbolic, else a numpy array
 

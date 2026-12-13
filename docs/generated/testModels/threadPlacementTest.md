@@ -20,7 +20,8 @@ You can view and download this file on Github: [threadPlacementTest.py](https://
 #           The reference is the sum of all coordinates after 0.2 s, -5.988 against -5.886 of a free fall: the springs
 #           deform, so the threads compute forces that differ from zero.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

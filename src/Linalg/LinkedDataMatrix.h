@@ -6,7 +6,8 @@
                     - use SlimMatrix for tiny matrices with known size
                     - use ResizableMatrix to allow a matrix to allocate more data than currently needed (no memory allocation when matrix size changes)
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2020-05-15 (generated)
 * @pre			Indizes of []-operator run from 0 to dataSize-1;
 * @copyright	This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

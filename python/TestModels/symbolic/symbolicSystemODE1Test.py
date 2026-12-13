@@ -9,7 +9,8 @@
 #           Euler) against SolveDynamic, the ODE1 coordinates written back into mbs, a Python rhsUserFunction refused;
 #           the ODE1 equations of Equations() and of the numpy code of GetFlatProgram against ODE1RHS (#3162).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-28
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -10,7 +10,8 @@
 #           with the linearized system. Each test prints the measured and the reference value.
 #           The result is the number of tests that passed.
 #
-# Author:   Michael Pieber, Johannes Gerstmayr
+# Author:   Michael Pieber (Design / Prompting), Johannes Gerstmayr (Maintainer)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-01, ported 2026-10-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

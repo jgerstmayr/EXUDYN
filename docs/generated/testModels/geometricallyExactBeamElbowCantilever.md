@@ -22,7 +22,8 @@ You can view and download this file on Github: [geometricallyExactBeamElbowCanti
 #           differ from the test by at most 0.24 (tip) and 0.14 (elbow) over the whole time. Run directly,
 #           the SolutionViewer shows the oscillation of the cantilever.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

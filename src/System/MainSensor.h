@@ -4,7 +4,8 @@
 * @details		Details:
  				- Sensors measure OutputVariables of objects, nodes, markers and loads
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2020-01-24 (generated)
 * @pre			...
 *

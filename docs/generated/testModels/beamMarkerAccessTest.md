@@ -17,7 +17,8 @@ You can view and download this file on Github: [beamMarkerAccessTest.py](https:/
 #           The pendulum swings under gravity for 1 s. The result is the number of checks that pass plus the y-position of
 #           the tip at the end.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

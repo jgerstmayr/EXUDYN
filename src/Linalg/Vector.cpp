@@ -1,7 +1,8 @@
 /** ***********************************************************************************************
 * @brief		Implementation of Vector
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			1997-05-15 (generated)
 * @date			2019-05-01 (last modified)
 * @pre			Indizes of []-operator run from 0 to dataSize-1;

@@ -8,13 +8,14 @@ SystemQuantity with SystemEnergy and SystemConstraintDrift, their sensors -, the
 constraints, the numerical Jacobian of a computation of the current state, and the system graph.
 'from exudyn.utilities import *' includes this module.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-10-16 (created; the functions came from advancedUtilities, solver and mainSystemExtensions)
 
 (sec-systemutilities-loadpotentialenergy)=
 ## Function: LoadPotentialEnergy
 
-[`LoadPotentialEnergy(mbs, loadNumber, configuration = exudyn.ConfigurationType.Current)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L174)
+[`LoadPotentialEnergy(mbs, loadNumber, configuration = exudyn.ConfigurationType.Current)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L175)
 
 - **function description**: the potential energy of a constant load, zero in the reference configuration: $-\fv\tp \uv$ of the displacement $\uv$ of its marker point; None if the load has none that can be computed
 - **input**:
@@ -28,7 +29,7 @@ constraints, the numerical Jacobian of a computation of the current state, and t
 (sec-systemutilities-computeconstraintresiduals)=
 ## Function: ComputeConstraintResiduals
 
-[`ComputeConstraintResiduals(mbs, velocityLevel = False, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L365)
+[`ComputeConstraintResiduals(mbs, velocityLevel = False, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L366)
 
 - **function description**: the residuals of all algebraic equations of the system in the current state - the drift of the constraints; computed per item with mbs.ComputeItem, without a solver, so that it can be called at any time, e.g., in a PreStepUserFunction or a SensorUserFunction during a simulation
 - **input**:
@@ -53,7 +54,7 @@ constraints, the numerical Jacobian of a computation of the current state, and t
 (sec-systemutilities-numericaljacobian)=
 ## Function: NumericalJacobian
 
-[`NumericalJacobian(mbs, function, systemCoordinates, velocityLevel = False, epsilon = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L419)
+[`NumericalJacobian(mbs, function, systemCoordinates, velocityLevel = False, epsilon = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L420)
 
 - **function description**: the derivative of a computation of the current state of the system - an output variable, mbs.ComputeItem, a user function - by some of the system ODE2 coordinates or their velocities, by central differences; for tests of the Jacobians of an item, in particular of a user item, against mbs.ComputeItem
 - **input**:
@@ -82,7 +83,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamJac
 (sec-systemutilities-computesystemgraph)=
 ## Function: ComputeSystemGraph
 
-[`ComputeSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = False, addItemData = False, addAnnotations = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L474)
+[`ComputeSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = False, addItemData = False, addAnnotations = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L475)
 
 - **function description**: the graph of a MainSystem as networkx graph, without drawing: one graph node per item and the edges object - node, marker - object or node, connector - marker, load - marker, sensor - object or node; for an analysis of the structure, e.g. its connected parts or the items without connection; needs networkx
 - **input**:
@@ -113,7 +114,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 (sec-systemutilities-drawsystemgraph)=
 ## Function: DrawSystemGraph
 
-[`DrawSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = True, fontSizeFactor = 1., layoutDistanceFactor = 3., layoutIterations = 100, showLegend = True, tightLayout = True, showGraph = True, addItemData = False, addAnnotations = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L610)
+[`DrawSystemGraph(mbs, showLoads = True, showSensors = True, useItemNames = False, useItemTypes = False, addItemTypeNames = True, multiLine = True, fontSizeFactor = 1., layoutDistanceFactor = 3., layoutIterations = 100, showLegend = True, tightLayout = True, showGraph = True, addItemData = False, addAnnotations = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L611)
 
 - **function description**: draw the graph of a MainSystem with matplotlib, from ComputeSystemGraph; several options adjust the appearance; the layout is random, so it differs from run to run; needs networkx and matplotlib
 - **input**:
@@ -151,7 +152,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 (sec-systemutilities-systemquantity-refresh)=
 ### Class function: Refresh
 
-[`Refresh(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L63)
+[`Refresh(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L64)
 
 - **class function description**: collect the contributing items again, after the system changed
 
@@ -159,7 +160,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 (sec-systemutilities-systemquantity-computeitems)=
 ### Class function: ComputeItems
 
-[`ComputeItems(self, configuration = exudyn.ConfigurationType.Current)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L94)
+[`ComputeItems(self, configuration = exudyn.ConfigurationType.Current)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L95)
 
 - **class function description**: the contribution of each item
 - **input**:
@@ -170,7 +171,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 (sec-systemutilities-systemquantity-compute)=
 ### Class function: Compute
 
-[`Compute(self, configuration = exudyn.ConfigurationType.Current)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L105)
+[`Compute(self, configuration = exudyn.ConfigurationType.Current)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L106)
 
 - **class function description**: the values of the system
 - **input**:
@@ -181,7 +182,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 (sec-systemutilities-systemquantity-sensorfunction)=
 ### Class function: SensorFunction
 
-[`SensorFunction(self, mbs, t, sensorNumbers, factors, configuration)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L116)
+[`SensorFunction(self, mbs, t, sensorNumbers, factors, configuration)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L117)
 
 - **class function description**: a sensorUserFunction for SensorUserFunction: Compute(configuration) as a list
 - **input**:
@@ -196,7 +197,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 (sec-systemutilities-systemquantity-addsensor)=
 ### Class function: AddSensor
 
-[`AddSensor(self, components = None, storeInternal = True, writeToFile = False, fileName = '', name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L131)
+[`AddSensor(self, components = None, storeInternal = True, writeToFile = False, fileName = '', name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L132)
 
 - **class function description**: add a SensorUserFunction that records the components; call mbs.Assemble() after it
 - **input**:

@@ -10,7 +10,8 @@
 #           BodyFixed on ObjectSolidFEM, a marker that is not a surface, and an ObjectFFRFreducedOrder. The result
 #           is the number of failed checks plus the final displacement of the face under the user function.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -19,7 +19,8 @@ You can view and download this file on Github: [libraryDeprecationTest.py](https
 #           The deprecated functions of the module and the containers (exudyn.SolveDynamic,
 #           SetWithSparseMatrixCSR, AttachToRenderEngine, ...) warn the same way, counted as 'functions.name'.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

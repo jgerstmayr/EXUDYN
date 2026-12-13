@@ -6,6 +6,9 @@
 # of the bar and then the images of the second layer (#3592), and draws something that stays inside its square with a
 # transparent border. The settings of the bar are visualizationSettings.iconBar; the former names in
 # visualizationSettings.general forward to them with a DeprecationWarning, once per session (#4143).
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import warnings

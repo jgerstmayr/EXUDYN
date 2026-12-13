@@ -18,7 +18,8 @@ You can view and download this file on Github: [symbolicEulerParametersTest.py](
 #           with RK44, the accelerations with the constraint of the Euler parameters and their projection onto the unit
 #           norm after each step: of order 4, the norm kept to rounding.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

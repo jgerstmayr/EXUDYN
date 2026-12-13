@@ -22,7 +22,8 @@ You can view and download this file on Github: [coordinateSpringDamperExtBacklas
 #           flanks and the bristle of the bearing; the flank damping db carries a part of the force at the slip, with
 #           the speed vq = -dphi0/dt/n of q while the load sticks; measured within the motor angle of one step.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

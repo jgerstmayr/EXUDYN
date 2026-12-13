@@ -26,7 +26,8 @@ You can view and download this file on Github: [linearizedSystemLoadsTest.py](ht
 #               the constraint, and returns its Jacobian C_q^T and the null space N on request (#3821);
 #           (e) the same pendulum without the spring, a mechanism: the static equilibrium is found and gives g/L (#3822).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-28
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

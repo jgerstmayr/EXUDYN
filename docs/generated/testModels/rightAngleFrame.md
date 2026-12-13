@@ -28,7 +28,8 @@ You can view and download this file on Github: [rightAngleFrame.py](https://gith
 #           Deformable ANCF Beam Finite Element: Application to Buckling and Nonlinear Dynamic Examples,
 #           Journal of Computational and Nonlinear Dynamics, Vol. 9(1), pp. 011013-1 - 011013-8, 2013.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-05-02, displacement-driven 2026-10-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

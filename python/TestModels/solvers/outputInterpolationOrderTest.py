@@ -5,7 +5,8 @@
 #           its position and velocity against the exact solution for two step sizes, for the solvers with their own
 #           interpolation; a sensor file value at a write time must not lose the order of the solver
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

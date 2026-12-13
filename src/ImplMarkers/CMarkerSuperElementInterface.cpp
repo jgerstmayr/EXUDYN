@@ -3,7 +3,8 @@
 *               of an interface plus the amplitudes of the interface fields, on ObjectFFRFreducedOrder, ObjectSolidFEM
 *               and ObjectGenericODE2
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-25 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

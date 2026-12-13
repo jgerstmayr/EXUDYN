@@ -4,7 +4,8 @@
 *			    This is a very simple prototype for graphics visulization to be extended to
 *				OpenGL vertex shaders
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use       Modified by Anthropic Claude Code
 * @date         2019-05-24 (generated)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

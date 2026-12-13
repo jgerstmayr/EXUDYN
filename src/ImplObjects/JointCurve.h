@@ -6,7 +6,8 @@
 *                 coordinate of the joint; the active segment is a member of the joint, set at Assemble and switched
 *                 only in PostNewtonStep (internals/curves.md section 5)
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-24
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

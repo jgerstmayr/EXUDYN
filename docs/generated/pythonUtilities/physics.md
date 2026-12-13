@@ -6,12 +6,13 @@
 The physics library includes helper functions and data related to physics
 models and parameters; for rigid body inertia, see rigidBodyUtilities
 
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2021-01-20
 
 (sec-physics-stribeckfunction)=
 ## Function: StribeckFunction
 
-[`StribeckFunction(vel, muDynamic, muStaticOffset, muViscous = 0, expVel = 1e-3, regVel = 1e-3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L25)
+[`StribeckFunction(vel, muDynamic, muStaticOffset, muViscous = 0, expVel = 1e-3, regVel = 1e-3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L26)
 
 - **function description**: describes regularized Stribeck function with optial viscous part for given velocity, $f(v) = \begin{cases} (\mu_d + \mu_{s_{off}}) v, \quad \mathrm{if} \quad |v| <= v_{reg}\\ \mathrm{Sign}(v)\left( \mu_d + \mu_{s_{off}} \mathrm{e}^{-(|v|-v_{reg})/v_{exp}} + \mu_v (|v|-v_{reg}) \right), \quad \mathrm{else}\end{cases}$
 - **input**:
@@ -31,7 +32,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massSpringF
 (sec-physics-regularizedfrictionstep)=
 ## Function: RegularizedFrictionStep
 
-[`RegularizedFrictionStep(x, x0, h0, x1, h1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L50)
+[`RegularizedFrictionStep(x, x0, h0, x1, h1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L51)
 
 - **function description**: helper function for RegularizedFriction(...)
 
@@ -39,7 +40,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massSpringF
 (sec-physics-regularizedfriction)=
 ## Function: RegularizedFriction
 
-[`RegularizedFriction(vel, muDynamic, muStaticOffset, velStatic, velDynamic, muViscous = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L62)
+[`RegularizedFriction(vel, muDynamic, muStaticOffset, velStatic, velDynamic, muViscous = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L63)
 
 - **function description**: describes regularized friction function, with increased static friction, dynamic friction and optional viscous part
 - **input**:
@@ -59,7 +60,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massSpringF
 (sec-physics-vonmisesstress)=
 ## Function: VonMisesStress
 
-[`VonMisesStress(stress6D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L92)
+[`VonMisesStress(stress6D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L93)
 
 - **function description**: compute equivalent von-Mises stress given 6 stress components or list of stress6D (or stress6D in rows of np.array)
 - **input**:
@@ -70,7 +71,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massSpringF
 (sec-physics-ufvonmisesstress)=
 ## Function: UFvonMisesStress
 
-[`UFvonMisesStress(mbs, t, sensorNumbers, factors, configuration)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L115)
+[`UFvonMisesStress(mbs, t, sensorNumbers, factors, configuration)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/physics.py#L116)
 
 - **function description**: Sensor user function to compute equivalent von-Mises stress from sensor with Stress or StressLocal OutputVariableType; if more than 1 sensor is given in sensorNumbers, then the maximum stress is computed
 - **input**: arguments according to `SensorUserFunction`; factors are ignored

@@ -6,7 +6,8 @@
 #           His code is availble in MATLAB as well as described in the Springer Handbook of Robotics \cite{Siciliano2016}.
 #           The main formalisms are based on 6x6 matrices, so-called Plücker transformations, denoted as \ac{T66}, as defined by Featherstone.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-06-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -10,7 +10,8 @@
 #           spring; the scopes show the slider against a rigid rod, the drive torque and the deflection of the rod at
 #           its middle. With the render window, the solver paces itself to real time.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

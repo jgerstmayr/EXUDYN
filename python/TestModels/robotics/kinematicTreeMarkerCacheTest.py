@@ -6,7 +6,8 @@
 #           link to the ground and a spherical joint at the last link; solved with one and with four threads,
 #           which give the same solution. A change of the base offset by SetObjectParameter moves the markers.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-02
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

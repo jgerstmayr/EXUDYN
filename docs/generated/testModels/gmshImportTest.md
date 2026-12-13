@@ -19,7 +19,8 @@ You can view and download this file on Github: [gmshImportTest.py](https://githu
 #           C3D20 and C3D15, the volume, the faces of the bottom of both types. The result is the sum of the first
 #           four elastic eigenfrequencies (in kHz) of (1) and the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-08
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

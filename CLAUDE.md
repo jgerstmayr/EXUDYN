@@ -141,6 +141,7 @@ index.md, README.rst, CHANGELOG.md     the table of contents and landing page (h
 
 - **Settings**: a new setting goes into `simulationSettings` or `visualizationSettings`; `exudyn.special` only for
   experimental flags and for what acts outside the solver routines (CODING_STYLE.md §1, #3446).
+- **AI use**: a C++ or Python file you create or change gets the `AI-use` header line (CODING_STYLE.md §7).
 
 ### The loop
 

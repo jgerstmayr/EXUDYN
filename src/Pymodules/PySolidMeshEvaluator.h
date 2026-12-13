@@ -11,7 +11,8 @@
 *				  of a color on threads of their own, so that the sums do not depend on the threads
 *				- bound in definitions/pybindCFEM.py; exudyn.FEM.nonlinear.MeshEvaluator holds one per element type
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use		Implemented by Anthropic Claude Code
 * @date			2026-12-11
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

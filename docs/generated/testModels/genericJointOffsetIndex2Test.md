@@ -18,7 +18,8 @@ You can view and download this file on Github: [genericJointOffsetIndex2Test.py]
 #           ObjectConnectorCoordinate.
 #           The result is the position of the tip at index 2 plus the number of passed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

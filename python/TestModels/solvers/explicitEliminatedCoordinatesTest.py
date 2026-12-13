@@ -8,7 +8,8 @@
 #           matrix solved and the eliminated accelerations set to 0 afterwards, it differed by 7 %.
 #           Run alone, it shows the cantilever of the RK44 run in the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-22
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

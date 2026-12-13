@@ -1,5 +1,6 @@
 #++++++++++++++++++++++++++++++++
-#author: Johannes Gerstmayr
+#author: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+#AI-use: Modified by Anthropic Claude Code
 #data:   2024-02-15
 #++++++++++++++++++++++++++++++++
 

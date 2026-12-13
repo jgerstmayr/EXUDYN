@@ -2,7 +2,8 @@
 * @brief        the parts of ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D they share: the gap of
 *               the segments of the cable against the circle, and the forces on the two markers (#3695)
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-25
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

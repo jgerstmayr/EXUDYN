@@ -8,13 +8,14 @@ them is called, what a value looks like in a script, and which of them differ fr
 the defaults. It works on the dictionary GetDictionaryWithTypeInfo() returns, so
 every function here runs without a window and can be tested without one.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-01-25 (as part of GUI.py), 2026-09-24 (own module)
 
 (sec-settingsutilities-getcomboboxlistsdict)=
 ## Function: GetComboBoxListsDict
 
-[`GetComboBoxListsDict(exu = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L67)
+[`GetComboBoxListsDict(exu = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L68)
 
 - **function description**: The values a settings item of an enum type may take, as {typeName: [values]}. EVERY enum of the module, not a hand-written list of three: this named OutputVariableType, LinearSolverType and ItemType, and timeIntegration.solverType - a DynamicSolverType - was therefore edited as free text, where a typo is a silent wrong value. A pybind11 enum is recognised by its __members__, so an enum added to the module arrives here by itself.
 - **input**:
@@ -25,7 +26,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-settingsleaflist)=
 ## Function: SettingsLeafList
 
-[`SettingsLeafList(dictionaryWithTypeInfo, path = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L289)
+[`SettingsLeafList(dictionaryWithTypeInfo, path = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L290)
 
 - **function description**: every editable value of a settings structure, in tree order
 - **input**:
@@ -37,7 +38,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-enumdisplayname)=
 ## Function: EnumDisplayName
 
-[`EnumDisplayName(valueStr, vType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L314)
+[`EnumDisplayName(valueStr, vType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L315)
 
 - **function description**: the enum value without the type in front of it: Displacement, not OutputVariableType.Displacement An enum is edited in a combo box as wide as the value column, and every entry of a list begins with the same type name - which is already in the type column beside it - so the part that tells the entries apart was pushed out of sight. So this is **the** value string of an enum - what `ConvertValue2String` produces, what the cell shows, and what `ChangedSettings` compares - because shortening only the list left the cell unreadable the moment the box collapsed. The full name lives in exactly one place: `ValueLiteral`, which writes the Python.
 - **input**:
@@ -49,7 +50,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-enumfullname)=
 ## Function: EnumFullName
 
-[`EnumFullName(displayName, vType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L337)
+[`EnumFullName(displayName, vType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L338)
 
 - **function description**: the inverse of EnumDisplayName: the name Python needs, which `ValueLiteral` writes
 - **input**:
@@ -61,7 +62,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-valueliteral)=
 ## Function: ValueLiteral
 
-[`ValueLiteral(valueStr, vType, dictionaryTypesT = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L353)
+[`ValueLiteral(valueStr, vType, dictionaryTypesT = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L354)
 
 - **function description**: the value as PYTHON writes it: a string is quoted, an enum carries its module
 - **input**:
@@ -74,7 +75,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-settingscodelines)=
 ## Function: SettingsCodeLines
 
-[`SettingsCodeLines(currentLeaves, referenceValueStrings, prefix, dictionaryTypesT = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L372)
+[`SettingsCodeLines(currentLeaves, referenceValueStrings, prefix, dictionaryTypesT = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L373)
 
 - **function description**: the settings that differ from a reference, as the lines that set them The comparison is on the string the dialog SHOWS, not on the value: that is what makes a float and an enum comparable at all, and it marks exactly what a user sees in the cell.
 - **input**:
@@ -88,7 +89,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-compiledsettingsclass)=
 ## Function: CompiledSettingsClass
 
-[`CompiledSettingsClass(settingsStructure)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L405)
+[`CompiledSettingsClass(settingsStructure)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L406)
 
 - **function description**: the class the COMPILED module defines for this structure, which is not always its own A settings structure can be an instance of a Python subclass: `import exudyn` installs one for VisualizationSettings when ~/.exudyn/config.json holds any, so that a stored setting reaches every structure that is created. Constructing that subclass to find the DEFAULTS would apply the overrides to it and report them as the defaults - measured on the first attempt: openGL.multiSampling came back with 4 as its own default - so everything that shows a difference has to construct the compiled class instead.
 - **input**:
@@ -99,7 +100,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-defaultsettingsdictionary)=
 ## Function: DefaultSettingsDictionary
 
-[`DefaultSettingsDictionary(settingsStructure)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L429)
+[`DefaultSettingsDictionary(settingsStructure)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L430)
 
 - **function description**: the defaults of a settings structure, as its own constructor produces them NOT from a SystemContainer, although that is the state a user really starts from: creating one ATTACHES IT TO THE RUNNING RENDER ENGINE (MainSystemContainer() calls AttachToRenderEngineInternal) and destroying one DETACHES it (Reset() -> DetachFromRenderEngine), so a temporary container opened for a moment takes the render window away from the container that owns it - the window closes. The settings a container initialises are listed in containerInitialisedSettings above, and they are moved where this function can see them. AND NOT BY CONSTRUCTING ANYTHING when the override settings are in use: the constructor of the compiled class itself applies a stored setting, so `exudyn.misc.overrideSettings.structureDefaults` holds what it produced BEFORE it was wrapped, and that is used when it is there.
 - **input**:
@@ -110,7 +111,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-settingsvaluestrings)=
 ## Function: SettingsValueStrings
 
-[`SettingsValueStrings(dictionaryWithTypeInfo)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L461)
+[`SettingsValueStrings(dictionaryWithTypeInfo)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L462)
 
 - **function description**: {path: valueString} of a settings structure - what SettingsCodeLines compares against
 
@@ -118,7 +119,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-findmatches)=
 ## Function: FindMatches
 
-[`FindMatches(leaves, searchText)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L467)
+[`FindMatches(leaves, searchText)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L468)
 
 - **function description**: the settings a search text finds: the NAMES first, the descriptions second Several hundred values in a tree of folders, and the only way to a setting was knowing which folder it sits in.
 - **input**:
@@ -130,7 +131,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-settingsprefix)=
 ## Function: SettingsPrefix
 
-[`SettingsPrefix(settingsStructure)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L498)
+[`SettingsPrefix(settingsStructure)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L499)
 
 - **function description**: the name a script uses for this settings structure, e.g. SC.visualizationSettings
 
@@ -138,7 +139,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-changedsettings)=
 ## Function: ChangedSettings
 
-[`ChangedSettings(settingsStructure, reference = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L512)
+[`ChangedSettings(settingsStructure, reference = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L513)
 
 - **function description**: every setting that differs from the defaults, as (path, the line that sets it)
 - **input**:
@@ -159,7 +160,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-changedsettingscode)=
 ## Function: ChangedSettingsCode
 
-[`ChangedSettingsCode(settingsStructure, reference = None, comment = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L536)
+[`ChangedSettingsCode(settingsStructure, reference = None, comment = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L537)
 
 - **function description**: what ChangedSettings found, as one pastable block of Python
 - **input**:
@@ -173,7 +174,7 @@ every function here runs without a window and can be tested without one.
 (sec-settingsutilities-printchangedsettings)=
 ## Function: PrintChangedSettings
 
-[`PrintChangedSettings(settingsStructure, reference = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L563)
+[`PrintChangedSettings(settingsStructure, reference = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/settingsUtilities.py#L564)
 
 - **function description**: print what a model changed, as the code that changes it
 - **input**:

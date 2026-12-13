@@ -5,7 +5,8 @@
 *               MainMaterial converts the dictionary of a material type into it. A change counter is incremented by
 *               every change, so that an object that precomputes from the material can see that it changed (M5).
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use       Modified by Anthropic Claude Code
 * @date         2018-05-17 (created as an empty stub); 2026-11-16 (the material category)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

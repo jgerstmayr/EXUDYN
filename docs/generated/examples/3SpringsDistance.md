@@ -13,7 +13,8 @@ You can view and download this file on Github: [3SpringsDistance.py](https://git
 # Details:  File to test ConnectorDistance and ConnectorSpringDamper with point mass
 #           NOTE: this is a very old example, still using dictionaries! check other examples, which use itemInterface!
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-07-15
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

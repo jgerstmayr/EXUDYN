@@ -16,7 +16,8 @@ You can view and download this file on Github: [userFunctionTimerTest.py](https:
 #           functions has zero there, and without computationTime nothing is measured; neither does exudynCPPfast,
 #           which has no solver timers. Only the flags are tested, as times differ from run to run.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -10,7 +10,8 @@
 #           over 0.05 s by 10 steps, and the norm of the Euler parameters. Run directly, the SolutionViewer shows the
 #           user tree.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-14
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

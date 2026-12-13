@@ -13,6 +13,7 @@ You can view and download this file on Github: [sliderCrank3DwithANCFbeltDrive.p
 # Details:  Create slider-crank mechanism with belt drive modeled with ANCF cable elements
 #
 # Authors: David Wibmer and Dominik Sponring
+# AI-use:  Modified by Anthropic Claude Code
 # Date: Created on Thu May  19 12:22:52 2020
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

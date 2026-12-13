@@ -20,6 +20,7 @@ You can view and download this file on Github: [createFFRFReducedOrderObjectTest
 #           Run directly, the SolutionViewer shows the swinging pendulum.
 #
 # Author:   Sebastian Weyrer
+# AI-use:   Assisted by Anthropic Claude Code
 # Date:     2026-10-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

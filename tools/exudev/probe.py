@@ -12,7 +12,8 @@
 # Usage:    python tools/exudev/probe.py                   report python, exudyn and numpy
 #           python tools/exudev/probe.py 1.11.160.dev1     also exit non-zero on another version
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-18 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

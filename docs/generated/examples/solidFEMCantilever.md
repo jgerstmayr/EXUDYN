@@ -18,7 +18,8 @@ You can view and download this file on Github: [solidFEMCantilever.py](https://g
 #           straight position and 1.6 times the static deflection, with a period of about 1 s; the bending stress as
 #           contour colors. meshRefinement refines the mesh in all directions.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

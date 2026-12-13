@@ -27,7 +27,8 @@
 # Usage:    python tools/gen_sources.py            regenerate sources.json
 #           python tools/gen_sources.py --check    do not write; exit non-zero on any disagreement
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-11 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

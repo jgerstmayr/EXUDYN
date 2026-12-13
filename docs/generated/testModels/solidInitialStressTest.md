@@ -25,7 +25,8 @@ You can view and download this file on Github: [solidInitialStressTest.py](https
 #           configuration, which has zero history also with nonzero initial values of the data nodes. (5) An initialStress of the wrong size is
 #           refused. The result is the number of failed checks plus the ratio of the frequencies of (2).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

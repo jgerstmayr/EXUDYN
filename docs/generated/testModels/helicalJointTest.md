@@ -20,7 +20,8 @@ You can view and download this file on Github: [helicalJointTest.py](https://git
 #           torque, phi = M/(k h^2); (5) mbs.CreateHelicalJoint (#3423), activeConnector=False and what the joint refuses.
 #           Run alone, it draws the screw and opens the SolutionViewer.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

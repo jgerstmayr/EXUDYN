@@ -4,7 +4,8 @@
  				- mbs.AddNode(...), mbs.AddObject(...), ...
                 - nodes can be of one category: ODE1coordinates, ODE2coordinates, AEvariables, DataVariables
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2018-05-17 (generated)
 * @pre			...
 *

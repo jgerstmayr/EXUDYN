@@ -17,7 +17,8 @@ You can view and download this file on Github: [contactFrictionCircleCable2DnoFr
 #           with frictionCoefficient 0.5 equals the one with 0, and the tangential force is zero in every step. Run
 #           directly, the SolutionViewer shows the cable with frictionCoefficient 0.5.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

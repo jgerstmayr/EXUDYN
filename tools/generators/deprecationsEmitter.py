@@ -5,7 +5,8 @@
 #           removed and what to use instead -, from deprecationModel.py (#2807). It is a page of the
 #           developer documentation; tools/checkDeprecations.py fails for an entry whose year has come.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-03
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

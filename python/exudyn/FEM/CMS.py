@@ -5,7 +5,8 @@
 #           Campbell diagram (the mixin _CMSMixin of FEMmodel); the reduced-order FFRF interface
 #           ObjectFFRFreducedOrderInterface.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

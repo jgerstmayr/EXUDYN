@@ -18,7 +18,8 @@ You can view and download this file on Github: [modalDampingTest.py](https://git
 #           motion in an ObjectGenericODE2: its velocity decays by the mass-proportional damping alone.
 #           The result is the first eigenfrequency (in kHz) of the clamped beam and the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-08
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -9,7 +9,8 @@
 #           GetFlatProgram(format='numpy') writes them as a numpy function. The equations are checked against
 #           SymbolicSystem.ODE2RHS and MassMatrix, and the system is integrated by SolveExplicit and SolveDynamic.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-28
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

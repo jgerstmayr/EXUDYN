@@ -23,7 +23,8 @@ You can view and download this file on Github: [contactCurveCurveTest.py](https:
 #           (f) the rod across the tube at an angle between point and line contact: the blended forces carry it.
 #           The result is the number of passed checks plus the height of the rod in (a) in mm.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

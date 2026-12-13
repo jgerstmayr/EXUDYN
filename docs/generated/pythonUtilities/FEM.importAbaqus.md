@@ -6,7 +6,8 @@
 The import of Abaqus input files and of the matrices of *MATRIX OUTPUT: the keyword parser and the methods
 of FEMmodel (the mixin _AbaqusImportMixin).
 
-- **Author**: Johannes Gerstmayr; Stefan Holzinger (Abaqus import utilities)
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting); Stefan Holzinger (Original co-implementation of the Abaqus import utilities)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-03-10 (created as FEM.py), 2026-12-08 (the Abaqus import in a file of its own)
 
 (sec-module-fem.importabaqus-class-femmodel)=
@@ -18,7 +19,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-importfromabaqusinputfile)=
 ### Class function: ImportFromAbaqusInputFile
 
-[`ImportFromAbaqusInputFile(self, fileName, typeName = 'Part', name = 'Part-1', verbose = False, createSurfaceTrigs = True, surfaceTrigsAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L106)
+[`ImportFromAbaqusInputFile(self, fileName, typeName = 'Part', name = 'Part-1', verbose = False, createSurfaceTrigs = True, surfaceTrigsAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L107)
 
 - **class function description**: import the mesh of one part or instance, or of all instances of the assembly, of an Abaqus input file: the nodes, the element blocks (several, also of different types), and the node sets (*Nset), element sets (*Elset) and element surfaces (*Surface) as the sets of the FEMmodel (AddNodeSet, AddElementSet, AddSurfaceSet). The nodes and elements are numbered from 0 in the order of the file, whatever their labels; each *Element block becomes one entry of elements, so that the element numbers of the sets count the elements of all blocks in the order of the file (the rows of GetSolidElements() for a mesh of one type); the faces S1, S2, ... of Abaqus are the local faces 0, 1, ... of the surface sets, the numbering of GetSolidElementFaces. The files of *Include are read in its place. A file without *Part and *Instance is read as one mesh. The materials (*Material with *Elastic and *Density) of the *Solid Section of the elements are stored as MaterialSolidBasic per element set (SetMaterial), as one material of the mesh if one material covers all elements; the labels of the nodes in metaData['nodeLabels'] (instance.label for an assembly), which map the matrices of *MATRIX OUTPUT, FORMAT=MATRIX INPUT. The existing nodes, elements, sets, materials and surface are replaced
 - **input**:
@@ -35,7 +36,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readmassmatrixfromabaqus)=
 ### Class function: ReadMassMatrixFromAbaqus
 
-[`ReadMassMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue', dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L443)
+[`ReadMassMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue', dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L444)
 
 - **class function description**: read the mass matrix of a file of *MATRIX OUTPUT of Abaqus into massMatrix, written by the lines *Step *Matrix Generate, stiffness, mass *Matrix Output, stiffness, mass, format=coordinate *End Step in the input file. FORMAT=COORDINATE writes 'row column value' by the equation numbers, which are the coordinates 3 node + direction of the nodes in the order of the file if every node has its three displacements; FORMAT=MATRIX INPUT writes 'node, direction, node, direction, value' by the node labels, mapped by the labels of ImportFromAbaqusInputFile (metaData['nodeLabels']): this format also fits meshes with constrained or unused nodes, whose coordinates get no entries. A matrix of which only one triangle is written is made symmetric
 - **input**:
@@ -47,7 +48,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readstiffnessmatrixfromabaqus)=
 ### Class function: ReadStiffnessMatrixFromAbaqus
 
-[`ReadStiffnessMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue', dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L465)
+[`ReadStiffnessMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue', dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L466)
 
 - **class function description**: read the stiffness matrix of a file of *MATRIX OUTPUT of Abaqus into stiffnessMatrix, as ReadMassMatrixFromAbaqus
 - **input**:

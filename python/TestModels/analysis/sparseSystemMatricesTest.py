@@ -6,7 +6,8 @@
 #           useSparseMatrices=True and ComputeODE2Eigenvalues with useSparseSolver=True give the values of the dense
 #           matrices, for a chain of mass points between springs.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

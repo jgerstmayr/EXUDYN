@@ -6,12 +6,13 @@
 The signal library supports processing of signals for import (e.g. measurement data)
 and for filtering result data.
 
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-12-10
 
 (sec-signalprocessing-filtersensoroutput)=
 ## Function: FilterSensorOutput
 
-[`FilterSensorOutput(signal, filterWindow = 5, polyOrder = 3, derivative = 0, centralDifferentiate = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L25)
+[`FilterSensorOutput(signal, filterWindow = 5, polyOrder = 3, derivative = 0, centralDifferentiate = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L26)
 
 - **function description**: filter output of sensors (using numpy savgol filter) as well as numerical differentiation to compute derivative of signal
 - **input**:
@@ -29,7 +30,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFoutputT
 (sec-signalprocessing-filtersignal)=
 ## Function: FilterSignal
 
-[`FilterSignal(signal, samplingRate = -1, filterWindow = 5, polyOrder = 3, derivative = 0, centralDifferentiate = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L83)
+[`FilterSignal(signal, samplingRate = -1, filterWindow = 5, polyOrder = 3, derivative = 0, centralDifferentiate = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L84)
 
 - **function description**: filter 1D signal (using numpy savgol filter) as well as numerical differentiation to compute derivative of signal
 - **input**:
@@ -48,7 +49,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFr
 (sec-signalprocessing-computefft)=
 ## Function: ComputeFFT
 
-[`ComputeFFT(time, data)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L132)
+[`ComputeFFT(time, data)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L133)
 
 - **function description**: computes fast-fourier-transform (FFT) resulting in frequency, magnitude and phase of signal data using numpy.fft of numpy
 - **input**: time ... time vector in SECONDS in numpy format, having constant sampling rate (not checked!) data ... data vector in numpy format
@@ -63,7 +64,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 (sec-signalprocessing-zeroonetestforchaos)=
 ## Function: ZeroOneTestForChaos
 
-[`ZeroOneTestForChaos(signal, numberOfC = 100, seed = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L171)
+[`ZeroOneTestForChaos(signal, numberOfC = 100, seed = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L172)
 
 - **function description**: the 0-1 test for chaos of Gottwald and Melbourne on one signal, sampled at equal time steps: a value K near 1 for a chaotic signal and near 0 for a regular (periodic or quasi-periodic) one For each of numberOfC random frequencies c in (pi/5, 4 pi/5) the signal phi_j drives the translation variables p(n) = sum_{j<=n} phi_j cos(j c), q(n) = sum_{j<=n} phi_j sin(j c); K_c is the correlation of their modified mean square displacement with n, for n up to a tenth of the samples, which grows linearly for chaos and stays bounded otherwise; K is the median of K_c (the correlation method of Gottwald and Melbourne 2009).
 - **input**:
@@ -89,7 +90,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBel
 (sec-signalprocessing-getinterpolatedsignalvalue)=
 ## Function: GetInterpolatedSignalValue
 
-[`GetInterpolatedSignalValue(time, dataArray, timeArray = [], dataArrayIndex = -1, timeArrayIndex = -1, rangeWarning = True, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L214)
+[`GetInterpolatedSignalValue(time, dataArray, timeArray = [], dataArrayIndex = -1, timeArrayIndex = -1, rangeWarning = True, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L215)
 
 - **function description**: Interpolate signal having time values with constant sampling rate in timeArray and according data in dataArray
 - **input**:

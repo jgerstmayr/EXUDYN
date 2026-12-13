@@ -20,7 +20,8 @@ You can view and download this file on Github: [ANCFThinPlatePinchedCylinderTest
 #           As test (testIsActive): 4 x 4 elements up to -W_A = 20; as example: 16 x 16 elements up to
 #           -W_A = 83.102 with graphics. The result is P/Pmax + U_B/R at the last increment.
 #
-# Author:   Michael Pieber
+# Author:   Michael Pieber (Design / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

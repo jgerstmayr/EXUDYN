@@ -3,7 +3,8 @@
 *               the IsInRange helper. checkPreAssembleConsistencies.cpp is one file
 *               per item kind (#2554).
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use       Modified by Anthropic Claude Code
 * @date         2020-12-09 (generated)
 * @date         2026-09-20 (split off)
 *

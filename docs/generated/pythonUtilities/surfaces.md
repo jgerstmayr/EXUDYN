@@ -7,13 +7,14 @@ The constructors of surfaces in 3D for the surface markers: the matrix of the pa
 exudyn.cUtilities.Surface and the surface markers take, one row per patch - planes, parts of cylinders, of
 ellipsoids and spheres, exact, Bezier patches, and the smooth Gregory triangles over a triangle mesh.
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Maintainer / Prompting)
+- **AI-use**: Implemented by Anthropic Claude Code
 - **Date**: 2026-11-26
 
 (sec-surfaces-surfacematrix)=
 ## Function: SurfaceMatrix
 
-[`SurfaceMatrix(patches)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L52)
+[`SurfaceMatrix(patches)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L53)
 
 - **function description**: the matrix of a surface from its patches, one row per patch as PlanePatch, CylinderPatch, ... return them, padded with zeros to the longest row; the surface markers and exudyn.cUtilities.Surface take it
 - **input**:
@@ -27,7 +28,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 (sec-surfaces-planepatch)=
 ## Function: PlanePatch
 
-[`PlanePatch(corner, edgeU, edgeV)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L72)
+[`PlanePatch(corner, edgeU, edgeV)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L73)
 
 - **function description**: the row of a plane patch, the parallelogram r = corner + u edgeU + v edgeV; its normal is edgeU x edgeV normalized
 - **input**:
@@ -43,7 +44,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 (sec-surfaces-cylinderpatch)=
 ## Function: CylinderPatch
 
-[`CylinderPatch(center, radius, heightRange, angleRange = [0, 2*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L89)
+[`CylinderPatch(center, radius, heightRange, angleRange = [0, 2*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L90)
 
 - **function description**: the row of a part of a cylinder, exact: r = center + rotationMatrix [radius cos(phi), radius sin(phi), z], phi from angleRange[0] to angleRange[1] along u, z from heightRange[0] to heightRange[1] along v; the axis is the third column of rotationMatrix
 - **input**:
@@ -62,7 +63,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurv
 (sec-surfaces-ellipsoidpatch)=
 ## Function: EllipsoidPatch
 
-[`EllipsoidPatch(center, semiAxes, longitudeRange = [0, 2*np.pi], latitudeRange = [-0.5*np.pi, 0.5*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L112)
+[`EllipsoidPatch(center, semiAxes, longitudeRange = [0, 2*np.pi], latitudeRange = [-0.5*np.pi, 0.5*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L113)
 
 - **function description**: the row of a part of an ellipsoid, exact: r = center + rotationMatrix [a cos(theta) cos(phi), b cos(theta) sin(phi), c sin(theta)], the longitude phi along u, the latitude theta along v; at the poles theta = +-pi/2 the normal is defined, but r does not depend on u, so a contact is better kept away from them by rotationMatrix
 - **input**:
@@ -81,7 +82,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`surfacesTes
 (sec-surfaces-spherepatch)=
 ## Function: SpherePatch
 
-[`SpherePatch(center, radius, longitudeRange = [0, 2*np.pi], latitudeRange = [-0.5*np.pi, 0.5*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L138)
+[`SpherePatch(center, radius, longitudeRange = [0, 2*np.pi], latitudeRange = [-0.5*np.pi, 0.5*np.pi], rotationMatrix = np.eye(3), inward = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L139)
 
 - **function description**: the row of a part of a sphere, the EllipsoidPatch of equal semi-axes
 - **input**:
@@ -100,7 +101,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballO
 (sec-surfaces-bezierpatch)=
 ## Function: BezierPatch
 
-[`BezierPatch(controlPoints)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L154)
+[`BezierPatch(controlPoints)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L155)
 
 - **function description**: the row of a tensor-product Bezier patch, r = sum_ij B_i^p(u) B_j^q(v) P_ij, of degrees p and q from 1 to 5; its normal is r_u x r_v normalized
 - **input**:
@@ -114,7 +115,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphe
 (sec-surfaces-gregorytrianglepatch)=
 ## Function: GregoryTrianglePatch
 
-[`GregoryTrianglePatch(points, normals)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L169)
+[`GregoryTrianglePatch(points, normals)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L170)
 
 - **function description**: the row of a Gregory triangle, a smooth triangle through three points with the given normals of the surface there (Walton, Meek 1996): its edges are cubic curves in the tangent planes of their end points, and two triangles with the same points and normals at an edge are tangent plane continuous (G1) there; with the normal of the face at all points it is the flat triangle. The triangle is the collapsed square of (u, v), xi = u (1 - v), eta = v along the edges 0-1 and 0-2, whose edge v = 1 is the point 2
 - **input**:
@@ -129,7 +130,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTrian
 (sec-surfaces-trianglemeshnormals)=
 ## Function: TriangleMeshNormals
 
-[`TriangleMeshNormals(points, triangles)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L196)
+[`TriangleMeshNormals(points, triangles)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L197)
 
 - **function description**: the normals at the points of a triangle mesh: the mean of the unit normals of the triangles at each point, weighted by their angles at the point (Thuermer, Wuethrich 1998), normalized; it does not depend on how a planar polygon is split into triangles, so the triangles of a regular grid on a cylinder give the normals of the cylinder
 - **input**:
@@ -144,7 +145,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTrian
 (sec-surfaces-smoothtrianglemesh)=
 ## Function: SmoothTriangleMesh
 
-[`SmoothTriangleMesh(points, triangles, normals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L225)
+[`SmoothTriangleMesh(points, triangles, normals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/surfaces.py#L226)
 
 - **function description**: the patches of a smooth surface over a triangle mesh, one GregoryTrianglePatch per triangle with the normals at the points: the surface passes through the points, has the normals there and is tangent plane continuous (G1) across the edges; for MarkerRigidSurface, e.g. a meshed gear, cam or wheel; the triangles at a point must share it, as the normals are taken per point
 - **input**:

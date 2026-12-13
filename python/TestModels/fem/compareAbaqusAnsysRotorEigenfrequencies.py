@@ -4,7 +4,8 @@
 # Details:  Example to compute eigenfrequencies of a rotor
 #           NOTE that this example requires files from a subdirectory testData as provided on github
 #
-# Author:   Stefan Holzinver, Johannes Gerstmayr
+# Author:   Stefan Holzinver (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-05-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

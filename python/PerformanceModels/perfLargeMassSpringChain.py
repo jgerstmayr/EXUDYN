@@ -19,7 +19,8 @@
 #           useRigidBodies=False falls back to the original mass point chain, which is pure
 #           per-step vector work with no rotations at all.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-12
 # Modified: 2026-09-16 (sizes, rigid body mode, implicit runs; issue #2460)
 #

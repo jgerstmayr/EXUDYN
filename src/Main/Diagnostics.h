@@ -10,7 +10,8 @@
 *               only the path of an event takes, and the lines to print wait in the category until the main thread
 *               prints them (FlushMessages, called by the solver after each step), as pout calls Python.
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-22 (generated)
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 *

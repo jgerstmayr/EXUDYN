@@ -15,7 +15,8 @@ You can view and download this file on Github: [sensorUserFunctionItemsTest.py](
 #           a mass point, a rigid body and a 1D mass, which move freely, so that their energy is that of the start;
 #           a sensor with both sensorNumbers and itemNumbers is refused at Assemble.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

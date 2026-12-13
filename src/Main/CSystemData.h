@@ -2,7 +2,8 @@
 * @class        CSystemData
 * @brief        All data defining the structure of the system; this is the place where objects really is live (link to this data if necessary)
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use       Modified by Anthropic Claude Code
 * @date         2018-05-18 (generated)
 * @date         2019-04-25 (last modfied)
 *

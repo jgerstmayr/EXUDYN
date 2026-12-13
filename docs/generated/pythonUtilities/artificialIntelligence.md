@@ -9,7 +9,8 @@ for reinforcement learning with stable-baselines3;
 To make use of this libraries, you need to install openAI gym with 'pip install gym';
 For standard machine learning algorithms, install e.g. stable_baselines3 using 'pip install stable_baselines3'
 
-- **Author**: Johannes Gerstmayr
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+- **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2022-05-21 (created)
 
 (sec-module-artificialintelligence-class-openaigyminterfaceenv(env))=
@@ -21,7 +22,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)---init--)=
 ### Class function: __init__
 
-[`__init__(self, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L54)
+[`__init__(self, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L55)
 
 - **class function description**: internal function to initialize model; store self.mbs and self.simulationSettings; special arguments **kwargs are passed to CreateMBS
 
@@ -29,7 +30,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-creatembs)=
 ### Class function: CreateMBS
 
-[`CreateMBS(self, SC, mbs, simulationSettings, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L87)
+[`CreateMBS(self, SC, mbs, simulationSettings, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L88)
 
 - **class function description**: OVERRIDE this function to create multibody system mbs and setup simulationSettings; call Assemble() at the end! you may also change SC.visualizationSettings() individually; kwargs may be used for special setup
 
@@ -37,7 +38,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-setupspaces)=
 ### Class function: SetupSpaces
 
-[`SetupSpaces(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L93)
+[`SetupSpaces(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L94)
 
 - **class function description**: OVERRIDE this function to set up self.action_space and self.observation_space
 
@@ -45,7 +46,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-mapaction2mbs)=
 ### Class function: MapAction2MBS
 
-[`MapAction2MBS(self, action)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L99)
+[`MapAction2MBS(self, action)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L100)
 
 - **class function description**: OVERRIDE this function to map the action given by learning algorithm to the multibody system, e.g. as a load parameter
 
@@ -53,7 +54,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-output2stateanddone)=
 ### Class function: Output2StateAndDone
 
-[`Output2StateAndDone(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L104)
+[`Output2StateAndDone(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L105)
 
 - **class function description**: OVERRIDE this function to collect output of simulation and map to self.state tuple
 - **output**: return bool done which contains information if system state is outside valid range
@@ -62,7 +63,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-state2initialvalues)=
 ### Class function: State2InitialValues
 
-[`State2InitialValues(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L113)
+[`State2InitialValues(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L114)
 
 - **class function description**: OVERRIDE this function to maps the current state to mbs initial values
 - **output**: return [initialValues, initialValues_t] where initialValues[_t] are ODE2 vectors of coordinates[_t] for the mbs
@@ -71,7 +72,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-testmodel)=
 ### Class function: TestModel
 
-[`TestModel(self, numberOfSteps = 500, seed = 0, model = None, solutionFileName = None, useRenderer = True, sleepTime = 0.01, stopIfDone = False, showTimeSpent = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L125)
+[`TestModel(self, numberOfSteps = 500, seed = 0, model = None, solutionFileName = None, useRenderer = True, sleepTime = 0.01, stopIfDone = False, showTimeSpent = True, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L126)
 
 - **class function description**: test model by running in simulation environment having several options
 - **input**:
@@ -89,7 +90,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-setsolver)=
 ### Class function: SetSolver
 
-[`SetSolver(self, solverType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L176)
+[`SetSolver(self, solverType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L177)
 
 - **class function description**: use solverType = exudyn.DynamicSolverType.[...] to define solver (choose between implicit and explicit solvers!)
 
@@ -97,7 +98,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-preinitializesolver)=
 ### Class function: PreInitializeSolver
 
-[`PreInitializeSolver(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L203)
+[`PreInitializeSolver(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L204)
 
 - **class function description**: internal function which initializes dynamic solver; adapt in special cases; this function has some overhead and should not be called during reset() or step()
 
@@ -105,7 +106,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-integratestep)=
 ### Class function: IntegrateStep
 
-[`IntegrateStep(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L211)
+[`IntegrateStep(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L212)
 
 - **class function description**: internal function which is called to solve for one step
 
@@ -113,7 +114,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-step)=
 ### Class function: step
 
-[`step(self, action)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L230)
+[`step(self, action)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L231)
 
 - **class function description**: openAI gym interface function which is called to compute one step
 
@@ -121,7 +122,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-reset)=
 ### Class function: reset
 
-[`reset(self, *, seed: Optional[int] = None, return_info: bool = False, options: Optional[dict] = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L278)
+[`reset(self, *, seed: Optional[int] = None, return_info: bool = False, options: Optional[dict] = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L279)
 
 - **class function description**: openAI gym function which resets the system
 
@@ -129,7 +130,7 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-render)=
 ### Class function: render
 
-[`render(self, mode = "human")`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L320)
+[`render(self, mode = "human")`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L321)
 
 - **class function description**: openAI gym interface function to render the system
 
@@ -137,6 +138,6 @@ For standard machine learning algorithms, install e.g. stable_baselines3 using '
 (sec-artificialintelligence-openaigyminterfaceenv(env)-close)=
 ### Class function: close
 
-[`close(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L327)
+[`close(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/artificialIntelligence.py#L328)
 
 - **class function description**: openAI gym interface function to close system after learning or simulation

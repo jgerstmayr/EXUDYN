@@ -6,7 +6,8 @@
 				  the functions of the handles that call MainSystem (GetItemDict, GetOutput, ...) are in
 				  python/exudyn/misc/itemHandles.py
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use		Implemented by Anthropic Claude Code
 * @date			2026-12-04 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

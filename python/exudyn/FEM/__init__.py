@@ -6,7 +6,8 @@
 #           The package consists of FEMcore (the class FEMmodel), mesh, meshGenerators, misc, importAbaqus, importAnsys, importGmsh, meshExport, importers, ngsolveInterface, CMS, stiffening, reducedNonlinear, FFRF, nonlinear and
 #           legacy (the deprecated FEMinterface); FEMmodel is composed of the mixins of the topic files.
 #
-# Author:   Johannes Gerstmayr; Stefan Holzinger (Abaqus and Ansys import utilities); Joachim Schöberl (support for Netgen and NGsolve \cite{Schoeberl1997,NGsolve2014,NGsolve2022} import and eigen computations)
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting); Stefan Holzinger (Original co-implementation of the Abaqus and Ansys import utilities); Joachim Schöberl (Original co-implementation of the support for Netgen and NGsolve \cite{Schoeberl1997,NGsolve2014,NGsolve2022} import and eigen computations)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

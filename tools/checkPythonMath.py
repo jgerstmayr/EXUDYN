@@ -21,6 +21,9 @@
 # Usage:
 #   python tools/checkPythonMath.py            #report
 #   python tools/checkPythonMath.py --check    #exit 1 on a finding (the gate)
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import argparse
 import io

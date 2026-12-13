@@ -14,7 +14,8 @@ You can view and download this file on Github: [itemVisualizationArgumentTest.py
 #           from the defaults (#2342); a parameter the item does not have is refused. The result is the number of
 #           checks that pass plus the end position of the body drawn with the dict.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

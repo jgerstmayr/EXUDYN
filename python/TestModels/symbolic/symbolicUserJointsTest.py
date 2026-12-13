@@ -9,7 +9,8 @@
 #           over 0.05 s, the positions and angular velocities of the bodies compared. Run directly, the SolutionViewer
 #           shows the system of user items with recorded user functions.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-28
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

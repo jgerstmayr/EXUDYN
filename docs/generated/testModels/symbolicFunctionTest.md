@@ -17,7 +17,8 @@ You can view and download this file on Github: [symbolicFunctionTest.py](https:/
 #           of esym.variables read at every call; the refusals of a variable that is no input, of two inputs of one name
 #           and of an input that is no named variable.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

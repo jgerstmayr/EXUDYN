@@ -20,7 +20,8 @@ You can view and download this file on Github: [createJointAxisFeaturesTest.py](
 #           an error naming the argument. The result is the sum of the final joint coordinates plus the number of
 #           refusals, with the differences amplified.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

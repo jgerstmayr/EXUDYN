@@ -15,7 +15,8 @@ You can view and download this file on Github: [bricardMechanism.py](https://git
 #           constraints and the degree of freedom of ComputeSystemDegreeOfFreedom, the eigenvalues of the constrained
 #           system, and a dynamic simulation with a singular Jacobian (ignoreSingularJacobian)
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-05-19
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

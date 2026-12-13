@@ -8,7 +8,8 @@
 #           not return within 60 s. The result is the number of the errors caught, 3+3, plus 1 for the image. Run
 #           alone, the image is taken again while the render window runs, without waiting for the render thread.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

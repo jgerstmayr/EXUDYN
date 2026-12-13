@@ -8,7 +8,8 @@
 *               - the relative angle of frame A1 to frame A0 about the axis, and its continuation in the data node
 *               - the drawing: the two points and the axis at the first
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-12-05
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

@@ -4,7 +4,8 @@
 # Details:  Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen; CMStutorial.py is the
 #           same model without NGsolve
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-04-20
 # Update:   2024-05-14: add node weighting and add some fixes
 #

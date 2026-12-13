@@ -3,7 +3,8 @@
 * @details		Details:
  				- implementation for connectors and constraints
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2021-12-23 (generated)
 * @pre			...
 *

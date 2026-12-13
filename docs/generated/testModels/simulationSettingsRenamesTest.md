@@ -17,7 +17,8 @@ You can view and download this file on Github: [simulationSettingsRenamesTest.py
 #           names is checked against the declarations by python/testing/test_checkDeprecations.py, so that it
 #           cannot miss one.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -26,7 +26,8 @@
 #           python tools/errorTriage.py --sites KIND   every site of one kind, with file and line
 #           python tools/errorTriage.py --csv FILE     one row per site
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-18 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

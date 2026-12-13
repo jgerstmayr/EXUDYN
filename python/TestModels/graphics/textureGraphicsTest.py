@@ -9,7 +9,8 @@
 #           texture has its triangles drawn without; graphics.ImageFromFile reads a PNG written before and the JPEG of
 #           a wooden floor of the examples (testData/hardwood_small.jpg, OpenGameArt, CC0), drawn brown.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

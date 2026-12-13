@@ -9,7 +9,8 @@
 #           do. Every deprecation of Exudyn carries the version it was deprecated in and the year it
 #           is removed; tools/checkDeprecations.py lists them all and fails for one whose year has come.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-03
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

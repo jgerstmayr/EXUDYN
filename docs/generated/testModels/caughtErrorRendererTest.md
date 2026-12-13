@@ -18,7 +18,8 @@ You can view and download this file on Github: [caughtErrorRendererTest.py](http
 #           uncaught error does not. Run alone, the render window is open during both simulations: it stays open after
 #           the first one and closes with the second one; it opens again and closes by the hook.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

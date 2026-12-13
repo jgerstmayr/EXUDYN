@@ -27,7 +27,8 @@ You can view and download this file on Github: [journalBearingDemo.py](https://g
 #           the pressure hill on/off, clear the path; SPACE pauses, Q quits. Oil whirl: load 0.5 kN, speed 30000 rpm,
 #           extra damping off.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

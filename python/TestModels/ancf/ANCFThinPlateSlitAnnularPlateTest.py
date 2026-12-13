@@ -11,7 +11,8 @@
 #           As test (testIsActive): 2 x 8 elements; as example: 6 x 30 elements (mesh of Sze et al.) with graphics and the SolutionViewer of the load steps.
 #           The result is the sum of the deflections (W_A + W_B)/(outer radius).
 #
-# Author:   Michael Pieber
+# Author:   Michael Pieber (Design / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

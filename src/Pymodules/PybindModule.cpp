@@ -3,7 +3,8 @@
 * @details		Details:
 				- main module linked to python (python interface)
 *
-* @author		Stefan Holzinger / Gerstmayr Johannes
+* @author		Stefan Holzinger (Original implementation) / Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2019-03-29 
 * @pre			...
 *

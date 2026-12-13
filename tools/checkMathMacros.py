@@ -14,6 +14,9 @@
 # Usage:
 #   python tools/checkMathMacros.py            #report
 #   python tools/checkMathMacros.py --check    #exit 1 if a macro is missing (the gate)
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import argparse
 import glob

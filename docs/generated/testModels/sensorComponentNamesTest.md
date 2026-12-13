@@ -16,7 +16,8 @@ You can view and download this file on Github: [sensorComponentNamesTest.py](htt
 #           different from the number of values is refused at the start of the simulation and by PlotSensor.
 #           The scope legend is checked in the raytracer image, which RedrawAndGetImage returns without a window.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

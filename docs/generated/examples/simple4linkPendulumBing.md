@@ -13,6 +13,7 @@ You can view and download this file on Github: [simple4linkPendulumBing.py](http
 # Details:  4-link pendulum
 #
 # Author:   Bing AI with some help by Johannes Gerstmayr; note that doublePendulum2D.py did not exist prior to this model
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2023-04-15
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -19,7 +19,8 @@
 #           state, without spurious low frequencies of the rigid motions. The result is the number of failed checks
 #           plus the frequencies of the reduced blade at the largest speed in Hz.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

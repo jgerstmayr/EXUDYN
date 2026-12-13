@@ -8,7 +8,8 @@
 #
 # Usage:    import utilityDocsModel
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-06-09 (created as utilitiesDocuGenerator.py), 2026-09-14 (utilityDocsModel.py)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #
@@ -154,7 +155,7 @@ filesParsed=[
 packageCoreModules = {'FEM/': 'FEMcore'}
 
 docuTags = ['classFunction','class','function','input','output','author','date','notes','example','status','belongsTo']
-headerTags = ['Details','Author','Date','Copyright','References','Notes','Example']
+headerTags = ['Details','Author','AI-use','Date','Copyright','References','Notes','Example']
 
 
 #function = basic/brief notes on function

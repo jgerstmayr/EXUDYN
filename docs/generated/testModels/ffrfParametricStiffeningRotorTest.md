@@ -24,7 +24,8 @@ You can view and download this file on Github: [ffrfParametricStiffeningRotorTes
 #           modal coordinates with the flipped signs: all data of the stiffening are computed in the basis of the body.
 #           The result is the number of failed checks plus the radial stretch of the blade tip at the end.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

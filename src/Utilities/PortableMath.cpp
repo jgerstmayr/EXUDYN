@@ -13,8 +13,11 @@
 *				double_t written as double, names with leading double underscores renamed to musl_..., the public
 *				functions renamed to Sin, Cos, ..., each file in a namespace of its own, the long double part of the
 *				table of 2/pi left out. The algorithms and the constants are unchanged.
+*				This file is the port; the code is that of musl and of Arm Limited (exp, log, pow), see the notices
+*				below the copyright.
 *
-* @author		Gerstmayr Johannes (the port); see the notices below for the code
+* @author		Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use		Implemented by Anthropic Claude Code
 * @date			2026-10-10 (generated)
 *
 * @copyright	This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

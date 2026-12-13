@@ -7,7 +7,8 @@
 #           are written into one file, compiled as a shared library by the compiler of setuptools and called by
 #           ctypes; the values equal those of the recording and of SymbolicSystem. Skipped where no compiler is found.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-15 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or
 #           modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

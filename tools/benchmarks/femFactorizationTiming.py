@@ -24,7 +24,8 @@
 # Usage:    python tools/benchmarks/femFactorizationTiming.py [--sizes 50000 200000 500000] [--cases ...]
 #           [--timeout 600] [--memoryLimit 16] [--output FILE.json]
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-09 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

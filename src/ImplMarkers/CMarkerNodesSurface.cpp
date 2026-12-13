@@ -8,7 +8,8 @@
 *                 of a face goes to the coordinates of its nodes
 *               - no surface for the contacts: they take MarkerSuperElementSurface, MarkerRigidSurface, MarkerShellSurface
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-12-09
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

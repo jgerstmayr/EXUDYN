@@ -5,7 +5,8 @@
 #           mbs0 contains joint constraints and is solved implicit; it receives forces from mbs1;
 #           mbs1 is containing particles and shall be solved explicit; it receives displaced and rotated bodies from mbs0
 # 
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-10-20
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

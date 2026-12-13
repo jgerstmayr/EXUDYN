@@ -13,7 +13,8 @@
 #           IfThenElse, a branch decided by the type of its condition: exudyn.symbolic.IfThenElse for a symbolic one,
 #           a Python if for a number, so that a condition known at the recording records only its branch (#3203).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-01 (created)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

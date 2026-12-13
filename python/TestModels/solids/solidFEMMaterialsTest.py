@@ -11,7 +11,8 @@
 #           CreateSolidElementsFromFEM takes the material of each element; (5) DeleteMaterial renumbers
 #           materialNumbers and refuses a material in use; (6) the refusals. The result is the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

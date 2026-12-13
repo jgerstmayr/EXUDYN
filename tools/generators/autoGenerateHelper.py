@@ -2,7 +2,8 @@
 """
 Created on Fri May 18 08:53:30 2018
 
-@author: Johannes Gerstmayr
+@author: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+@AI-use: Modified by Anthropic Claude Code
 
 goal: automatically generate interfaces for structures
 currently: automatic generate structures with ostream and initialization

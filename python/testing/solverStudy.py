@@ -13,7 +13,8 @@
 #           python python/testing/solverStudy.py --models sliderCrank3D beam3D --solvers GeneralizedAlpha RK44
 #           python python/testing/solverStudy.py --levels 6 --timeout 5 --json study.json
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

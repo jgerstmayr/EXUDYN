@@ -19,7 +19,8 @@ You can view and download this file on Github: [robotDictionaryTest.py](https://
 #           it again. A dict of a later format version is refused; GetGlobalToolHT agrees with the C++ chain (#3273).
 #           The result is 1 if all checks pass plus the joint coordinates at the end, weighted by 1 to 6.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

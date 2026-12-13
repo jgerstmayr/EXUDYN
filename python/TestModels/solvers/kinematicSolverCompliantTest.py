@@ -7,7 +7,8 @@
 #           analytic tangent; the drive force with the inertia loads, the deflection of x2 under them to first order;
 #           without the springs the free coordinate stops the solver at the first time point.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

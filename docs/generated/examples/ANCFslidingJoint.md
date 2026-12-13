@@ -13,7 +13,8 @@ You can view and download this file on Github: [ANCFslidingJoint.py](https://git
 # Details:  a rigid body hanging on a 3D ANCF cable by a sliding joint: ObjectJointCurve on a MarkerBeamCurve over
 #           the chain of cable elements, on the shape of the cable elements (elementShape)
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2026-03-02
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -24,7 +24,8 @@
 #           python tools/checkDescriptions.py --mark NodePoint ... record the check of these items, now
 #           python tools/checkDescriptions.py --mark-kind nodes   record the check of every node
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-05
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

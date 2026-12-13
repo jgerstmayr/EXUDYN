@@ -7,7 +7,8 @@
 *				of the sums in SparseLU. Without it, arm64 gives the bits of x86-64, without a change of the vendored
 *				Eigen sources.
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use		Implemented by Anthropic Claude Code
 * @date			2026-10-15
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 *

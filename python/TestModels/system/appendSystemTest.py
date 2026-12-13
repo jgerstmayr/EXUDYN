@@ -7,7 +7,8 @@
 #           with SC.Reset(), nor when the container goes; the system of another container gets that container
 #           back. Before #2842, each of these deleted the system twice and ended in an access violation.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

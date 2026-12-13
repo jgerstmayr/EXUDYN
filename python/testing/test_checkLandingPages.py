@@ -4,7 +4,8 @@
 # Details:  tools/checkLandingPages.py finds the links of README.rst and the PyPI description that lead
 #           nowhere (#2925), and the landing pages of the repository pass it.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-10 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or
 #           modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

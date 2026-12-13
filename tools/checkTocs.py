@@ -16,6 +16,9 @@
 # Usage:
 #   python tools/checkTocs.py            #report
 #   python tools/checkTocs.py --check    #exit 1 on a finding (the gate)
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import argparse
 import io

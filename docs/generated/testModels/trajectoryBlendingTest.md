@@ -20,7 +20,8 @@ You can view and download this file on Github: [trajectoryBlendingTest.py](https
 #           TX2-90L; a Cartesian line blended with a joint motion; a blend time longer than a profile is refused. The
 #           result is the number of checks that pass plus the distances of GetBlendings.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

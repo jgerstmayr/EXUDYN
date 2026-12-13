@@ -16,6 +16,7 @@ You can view and download this file on Github: [ComputeSensitivitiesExample.py](
 #           and the static displacement
 #
 # Author:   Peter Manzl, based on code from Johannes Gerstmayr
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-02-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

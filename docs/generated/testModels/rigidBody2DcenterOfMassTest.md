@@ -20,7 +20,8 @@ You can view and download this file on Github: [rigidBody2DcenterOfMassTest.py](
 #           make the Jacobian singular (#3817). The result is the x-position of the point of the planar body
 #           plus the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -15,7 +15,8 @@ You can view and download this file on Github: [robotFromURDFdataTest.py](https:
 #           friction from the dynamics elements of a URDF file, one PD control per joint; the Robot saved by
 #           Robot.SaveToHDF5, loaded by Robot.LoadFromHDF5 and held by its control under gravity
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-08
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

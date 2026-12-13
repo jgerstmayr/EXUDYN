@@ -18,7 +18,8 @@ You can view and download this file on Github: [symbolicJointJacobianTest.py](ht
 #           with the Python functions and with the recorded ones. LocalTwist(HT0, twist1 - twist0) is [A0^T (v1 - v0), A0^T (omega1 - omega0)], for
 #           exudyn.Twist and for the symbolic Twist of exudyn.symbolics.kinematics.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

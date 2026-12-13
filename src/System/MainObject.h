@@ -5,7 +5,8 @@
  				- Objects define coordinates of computational objects (CObjects)
                 - Objects can be of one category: ODE1coordinates, ODE2coordinates, AEvariables, DataVariables
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2019-04-20 (generated)
 * @pre			...
 *

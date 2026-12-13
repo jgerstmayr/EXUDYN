@@ -23,7 +23,8 @@
 # Usage:    python tools/setupLocalWorkspace.py
 #           python tools/setupLocalWorkspace.py --force   overwrite existing local files
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-12 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

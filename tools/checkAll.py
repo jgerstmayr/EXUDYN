@@ -16,11 +16,18 @@
 #           the descriptions in definitions/ (CLAUDE.md rule 7); a code comment may cite an issue, a
 #           docstring not.
 #
+#           Also fails on a C++ or Python file changed by a commit of Claude Code whose header has no
+#           AI-use line of one of the three values (CODING_STYLE.md, section 7; tools/aiUseHeaders.py
+#           --write inserts it). The files come from one git log since the first commit of Claude
+#           Code, so all headers are checked in about two seconds; without the history (no git, a
+#           shallow clone) it is skipped.
+#
 # Usage:    python tools/checkAll.py            report
 #           python tools/checkAll.py --check    the same, exit non-zero on a difference (CI)
 #           python tools/checkAll.py --write    insert or update __all__ in the hand-written modules
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-15 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #
@@ -32,11 +39,14 @@ import glob
 import io
 import os
 import re
+import subprocess
 import sys
 
 repositoryRoot = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(repositoryRoot, 'tools', 'generators'))
 import publicApi                                                                 # noqa: E402
+sys.path.insert(0, os.path.join(repositoryRoot, 'tools'))
+import aiUseHeaders                                                              # noqa: E402
 
 packageDirectory = os.path.join(repositoryRoot, 'python', 'exudyn')
 notChecked = ['__init__.py', 'utilities.py', 'robotics/__init__.py', 'FEM/__init__.py', 'analysis/__init__.py']
@@ -151,6 +161,22 @@ def main():
         print(str(len(issues)) + ' issue numbers in docstrings or descriptions; a docstring says what is, the issues hold the history')
     else:
         print('OK: no issue numbers in the docstrings and descriptions.')
+    try:
+        shallow = aiUseHeaders.Git('rev-parse', '--is-shallow-repository').strip() == 'true'
+    except (OSError, subprocess.CalledProcessError):
+        shallow = None
+    if shallow is not False:
+        print('AI-use lines not checked: no git history')
+    else:
+        missing = aiUseHeaders.Missing()
+        for place in missing:
+            print('no AI-use line in the header: ' + place)
+        if len(missing):
+            failures += 1
+            print(str(len(missing)) + ' files changed by Claude Code without an AI-use line; '
+                  + 'python tools/aiUseHeaders.py --write inserts it')
+        else:
+            print('OK: the files changed by Claude Code have an AI-use line.')
     return 1 if (args.check and failures) else 0
 
 

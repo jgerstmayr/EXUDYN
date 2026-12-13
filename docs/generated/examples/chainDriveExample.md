@@ -15,7 +15,8 @@ You can view and download this file on Github: [chainDriveExample.py](https://gi
 #           the tooth form of DIN 8196 (exudyn.machines.RollerChainSprocket), the chain initialized by
 #           exudyn.machines.RollerChainDrive with its rollers in the seats, the contacts by ObjectContactCurveCircles
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-11-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

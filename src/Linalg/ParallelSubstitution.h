@@ -13,7 +13,8 @@
 *                 couples two subtrees after pivoting is detected, solved serially, and ordered anew next time
 *               - internals: docs/dev/internals/sparseSolvers.md section 4.2
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use		Implemented by Anthropic Claude Code
 * @date			2026-11-11 (created)
 * @copyright	This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 * @note			Bug reports, support and further information:

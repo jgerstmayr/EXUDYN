@@ -19,7 +19,8 @@ You can view and download this file on Github: [userNodeTest.py](https://github.
 #           Assemble (#3107) -; the node drawn in the graphics data. Run directly, the SolutionViewer shows case (2)
 #           with NodeUser, the node drawn with its frame.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-18
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

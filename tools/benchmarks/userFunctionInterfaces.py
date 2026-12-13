@@ -5,6 +5,9 @@
 #
 #usage:  python tools/benchmarks/userFunctionInterfaces.py             #the table per signature class, as Markdown
 #        python tools/benchmarks/userFunctionInterfaces.py --all       #and the table of every user function
+#
+#Author:   Johannes Gerstmayr (Maintainer / Prompting)
+#AI-use:   Implemented by Anthropic Claude Code
 import argparse
 import ast
 import inspect

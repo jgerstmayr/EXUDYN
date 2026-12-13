@@ -16,7 +16,8 @@
 #           THE DRIVER NEVER IMPORTS EXUDYN: it is the thing that selects the environment, so it
 #           has to run in any interpreter. Standard library only, Python 3.8 syntax.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-18 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

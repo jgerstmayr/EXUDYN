@@ -20,7 +20,8 @@ You can view and download this file on Github: [symbolicSystemRigidBodyPendulum.
 #           the mass matrices of the bodies; they are checked against SymbolicSystem, and the system is integrated by
 #           SolveGeneralizedAlpha and SolveDynamic.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-28
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

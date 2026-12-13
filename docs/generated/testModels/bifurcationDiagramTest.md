@@ -16,7 +16,8 @@ You can view and download this file on Github: [bifurcationDiagramTest.py](https
 #           5 at 0.37, chaos at 0.5 - in the stroboscopic section; the maxima and the crossing of the velocity
 #           through zero as the other sections; carryState following the branch.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -15,6 +15,9 @@
 # Math is NOT converted: conf.py declares the document's macros to MathJax (mathjax3_config), so
 # $...$ carries over verbatim - which is why this file is 500 lines and not 3000. Every macro used
 # in math is checked by tools/checkMathMacros.py.
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import io
 import os

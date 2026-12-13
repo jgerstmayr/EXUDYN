@@ -11,7 +11,8 @@
 #           render window. The meshes come from the repository CommonData_git beside this one; without it the
 #           collision capsules are drawn.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-16
 # Revised:  2026-11-10
 #

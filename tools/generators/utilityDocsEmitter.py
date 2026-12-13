@@ -8,7 +8,8 @@
 #
 # Usage:    python tools/generators/utilityDocsEmitter.py
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-06-09 (created as utilitiesDocuGenerator.py), 2026-09-14 (emitter)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #
