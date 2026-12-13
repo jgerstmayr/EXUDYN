@@ -9,7 +9,8 @@
 *				- the pressure of both models has the factor a sin(theta) - b cos(theta), whose sign alone changes: it is
 *				  positive on [theta1, theta1 + pi], theta1 = atan2(b, a), the region the forces of ZeroPressure
 *				  integrate in closed form (docs/dev/design/journalBearing.md, section 3.2)
-*				- the results of the asperity contact of the mixed friction (section 5)
+*				- the results of the asperity contact of the mixed friction (section 5), the side flow and the viscosity
+*				  of a temperature (section 7)
 *
 * @author       Gerstmayr Johannes
 * @date         2026-12-13
@@ -50,13 +51,14 @@ namespace ExuJournalBearing {
 
 	//! the asperity contact of the mixed friction: the normal force on the journal (positive pressing), the sliding
 	//! velocity of the journal surface relative to the bearing at the contact point, the friction force on the journal
-	//! along the tangential direction and its power loss
+	//! along the tangential direction and its power loss; and the power dissipated in the film, which heats the oil
 	struct Contact
 	{
 		Real normalForce = 0.;
 		Real slidingVelocity = 0.;
 		Real frictionForce = 0.;
 		Real powerLoss = 0.;
+		Real filmPowerLoss = 0.;
 	};
 
 	//! the factors of the pressure a sin(theta) - b cos(theta), which alone changes its sign: short bearing a = w epsilon,
@@ -335,6 +337,25 @@ namespace ExuJournalBearing {
 		Real region = (SommerfeldAngle(start + EXUstd::pi, epsilon) - SommerfeldAngle(start, epsilon)) / rootS; //int dtheta/v over the film
 		Real integral = region + cavitatedShear * (2. * EXUstd::pi / rootS - region);
 		return -film.mu * omega * film.R * film.R * film.R * film.L / film.c * integral - 0.5 * epsilon * film.c * Ft;
+	}
+
+	//! the side flow of the film, the oil leaving the region of positive pressure at both ends, from the axial pressure
+	//! gradient of the short bearing: R c L sqrt((w epsilon)^2 + (2 epsilon_t)^2) over the moving boundaries of
+	//! ZeroPressure, R c L |w| epsilon over the half of FixedPiFilm (both epsilon w R c L in the steady state); the long
+	//! bearing has no axial flow, 0
+	inline Real SideFlow(const Film& film, const Motion& motion)
+	{
+		if (film.model != JournalBearingModel::Short) { return 0.; }
+		Real a, b;
+		PressureFactors(film, motion, a, b);
+		Real factor = (film.boundary == JournalBearingFilm::FixedPiFilm) ? fabs(a) : sqrt(a * a + b * b);
+		return film.R * film.c * film.L * factor;
+	}
+
+	//! the viscosity of Vogel, A exp(B/(T - C)), at the temperature T above C
+	inline Real VogelViscosity(Real A, Real B, Real C, Real temperature)
+	{
+		return A * EM::Exp(B / (temperature - C));
 	}
 
 } //namespace ExuJournalBearing

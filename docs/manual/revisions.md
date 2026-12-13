@@ -318,6 +318,15 @@ The development versions after 1.14.6, which lead to 1.15.
   asperities, so that a run-up gives the Stribeck curve without a Stribeck function
   ([journalBearingMixedFrictionTest.py](../../python/TestModels/connectors/journalBearingMixedFrictionTest.py)).
   `JournalBearingState` takes `frictionTorque` from the output Torque.
+- **The temperature of `ObjectJournalBearing`** (#4118): `viscosityTemperature` [A, B, C] gives the viscosity of
+  Vogel at the `temperature` [K], or at the coordinate of an optional `temperatureNode` (a `NodeGenericODE1`) with the
+  lumped thermal model of the bearing - `heatCapacity`, `heatTransfer`, `ambientTemperature`, `oilInletTemperature`,
+  `oilDensity`, `oilHeatCapacity`, the side flow of the short bearing carrying heat away; the output `Temperature`,
+  and the viscosity and the side flow in Info. `exudyn.machines.VogelParameters` gives A, B, C of an oil from its
+  kinematic viscosities at 40 °C and 100 °C (Ubbelohde-Walther, ASTM D341), `WaltherViscosity` and `VogelViscosity`
+  evaluate them ([journalBearingTemperatureTest.py](../../python/TestModels/connectors/journalBearingTemperatureTest.py)).
+  The power loss of Info includes the power of the film force on the squeeze motion, which it dissipates; in the
+  steady state it is unchanged.
 - **Item handles and parameter IDs** (#3878): the index that the system returns - from `mbs.Add...`, the
   `mbs.Create...` functions, `mbs.Get...Number` and the parameters holding indices - gives access to its item:
   `oMass.mass = 2`, `oSpring.markerNumbers[1].bodyNumber`, `oSpring.visualization.show = False`, `oMass.typeName`,

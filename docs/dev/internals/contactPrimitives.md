@@ -239,6 +239,12 @@ journal relative to the bearing about the axis; tilt is not considered.
   the bearing, its force in the force on the journal, its moment $R F_f$ in the torque, so the connector interface
   gives the bearing the negative force and torque with the moment of the offset. `ComputeBearingForce` fills an
   `ExuJournalBearing::Contact` (normal force, sliding velocity, friction force, power loss) for Info.
+- The temperature (#4118): `GetTemperature(configuration)` is the coordinate of `temperatureNode` (a
+  `NodeGenericODE1`) in the configuration of the marker data, else the parameter `temperature`; `GetViscosity` is
+  Vogel's `ExuJournalBearing::VogelViscosity` when `viscosityTemperature` has A != 0, and `GetFilm` takes it.
+  `ComputeODE1RHS` is the lumped heat balance with the power of film and asperities and the side flow
+  `ExuJournalBearing::SideFlow` of the short bearing (0 for the long one); the ODE1 Jacobians are numerical
+  (`GetAvailableJacobians`).
 - `OutputVariableType.Info` (#4115) holds the values special to an item; the names of its components are given in the
   definition (`ItemOutputVariable(..., components=[(name, description)])`), from which the generator writes
   `GetOutputVariableComponentNames` of the C object and `outputVariableComponentNames` of `exudyn.types`; a scope takes
@@ -299,4 +305,5 @@ journal relative to the bearing about the axis; tilt is not considered.
 | `contactUserFunctionTest.py` | Python and symbolic user functions against the law |
 | `journalBearingTest.py` | the closed-form equilibrium of the short bearing, floating journals in both directions, the user function, the dry contact |
 | `journalBearingMixedFrictionTest.py` | the asperity contact against its law, the momenta of free bodies, the Stribeck curve of a run-up |
+| `journalBearingTemperatureTest.py` | Vogel fitted to an oil, the side flow against its quadrature, the thermal ODE against its solution, a heated bearing |
 | `createPrimitiveContactsTest.py`, `contactPrimitivesTableTest.py` | the Create functions; all primitive contacts on a shaken table |

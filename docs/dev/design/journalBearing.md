@@ -32,6 +32,8 @@ axial motion and the tilting are free. It computes
 - the wedge term of $F_r$ with $|\omega - 2\dot\gamma|$ (the film on either side, #3345), $\varepsilon$ limited to
   `maximumEccentricityRatio`; the asperity contact below `transitionGap` with the contact law and the regularized
   friction of the contact primitives (section 5, RG26.4, #4116);
+- the viscosity of Vogel at the parameter `temperature` or at the coordinate of an optional `temperatureNode` with a
+  lumped heat balance and the side flow of the short bearing (section 7, RG26.6, #4118);
 - a `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal,
   angularVelocityBearing, axisBearing, axisJournal)` returning the force and the torque on the journal (6 values), which
   replaces the model and the contact (#4119);
@@ -206,25 +208,36 @@ closed form - decision J4.
 ## 7. Temperature
 
 The viscosity of a mineral oil falls by about half per 15 K; the temperature of the film decides the operating point
-(DIN 31652, VDI 2204: the effective temperature method). Three levels:
+(DIN 31652, VDI 2204: the effective temperature method). Three levels, all built:
 
-1. **Constant** viscosity (now).
-2. **Viscosity of a temperature**: `viscosityTemperature` [A, B, C] of Vogel, $\mu(T) = A\exp(B/(T - C))$, with $T$ the
-   parameter `temperature` (constant, or changed by the user in PreStep); a Python helper giving A, B, C from an ISO VG
-   class and the viscosity index (or from two kinematic viscosities at 40 °C and 100 °C and the density, Ubbelohde-Walther,
-   ASTM D341) - the user gives the oil, not three constants.
-3. **A lumped thermal model**: an optional `temperatureNode` (a `NodeGenericODE1` of one coordinate, as the pressures
-   of `ObjectConnectorHydraulicActuatorSimple`), with
+1. **Constant** viscosity (`viscosityTemperature` A = 0, the default).
+2. **Viscosity of a temperature** (RG26.6, #4118): `viscosityTemperature` [A, B, C] of Vogel,
+   $\mu(T) = A\exp(B/(T - C))$, used if $A \neq 0$, with $T$ in K the parameter `temperature` (default 313.15,
+   constant, or changed by the user in PreStep). `exudyn.machines.VogelParameters(kinematicViscosity40,
+   kinematicViscosity100, density)` (SI units) fits A, B, C exactly at 40, 70 and 100 °C to the equation of
+   Ubbelohde-Walther (ASTM D341, `WaltherViscosity`), `VogelViscosity` evaluates them; ISO VG 46 with 6.8 mm²/s at
+   100 °C: C = 179 K (-94 °C), Vogel and Walther agree to 1e-3 between 40 and 100 °C. Not built: a convenience from the
+   ISO VG class and the viscosity index - the viscosity at 100 °C of a VI needs the tables of ASTM D2270.
+3. **A lumped thermal model** (RG26.6): an optional `temperatureNode` (a `NodeGenericODE1` of one coordinate, its
+   reference value 0, as the pressures of `ObjectConnectorHydraulicActuatorSimple`; the ODE1 Jacobians numerical), with
 
    $$
    C_{th}\,\dot T = P_{film} + P_{asperity} - (\alpha A)(T - T_{amb}) - \rho c_p Q_s (T - T_{in})
    $$
 
-   parameters `heatCapacity` $C_{th}$ [J/K] (the bearing shell and the oil in it), `heatTransfer` $\alpha A$ [W/K],
-   `ambientTemperature`, `oilInletTemperature`, `oilDensity` $\rho$, `oilHeatCapacity` $c_p$; the side flow of the
-   short π-film $Q_s = \varepsilon\,\omega R c L$ (to be verified; the long bearing has no side flow - the term needs the
-   oil supply of section 9 there). Outputs Temperature and, in the state dict, the power loss and the flow. With
-   $C_{th} \to 0$ it is the steady energy balance of the effective temperature method.
+   parameters `heatCapacity` $C_{th}$ [J/K] (the bearing shell and the oil in it, > 0), `heatTransfer` $\alpha A$
+   [W/K], `ambientTemperature`, `oilInletTemperature` [K], `oilDensity` $\rho$, `oilHeatCapacity` $c_p$. $P_{film}$ is
+   the power the film takes from the motion, $-M_J\omega - \mathbf F\cdot\dot{\mathbf e}$ (the film stores no energy;
+   $-M_J\omega$ alone goes negative in a squeeze transient). The side flow: the axial flow
+   $h^3/(12\mu)\,|\partial p/\partial z|$ of the short bearing at both ends, integrated over the region of positive
+   pressure, is $Q_s = R c L\sqrt{(w\varepsilon)^2 + (2\dot\varepsilon)^2}$ with `ZeroPressure` and $R c L |w|\varepsilon$
+   with `FixedPiFilm`, in the steady state $\varepsilon\,\omega R c L$ - the mass balance of the Couette flow entering
+   at the largest and leaving at the smallest gap, and the limit $B/D \to 0$ of the side flow $Q_3$ of DIN 31652
+   ($\tilde Q_3 = \frac{B}{4D}\varepsilon$; the DIN formula from memory, not checked against the standard); the test
+   checks the closed form against the quadrature of the axial flow (6e-16). The long bearing has no axial flow, $Q_s = 0$
+   - the term needs the oil supply of section 9 there. Outputs Temperature, Info `viscosity` and `sideFlow`, and in
+   `JournalBearingState` 'temperature', 'viscosity', 'sideFlow'. With $C_{th} \to 0$ it is the steady energy balance of
+   the effective temperature method.
 
 The thermal expansion of journal and shell (clearance changing with temperature), and the temperature field of the
 film (thermohydrodynamic, THD) are of the advanced bearing.

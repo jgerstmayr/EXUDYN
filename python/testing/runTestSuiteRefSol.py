@@ -91,7 +91,7 @@ def TestExamplesReferenceSolution():
         'computeODE2AEeigenvaluesTest.py': 0.3881173295041329, #2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 0.3881173295041342;
         'computeODE2EigenvaluesTest.py':-2.747979063144612e-11,
         'connectorGravityTest.py': 1014867.2330320379,
-        'connectorOutputsVisualizationTest.py':128, #2026-12-13: DisplacementLocal, ForceLocal, Torque and Info of ObjectJournalBearing (#4115), +4, before 124; new 2026-12-12: the output variables of connectors in ConfigurationType.Visualization (#4120)
+        'connectorOutputsVisualizationTest.py':129, #2026-12-13: Temperature of ObjectJournalBearing (#4118), +1, before 128; 2026-12-13: DisplacementLocal, ForceLocal, Torque and Info of ObjectJournalBearing (#4115), +4, before 124; new 2026-12-12: the output variables of connectors in ConfigurationType.Visualization (#4120)
         'connectorOutputVariablesTest.py':-1.557855069028514, #new 2026-10-01: output variables of connectors and joints (#2735), from python/testing/test_connectorOutputVariables.py
         'connectorRigidBodySpringDamperTest.py':0.18276224743194636, #new 2022-07-11 (CState Parallel); 
         'contactCoordinateTest.py':0.0553131995062827,
@@ -409,6 +409,7 @@ def TestExamplesReferenceSolution():
         'journalBearingFilmTest.py':8.927348714648161, #2026-12-13: the friction torque turns the dropped journal of FixedPiFilm (#4115), before 8.927225565821438; new 2026-12-13: the closed forms of filmBoundary=ZeroPressure against the quadrature of the positive pressure, a journal dropped onto the film without rotation (#4114)
         'journalBearingTorqueTest.py':12.999994161657172, #new 2026-12-13: the friction torque against Petroff and the quadrature, Info against the closed forms and JournalBearingState, the pressure, the angular momentum of free bodies, the default names in PlotSensor and a scope (#4115)
         'journalBearingMixedFrictionTest.py':10.761723669189694, #new 2026-12-13: the asperity contact below transitionGap with the exponent and the regularized friction, the momenta of free bodies, the Stribeck curve of a run-up (#4116)
+        'journalBearingTemperatureTest.py':18.67046581832661, #new 2026-12-13: VogelParameters of an ISO VG 46 oil, the viscosity of the temperature, the side flow against the axial flow of the pressure, the thermal model against its analytic solution, a heated bearing (#4118)
         'contactPlasticityTest.py':5.400193744425405, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 5.400193744426681;new 2026-11-07: the adhesive elasto-plastic model of the contact points of ObjectContactConvexConvex (#3336)
         'capsulePrimitiveContactTest.py':16.948902336288814, #new 2026-11-08: capsules and ObjectContactPrimitiveConvex (#3364, #3365, #3366)
         'createPrimitiveContactsTest.py':11.238989678570016, #2026-12-12: the direction of the contact points in the ring relative to its clearance (#4090), before 11.238989678562266; 2026-11-07: a ball on an infinite plane given as a list (#3347), before 10.139087778562265; new 2026-11-07: the Create functions of the primitive contacts, bodies resting at their closed-form heights (#3342)

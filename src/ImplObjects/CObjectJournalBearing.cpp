@@ -79,14 +79,18 @@ void CObjectJournalBearing::ComputeBearingForce(const MarkerDataStructure& marke
 		Vector3D axisJournal({ journal.orientation(0, 2), journal.orientation(1, 2), journal.orientation(2, 2) });
 		EvaluateUserFunctionForce(force, torque, cSystemData->GetMainSystemBacklink(), markerData.GetTime(), d, v,
 			omega0, omega1, axis, axisJournal);
+		if (contact) { contact->filmPowerLoss = -(torque * axis) * angularVelocity - force * eccentricity_t; }
 		return;
 	}
-	ExuJournalBearing::Film film = GetFilm();
+	ExuJournalBearing::Film film = GetFilm(markerData.GetConfiguration()); //the viscosity at the temperature of the configuration (#4118)
 	Real Fr, Ft;
 	ExuJournalBearing::FilmForce(film, motion, Fr, Ft);
 	force = Fr * radial + Ft * tangent;
 	//the friction torque of the film on the journal (#4115)
 	torque = ExuJournalBearing::FilmTorque(film, motion, angularVelocity, Ft, parameters.cavitatedShear) * axis;
+	//the power dissipated in the film: the power of the shear torque and of the film force on the motion of the journal
+	//relative to the bearing, which the film takes and does not store (#4118)
+	if (contact) { contact->filmPowerLoss = -(torque * axis) * angularVelocity - force * eccentricity_t; }
 	Real gap = (c - e) - parameters.transitionGap; //the asperities touch where the smallest film thickness is below the transition gap
 	if (gap < 0.)
 	{
@@ -123,6 +127,7 @@ void CObjectJournalBearing::ComputeConnectorForceRigid(FlatArray<const MarkerRig
 	TemporaryMarkerDataStructure temporary; //the physics read a marker data structure, without Jacobians
 	MarkerDataStructure& markerData = temporary.Get();
 	MarkerDataFromKinematics(markers, t, markerData);
+	markerData.SetConfiguration(ConfigurationType::Current); //the temperature of the current state
 	Vector3D eccentricity, eccentricity_t, radial, force, torque;
 	ExuJournalBearing::Motion motion;
 	Real angularVelocity;
@@ -155,6 +160,7 @@ void CObjectJournalBearing::GetOutputVariableConnector(OutputVariableType variab
 	case OutputVariableType::Force: value.CopyFrom(force); break;
 	case OutputVariableType::ForceLocal: value.CopyFrom(Vector3D({ force * radial, force * tangent, 0. })); break;
 	case OutputVariableType::Torque: value.CopyFrom(torque); break;
+	case OutputVariableType::Temperature: value.CopyFrom(Vector1D({ GetTemperature(markerData.GetConfiguration()) })); break;
 	case OutputVariableType::Info: //the values of the bearing, in the order of the components of the definition (#4115)
 	{
 		Real e = eccentricity.GetL2Norm();
@@ -166,16 +172,18 @@ void CObjectJournalBearing::GetOutputVariableConnector(OutputVariableType variab
 		Real beta = forceNorm > 0. ? EM::Atan2(Ft, -Fr) : 0.; //from the direction of the load -F to the eccentricity
 		Real wedgeAbs = fabs(motion.wedgeVelocity);
 		Real psi = c / R;
-		Real sommerfeld = (wedgeAbs * parameters.viscosity > 0.) ? forceNorm / (2. * R * L) * psi * psi / (parameters.viscosity * wedgeAbs) : 0.;
+		ExuJournalBearing::Film film = GetFilm(markerData.GetConfiguration());
+		Real sommerfeld = (wedgeAbs * film.mu > 0.) ? forceNorm / (2. * R * L) * psi * psi / (film.mu * wedgeAbs) : 0.;
 		Real pMax = 0.;
 		Real thetaPMax = 0.;
+		Real sideFlow = 0.;
 		if (parameters.activeConnector && !parameters.forceUserFunction)
 		{
-			ExuJournalBearing::MaximumPressure(GetFilm(), motion, pMax, thetaPMax);
+			ExuJournalBearing::MaximumPressure(film, motion, pMax, thetaPMax);
+			sideFlow = ExuJournalBearing::SideFlow(film, motion);
 		}
-		Real filmTorque = torque * axis - parameters.journalRadius * contact.frictionForce;
-		Real powerLoss = -filmTorque * angularVelocity + contact.powerLoss; //the film and the asperities (#4116)
-		value.SetNumberOfItems(12);
+		Real powerLoss = contact.filmPowerLoss + contact.powerLoss; //the film and the asperities (#4116, #4118)
+		value.SetNumberOfItems(14);
 		value[0] = e / c;
 		value[1] = motion.epsilon_t;
 		value[2] = angularVelocity;
@@ -188,11 +196,72 @@ void CObjectJournalBearing::GetOutputVariableConnector(OutputVariableType variab
 		value[9] = powerLoss;
 		value[10] = contact.normalForce;
 		value[11] = contact.powerLoss;
+		value[12] = film.mu;
+		value[13] = sideFlow;
 		break;
 	}
 	default:
 		SysError("CObjectJournalBearing::GetOutputVariableConnector failed"); //error should not occur, because types are checked!
 	}
+}
+
+//! the temperature of the film: the coordinate of the temperatureNode in the configuration, else the parameter temperature
+Real CObjectJournalBearing::GetTemperature(ConfigurationType configuration) const
+{
+	if (parameters.temperatureNode == EXUstd::InvalidIndex) { return parameters.temperature; }
+	if (configuration == ConfigurationType::Reference) { configuration = ConfigurationType::Initial; } //the reference value is 0
+	return GetCNode(0)->GetCoordinateVector(configuration)[0];
+}
+
+//! the viscosity: of Vogel at the temperature if viscosityTemperature = [A, B, C] has A != 0, else the parameter viscosity
+Real CObjectJournalBearing::GetViscosity(ConfigurationType configuration) const
+{
+	const Vector3D& vogel = parameters.viscosityTemperature;
+	if (vogel[0] == 0.) { return parameters.viscosity; }
+	Real temperature = GetTemperature(configuration);
+	CHECKandTHROW(temperature > vogel[2], "ObjectJournalBearing: the temperature " + EXUstd::ToString(temperature) +
+		" is not above C = " + EXUstd::ToString(vogel[2]) + " of viscosityTemperature = [A, B, C], where the viscosity of Vogel is defined", ExudynValueError);
+	return ExuJournalBearing::VogelViscosity(vogel[0], vogel[1], vogel[2], temperature);
+}
+
+//! the power loss of the film and the asperities and the side flow of the film at the state of the marker data
+void CObjectJournalBearing::ComputePowerLossAndSideFlow(const MarkerDataStructure& markerData, Real& powerLoss, Real& sideFlow) const
+{
+	Vector3D eccentricity, eccentricity_t, radial, force, torque;
+	ExuJournalBearing::Motion motion;
+	Real angularVelocity;
+	ExuJournalBearing::Contact contact;
+	ComputeBearingForce(markerData, eccentricity, eccentricity_t, radial, force, torque, motion, angularVelocity, &contact);
+	powerLoss = contact.filmPowerLoss + contact.powerLoss;
+	sideFlow = 0.;
+	if (parameters.activeConnector && !parameters.forceUserFunction)
+	{
+		sideFlow = ExuJournalBearing::SideFlow(GetFilm(markerData.GetConfiguration()), motion);
+	}
+}
+
+//! the lumped thermal model of the temperatureNode (#4118): C_th T_t = P - alphaA (T - T_amb) - rho c_p Q_s (T - T_in)
+void CObjectJournalBearing::ComputeODE1RHS(Vector& ode1Rhs, const MarkerDataStructure& markerData) const
+{
+	ode1Rhs.SetNumberOfItems(GetODE1Size());
+	if (GetODE1Size() == 0) { return; }
+	Real powerLoss, sideFlow;
+	ComputePowerLossAndSideFlow(markerData, powerLoss, sideFlow);
+	Real temperature = GetCNode(0)->GetCurrentCoordinate(0);
+	ode1Rhs[0] = (powerLoss - parameters.heatTransfer * (temperature - parameters.ambientTemperature)
+		- parameters.oilDensity * parameters.oilHeatCapacity * sideFlow * (temperature - parameters.oilInletTemperature)) / parameters.heatCapacity;
+}
+
+//! the Jacobians: of the connector interface, and with the temperatureNode numerical by the temperature and of the
+//! thermal equation
+JacobianType::Type CObjectJournalBearing::GetAvailableJacobians() const
+{
+	JacobianType::Type jacobians = (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);
+	if (GetODE1Size() != 0)
+	{
+		jacobians = (JacobianType::Type)(jacobians + JacobianType::ODE2_ODE1 + JacobianType::ODE1_ODE1 + JacobianType::ODE1_ODE2 + JacobianType::ODE1_ODE2_t);
+	}
+	return jacobians;
 }
 
 void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)

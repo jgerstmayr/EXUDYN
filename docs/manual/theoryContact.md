@@ -767,6 +767,15 @@ friction coefficient $M/(F R)$ is about `dynamicFriction`, with a rising speed t
 coefficient is smallest where $h_0$ reaches the transition gap - the Stribeck curve is a result of the model, not a
 function of it.
 
+The viscosity of a mineral oil falls by about half per 15 K, so the temperature of the film decides the operating
+point. With `viscosityTemperature` $= [A, B, C]$ the viscosity is that of Vogel, $\mu(T) = A\exp(B/(T - C))$, at the
+temperature `temperature` or at the coordinate of a `temperatureNode`; `exudyn.machines.VogelParameters` fits $A$, $B$,
+$C$ to the kinematic viscosities at 40 °C and 100 °C of an oil (Ubbelohde-Walther, ASTM D341). The temperature node
+carries the lumped thermal model $C_{th}\dot T = P - \alpha A (T - T_{amb}) - \rho c_p Q_s (T - T_{in})$ of the
+effective temperature method: the power loss of film and asperities heats the bearing, the heat transfer to the
+ambient and the side flow $Q_s$ of the short bearing, $\varepsilon\omega R c L$ in the steady state, replaced by oil of
+the inlet temperature, cool it. A heated bearing runs with thinner oil at a larger eccentricity.
+
 ## Contact relations for ANCF cable $g_i$ (marker $m0$) and sphere $g_j$ (marker $m1$)
 
  If contact is active, we have two relative axial reference coordinates $s_0$ and $s_1$, which define start and end location at the beam, for which the span in between intersects with the circle, see {numref}`fig-contact-ancf2dcircle`.

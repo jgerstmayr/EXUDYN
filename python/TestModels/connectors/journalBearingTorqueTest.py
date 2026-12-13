@@ -201,7 +201,7 @@ checks += [errorMomentum < 1e-5, omegaJournal < 0.99*omega0, omegaBearing > 0.01
 from exudyn.types import ItemInfo
 names = ItemInfo('ObjectJournalBearing')['outputVariableComponentNames']['Info']
 checks += [names == ['eps', 'eps_t', 'omega', 'omegaWedge', 'beta', 'So', 'h0', 'pMax', 'thetaPMax', 'powerLoss', 'contactForce',
-                     'contactPowerLoss']]
+                     'contactPowerLoss', 'viscosity', 'sideFlow']]
 import matplotlib.pyplot as plt
 [_, _, ax, _] = mbs.PlotSensor(sensorNumbers=[sInfo]*2, components=[0, 9], closeAll=True)
 labels = ax.get_legend_handles_labels()[1]
@@ -232,9 +232,9 @@ def LegendLeft():
 
 default = LegendLeft()          #bearing-eps, bearing-omegaWedge
 mbs.SetSensorParameter(sInfo, 'componentNames', ['eps', 'eps_t', 'omega', 'omegaWedge', 'beta', 'So', 'h0', 'pMax', 'thetaPMax', 'powerLoss',
-                                                 'contactForce', 'contactPowerLoss'])
+                                                 'contactForce', 'contactPowerLoss', 'viscosity', 'sideFlow'])
 given = LegendLeft()
-mbs.SetSensorParameter(sInfo, 'componentNames', ['e', 'e_t', 'o', 'w', 'b', 'S', 'h', 'p', 't', 'P', 'N', 'Q'])
+mbs.SetSensorParameter(sInfo, 'componentNames', ['e', 'e_t', 'o', 'w', 'b', 'S', 'h', 'p', 't', 'P', 'N', 'Q', 'm', 'q'])
 short = LegendLeft()            #bearing-e, bearing-w
 exu.Print('scope legend left edges: default names', default, ', the same names given', given, ', short names', short)
 checks += [default == given and short > default + 20]

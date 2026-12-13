@@ -20156,7 +20156,7 @@ definitions.append(ItemDefinition(
     drawingSettings=['contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.cylinders', 'general.cylinderTiling'],
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.',
+    overallDescription=r'A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.',
     classType=ClassTypeObject,
     miniExample=r"""    #a journal under its weight in a fixed bearing, started at 100 rad/s: it floats on the film, which slows it down
     m, R, c, L = 10., 0.02, 1e-4, 0.01
@@ -20275,7 +20275,7 @@ definitions.append(ItemDefinition(
     of the circumference (Petroff for the centered journal, $M_J = -2\pi\mu R^3 L \omega/c$), $\kappa = 0$ the shear
     of the region of the film only. The torque $M_J \LU{0}{\av}$ acts on marker 0, and marker 1 gets
     $-M_J \LU{0}{\av}$ with the moment of the offset of the force, so that the film neither creates nor destroys
-    angular momentum. The power loss of the film, which heats the oil, is $P_f = -M_J \omega$.
+    angular momentum. In the steady state the power loss of the film, which heats the oil, is $P_f = -M_J \omega$ (see Temperature).
 
     #### Mixed friction
 
@@ -20296,6 +20296,40 @@ definitions.append(ItemDefinition(
     $R f_t \LU{0}{\av}$ about the center of the journal is added to the torque, and marker 1 gets the negative
     force and torque with the moment of the offset, as for the film. Its power loss is $P_a = \mu_d f_N v_s^2/\max(|v_s|, v_{reg})$.
 
+    #### Temperature
+
+    The viscosity $\mu$ is `viscosity`, or, if the first value of `viscosityTemperature` $= [A, B, C]$ is not 0, the
+    viscosity of Vogel at the temperature $T$ of the film,
+
+    $$
+    \mu(T) = A \exp\left(\frac{B}{T - C}\right) ,
+    $$
+
+    with $T$ in K above $C$; `exudyn.machines.VogelParameters` gives $A$, $B$, $C$ of an oil from its kinematic viscosities
+    at 40 °C and 100 °C and its density. $T$ is the parameter `temperature`, which a PreStepUserFunction may change, or
+    the coordinate of the optional `temperatureNode`, a `NodeGenericODE1` of one coordinate (its reference value 0, its
+    initial value the initial temperature), with the lumped thermal model of the bearing shell and the oil in it,
+
+    $$
+    C_{th}\, \dot T = P - \alpha A\, (T - T_{amb}) - \rho\, c_p\, Q_s\, (T - T_{in}) ,
+    $$
+
+    `heatCapacity` $C_{th}$, `heatTransfer` $\alpha A$, `ambientTemperature` $T_{amb}$, `oilInletTemperature` $T_{in}$,
+    `oilDensity` $\rho$, `oilHeatCapacity` $c_p$: the power loss $P$ heats the bearing, the ambient and the oil leaving
+    at the ends, replaced by oil of $T_{in}$, cool it; for $C_{th} \to 0$ it is the steady energy balance of the
+    effective temperature method. The power loss of the film is the power it takes from the motion and does not store,
+    $P_f = -M_J\omega - \LU{0}{\fv}\tp\LU{0}{\dot{\mathbf{e}}}$ with the film force $\LU{0}{\fv}$ - in the steady state
+    $-M_J\omega$ -, and $P = P_f + P_a$. The side flow $Q_s$ is the oil leaving the region of positive pressure at both
+    ends, by the axial pressure gradient of the short bearing,
+
+    $$
+    Q_s = R c L \sqrt{(w\varepsilon)^2 + (2\dot\varepsilon)^2} ,
+    $$
+
+    with `FixedPiFilm` $Q_s = R c L |w| \varepsilon$; both are $Q_s = \varepsilon\omega R c L$ in the steady state. The
+    infinitely long bearing has no axial flow, $Q_s = 0$; there the oil supply is not modelled, and only the heat transfer
+    cools the bearing. The ABRV:ODE1 Jacobians of the thermal model and of the force by the temperature are numerical.
+
     #### Info
 
     The output Info gives the values of the bearing for teaching and evaluation, in this order: the eccentricity ratio
@@ -20306,7 +20340,8 @@ definitions.append(ItemDefinition(
     the relative clearance $\psi = c/R$ (0 without wedge velocity or viscosity); the smallest film thickness $h_0 = c - e$;
     the largest pressure $p_{max}$ in the midplane and its angle $\theta$ (from the largest gap, positive about the axis,
     in $(-\pi, \pi]$; both 0 with the `forceUserFunction`); the power loss $P = P_f + P_a$ of the film and the
-    asperities; the normal force $f_N$ of the asperity contact and its power loss $P_a$. The names of the components are the
+    asperities; the normal force $f_N$ of the asperity contact and its power loss $P_a$; the viscosity $\mu$ at the
+    temperature and the side flow $Q_s$. The output Temperature is the temperature $T$. The names of the components are the
     legends of a sensor of Info in the scopes and in `PlotSensor`, if the sensor has no `componentNames`.
     `exudyn.machines.JournalBearingState` gives these values together with the pressure over the circumference and the
     steady closed forms (`SommerfeldNumber`, `EccentricityFromSommerfeld`, `AttitudeAngle`); the pressure is computed by
@@ -20334,9 +20369,12 @@ definitions.append(ItemDefinition(
                         ('omegaWedge', r'the wedge velocity $\omega - 2\dot\gamma$, in rad/s'),
                         ('beta', r'the attitude angle $\beta$, in rad'), ('So', 'the Sommerfeld number'),
                         ('h0', r'the smallest film thickness $h_0$, in m'), ('pMax', r'the largest pressure in the midplane, in Pa'),
-                        ('thetaPMax', r'the angle of pMax, in rad'), ('powerLoss', r'the power loss $P$ of the film and the asperities, in W'),
+                        ('thetaPMax', r'the angle of pMax, in rad'), ('powerLoss', r'the power loss $P = P_f + P_a$ of the film and the asperities, in W'),
                         ('contactForce', r'the normal force $f_N$ of the asperity contact, in N'),
-                        ('contactPowerLoss', r'the power loss $P_a$ of the friction of the asperities, in W')]),
+                        ('contactPowerLoss', r'the power loss $P_a$ of the friction of the asperities, in W'),
+                        ('viscosity', r'the viscosity $\mu$ at the temperature, in Pa s'),
+                        ('sideFlow', r'the side flow $Q_s$ of the film, in m^3/s')]),
+        ItemOutputVariable(OVTemperature, 'the temperature of the film: the coordinate of the temperatureNode, else the parameter temperature'),
         ],
     visuParentClass=VisuParentClassVisualizationObject,
     members=[
@@ -20363,7 +20401,15 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='viscosity',
             defaultValue=0.,
-            description=r'$\mu$dynamic viscosity of the lubricant [SI:Pa s]'),
+            description=r'$\mu$dynamic viscosity of the lubricant, used if the first value of viscosityTemperature is 0 [SI:Pa s]'),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
+            pythonName='viscosityTemperature',
+            defaultValue=DVZeroVector3D,
+            description=r'$[A, B, C]$the viscosity of a temperature, $\mu(T) = A \exp(B/(T - C))$ of Vogel, with $A$ in Pa s and $B$, $C$ in K; `exudyn.machines.VogelParameters` gives them from the kinematic viscosities at 40 °C and 100 °C; $A = 0$: the constant viscosity'),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='temperature',
+            defaultValue=313.15,
+            description=r'$T$the temperature of the film [SI:K], for viscosityTemperature, without a temperatureNode'),
         ItemParameter(type=TJournalBearingModel, destination=DestComp+DestParam,
             pythonName='bearingModel',
             defaultValue='JournalBearingModel::Short',
@@ -20404,6 +20450,34 @@ definitions.append(ItemDefinition(
             pythonName='frictionProportionalZone',
             defaultValue=0.001,
             description=r'$v_{reg}$limit of the sliding velocity up to which the friction of the asperity contact is proportional to it [SI:m/s], as in the contact primitives'),
+        ItemParameter(type=TIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='temperatureNode',
+            defaultValue=DVInvalidIndex,
+            description=r'$n_T$optional: a NodeGenericODE1 of one coordinate with the reference value 0, whose coordinate is the temperature $T$ [K] of the film and the bearing, the state of the lumped thermal model (see Temperature); its initial value the initial temperature'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='heatCapacity',
+            defaultValue=0.,
+            description=r'$C_{th}$heat capacity of the bearing shell and the oil in it, for the temperatureNode, > 0 [SI:J/K]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='heatTransfer',
+            defaultValue=0.,
+            description=r'$\alpha A$heat transfer coefficient times area from the bearing to the ambient, for the temperatureNode [SI:W/K]'),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='ambientTemperature',
+            defaultValue=293.15,
+            description=r'$T_{amb}$ambient temperature, for the temperatureNode [SI:K]'),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='oilInletTemperature',
+            defaultValue=313.15,
+            description=r'$T_{in}$temperature of the oil supplied, which replaces the side flow, for the temperatureNode [SI:K]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='oilDensity',
+            defaultValue=0.,
+            description=r'$\rho$density of the oil, for the heat carried away by the side flow [SI:kg/m^3]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='oilHeatCapacity',
+            defaultValue=0.,
+            description=r'$c_p$specific heat capacity of the oil, for the heat carried away by the side flow [SI:J/(kg K)]'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -20451,8 +20525,26 @@ mbs.AddObject(ObjectJournalBearing(markerNumbers=[mJournal, mBearing], journalRa
             description=r'the eccentricity, its rate, the radial direction, the force and the torque of the film and the contact on marker 0, the motion of the film and the angular velocity of the journal relative to the bearing about the axis; the results of the asperity contact, if contact is given'),
         ItemFunction(type='ExuJournalBearing::Film', destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='GetFilm',
-            implementation='return ExuJournalBearing::Film{ parameters.journalRadius, parameters.bearingRadius - parameters.journalRadius, parameters.bearingLength, parameters.viscosity, parameters.bearingModel, parameters.filmBoundary };',
-            description=r'the geometry, the viscosity and the model of the film'),
+            args='ConfigurationType configuration = ConfigurationType::Current',
+            implementation='return ExuJournalBearing::Film{ parameters.journalRadius, parameters.bearingRadius - parameters.journalRadius, parameters.bearingLength, GetViscosity(configuration), parameters.bearingModel, parameters.filmBoundary };',
+            description=r'the geometry, the viscosity at the temperature of the configuration and the model of the film'),
+        ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='GetTemperature', args='ConfigurationType configuration',
+            description=r'the temperature of the film: the coordinate of the temperatureNode in the configuration, else the parameter temperature'),
+        ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='GetViscosity', args='ConfigurationType configuration',
+            description=r'the viscosity of Vogel at the temperature of the configuration, or the constant viscosity'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
+            pythonName='ComputePowerLossAndSideFlow', args='const MarkerDataStructure& markerData, Real& powerLoss, Real& sideFlow',
+            description=r'the power loss of the film and the asperities and the side flow of the film, for the thermal model'),
+        ItemFunctionDef('ComputeODE1RHS'),
+        ItemFunctionDef('GetODE1Size',
+            implementation='return (parameters.temperatureNode == EXUstd::InvalidIndex) ? 0 : 1;'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation='''CHECKandTHROW(localIndex == 0 && parameters.temperatureNode != EXUstd::InvalidIndex, __EXUDYN_invalid_local_node);
+        return parameters.temperatureNode;'''),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return (parameters.temperatureNode == EXUstd::InvalidIndex) ? 0 : 1;'),
         ItemFunctionDef('GetMarkerNumbers',
             cFlags=CFConst,
             implementation='return parameters.markerNumbers;'),
@@ -20461,8 +20553,7 @@ mbs.AddObject(ObjectJournalBearing(markerNumbers=[mJournal, mBearing], journalRa
             implementation='return parameters.markerNumbers;'),
         ItemFunctionDef('IsPenaltyConnector',
             implementation='return true;'),
-        ItemFunctionDef('GetAvailableJacobians',
-            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+        ItemFunctionDef('GetAvailableJacobians'),
         *ItemConnectorInterface('Rigid', jacobian='numerical', velocityDerivative=True),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
             pythonName='ComputeConnectorForceRigid', args='FlatArray<const MarkerRigid<Real>> markers, Real t, FlatArray<Vector3D> forces, FlatArray<Vector3D> torques',
@@ -20471,6 +20562,7 @@ mbs.AddObject(ObjectJournalBearing(markerNumbers=[mJournal, mBearing], journalRa
         ItemFunctionDef('OutputVariablesInVisualization', implementation='return true;'),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemRequestedTypes('Marker', ['Position', 'Orientation']),
+        ItemRequestedTypes('Node', []),
         ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
             pythonName='GetType',
             implementation='return CObjectType::Connector;',
