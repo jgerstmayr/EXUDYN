@@ -5,7 +5,7 @@ revision1.15 step RG15.2, and the further groups and types not yet planned. The 
 `MainMaterial`, the generated classes, the groups `damping`, `thermalExpansion`, `plasticity`, `viscoelasticity`,
 `thermalConduction`, `thermalCapacity`, the activation rule, the change counter, the sections and the standard
 materials, the decisions M1-M14 - are in [internals/materials.md](../internals/materials.md); the solid elements that
-use them, with the heat equation of the mesh, in [internals/solidTetrahedra.md](../internals/solidTetrahedra.md).
+use them, with the heat equation of the mesh, in [internals/solidElements.md](../internals/solidElements.md).
 
 ## 1. The heat equation of the solid: what is open
 

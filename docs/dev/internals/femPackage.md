@@ -5,7 +5,7 @@ dependencies, the material arguments, the matrices from `ObjectSolidFEM`, the we
 two ways to add a reduced body. For whoever adds a function to the package; the user side is the manual,
 {ref}`sec-theory-cms`, and the generated page of `exudyn.FEM`. The C++ items it feeds are in
 [superElements.md](superElements.md) (ObjectFFRF, ObjectFFRFreducedOrder, the superelement markers) and
-[solidTetrahedra.md](solidTetrahedra.md) (ObjectSolidFEM).
+[solidElements.md](solidElements.md) (ObjectSolidFEM).
 
 ## 1. The modules
 

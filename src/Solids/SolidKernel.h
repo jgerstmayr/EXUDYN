@@ -3,7 +3,7 @@
 *               element) and ObjectSolidFEM (a mesh): the reference data, the forces with their analytic Jacobian, the
 *               strain energy and the strains and stresses at a point, the heat conduction, the distributed loads
 *               (#3453, #3529); the types, shape functions, integration rules and faces in the headers it includes;
-*               docs/dev/internals/solidTetrahedra.md
+*               docs/dev/internals/solidElements.md
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code

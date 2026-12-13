@@ -2,7 +2,7 @@
 
 How `ObjectSolidFEM` (a mesh of one or several element types), `ObjectSolidTetrahedron` (one tetrahedron) and `ObjectSolidElement` (one
 hexahedron, wedge or pyramid) compute: the shared element kernel, the integration, the materials and their history,
-the outputs, the surface pressure, the parallel tasks, the heat equation of the mesh, the element types beyond the
+the outputs, the faces and the pressure on them, the parallel tasks, the heat equation of the mesh, the element types beyond the
 tetrahedra and meshes of several types, the decisions and the measurements. For whoever changes these objects; the theory a user needs is the manual section
 {ref}`sec-theory-solids`, the parameters are on the item pages, the materials are items of their own
 (`definitions/itemDefsMaterials.py`).
@@ -19,8 +19,8 @@ tetrahedra and meshes of several types, the decisions and the measurements. For 
 | `src/Solids/SolidObjects.h` | what the two objects share and that does not depend on the object: the material item, the context of a user law, its user functions |
 | `src/System/CMaterialSolid.h` | the solid laws as free functions on `CMaterial`: St. Venant-Kirchhoff (`MaterialSolidBasic`) in closed form, Neo-Hooke and Mooney-Rivlin through the derivatives of $\psi(I_1, I_2, I_3)$, one routine for $\Sm$ and $\mathbb{D}$ |
 | `src/ImplObjects/CObjectSolidFEM.cpp` | the mesh: a `CObjectSuperElement` on NodePoint nodes, the element matrix `elementNodes`, tasks, triplets |
-| `src/ImplObjects/CObjectSolidTetrahedron.cpp` | one element: a body (FiniteElement) on 4 or 10 NodePoint, a dense block; the data node of the history and the pressure faces |
-| `src/ImplObjects/CObjectSolidElement.cpp` | `ObjectSolidElement`, one element of the types beyond the tetrahedra (Hex8, Hex20, Wedge6, Wedge15, Pyramid5), as `ObjectSolidTetrahedron` without history and pressure; `src/Pymodules/PySolidMeshOutputs.h` gives the nodal outputs of a mesh of any of the seven types |
+| `src/ImplObjects/CObjectSolidTetrahedron.cpp` | one element: a body (FiniteElement) on 4 or 10 NodePoint, a dense block; the data node of the history |
+| `src/ImplObjects/CObjectSolidElement.cpp` | `ObjectSolidElement`, one element of the types beyond the tetrahedra (Hex8, Hex20, Wedge6, Wedge15, Pyramid5), as `ObjectSolidTetrahedron` without history; `src/Pymodules/PySolidMeshOutputs.h` gives the nodal outputs of a mesh of any of the seven types |
 | `src/Solids/SolidSingleElement.h` | namespace `SolidObjects`: the single element as templates on the object - reference data, forces, Jacobians, mass, loads, outputs, drawing -, shared by `ObjectSolidTetrahedron` and `ObjectSolidElement` |
 | `src/Pymodules/PySolidMeshEvaluator.h` | `exudyn.cFEM.MeshEvaluator`: the kernel on a mesh of one type without a system - the reference data once, then the forces, the tangent, its directional derivative (central difference of the element tangents), the geometric stiffness of given point stresses, the projected element forces, the strain energy; the CSR pattern of the 3 x 3 blocks of the node neighbours, the elements greedily colored so that the elements of a color share no node and are assembled in parallel without locks, the colors in order, so that the sums do not depend on the threads; `exudyn.FEM.nonlinear.MeshEvaluator` holds one per type |
 | `python/exudyn/FEM/` | `FEMmodel.CreateBlockMesh` (`meshGenerators.py`), `GetSolidElements`, `GetSolidElementFaces` (`mesh.py`); `CreateSolidFEM`, `CreateSolidElementsFromFEM`, `InitialStressFromFunction` (`nonlinear.py`, imported as `exudyn.FEM.nonlinear`) |
@@ -133,21 +133,25 @@ themselves - the category, the active groups, the change counter - are in [mater
   `CObjectBody`): positions, displacements, strains and stresses of the points themselves, also the initial stress of
   another model on the same mesh.
 
-## 5. Surface pressure
+## 5. The faces and the pressure on them
 
-A load item, `LoadSurfacePressure`, on a surface marker that gives the forces of a pressure (`CMarker::GivesSurfacePressure`,
-`ComputeSurfacePressure`): `MarkerSuperElementSurface` on the mesh nodes of a superelement, through the Jacobians of its
-mesh nodes, and `MarkerNodesSurface` on point nodes, the nodes of single elements. The faces of the elements are those of
-Abaqus (S1, S2, ... as 0, 1, ...), oriented outward by `FaceNodes`; `FEMmodel.GetSolidElementFaceNodes` gives them as
-rows of nodes, one face size per array and marker. `FacePressureForces` integrates
-$\fv_i = -p\int N_i(\xv_{,\xi}\times\xv_{,\eta})\,d\xi\,d\eta$ with 1 point (3-node face), 6 points (6-node face, degree
-4), 2x2 or 3x3 Gauss points (4- and 8-node quadrilaterals), exact, and the follower stiffness from
-$d(\mathbf{a}\times\mathbf{b}) = -\tilde{\mathbf{b}}\,d\mathbf{a} + \tilde{\mathbf{a}}\,d\mathbf{b}$. The system adds the
-follower stiffness of the faces as triplets in `CSystem::JacobianODE2Loads`, analytic, instead of differentiating the load
-numerically by all coordinates of its marker. The static solver's load factor scales the pressure, unless a
-`loadUserFunction` gives it. Plates and beams carry a surface or line load as follower forces at their integration
-points (`LoadForceVector(bodyFixed=True)` on `MarkerBodyRigid`), checked against constant forces in the final
-directions to 1e-11 for ObjectANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate.
+The faces of the elements are those of Abaqus (S1, S2, ... as 0, 1, ...), from the table of the type
+(`SolidElementInfo`, `FaceNodes`): the corners ordered so that the normal points out of a positively oriented element,
+then the mid nodes of the face edges 0-1, 1-2, ...; `FEMmodel.GetSolidElementFaces` and `GetSolidElementFaceNodes`
+take the same table in Python (`_solidElementFaces` of `mesh.py`). `src/Solids/SolidFaces.h` has what is computed on
+them, for faces of 3, 4, 6 and 8 nodes:
+
+- `FaceShapeFunctions`: the triangle on the edges 0-1 and 0-2, the bilinear and the serendipity quadrilateral on
+  $[-1, 1]^2$, the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, 2-3, 3-0;
+- `FaceMassMatrix`, $\int N_i N_j\, dA$ of the convection (section 9);
+- `FacePressureForces`, $\fv_i = -p\int N_i(\xv_{,\xi}\times\xv_{,\eta})\,d\xi\,d\eta$ with 1 point (3-node face),
+  6 points (6-node face, degree 4), 2x2 or 3x3 Gauss points (4- and 8-node quadrilaterals, whose integrand is of
+  degree 2 and 5 in each direction), exact also for warped and curved faces, and the follower stiffness from
+  $d(\mathbf{a}\times\mathbf{b}) = -\tilde{\mathbf{b}}\,d\mathbf{a} + \tilde{\mathbf{a}}\,d\mathbf{b}$.
+
+The solid objects have no pressure parameters: a pressure is the load `LoadSurfacePressure` on a surface marker, and
+both surface markers that give it call `FacePressureForces`, the one place of the face integration and its follower
+stiffness. The load, its modes and its path through the system are in [surfaces.md](surfaces.md) section 7.
 
 ## 6. The mesh in the parallel loops
 
@@ -274,6 +278,12 @@ type from the length of `nodeNumbers`; the number of nodes is the key of every k
 tetrahedral meshes kept their results to the bit when the sizes grew. The shape functions, node orders, faces and
 rules of each type are on the item page; here what is behind them.
 
+- **Two single elements and one mesh object.** `ObjectSolidTetrahedron` stays the single tetrahedron, with its data
+  node of the history; `ObjectSolidElement` is the single element of the five other types, as slow as a single element
+  is, but needed beside the mesh object for elements on the nodes of a mesh and for the views of
+  `CreateSolidElementsFromFEM`. A mesh of any mix of the seven types is one `ObjectSolidFEM`, not one object per type
+  on shared nodes: the mesh nodes are numbered once, so the superelement markers, the interfaces of the reduced
+  bodies and the outputs of the body see the whole mesh.
 - **Rules**: the hexahedra and the pyramid by tensor products of Gauss points (`EXUmath::SetGaussIntegrationRule`),
   the wedges by the points of the triangle times Gauss points along $\zeta$. The default is the full rule, for Hex20
   the reduced 2 x 2 x 2 (C3D20R); `enforceFullIntegration` chooses the full rule of every type,
@@ -296,7 +306,11 @@ rules of each type are on the item page; here what is behind them.
   the user law without history, mean dilatation, initial stress, the distributed loads and the outputs at positions,
   nodes and points work per type. The heat equation of `ObjectSolidFEM` takes every type (section 9: the conduction
   by the gradients and weights of the element, `LumpedVolumes` and `FaceMassMatrix` by the node count), also across
-  the types of one mesh; a single element takes no temperature node.
+  the types of one mesh; a single element takes no temperature node. A history of `ObjectSolidElement` would be a
+  data node per element, as for `ObjectSolidTetrahedron`, with a `dataNodeNumber` of the item and the history tests
+  per type; not built.
+- **Hex8** with its full rule locks in bending, as C3D8 does, so its tests compare with fine references, not with
+  Hex20; incompatible modes (C3D8I) and a B-bar formulation beyond `meanDilatation` are not built.
 - **Meshes of one and of several types**: `ObjectSolidFEM` takes the elements of any mix of types, the type of an
   element from the entries of its row of `elementNodes` before the -1 padding (`RowNodeCount`); every loop takes the
   nodes, the points and the starts of the data of its element from `Layout(e)` - in a mesh of several types the

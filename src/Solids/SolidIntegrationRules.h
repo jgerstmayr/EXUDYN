@@ -1,6 +1,6 @@
 /** ***********************************************************************************************
 * @brief        The integration rules of the solid elements, keyed by the element type (its number of nodes) and
-*               the number of points; docs/dev/internals/solidTetrahedra.md
+*               the number of points; docs/dev/internals/solidElements.md
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code

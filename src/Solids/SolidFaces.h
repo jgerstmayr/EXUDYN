@@ -1,6 +1,6 @@
 /** ***********************************************************************************************
 * @brief        The faces of the solid elements: their nodes, shape functions, the face mass matrix and the forces
-*               of a pressure with their stiffness (#3559, #3916, #3985); docs/dev/internals/solidTetrahedra.md
+*               of a pressure with their stiffness (#3559, #3916, #3985); docs/dev/internals/solidElements.md
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code

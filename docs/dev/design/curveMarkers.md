@@ -2,7 +2,7 @@
 
 The curve, the three curve markers, the curve joints and the tube contacts are built; how they work is in
 [docs/dev/internals/curves.md](../internals/curves.md), the user side in the manual (`theoryCurves.md`). This note keeps
-what is not built; what is open for the surfaces is in [docs/dev/internals/surfaces.md](../internals/surfaces.md), section 9.
+what is not built; what is open for the surfaces is in [docs/dev/internals/surfaces.md](../internals/surfaces.md), section 10.
 
 ## 1. A curve on a plate
 

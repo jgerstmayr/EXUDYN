@@ -135,7 +135,7 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
                                   nodeNumbers, colors, initialTemperature, parameters)
     return [oMesh, list(nodeNumbers)]
 
-#the criterion counted against the zero-energy modes of the stiffness, see docs/dev/internals/solidTetrahedra.md
+#the criterion counted against the zero-energy modes of the stiffness, see docs/dev/internals/solidElements.md
 #section 10 (#3992)
 def _WarnHex20InRows(fem, elements):
     """warn about the Hex20 elements of CreateSolidFEM with the reduced rule that have a neighbour across a face in

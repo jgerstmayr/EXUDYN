@@ -4,7 +4,7 @@ How the material items - the sixth item category, next to nodes, objects, marker
 C++ classes, the dictionary interface, the generated Python classes and pages, the activation rule, the change
 counter; and the beam and plate sections with the helpers of `exudyn.materials` that compute them from a material. For
 whoever adds a law, a material type or a section; what the solid elements do with a material is
-[solidTetrahedra.md](solidTetrahedra.md) section 3, the parameters are on the item pages of the materials.
+[solidElements.md](solidElements.md) section 3, the parameters are on the item pages of the materials.
 
 ## 1. Files
 

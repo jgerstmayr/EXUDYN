@@ -462,4 +462,4 @@ per type on the same nodes.
   comes close to Hex20 (femConvertToTetrahedraTest.py). The heat equation is that of `ObjectSolidFEM`, of any element
   types; a single element takes no temperature node.
 - The test models that verify the theory are listed in the developer documentation of the solid elements,
-  {doc}`/docs/dev/internals/solidTetrahedra`.
+  {doc}`/docs/dev/internals/solidElements`.

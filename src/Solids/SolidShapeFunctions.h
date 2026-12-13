@@ -1,6 +1,6 @@
 /** ***********************************************************************************************
 * @brief        The shape functions of the solid elements, the natural coordinates of their nodes and the shape
-*               functions at the integration points; docs/dev/internals/solidTetrahedra.md
+*               functions at the integration points; docs/dev/internals/solidElements.md
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
