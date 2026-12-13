@@ -7665,7 +7665,7 @@ definitions.append(ItemDefinition(
     bool GetOutputVariableIntegrationPoints(OutputVariableType variableType, ConfigurationType configuration, Matrix& value) const override;
 """,
     cParentClass=ParentClassCObjectBody,
-    overallDescription=r'A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 and 20 nodes (Hex8, Hex20; C3D8, C3D20) the wedges with 6 and 15 nodes (Wedge6, Wedge15; C3D6, C3D15) and the pyramid with 5 nodes (Pyramid5, C3D5).',
+    overallDescription=r'A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 and 20 nodes (Hex8, Hex20; C3D8, C3D20), the wedges with 6 and 15 nodes (Wedge6, Wedge15; C3D6, C3D15) and the pyramid with 5 nodes (Pyramid5, C3D5).',
     classType=ClassTypeObject,
     detailedDescription=r"""
     The element, its strains, equations, integration, materials, loads and outputs: [](#sec-theory-solids). This page
@@ -7985,7 +7985,7 @@ definitions.append(ItemDefinition(
     //! the nodes of an element, after PreCompute
     Index ElementNodes(Index element) const { return uniformLayout.nodes ? uniformLayout.nodes : elementLayout[element].nodes; }
     //! the nodes, the points and the offsets of an element, after PreCompute; a mesh of one type by the strides of one
-    //! element, as fast as a mesh of one type was before the types could be mixed (#4075)
+    //! element, which keeps it fast (#4075)
     ElementLayout Layout(Index element) const
     {
         if (uniformLayout.nodes == 0) { return elementLayout[element]; }
@@ -8112,7 +8112,7 @@ definitions.append(ItemDefinition(
 
     - `temperature`: one prescribed temperature per mesh node, or empty; not with `temperatureNodeNumber`.
     - `dataNodeNumbers`: for a material with a history, one `NodeGenericData` per element in the order of the rows of
-      `elementNodes`, if a material has a history, each with `mbs.GetMaterialHistorySize(material)` values of the
+      `elementNodes`, each with `mbs.GetMaterialHistorySize(material)` values of the
       material of its element per integration point of the element, none for a material without (section
       [](#sec-theory-solids-history)). The data nodes are nodes of the object after the mesh nodes; the mesh node
       numbers of the markers, the outputs and `elementNodes` count only the mesh nodes. A material with a history is

@@ -6,7 +6,7 @@
 (sec-item-objectsolidelement)=
 # ObjectSolidElement
 
-A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 and 20 nodes (Hex8, Hex20; C3D8, C3D20) the wedges with 6 and 15 nodes (Wedge6, Wedge15; C3D6, C3D15) and the pyramid with 5 nodes (Pyramid5, C3D5).
+A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 and 20 nodes (Hex8, Hex20; C3D8, C3D20), the wedges with 6 and 15 nodes (Wedge6, Wedge15; C3D6, C3D15) and the pyramid with 5 nodes (Pyramid5, C3D5).
 
 ## Interface
 

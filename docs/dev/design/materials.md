@@ -9,15 +9,16 @@ use them, with the heat equation of the mesh, in [internals/solidTetrahedra.md](
 
 ## 1. The heat equation of the solid: what is open
 
-Built (RG15.2): the temperatures of `ObjectSolidFEM` as the coordinates of a `NodeGenericODE1`, conduction, a heat
-source, convection on faces, the lumped capacity, the coupling through `thermalExpansion`, analytic sparse Jacobians,
-one monolithic system. Open:
+Built (RG15.2): the temperatures of `ObjectSolidFEM` as the coordinates of a `NodeGenericODE1`, for every element type
+and across the types and materials of a mesh, conduction, a heat source, convection on faces, the lumped capacity, the
+coupling through `thermalExpansion`, analytic sparse Jacobians, one monolithic system. Open:
 
 - the thermoelastic heating $-T \beta_T\, \mathrm{tr}(\dot \Em)$ and the plastic dissipation as sources: they make the
   heat equation depend on the velocities and the history, with the Jacobian blocks ODE1-ODE2 and ODE1-ODE2_t;
-- `ObjectSolidTetrahedron` with a temperature node (today `CreateSolidElementsFromFEM` refuses a mesh with the heat
-  equation), and one temperature node shared by several meshes on common nodes (today each mesh has its own node, so
-  meshes of several materials conduct no heat across their interface);
+- the single elements `ObjectSolidTetrahedron` and `ObjectSolidElement` with a temperature node
+  (`CreateSolidElementsFromFEM` refuses a mesh with the heat equation), and one temperature node shared by several
+  `ObjectSolidFEM` on common nodes (each object has its own node, so separate objects conduct no heat across their
+  interface; a mesh of several materials is one object of `CreateSolidFEM`, which conducts across them);
 - radiation on faces (nonlinear in $T$), a prescribed surface temperature (a constraint on ODE1 coordinates) and a heat
   flux load;
 - a consistent capacity matrix, which needs an ODE1 mass matrix in the system;

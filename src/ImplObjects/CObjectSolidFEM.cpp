@@ -249,8 +249,9 @@ static const Real* ElementHistory(const CObjectSolidFEM& object, Index element, 
 	return node->GetCoordinateVector(configuration).GetDataPointer();
 }
 
-//! the initial stress of the integration points of an element, 6 values (Voigt) per point (#3597); nullptr without it
-static const Real* ElementInitialStress(const CObjectSolidFEM& object, Index element, size_t firstPoint)
+//! the initial stress of the integration points of an element from its first point, 6 values (Voigt) per point (#3597);
+//! nullptr without it
+static const Real* ElementInitialStress(const CObjectSolidFEM& object, size_t firstPoint)
 {
 	const Matrix& S0 = object.GetParameters().initialStress;
 	if (S0.NumberOfRows() == 0) { return nullptr; }
@@ -404,7 +405,7 @@ bool CObjectSolidFEM::AppendJacobianODE2_ODE1(Index task, Real factorODE1, Spars
 		ElementForces(material, nNodes, layout.points, &gradients[layout.gradient], &weights[layout.point],
 			&nodalMass[layout.mass], parameters.linearKinematics, parameters.meanDilatation, u, v, ElementTemperatures(e, temperatureValues),
 			forces, true, jacobianX, jacobianV, ElementHistory(*this, e, ConfigurationType::StartOfStep), nullptr, timeStep,
-			ElementInitialStress(*this, e, layout.point), &userContext, nullptr, &jacobianT);
+			ElementInitialStress(*this, layout.point), &userContext, nullptr, &jacobianT);
 		for (Index i = 0; i < nNodes; i++)
 		{
 			const Index rowOffset = 3 * parameters.elementNodes(e, i);
@@ -454,7 +455,7 @@ void CObjectSolidFEM::PreComputeConstantStiffness() const
 		zero.SetAll(0.);
 		ElementForces(GetMaterial(e), layout.nodes, layout.points, &gradients[layout.gradient], &weights[layout.point],
 			&nodalMass[layout.mass], true, false, zero, zero, ElementTemperatures(e, temperatureValues), forces, true,
-			jacobianX, jacobianV, nullptr, nullptr, 0., ElementInitialStress(*this, e, layout.point));
+			jacobianX, jacobianV, nullptr, nullptr, 0., ElementInitialStress(*this, layout.point));
 		const size_t offset = layout.stiffness;
 		for (Index r = 0; r < n; r++)
 		{
@@ -517,7 +518,7 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 	const Real* T = ElementTemperatures(element, temperatureValues);
 	const Real* history = ElementHistory(*this, element, ConfigurationType::StartOfStep);
 	const Real timeStep = SolidObjects::StepSize(*GetCSystemData());
-	const Real* S0 = ElementInitialStress(*this, element, layout.point);
+	const Real* S0 = ElementInitialStress(*this, layout.point);
 	const MaterialSolid::UserLawContext userContext = UserLawContext(element, X.GetDataPointer(), ElementHistory(*this, element, ConfigurationType::Current));
 	const CMaterial& material = GetMaterial(element);
 	if (computeJacobian && parameters.numericalJacobian)
@@ -614,7 +615,7 @@ Real CObjectSolidFEM::PostNewtonStepBody(Real& recommendedStepSize)
 		const MaterialSolid::UserLawContext userContext = UserLawContext(e, X.GetDataPointer(), ElementHistory(*this, e, ConfigurationType::Current));
 		ElementForces(material, layout.nodes, layout.points, &gradients[layout.gradient], &weights[layout.point],
 			&nodalMass[layout.mass], parameters.linearKinematics, parameters.meanDilatation, u, v, ElementTemperatures(e, temperatureValues),
-			forces, false, unused, unused, ElementHistory(*this, e, ConfigurationType::StartOfStep), historyNew, timeStep, ElementInitialStress(*this, e, layout.point),
+			forces, false, unused, unused, ElementHistory(*this, e, ConfigurationType::StartOfStep), historyNew, timeStep, ElementInitialStress(*this, layout.point),
 			&userContext, &postNewton);
 		LinkedDataVector current = ((CNodeData*)GetCNode(GetNumberOfMeshNodes() + e))->GetCoordinateVector(ConfigurationType::Current);
 		for (Index k = 0; k < layout.points * nHistory; k++) { current[k] = historyNew[k]; }
@@ -861,7 +862,7 @@ Real CObjectSolidFEM::ComputeStrainEnergy(ConfigurationType configuration) const
 		Real temperatureValues[maxNodes];
 		energy += StrainEnergy(GetMaterial(e), layout.nodes, layout.points, &gradients[layout.gradient],
 			&weights[layout.point], parameters.linearKinematics, parameters.meanDilatation, u, ElementTemperatures(e, temperatureValues, configuration),
-			ElementHistory(*this, e, configuration), ElementInitialStress(*this, e, layout.point));
+			ElementHistory(*this, e, configuration), ElementInitialStress(*this, layout.point));
 	}
 	return energy;
 }
@@ -903,7 +904,7 @@ bool CObjectSolidFEM::GetOutputVariableIntegrationPoints(OutputVariableType vari
 		GetElementCoordinates(e, X, u, nullptr, configuration);
 		const MaterialSolid::UserLawContext userContext = UserLawContext(e, X.GetDataPointer(), ElementHistory(*this, e, configuration));
 		IntegrationPointValues(variableType, GetMaterial(e), layout.nodes, layout.points, parameters.linearKinematics, X, u,
-			ElementTemperatures(e, temperatureValues, configuration), ElementHistory(*this, e, configuration), ElementInitialStress(*this, e, layout.point),
+			ElementTemperatures(e, temperatureValues, configuration), ElementHistory(*this, e, configuration), ElementInitialStress(*this, layout.point),
 			(Index)layout.point, value, &userContext);
 	}
 	return true;
@@ -992,7 +993,7 @@ void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableT
 			sum += StrainOrStressAt(variableType, material, nNodes, layout.points, parameters.linearKinematics, X, u,
 				NodeLocalPosition(nNodes, localNode), ElementTemperatures(element, temperatureValues, configuration),
 				(MaterialIsGroupActive(material, MaterialGroup::Plasticity) || material.solidLaw == MaterialSolidLaw::User) ? history : nullptr,
-				ElementInitialStress(*this, element, layout.point), &userContext); //the fields of the points at the node (#3596, #3597, #3598)
+				ElementInitialStress(*this, layout.point), &userContext); //the fields of the points at the node (#3596, #3597, #3598)
 		}
 		if (count) { sum *= 1. / (Real)count; }
 		value.CopyFrom(sum);
