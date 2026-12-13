@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.383.dev1
+- Exudyn version = 1.14.385.dev1
 - last change = 2026-12-13
 - Number of issues = 4167
-- Number of resolved issues = 4136 (383 in current version)
+- Number of resolved issues = 4138 (385 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12630,12 +12630,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-13
 - `FIX` `MEDIUM EFF` `raised by: Claude-JG` CMS.py: the duplicated helpers merged, each with its check of identical results (#4156)
   - description: From the cleanup review of RG15.7 (2026-12-13): the negative eigenvalue shift (CMS.py about line 979 and linearAlgebra.py), the second moment of the interface weights (three times), set-or-append of the basis (inertia relief and static response), \_RowsDependent, the fieldsGiven test, the reshape of load vectors, the tie rows on a column subset (\_TieRows and an inline copy), the dense conversion of modal.py (four times), the eigenmodes with and without ties (three branches, not quite identical). One implementation each, results identical or at round-off.
-  - date raised: 2026-12-13
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` connectors.journalBearings: the bases of the journal and of the bearing at their drawn, magnified positions (#4153)
-  - description: Maintainer 2026-12-13: the node basis of the journal is drawn at its real position, off the drawn journal with gapMagnification; the bearing drawing gets showBasisJournal and showBasisBearing (default False) and basisSize (as nodes.basisSize), drawing a basis at the center of the drawn journal (at the magnified displacement) and at the center of the bearing cylinder.
-  - date raised: 2026-12-13
-- `CHECK` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the friction below the transition gap moves the journal less to the side than expected (#4152)
-  - description: Maintainer 2026-12-13, journalBearingDemo.py: with a larger contact stiffness and the friction of the bearing, which acts below the transition gap, the journal moves to the left by the friction as expected, but much less than expected: at eps about 0.98, 5 rpm and the Stribeck friction mu = 0.08 the friction does not dominate; frictionProportionalZone does not change it. Check whether that is expected (the share of the hydrodynamic and of the contact force at that eps and speed, the friction force and torque, its direction and its point of action) or whether the terms of the friction force or torque are wrong.
   - date raised: 2026-12-13
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

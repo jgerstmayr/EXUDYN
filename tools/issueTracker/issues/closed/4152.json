@@ -2,12 +2,16 @@
   "number": 4152,
   "title": "ObjectJournalBearing: the friction below the transition gap moves the journal less to the side than expected",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "Maintainer 2026-12-13, journalBearingDemo.py: with a larger contact stiffness and the friction of the bearing, which acts below the transition gap, the journal moves to the left by the friction as expected, but much less than expected: at eps about 0.98, 5 rpm and the Stribeck friction mu = 0.08 the friction does not dominate; frictionProportionalZone does not change it. Check whether that is expected (the share of the hydrodynamic and of the contact force at that eps and speed, the friction force and torque, its direction and its point of action) or whether the terms of the friction force or torque are wrong.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "src/ImplObjects/CObjectJournalBearing.cpp"
+  "dateResolved": "2026-12-13 20:37",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectJournalBearing.cpp",
+  "releaseNotes": "The description of ObjectJournalBearing says what the asperity friction does: a journal sliding on the asperities climbs the bore against the rotation to the attitude angle -arctan(dynamicFriction), while the film moves it the other way.",
+  "resolvedInVersion": "1.14.384"
 }

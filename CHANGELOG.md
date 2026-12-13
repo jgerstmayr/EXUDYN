@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 380 | 1.14.383 |
+| 1.14 | Parker | 382 | 1.14.385 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.385** `EXTENSION` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` connectors.journalBearings: the bases of the journal and of the bearing at their drawn, magnified positions (#4153)
+  - description: Maintainer 2026-12-13: the node basis of the journal is drawn at its real position, off the drawn journal with gapMagnification; the bearing drawing gets showBasisJournal and showBasisBearing (default False) and basisSize (as nodes.basisSize), drawing a basis at the center of the drawn journal (at the magnified displacement) and at the center of the bearing cylinder.
+  - **notes:** The drawing of ObjectJournalBearing draws the bases of the journal and of the bearing at their drawn positions, the journal at its magnified eccentricity: connectors.journalBearings.showBasisJournal, showBasisBearing and basisSize.
+  - date resolved: **2026-12-13 20:37**, date raised: 2026-12-13
+- **1.14.384** `CHECK` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: the friction below the transition gap moves the journal less to the side than expected (#4152)
+  - description: Maintainer 2026-12-13, journalBearingDemo.py: with a larger contact stiffness and the friction of the bearing, which acts below the transition gap, the journal moves to the left by the friction as expected, but much less than expected: at eps about 0.98, 5 rpm and the Stribeck friction mu = 0.08 the friction does not dominate; frictionProportionalZone does not change it. Check whether that is expected (the share of the hydrodynamic and of the contact force at that eps and speed, the friction force and torque, its direction and its point of action) or whether the terms of the friction force or torque are wrong.
+  - **notes:** The description of ObjectJournalBearing says what the asperity friction does: a journal sliding on the asperities climbs the bore against the rotation to the attitude angle -arctan(dynamicFriction), while the film moves it the other way.
+  - date resolved: **2026-12-13 20:37**, date raised: 2026-12-13
 - **1.14.383** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The ROS 2 design notes into the internals: docs/dev/internals/ros2.md (#4166)
   - description: Maintainer 2026-12-13: the ROS 2 examples tested by hand in several terminals work as expected; ROS2transition.md and ROS2tests.md have served and go into an internals page, as the served design notes before.
   - **notes:** The developer documentation of the ROS 2 interface (decisions, inside, the three levels of tests and the RoboStack setup) is an internals page, docs/dev/internals/ros2.md.

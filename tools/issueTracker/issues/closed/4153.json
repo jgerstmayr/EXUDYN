@@ -2,12 +2,16 @@
   "number": 4153,
   "title": "connectors.journalBearings: the bases of the journal and of the bearing at their drawn, magnified positions",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "Maintainer 2026-12-13: the node basis of the journal is drawn at its real position, off the drawn journal with gapMagnification; the bearing drawing gets showBasisJournal and showBasisBearing (default False) and basisSize (as nodes.basisSize), drawing a basis at the center of the drawn journal (at the magnified displacement) and at the center of the bearing cylinder.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "definitions/structureDefsVisualizationSettings.py"
+  "dateResolved": "2026-12-13 20:37",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/structureDefsVisualizationSettings.py",
+  "releaseNotes": "The drawing of ObjectJournalBearing draws the bases of the journal and of the bearing at their drawn positions, the journal at its magnified eccentricity: connectors.journalBearings.showBasisJournal, showBasisBearing and basisSize.",
+  "resolvedInVersion": "1.14.385"
 }

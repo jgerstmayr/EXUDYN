@@ -10042,3 +10042,73 @@ Done by a sub-agent in a worktree:
   output, the offset added in one place (`RendererControls::ControlRectangle`) for the drawing, the raytracer and the
   mouse; the eight add-time settings say so in their NOTE; GUI.md, the mouse table and revisions.md agree. Nothing to
   remove, nothing raised. The drag by the mouse is checked by hand only (GUI_MANUAL_CHECK.md at the release).
+
+<a id="rg26-12"></a>
+### RG26.12 The friction below the transition gap: the journal moves less to the side than expected (#4152)
+
+Done by a sub-agent in a worktree: the maintainer's observation reproduced and found to be the expected physics; the
+friction terms are right. Reproduced with the journal of journalBearingDemo.py (R = 25 mm, L = 25 mm, c = 25 um,
+0.02 Pa s, 5 kN, transition gap 3 um, damper 3e5 N s/m) at a constant 5 1/min, mu_d = 0.08, contact stiffness 5e10,
+until steady. Checked in the code: the friction force of the asperities is part of the force on the journal center
+(fVec of ContactPrimitiveForce includes fFriction) and its moment R f_t is added to the torque, with the sign of
+(R u_r) x (f_t u_t) = R f_t a; the sliding velocity is R omega + e_t.u_t with omega relative to the bearing; the normal
+force for mu N is the pressing contact force; frictionProportionalZone only acts below |v_s| = v_reg, and v_s = R omega
+= 0.013 m/s at 5 1/min is 65 times the demo's v_reg = 2e-4 m/s - so it cannot change anything, as observed.
+
+Measured (steady state, beta the attitude angle of Info, positive about the axis, omega > 0):
+
+| case | eps | contact f_N | film share | beta | friction torque | torque/(F R) |
+|---|---|---|---|---|---|---|
+| dry (viscosity 0), mu 0.08 | 0.884 | 4984 N | 0 | -4.574° | -9.968 N m | 0.0797 |
+| film + contact, mu 0.08, h_tr 3 um | 0.884 | 4881 N | 2 % | -3.97° | -9.765 N m | 0.0781 |
+| film + contact, mu 0 | 0.884 | 4893 N | 2 % | +0.51° | ~0 | 2e-5 |
+| dry, mu 0.3 | 0.884 | 4789 N | 0 | -16.70° | -35.9 N m | 0.287 |
+| film + contact, mu 0.08, h_tr 0.5 um | 0.981 | 876 N | 82 % | +6.58° | -1.76 N m | 0.014 |
+| film only (mu 0), h_tr 0.5 um | 0.981 | 785 N | 84 % | +7.54° | ~0 | 1e-4 |
+
+The dry journal climbs the bore against the direction of rotation exactly to -arctan(mu_d) (4.574° for 0.08, 16.70°
+for 0.3, to 1e-15), the lateral offset of the center e sin(arctan mu) = 0.07 c - 1.75 um, 0.9 mm in the drawing at
+the magnification 500: the "much more to the left" is not what statics gives. Two effects make it smaller in the demo:
+the film pushes the journal the other way, in the direction of rotation (Gümbel), so that the net angle is
+-3.97° at eps 0.88; and at eps 0.98 (a transition gap of 0.5 um) the short-bearing film carries 82 % of the load even
+at 5 1/min (F = mu omega R L^3/(4 c^2) eps sqrt(16 eps^2 + pi^2 (1-eps^2))/(1-eps^2)^2 = 4060 N at eps 0.98), so the
+contact friction is only mu f_N = 70 N and the film's attitude dominates: the journal sits 6.6° on the side of the
+rotation. Found on the way: sliding friction gives no damping of the swinging of the journal in the bore (the
+friction force is mu f_N, independent of the tangential speed of the center when |v_s| >> v_reg) - without a damper
+the dry journal swings about the angle -arctan(mu) with little decay; the demo's extra damper settles it.
+
+Done: one sentence in the description of ObjectJournalBearing, *Mixed friction* (the climb to -arctan(mu_d) against
+the direction of rotation, independent of v_reg and of the speed, the film moving the journal the other way); a check
+in journalBearingMixedFrictionTest.py: a loaded journal sliding on the asperities without film at 5 1/min with a
+damper, its center at the attitude angle -arctan(mu_d) after 0.05 s, relative error 6e-15 (result 10.7617 -> 11.7617,
++1 check); a sentence in revisions.md (1.15, the journal bearing for teaching and machines).
+
+<a id="rg26-13"></a>
+### RG26.13 The bases of the journal and of the bearing at their drawn positions (#4153)
+
+Done by a sub-agent in a worktree: `visualizationSettings.connectors.journalBearings` has `showBasisJournal`,
+`showBasisBearing` (bool, default False) and `basisSize` (float, default 0.2, as nodes.basisSize). The drawing of
+ObjectJournalBearing draws with them the basis of the journal - the axes of the orientation of marker 0 - at the
+center of the drawn journal, the journal center plus (k-1) times the eccentricity with the gapMagnification k, and the
+basis of the bearing - the axes of marker 1 - at the center of the bearing cylinder; the drawing is the one of the
+nodes, EXUvis::DrawOrthonormalBasis with the radius 0.025 basisSize and general.axesTiling, as lines with
+nodes.drawSimplified, else as arrows - the bases look like the node bases. The node basis of the journal stays at the
+real position. journalBearingDrawingTest.py: four checks - the defaults; with a journal turned by 0.3 rad at eps 0.5
+and k = 50, three lines from k e along the turned axes of length basisSize (error 2e-10 of R, float32 graphics data);
+three lines from the bearing center along x, y, z; no lines but triangles without nodes.drawSimplified (result
+34.2682 -> 38.2682). Raytraced images of journalBearingDemo.py at the start (journal on the asperities) and after
+0.2 s at 3000 1/min (eps 0.6, beta 46°): the journal basis at the center of the drawn journal, turned with it, the
+bearing basis at the bearing center along x and y. In journalBearingDemo.py the node basis, which sat at the bearing
+center off the drawn journal, is replaced by `showBasisJournal` with basisSize 0.02; the nodes stay drawn. The
+section Drawing of the item (`drawing`, `drawingSettings`) names the new settings and nodes.drawSimplified,
+general.axesTiling (test_itemDrawing.py); parameterConversionReference.txt recorded with the three new settings.
+
+<a id="rg26-closed-2"></a>
+### RG26 closed again — after RG26.12 and RG26.13 (2026-12-13)
+
+- The diffs of RG26.12 (the description of the mixed friction, the test of the climb to -arctan(mu_d)) and RG26.13
+  (showBasisJournal, showBasisBearing, basisSize; the drawing in CObjectJournalBearing.cpp by
+  EXUvis::DrawOrthonormalBasis as the nodes) read once more: no leftovers, one drawing function shared with the nodes,
+  the demo uses the new option instead of the node basis. Nothing raised. Not raised, for the maintainer: a friction
+  law with mu rising at low speed, if a lateral motion beyond arctan(mu) is wanted; the sliding friction does not damp
+  the swinging of a dry journal (constant mu f_N for |v_s| >> v_reg).
