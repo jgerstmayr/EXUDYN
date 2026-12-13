@@ -7,7 +7,7 @@ Advanced utility/mathematical functions for reference frames, rigid body kinemat
 and dynamics. Useful Euler parameter and Tait-Bryan angle conversion functions
 are included. A class for rigid body inertia creating and transformation is available.
 
-- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (rotation vector and Tait-Bryan angles)
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (Original co-implementation of the rotation vector and Tait-Bryan angles)
 - **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-03-10 (created)
 

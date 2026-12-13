@@ -6,7 +6,7 @@
 The processing module supports multiple execution of EXUDYN models.
 It includes parameter variation and (genetic) optimization functionality.
 
-- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger
+- **Author**: Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (Original implementation)
 - **AI-use**: Modified by Anthropic Claude Code
 - **Date**: 2020-11-17 (2022-02-04 modified by Stefan Holzinger)
 - **Notes**: Parallel processing, which requires multiprocessing library, can lead to considerable speedup (measured speedup factor > 50 on 80 core machine). The progess bar during multiprocessing requires the library tqdm.

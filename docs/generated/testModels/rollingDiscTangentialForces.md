@@ -12,7 +12,7 @@ You can view and download this file on Github: [rollingDiscTangentialForces.py](
 #
 # Details:  Test for tangential forces of rolling disc
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Michael Pieber
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Michael Pieber (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-04-29
 #

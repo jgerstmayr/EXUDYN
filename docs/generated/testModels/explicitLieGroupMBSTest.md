@@ -12,7 +12,7 @@ You can view and download this file on Github: [explicitLieGroupMBSTest.py](http
 #
 # Details:  Lie group integration with RK1 and RK4 for multibody system using rotation vector formulation
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-01-08
 #

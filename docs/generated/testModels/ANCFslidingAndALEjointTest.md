@@ -12,7 +12,7 @@ You can view and download this file on Github: [ANCFslidingAndALEjointTest.py](h
 #
 # Details:  Test model for rigid bodies sliding on cables
 #
-# Author:   Andreas Zwölfer, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# Author:   Andreas Zwölfer (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-12-18
 #

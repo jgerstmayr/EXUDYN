@@ -13,7 +13,7 @@ You can view and download this file on Github: [stiffFlyballGovernor.py](https:/
 # Details:  Stiff flyball governor (iftomm benchmark problem)
 #           Ref.: https://www.iftomm-multibody.org/benchmark/problem/Stiff_flyball_governor/
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-02-13
 #

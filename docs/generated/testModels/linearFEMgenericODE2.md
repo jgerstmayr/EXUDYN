@@ -14,7 +14,7 @@ You can view and download this file on Github: [linearFEMgenericODE2.py](https:/
 #           example can be used to model linear FEM bodies directly in exudyn (may be slow; consider ObjectFFRFreducedOrder instead!!!)
 #           2 cases considered: 1) use K and M directly; 2) use M and implement jacobian manually (to show how this would look like!)
 #
-# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Andreas Zwölfer
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Andreas Zwölfer (Original implementation)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-10-06
 #

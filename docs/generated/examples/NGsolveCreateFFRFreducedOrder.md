@@ -13,7 +13,7 @@ You can view and download this file on Github: [NGsolveCreateFFRFreducedOrder.py
 # Details:  New CreateFFRFReducedOrderObject function using NGsolve and ObjectGenericODE2;
 #           uses super-functions to simplify creating of flexible bodies
 #
-# Author:   Sebastian Weyrer, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# Author:   Sebastian Weyrer (Original implementation), Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
 # Date:     2025-12-27
 #
