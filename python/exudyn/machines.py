@@ -1353,6 +1353,12 @@ def VogelViscosity(temperature, viscosityTemperature):
     temperature = float(temperature) if np.ndim(temperature) == 0 else np.asarray(temperature, dtype=float)
     return A*cMath.exp(B/(temperature - C))
 
+#the keys of JournalBearingState for the names of the values of the output Info of ObjectJournalBearing
+_journalBearingInfoKeys = {'eps': 'epsilon', 'eps_t': 'epsilon_t', 'omega': 'omega', 'omegaWedge': 'wedgeVelocity',
+                           'beta': 'attitudeAngle', 'So': 'sommerfeldNumber', 'h0': 'h0', 'pMax': 'pMax',
+                           'thetaPMax': 'thetaPMax', 'powerLoss': 'powerLoss', 'contactForce': 'contactForce',
+                           'contactPowerLoss': 'contactPowerLoss', 'viscosity': 'viscosity', 'sideFlow': 'sideFlow'}
+
 def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.Current, nTheta=360):
     r"""The state of an ObjectJournalBearing for teaching and evaluation: its parameters, its outputs - the values of the
     output Info among them -, the pressure in the midplane over the circumference, and the steady closed forms at the
@@ -1387,11 +1393,11 @@ def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.C
     if item['objectType'] != 'JournalBearing':
         raise ValueError('JournalBearingState: object ' + str(objectNumber) + ' is a ' + item['objectType']
                          + ', not an ObjectJournalBearing')
-    R, RB, L, mu = item['journalRadius'], item['bearingRadius'], item['bearingLength'], item['viscosity']
+    R, RB, L = item['journalRadius'], item['bearingRadius'], item['bearingLength']
     c = RB - R
     model = item['bearingModel']
     state = {'journalRadius': R, 'bearingRadius': RB, 'clearance': c, 'relativeClearance': c/R, 'bearingLength': L,
-             'lengthToDiameter': L/(2*R), 'viscosity': mu, 'bearingModel': model, 'filmBoundary': item['filmBoundary']}
+             'lengthToDiameter': L/(2*R), 'bearingModel': model, 'filmBoundary': item['filmBoundary']}
     OV = exu.OutputVariableType
     def Output(variableType):
         return np.array(mbs.GetObjectOutput(objectNumber, variableType, configuration))
@@ -1401,9 +1407,9 @@ def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.C
     state['forceLocal'] = Output(OV.ForceLocal)
     state['torque'] = Output(OV.Torque)
     info = Output(OV.Info)
-    for (key, value) in zip(['epsilon', 'epsilon_t', 'omega', 'wedgeVelocity', 'attitudeAngle', 'sommerfeldNumber', 'h0',
-                             'pMax', 'thetaPMax', 'powerLoss', 'contactForce', 'contactPowerLoss', 'viscosity', 'sideFlow'], info):
-        state[key] = float(value)
+    from exudyn.types.items import items #the names of the values of Info, in their order, from the item definition
+    for (name, value) in zip(items['ObjectJournalBearing']['outputVariableComponentNames']['Info'], info, strict=True):
+        state[_journalBearingInfoKeys[name]] = float(value)
     state['temperature'] = float(np.ravel(Output(OV.Temperature))[0])
     mu = state['viscosity']
     F = float(cMath.norm(state['force']))
@@ -1416,7 +1422,8 @@ def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.C
     state['petroffFrictionCoefficient'] = 2*pi*mu*abs(omega)*R*R*L/(c*F) if F > 0 else 0.
     theta = np.linspace(-pi, pi, nTheta + 1)
     state['theta'] = theta
-    state['pressure'] = (np.zeros(len(theta)) if item['forceUserFunction'] != 0 else
+    hasFilmModel = item['activeConnector'] and item['forceUserFunction'] == 0 #else the item has no pressure, as in its drawing
+    state['pressure'] = (np.zeros(len(theta)) if not hasFilmModel else
                          cUtilities.JournalBearingPressure(theta, epsilonFilm, state['epsilon_t'], state['wedgeVelocity'], R, c, L,
                                                            mu, model, item['filmBoundary']))
     LD = state['lengthToDiameter']

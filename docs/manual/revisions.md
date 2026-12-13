@@ -81,35 +81,37 @@ The development versions after 1.14.6, which lead to 1.15.
   clearance of $10^{-3}$ of the radius the deepest point was up to 35 degrees off and turned with the shaft, which
   penetrated the wall by several micrometers before the contact acted. Models of a small clearance give other results
   ([hollowContactTest.py](../../python/TestModels/contact/hollowContactTest.py)).
-- **`ObjectJournalBearing` in a bearing that turns about its axis** (#4113): the angular velocity of the film is that
-  of the journal relative to the bearing, $\omega_J - \omega_B$, as its eccentricity rate already was, so that the
-  wedge velocity is $\omega_J + \omega_B - 2\dot\gamma$ of a fixed frame; it was too large by $2\omega_B$, and a
-  journal turning together with its bearing got a film force. The `forceUserFunction` gets $\omega_J - \omega_B$ as
-  `angularVelocity` (was $\omega_J + \omega_B$). A fixed bearing gives the same results as before. The item page
-  states that the item constrains nothing: the axial motion and the tilting of the journal need other joints or
-  connectors ([journalBearingTest.py](../../python/TestModels/connectors/journalBearingTest.py)).
-- **`ObjectJournalBearing` integrates the positive pressure of the film** (#4114): the new parameter `filmBoundary`
-  of `exu.JournalBearingFilm` selects the region of the film; the default `ZeroPressure` integrates the pressure
-  between the two angles where it vanishes, which move with the rate of the eccentricity, in closed form; the former
-  formulas of Flores et al., the half of the circumference from the largest gap whatever the rate, are
-  `FixedPiFilm`. The steady states are the same, the transients differ: a squeeze motion gets the exact radial force
-  and no tangential force, which the fixed half gave it, so that the locus of a journal starting from the center or
-  after a load step, and the damping of the film, change. `filmBoundary=exu.JournalBearingFilm.FixedPiFilm` gives
-  the former results ([journalBearingFilmTest.py](../../python/TestModels/connectors/journalBearingFilmTest.py)).
-- **`ObjectJournalBearing` has a friction torque** (#4115): the film acts with the torque of its Couette shear and
-  the moment of the film force on the journal, and with the negative torque on the bearing, so that the angular
-  momentum is conserved; a journal turning without a drive slows down, a free bearing body is taken along. The new
-  parameter `cavitatedShear` (default 1, the full shear of the circumference, Petroff's torque at the center) weights
-  the shear of the cavitated region. A model whose journals turned freely at a constant speed needs a drive, or a
-  large polar inertia, to keep the speed ([journalBearingTorqueTest.py](../../python/TestModels/connectors/journalBearingTorqueTest.py)).
-- **The `forceUserFunction` of `ObjectJournalBearing` returns the force and the torque** (#4119): its arguments are
-  `(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing,
-  axisBearing, axisJournal)` - the full vector from the bearing center to the journal center (the eccentricity is its
-  part normal to `axisBearing`) and its rate seen from the bearing, the global angular velocity vectors and the local
-  z axes of marker 1 and marker 0 - and it returns 6 values, the force and the torque on the journal at its center;
-  the bearing gets the negative force and the negative torque with the moment of the offset. A user function of the
-  former signature computes `eccentricity`, `eccentricity_t` and `angularVelocity` from these as the item page shows
-  and appends `[0, 0, 0]` to its force; the results are the same.
+- **`ObjectJournalBearing`: other results in a transient, a friction torque, a new user function** (#4113, #4114,
+  #4115, #4119); the new features are under *What is new to use*. A model of 1.14 meets four changes:
+  - *The film boundary.* The default `filmBoundary=exu.JournalBearingFilm.ZeroPressure` integrates the positive
+    pressure between the two angles where it vanishes, which move with the rate of the eccentricity, in closed form;
+    1.14 integrated over the half of the circumference from the largest gap whatever the rate (Flores et al.), now
+    `FixedPiFilm`. The steady states are the same; in a transient a squeeze motion gets the exact radial force and no
+    tangential force, which the fixed half gave it, so that the locus of a journal starting from the center or after a
+    load step, and the damping of the film, change. `filmBoundary=exu.JournalBearingFilm.FixedPiFilm` gives the
+    results of 1.14 ([journalBearingFilmTest.py](../../python/TestModels/connectors/journalBearingFilmTest.py)).
+  - *The friction torque.* The film acts with the torque of its Couette shear and the moment of the film force on the
+    journal, and with the negative torque on the bearing, so that the angular momentum is conserved; a journal turning
+    without a drive slows down, a free bearing body is taken along. `cavitatedShear` (default 1, the full shear of the
+    circumference, Petroff's torque at the center) weights the shear of the cavitated region. A model whose journals
+    turned freely at a constant speed needs a drive, or a large polar inertia, to keep the speed
+    ([journalBearingTorqueTest.py](../../python/TestModels/connectors/journalBearingTorqueTest.py)).
+  - *A bearing that turns about its axis.* The angular velocity of the film is that of the journal relative to the
+    bearing, $\omega_J - \omega_B$, as its eccentricity rate already was, so that the wedge velocity is
+    $\omega_J + \omega_B - 2\dot\gamma$ of a fixed frame; it was too large by $2\omega_B$, and a journal turning
+    together with its bearing got a film force. A fixed bearing gives the same results as before
+    ([journalBearingTest.py](../../python/TestModels/connectors/journalBearingTest.py)).
+  - *The `forceUserFunction`* has the arguments `(mbs, t, itemNumber, relativePosition, relativeVelocity,
+    angularVelocityJournal, angularVelocityBearing, axisBearing, axisJournal)` - the full vector from the bearing
+    center to the journal center (the eccentricity is its part normal to `axisBearing`) and its rate seen from the
+    bearing, the global angular velocity vectors and the local z axes of marker 1 and marker 0 - and returns 6 values,
+    the force and the torque on the journal at its center; the bearing gets the negative force and the negative torque
+    with the moment of the offset. A user function of 1.14 computes `eccentricity`, `eccentricity_t` and
+    `angularVelocity` (now $\omega_J - \omega_B$) from these as the item page shows and appends `[0, 0, 0]` to its
+    force.
+
+  The item page states that the item constrains nothing: the axial motion and the tilting of the journal need other
+  joints or connectors.
 - **The teeth of `exudyn.machines.InvoluteGear` have the thickness of the standard** (#4098): $\pi m/2$ minus half
   the `backlash` on the pitch circle; the polar angle of the involute at the pitch circle came from the sampled
   profile, which made each tooth thicker by about $0.002\,z\,m$ with the default `maxSteps` (0.7 mm at 30 teeth and a
@@ -300,47 +302,46 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
-- **The values of a journal bearing, `OutputVariableType.Info`** (#4115): an output of the values special to an item,
-  with default names of its components for the legends of PlotSensor and of the scopes, which `componentNames` of the
-  sensor replaces. `ObjectJournalBearing` gives in it the eccentricity ratio and its rate, the angular velocity and
-  the wedge velocity, the attitude angle, the Sommerfeld number, the smallest film thickness, the largest pressure and
-  its angle, and the power loss; further the outputs `DisplacementLocal`, `ForceLocal` (the radial and the tangential
-  force) and `Torque`. `exudyn.machines` computes the steady closed forms - `SommerfeldNumber`,
-  `EccentricityFromSommerfeld`, `AttitudeAngle` (short, long, Guembel) - and `JournalBearingState` collects the state
-  of a bearing with the pressure over the circumference, which `exudyn.cUtilities.JournalBearingPressure` computes
-  with the function of the item.
-- **The drawing of a journal bearing in 3D** (#4117): `visualizationSettings.connectors.journalBearings` draws the
-  clearance and the eccentricity of `ObjectJournalBearing` magnified (`gapMagnification`), the oil film as a ring
-  colored by the pressure and white where it is cavitated (`showFilm`), and the pressure as a hill outside the bearing
-  (`showPressure`, `pressureScale`, `pressureTiling`), in the colors of `contour`, with the color bar of the pressure
-  in the range `pressureRange` or of the bearing; seen along the axis, a short bearing shows the section of the film
-  with the profile of its pressure. The defaults draw as before; the body graphics of the journal stay at its real
-  position ([journalBearingDrawingTest.py](../../python/TestModels/connectors/journalBearingDrawingTest.py)).
-- **Mixed friction in `ObjectJournalBearing`** (#4116): the asperities of journal and bearing touch where the smallest
-  film thickness is below the new parameter `transitionGap` (default 0, the contact beyond the clearance as before),
-  with the contact law of the contact primitives (`contactStiffness`, `contactDamping` and the new
-  `contactStiffnessExponent`) and the regularized Coulomb friction (`dynamicFriction`, `frictionProportionalZone`) at
-  the sliding velocity of the journal surface; the friction acts with its force and its torque on both markers, and
-  Info gives the normal force and the power loss of the asperities. The load is shared between the film and the
-  asperities, so that a run-up gives the Stribeck curve without a Stribeck function
-  ([journalBearingMixedFrictionTest.py](../../python/TestModels/connectors/journalBearingMixedFrictionTest.py)).
-  `JournalBearingState` takes `frictionTorque` from the output Torque.
-- **The temperature of `ObjectJournalBearing`** (#4118): `viscosityTemperature` [A, B, C] gives the viscosity of
-  Vogel at the `temperature` [K], or at the coordinate of an optional `temperatureNode` (a `NodeGenericODE1`) with the
-  lumped thermal model of the bearing - `heatCapacity`, `heatTransfer`, `ambientTemperature`, `oilInletTemperature`,
-  `oilDensity`, `oilHeatCapacity`, the side flow of the short bearing carrying heat away; the output `Temperature`,
-  and the viscosity and the side flow in Info. `exudyn.machines.VogelParameters` gives A, B, C of an oil from its
-  kinematic viscosities at 40 °C and 100 °C (Ubbelohde-Walther, ASTM D341), `WaltherViscosity` and `VogelViscosity`
-  evaluate them ([journalBearingTemperatureTest.py](../../python/TestModels/connectors/journalBearingTemperatureTest.py)).
-  The power loss of Info includes the power of the film force on the squeeze motion, which it dissipates; in the
-  steady state it is unchanged.
-- **A demo of the journal bearing** (#4128): [journalBearingDemo.py](../../python/Examples/demos/journalBearingDemo.py)
-  runs a journal bearing in the render window: sliders for the speed and the load, a run-up, an extra damper, the
-  pressure hill on and off; the bearing drawn with the gap magnified, the film and the pressure; the scopes show the
-  locus of the journal center against Guembel's half circle and the short and the long bearing, the eccentricity
-  ratio over the Sommerfeld number and the attitude angle from `OutputVariableType.Info`, or the Stribeck curve of
-  the mixed friction. In `demos/contactPrimitivesShowcase.py` the rotor in the journal bearing is driven by a torque
-  equal to the friction torque of the film, so that it keeps its speed.
+- **The journal bearing for teaching and machines** (#4115-#4118, #4128): `ObjectJournalBearing` (the changes of its
+  results under *What can break a script*) has
+  - *Mixed friction*: the asperities of journal and bearing touch where the smallest film thickness is below
+    `transitionGap` (default 0, the contact beyond the clearance), with the contact law of the contact primitives
+    (`contactStiffness`, `contactDamping`, `contactStiffnessExponent`) and the regularized Coulomb friction
+    (`dynamicFriction`, `frictionProportionalZone`) at the sliding velocity of the journal surface, its force and its
+    torque on both markers. The load is shared between the film and the asperities, so that a run-up gives the
+    Stribeck curve without a Stribeck function
+    ([journalBearingMixedFrictionTest.py](../../python/TestModels/connectors/journalBearingMixedFrictionTest.py)).
+  - *A temperature*: `viscosityTemperature` [A, B, C] gives the viscosity of Vogel at the `temperature` [K], or at the
+    coordinate of an optional `temperatureNode` (a `NodeGenericODE1`) with the lumped thermal model of the bearing -
+    `heatCapacity`, `heatTransfer`, `ambientTemperature`, `oilInletTemperature`, `oilDensity`, `oilHeatCapacity`, the
+    side flow of the short bearing carrying heat away; the output `Temperature`
+    ([journalBearingTemperatureTest.py](../../python/TestModels/connectors/journalBearingTemperatureTest.py)).
+  - *Its values*: the new `OutputVariableType.Info` gives the values special to an item, with default names of its
+    components for the legends of PlotSensor and of the scopes, which `componentNames` of the sensor replaces; for the
+    bearing the eccentricity ratio and its rate, the angular velocity and the wedge velocity, the attitude angle, the
+    Sommerfeld number, the smallest film thickness, the largest pressure and its angle, the power loss, the normal
+    force and the power loss of the asperities, the viscosity and the side flow. Further outputs are
+    `DisplacementLocal`, `ForceLocal` (the radial and the tangential force) and `Torque`
+    ([journalBearingTorqueTest.py](../../python/TestModels/connectors/journalBearingTorqueTest.py)).
+  - *A drawing in 3D*: `visualizationSettings.connectors.journalBearings` draws the clearance and the eccentricity
+    magnified (`gapMagnification`), the oil film as a ring colored by the pressure and white where it is cavitated
+    (`showFilm`), and the pressure as a hill outside the bearing (`showPressure`, `pressureScale`, `pressureTiling`), in
+    the colors of `contour`, with the color bar of the pressure in the range `pressureRange` or of the bearing; seen
+    along the axis, a short bearing shows the section of the film with the profile of its pressure. The defaults draw
+    as before; the body graphics of the journal stay at its real position
+    ([journalBearingDrawingTest.py](../../python/TestModels/connectors/journalBearingDrawingTest.py)).
+
+  `exudyn.machines` computes the steady closed forms - `SommerfeldNumber`, `EccentricityFromSommerfeld`,
+  `AttitudeAngle` (short, long, Gümbel) - and `JournalBearingState` collects the state of a bearing with the pressure
+  over the circumference, which `exudyn.cUtilities.JournalBearingPressure` computes with the function of the item;
+  `VogelParameters` gives A, B, C of an oil from its kinematic viscosities at 40 °C and 100 °C (Ubbelohde-Walther,
+  ASTM D341), `WaltherViscosity` and `VogelViscosity` evaluate them. The demo
+  [journalBearingDemo.py](../../python/Examples/demos/journalBearingDemo.py) runs a journal bearing in the render
+  window: sliders for the speed and the load, a run-up, an extra damper, the pressure hill on and off; the bearing
+  drawn with the gap magnified, the film and the pressure; the scopes show the locus of the journal center against
+  Gümbel's half circle and the short and the long bearing, the eccentricity ratio over the Sommerfeld number and the
+  attitude angle, or the Stribeck curve. In `demos/contactPrimitivesShowcase.py` the rotor in the journal bearing is
+  driven by a torque equal to the friction torque of the film, so that it keeps its speed.
 - **Item handles and parameter IDs** (#3878): the index that the system returns - from `mbs.Add...`, the
   `mbs.Create...` functions, `mbs.Get...Number` and the parameters holding indices - gives access to its item:
   `oMass.mass = 2`, `oSpring.markerNumbers[1].bodyNumber`, `oSpring.visualization.show = False`, `oMass.typeName`,

@@ -729,15 +729,16 @@ with a user function of the force draws none, as the renderer cannot call it.
 ### Journal bearing
 
 `ObjectJournalBearing` is a connector without constraints between a journal and a bearing with the clearance
-$c = R_B - R_J$, whose axis is the local z axis of marker 1: it gives only the force normal to the axis, and the axial
-motion and the tilting of the journal are supplied by other joints or connectors. The oil film carries the journal by
-the force of the infinitely short bearing (Ocvirk) or of the infinitely long bearing (Sommerfeld),
-`exu.JournalBearingModel`, as functions of the eccentricity ratio $\varepsilon = e/c$, its rate, the rate of the
-attitude angle and the angular velocity of the journal, all relative to the bearing; the asperities of journal and
-bearing touch where the smallest film thickness $h_0 = c - e$ is below `transitionGap` (0: where $e > c$). The oil carries no tension: with `filmBoundary` = `exu.JournalBearingFilm.ZeroPressure` the force is the
-integral of the positive pressure, over the half of the circumference between the two angles where the pressure
-vanishes, which move with the rate of the eccentricity (Alshaer and Lankarani 2023 for the long bearing), in closed
-form; `FixedPiFilm` integrates over the half from the largest gap whatever the rate, after Flores, Ambrosio, Claro,
+$c = R_B - R_J$, whose axis is the local z axis of marker 1: it gives only the force normal to the axis and the
+friction torque about it, and the axial motion and the tilting of the journal are supplied by other joints or
+connectors. The oil film carries the journal by the force of the infinitely short bearing (Ocvirk) or of the infinitely
+long bearing (Sommerfeld), `exu.JournalBearingModel`, as functions of the eccentricity ratio $\varepsilon = e/c$, its
+rate, the rate of the attitude angle and the angular velocity of the journal, all relative to the bearing; the
+asperities of journal and bearing touch where the smallest film thickness $h_0 = c - e$ is below `transitionGap` (0:
+where $e > c$). The oil carries no tension: with `filmBoundary` = `exu.JournalBearingFilm.ZeroPressure` the force is
+the integral of the positive pressure, over the half of the circumference between the two angles where the
+pressure vanishes, which move with the rate of the eccentricity (Alshaer and Lankarani 2023 for the long bearing), in
+closed form; `FixedPiFilm` integrates over the half from the largest gap whatever the rate, after Flores, Ambrosio, Claro,
 Lankarani and Koshy (2009). Both give the same steady state; in a squeeze motion the fixed half gives a tangential
 force, which pushes a journal sideways that falls onto the film without rotation. For a steady load $W$ the short
 bearing gives
@@ -752,10 +753,10 @@ negative on the bearing: the Couette shear over the film, and with the weight `c
 of the circumference, and the moment of the film force; the centered journal gets Petroff's torque
 $M = -2\pi\mu R^3 L \omega/c$. The output `Info` gives the values of the bearing - the eccentricity ratio, the
 attitude angle, the Sommerfeld number, the smallest film thickness, the largest pressure and the power loss among them;
-`exudyn.machines.JournalBearingState` evaluates them together with the steady closed forms. The `forceUserFunction` adds further bearing models: it gets the full relative
-position and velocity of the journal center, seen from the bearing, the angular velocities and the axes of the journal
-and the bearing, and returns the force and the torque on the journal, so that also a bearing of finite length or a
-misaligned journal can be modelled.
+`exudyn.machines.JournalBearingState` evaluates them together with the steady closed forms. The `forceUserFunction`
+adds further bearing models: it gets the full relative position and velocity of the journal center, seen from the
+bearing, the angular velocities and the axes of the journal and the bearing, and returns the force and the torque on
+the journal, so that also a bearing of finite length or a misaligned journal can be modelled.
 
 The asperity contact gives the mixed friction: the normal force follows the contact law of the contact primitives
 above without an impact model, $f_N = k_c\,\delta^{n_\mathrm{exp}} + d_c \dot e$ with the overlap $\delta = h_{tr} - h_0$ (`contactStiffness`,
@@ -775,6 +776,13 @@ carries the lumped thermal model $C_{th}\dot T = P - \alpha A (T - T_{amb}) - \r
 effective temperature method: the power loss of film and asperities heats the bearing, the heat transfer to the
 ambient and the side flow $Q_s$ of the short bearing, $\varepsilon\omega R c L$ in the steady state, replaced by oil of
 the inlet temperature, cool it. A heated bearing runs with thinner oil at a larger eccentricity.
+
+The real clearance, about a thousandth of the radius, cannot be seen in a drawing:
+`visualizationSettings.connectors.journalBearings` draws the clearance and the eccentricity magnified, the oil film
+colored by its pressure and the pressure as a hill outside the bearing. The demo
+[journalBearingDemo.py](../../python/Examples/demos/journalBearingDemo.py) runs a bearing drawn so, its speed and load
+set by sliders, with the locus of the journal against Gümbel's half circle, the eccentricity ratio over the Sommerfeld
+number and the Stribeck curve in the scopes.
 
 ## Contact relations for ANCF cable $g_i$ (marker $m0$) and sphere $g_j$ (marker $m1$)
 
