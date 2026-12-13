@@ -8890,3 +8890,146 @@ Done by a sub-agent in a worktree (wt_jb265, branch jb265, venvP312):
 - Gates (venvP312): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel` ALL 606 test models
   and 134 mini examples successful, no result changed, new journalBearingDrawingTest.py; pytest -n 8: 2476 passed, 25
   skipped; checkAll: only the known solver.py `__all__` order. Commit 749e6d65d on jb265.
+
+<a id="rg26-4"></a>
+### RG26.4 — Mixed friction of ObjectJournalBearing: the asperity contact from a transition gap, with friction (2026-12-13, #4116)
+
+Done by a sub-agent in a worktree (wt_jb2646, branch jb2646, venvP313):
+- Found: the contact started at $h_0 < 0$ (beyond the clearance) with a linear penalty and had no friction; the
+  maintainer's example 3 (gleitlager03_stribeck.py) needed a second bearing object with a bore smaller by the asperity
+  height and the friction as a Python load.
+- Names: the brief said `frictionCoefficient`, "the same names as the other contacts"; the contact primitives
+  (ObjectContactConvexRoll, ObjectContactCylinderCylinder, ... - 20 items) all use `dynamicFriction`,
+  `frictionProportionalZone` and `contactStiffnessExponent`; `frictionCoefficient` is only the name of
+  ObjectContactFrictionCircleCable2D. Taken: `dynamicFriction` (to be confirmed by the maintainer; a rename is one line
+  in the definition).
+- Done (decision J3): new parameters `contactStiffnessExponent` (default 1), `transitionGap` $h_{tr}$ (default 0),
+  `dynamicFriction` (default 0), `frictionProportionalZone` (default 0.001), after `contactDamping`. Where
+  $h_0 = c - e < h_{tr}$ the asperity contact is `ContactPrimitiveForce` of ContactPrimitiveForce.h - the law of the
+  contact primitives, one place - with the gap $h_0 - h_{tr}$, the normal $\mathbf u_r$ and a parameter struct of the
+  item (`JournalBearingContactLaw`, `ContactImpactModel::Linear`, no data node): $f_N = k_c\delta^{n} + d_c\dot e$ and the
+  regularized Coulomb friction of the pressing normal force at the sliding velocity
+  $v_s = R_J\omega + \dot{\mathbf e}\cdot\mathbf u_t$ seen from the bearing (RG26.1), tangential at the contact point
+  $R_J\mathbf u_r$: the friction force is part of the force on the journal, its moment $R_J F_f$ is added to the torque,
+  so the connector interface gives the bearing the negative force and torque with the moment of the offset. No static
+  friction. `ComputeBearingForce` gets an optional `ExuJournalBearing::Contact*` (normal force, sliding velocity,
+  friction force, power loss; its signature otherwise unchanged for the drawing of RG26.5). Info: `powerLoss` is film +
+  asperities, new components `contactForce` and `contactPowerLoss` (12 values). The Torque output includes the asperity
+  friction. `exudyn.machines.JournalBearingState`: `frictionTorque` now from the Torque output about the axis of marker 1
+  (was $-P/\omega$, nan for a user function at rest), keys `contactForce`, `contactPowerLoss`.
+- The default reproduces the former results exactly: with $h_{tr} = 0$, $n = 1$ the law computes
+  $-(k_c(e-c) + d_c\dot e)\mathbf u_r$ in the same floating point operations; journalBearingTest.py
+  (15.789005005353138), journalBearingFilmTest.py, the mini example and all other models unchanged to the bit.
+- Verification (journalBearingMixedFrictionTest.py, new): six states (both directions, squeeze, $n$ = 1.5, inside the
+  proportional zone, pure tangential motion of the center): normal force, friction force, its moment, Info against the
+  law 7.2e-13; full sliding $|F_f| = \mu_d F_N$ and JournalBearingState 4.1e-13; a journal turning with a bearing body
+  in contact: friction, torque and power loss exactly 0; $h_{tr} = 0$ against the former formula 7.5e-13 of F; two free
+  bodies without film, a spinning journal bouncing in the clearance: linear momentum 1e-14, angular momentum 6.2e-7
+  (time integration, falls with the step; a missing offset moment would be 3e-4), the bearing body spun up to 3.0 rad/s
+  by friction alone. Run-up 0.1 -> 3000 1/min in 2 s (parameters of example 3: D = 50 mm, B = 25 mm, psi = 1e-3,
+  0.02 Pa s, 5 kN, h_tr = 3 µm, 5e9 N/m, mu_d = 0.1): at 1 1/min mu = 0.0987 = mu_d F_N/F (F_N/F = 0.987), smallest
+  mu = 0.00117 at 287 1/min with h0 = 3.01 µm (short bearing theory: h0 = h_tr at 231 1/min), at 3000 1/min mu =
+  0.006414, the steady film 0.006414 (2.8e-9). The run-up of 10 s at 1e-4 as example 3: 0.00102 at 246 1/min and
+  0.00639 at 3000 1/min - example 3 reports 0.0010 at 241 1/min and 0.0064. Result 10.761723669189694.
+- References: journalBearingTorqueTest.py checks the 12 default names of Info (the names given to the sensor
+  extended to 12), result unchanged 12.999994161657172.
+- Documentation: the item page (overall description, Mixed friction section, Info, parameters), theoryContact.md
+  (Journal bearing), revisions.md (What is new to use), contactPrimitives.md section 6 and its test table, design note
+  sections 1 and 5 (what is, the names, the numbers against example 3).
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel` ALL 606 test models
+  and 134 mini examples successful; pytest (serially, no xdist): all passed (parameterConversionReference.txt re-recorded for the new parameters); checkAll: only the known solver.py `__all__`
+  order. Commit d6b6ab0cd on jb2646.
+- Finding: a sensor with fewer `componentNames` than the components of its output gives a different scope legend than
+  the default names (found when Info grew to 12 values while journalBearingTorqueTest.py gave 10 names); not
+  investigated.
+
+<a id="rg26-6"></a>
+### RG26.6 — Temperature of ObjectJournalBearing: Vogel's viscosity and a lumped thermal node (2026-12-13, #4118)
+
+Done by a sub-agent in a worktree (wt_jb2646, branch jb2646, venvP313), after RG26.4:
+- Level 2: `viscosityTemperature` [A, B, C] (default zero: constant `viscosity`) gives $\mu = A\exp(B/(T - C))$ with
+  $T$ in K, the parameter `temperature` (default 313.15 K). `ExuJournalBearing::VogelViscosity` in JournalBearingFilm.h;
+  `GetFilm(configuration)` takes `GetViscosity(configuration)`, so the force, the torque, Info and the drawing use it.
+  Throws ExudynValueError if $T \le C$; the preassemble check requires $A \ge 0$ and `temperature` > C without a node.
+- Helpers in `exudyn.machines`: `WaltherViscosity(temperature, kinematicViscosity40, kinematicViscosity100)`
+  (Ubbelohde-Walther, ASTM D341, ν in mm²/s inside the formula, SI at the interface), `VogelParameters(
+  kinematicViscosity40, kinematicViscosity100, density)` -> [A, B, C] fitted exactly at 40, 70, 100 °C,
+  `VogelViscosity(temperature, viscosityTemperature)`. Not done: an ISO VG + viscosity index convenience - the
+  viscosity at 100 °C of a VI needs the tables of ASTM D2270, not simple; the user gives ν40 and ν100 of the data sheet.
+- Level 3: optional `temperatureNode` (NodeGenericODE1, 1 coordinate, reference 0; the pattern of
+  ObjectConnectorHydraulicActuatorSimple: GetNumberOfNodes, GetNodeNumber, GetODE1Size, ComputeODE1RHS; the ODE1
+  Jacobians numerical through GetAvailableJacobians) with
+  $C_{th}\dot T = P_{film} + P_{asp} - (\alpha A)(T - T_{amb}) - \rho c_p Q_s (T - T_{in})$, parameters `heatCapacity`,
+  `heatTransfer`, `ambientTemperature` (293.15), `oilInletTemperature` (313.15), `oilDensity`, `oilHeatCapacity`.
+  The marker data carry their configuration, so the temperature is read in the configuration being evaluated.
+- Q_s verified: the axial flow $h^3/(12\mu)|\partial p/\partial z|$ of the short bearing at both ends over the region
+  of positive pressure is $Q_s = R c L\sqrt{(w\varepsilon)^2 + (2\dot\varepsilon)^2}$ (ZeroPressure), $R c L|w|\varepsilon$
+  (FixedPiFilm), $\varepsilon\omega R c L$ steady - the brief's formula; the long bearing has no axial flow, $Q_s = 0$.
+  `ExuJournalBearing::SideFlow`.
+- Found and changed: the film power loss of Info was $-M_J\omega$, which goes negative in a squeeze transient and then
+  cooled the node; now the dissipation $-M_J\omega - \mathbf F\cdot\dot{\mathbf e}$ (the film stores no energy),
+  unchanged in the steady state. Info has 14 components (+ `viscosity`, `sideFlow`), the new output Temperature;
+  `JournalBearingState` keys 'viscosity', 'sideFlow', 'temperature', Petroff with the viscosity in use.
+- Verification (journalBearingTemperatureTest.py, new, result 18.67046581832661): ISO VG 46 (ν40 46e-6, ν100 6.8e-6
+  m²/s, ρ 870): A = 8.304e-5 Pa s, B = 827.2 K, C = 179.3 K; the data reproduced 5.7e-15, against Walther over
+  40-100 °C 9.9e-4; the viscosity in the film exact; the film force at 80 °C / 40 °C = 0.2415; Q_s against the
+  quadrature of the axial flow 5.7e-16, the steady form 3.8e-16, long bearing 0; the thermal ODE at fixed load
+  (P = 57.05 W, T_ss = 45.34 °C, τ = 15.67 s) against the exponential solution 7.7e-7; a heated bearing at 3000 N
+  started at its steady state: T 30 -> 54.6 °C, μ 0.0659 -> 0.0218 Pa s, h0 5.40 -> 3.19 µm, ε 0.730 -> 0.840, the
+  heat balance at the end 0.0079 (relative).
+- References: connectorOutputsVisualizationTest.py 128 -> 129 (the new OutputVariableType Temperature in the list);
+  journalBearingTorqueTest.py: the names given to the sensor extended to 14, result unchanged; all other models and
+  the mini examples unchanged.
+- Documentation: the item page (overall description, Temperature section, Info, parameters), theoryContact.md,
+  revisions.md (What is new to use), contactPrimitives.md section 6 and its test table, design note sections 1 and 7.
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel` ALL 607 test models
+  and 134 mini examples successful; pytest (serially): all pass after two fixes - parameterConversionReference.txt re-recorded for the new
+  parameters, np.exp in the test replaced by cMath.exp (checkPythonMath; result unchanged); checkAll: only the known
+  solver.py `__all__` order (machines.py `__all__` put into the order of the file). Commit 6192663a5 on jb2646.
+- Open: the throw at $T \le C$ ends a simulation if Newton drives the node below C (seen when a heated bearing was
+  started from the center with large steps); a clamp would be more robust, not done.
+
+<a id="rg4-102"></a>
+### RG4.102 — SetModelView(zoom): half the visible height, the description corrected (2026-12-13, #4132)
+
+Done by a sub-agent in a worktree (wt_fix4102, branch fix4102, venvP312):
+- Found: `zoom` is half the visible height everywhere - the OpenGL projection `glOrtho(-ratio*zoom, ratio*zoom, -zoom,
+  zoom, ...)` (GlfwClient::SetProjection, the 2D overlay), the raytracer (`Raytracing.cpp`: screen y =
+  (y/zoom + 1)/2 * imageHeight, and the inverse), `PixelsToModelViewCoordinates`, the mouse move factor 2 zoom/height,
+  the perspective frustum (tan of half the angle = zoom/distance in the model-centric view) and `ZoomForBox` of
+  ZoomAll and ZoomToItem. Only the description of `SetModelView` said "the visible scene height"; GUI.md called zoom a
+  factor "for the size of the view".
+- Decision: the description is wrong, not the code - changing the meaning would move every saved view
+  (`SetModelView(zoom=...)` printed by CTRL+F3 and "store model view", stored render states) and every test that sets
+  zoom.
+- Done: the descriptions of `renderer.SetModelView` and `openGL.initialZoom` and the `zoom` entry in GUI.md say half
+  the visible height (in a model-centric perspective view in the plane of the center point; the camera view is
+  explained in the table of GUI.md); revisions.md.
+- Verified on raytraced images (300x200, a brick of height 1 and width 0.2 at the center, SetModelView(zoom, [0,0,0],
+  [0,0,0])): height fraction 1.0 / 0.5 / 0.25 and width fraction 0.1333 / 0.0667 / 0.0333 for zoom 0.5 / 1 / 2,
+  exactly 1/(2 zoom) and 0.2/(2 zoom ratio).
+- Gates (together with RG4.103, venvP312): build ok, regenerate no-op after the commit, runTestSuite.py --parallel 606
+  test models and 134 mini examples ok, pytest -n 8 ok, checkAll ok (known: solver.py `__all__` order). No reference
+  value changed by this step.
+
+<a id="rg4-103"></a>
+### RG4.103 — The Visualization configuration after a solve without a window is the end state (2026-12-13, #4133)
+
+Done by a sub-agent in a worktree (wt_fix4102, branch fix4102, venvP312):
+- Found: the solver writes its state into `PostProcessData::visualizationStateUpdate` only while a renderer runs
+  (`CSolverBase::FinishStep` -> `CSystem::UpdatePostProcessData`), and `CData::visualizationState` is copied from it
+  only in `VisualizationSystem::UpdateGraphicsData` (render thread, RedrawAndGetImage, GetGraphicsData). Without a
+  window the visualization state stayed the one of `Assemble` (initial state), of the last image, or of a user's
+  `SetSystemState(..., Visualization)`.
+- Done: `CSolverBase::FinalizeSolver`, when `VisualizationIsRunning()` is false, sets under the `accessState`
+  semaphore `visualizationState = currentState`, clears `visualizationStateFromUser` (as a solver step with a renderer
+  does) and drops a pending older update. One copy of the system state per solve; with a running renderer nothing
+  changes (the render thread owns the state). Covers SolveDynamic, SolveStatic and the scripted
+  InitializeSolver/SolveSteps/FinalizeSolver; a failed solve, which does not reach FinalizeSolver, is unchanged.
+  Descriptions: `ConfigurationType.Visualization` (enumTypes.py) and `GetObjectOutput` (pybindMainSystem.py);
+  revisions.md.
+- Test: connectorOutputsVisualizationTest.py compares after the solve every compared output in Visualization with
+  Current (116 pairs, max. difference 0; before the change the last postStep left the state of t = 0.15 in the
+  visualization state). Reference 128 -> 244 (+116, dated comment).
+- Gates (venvP312): build ok, regenerate no-op after the commit, runTestSuite.py --parallel 606 test models and 134
+  mini examples ok (97 s), pytest -n 8 ok, checkAll ok (known: solver.py `__all__` order).

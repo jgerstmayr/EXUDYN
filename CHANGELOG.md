@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 349 | 1.14.352 |
+| 1.14 | Parker | 353 | 1.14.356 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.356** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GetObjectOutput in ConfigurationType.Visualization after a solve without a render window returns the previous visualization state (#4133)
+  - description: Found in RG26.8 and RG26.5: the visualization state is copied from the current state only in UpdateGraphicsData, so without a running renderer GetObjectOutput(..., Visualization) after a solve gives the state of the last drawing, not the end state. Either the end of a solve updates the visualization state (as for the solution viewer), or the description says so.
+  - **notes:** After \`SolveDynamic\` or \`SolveStatic\` without a running renderer, the outputs in \`ConfigurationType.Visualization\` give the end state of the solve instead of the state of the last drawing.
+  - date resolved: **2026-12-13 02:52**, date raised: 2026-12-13
+- **1.14.355** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SC.renderer.SetModelView(zoom=...) sets half the visible height, not the visible height of its description (#4132)
+  - description: Found in RG26.5 (measured on raytraced images): zoom is half the visible height of the window; the description says the visible height. The code or the description to be corrected, and the cases that use zoom (ZoomAll, ZoomToItem, the tests) checked.
+  - **notes:** The description of \`renderer.SetModelView\` says what zoom is: half the visible height of the view, from the center point to the top border of the window.
+  - date resolved: **2026-12-13 02:52**, date raised: 2026-12-13
+- **1.14.354** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: the viscosity of a temperature and a lumped thermal model (#4118)
+  - description: journalBearing.md section 7.
+  - **notes:** \`ObjectJournalBearing\` has a viscosity depending on the temperature (Vogel, \`viscosityTemperature\`), at the parameter \`temperature\` or at an optional \`temperatureNode\` with a lumped heat balance of the bearing (friction power, heat transfer, side flow of the oil), and the output Temperature; \`exudyn.machines.VogelParameters\` gives the constants of an oil from its viscosities at 40 °C and 100 °C.
+  - date resolved: **2026-12-13 02:52**, date raised: 2026-12-12
+- **1.14.353** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: mixed friction, the asperity contact from a transition gap with friction (#4116)
+  - description: journalBearing.md section 5; decision J3 of the maintainer 2026-12-12: the contact law as in the contact primitives, with an exponent of default 1; no static friction coefficient.
+  - **notes:** \`ObjectJournalBearing\` has mixed friction: the asperities touch below \`transitionGap\`, with the contact law of the contact primitives (\`contactStiffnessExponent\`) and the regularized Coulomb friction (\`dynamicFriction\`, \`frictionProportionalZone\`) acting on both markers, so that the load is shared between film and asperities and a run-up gives the Stribeck curve.
+  - date resolved: **2026-12-13 02:52**, date raised: 2026-12-12
 - **1.14.352** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: the drawing of the magnified gap, the film and the pressure in 3D (#4117)
   - description: journalBearing.md section 8; decision J5 of the maintainer 2026-12-12: no automatic hiding of the journal; where the settings live (VObjectJournalBearing, contact.show, or a group connectors.journalBearings switchable in the visualization settings) proposed to the maintainer first.
   - **notes:** The drawing of \`ObjectJournalBearing\` shows the clearance magnified, the oil film colored by the pressure and the pressure as a hill outside the bearing, with the color bar of the pressure, set in the new \`visualizationSettings.connectors.journalBearings\`.

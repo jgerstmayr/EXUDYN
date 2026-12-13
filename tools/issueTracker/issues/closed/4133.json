@@ -2,10 +2,14 @@
   "number": 4133,
   "title": "GetObjectOutput in ConfigurationType.Visualization after a solve without a render window returns the previous visualization state",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "Found in RG26.8 and RG26.5: the visualization state is copied from the current state only in UpdateGraphicsData, so without a running renderer GetObjectOutput(..., Visualization) after a solve gives the state of the last drawing, not the end state. Either the end of a solve updates the visualization state (as for the solution viewer), or the description says so.",
   "dateRaised": "2026-12-13",
-  "deadline": "2027-06-11"
+  "deadline": "2027-06-11",
+  "dateResolved": "2026-12-13 02:52",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "After `SolveDynamic` or `SolveStatic` without a running renderer, the outputs in `ConfigurationType.Visualization` give the end state of the solve instead of the state of the last drawing.",
+  "resolvedInVersion": "1.14.356"
 }

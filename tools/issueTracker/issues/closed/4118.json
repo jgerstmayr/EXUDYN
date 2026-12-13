@@ -1,0 +1,15 @@
+{
+  "number": 4118,
+  "title": "ObjectJournalBearing: the viscosity of a temperature and a lumped thermal model",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "journalBearing.md section 7.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-13 02:52",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "`ObjectJournalBearing` has a viscosity depending on the temperature (Vogel, `viscosityTemperature`), at the parameter `temperature` or at an optional `temperatureNode` with a lumped heat balance of the bearing (friction power, heat transfer, side flow of the oil), and the output Temperature; `exudyn.machines.VogelParameters` gives the constants of an oil from its viscosities at 40 °C and 100 °C.",
+  "resolvedInVersion": "1.14.354"
+}
