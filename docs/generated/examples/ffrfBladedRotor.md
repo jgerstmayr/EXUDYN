@@ -325,7 +325,7 @@ for (f, endTime) in zip(transientSpeedsHz, transientTimes):
 #the largest deflection of the end of the shaft in y in the last part of the time span, over the speed
 def SteadyDeflection(results):
     data = results[0]
-    return np.max(np.abs(data[data[:, 0] >= steadyTime - steadyWindow, 2]))
+    return np.max(np.abs(data[data[:, 0] >= data[-1, 0] - steadyWindow, 2]))
 steady = {'conventional': [], 'proposed': []}
 for model in ['conventional', 'proposed']:
     timer = time.time()

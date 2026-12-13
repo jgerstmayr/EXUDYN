@@ -1,0 +1,12 @@
+{
+  "number": 4137,
+  "title": "The size of OutputVariableType.Info checked against its component names",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "The values of Info are written in C++ in the order of the components of the definition (SetNumberOfItems(14) in CObjectJournalBearing.cpp), the names generated from the definition; nothing checks that both have the same length, and a scope falls back silently to Info[i] when they differ, while PlotSensor raises. Proposal: the size taken from the generated GetOutputVariableComponentNames in the item, or a check where a sensor or GetObjectOutput evaluates Info (debug build), and a test over all items with Info. Found in the cleanup review of RG26.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}

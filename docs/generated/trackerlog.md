@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.358.dev1
 - last change = 2026-12-13
-- Number of issues = 4135
+- Number of issues = 4138
 - Number of resolved issues = 4111 (358 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` The size of OutputVariableType.Info checked against its component names (#4137)
+  - description: The values of Info are written in C++ in the order of the components of the definition (SetNumberOfItems(14) in CObjectJournalBearing.cpp), the names generated from the definition; nothing checks that both have the same length, and a scope falls back silently to Info\[i\] when they differ, while PlotSensor raises. Proposal: the size taken from the generated GetOutputVariableComponentNames in the item, or a check where a sensor or GetObjectOutput evaluates Info (debug build), and a test over all items with Info. Found in the cleanup review of RG26.
+  - date raised: 2026-12-13
+- `EXAMPLE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` The planar journal bearing as the mini example of ObjectJournalBearing (#4136)
+  - description: Suggestion D1 of the teaching examples (journalBearing.md section 11) is not decided: the mini example uses a 3D rigid body with Euler parameters, while the demo and the teaching examples use ObjectRigidBody2D with MarkerBodyRigid, the simpler model for a journal in a plane. Proposal: the mini example as the planar bearing, and a sentence on the item page that the 2D body works with the rigid markers. Found in the cleanup review of RG26.
+  - date raised: 2026-12-13
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Sensor traces of user sensors and other sensors of three values (#4135)
+  - description: visualizationSettings.sensors.traces draws a trace only for sensors of OutputVariableType.Position (GetSensorsPositionsVectorsLists); a SensorUserFunction has the type \_None and is never drawn, so decision C6 of the journal bearing (a sensor user function can magnify the trace) does not hold, and journalBearingDemo.py draws the path of the magnified journal center by a graphicsDataUserFunction. Proposal: a trace accepts any sensor listed in positionSensors whose stored rows have 3 values; the empty list keeps the Position sensors only. A test with a user sensor that magnifies a point, and the demo drawing its path by the trace. Found in the cleanup review of RG26.
+  - date raised: 2026-12-13
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
   - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.
   - date raised: 2026-12-12

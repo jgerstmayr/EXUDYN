@@ -9100,3 +9100,74 @@ Done by a sub-agent in a worktree (wt_demo269, branch demo269, venvP313):
   this is the same: the output tables of ffrfRotorWithDisks.py before and after the change are identical (direct run,
   91 s).
 - Test: runTestExamples.py, no example failed.
+
+<a id="rg26-cleanup"></a>
+### RG26 — cleanup review (2026-12-13)
+
+Done by a sub-agent in a worktree (wt_jb26cleanup, branch jb26cleanup, venvP313):
+- The steps RG26.1 to RG26.9 read once more: CObjectJournalBearing.cpp, Utilities/JournalBearingFilm.h
+  (`ExuJournalBearing`), the definition of ObjectJournalBearing and of `connectors.journalBearings`,
+  `OutputVariableType.Info` with `GetOutputVariableComponentNames` and `CSensor::ComponentNamesOrDefault`, the connector
+  outputs in `ConfigurationType.Visualization` (MainSystem.cpp, `OutputVariablesInVisualization`), exudyn/machines.py,
+  `cUtilities.JournalBearingPressure`, the six journalBearing*Test.py and connectorOutputsVisualizationTest.py, the demo,
+  theoryContact.md, internals/contactPrimitives.md, revisions.md and the design note. Changed, no reference value moved:
+  - The drawing took the viscosity of the current state (`GetFilm()` with its default `Current`) for the pressure, while
+    the force came from the visualization state: with a `temperatureNode` the film and the hill could be drawn at
+    another viscosity than the force arrow. Now `GetFilm(markerData.GetConfiguration())`.
+  - "Active and without forceUserFunction" decided in three places whether there is a pressure (Info, the side flow
+    of the thermal model, the drawing): `HasFilmModel()`, an item function of the definition.
+  - `JournalBearingState` listed the keys of the 14 values of Info in their order a second time, matched by `zip` (a
+    value added to Info would have shifted the keys silently): it now takes the order from the component names of the
+    definition (`exudyn.types`) with a map name -> key, `zip(strict=True)`. It computed the pressure of an inactive
+    connector, which the item does not have (its drawing is white): now zeros, as with the user function. The
+    viscosity of the parameters was put into the dict and overwritten by that of Info: removed.
+  - The error of a temperature not above C of Vogel names the unit K.
+  - The description of `pressureRange`: automatic for any range with pmax not above pmin, as the code does, not only
+    for [0, 0].
+  - Texts: the header of CObjectJournalBearing.cpp ("a penalty contact beyond the clearance") names the asperity
+    contact, the temperature and the drawing; theoryContact.md: the bearing gives the force and the friction torque
+    (it said "only the force"), a paragraph on the drawing and the demo, two over-long lines re-wrapped;
+    internals/contactPrimitives.md: a bullet on the drawing (`FilmStart`, `MidplanePressure`, `SetItemColorBar`,
+    `HasFilmModel`), the tests of the film, the torque and the drawing in the table of tests; the demo said "300 times
+    magnified" for its 500.
+  - revisions.md: the nine entries of RG26 written as two - *What can break a script* one entry with the film boundary,
+    the friction torque, the turning bearing and the user function (the entry of #4113 still said that the user
+    function gets `angularVelocity`, which #4119 replaced), *What is new to use* one entry with the mixed friction, the
+    temperature, Info, the drawing, the Python functions and the demo (the notes of intermediate development states -
+    "JournalBearingState takes frictionTorque from the output Torque", "the power loss of Info includes ..., in the
+    steady state it is unchanged" - removed); prose Gümbel, the Python key 'Guembel'.
+  - The design note journalBearing.md describes the built bearing and the not-planned advanced bearing: the state
+    table, section 1 the simple bearing (no longer "nothing of it is built yet"), section 2 the fixed bugs, 3.1 the
+    reason for the moving boundary, 3.2 with what was checked (the two examples of the paper are no test cases: curves
+    only), 3.3 the parameters as built, section 6 the outputs and Info as built (no longer "decision J4 for the
+    module", "`ComputeItemType.Pressure`?"), section 7 the refused temperature below C, section 8 the path of the
+    journal center, section 9 the user function as built, sections 10 and 11 one table each of question, decision and
+    step instead of the proposal and the decision tables; the section numbers kept, as the plan, the issues and
+    JournalBearingFilm.h cite them.
+- Checked and kept:
+  - No duplicated formula between C++ and Python beyond the one-line Vogel law (`VogelViscosity` in both, the Python one
+    for arrays of temperatures); the Sommerfeld number of Info (from the force and the wedge velocity of the state) and
+    `machines.SommerfeldNumber` (the steady closed form) are different quantities by design; the pressure is computed
+    in one place, `MidplanePressure`, for Info, the drawing and `cUtilities.JournalBearingPressure`.
+  - No dead code or commented-out blocks in the code of the steps; the issue numbers in the C++ comments and in the
+    headers of the test models follow the style of those files; the item description follows definitions/README.md
+    (raw strings, `$...$`, `ABRV:ODE1`, `####` headings).
+  - Names: the Info component names (`eps`, `So`, `omegaWedge`, short for the legends) and the keys of
+    `JournalBearingState` (`epsilon`, `sommerfeldNumber`, `wedgeVelocity`) differ by design; the map between them is now
+    one place.
+  - `GetViscosity` throws for a temperature not above C rather than clamping: C of an oil is near -95 °C, so the case
+    is a temperature in °C instead of K, which a clamp would hide; the parameter `temperature` is refused at Assemble.
+  - A sensor with fewer `componentNames` than values is refused at the start of the solver (CSolverBase, #4100) and
+    by PlotSensor; a scope falls back to the generated names. Nothing to do.
+  - The ISO VG / viscosity-index helper stays not built (design note section 7): `VogelParameters` takes the
+    viscosities at 40 °C and 100 °C, which the data sheets give; the viscosity index needs the tables of ASTM D2270.
+  - The sensor traces draw sensors of `OutputVariableType.Position` only (`GetSensorsPositionsVectorsLists`); a
+    `SensorUserFunction` has the type `_None`, so decision C6 ("a sensor user function can magnify the trace") does not
+    hold - the demo draws the path by a `graphicsDataUserFunction`. Recorded in the design note, proposed as an issue.
+- Probed: an inactive bearing gives `JournalBearingState` a zero pressure; a bearing with a `temperatureNode` draws the
+  film and the hill without a window (`GetGraphicsData`); the error at 100 K names K.
+- Gates (venvP313): build; regenerate clean after the commit; suite --parallel 608 and 134 pass, no reference changed
+  (the six journalBearing tests and connectorOutputsVisualizationTest at their references); pytest passes (serial:
+  venvP313 has no pytest-xdist); checkAll (the known solver.py order). Commit 5bbaaa81f on jb26cleanup.
+- Raised: #4135 the sensor traces of a user sensor (RG4.105), #4136 the planar bearing as the mini example (RG4.106),
+  #4137 the size of Info checked against its component names (RG4.107).

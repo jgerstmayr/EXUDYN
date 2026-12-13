@@ -287,7 +287,7 @@ for model in ['conventional', 'proposed']:
         try:
             mbs.SolveDynamic(Settings(steadyTime, min(stepSize, 1/(60*f)))) #at most 6 degrees of the turn per step
             data = mbs.GetSensorStoredData(sensors[1])
-            steadyReduced[model].append(np.max(np.linalg.norm(data[data[:, 0] >= steadyTime - steadyWindow, 1:3], axis=1)))
+            steadyReduced[model].append(np.max(np.linalg.norm(data[data[:, 0] >= data[-1, 0] - steadyWindow, 1:3], axis=1)))
         except exu.SolverError: #the conventional body diverges where it misses the stiffening
             steadyReduced[model].append(np.nan)
     exu.Print('the steady state of the', model, 'reduced body at', len(reducedSpeedsHz), 'speeds:', round(time.time() - timer, 1), 's')
