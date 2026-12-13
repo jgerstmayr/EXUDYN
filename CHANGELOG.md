@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 382 | 1.14.385 |
+| 1.14 | Parker | 383 | 1.14.386 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.386** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` raytracerUserFunctionErrorTest and caughtErrorRendererTest fail under the fast module: user function errors are not wrapped there (#4167)
+  - description: Found in the fast-module run for closing RG16.16 (2026-12-13): exudynCPPfast compiles out \_\_PYTHON\_USERFUNCTION\_CATCH\_\_, so the ValueError of a user function arrives as it is instead of as exudyn.ModelError with the ValueError as \_\_cause\_\_; both models count the ModelErrors and fail (1234567890123456). They go into NotJudgedOutsideRegularModule, as exceptionTypesTest.
+  - **notes:** raytracerUserFunctionErrorTest and caughtErrorRendererTest are not judged under the fast module, which does not wrap the errors of user functions into exudyn.ModelError.
+  - date resolved: **2026-12-13 20:53**, date raised: 2026-12-13
 - **1.14.385** `EXTENSION` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` connectors.journalBearings: the bases of the journal and of the bearing at their drawn, magnified positions (#4153)
   - description: Maintainer 2026-12-13: the node basis of the journal is drawn at its real position, off the drawn journal with gapMagnification; the bearing drawing gets showBasisJournal and showBasisBearing (default False) and basisSize (as nodes.basisSize), drawing a basis at the center of the drawn journal (at the magnified displacement) and at the center of the bearing cylinder.
   - **notes:** The drawing of ObjectJournalBearing draws the bases of the journal and of the bearing at their drawn positions, the journal at its magnified eccentricity: connectors.journalBearings.showBasisJournal, showBasisBearing and basisSize.

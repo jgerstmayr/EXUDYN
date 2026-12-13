@@ -1184,21 +1184,25 @@ def AVX2ReferenceSolutionUpdate():
         'createSphereTriangleContact.py':          4.838926121418758,         #drift 2.8e-08
         'coordinateSpringDamperExt.py':            17.49830283328239,         #drift 2.8e-08
         'createSphereQuadContact.py':              1.1244630032585012,        #drift 1.9e-08
-        'jointAxisFeaturesMarkersTest.py':         1.7975239244933876,        #drift 1.5e-08
+        'jointAxisFeaturesMarkersTest.py':         1.7975239245091568,        #drift 1.5e-08
         'computeItemTest.py':                      71.26280786192554,         #drift 4.6e-09
         'rollingDiscTangentialForces.py':          1.0342017408763016,        #drift 4.0e-09
         'helicalJointTest.py':                     62.32477542985392,         #drift 1.4e-09
+        'journalBearingMixedFrictionTest.py':      11.761723668494747,        #drift 6.9e-10
         'sliderCrank3Dbenchmark.py':               5.7911914993141504,        #drift 6.2e-10
         'homogeneousTransformationParameterTest.py': 8.981932847919815,         #drift 4.3e-10
         'geometricallyExactBeamMassTest.py':       2.994207079492395,         #drift 1.7e-10
         'contactSphereTorusMomentumTest.py':       4.227231107256069,         #drift 1.4e-10
         'rigidBodySpringDamperIntrinsic.py':       0.5472368463346139,        #drift 6.1e-11
+        'journalBearingTorqueTest.py':             12.99999416162628,         #drift 3.1e-11
         'geometricallyExactBeamRightAngleFrame.py': 3.3061810769871256,        #drift 3.0e-11
         'constraintScalingStiffTest.py':           -0.013202363569774653,     #drift 2.2e-11
+        'solidFEMFrameMotionTest.py':              0.07140476742256832,       #drift 2.2e-11
         'ObjectJointSpherical.py':                 -0.0037861920752665108,    #drift 1.8e-11
         'fourBarMechanismIftomm.py':               0.17216652708895938,       #drift 8.9e-12
         'userConnectorContactTest.py':             26.27076970982698,         #drift 4.7e-12
         'ObjectContactFrictionCircleCable2D.py':   -0.09630714358200176,      #drift 3.6e-12
+        'femSurfaceLoadTest.py':                   1.9160956880341808,        #drift 3.5e-12
         'contactCylinderTriangleRollingTest.py':   0.6730120458905576,        #drift 2.2e-12
         'sphereCylinderContactTest.py':            8.613788897723134,         #drift 1.9e-12
         'genericODE2matrixFormatsTest.py':         2.089237240674427,         #drift 1.9e-12
@@ -1211,19 +1215,20 @@ def AVX2ReferenceSolutionUpdate():
         'standardMaterialsTest.py':                21.699239032801614,        #drift 6.9e-13
         'connectorRigidBodySpringDamperTest.py':   0.1827622474313096,        #drift 6.4e-13
         'generalContactSpheresTest.py':            -1.1138547720263723,       #drift 6.3e-13
-        'markerSuperElementRigidSolidTest.py':     2.1942531395840077,        #drift 4.9e-13
         'contactCylinderCylinderRollingTest.py':   6.3212970149266,           #drift 4.5e-13
+        'solidFEMRotorTurningFrameTest.py':        0.4433605120842931,        #drift 3.7e-13
         'rollingCoinTest.py':                      1.0681869706812361,        #drift 3.4e-13
         'sensorRotationVectorTest.py':             106.49857869220587,        #drift 3.4e-13
         'coordinateVectorNumericalJacobianTest.py': 0.7921083921835432,        #drift 3.1e-13
+        'femEmbeddedPointTypesTest.py':            1.6001106031239125,        #drift 3.1e-13
         'ObjectJointGeneric.py':                   -3.1340201971054027,       #drift 3.0e-13
         'sphericalJointTest.py':                   4.409080445924361,         #drift 2.9e-13
+        'markerSuperElementRigidSolidTest.py':     2.194253139584091,         #drift 2.7e-13
         'rollingContactComparisonTest.py':         13.17210153469142,         #drift 2.7e-13
         'roboticsMobileKinematicsTest.py':         21.795330169179376,        #drift 2.2e-13
         'sphereTrianglePlaneTest.py':              6.457012458029953,         #drift 2.0e-13
-        'interfaceGenericODE2Test.py':             3.012893679532818,         #drift 1.7e-13
         'revoluteJointPrismaticJointTest.py':      1.2538806796370445,        #drift 1.7e-13
-        'femEmbeddedPointTest.py':                 1.5974730206663819,        #drift 1.3e-13
+        'femEmbeddedPointTest.py':                 1.5974730206663823,        #drift 1.2e-13
         'robotFrictionEndStopsTest.py':            11.670965062986195,        #drift 1.0e-13
         'symbolicItemOutputTest.py':               3.4207948324001975,        #drift 9.6e-14
         'carRollingDiscTest.py':                   -0.2394004880420017,       #drift 9.4e-14
@@ -1255,5 +1260,12 @@ def NotJudgedOutsideRegularModule():
             'C++ types; under a second module the load raises \'type "Real" is already registered\', '
             'the model then REGENERATES the mesh - overwriting the tracked file - and its result '
             'moves by 2.4e-8 (#2469)',
+        'raytracerUserFunctionErrorTest.py':
+            'it counts the errors of a user function that arrive as exudyn.ModelError; exudynCPPfast does not '
+            'wrap user functions in the catch that turns their errors into a ModelError, so the ValueError '
+            'arrives as it is (#4167)',
+        'caughtErrorRendererTest.py':
+            'it counts the errors of user functions that arrive as exudyn.ModelError and are caught; under '
+            'exudynCPPfast the error of the PreStepUserFunction arrives as the plain ValueError (#4167)',
         }
 

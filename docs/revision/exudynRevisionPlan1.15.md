@@ -97,6 +97,7 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
+  - RG4.85 RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
   - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
@@ -141,7 +142,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 14 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 1 | Implementation problems and bugs |
+| RG4 | OPEN | 2 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -600,9 +601,13 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4091. Found with the journal bearing examples (A2): RasterizeLine with 0 steps divides 0 by 0. Maintainer 2026-12-12: into RG4. S. Done 2026-12-12: RasterizeLine in steps of at most one pixel, at least one step - sub-pixel lines and polylines drawn without gaps, the scopes' workaround removed; raytracerShortLinesTest.py; raytracerNOGLFWtest.py checksum -1.8e-5. [log](exudynRevisionLog1.15.md#rg4-84)
 
-### **CLOSED_RG4.85** RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
+### **OPEN_RG4.85** RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
 
 #4092. Found with the journal bearing examples (A3), to be reproduced first. Maintainer 2026-12-12: into RG4. S. Done 2026-12-12: reproduced (second call hangs, first swallows the error); the semaphore of ProcessUserFunctionDrawing released on an error, UpdateGraphicsData rethrows in the thread that builds the graphics without a window - exudyn.ModelError at every call; raytracerUserFunctionErrorTest.py. [log](exudynRevisionLog1.15.md#rg4-85)
+
+#### **CLOSED_RG4.85.1** raytracerUserFunctionErrorTest and caughtErrorRendererTest not judged under the fast module (#4167)
+
+#4167. Found in the fast-module run for closing RG16.16 (2026-12-13). S. Done 2026-12-13: both models in NotJudgedOutsideRegularModule (exudynCPPfast does not wrap the errors of user functions); the AVX2 references of eight models recorded again; the fast-module suite and the performance tests of both modules run for closing the groups (#4167). [log](exudynRevisionLog1.15.md#rg4-85-1)
 
 ### **CLOSED_RG4.86** The doc generator ends the summary of a module at the end of its first sentence, not at an abbreviation
 

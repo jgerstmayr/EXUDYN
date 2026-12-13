@@ -10112,3 +10112,18 @@ general.axesTiling (test_itemDrawing.py); parameterConversionReference.txt recor
   the demo uses the new option instead of the node basis. Nothing raised. Not raised, for the maintainer: a friction
   law with mu rising at low speed, if a lateral motion beyond arctan(mu) is wanted; the sliding friction does not damp
   the swinging of a dry journal (constant mu f_N for |v_s| >> v_reg).
+
+<a id="rg4-85-1"></a>
+### RG4.85.1 — Two models of user function errors not judged under the fast module; the fast-module run for closing RG16.16, RG16.15, RG15.7, RG6 and RG26 (2026-12-13, #4167)
+
+- The run for closing the groups (WORKFLOW.md section 8, venvExuP313): `exudev build --fast`, `runTestSuite.py
+  --fast-module --parallel`: 10 of 609 test models failed, all 134 mini examples passed;
+  `runPerformanceTests.py --fast-module` 41.5 s, `runPerformanceTests.py` 44.8 s (references 39.5 and 48-51 s).
+- Eight of the failures were AVX2 drift of models new or changed since the last record (femSurfaceLoadTest,
+  solidFEMFrameMotionTest, solidFEMRotorTurningFrameTest, journalBearingTorqueTest, journalBearingMixedFrictionTest,
+  femEmbeddedPointTypesTest, markerSuperElementRigidSolidTest after #4151, jointAxisFeaturesMarkersTest), at most
+  6e-11 relative: recorded again with `tools/recordAVX2References.py --write` (interfaceGenericODE2Test removed from
+  the list as it agrees now).
+- raytracerUserFunctionErrorTest (RG4.85) and caughtErrorRendererTest count the errors of user functions that arrive
+  as `exudyn.ModelError`; exudynCPPfast compiles out `__PYTHON_USERFUNCTION_CATCH__`, so the ValueError arrives as it
+  is and the models stop. They go into `NotJudgedOutsideRegularModule()`, as exceptionTypesTest, with the reason.

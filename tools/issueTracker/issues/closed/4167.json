@@ -1,0 +1,16 @@
+{
+  "number": 4167,
+  "title": "raytracerUserFunctionErrorTest and caughtErrorRendererTest fail under the fast module: user function errors are not wrapped there",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Found in the fast-module run for closing RG16.16 (2026-12-13): exudynCPPfast compiles out __PYTHON_USERFUNCTION_CATCH__, so the ValueError of a user function arrives as it is instead of as exudyn.ModelError with the ValueError as __cause__; both models count the ModelErrors and fail (1234567890123456). They go into NotJudgedOutsideRegularModule, as exceptionTypesTest.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "dateResolved": "2026-12-13 20:53",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/runTestSuiteRefSol.py",
+  "releaseNotes": "raytracerUserFunctionErrorTest and caughtErrorRendererTest are not judged under the fast module, which does not wrap the errors of user functions into exudyn.ModelError.",
+  "resolvedInVersion": "1.14.386"
+}
