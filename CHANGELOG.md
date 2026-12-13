@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 365 | 1.14.368 |
+| 1.14 | Parker | 366 | 1.14.369 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.369** `CHANGE` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The icon bar settings in general.iconBar, the settings of the window controls in interactive.controls (#4147)
+  - description: Requested by the maintainer 2026-12-13: the top-level groups visualizationSettings.iconBar and visualizationSettings.controls (\#4143, \#4144, not released) add too many top-level groups; they move to general.iconBar and interactive.controls without deprecation. The general.iconBar\* names of 1.14.6 point to general.iconBar and are removed in 2027 instead of 2028. The description of controls.top says that with the contour color bar the column needs about top = 0.5, depending on the aspect ratio and the font sizes. Investigated with it: the controls settings act only when an element is added; a way to move the column of controls live (an offset applied by the renderer, or dragging with the mouse) is proposed.
+  - **notes:** The settings of the icon bar are visualizationSettings.general.iconBar and those of the buttons, sliders and labels visualizationSettings.interactive.controls; the former general.iconBarScaling, iconBarFoldDistance, iconBarTimeout, iconBarStartTime and iconBarAndControlsInImages forward to general.iconBar until 2027.
+  - date resolved: **2026-12-13 16:07**, date raised: 2026-12-13
 - **1.14.368** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Journal bearing drawing: the pressure colors from the range settings of contour instead of connectors.journalBearings.pressureRange (#4146)
   - description: The color range of the pressure follows the options of the contour plot (contour.automaticRange, minValue, maxValue, as far as they apply) instead of its own setting pressureRange, which is new in 1.15 and goes. Maintainer's request 2026-12-13.
   - **notes:** The pressure colors of ObjectJournalBearing follow the range of the contour plot - automatic per bearing, or contour.minValue to contour.maxValue with contour.automaticRange=False - in place of the setting pressureRange of the development versions.

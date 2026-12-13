@@ -1510,7 +1510,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tbool,
             pythonName='showIconBar',
             defaultValue=True,
-            description=r"True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.iconBar for all views"),
+            description=r"True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.general.iconBar for all views"),
         StructureParameter(type=Tbool, 
             pythonName='showRenderStateInfo',
             defaultValue=False,

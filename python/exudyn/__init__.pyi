@@ -2477,7 +2477,7 @@ class VSettingsWindow:
     showComputationInfo: bool
     """true = show (hide) all computation information including Exudyn and version."""
     showIconBar: bool
-    """True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.iconBar for all views."""
+    """True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.general.iconBar for all views."""
     showMouseCoordinates: bool
     """True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key 'F3'; only works for axis-aligned ortho-projections."""
     showRenderStateInfo: bool

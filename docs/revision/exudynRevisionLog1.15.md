@@ -9459,3 +9459,48 @@ Done by a sub-agent in a worktree (wt_rg2610, branch rg2610, venvP314):
   sliders from 10 rpm (gleitlager01 linear 10..3000, gleitlager02 logarithmic 10..30000 as the demo; gleitlager03,
   Stribeck, keeps 0..1000 for the mixed friction at low speed); Gleitlager_Exudyn.md likewise, with a sentence on the
   transparency, the fixed color range and the turning basis. All three run without window.
+
+<a id="rg6-53-1"></a>
+### RG6.53.1 — The icon bar settings in general.iconBar, the controls settings in interactive.controls (2026-12-13, #4147)
+
+Done by a sub-agent in a worktree (wt_rg6531, branch rg6531 from v2-dev 877d8d4c3, venvP312), 2026-12-13:
+
+- **Found**: a deprecated member can forward into a sub-structure of its own group: its description is the path
+  from the top structure (`general.iconBar.scaling`), and the generator writes `backlink->general.iconBar.scaling`
+  as for any path with a dot (`DeprecatedForwardsInStructure` is False). A sub-structure must be defined before the
+  structure that holds it (C++ member by value); `VSettingsGeneral` was the first definition of the file, with the
+  forward declaration of `VisualizationSettings` and the section text of the page.
+- **Done**: `VSettingsIconBar` is now the first definition of `structureDefsVisualizationSettings.py` (it takes over
+  `appendToFile=False`, the forward declaration and the section text; on the generated page its section comes before
+  `VSettingsGeneral`, as `ContourAdvanced` before `Contour`), member `general.iconBar`; `VSettingsControls` moved
+  before `VSettingsInteractiveAdvanced`, member `interactive.controls` (after `advanced`). The top-level members
+  `iconBar` and `controls` are gone without deprecation (never released). `general.iconBarScaling`,
+  `iconBarFoldDistance`, `iconBarTimeout`, `iconBarStartTime`, `iconBarAndControlsInImages` forward to
+  `general.iconBar.*` with `Deprecated('1.14.363', 2027)`: dropped at the first regeneration in 2027, so not in the
+  release 1.15. Defaults unchanged (controls.fontSize 12, rowGap 0.005 of the maintainer). The description of
+  `controls.top` and the `WindowControls` docstring say that with the contour color bar `top` must be about 0.5,
+  depending on the aspect ratio and the font sizes.
+- Uses updated: C++ `GlfwClient.cpp`, `GlfwClientExtended.cpp`, `Raytracing.cpp`, `MainSystemContainer.cpp/.h`,
+  `GlfwClient.h` (comments); `interactive.py`; the descriptions of AddButton/AddSlider/AddLabel
+  (`pybindRenderer.py`); `GUI.md` (also the stale defaults 14 points / gap 0.01 there corrected to 12 / 0.005),
+  `internals/scope.md`; `revisions.md` 1.15 entries of #4143/#4144 rewritten (the sentence "the defaults are the
+  former values, so that the examples look as before" was no longer true after the maintainer's defaults: the text of
+  WindowControls is 12 instead of 14 points, the gap 0.005 instead of 0.01). The settings dialog shows both
+  sub-structures (`GetDictionaryWithTypeInfo` has `general.iconBar` and `interactive.controls`, none at the top).
+- Test: `rendererControlsTest.py` with the new paths (result unchanged, -0.5); `test_iconBar.py`: no top-level
+  `iconBar`/`controls` attribute or dictionary key, `GetDictionary`/`SetDictionary` through `general.iconBar` and
+  `interactive.controls`, the former names forward to `general.iconBar.*` and warn with the new name.
+  `parameterConversionReference.txt` re-recorded (8 rows renamed to `VisualizationSettings.general.iconBar` /
+  `.interactive.controls`).
+- **Investigated** (the maintainer: "the controls settings have no effect, top had none at all"), measured with
+  raytraced images and `GetControls()` without a window: set before the elements are added, all eight settings act;
+  set after, none (image identical to the bit, locations and look unchanged), and so none while the window runs or
+  from the settings dialog: `WindowControls` computes the absolute location and `AddControl` copies the look into each
+  element when it is added. `journalBearingDemo.py` passes `top=0.4`, which wins over the setting - hence "top had no
+  effect at all". Proposal (not implemented) in `proposal_controlsPosition.md`: `interactive.controls.offset`
+  applied by `ControlRectangle` at every frame (draw, raytracer, mouse) and dragging the panel with the right mouse
+  button over an element (free today), the offset written back into the setting; optionally later the column laid
+  out by the C++ and the look read at draw time.
+- Gates (venvP312): build OK; regenerate clean after commit; `runTestSuite.py --parallel` ALL 609 TestModel and 134 mini
+  example tests successful, no reference value changed; pytest -q in python/testing 2486 passed, 20 skipped, 0
+  failed; `checkAll.py` only the known solver.py `__all__` order. Commit 3b9b3b6b6 on branch rg6531.

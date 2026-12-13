@@ -4860,7 +4860,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsWindow& data) {
     d["value"] = data.showIconBar;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.iconBar for all views";
+    d["description"] = "True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.general.iconBar for all views";
     structureDict["showIconBar"] = d;
 
     d = py::dict(); //reset local dict

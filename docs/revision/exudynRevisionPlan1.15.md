@@ -108,8 +108,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
-- **RG6** Graphics and rendering
-  - RG6.53 visualizationSettings.controls: the look of WindowControls and the controls and scopes in images (#4144) (1 open sub-step)
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -154,7 +152,7 @@ when there is more time; RG14 is done by someone else.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | OPEN | 4 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
-| RG6 | OPEN | 2 | Graphics and rendering |
+| RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
@@ -805,12 +803,12 @@ Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 
 #3890. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. From about 4.5 s the explicit solver warns of memory allocations in every step, from the convex contacts. Done 2026-12-04: not the contacts - the Euler-parameter term of the explicit solvers allocated in every evaluation; members of the solver now. [log](exudynRevisionLog1.15.md#rg5-26)
 
-## **OPEN_RG6** Graphics and rendering
+## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
 
-Closed 2026-12-11 with its cleanup review: one helper for the graphics data without a window and one for the double click, leftovers and stale texts of the steps removed, no result changed. [log](exudynRevisionLog1.15.md#rg6-cleanup) Raised: #4064, #4065, #4066 (RG1.9.14-16). Reopened 2026-12-13 for the settings groups iconBar and controls (RG6.52, RG6.53) and closed again with them; their review: the uses of the former names replaced except in the released 1.14 entries of revisions.md and the deprecation table, the #4127 entry of revisions.md on controls.showInImages.
+Closed 2026-12-11 with its cleanup review: one helper for the graphics data without a window and one for the double click, leftovers and stale texts of the steps removed, no result changed. [log](exudynRevisionLog1.15.md#rg6-cleanup) Raised: #4064, #4065, #4066 (RG1.9.14-16). Reopened 2026-12-13 for the settings groups iconBar and controls (RG6.52, RG6.53) and closed again with them; their review: the uses of the former names replaced except in the released 1.14 entries of revisions.md and the deprecation table, the #4127 entry of revisions.md on controls.showInImages. Reopened 2026-12-13 for RG6.53.1 and closed again with it; its review: no use of the top-level iconBar or controls left outside the released 1.14 entries; the live position of the controls proposed to the maintainer.
 
 2026-12-12: open again for the scopes and the window controls of the journal bearing examples (decided in the chat, recorded in [journalBearing.md](../dev/design/journalBearing.md) section 11), RG6.47 to RG6.51.
 
@@ -912,13 +910,13 @@ Done 2026-12-05, otherwise than proposed: the near distance exists - camera.near
 
 #4143. Requested by the maintainer 2026-12-13. The general.iconBar* settings of 1.14.6 deprecated for one year. Together with RG6.53. Done 2026-12-13: visualizationSettings.iconBar (scaling, foldDistance, timeout, startTime, showInImages=False) and controls.showInImages (True); general.iconBar* and iconBarAndControlsInImages deprecated until 2028 (the latter forwards to iconBar.showInImages); tests in rendererControlsTest.py and test_iconBar.py. [log](exudynRevisionLog1.15.md#rg6-52)
 
-### **OPEN_RG6.53** visualizationSettings.controls: the look of WindowControls and the controls and scopes in images (#4144)
+### **CLOSED_RG6.53** visualizationSettings.controls: the look of WindowControls and the controls and scopes in images (#4144)
 
 #4144. Requested by the maintainer 2026-12-13: font size, element height, position offset, vertical gap; the controls and scopes in images by default. Done 2026-12-13: visualizationSettings.controls fontSize, textColor, backgroundColor (AddButton/AddSlider/AddLabel without them), left, top, columnWidth, rowHeight, rowGap (WindowControls arguments default None = the settings); controls.showInImages also for the scopes; test in rendererControlsTest.py. [log](exudynRevisionLog1.15.md#rg6-53)
 
-#### **OPEN_RG6.53.1** The icon bar settings in general.iconBar, the controls settings in interactive.controls (#4147)
+#### **CLOSED_RG6.53.1** The icon bar settings in general.iconBar, the controls settings in interactive.controls (#4147)
 
-#4147. Requested by the maintainer 2026-12-13: fewer top-level groups; the unreleased top-level iconBar and controls move without deprecation, the general.iconBar* names of 1.14.6 removed in 2027; the note on top with the contour bar; with it a proposal to move the column of controls live. Maintainer's defaults: controls.fontSize 12, rowGap 0.005. M.
+#4147. Requested by the maintainer 2026-12-13: fewer top-level groups; the unreleased top-level iconBar and controls move without deprecation, the general.iconBar* names of 1.14.6 removed in 2027; the note on top with the contour bar; with it a proposal to move the column of controls live. Maintainer's defaults: controls.fontSize 12, rowGap 0.005. M. Done 2026-12-13: visualizationSettings.general.iconBar and interactive.controls (sub-structures, the top-level groups removed without deprecation); general.iconBar* of 1.14.6 forward to general.iconBar.* until 2027; note on controls.top with the color bar; tests in rendererControlsTest.py and test_iconBar.py; the settings act only when an element is added - a live offset and dragging with the right mouse button proposed to the maintainer. [log](exudynRevisionLog1.15.md#rg6-53-1)
 
 ## **OPEN_RG8** Compiled C++ user items
 
