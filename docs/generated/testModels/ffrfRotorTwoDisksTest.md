@@ -10,7 +10,7 @@ You can view and download this file on Github: [ffrfRotorTwoDisksTest.py](https:
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The high-speed rotor with two disks of Holzinger et al. (2025) on soft bearings, unbalanced, a coarse mesh of
+# Details:  The high-speed rotor with two disks of Holzinger et al. (2026) on soft bearings, unbalanced, a coarse mesh of
 #           TET10: the steady whirl of the reduced body with the secant stiffness of the centrifugal prestress
 #           (ComputeParametricStiffeningMatrices with one speed, the proposed approach of the paper), by time
 #           integration of ObjectFFRFreducedOrder spinning freely, against the full mesh, ObjectSolidFEM with

@@ -12,7 +12,7 @@ You can view and download this file on Github: [ansysTextMeshRotorTest.py](https
 #
 # Details:  The text export of an Ansys mesh read by FEMmodel.ReadNodalCoordinatesFromAnsys and ReadElementsFromAnsys
 #           (decimal commas, a header line, the Ansys node numbers): the mesh of Hex8 elements of the two-disk rotor of
-#           Holzinger et al. (2025), testData/ansys/asmeTwoDiskRotorNodes.txt and asmeTwoDiskRotorElements.txt from
+#           Holzinger et al. (2026), testData/ansys/asmeTwoDiskRotorNodes.txt and asmeTwoDiskRotorElements.txt from
 #           the original data of the paper; a steel shaft with a steel and an aluminum disk, the aluminum elements
 #           found by their centers. Checked are the nodes, the elements, the mass and the free-free eigenfrequencies of
 #           Exudyn's own Hex8 matrices with the materials of the paper. The mass equals that of the Ansys mass matrix

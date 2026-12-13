@@ -2,14 +2,14 @@
 # This is an EXUDYN example
 #
 # Details:  The two rotors with disks of Holzinger, Zwoelfer, Trainotti and Gerstmayr, "The floating frame of reference
-#           formulation for rotordynamics applications: limitations and practical solutions" (2025): the high-speed
-#           rotor with two disks on soft bearings (default) and the single-disk rotor with a thick disk (argument
-#           'thickDisk'), each with an unbalance mass at its disk and spinning freely with an initial speed; the
-#           meshes are those of the paper, Ansys text exports of Hex8 elements read by ReadNodalCoordinatesFromAnsys
-#           and ReadElementsFromAnsys: the two-disk rotor from TestModels/testData/ansys, the rotor with the thick disk
-#           from the repository CommonData_git beside this one (FEM/rotors), else a mesh of the same geometry by
-#           CreateRotorMesh. Positions, bearings, unbalance, sensors and speeds are those of the paper's scripts, in
-#           the coordinates of the meshes. Three models of the same mesh:
+#           formulation for rotordynamics applications: limitations and practical solutions", Multibody System
+#           Dynamics 68 (2026): the high-speed rotor with two disks on soft bearings (default) and the single-disk rotor
+#           with a thick disk (argument 'thickDisk'), each with an unbalance mass at its disk and spinning freely with
+#           an initial speed; the meshes are those of the paper, Ansys text exports of Hex8 elements read by
+#           ReadNodalCoordinatesFromAnsys and ReadElementsFromAnsys: the two-disk rotor from TestModels/testData/ansys,
+#           the rotor with the thick disk from the repository CommonData_git beside this one (FEM/rotors), else a mesh
+#           of the same geometry by CreateRotorMesh. Positions, bearings, unbalance, sensors and speeds are those of the
+#           paper's scripts, in the coordinates of the meshes. Three models of the same mesh:
 #           (1) the full mesh, ObjectSolidFEM with nonlinear kinematics in the frame turning with the speed
 #               (LoadDistributed FrameMotion), the bearings fixed in space seen from that frame, its angle about the
 #               axis held by two opposite nodes of the shaft end;

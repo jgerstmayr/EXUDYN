@@ -21,8 +21,9 @@
 #           mean-axis frame (the tilt in the frame) with the stiffening, not without it; (5) the Jacobian of the object
 #           against the numerical one, for Tait-Bryan angles and Euler parameters, the frame turning about all three
 #           axes, also of the quadratic velocity terms; (6) the free rotor spinning and tilting, its frame on Tait-Bryan
-#           angles, against the rigid body, Euler parameters and the user functions of the FEM module. The result is a
-#           combination of the errors and frequency ratios.
+#           angles, against the rigid body, Euler parameters and the user functions of the FEM module; (7) the same
+#           rotor on NodeRigidBodyRotVecLG with the explicit Lie group integration (RK44) against Euler parameters.
+#           The result is a combination of the errors and frequency ratios.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -408,7 +409,7 @@ rotorCOM = (ones.T @ (M @ X.ravel()))/rotorMass
 XTilde = ComputeSkewMatrix((X - rotorCOM).ravel())
 rotorInertia = XTilde.T @ (M @ XTilde)
 omegaTilting = [20., 0., 100.]
-def TiltingRotor(model, nodeType=exu.NodeType.RotationRxyz, endTime=0.02, numberOfSteps=400):
+def TiltingRotor(model, nodeType=exu.NodeType.RotationRxyz, endTime=0.02, numberOfSteps=400, solverType=exu.DynamicSolverType.GeneralizedAlpha):
     """the position of the end of the shaft over time; model 'rigid', 'object' or 'userFunctions'"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -437,7 +438,8 @@ def TiltingRotor(model, nodeType=exu.NodeType.RotationRxyz, endTime=0.02, number
     simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1.
     simulationSettings.solution.file.write = False
     simulationSettings.solution.sensors.writePeriod = endTime/numberOfSteps
-    mbs.SolveDynamic(simulationSettings)
+    simulationSettings.timeIntegration.explicit.useLieGroupIntegration = True #for the explicit solvers on NodeRigidBodyRotVecLG
+    mbs.SolveDynamic(simulationSettings, solverType=solverType)
     return mbs.GetSensorStoredData(sEnd)[:, 1:]
 
 tiltingRigid = TiltingRotor('rigid', exu.NodeType.RotationEulerParameters)
@@ -451,6 +453,14 @@ exu.Print('ffrfGeometricStiffeningTest: the tilting rotor on Tait-Bryan angles a
 #the rotor bends by 4e-5 m under its gyroscopic moment; the two parametrizations differ by the time integration, 3.5e-7 m;
 #without the terms of dG/dt theta_t the frame on Tait-Bryan angles was 0.25 m off
 Check(tiltingErrors[0] < 1e-4 and tiltingErrors[1] < 2e-6 and tiltingErrors[2] < 1e-10, 'the tilting rotor ' + str(tiltingErrors))
+
+#(7) the same rotor on the rotation vector of NodeRigidBodyRotVecLG with the explicit Lie group integration against
+#Euler parameters with the same explicit solver
+tiltingExplicitEP = TiltingRotor('object', exu.NodeType.RotationEulerParameters, endTime=0.005, numberOfSteps=1000, solverType=exu.DynamicSolverType.RK44)
+tiltingLieGroup = TiltingRotor('object', exu.NodeType.RotationRotationVector, endTime=0.005, numberOfSteps=1000, solverType=exu.DynamicSolverType.RK44)
+lieGroupError = np.max(np.abs(tiltingLieGroup - tiltingExplicitEP))
+exu.Print('ffrfGeometricStiffeningTest: the tilting rotor on NodeRigidBodyRotVecLG, explicit Lie group integration, against Euler parameters', lieGroupError)
+Check(lieGroupError < 1e-9, 'the tilting rotor with the Lie group integration ' + str(lieGroupError))
 
 if not testIsActive:
     import exudyn.plot
