@@ -101,6 +101,11 @@ formerSettings = {
   'VSettingsGeneral': {
     'useWindowsDisplayScaleFactor': ('visualizationSettings', None),
     'linuxDisplayScaleFactor': ('visualizationSettings', 'displayScaleFactor'),
+    'iconBarScaling': ('visualizationSettings', 'iconBar.scaling'),
+    'iconBarFoldDistance': ('visualizationSettings', 'iconBar.foldDistance'),
+    'iconBarTimeout': ('visualizationSettings', 'iconBar.timeout'),
+    'iconBarStartTime': ('visualizationSettings', 'iconBar.startTime'),
+    'iconBarAndControlsInImages': ('visualizationSettings', 'iconBar.showInImages'),
     'drawWorldBasis': ('visualizationSettings', 'view0.scene.drawWorldBasis'),
     'worldBasisSize': ('visualizationSettings', 'view0.scene.worldBasisSize'),
     'drawCoordinateSystem': ('visualizationSettings', 'view0.scene.drawCoordinateSystem'),

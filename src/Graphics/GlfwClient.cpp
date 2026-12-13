@@ -2215,7 +2215,9 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 	float ratio = width / (float)height;
 	float zoom = state->zoom;
 
-	if (GetSettingsView(viewID, *visSettings).camera.useRaytracer)
+	const bool useRaytracer = GetSettingsView(viewID, *visSettings).camera.useRaytracer;
+	const bool controlsInImages = visSettings->controls.showInImages; //the controls and the scopes (#4144)
+	if (useRaytracer)
 	{
 		glfwSetWindowRefreshCallback(window, NULL); //resolve problems with timeouts
 		raytracer.SoftwareRenderer(viewID, basicVisualizationSystemContainer, stateMachine);
@@ -2365,7 +2367,7 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 				ShowMessage("WARNING: contour plot color bar only works for one single MainSystem (mbs)");
 			}
 		}
-		RenderScopes(viewID, width, height); //the raytracer draws them into its image
+		if (controlsInImages) { RenderScopes(viewID, width, height); } //the raytracer draws them into its image
 	}
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2382,18 +2384,14 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 	//the frame is read from the back buffer before the swap: after it the back buffer is undefined, and the
 	//front buffer reads black under a compositor or a remote desktop (#2881)
 	ScopesIdle(viewID); //a new state of the simulation resets the zoom of the scopes (#3401)
-	if (visSettings->general.iconBarAndControlsInImages) //the buttons, sliders and the icon bar in the saved images (#3400)
-	{
-		DrawControls(window, viewID, width, height);
-		DrawIconBar(window, viewID, width, height);
-		SaveImage(viewID); //in case of flag, save frame to image file
-	}
-	else
-	{
-		SaveImage(viewID); //in case of flag, save frame to image file
-		DrawControls(window, viewID, width, height); //after the frame is saved: not part of saved images (#3400)
-		DrawIconBar(window, viewID, width, height); //after the frame is saved: not part of saved images (#3026)
-	}
+	//the scopes, the buttons, sliders and the icon bar are drawn before the frame is saved if they are in the images, else after (#3400, #4143)
+	const bool iconBarInImages = visSettings->iconBar.showInImages;
+	if (controlsInImages) { DrawControls(window, viewID, width, height); }
+	if (iconBarInImages) { DrawIconBar(window, viewID, width, height); }
+	SaveImage(viewID); //in case of flag, save frame to image file
+	if (!controlsInImages && !useRaytracer) { RenderScopes(viewID, width, height); } //in the projection of the texts, set above
+	if (!controlsInImages) { DrawControls(window, viewID, width, height); }
+	if (!iconBarInImages) { DrawIconBar(window, viewID, width, height); }
 	glfwSwapBuffers(window);
 
 	//++++++++++++++++++++++++++++++++++++++++++

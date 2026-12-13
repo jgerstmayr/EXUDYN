@@ -1696,8 +1696,14 @@ namespace
 	}
 }
 
-Index MainRenderer::AddControl(const py::dict& d, const STDstring& function)
+Index MainRenderer::AddControl(const py::dict& dGiven, const STDstring& function)
 {
+	//what the arguments leave out comes from visualizationSettings.controls when the element is added (#4144)
+	py::dict d = py::dict(dGiven);
+	const VSettingsControls& defaults = mainSystemContainer->GetVisualizationSystemContainer().GetVisualizationSettings().controls;
+	if (!d.contains("fontSize")) { d["fontSize"] = defaults.fontSize; }
+	if (!d.contains("color")) { d["color"] = std::array<float, 4>({ defaults.textColor[0], defaults.textColor[1], defaults.textColor[2], defaults.textColor[3] }); }
+	if (!d.contains("backgroundColor")) { d["backgroundColor"] = std::array<float, 4>({ defaults.backgroundColor[0], defaults.backgroundColor[1], defaults.backgroundColor[2], defaults.backgroundColor[3] }); }
 	RendererControls::Control control = ControlFromDict(d, function, false);
 	RendererControls::ControlList& controls = mainSystemContainer->GetVisualizationSystemContainer().rendererControls;
 	EXUstd::WaitAndLockSemaphore(controls.lock);
@@ -1708,7 +1714,7 @@ Index MainRenderer::AddControl(const py::dict& d, const STDstring& function)
 	return control.id;
 }
 
-Index MainRenderer::AddButton(const STDstring& text, const py::object& location, bool toggle, Real state, float fontSize,
+Index MainRenderer::AddButton(const STDstring& text, const py::object& location, bool toggle, Real state, const py::object& fontSize,
 	const py::object& color, const py::object& backgroundColor, Index view)
 {
 	py::dict d;
@@ -1717,7 +1723,7 @@ Index MainRenderer::AddButton(const STDstring& text, const py::object& location,
 	SetIfGiven(d, "location", location);
 	d["toggle"] = toggle;
 	d["state"] = state;
-	d["fontSize"] = fontSize;
+	SetIfGiven(d, "fontSize", fontSize);
 	SetIfGiven(d, "color", color);
 	SetIfGiven(d, "backgroundColor", backgroundColor);
 	d["view"] = view;
@@ -1725,7 +1731,7 @@ Index MainRenderer::AddButton(const STDstring& text, const py::object& location,
 }
 
 Index MainRenderer::AddSlider(const STDstring& text, const py::object& location, const py::object& minMax, const py::object& value,
-	const STDstring& format, float fontSize, const py::object& color, const py::object& backgroundColor, Index view, bool log)
+	const STDstring& format, const py::object& fontSize, const py::object& color, const py::object& backgroundColor, Index view, bool log)
 {
 	py::dict d;
 	d["type"] = "Slider";
@@ -1735,21 +1741,21 @@ Index MainRenderer::AddSlider(const STDstring& text, const py::object& location,
 	SetIfGiven(d, "state", value);
 	d["format"] = format;
 	d["log"] = log;
-	d["fontSize"] = fontSize;
+	SetIfGiven(d, "fontSize", fontSize);
 	SetIfGiven(d, "color", color);
 	SetIfGiven(d, "backgroundColor", backgroundColor);
 	d["view"] = view;
 	return AddControl(d, "AddSlider");
 }
 
-Index MainRenderer::AddLabel(const STDstring& text, const py::object& location, float fontSize, const py::object& color,
+Index MainRenderer::AddLabel(const STDstring& text, const py::object& location, const py::object& fontSize, const py::object& color,
 	const py::object& backgroundColor, Index view)
 {
 	py::dict d;
 	d["type"] = "Label";
 	d["text"] = text;
 	SetIfGiven(d, "location", location);
-	d["fontSize"] = fontSize;
+	SetIfGiven(d, "fontSize", fontSize);
 	SetIfGiven(d, "color", color);
 	SetIfGiven(d, "backgroundColor", backgroundColor);
 	d["view"] = view;

@@ -31,11 +31,6 @@ VSettingsGeneral has the following items:
 | `cylinderTiling` | PInt | 16 | global number of segments for cylinders; if smaller than 2, 2 segments are used (flat); also around the rope of a reeving system and the wire of a spring drawn as a tube; the disc of ObjectJointRollingDisc and ObjectConnectorRollingDiscPenalty, large compared to the joint, takes 4 times as many; space curves use connectors.curveTiling |
 | `displayScaleFactor` | PFloat | 1. | factor on the texts of the render window, multiplied with the display scaling of the system (monitor scaling, e.g. 150 percent on Windows, fractional scaling on Linux), which GLFW reads (glfwGetWindowContentScale; on Linux from GLFW 3.3.6 on) and follows when it changes; acts while the renderer runs; the dialogs are scaled with dialogs.fontScaling |
 | `graphicsUpdateInterval` | UFloat | 0.1 | interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed |
-| `iconBarAndControlsInImages` | bool | False | True: the buttons, sliders and labels of the render window (SC.renderer.AddButton, AddSlider, AddLabel) are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); the icon bar, as far as it is shown, is in the saved images of the window; False: they are only on the screen; the scopes have their own switch, window.showScopes |
-| `iconBarFoldDistance` | UFloat | 20. | distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in |
-| `iconBarScaling` | PFloat | 0.7 | size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar |
-| `iconBarStartTime` | UInt | 5000 | time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is in the saved images of the window only with iconBarAndControlsInImages |
-| `iconBarTimeout` | UInt | 300 | time in milliseconds the icon bar stays after the mouse left it, before it folds out |
 | `limitWindowToScreenSize` | bool | True | True: size for render window of respective view is limited to screen size; False: larger window sizes (e.g. for rendering) allowed according to renderWindowSize |
 | `minSceneSize` | PFloat | 0.01 | minimum scene size for initial scene size and for autoFitScene: a scene of points (drawn in pixels) and texts has no size; reduce it for models smaller than it, see [](#sec-renderer-modelsize); SET GREATER THAN ZERO |
 | `pointSize` | PFloat | 0.01 | global point size (absolute) |
@@ -614,7 +609,7 @@ VSettingsWindow has the following items:
 | `renderWindowPosition` | Index2 | [-1,-1] | position of the top left corner of the render window of this view, in pixels; a NEGATIVE coordinate - which is the default - means that the window manager places the window, as it did before this setting existed. Set both to place the window, or store them in `~/.exudyn/config.json` to have every run start there, see Section [](#sec-usersettings). NOTE: this is the position of the OpenGL area, not of the title bar, so a small value hides part of the title bar and 0 hides it completely - which still leaves the escape key, and is a way to have a view without one. The position is only used while the window is created, and one that lies outside the screens you have now puts the window where you cannot reach it |
 | `renderWindowSize` | Index2 | [1024,768] | initial size of the render window of this view, in pixels |
 | `showComputationInfo` | bool | True | true = show (hide) all computation information including Exudyn and version |
-| `showIconBar` | bool | True | True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout |
+| `showIconBar` | bool | True | True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.iconBar for all views |
 | `showMouseCoordinates` | bool | False | True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key 'F3'; only works for axis-aligned ortho-projections |
 | `showRenderStateInfo` | bool | False | True: show renderer.state infos regarding zoom, offset and rotation in renderer status message; switched on/off with 'CTRL-F3' |
 | `showRuler` | bool | False | True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key 'F5' |
@@ -680,6 +675,54 @@ VSettingsDialogs has the following items:
 | `multiThreadedDialogs` | bool | True | True: During dialogs, the OpenGL render windows will still get updates of changes in dialogs, etc., which may cause problems on some platforms or for some (complicated) models; False: changes of dialogs will take effect when dialogs are closed |
 | `openTreeView` | bool | False | True: all sub-trees of the visusalization dialog are opened when opening the dialog; False: only some sub-trees are opened |
 | `storeDialogPositions` | bool | False | True: a dialog stores its size and position in `~/.exudyn/config.json` when it closes, so that the next dialog of the same kind starts with them. A geometry that IS stored - by this flag, by the store button of the settings dialog, or by a script - is used whenever such a dialog opens, whatever this flag says: the size always, the position only if the window would still be reachable on the current screen. See Section [](#sec-usersettings) |
+
+
+
+(sec-vsettingsiconbar)=
+### VSettingsIconBar
+
+The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.
+
+Reached as `SC.visualizationSettings.iconBar`.
+
+VSettingsIconBar has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `foldDistance` | UFloat | 20. | distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in |
+| `scaling` | PFloat | 0.7 | size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them |
+| `showInImages` | bool | False | True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen |
+| `startTime` | UInt | 5000 | time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse |
+| `timeout` | UInt | 300 | time in milliseconds the icon bar stays after the mouse left it, before it folds out |
+
+
+
+(sec-vsettingscontrols)=
+### VSettingsControls
+
+The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.
+
+Reached as `SC.visualizationSettings.controls`.
+
+VSettingsControls has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `backgroundColor` | Float4 | [0.85,0.87,0.9,0.8] | color of an element added without backgroundColor; its alpha value is the transparency |
+| `columnWidth` | PReal | 0.3 | width of the elements in the column of WindowControls, relative to the window width |
+| `fontSize` | PFloat | 14. | size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize |
+| `left` | UReal | 0.01 | left edge of the column of WindowControls, relative to the window width |
+| `rowGap` | UReal | 0.01 | vertical space between two elements in the column of WindowControls, relative to the window height |
+| `rowHeight` | PReal | 0.07 | height of each element in the column of WindowControls, relative to the window height |
+| `showInImages` | bool | True | True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway |
+| `textColor` | Float4 | [0.,0.,0.,1.] | color of the text of an element added without color |
+| `top` | UReal | 0.25 | upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner |
 
 
 
@@ -975,9 +1018,11 @@ VisualizationSettings has the following items:
 | `connectors` | VSettingsConnectors |  | connector visualization settings |
 | `contact` | VSettingsContact |  | contact visualization settings |
 | `contour` | VSettingsContour |  | contour plot visualization settings |
+| `controls` | VSettingsControls |  | settings of the buttons, sliders and labels of the render window |
 | `dialogs` | VSettingsDialogs |  | dialogs settings |
 | `exportImages` | VSettingsExportImages |  | settings for exporting (saving) images to files in order to create animations |
 | `general` | VSettingsGeneral |  | general visualization settings |
+| `iconBar` | VSettingsIconBar |  | settings of the icon bar of the render window |
 | `interactive` | VSettingsInteractive |  | Settings for interaction with renderer |
 | `loads` | VSettingsLoads |  | load visualization settings |
 | `markers` | VSettingsMarkers |  | marker visualization settings |
@@ -995,6 +1040,11 @@ VisualizationSettings has the following items:
 
 - `visualizationSettings.general.drawCoordinateSystem`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.drawCoordinateSystem`
 - `visualizationSettings.general.drawWorldBasis`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.drawWorldBasis`
+- `visualizationSettings.general.iconBarAndControlsInImages`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.showInImages`
+- `visualizationSettings.general.iconBarFoldDistance`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.foldDistance`
+- `visualizationSettings.general.iconBarScaling`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.scaling`
+- `visualizationSettings.general.iconBarStartTime`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.startTime`
+- `visualizationSettings.general.iconBarTimeout`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.timeout`
 - `visualizationSettings.general.linuxDisplayScaleFactor`: **DEPRECATED** (since 1.12.445, removed in 2031): use `visualizationSettings.general.displayScaleFactor`
 - `visualizationSettings.general.showComputationInfo`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.showComputationInfo`
 - `visualizationSettings.general.textSize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.globalFontSize`

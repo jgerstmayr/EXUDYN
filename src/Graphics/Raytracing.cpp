@@ -2096,7 +2096,9 @@ ResizableArray<GLLine> triangles6Edges;
 			}
 			//DrawString("This is a Demo 123", 12 * RTS.displayScaling, Float3({ 0,0,1 }), RTVector3D(0), Float4({ 0,0,0,1 }), true, true);
 		}
-		if (settingsView.window.showScopes) //over everything, as OpenGL draws them (#3237)
+		//over everything, as OpenGL draws them (#3237); in the window always, as OpenGL does not draw them over the
+		//raytraced frame, in the images made without the window with controls.showInImages (#4144)
+		if (settingsView.window.showScopes && (visSettings->controls.showInImages || !RTS.isCalledFromMainThread))
 		{
 			ScopePlot::Graphics scopeGraphics;
 			float fontSize = settingsView.window.globalFontSize * RTS.displayScaling; //scaled by sensors.scopes.fontSizeFactor
@@ -2106,7 +2108,7 @@ ResizableArray<GLLine> triangles6Edges;
 		}
 		//the buttons, sliders and labels over the scopes, as OpenGL draws them; in the window OpenGL draws them over the
 		//raytraced frame, so only the images made without it, RedrawAndGetImage(useRaytracer=True), get them here (#4127)
-		if (visSettings->general.iconBarAndControlsInImages && RTS.isCalledFromMainThread)
+		if (visSettings->controls.showInImages && RTS.isCalledFromMainThread)
 		{
 			ScopePlot::Graphics controlGraphics;
 			RendererControls::BuildControls(basicVisualizationSystemContainer->GetRendererControls(), viewID, width, height,

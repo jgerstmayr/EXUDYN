@@ -518,16 +518,6 @@ class VSettingsGeneral:
     """factor on the texts of the render window, multiplied with the display scaling of the system (monitor scaling, e.g. 150 percent on Windows, fractional scaling on Linux), which GLFW reads (glfwGetWindowContentScale; on Linux from GLFW 3.3.6 on) and follows when it changes; acts while the renderer runs; the dialogs are scaled with dialogs.fontScaling."""
     graphicsUpdateInterval: float
     """interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed."""
-    iconBarAndControlsInImages: bool
-    """True: the buttons, sliders and labels of the render window (SC.renderer.AddButton, AddSlider, AddLabel) are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); the icon bar, as far as it is shown, is in the saved images of the window; False: they are only on the screen; the scopes have their own switch, window.showScopes."""
-    iconBarFoldDistance: float
-    """distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in."""
-    iconBarScaling: float
-    """size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar."""
-    iconBarStartTime: int
-    """time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is in the saved images of the window only with iconBarAndControlsInImages."""
-    iconBarTimeout: int
-    """time in milliseconds the icon bar stays after the mouse left it, before it folds out."""
     limitWindowToScreenSize: bool
     """True: size for render window of respective view is limited to screen size; False: larger window sizes (e.g. for rendering) allowed according to renderWindowSize."""
     minSceneSize: float
@@ -1097,7 +1087,7 @@ class VSettingsWindow:
     showComputationInfo: bool
     """true = show (hide) all computation information including Exudyn and version."""
     showIconBar: bool
-    """True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout."""
+    """True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.iconBar for all views."""
     showMouseCoordinates: bool
     """True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key 'F3'; only works for axis-aligned ortho-projections."""
     showRenderStateInfo: bool
@@ -1152,6 +1142,46 @@ class VSettingsDialogs:
     """True: all sub-trees of the visusalization dialog are opened when opening the dialog; False: only some sub-trees are opened."""
     storeDialogPositions: bool
     """True: a dialog stores its size and position in ``~/.exudyn/config.json`` when it closes, so that the next dialog of the same kind starts with them. A geometry that IS stored - by this flag, by the store button of the settings dialog, or by a script - is used whenever such a dialog opens, whatever this flag says: the size always, the position only if the window would still be reachable on the current screen. See Section sec-usersettings."""
+    def GetDictionary(self) -> dict: ...
+    def SetDictionary(self, d: dict) -> None: ...
+
+#information for VSettingsIconBar
+class VSettingsIconBar:
+    """The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar."""
+    foldDistance: float
+    """distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in."""
+    scaling: float
+    """size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them."""
+    showInImages: bool
+    """True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen."""
+    startTime: int
+    """time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse."""
+    timeout: int
+    """time in milliseconds the icon bar stays after the mouse left it, before it folds out."""
+    def GetDictionary(self) -> dict: ...
+    def SetDictionary(self, d: dict) -> None: ...
+
+#information for VSettingsControls
+class VSettingsControls:
+    """The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location."""
+    backgroundColor: Tuple[float,float,float,float]
+    """color of an element added without backgroundColor; its alpha value is the transparency."""
+    columnWidth: float
+    """width of the elements in the column of WindowControls, relative to the window width."""
+    fontSize: float
+    """size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize."""
+    left: float
+    """left edge of the column of WindowControls, relative to the window width."""
+    rowGap: float
+    """vertical space between two elements in the column of WindowControls, relative to the window height."""
+    rowHeight: float
+    """height of each element in the column of WindowControls, relative to the window height."""
+    showInImages: bool
+    """True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway."""
+    textColor: Tuple[float,float,float,float]
+    """color of the text of an element added without color."""
+    top: float
+    """upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner."""
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 
@@ -1462,12 +1492,16 @@ class VisualizationSettings:
     """contact visualization settings."""
     contour: VSettingsContour
     """contour plot visualization settings."""
+    controls: VSettingsControls
+    """settings of the buttons, sliders and labels of the render window."""
     dialogs: VSettingsDialogs
     """dialogs settings."""
     exportImages: VSettingsExportImages
     """settings for exporting (saving) images to files in order to create animations."""
     general: VSettingsGeneral
     """general visualization settings."""
+    iconBar: VSettingsIconBar
+    """settings of the icon bar of the render window."""
     interactive: VSettingsInteractive
     """Settings for interaction with renderer."""
     loads: VSettingsLoads
