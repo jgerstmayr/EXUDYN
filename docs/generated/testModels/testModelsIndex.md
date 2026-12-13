@@ -303,6 +303,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`ansysTextMeshRotorTest.py <ansysTextMeshRotorTest>` | The text export of an Ansys mesh read by FEMmodel.ReadNodalCoordinatesFromAnsys and ReadElementsFromAnsys (decimal ... |
 | {doc}`compareAbaqusAnsysRotorEigenfrequencies.py <compareAbaqusAnsysRotorEigenfrequencies>` | Example to compute eigenfrequencies of a rotor NOTE that this example requires files from a subdirectory testData as ... |
 | {doc}`femCheckMeshTest.py <femCheckMeshTest>` | FEMmodel.CheckMesh on meshes broken on purpose: (1) the block meshes of CreateBlockMesh of all seven element types pass |
+| {doc}`femConvertToTetrahedraTest.py <femConvertToTetrahedraTest>` | FEMmodel.ConvertToTetrahedra, meshes of hexahedra, wedges and pyramids split into tetrahedra: (1) sheared blocks of ... |
 | {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron that ... |
 | {doc}`femEmbeddedPointTypesTest.py <femEmbeddedPointTypesTest>` | FEMmodel.GetEmbeddedPoint for every element type: (1) blocks of Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 ... |
 | {doc}`femEnrichedBasisTest.py <femEnrichedBasisTest>` | The enriched basis of a geometrically nonlinear reduced body (FEMmodel.ComputeModalDerivatives, ... |

@@ -807,6 +807,12 @@ The development versions after 1.14.6, which lead to 1.15.
   all elements at the edge (also by quadratic elements of a mixed mesh); the element and surface sets stay, the node
   sets get the mid nodes of their edges, the matrices and modes are deleted; Pyramid5 has no quadratic type and is
   refused ([femQuadraticElementsTest.py](../../python/TestModels/fem/femQuadraticElementsTest.py)).
+- **Meshes of hexahedra, wedges and pyramids converted to tetrahedra** (#4168): `FEMmodel.ConvertToTetrahedra()`
+  splits Hex8, Wedge6 and Pyramid5 into Tet4 and Hex20 and Wedge15 into Tet10 elements, 6, 3 and 2 per element,
+  conforming between neighbours by the diagonals of the quadrilaterals from their corner of the smallest node number;
+  the new mid nodes of Tet10 are placed by the shape functions of the element; the element, node and surface sets and
+  the materials of the element sets stay. It is the way to a material with a history (plasticity, viscoelasticity) for
+  a mesh of other types ([femConvertToTetrahedraTest.py](../../python/TestModels/fem/femConvertToTetrahedraTest.py)).
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties
