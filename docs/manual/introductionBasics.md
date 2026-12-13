@@ -60,7 +60,8 @@ Furthermore, you can use sensors to record particular information, e.g., the dis
 position, forces or joint data. For viewing sensor results, use the `PlotSensor` function of the
 `exudyn.plot` tool, see the rigid body and joints tutorial.
 Finally, the render window allows to show traces (trajectories) of position sensors, sensor vector quantities (e.g., velocity vectors),
-or triads given by rotation matrices. For further information, see the `sensors.traces` structure of `VisualizationSettings`, {ref}`sec-vsettingstraces`.
+or triads given by rotation matrices. A sensor listed in `listOfPositionSensors` is drawn as a trace whatever its type, as
+long as it stores three values, e.g. a `SensorUserFunction` returning a magnified position. For further information, see the `sensors.traces` structure of `VisualizationSettings`, {ref}`sec-vsettingstraces`.
 
 (sec-systemquantities)=
 ### Quantities of the whole system

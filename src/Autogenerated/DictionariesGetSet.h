@@ -3684,7 +3684,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsTraces& data) {
     d["value"] = EPyUtils::ToPythonMember(data.listOfPositionSensors);
     d["type"] = "IndexArray";
     d["size"] = std::vector<int>{-1};
-    d["description"] = "list of position sensors which can be shown as trace inside render window if sensors have storeInternal=True; if this list is empty and showPositionTrace=True, then all available sensors are shown";
+    d["description"] = "list of sensors shown as position trace inside the render window; a listed sensor of any type is drawn if it stores 3 values per row (storeInternal=True), e.g. a SensorUserFunction returning a magnified position; if this list is empty and showPositionTrace=True, all sensors of OutputVariableType Position are shown";
     structureDict["listOfPositionSensors"] = d;
 
     d = py::dict(); //reset local dict
@@ -3748,7 +3748,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsTraces& data) {
     d["value"] = data.showPositionTrace;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "show position trace of all position sensors if listOfPositionSensors=[] or of specified sensors; sensors need to activate storeInternal=True";
+    d["description"] = "show position trace of all sensors of OutputVariableType Position if listOfPositionSensors=[], or of the listed sensors with 3 values; sensors need to activate storeInternal=True";
     structureDict["showPositionTrace"] = d;
 
     d = py::dict(); //reset local dict

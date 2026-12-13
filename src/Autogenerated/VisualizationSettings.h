@@ -1086,7 +1086,7 @@ class VSettingsTraces // AUTO:
 {
 public: // AUTO: 
   float lineWidth;                                //!< AUTO: must be >= 0; line width for traces
-  ArrayIndex listOfPositionSensors;               //!< AUTO: list of position sensors which can be shown as trace inside render window if sensors have storeInternal=True; if this list is empty and showPositionTrace=True, then all available sensors are shown
+  ArrayIndex listOfPositionSensors;               //!< AUTO: list of sensors shown as position trace inside the render window; a listed sensor of any type is drawn if it stores 3 values per row (storeInternal=True), e.g. a SensorUserFunction returning a magnified position; if this list is empty and showPositionTrace=True, all sensors of OutputVariableType Position are shown
   ArrayIndex listOfTriadSensors;                  //!< AUTO: list of sensors of with OutputVariableType RotationMatrix; this non-empty list needs to coincide in length with the listOfPositionSensors to be shown if showTriads=True; the triad is drawn at the related position
   ArrayIndex listOfVectorSensors;                 //!< AUTO: list of sensors with 3D vector quantities; this non-empty list needs to coincide in length with the listOfPositionSensors to be shown if showVectors=True; the vector quantity is drawn relative to the related position
   Index positionsShowEvery;                       //!< AUTO: must be > 0; integer value i; out of available sensor data, show every i-th position
@@ -1094,7 +1094,7 @@ public: // AUTO:
   bool showCurrent;                               //!< AUTO: show current trace position (and especially vector quantity) related to current visualization state; this only works in solution viewer if sensor values are stored at time grid points of the solution file (up to a precision of 1e-10) and may therefore be temporarily unavailable
   bool showFuture;                                //!< AUTO: show trace future to current visualization state if already computed (e.g. in SolutionViewer)
   bool showPast;                                  //!< AUTO: show trace previous to current visualization state
-  bool showPositionTrace;                         //!< AUTO: show position trace of all position sensors if listOfPositionSensors=[] or of specified sensors; sensors need to activate storeInternal=True
+  bool showPositionTrace;                         //!< AUTO: show position trace of all sensors of OutputVariableType Position if listOfPositionSensors=[], or of the listed sensors with 3 values; sensors need to activate storeInternal=True
   bool showTriads;                                //!< AUTO: if True, show basis vectors from rotation matrices provided by sensors
   bool showVectors;                               //!< AUTO: if True, show vector quantities according to description in showPositionTrace
   Real timeSpan;                                  //!< AUTO: must be >= 0; maximum trace time span of past or future trace; given in seconds of simulation time; if zero, it is unused

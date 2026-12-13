@@ -9,7 +9,7 @@
 #           the moving boundary of the film (filmBoundary ZeroPressure), the friction torque of the film and the
 #           asperity contact with friction below the transition gap of 3 um (mixed friction), so the Stribeck curve
 #           follows from the model. The item draws the bearing in 3D, the gap 500 times magnified, the film and the
-#           pressure hill colored by the pressure (connectors.journalBearings); the theory lines and the path of the
+#           pressure hill colored by the pressure (connectors.journalBearings); the theory lines and the trace of the
 #           drawn journal center are added. The scopes show the locus against the theory lines (Guembel, short, long),
 #           the eccentricity ratio over the Sommerfeld number and the attitude angle over the eccentricity ratio, from
 #           the values of OutputVariableType.Info; the button 'Stribeck scopes' shows instead the friction coefficient
@@ -74,7 +74,7 @@ def UFlocus(mbs, t, sensorNumbers, factors, configuration):
     e = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.DisplacementLocal, configuration)
     return [e[0]/c, e[1]/c]
 sLocus = mbs.AddSensor(SensorUserFunction(sensorUserFunction=UFlocus, storeInternal=True, name='e/c', componentNames=['x', 'y']))
-state = {'load': F, 'nTarget': 0., 'omega': 0., 'runUpStart': None, 'tLast': 0., 'tClear': 0., 'path': []}
+state = {'load': F, 'nTarget': 0., 'omega': 0., 'runUpStart': None, 'tLast': 0., 'tClear': 0.}
 def UFstribeck(mbs, t, sensorNumbers, factors, configuration):
     omega = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.Info, configuration)[2]
     torque = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.Torque, configuration)[2]
@@ -91,16 +91,14 @@ def Locus(locus, color):
     return graphics.Lines([[k*e*np.sin(b), -k*e*np.cos(b), zFront] for e, b in zip(epsList, beta)], color=color)
 mbs.CreateGround(graphicsDataList=[Locus('Guembel', [0, 0.5, 0, 1]), Locus('Short', [0.8, 0.3, 0, 1])])
 
-#the path of the drawn journal center: the sensor traces show only position sensors, so it is drawn here
-def UFpath(mbs, itemNumber):
-    path = state['path']
-    if len(path) < 2:
-        return []
-    return [graphics.Lines([[gapMagnification*c*p[0], gapMagnification*c*p[1], zFront] for p in path], color=[0.1, 0.1, 0.6, 1])]
-mbs.AddObject(ObjectGround(visualization=VObjectGround(graphicsDataUserFunction=UFpath)))
+#the path of the drawn journal center: a user sensor of the magnified center, drawn as a trace (sensors.traces)
+def UFpath(mbs, t, sensorNumbers, factors, configuration):
+    e = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.DisplacementLocal, configuration)
+    return [gapMagnification*e[0], gapMagnification*e[1], zFront]
+sPath = mbs.AddSensor(SensorUserFunction(sensorUserFunction=UFpath, storeInternal=True, name='path', componentNames=['x', 'y', 'z']))
 
 def PreStep(mbs, t):
-    """the speed: the ramp towards the slider or the run-up; the path of the journal center"""
+    """the speed: the ramp towards the slider or the run-up; the time span of the path and the scopes"""
     if state['runUpStart'] is not None:
         tau = min((t - state['runUpStart'])/runUpTime, 1.)
         state['omega'] = nMax**tau*rpm #from 1 to nMax 1/min
@@ -110,14 +108,9 @@ def PreStep(mbs, t):
         state['omega'] += max(-dMax, min(dMax, dOmega))
     state['tLast'] = t
     mbs.SetObjectParameter(oDrive, 'offset', state['omega'])
-    e = np.array(mbs.GetObjectOutput(oBearing, exu.OutputVariableType.DisplacementLocal))[0:2]/c
-    path = state['path']
-    if len(path) == 0 or np.linalg.norm(e - path[-1]) > 0.005: #points apart by 0.5 percent of the clearance
-        path.append(e)
-        if len(path) > 5000:
-            del path[0]
-    #the scopes show the values since the last 'clear path'
+    #the path and the scopes show the values since the last 'clear path'
     span = max(t - state['tClear'], 1e-6)
+    v.sensors.traces.timeSpan = span
     for scope in [window.scope0, window.scope1, window.scope2]:
         scope.timeHistory = span
     return True
@@ -154,6 +147,10 @@ v.contour.advanced.colorBarTiling = 6
 v.contour.alphaTransparency = 0.7      #the film and the hill transparent: the force arrows at the smallest gap are seen
 v.view0.window.showScopes = True
 window = v.view0.window
+traces = v.sensors.traces
+traces.listOfPositionSensors = [sPath]
+traces.showPositionTrace = True
+traces.traceColors = [0.1, 0.1, 0.6, 1]
 
 #the scopes: the theory as lines; the locus in scope 0 always, scopes 1 and 2 switched by the button 'Stribeck scopes'
 eps = np.linspace(1e-3, 0.999, 100)
@@ -220,7 +217,6 @@ def SetLoad(value):
 sLoad = controls.Slider('F', minMax=[0.2, 15], value=F*1e-3, format='= {:.1f} kN', function=SetLoad)
 def ClearPath(buttonState=1):
     state['tClear'] = mbs.systemData.GetTime()
-    state['path'].clear()
 def RunUp(buttonState):
     ClearPath()
     state['runUpStart'] = mbs.systemData.GetTime()

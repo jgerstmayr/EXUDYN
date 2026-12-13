@@ -2203,7 +2203,7 @@ class VSettingsTraces:
     lineWidth: float
     """line width for traces."""
     listOfPositionSensors: List[int]
-    """list of position sensors which can be shown as trace inside render window if sensors have storeInternal=True; if this list is empty and showPositionTrace=True, then all available sensors are shown."""
+    """list of sensors shown as position trace inside the render window; a listed sensor of any type is drawn if it stores 3 values per row (storeInternal=True), e.g. a SensorUserFunction returning a magnified position; if this list is empty and showPositionTrace=True, all sensors of OutputVariableType Position are shown."""
     listOfTriadSensors: List[int]
     """list of sensors of with OutputVariableType RotationMatrix; this non-empty list needs to coincide in length with the listOfPositionSensors to be shown if showTriads=True; the triad is drawn at the related position."""
     listOfVectorSensors: List[int]
@@ -2219,7 +2219,7 @@ class VSettingsTraces:
     showPast: bool
     """show trace previous to current visualization state."""
     showPositionTrace: bool
-    """show position trace of all position sensors if listOfPositionSensors=[] or of specified sensors; sensors need to activate storeInternal=True."""
+    """show position trace of all sensors of OutputVariableType Position if listOfPositionSensors=[], or of the listed sensors with 3 values; sensors need to activate storeInternal=True."""
     showTriads: bool
     """if True, show basis vectors from rotation matrices provided by sensors."""
     showVectors: bool
