@@ -20,7 +20,8 @@ You can view and download this file on Github: [ffrfRotorWithDisks.py](https://g
 #           CreateRotorMesh. Positions, bearings, unbalance, sensors and speeds are those of the paper's scripts, in
 #           the coordinates of the meshes. Three models of the same mesh:
 #           (1) the full mesh, ObjectSolidFEM with nonlinear kinematics in the frame turning with the speed
-#               (LoadDistributed FrameMotion), the bearings fixed in space seen from that frame;
+#               (LoadDistributed FrameMotion), the bearings fixed in space seen from that frame, its angle about the
+#               axis held by two opposite nodes of the shaft end;
 #           (2) the conventional reduced body, ObjectFFRFreducedOrder of free-free modes (12 and 13 as in the scripts);
 #           (3) the proposed approach of the paper: the same body with the stiffening of the centrifugal prestress,
 #               the secant of the tangent stiffness at the speed of the paper's tangent stiffness, 1200 Hz and
@@ -30,8 +31,7 @@ You can view and download this file on Github: [ffrfRotorWithDisks.py](https://g
 #           over the speed (Figs. 5 and 9), for the full mesh the static solution in the turning frame, i.e. the steady
 #           whirl, for the reduced bodies by time integration as in the paper. With the argument 'full' the curves
 #           have the time spans, the steps and the speeds of the paper (much longer); the default is a short version.
-#           The time histories are those of the reduced bodies: the full mesh in the turning frame fails to converge in
-#           the time integration from the undeformed state.
+#           The time histories of the full mesh in the turning frame cover the first 0.02 s (with 'full' 0.1 s).
 #           The references are the results of the paper's scripts and Ansys data, computed with a newer Exudyn on the
 #           original files (the paper's own results are not available).
 #           - two disks: Exudyn's Hex8 of the mesh with the materials of the paper give the mass of the Ansys matrices,
@@ -44,14 +44,19 @@ You can view and download this file on Github: [ffrfRotorWithDisks.py](https://g
 #             largest steady deflection of the full mesh 5.8e-5 m (Ansys and the scripts 6.1e-5 and 6.0e-5 m); the left
 #             bearing point at 900 Hz with the steps of the paper: proposed approach 9.5e-5 m, at most 4.0e-6 m from
 #             Ansys (9.9e-5 m; the scripts 9.8e-5 m, 7.3e-6 m from Ansys), conventional 1.18e-4 m (scripts 1.18e-4 m);
+#             the full mesh in the first 0.02 s of the short version 9.8e-5 m at 900 Hz and 3.83e-5 m at 500 Hz, on
+#             the curve of the proposed approach (3.82e-5 m);
 #           - thick disk: the Hex8 of Exudyn are stiff in bending in this mesh (148.6 Hz against 136.6 Hz of Ansys),
 #             the mesh is converted to Hex20: free-free 137.2, 618.4, 656.3, 1524.5 Hz (Ansys 136.6, 618.0, 659.3,
 #             1508.1 Hz), on the bearings 28.6, 33.2, 102.5, 259.2 Hz (paper 28.5, 33.2, 102.3, 259.4 Hz); the
 #             critical speeds at 38 Hz and at 415 Hz (full mesh, 1.8e-3 m) or 425 Hz (proposed approach, 3.3e-3 m;
 #             paper 37 and 422 Hz, Ansys 1.9e-3 m at 420 Hz, the scripts 1.7e-3 m at 420 Hz), the conventional reduced
 #             body diverges from 300 Hz; at 10000 rpm with the steps of the paper the proposed approach gives 3.96e-5 m at the left bearing
-#             point and 3.51e-4 m in the middle (Ansys 4.04e-5 and 3.53e-4 m, the scripts 3.96e-5 and 3.53e-4 m).
-#           The short version runs 2 minutes (two disks) and 6 minutes (thick disk); it starts the renderer and prints
+#             point and 3.51e-4 m in the middle (Ansys 4.04e-5 and 3.53e-4 m, the scripts 3.96e-5 and 3.53e-4 m); the
+#             full mesh in the first 0.02 s of the short version follows the reduced bodies at 30 Hz and at 10000 rpm
+#             up to 0.01 s, then reaches 4.04e-5 m at the left bearing point at 0.016 s, where the reduced bodies reach
+#             about 3e-5 m.
+#           The short version runs 3 minutes (two disks) and 12 minutes (thick disk); it starts the renderer and prints
 #           the progress of the simulations.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -126,6 +131,7 @@ else: #Section 4.2 of the paper
     paperCriticalSpeeds = 'Ansys above 416 Hz (4 speeds only), the paper 37 Hz and 422 Hz'
 if not fullCurves: #the short version: shorter time spans and larger steps
     (transientTime, steadyTime, steadyWindow, stepSize) = (min(transientTime, 0.2), 0.5, 0.1, 2e-5)
+fullMeshTime = 0.1 if fullCurves else 0.02 #the full mesh in time, the first part of the transients
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the mesh of the paper; Exudyn's Hex8 are too stiff in bending in the mesh of the thick disk, which is converted to Hex20
@@ -249,9 +255,11 @@ def FullRotor(Omega):
     (K, D) = BearingMatrices(Omega)
     oBearings = mbs.AddObject(ObjectGenericODE2(nodeNumbers=[nodes[node] for node in bearingNodes], massMatrix=0*K,
                                                 stiffnessMatrix=K, dampingMatrix=D))
-    #the angle about the axis held at a node of the rim of the shaft end; the torque on it vanishes in the steady state
-    mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0)),
-                                                      mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[NodeAt([rShaft, 0, zShaft[0]])], coordinate=1))]))
+    #the angle about the axis held by two opposite nodes of the rim of the shaft end, their tangential displacements
+    #equal, which leaves the lateral motion free (a single node held in the turning frame would tie its lateral motion
+    #to the angle, an anisotropic rotor, unstable in time); the torque on them vanishes in the steady state
+    mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[NodeAt([rShaft, 0, zShaft[0]])], coordinate=1)),
+                                                      mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[NodeAt([-rShaft, 0, zShaft[0]])], coordinate=1))]))
     sensors = [mbs.AddSensor(SensorNode(nodeNumber=nodes[node], storeInternal=True, outputVariableType=exu.OutputVariableType.Displacement))
                for node in [nLeft, nMiddle]]
     mbs.Assemble()
@@ -319,6 +327,20 @@ for f in transientSpeedsHz:
                       '%.3e' % np.max(np.abs(transients[(model, f)][:, 2])), 'm')
         except exu.SolverError:
             pass
+#the full mesh in the turning frame from the undeformed state, the displacement turned into the fixed frame
+for f in transientSpeedsHz:
+    timer = time.time()
+    Omega = 2*np.pi*f
+    (sensorsFull, nodesFull, SetSpeed) = FullRotor(Omega)
+    simulationSettings = Settings(fullMeshTime, min(stepSize, 1/(60*f)))
+    simulationSettings.timeIntegration.computeLoadsJacobian = 2 #the centrifugal stiffness and the Coriolis matrix
+    simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+    mbs.SolveDynamic(simulationSettings)
+    data = mbs.GetSensorStoredData(sensorsFull[0])
+    (c, s) = (np.cos(Omega*data[:, 0]), np.sin(Omega*data[:, 0]))
+    transients[('full', f)] = np.column_stack([data[:, 0], c*data[:, 1] - s*data[:, 2], s*data[:, 1] + c*data[:, 2], data[:, 3]])
+    exu.Print('the largest displacement in y of the left bearing point at', round(f, 1), 'Hz, full mesh, until',
+              fullMeshTime, 's:', '%.3e' % np.max(np.abs(transients[('full', f)][:, 2])), 'm,', round(time.time() - timer, 1), 's')
 SC.renderer.Stop()
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -326,7 +348,7 @@ styles = {'full': ('k-', 'full mesh'), 'conventional': ('r:', 'reduced, conventi
           'proposed': ('g--', 'reduced, proposed approach')}
 (figure, axes) = plt.subplots(1, len(transientSpeedsHz), figsize=(12, 4.5))
 for (ax, f) in zip(axes, transientSpeedsHz):
-    for model in ['conventional', 'proposed']:
+    for model in ['conventional', 'proposed', 'full']:
         if (model, f) in transients:
             ax.plot(transients[(model, f)][:, 0], transients[(model, f)][:, 2], styles[model][0], label=styles[model][1])
     ax.set_title(rotor + ': the left bearing point at ' + str(round(f, 1)) + ' Hz')

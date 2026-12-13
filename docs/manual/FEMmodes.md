@@ -957,7 +957,14 @@ with nonlinear kinematics in the frame turning with the speed: `ObjectSolidFEM` 
 bladed rotor, whose bearings and gravity turn in that frame. Bearings fixed in space are seen from the turning frame
 with the damping of the fixed frame, $-d\,(\dot\uv + \Omega\,\mathbf{e}_z \times \uv)$, a circulatory stiffness
 $d\,\Omega$; for isotropic bearings the steady whirl of an unbalance is the static solution in that frame, a few
-seconds per speed for the full mesh. The Hex8 elements of the meshes are converted to Hex20 where Exudyn's Hex8 are
+seconds per speed for the full mesh. In time, the full mesh in the turning frame follows the same mesh turning in the
+fixed frame, at about half the cost per step
+([solidFEMRotorTurningFrameTest.py](../../python/TestModels/solids/solidFEMRotorTurningFrameTest.py)). Its angle about
+the axis is held by two opposite nodes whose tangential displacements are equal (a `CoordinateConstraint` between
+them), which leaves the lateral motion free. A single node with its tangential displacement fixed in the turning frame
+gives the same static solution, but ties the lateral motion of the node to the angle: the polar inertia then acts in
+one lateral direction only, as in an anisotropic rotor, and above the rigid-body critical speeds the transient grows
+(an eigenvalue with a positive real part at the static equilibrium). The Hex8 elements of the meshes are converted to Hex20 where Exudyn's Hex8 are
 too stiff in bending - the blades, one element thick, would give the first mode at 107 Hz instead of 18 Hz. The references are the results of the
 paper's scripts and Ansys data, computed with a newer Exudyn on the original files. With the stiffening the reduced
 bodies follow the full mesh: the critical speed of the two-disk rotor is 935 Hz for the full mesh and 940 Hz for the
