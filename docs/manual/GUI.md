@@ -233,9 +233,9 @@ and `SC.renderer.AddLabel` add one and return its ID:
   scales with the window; the **text** is centered, its capital letters in the middle of the element (of a slider
   above its track), in **fontSize** points as `window.globalFontSize`, scaled with the display scaling; **color** is
   the color of the text and **backgroundColor** that of the element, whose alpha value is its transparency;
-- a text wider than its element is drawn in full: the background and the frame of the element grow to the width of
-  the text, centered on the element and kept inside the window, so that the text stays readable over the scene; the
-  mouse acts on the location of the element only;
+- a text wider than its element is drawn in full, centered on the element and kept inside the window: it runs beyond
+  the frame, which keeps the location of the element as the mouse area does, with a thin halo in the background color
+  of the element, so that it stays readable on the scene;
 - a **button** is a push button, which sends 1 when it is released over it, or with `toggle=True` switches its state
   between 0 and 1;
 - a **slider** has a value in `minMax`, which follows the mouse while it is dragged, and which the mouse wheel over

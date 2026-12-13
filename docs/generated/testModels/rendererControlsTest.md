@@ -17,7 +17,8 @@ You can view and download this file on Github: [rendererControlsTest.py](https:/
 #           GetDictionary/SetDictionary carry them with their IDs, and what is wrong is refused.
 #           With general.iconBarAndControlsInImages the raytraced image of RedrawAndGetImage has them: the frame of a
 #           button, its text centered, the knob of a linear and a logarithmic slider at its value, a space between
-#           the text and the value of a slider, the ink of a text growing with the square of its size; without, nothing.
+#           the text and the value of a slider, the ink of a text growing with the square of its size, a text wider
+#           than its element drawn in full beyond the frame, which keeps its location; without, nothing.
 #           exudyn.interactive.WindowControls calls the function of each element, takes the text of a label from its
 #           function, warns once about a label function that raises, and places elements without location in a column.
 #           A mass on a spring-damper is simulated with the stiffness and the gravity set through the controls, a
@@ -183,6 +184,18 @@ def Ink(fontSize):
     return (gray[2, 2] - gray).sum()
 inkRatio = Ink(7)/Ink(28)*16
 Check(abs(inkRatio - 1) < 0.06, 'the ink of a text at 7 and 28 points, relative to the area: ' + str(inkRatio))
+#a text wider than its element: the frame keeps the location, the text is drawn in full beyond it on both sides
+ri.ClearControls()
+ri.AddLabel('HEIGHT OF THE MASS IN METERS', location=[[0.3, 0.35], [0.6, 0.45]], fontSize=14) #x 192 to 384, y 168 to 216
+image = RaytracedImage()
+Check(np.all(np.abs(image[168, 192:384] - frameColor) <= 1) and np.all(np.abs(image[215, 192:384] - frameColor) <= 1)
+      and np.array_equal(image[168, :192], plain[168, :192]) and np.array_equal(image[168, 384:], plain[168, 384:])
+      and np.array_equal(image[215, :192], plain[215, :192]) and np.array_equal(image[215, 384:], plain[215, 384:]),
+      'the frame of a label with a long text keeps its location')
+textColumns = np.nonzero((image[170:214].max(axis=2) < 100).any(axis=0))[0]
+Check(len(textColumns) > 0 and textColumns.min() < 192 - 20 and textColumns.max() > 384 + 20
+      and abs(0.5*(textColumns.min() + textColumns.max() + 1) - 288) <= 2,
+      'a long text is drawn in full beyond the frame, centered on the element: ' + str(textColumns[[0, -1]] if len(textColumns) else 'no text'))
 vi.general.iconBarAndControlsInImages = False
 Check(np.array_equal(RaytracedImage(), plain), 'without iconBarAndControlsInImages the elements are drawn')
 
