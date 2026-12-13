@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.356.dev1
+- Exudyn version = 1.14.357.dev1
 - last change = 2026-12-13
 - Number of issues = 4134
-- Number of resolved issues = 4109 (356 in current version)
+- Number of resolved issues = 4110 (357 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` One journal bearing demo from the three teaching examples (#4128)
-  - description: The three teaching examples of the maintainer (tmp/journalBearing: the build-up of the film, Guembel's half circle, the Stribeck curve) joined into one demo with the features mixed, using the features of RG26 (film boundary, friction torque, Info outputs, mixed friction, 3D drawing): at least Guembel's half circle with similar options and switches (sliders of speed and load, run-up, extra damping, pressure, trace, scopes). Maintainer 2026-12-12.
-  - date raised: 2026-12-12
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
   - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.
   - date raised: 2026-12-12

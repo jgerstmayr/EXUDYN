@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 353 | 1.14.356 |
+| 1.14 | Parker | 354 | 1.14.357 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.357** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One journal bearing demo from the three teaching examples (#4128)
+  - description: The three teaching examples of the maintainer (tmp/journalBearing: the build-up of the film, Guembel's half circle, the Stribeck curve) joined into one demo with the features mixed, using the features of RG26 (film boundary, friction torque, Info outputs, mixed friction, 3D drawing): at least Guembel's half circle with similar options and switches (sliders of speed and load, run-up, extra damping, pressure, trace, scopes). Maintainer 2026-12-12.
+  - **notes:** A demo of the journal bearing, demos/journalBearingDemo.py: speed and load by sliders, the bearing drawn with the gap magnified and the pressure, the locus of the journal center against Guembel's half circle and the short and long bearing, the Sommerfeld number, the attitude angle and the Stribeck curve in the scopes.
+  - date resolved: **2026-12-13 03:30**, date raised: 2026-12-12
 - **1.14.356** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GetObjectOutput in ConfigurationType.Visualization after a solve without a render window returns the previous visualization state (#4133)
   - description: Found in RG26.8 and RG26.5: the visualization state is copied from the current state only in UpdateGraphicsData, so without a running renderer GetObjectOutput(..., Visualization) after a solve gives the state of the last drawing, not the end state. Either the end of a solve updates the visualization state (as for the solution viewer), or the description says so.
   - **notes:** After \`SolveDynamic\` or \`SolveStatic\` without a running renderer, the outputs in \`ConfigurationType.Visualization\` give the end state of the solve instead of the state of the last drawing.

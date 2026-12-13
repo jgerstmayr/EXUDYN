@@ -9033,3 +9033,58 @@ Done by a sub-agent in a worktree (wt_fix4102, branch fix4102, venvP312):
   visualization state). Reference 128 -> 244 (+116, dated comment).
 - Gates (venvP312): build ok, regenerate no-op after the commit, runTestSuite.py --parallel 606 test models and 134
   mini examples ok (97 s), pytest -n 8 ok, checkAll ok (known: solver.py `__all__` order).
+
+<a id="rg26-9"></a>
+### RG26.9 — A demo of the journal bearing, from the three teaching examples (2026-12-13, #4128)
+
+Done by a sub-agent in a worktree (wt_demo269, branch demo269, venvP313):
+- **Demo** python/Examples/demos/journalBearingDemo.py (new): the bearing of the maintainer's teaching examples
+  (D = 50 mm, L = 25 mm, c = 25 um, 0.02 Pa s, 5 kN, 20 kg; ObjectRigidBody2D with a prescribed angular velocity) in
+  one ObjectJournalBearing - Short, `filmBoundary` ZeroPressure, the friction torque, the asperity contact below
+  `transitionGap` 3 um with `dynamicFriction` 0.1 (no second bearing, no Python loads). Drawn by the item
+  (`connectors.journalBearings`: gapMagnification 500, showFilm, showPressure, pressureRange [0, 6 p_mean]; the contact
+  cylinders transparent, alpha 0.6, and the contour alpha 0.7 so that the force arrows at the smallest gap are seen);
+  the theory lines (Guembel, short) as ground graphics. Controls (WindowControls): sliders n (logarithmic, 1 to
+  30000 1/min) and F (0.2 to 15 kN); buttons run-up 1..30000 1/min (exponential, 3 s simulated), extra damping
+  (toggle), pressure (toggle), clear path, Stribeck scopes (toggle); three labels (n and So, eps and beta, h0 and mu).
+  Scopes: the locus e/c (a SensorUserFunction of DisplacementLocal) against the clearance and the lines of Guembel,
+  short and long bearing; eps over So (logX) and beta over eps from a SensorObject of OutputVariableType.Info with its
+  default component names ('bearing-eps over bearing-So'); with 'Stribeck scopes' mu over n (logX, logY, with
+  Petroff) and h0 over n (with the transition gap). 'clear path' sets the timeHistory of the scopes to the time since
+  the click and empties the path.
+- **Speed**: the ramp is 40000 1/min/s of simulated time at the realtime factor 0.2, i.e. 8000 1/min per second of
+  wall time - 8 times the 1000 1/min per wall second of gleitlager02 (5000 1/min/s at 0.2). 0 -> 3000 1/min takes
+  0.075 s simulated (0.38 s wall), the journal settles at eps = 0.600 by 0.1 s (0.5 s wall); a step to 1000 1/min
+  makes a visible small loop off the quasi-static locus. The run-up follows the short-bearing locus within 0.014 rad
+  of beta for 0.05 < eps < 0.85. Computing time 0.5 s per simulated second, so the realtime factor 0.2 needs about
+  10 percent of a core.
+- **Found**: the sensor traces draw only sensors of OutputVariableType Position; a SensorUserFunction has the output
+  type _None, so the magnified path of the journal center cannot be a sensor trace (the premise of decision C6). The
+  demo draws the path with a small graphicsDataUserFunction of a ground object (points every 0.5 % of the clearance,
+  at most 5000).
+- **Found**: the oil whirl at 0.5 kN, 30000 1/min without the extra damper sets in later with ZeroPressure than with
+  FixedPiFilm (the orbit eps 0.88 reached after about 1.5 s from rest instead of 1 s); frequency 0.50 of the rotation.
+- **contactPrimitivesShowcase.py**: since RG26.3 the friction torque slowed the free rotor from 50 to 30 rad/s in the
+  3 s (eps 0.90 -> 0.92). It is now driven by a LoadTorqueVector equal to the friction torque of the film at the
+  design state, $(\mu R^3 L\omega/c)\,2\pi/\sqrt{1-\varepsilon^2} + (e/2) W\sin\beta$: at the end 49.97 rad/s,
+  eps = 0.900; described in the Details header.
+- **Test**: the demos are run by runTestExamples.py (all subfolders of Examples); with
+  EXUDYN_SUPPRESS_UI_WINDOW_OPEN the demo sets the slider to 3000 1/min, switches the damper off and runs 0.2 s.
+  Raytraced images (no window): start (journal on the asperities, h0 = 2 um), after the run-up (30000 1/min,
+  eps = 0.153, beta = 78.8 deg), Stribeck scopes after the run-up (mu_min at about 250 1/min), oil whirl.
+- Docs: revisions.md (What is new to use); the generated pages list the demo (ObjectJournalBearing, machines).
+- **Teaching examples** (tmp/journalBearing, not tracked; backup in backup_2026-12-12): gleitlagerModell.py uses the
+  item's friction torque and mixed friction (the second bearing, the Python force and torque loads and
+  FrictionTorqueFilmShort removed), JournalBearingState for the state (configuration Visualization in the drawing,
+  no state stored in PreStep), the formulas of exudyn.machines and cUtilities.JournalBearingPressure, and the 3D
+  drawing of the item (the 120-line 2D drawing replaced by about 30 lines: spokes, load arrow, path, theory, text).
+  No static friction any more (J3). gleitlager02: nRampRate 40000 (was 5000). The results of the texts reproduced:
+  example 1 eps = 0.70729, beta = 38.13 deg at 1500 1/min, pressure integral 4999.98 N; the asperity force now peaks at
+  1.6 kN (was 1.4: the pure squeeze now drops vertically); example 2 the table (0.920, 0.911, 0.758/34.1 deg,
+  0.153/78.8 deg), oil whirl 0.86-0.88 at 0.50 of the rotation; example 3 n_ue = 241 1/min, mu_min = 0.0010,
+  mu(3000) = 0.0064, n_ue 103/241/471 and 474/241/103 1/min; mu at 0.1 1/min 0.087 (was 0.15 with static friction).
+- Gates (venvP313): build ok; regenerate.py a no-op after the commits; `runTestSuite.py --parallel` ALL 608 test
+  models and 134 mini examples successful, no reference value changed; pytest in python/testing (serially, no
+  xdist) 2486 passed, 19 skipped, none failed; checkAll only the known solver.py `__all__` order; runTestExamples.py:
+  the demo and contactPrimitivesShowcase.py pass, 2 unrelated failures (ffrfRotorWithDisks.py: an empty array after
+  the 1 s solver timeout; demos/flexibleBoomNGsolve.py: ARPACK error -9999). Commits bbb57fda3, 931f11e5b on demo269.
