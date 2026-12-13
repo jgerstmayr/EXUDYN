@@ -20297,6 +20297,11 @@ definitions.append(ItemDefinition(
     Only a pressing normal force gives friction. The friction force $f_t$ is part of the force on the journal; its moment
     $R f_t \LU{0}{\av}$ about the center of the journal is added to the torque, and marker 1 gets the negative
     force and torque with the moment of the offset, as for the film. Its power loss is $P_a = \mu_d f_N v_s^2/\max(|v_s|, v_{reg})$.
+    A journal pressed onto the asperities and sliding, $|v_s| > v_{reg}$, climbs the bore against the direction of
+    rotation until the friction balances the tangential part of the load: in the steady state at the attitude angle
+    $\beta = -\arctan\mu_d$ for $\omega > 0$, 4.6° for $\mu_d = 0.08$, a lateral offset of the center of only $0.08\,e$,
+    independent of $v_{reg}$ and of the speed; the film, which near $\varepsilon = 1$ carries a large part of the load
+    already at a low speed, moves the journal the other way, in the direction of rotation.
 
     #### Temperature
 

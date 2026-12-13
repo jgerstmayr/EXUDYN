@@ -319,7 +319,9 @@ The development versions after 1.14.6, which lead to 1.15.
     (`contactStiffness`, `contactDamping`, `contactStiffnessExponent`) and the regularized Coulomb friction
     (`dynamicFriction`, `frictionProportionalZone`) at the sliding velocity of the journal surface, its force and its
     torque on both markers. The load is shared between the film and the asperities, so that a run-up gives the
-    Stribeck curve without a Stribeck function
+    Stribeck curve without a Stribeck function. A journal sliding on the asperities climbs the bore against the
+    direction of rotation only to the attitude angle arctan(`dynamicFriction`), 4.6° for 0.08, while the film moves it
+    the other way; the item page says what to expect (#4152)
     ([journalBearingMixedFrictionTest.py](../../python/TestModels/connectors/journalBearingMixedFrictionTest.py)).
   - *A temperature*: `viscosityTemperature` [A, B, C] gives the viscosity of Vogel at the `temperature` [K], or at the
     coordinate of an optional `temperatureNode` (a `NodeGenericODE1`) with the lumped thermal model of the bearing -
