@@ -42,7 +42,7 @@ same. In this note `fem` is a `FEMmodel`, and `FEMinterface` names the class of 
 |---|---|---|---|---|
 | **1. Linear CMS chain** | L0 the class `FEMmodel`, `FEMinterface` its deprecated subclass; L1 HCB on interface dicts, sparse and with one factorization; L2 vectorized node selection and weights; L3 stress modes in C++; L4 surface and weights in C++; L5 the data of the `FEMmodel`; L6 one function for the reduced body; L7 NGsolve as a backend; L8 a factorization of Exudyn's sparse solvers (after a timing); L9 modal tools and a tested Campbell diagram; L10 (merged into L0); L11 the deprecation of `KirchhoffMaterial` | the existing CMS.py, mesh.py, the element kernel | all | S-M each; about 4-6 weeks of agent work in total |
 | **2. Sources, substructures, free interfaces** | S1 the Abaqus parser completed; S2 gmsh, Ansys `.cdb`, Matrix Market; S3 NGsolve-free sister examples; S4 merged meshes and ties; S5 free-interface bases and the mean-axis frame; S6 mesh tools | L1, L4, L5 | all | S-M each |
-| **3. Rotordynamics** | R0 mesh evaluator; R1 tangent at a prestressed state; R2 Euler and Coriolis loads of a moving frame; R3 geometric stiffening matrices; R4 the stiffening in the reduced body; R5 reduced Campbell diagram; R6 parametric prestressed models | L1, L8, S5, the element kernel (through a temporary system, section 5.2) | SolidFEM kernel only | M each, R4 L |
+| **3. Rotordynamics** | R0 mesh evaluator; R1 tangent at a prestressed state; R2 Euler and Coriolis loads of a moving frame; R3 geometric stiffening matrices; R4 the stiffening in the reduced body; R5 reduced Campbell diagram; R6 parametric prestressed models | L1, L8, S5, the element kernel (R0, `MeshEvaluator`) | SolidFEM kernel only | M each, R4 L |
 | **4. Nonlinear reduced bodies** | N1 enriched basis (modal derivatives, snapshots); N2 ECSW training of the whole force, streamed; N3 the item of the hyper-reduced force, the interface markers; N4 the range of BestFit; N5 exact SVK tensors; N6 quadratic manifold (not planned) | R0, L8 | SolidFEM kernel only | M-L |
 
 `noStaticModes` of `ComputeHurtyCraigBamptonModes` gives the fixed-boundary eigen modes, and `fem.interfaces` is
@@ -897,22 +897,22 @@ axis and held otherwise, spring bearings.
 - With orthotropic bearings the equations of a frame spinning with the rotor are periodic in time; the test checks them
   at standstill only (question P17).
 - The frequencies come out in the rotating frame; the mapping to the fixed frame by the circumferential harmonic is
-  RG16.16.2 (#4009).
+  built (RG16.16.2, #4009).
 
 **What it needs from the kernel.** The rotor mesh is Hex20, so tier 3 needs all element types, not only the
-tetrahedra of `ObjectSolidFEM`. `ComputeMassAndStiffnessMatrices` already takes its matrices from a temporary system of
-`CreateSolidFEM` (`ObjectSolidFEM` and `ObjectSolidElement`). The same temporary system gives, with
-`linearKinematics=False`, the tangent at a displacement $\mathbf{u}$, and
+tetrahedra. `ComputeMassAndStiffnessMatrices` takes the linear matrices from a temporary system of `CreateSolidFEM`;
+the tangent at a displacement $\mathbf{u}$ comes from the `MeshEvaluator` of R0, for all types, and
 $\mathbf{K}_G(\boldsymbol{\sigma}(\mathbf{u}_k)) = \big(\mathbf{K}_T(\varepsilon\mathbf{u}_k) - \mathbf{K}_T(-\varepsilon\mathbf{u}_k)\big)/(2\varepsilon)$,
-exact for SVK (its tangent is quadratic in $\mathbf{u}$) and $O(\varepsilon^2)$ for the other laws. R1 and R3 are
-built on this path in Python, for all types; the C++ evaluator of R0 is needed for the cost of tier 4 (P16).
+exact for SVK (its tangent is quadratic in $\mathbf{u}$) and $O(\varepsilon^2)$ for the other laws. R1, R3 and R6 take
+their tangents from it (RG16.15.4, #4055); the temporary system of the first version gave the same to round-off, 6 to
+10 times slower.
 
-### R0. Mesh evaluator (the enabler of tier 4; tier 3 by the temporary system)
+### R0. Mesh evaluator (built 2026-12-11, #4052)
 
 Stateless functions on the element kernel, without a time integration:
 
 ```python
-ev = exudyn.FEM.nonlinear.MeshEvaluator(fem, material)     #or on an ObjectSolidFEM; C++ in exudyn.cFEM
+ev = exudyn.FEM.nonlinear.MeshEvaluator(fem, material)     #one exudyn.cFEM.MeshEvaluator (C++) per element type
 f  = ev.InternalForces(u)                                   #3n
 K  = ev.TangentStiffness(u)                                 #sparse CSR
 dK = ev.TangentDirectionalDerivative(u, v)                  #d/de K_T(u + e v) at e=0, sparse
@@ -927,29 +927,26 @@ U  = ev.StrainEnergy(u)
 - $\mathbf{K}_{G,e} = \int (\nabla_X\mathbf{N})^\mathrm{T}\mathbf{S}\,\nabla_X\mathbf{N}\,dV\otimes\mathbf{I}_3$ is
   already inside the analytic tangent; it only needs to be callable with an external $\mathbf{S}$ (initial stress uses
   the same).
-- **Prototype:** through `ComputeLinearizedSystem` and the residual of a temporary system, before the C++ functions;
-  this path serves tier 3 for good (section 5.2).
-- **Element types:** those of `ObjectSolidFEM` and `ObjectSolidElement`, as `ComputeMassAndStiffnessMatrices` (P16).
-- **Test:** against finite differences and against the system Jacobian.
+- **Element types:** those of `ObjectSolidFEM` and `ObjectSolidElement`, as `ComputeMassAndStiffnessMatrices`.
+- **Built:** in C++ for all types, the elements colored for the parallel assembly; the tangent 15 to 20 times faster
+  than through a system. Tested against finite differences and the system Jacobian (femMeshEvaluatorTest.py,
+  test_femTangentStiffness.py). The tangents of tier 3 come from it (section 5.2); an element in several element sets
+  has the material of the last set, as in `ComputeMassAndStiffnessMatrices` (#4056).
 
 ### R1. The tangent at a prestressed state
 
 `fem.ComputeMassAndStiffnessMatrices(material, ..., prestressState=None)`. `prestressState` is a displacement vector
 or the result of a static solve. The linearization happens at that state instead of with `linearKinematics=True`.
 
-**Test:**
-- the tangent at a static state against the system Jacobian;
-- the frequencies of a prestressed plate.
+Built 2026-12-11 (#4036): the tangent of `MeshEvaluator` at the state, the mass matrix of the reference,
+`meanDilatation` for Mooney-Rivlin (#4056); tested against the system Jacobian and with the frequencies of a
+prestressed plate (femPrestressedStiffnessTest.py).
 
 ### R2. Euler and Coriolis loads of a moving frame in `ObjectSolidFEM`
 
-**Today:** `LoadDistributed` with `DistributedLoadType.Centrifugal` and `Acceleration` (with Jacobian, #3600). There
-is no Euler or Coriolis force. (`frameAngularVelocityLocal` in the superelement markers is the velocity of the
-reference node, not a load.)
-
-**Proposal:**
-- `DistributedLoadType.FrameMotion`, or parameters `frameAngularVelocity` $\boldsymbol{\omega}$,
-  `frameAngularAcceleration` $\dot{\boldsymbol{\omega}}$ and `frameAcceleration` $\mathbf{a}$ of the load.
+Built 2026-12-10 (#4033) as `DistributedLoadType.FrameMotion` of `LoadDistributed`, with the 12 parameters
+$[\mathbf{x}_A, \boldsymbol{\omega}, \dot{\boldsymbol{\omega}}, \mathbf{a}_A]$ in the frame, which is the global
+frame of the model; a time-varying frame sets them in a `preStepUserFunction`. Test: solidFEMFrameMotionTest.py.
 - **Body force:** $-\rho(\mathbf{a}+\dot{\tilde{\boldsymbol{\omega}}}\mathbf{x}+\tilde{\boldsymbol{\omega}}\tilde{\boldsymbol{\omega}}\mathbf{x})$,
   plus the Coriolis force $-2\rho\tilde{\boldsymbol{\omega}}\dot{\mathbf{x}}$.
 - **Jacobians:** nodal mass $\otimes(\tilde{\boldsymbol{\omega}}\tilde{\boldsymbol{\omega}}+\dot{\tilde{\boldsymbol{\omega}}})$
@@ -1000,9 +997,10 @@ deformation itself is missing; `ComputeInertiaReliefModes` (S5) gives them. R3 d
 shapes are added before, by the basis functions, and R3 reports the part of each $\mathbf{u}_k$ outside the span of
 the basis.
 
-**Computation:** the unit loads by a new `fem.GetInertiaLoadVectors(loadCases)` ($3n\times k$, the mass matrix times
-the field); $\mathbf{u}_k$ by one factorization (`FEM/linearAlgebra.py`); $\mathbf{K}_G(\boldsymbol{\sigma}_k)$ by the
-central difference of the tangent of the temporary system (section 5.2); the projection by the basis.
+**Computation** (built 2026-12-10, #4029): the unit loads by `fem.GetInertiaLoadVectors(loadCases)` ($3n\times k$,
+the mass matrix times the field); $\mathbf{u}_k$ by one factorization (`FEM/linearAlgebra.py`);
+$\mathbf{K}_G(\boldsymbol{\sigma}_k)$ by the central difference of the tangent of the `MeshEvaluator` (section 5.2);
+the projection by the basis.
 
 ```python
 loads = fem.GetInertiaLoadVectors(['omegaSquared'])          #3n x 6, for ComputeInertiaReliefModes and R3
@@ -1011,7 +1009,7 @@ fem.ComputeGeometricStiffeningMatrices(material=None, loadCases=['omegaSquared']
 # support: None from the frame of the basis (firstInterface: clamped there; none, meanAxis: inertia relief),
 #          'inertiaRelief' or the index of an interface
 # returns and stores fem.geometricStiffening = {'loadCases': ['omegaSquared'], 'matrices': 6 x m x m,
-#                                               'support': ..., 'basisColumns': m}   (P12)
+#                                               'support': ..., 'basisColumns': m, 'outsideBasis': ...}   (P12)
 ```
 
 ### R4. The stiffening in the reduced body
@@ -1023,19 +1021,22 @@ fem.ComputeGeometricStiffeningMatrices(material=None, loadCases=['omegaSquared']
 - The accelerations $\dot{\boldsymbol{\omega}}$ and $\mathbf{a}$ couple into the mass matrix. They are either implicit
   (a Jacobian with respect to the accelerations) or lagged from the previous step. Decision P9: only
   $\boldsymbol{\omega}$ in the first version.
-- **Prototype:** through `forceUserFunction` of `ObjectFFRFreducedOrder`, in a test only.
+- **Prototype:** through `forceUserFunction` of `ObjectFFRFreducedOrder` (#4032); the tests compare the object with
+  it.
 
 **The C++ object** (P6: parameters of `ObjectFFRFreducedOrder`, no new object; P15 the layout):
 - one parameter `geometricStiffnessMatrices`, a numpy matrix of $6m$ rows and $m$ columns: the six $m\times m$ blocks of
   $\omega_1^2, \omega_2^2, \omega_3^2, \omega_1\omega_2, \omega_2\omega_3, \omega_1\omega_3$ in this fixed order, with
   $\boldsymbol{\omega}$ the angular velocity of the rigid body node in the body frame; empty: no stiffening, the present
   object exactly. The accelerations of P9, if a test needs them, extend the same parameter to $12m$ rows (the row count
-  tells); the speed polynomial of R6 gets a parameter of its own when R6 is built.
+  tells); the speed polynomial of R6 has parameters of its own.
 - the force $\big(\mathbf{K}_r + \sum_k p_k(\boldsymbol{\omega})\bar{\mathbf{K}}_{G,k}\big)\mathbf{q}$ in `ComputeODE2LHS`;
   the analytic Jacobian (#3212) gets $\sum_k p_k\bar{\mathbf{K}}_{G,k}$ in the block of $\mathbf{q}$ and
   $\partial p_k/\partial\boldsymbol{\omega}\,\mathbf{G}_\mathrm{local}$ in the block of the rotation velocities, for
   Euler parameters and Tait-Bryan angles as today; the other nodes and a user function take the numerical Jacobian.
 - `computeFFRFterms=False` (a fixed base) ignores the parameter.
+- Built 2026-12-11 (#4034), with the terms of $\dot{\mathbf{G}}\dot{\boldsymbol{\theta}}$ of Tait-Bryan angles in
+  the quadratic velocity vector of `ObjectFFRFreducedOrder` (#4039) and `ObjectFFRF` (#4045).
 
 ```python
 ObjectFFRFreducedOrder(..., geometricStiffnessMatrices=Kg)        #6m x m, P15
@@ -1053,10 +1054,13 @@ mbs.CreateFFRFReducedOrderObject(fem, ..., geometricStiffening=True)   #takes fe
 3. **Rotor with disk on bearings:** `ffrfRotorCampbellTest.py` (5.2) with stiffening: the backward conical whirl
    moves to the beam with the centrifugal moment, the umbrella mode rises as Southwell, and the reduced body follows the
    full mesh with $\mathbf{K} + \mathbf{K}_G(\Omega^2) - \Omega^2\mathbf{M}_p$ in the rotating frame (matrices only,
-   no R2 needed). Then the unbalance response and the three examples of Holzinger et al.
+   no R2 needed). Then the unbalance response and the three examples of Holzinger et al. (ffrfRotorWithDisks.py,
+   ffrfBladedRotor.py, on the meshes of the paper, #4041, #4078).
 4. **No double counting:** with $\bar{\mathbf{K}}_G = \mathbf{0}$ the present results are reproduced exactly.
 5. **Basis independence:** the rotor with `frame='none'` (the tilt in the modes) and with the free-interface basis in
    the mean-axis frame (the tilt in the frame) give the same diagram.
+
+Tests 2 to 5 are in ffrfGeometricStiffeningTest.py.
 
 ### R5. Reduced Campbell diagram
 
@@ -1087,8 +1091,10 @@ Used for large prestress (soft or thin-walled disks, blades) or for mode shapes 
 2. Take the tangents $\mathbf{K}_s = \mathbf{K}_T(\mathbf{u}_0(\Omega_s))$ *without* spin softening (R1, with
    $\boldsymbol{\omega} = 0$ after the static solve).
 3. Compute the CB modes per speed, and a global basis by SVD together with $\mathbf{u}_0(\Omega_s)$.
-4. Fit the reduced stiffness $\bar{\mathbf{K}}(\Omega) = \bar{\mathbf{K}}_0 + \Omega^2\bar{\mathbf{K}}_1 + \Omega^4\bar{\mathbf{K}}_2$.
-   The size of $\bar{\mathbf{K}}_2$ measures the nonlinearity; a linear prestress gives $\bar{\mathbf{K}}_2 = \mathbf{0}$.
+4. Fit the reduced stiffness as a polynomial in $p = (\Omega/\Omega_\mathrm{ref})^2$,
+   $\bar{\mathbf{K}}(p) = \bar{\mathbf{K}}_0 + p\,\bar{\mathbf{K}}_1 + \ldots + p^d\bar{\mathbf{K}}_d$, with
+   $\Omega_\mathrm{ref}$ the largest speed. The higher terms measure the nonlinearity; a linear prestress has only
+   $\bar{\mathbf{K}}_1$.
 
 The reference stays the undeformed mesh, with $\mathbf{u}_0$ as a basis vector. R6 reduces to R3 for small prestress.
 
@@ -1097,18 +1103,21 @@ The reference stays the undeformed mesh, with $\mathbf{u}_0$ as a basis vector. 
   exact derivative.
 - Both can be offered: the exact derivative as the default, the secant as R6 with one speed.
 
-Built 2026-12-11 (#4053): `fem.ComputeParametricStiffeningMatrices(speeds, material=None, rotationAxis=2, support=None,
-basisFunction=None, numberOfModes=None, ...)`, stored in `fem.parametricStiffening` = {'rotationAxis', 'speeds',
-'matrices' ($3\times m\times m$: $\bar{\mathbf{K}}_0, \bar{\mathbf{K}}_1, \bar{\mathbf{K}}_2$), 'support', 'basisColumns',
-'staticStates', 'fitError', 'addedModes'}, cleared by a new basis and saved with the file (P12);
+Built 2026-12-11 (#4053, #4054): `fem.ComputeParametricStiffeningMatrices(speeds, material=None, rotationAxis=2,
+support=None, basisFunction=None, numberOfModes=None, ..., degree=3)`, stored in `fem.parametricStiffening` =
+{'rotationAxis', 'speeds', 'degree', 'referenceSpeed', 'matrices' ($(d+1)\times m\times m$: $\bar{\mathbf{K}}_0
+\ldots \bar{\mathbf{K}}_d$), 'offsets', 'support', 'basisColumns', 'staticStates', 'reducedStaticStates', 'fitError',
+'offsetFitError', 'addedModes'}, cleared by a new basis and saved with the file (P12);
 `ComputeCampbellDiagram(reduced=True, parametricStiffening=True)`.
-- The static states by Newton's method in Python on the temporary system (its residual and tangent), the centrifugal
+- The static states by Newton's method in Python on the internal forces and the tangent of `MeshEvaluator`, the centrifugal
   load $\Omega^2\mathbf{M}\mathbf{P}(\mathbf{X}+\mathbf{u})$ at the deformed position (the field of R2, checked against
   the static solve with `FrameMotion` to 2e-15), continued in $\Omega^2$; the support as R3: the interface clamped or
   inertia relief by the six rows $\mathbf{R}^\mathrm{T}\mathbf{M}\mathbf{u} = 0$ with multipliers.
 - $\bar{\mathbf{K}}_0$ is fixed to the reduced linear stiffness, so that one speed is the secant exactly; the fit of
-  $(\bar{\mathbf{K}}_T(\Omega_s)-\bar{\mathbf{K}}_0)/\Omega_s^2 = \bar{\mathbf{K}}_1 + \Omega_s^2\bar{\mathbf{K}}_2$ by
-  least squares.
+  $(\bar{\mathbf{K}}_T(p_s)-\bar{\mathbf{K}}_0)/p_s = \bar{\mathbf{K}}_1 + \ldots + p_s^{d-1}\bar{\mathbf{K}}_d$ by
+  least squares, the degree 3 by default (4 to 10 times closer than 2 on the blade of the test). The static offsets
+  $\mathbf{f}_k$ are fitted the same way, so that the reduced elastic force $\bar{\mathbf{K}}(p)\mathbf{q} - \mathbf{f}(p)$
+  is that of the mesh at its static state.
 - The basis: `basisFunction(fem)` is called with the linear stiffness and the tangent of each speed; the global basis
   the leading SVD of all modes weighted by mass and $1/\omega$ (equal weights lost the low modes when the bases have
   many columns), the rigid motions kept exactly; then the static states outside the span, and for a basis with the
@@ -1478,10 +1487,10 @@ documentation.
 | **S5** | `ComputeInertiaReliefModes`, `ComputeFreeInterfaceModes`, `CheckMeanAxisConditions`, `frameOrigin` | L1 | M |
 | S6 | mesh tools | L5 | S each |
 | S7 | `ObjectSolidFEM` of several element types (built 2026-12-12, RG15.11) | RG15.8 | M-L |
-| R0 | mesh evaluator: the temporary system (tier 3), then C++ for all types (tier 4) | - | M |
-| R1 | `prestressState` | the temporary system | S |
+| R0 | mesh evaluator in C++ for all types | - | M |
+| R1 | `prestressState` | R0 | S |
 | R2 | Euler and Coriolis frame loads in `ObjectSolidFEM` | - | S-M |
-| R3 | `GetInertiaLoadVectors`, `ComputeGeometricStiffeningMatrices` | the temporary system, S5 | M |
+| R3 | `GetInertiaLoadVectors`, `ComputeGeometricStiffeningMatrices` | R0, S5 | M |
 | R4 | stiffening in `ObjectFFRFreducedOrder` (prototype, then C++) | R3 | M-L |
 | R5 | reduced Campbell diagram | R3, L9, RG16.16.2 | S |
 | R6 | parametric prestressed model | R1, R2, R3 | M |
@@ -1496,7 +1505,7 @@ documentation.
 1. L0, L5, L2, L6, L1, L3, L9, L7; L4, L8 and L11 when measured or ready.
 2. S5, S1/S2, S3, S4, S6.
 3. R3, R4 (prototype, then C++) - the first visible result: the rotor of RG16.16.1 and the spin-up beam - then R5,
-   R2, R1 and R6; R0 in C++ with tier 4.
+   R2, R1 and R6; R0 in C++ with tier 4. Tier 3 is done (RG16.15 and RG16.16 closed 2026-12-13).
 4. N1, N2 with N5 as its reference and the Python prototype, N3, then N4.
 
 **The sub-steps of tiers 1 and 2, in this order** (decided 2026-12-07; the plan steps RG15.3.3 and RG15.7.x). The
@@ -1529,13 +1538,17 @@ as section 6 stands, revised first by RG16.17.1):
 |---|---|---|---|
 | RG16.15.1 | the tangent and $\mathbf{K}_G$ from the temporary system, all element types (built 2026-12-10, #4029, tested #4031) | R0 (prototype) | P16 |
 | RG16.15.2 | `prestressState` (built 2026-12-10, #4036) | R1 | RG16.15.1 |
-| RG16.15.3 | `MeshEvaluator` in C++ | R0 | RG16.17.1 |
+| RG16.15.3 | `MeshEvaluator` in C++ (built 2026-12-11, #4052) | R0 | RG16.17.1 |
+| RG16.15.4 | the tangents of tier 3 by `MeshEvaluator` (built 2026-12-11, #4055) | R0, R1, R3 | RG16.15.3 |
+| RG16.15.5 | `meanDilatation`, an element in several element sets (built 2026-12-11, #4056) | R1 | RG16.15.4 |
 | RG16.16.5 | `GetInertiaLoadVectors`, `ComputeGeometricStiffeningMatrices` (built 2026-12-10, #4029) | R3 | RG16.15.1, S5 |
 | RG16.16.6 | the stiffening through `forceUserFunction`, R4 tests 1-3 (built 2026-12-10, #4032) | R4 (prototype) | RG16.16.5 |
 | RG16.16.7 | `geometricStiffnessMatrices` of `ObjectFFRFreducedOrder` (built 2026-12-10, #4034) | R4 | RG16.16.6 |
 | RG16.16.8 | the reduced Campbell diagram with stiffening (built 2026-12-11, #4044) | R5 | RG16.16.2, RG16.16.5 |
 | RG16.16.9 | Euler and Coriolis frame loads in `ObjectSolidFEM` (built 2026-12-10 as `LoadDistributed` FrameMotion, #4033) | R2 | - |
-| RG16.16.10 | prestressed and parametric reduced models | R6 | RG16.15.2, RG16.16.5, RG16.16.9 |
+| RG16.16.10 | prestressed and parametric reduced models (built 2026-12-11, #4053) | R6 | RG16.15.2, RG16.16.5, RG16.16.9 |
+| RG16.16.19 | the speed polynomial of any degree, the static offsets, the parameters of `ObjectFFRFreducedOrder` (built 2026-12-11, #4054) | R6 | RG16.16.10 |
+| RG16.16.11-24 | the findings of the steps above: Tait-Bryan frames, the Campbell diagram, the save and load, the rotor examples of Holzinger et al., the full mesh in the turning frame, the signs of the modes (2026-12-11 to 2026-12-13) | R4, R5, R6 | - |
 | RG16.17.1 | tier 4 revised on measurements (2026-12-12, #4020) | - | RG16.15.3 |
 | RG16.17.2 | modal derivatives, snapshots, `EnrichBasis` | N1 | RG16.15.3 |
 | RG16.17.3 | ECSW training of the whole force, streamed, the SVK tensors as its reference, and a Python prototype | N2, N5 | RG16.17.2 |
@@ -1586,7 +1599,7 @@ as section 6 stands, revised first by RG16.17.1):
 | P13 | who adds the centrifugal static shapes to the basis | **decided 2026-12-10**: the basis functions, before R3 (`ComputeInertiaReliefModes(fem.GetInertiaLoadVectors(['omegaSquared']))`); R3 never changes the basis and reports the part of $\mathbf{u}_k$ outside its span; `appendStaticShapes` dropped |
 | P14 | the support of the unit load cases | **decided 2026-12-10**: `support=None` follows the frame of the basis: the first interface clamped for `firstInterface` (blades, arms), inertia relief for `none` and `meanAxis` (rotors, free bodies); explicit `'inertiaRelief'` or an interface index |
 | P15 | the layout of the stiffening in `ObjectFFRFreducedOrder` | **decided 2026-12-10**: one numpy matrix `geometricStiffnessMatrices` of $6m\times m$ in the fixed order of the $\omega_i\omega_j$, no list of load case names (no new parameter type); the accelerations extend it to $12m$ rows; R6 a parameter of its own later |
-| P16 | the element kernel of tier 3: the C++ `MeshEvaluator` first (tetrahedra), or the temporary system | **decided 2026-12-10**: the temporary system of `ComputeMassAndStiffnessMatrices` for R1 and R3: all element types now (the rotors are Hex20), the stiffening is computed once per model; the C++ evaluator with tier 4, for the types of `ObjectSolidFEM` and `ObjectSolidElement` |
+| P16 | the element kernel of tier 3: the C++ `MeshEvaluator` first (tetrahedra), or the temporary system | **decided 2026-12-10**: the temporary system of `ComputeMassAndStiffnessMatrices` for R1 and R3: all element types now (the rotors are Hex20), the stiffening is computed once per model; the C++ evaluator with tier 4, for the types of `ObjectSolidFEM` and `ObjectSolidElement`. Since RG16.15.4 (#4055) the C++ evaluator serves R1 and R3 as well |
 | P17 | a rotor in a non-rotating frame (the axisymmetric rotor, $\mathbf{M}\ddot{\mathbf{q}} + (\mathbf{D}+\Omega\mathbf{G})\dot{\mathbf{q}} + \mathbf{K}\mathbf{q}$, constant coefficients with orthotropic bearings): a new object, an option, or not | **decided 2026-12-10**: not now: the frame spinning with the rotor is general (unsymmetric rotors, blades, cracks) and simulates orthotropic bearings correctly; the constant-coefficient Campbell diagram comes from the matrices (`FEMmodel.ComputeCampbellDiagram`, fixed frame, RG16.16.4; R5 with an axisymmetric basis); a new object only if users need it in time simulations |
 | P18 | R4 together with the hyper-reduced force of N3 on one body | **decided 2026-12-10**: exclusive: the nonlinear force contains the stiffening when the basis has the centrifugal shapes; the creating functions refuse the pair |
 

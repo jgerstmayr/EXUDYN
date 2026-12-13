@@ -145,7 +145,6 @@ class ObjectFFRFreducedOrderInterface:
         """
  
         if femInterface is not None:
-            #self.femInterface = femInterface #2023-04-20: removed in order to consistenly store class
             self.modeBasis = femInterface.modeBasis['matrix']
             nodeArray = femInterface.GetNodePositionsAsArray()
             self.trigList = femInterface.GetSurfaceFaceNodes().tolist() #the faces drawn, curved where the mesh is quadratic
@@ -160,8 +159,6 @@ class ObjectFFRFreducedOrderInterface:
                 except ValueError as error:
                     self.hyperReduction = {'error': str(error)}
     
-            # stiffnessMatrixCSR = CSRtoScipySparseCSR(femInterface.GetStiffnessMatrix(sparse=True))
-            # massMatrixCSR = CSRtoScipySparseCSR(femInterface.GetMassMatrix(sparse=True))
             stiffnessMatrixSparse = femInterface.GetStiffnessMatrix(sparse=True)
             massMatrixSparse = femInterface.GetMassMatrix(sparse=True)
     
@@ -171,9 +168,6 @@ class ObjectFFRFreducedOrderInterface:
             RoundMatrix(self.massMatrixReduced, roundMassMatrix*abs(self.massMatrixReduced).max()) #erase off-diagonal terms for higher efficiency ...
             RoundMatrix(self.stiffnessMatrixReduced, roundStiffnessMatrix*abs(self.stiffnessMatrixReduced).max())
     
-            #new coordinates:
-            #nODE2 = nNodes*3        #non reduced, full coordinates
-            #nODE2reduced = nModes
             self.nModes = self.modeBasis.shape[1]                 #number of columns in self.modeBasis is the number of modes to consider
             self.nNodes = len(nodeArray)                #stored in nNodes x 3 np-array
             self.dim3D = len(nodeArray[0])              #dimension of position, assuming that one node exists ....
@@ -198,7 +192,7 @@ class ObjectFFRFreducedOrderInterface:
     
             #+++++++++++++++++++++++++++++++++++++++++++++++++++++++
             #prepare CMS matrices (some already given):
-            #according to: A. Zwölfer, J. Gerstmayr. The nodal-based floating frame of reference formulation with modal reduction, Acta Mechanica, 2020, submitted.
+            #according to: A. Zwölfer, J. Gerstmayr. The nodal-based floating frame of reference formulation with modal reduction, Acta Mechanica, 2021.
             #\bar x = xRef
             #\tilde \bar x = xRefTilde
             #\bar Theta = inertiaLocal
@@ -341,10 +335,6 @@ class ObjectFFRFreducedOrderInterface:
             loads data into fem (note that existing values are not overwritten!)
         """
         [fileName, fileExtension, mode] = _FileNameToMode(fileName, mode)
-        
-            
-        
-        fileVersion = None
         if mode == 'NPZ':
             with np.load(fileName+fileExtension, allow_pickle=True) as dictData:
                 self.SetWithDictionary(dictData)
@@ -357,8 +347,6 @@ class ObjectFFRFreducedOrderInterface:
             from exudyn.advancedUtilities import LoadDictFromHDF5
             dictData = LoadDictFromHDF5(fileName+fileExtension)
             self.SetWithDictionary(dictData)
-
-        return fileVersion
 
     #the rigid body node and the node of the modal coordinates of the object, for both ways of adding it
     def _AddNodes(self, mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name,
@@ -462,15 +450,7 @@ class ObjectFFRFreducedOrderInterface:
             dampingMatrixMC=[]
 
         massMatrixMC = exu.MatrixContainer()
-        
-        #not needed, as not included in C++ computation until full CMS functionality
-        #factMass = 1.
-        #if UFmassMatrix != 0:
-        #    factMass = 0.
-        #massMatrixMC.SetWithDenseMatrix(factMass*self.massMatrixReduced,useDenseMatrix=False)
-        
         massMatrixMC.SetWithDenseMatrix(self.massMatrixReduced,useDenseMatrix=False)
-        #emptyMC = exu.MatrixContainer()
         return [stiffnessMatrixMC, massMatrixMC, dampingMatrixMC]
 
     #the item numbers of the object and its nodes and load, which both ways of adding return
@@ -1369,6 +1349,17 @@ class _CMSMixin:
                 'fields': fieldMatrix, 'coefficients': coefficients, 'projector': projector}
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def _MaterialRegions(self, material, where):
+        """the regions [(elementSet, material), ...] of a material argument as ComputeMassAndStiffnessMatrices takes it"""
+        if material is None:
+            stored = self.metaData.get('materials', [])
+            if len(stored) == 0:
+                raise ValueError('FEMmodel.' + where + ': no material given and none stored (SetMaterial)')
+            return [(entry['elementSet'] if entry['elementSet'] != '' else None, entry['material']) for entry in stored]
+        if isinstance(material, dict) and 'materialType' not in material:
+            return list(material.items()) #{elementSet: material}
+        return [(None, material)]
+
     def ComputeMassAndStiffnessMatrices(self, material=None, numberOfIntegrationPoints=0, lumpedMass=False,
                                         enforceFullIntegration=False, prestressState=None, meanDilatation=False):
         """the mass and stiffness matrices of the mesh from the elements of one ObjectSolidFEM of all its types, with
@@ -2329,7 +2320,6 @@ class _CMSMixin:
                 return Psi.T @ np.asarray(A @ Psi)
             (Mr, Kr, Gr, K2) = (Project(M), Project(K), Project(G), -Project(Mperp))
             if geometricStiffening:
-                from .stiffening import _GeometricStiffnessMatrices
                 m = Psi.shape[1]
                 Kbar = _GeometricStiffnessMatrices(self.geometricStiffening, m, 'FEMmodel.ComputeCampbellDiagram')
                 K2 = K2 + Kbar[rotationAxis*m:(rotationAxis + 1)*m] #the block of omega_axis^2
