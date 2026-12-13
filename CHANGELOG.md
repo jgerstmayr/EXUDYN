@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 366 | 1.14.369 |
+| 1.14 | Parker | 368 | 1.14.371 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.371** `DOCU` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GetGraphicsData leaves out the sensor traces (#4142)
+  - description: Found in RG4.105 (2026-12-13): the trace lines of visualizationSettings.sensors.traces are added only inside the raytracer and the OpenGL renderer, not to the graphics data, so SC.renderer.GetGraphicsData(), described as what the renderer would draw, has no traces and a test must count pixels of a raytraced image. Either add the trace lines (items \[-1, 0, code\]) or say in the description that they are not included.
+  - **notes:** \`SC.renderer.GetGraphicsData()\` includes the sensor traces of \`visualizationSettings.sensors.traces\` among its lines, each with the item of the sensor that drew it.
+  - date resolved: **2026-12-13 16:19**, date raised: 2026-12-13
+- **1.14.370** `CHECK` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A link check of the minimal build (#4140)
+  - description: setup.py --minimal failed with 23 unresolved symbols (\#4131, RG4.101) and nothing noticed it: the minimal source list of sources.json is not checked when files are added to the full build. A check that the minimal build links - in the release checklist or as an exudev check (the minimal list against the symbols the minimal files need, or a minimal build in a scratch copy) - catches a missing file when it is added.
+  - **notes:** \`exudev minimal\` checks that the minimal source list of sources.json links, in a scratch copy; \`exudev release\` runs it.
+  - date resolved: **2026-12-13 16:19**, date raised: 2026-12-13
 - **1.14.369** `CHANGE` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The icon bar settings in general.iconBar, the settings of the window controls in interactive.controls (#4147)
   - description: Requested by the maintainer 2026-12-13: the top-level groups visualizationSettings.iconBar and visualizationSettings.controls (\#4143, \#4144, not released) add too many top-level groups; they move to general.iconBar and interactive.controls without deprecation. The general.iconBar\* names of 1.14.6 point to general.iconBar and are removed in 2027 instead of 2028. The description of controls.top says that with the contour color bar the column needs about top = 0.5, depending on the aspect ratio and the font sizes. Investigated with it: the controls settings act only when an element is added; a way to move the column of controls live (an offset applied by the renderer, or dragging with the mouse) is proposed.
   - **notes:** The settings of the icon bar are visualizationSettings.general.iconBar and those of the buttons, sliders and labels visualizationSettings.interactive.controls; the former general.iconBarScaling, iconBarFoldDistance, iconBarTimeout, iconBarStartTime and iconBarAndControlsInImages forward to general.iconBar until 2027.

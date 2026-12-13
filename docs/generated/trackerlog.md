@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.369.dev1
+- Exudyn version = 1.14.371.dev1
 - last change = 2026-12-13
 - Number of issues = 4149
-- Number of resolved issues = 4122 (369 in current version)
+- Number of resolved issues = 4124 (371 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,12 +12612,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The SVK tensors as a reference, and the range of BestFit at large interface rotations (#4148)
   - description: Revision1.15 step RG16.17.5 (N4, N5 of FEMredesign.md): the range of the BestFit interface markers measured on the link tests of RG16.17.4; the tensor force of the Saint Venant-Kirchhoff material from RG16.17.3 against ECSW on the same tests, deciding P21 (the tensors as an evaluation of the item for SVK).
-  - date raised: 2026-12-13
-- `DOCU` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` GetGraphicsData leaves out the sensor traces (#4142)
-  - description: Found in RG4.105 (2026-12-13): the trace lines of visualizationSettings.sensors.traces are added only inside the raytracer and the OpenGL renderer, not to the graphics data, so SC.renderer.GetGraphicsData(), described as what the renderer would draw, has no traces and a test must count pixels of a raytraced image. Either add the trace lines (items \[-1, 0, code\]) or say in the description that they are not included.
-  - date raised: 2026-12-13
-- `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` A link check of the minimal build (#4140)
-  - description: setup.py --minimal failed with 23 unresolved symbols (\#4131, RG4.101) and nothing noticed it: the minimal source list of sources.json is not checked when files are added to the full build. A check that the minimal build links - in the release checklist or as an exudev check (the minimal list against the symbols the minimal files need, or a minimal build in a scratch copy) - catches a missing file when it is added.
   - date raised: 2026-12-13
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
   - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.

@@ -9504,3 +9504,51 @@ Done by a sub-agent in a worktree (wt_rg6531, branch rg6531 from v2-dev 877d8d4c
 - Gates (venvP312): build OK; regenerate clean after commit; `runTestSuite.py --parallel` ALL 609 TestModel and 134 mini
   example tests successful, no reference value changed; pytest -q in python/testing 2486 passed, 20 skipped, 0
   failed; `checkAll.py` only the known solver.py `__all__` order. Commit 3b9b3b6b6 on branch rg6531.
+
+<a id="rg4-110"></a>
+### RG4.110 — A link check of the minimal build (2026-12-13, #4140)
+
+Done by a sub-agent in a worktree (wt_rg4112, branch rg4112, venvP314):
+
+- Found: no static check is reliable. The full build's object files reference every item (the minimal build
+  differs by `EXUDYN_MINIMAL_COMPILATION`), so their undefined symbols say nothing about the minimal set, and the
+  C++ symbols cannot be resolved from the sources without the compiler. Only a link proves it. `exudev build
+  --minimal` existed but builds in the repository's build/ and dist/ and installs.
+- Done: `exudev minimal [--env]` copies what setup.py builds from (the files of an sdist: setup.py, pyproject.toml,
+  sources.json, version.txt, README.rst, LICENSE.txt, MANIFEST.in, src, include, libs, python/exudyn,
+  tools/generators) to `tmp/minimalBuild`, builds the wheel there with `EXUDYN_MINIMAL_CPP_FILES=1` and without the
+  fast module, installs nothing, and removes the copy after success (a failed one stays for inspection).
+  `exudev release` runs it after its readiness check. Not in the commit gates: it takes 93 s (copy 1 s, 77 files
+  compiled and linked 90 s). Documented in tools/exudev/README.md, the parser help and WORKFLOW.md §2 (the paragraph
+  on the minimal list: run it by hand after adding a source that a file of the minimal list calls).
+- Check: the minimal build links now (wheel built, 93 s). With src/Graphics/IconBar.cpp removed from the minimal list
+  it fails after 34 s with LNK2001 for `IconBar::DrawIcon`, `Name`, `Tooltip`, `AddIconTextures` and LNK1120, which
+  the quiet output shows; sources.json restored afterwards.
+- Test: test_exudev.py `testMinimalBuildsInAScratchCopyAndReleaseRunsIt` pins the plan (scratch cwd, the minimal
+  and no-fast variables, the copied paths exist, nothing installed, Release calls Minimal).
+- Finding: when the output of exudev is redirected to a file on Windows, a linker message with a non-cp1252
+  character (the German "aufgelöst" of MSVC arrives as U+FFFD) makes the driver's print raise UnicodeEncodeError;
+  with PYTHONIOENCODING=utf-8 or in the console it is fine. The same holds for `exudev build`.
+- Gates (venvP314): build OK; regenerate.py clean; test_exudev.py 25 passed; checkAll as known; the full suite of
+  RG4.112 unaffected (driver change only).
+
+<a id="rg4-112"></a>
+### RG4.112 — The sensor traces in GetGraphicsData (2026-12-13, #4142)
+
+Done by a sub-agent in a worktree (wt_rg4112, branch rg4112, venvP314):
+
+- Found: the trace lines are already built in one place, `Raytracer::SensorTraceLines` (Raytracing.cpp), which
+  OpenGL (`GlfwRenderer::RenderSensorTraces`) and the raytracer call; `MainRenderer::GetGraphicsData` read only the
+  graphics data list of the systems. The lines carried `itemID = -1`.
+- Done: `GetGraphicsData` calls `SensorTraceLines` for the main view and appends its lines to `lines`; each trace line
+  now carries the item ID of the sensor that drew it (position sensor for the trace, vector and triad sensor for
+  their lines), so the item is `[mbs, ItemType.Sensor, sensor]` instead of `[-1, 0, -1]`. The ID is not used for
+  drawing by OpenGL (traces are drawn outside the selection pass) nor by the raytracer (it compares only with the
+  static-object IDs), so the images do not change. No duplicated trace construction. Description of
+  `GetGraphicsData` (definitions/pybindRenderer.py) and revisions.md (*What is new to use*).
+- Test: sensorTraceUserFunctionTest.py counts the lines of each sensor in `GetGraphicsData()` besides the pixels: a
+  trace has stored rows - 1 = 63 lines (listed user sensor; Position sensor without a list; both listed 63 + 63; a
+  listed sensor of 2 values 0), the current velocity vector 1 line of the velocity sensor. Reference value unchanged
+  (0).
+- Gates (venvP314): build OK; regenerate.py clean after commit; runTestSuite.py --parallel 609 + 134 passed, no
+  result changed; pytest in python/testing all passed; checkAll as known.

@@ -101,9 +101,7 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
-  - RG4.110 A link check of the minimal build (#4140)
   - RG4.111 RedrawAndGetImage without a window after journalBearingDemo.py: the items and labels of the start (#4141)
-  - RG4.112 GetGraphicsData leaves out the sensor traces (#4142)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -150,7 +148,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 4 | Implementation problems and bugs |
+| RG4 | OPEN | 2 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -673,17 +671,17 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4139. Maintainer 2026-12-13, against the frame grown to the text of RG4.95: keep the frame size, the text written beyond its border. S. Done 2026-12-13: the frame and background of an element keep its location; a wider text is drawn in full beyond the frame, centered on the element and kept in the window, with a halo in the background color for readability on the scene; rendererControlsTest.py checks the frame and the text extent on a raytraced image. [log](exudynRevisionLog1.15.md#rg4-109) [log](exudynRevisionLog1.15.md#rg4-109)
 
-### **OPEN_RG4.110** A link check of the minimal build (#4140)
+### **CLOSED_RG4.110** A link check of the minimal build (#4140)
 
-Found in RG4.101: the minimal build failed unnoticed. Maintainer 2026-12-13: raise it. S.
+#4140. Found in RG4.101: the minimal build failed unnoticed. Maintainer 2026-12-13: raise it. S. Done 2026-12-13: `exudev minimal` builds the minimal source list in a scratch copy (tmp/minimalBuild, 93 s, nothing installed) and fails at the link on a missing file (checked with IconBar.cpp removed); run by `exudev release`, not in the commit gates. [log](exudynRevisionLog1.15.md#rg4-110)
 
 ### **OPEN_RG4.111** RedrawAndGetImage without a window after journalBearingDemo.py: the items and labels of the start (#4141)
 
 Found in RG4.105 (2026-12-13); reproduction in tmp/staleImage. M.
 
-### **OPEN_RG4.112** GetGraphicsData leaves out the sensor traces (#4142)
+### **CLOSED_RG4.112** GetGraphicsData leaves out the sensor traces (#4142)
 
-Found in RG4.105 (2026-12-13). S.
+#4142. Found in RG4.105 (2026-12-13). S. Done 2026-12-13: GetGraphicsData appends the sensor trace lines of the main view (the one builder SensorTraceLines, shared with OpenGL and the raytracer), each line with the item of its sensor; sensorTraceUserFunctionTest.py counts them. [log](exudynRevisionLog1.15.md#rg4-112)
 
 ## **OPEN_RG5** Performance
 

@@ -75,7 +75,7 @@ def UFlocus(mbs, t, sensorNumbers, factors, configuration):
     e = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.DisplacementLocal, configuration)
     return [e[0]/c, e[1]/c]
 sLocus = mbs.AddSensor(SensorUserFunction(sensorUserFunction=UFlocus, storeInternal=True, name='e/c', componentNames=['x', 'y']))
-state = {'load': F, 'nTarget': 0., 'omega': 0., 'runUpStart': None, 'tLast': 0., 'tClear': 0.}
+state = {'load': F, 'nTarget': 10., 'omega': 0., 'runUpStart': None, 'tLast': 0., 'tClear': 0.}
 def UFstribeck(mbs, t, sensorNumbers, factors, configuration):
     omega = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.Info, configuration)[2]
     torque = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.Torque, configuration)[2]
@@ -255,7 +255,6 @@ if suppress:
 
 SC.renderer.Start()
 SC.renderer.SetModelView(0.045, [0, 0, 0], [0.012, -0.004, 0]) #the bearing between the controls and the scopes
-SC.renderer.DoIdleTasks()
 mbs.SolveDynamic(simulationSettings)
 SC.renderer.DoIdleTasks()
 SC.renderer.Stop()
