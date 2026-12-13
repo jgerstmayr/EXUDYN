@@ -38,11 +38,12 @@ axial motion and the tilting are free. It computes
   torque of section 4 (RG26.3, #4115, `cavitatedShear` for $\kappa$) on the journal and negative on the bearing; no
   moment of a misalignment (the eccentricity is taken normal to the axis of the bearing only);
 - outputs Displacement (eccentricity), DisplacementLocal, Velocity, Distance (smallest film thickness $h_0$),
-  Director1, Force, ForceLocal $[F_r, F_t, 0]$, Torque and Info (section 6); the pressure $p(	heta)$ in
+  Director1, Force, ForceLocal $[F_r, F_t, 0]$, Torque and Info (section 6); the pressure $p(\theta)$ in
   `ExuJournalBearing::MidplanePressure`, in Python `exudyn.cUtilities.JournalBearingPressure`, and
   `exudyn.machines.JournalBearingState` with the steady closed forms;
-- the drawing: a tube for the bearing, a cylinder for the journal, both at their real size and position, and the force
-  arrows of `contact.show.forces`.
+- the drawing: a tube for the bearing, a cylinder for the journal and the force arrows of `contact.show.forces`; with
+  `visualizationSettings.connectors.journalBearings` the gap magnified, the film and the pressure hill (section 8,
+  RG26.5, #4117).
 
 The examples built on it, in Python: the friction torque of the film, the mixed friction (a second bearing object
 without viscosity with a bore smaller by the asperity height, plus the solid friction as a load), a 2D section of the
@@ -223,23 +224,31 @@ film (thermohydrodynamic, THD) are of the advanced bearing.
 
 ## 8. The drawing (B4): 3D objects
 
-The real clearance (R/1000) is invisible; the drawing of `VObjectJournalBearing` shows the gap and the pressure
-magnified, in 3D, in the frame of the bearing, from the state of the visualization (as the force arrows now):
+The real clearance (R/1000) is invisible; `VObjectJournalBearing` (with `show`, as all contact items) draws the gap
+and the pressure magnified, in 3D, in the frame of the bearing, from the state of the visualization. The item keeps
+`show` and `color`; the settings are those of all bearings, `visualizationSettings.connectors.journalBearings`
+(decision J5), and can be switched in the visualization settings dialog:
 
-| parameter | type | default | meaning |
+| setting | type | default | meaning |
 |---|---|---|---|
-| `show`, `color` | as now | | |
-| `gapMagnification` | Real ≥ 1 | 1 | the clearance and the eccentricity drawn $k$ times: the journal cylinder at the bearing center $+ k\,\mathbf e$ with the radius $R_B - k c$; $k$ limited so that $R_B - kc \geq 0.3 R_B$. The body graphics of the journal stay where they are - the bearing draws its own journal (decision J5: hide the cylinder of the journal when $k > 1$?) |
-| `showFilm` | bool | False | the oil film as a 3D ring between the journal and the bearing (magnified), its surface colored by the pressure, white or transparent in the cavitated region |
-| `showPressure` | bool | False | the pressure hill: a surface outside the shell at the radius $1.1 R_B + s\,p(\theta, z)$ over the circumference and the length (parabolic over $z$ for the short bearing, constant for the long one), colored by the pressure |
-| `pressureScale` | Real | 0 | $s$ [m/Pa]; 0: automatic, the largest pressure drawn as $0.5 R_B$ |
-| `pressureTiling` | [Index, Index] | [72, 8] | the facets over the circumference and the length |
-| `pressureRange` | [Real, Real] | [0, 0] | the color range [Pa]; [0, 0]: automatic per frame (as `contour.automaticRange`) |
+| `gapMagnification` | float > 0, drawn as at least 1 | 1 | the clearance and the eccentricity drawn $k$ times: the journal cylinder at the bearing center $+ k\,\mathbf e$ with the radius $R_B - k c$; $k$ limited so that $R_B - kc \geq 0.3 R_B$. The body graphics of the journal stay where they are, the user switches them off (J5) |
+| `showFilm` | bool | False | the oil film as a ring between the drawn journal and the bore: its two end faces and the bore, colored by the midplane pressure $p(\theta)$, white in the cavitated half $[\theta_1 + \pi, \theta_1 + 2\pi]$ |
+| `showPressure` | bool | False | the pressure hill over the region of the film $[\theta_1, \theta_1 + \pi]$ and the length, at the radius $1.2 R_B + s\,p(\theta, z)$ - outside the drawn tube, whose outer radius is $1.2 R_B$ - parabolic over $z$ for the short bearing, constant for the long one with its end faces |
+| `pressureScale` | float | 0 | $s$ [m/Pa]; 0: automatic, the largest pressure drawn as $0.5 R_B$ |
+| `pressureTiling` | Index2 | [72, 8] | the facets over the circumference (half of them over the film) and over the length |
+| `pressureRange` | Float2 | [0, 0] | the color range [Pa]; [0, 0]: automatic per frame and bearing, $[\min(0, p_{min}), p_{max}]$ of the sampled midplane pressure |
 
-The colors through `visualizationSettings.contour` (its color bar shows the range), the force arrows as now
-(`contact.show.forces`), the path of the journal center by the sensor traces (C6, section 11). The raytracer gets the
-triangles like any other graphics. A 2D section (the examples) is the special case of a short bearing seen along its
-axis: `showPressure` on a bearing of small length.
+The pressure is `ExuJournalBearing::MidplanePressure` (section 6) at the samples, the region of the film from
+`FilmStart`, both used by the force. The colors are those of the color bar of `visualizationSettings.contour`
+(`EncodeContourColor` with the range of the bearing, so independent of `contour.outputVariable`); if no
+`contour.outputVariable` is selected, the color bar shows the pressure (`GraphicsData::SetItemColorBar`, the ranges of
+several bearings joined - with an automatic range per bearing their colors differ, `pressureRange` makes them
+comparable). The force arrow as before (`contact.show.forces`), at the surface of the drawn journal; the path of the
+journal center by the sensor traces (C6, section 11). With the `forceUserFunction` or an inactive connector there is
+no pressure: the film is white and no hill is drawn. The raytracer gets the triangles like any other graphics. A 2D
+section (the examples) is the special case of a short bearing seen along its axis: the end faces of the film show the
+midplane pressure and the hill its profile. With the defaults the graphics data are those of the drawing before
+(journalBearingDrawingTest.py).
 
 ## 9. The advanced bearing
 

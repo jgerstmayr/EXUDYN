@@ -3272,10 +3272,89 @@ inline void SetDictionary(VSettingsBodies& data, const py::dict& d) {
 }
 
 //! AUTO: read access to structure; converting into dictionary
+inline py::dict GetDictionaryWithTypeInfo(const VSettingsJournalBearings& data) {
+    auto structureDict = py::dict();
+    auto d = py::dict(); //local dict
+    structureDict["structureDescription"] = "Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors and alphaTransparency); the color bar shows the range of the pressure if contour.outputVariable is _None.";
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.gapMagnification;
+    d["type"] = "PFloat";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "the factor k by which the clearance c and the eccentricity are drawn: the journal at the center of the bearing plus k times the eccentricity, with the radius R_B - k c; k is at least 1 and limited so that this radius is at least 0.3 R_B; the body graphics of the journal stay where they are, the user switches them off";
+    structureDict["gapMagnification"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = EPyUtils::ToPythonMember(data.pressureRange);
+    d["type"] = "VectorFloat";
+    d["size"] = std::vector<int>{2};
+    d["description"] = "`[pmin, pmax]` the range of the pressure colors; both 0: automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]";
+    structureDict["pressureRange"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.pressureScale;
+    d["type"] = "UFloat";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "the height s of the pressure hill per pressure; 0: automatic, the largest pressure drawn as 0.5 R_B [SI:m/Pa]";
+    structureDict["pressureScale"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = EPyUtils::ToPythonMember(data.pressureTiling);
+    d["type"] = "IndexArray";
+    d["size"] = std::vector<int>{2};
+    d["description"] = "the number of facets of the film and the pressure hill over the circumference and over the length";
+    structureDict["pressureTiling"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.showFilm;
+    d["type"] = "bool";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region";
+    structureDict["showFilm"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.showPressure;
+    d["type"] = "bool";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius 1.2 R_B + s\\,p(\\theta, z), colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long";
+    structureDict["showPressure"] = d;
+
+    return structureDict;
+}
+
+//! AUTO: read access to structure; converting into dictionary without type info
+inline py::dict GetDictionary(const VSettingsJournalBearings& data) {
+    auto structureDict = py::dict();
+    structureDict["gapMagnification"] = data.gapMagnification;
+    structureDict["pressureRange"] = EPyUtils::ToPythonMember(data.pressureRange);
+    structureDict["pressureScale"] = data.pressureScale;
+    structureDict["pressureTiling"] = EPyUtils::ToPythonMember(data.pressureTiling);
+    structureDict["showFilm"] = data.showFilm;
+    structureDict["showPressure"] = data.showPressure;
+    return structureDict;
+}
+
+//! AUTO: write access to data structure; converting dictionary d into structure
+inline void SetDictionary(VSettingsJournalBearings& data, const py::dict& d) {
+    EPyUtils::FromPython(d["gapMagnification"], data.gapMagnification, EPyUtils::RangeCheck::positive, "VSettingsJournalBearings.gapMagnification");
+    EPyUtils::FromPython(d["pressureRange"], data.pressureRange, "VSettingsJournalBearings.pressureRange");
+    EPyUtils::FromPython(d["pressureScale"], data.pressureScale, EPyUtils::RangeCheck::nonNegative, "VSettingsJournalBearings.pressureScale");
+    EPyUtils::FromPython(d["pressureTiling"], data.pressureTiling, "VSettingsJournalBearings.pressureTiling");
+    EPyUtils::FromPython(d["showFilm"], data.showFilm, "VSettingsJournalBearings.showFilm");
+    EPyUtils::FromPython(d["showPressure"], data.showPressure, "VSettingsJournalBearings.showPressure");
+}
+
+//! AUTO: read access to structure; converting into dictionary
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsConnectors& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
     structureDict["structureDescription"] = "Visualization settings for connectors.";
+    structureDict["journalBearings"] = GetDictionaryWithTypeInfo(data.journalBearings);
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.curveTiling;
@@ -3362,6 +3441,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsConnectors& data) {
 //! AUTO: read access to structure; converting into dictionary without type info
 inline py::dict GetDictionary(const VSettingsConnectors& data) {
     auto structureDict = py::dict();
+    structureDict["journalBearings"] = GetDictionary(data.journalBearings);
     structureDict["curveTiling"] = data.curveTiling;
     structureDict["defaultColor"] = EPyUtils::ToPythonMember(data.defaultColor);
     structureDict["defaultSize"] = data.defaultSize;
@@ -3377,6 +3457,7 @@ inline py::dict GetDictionary(const VSettingsConnectors& data) {
 
 //! AUTO: write access to data structure; converting dictionary d into structure
 inline void SetDictionary(VSettingsConnectors& data, const py::dict& d) {
+    SetDictionary(data.journalBearings, py::cast<py::dict>(d["journalBearings"]));
     EPyUtils::FromPython(d["curveTiling"], data.curveTiling, EPyUtils::RangeCheck::positive, "VSettingsConnectors.curveTiling");
     EPyUtils::FromPython(d["defaultColor"], data.defaultColor, "VSettingsConnectors.defaultColor");
     EPyUtils::FromPython(d["defaultSize"], data.defaultSize, "VSettingsConnectors.defaultSize");

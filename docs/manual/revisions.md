@@ -309,6 +309,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `EccentricityFromSommerfeld`, `AttitudeAngle` (short, long, Guembel) - and `JournalBearingState` collects the state
   of a bearing with the pressure over the circumference, which `exudyn.cUtilities.JournalBearingPressure` computes
   with the function of the item.
+- **The drawing of a journal bearing in 3D** (#4117): `visualizationSettings.connectors.journalBearings` draws the
+  clearance and the eccentricity of `ObjectJournalBearing` magnified (`gapMagnification`), the oil film as a ring
+  colored by the pressure and white where it is cavitated (`showFilm`), and the pressure as a hill outside the bearing
+  (`showPressure`, `pressureScale`, `pressureTiling`), in the colors of `contour`, with the color bar of the pressure
+  in the range `pressureRange` or of the bearing; seen along the axis, a short bearing shows the section of the film
+  with the profile of its pressure. The defaults draw as before; the body graphics of the journal stay at its real
+  position ([journalBearingDrawingTest.py](../../python/TestModels/connectors/journalBearingDrawingTest.py)).
 - **Item handles and parameter IDs** (#3878): the index that the system returns - from `mbs.Add...`, the
   `mbs.Create...` functions, `mbs.Get...Number` and the parameters holding indices - gives access to its item:
   `oMass.mass = 2`, `oSpring.markerNumbers[1].bodyNumber`, `oSpring.visualization.show = False`, `oMass.typeName`,

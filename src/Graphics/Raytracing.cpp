@@ -2319,6 +2319,14 @@ void AddRuler(VisualizationSystemContainerBase* container, GraphicsData& graphic
 	}
 }
 
+const GraphicsData* ItemColorBarData(VisualizationSystemContainerBase* basicVisualizationSystemContainer)
+{
+	if (basicVisualizationSystemContainer->GetVisualizationSettings().contour.outputVariable != OutputVariableType::_None) { return nullptr; }
+	ResizableArray<GraphicsData*>& graphicsDataList = basicVisualizationSystemContainer->GetGraphicsDataList();
+	if (graphicsDataList.NumberOfItems() == 0 || graphicsDataList[0]->GetItemColorBarTitle() == nullptr) { return nullptr; }
+	return graphicsDataList[0];
+}
+
 void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainer,
 	GraphicsData& graphicsData, const RenderStateMachine& stateMachine, bool flushData)
 {
@@ -2475,7 +2483,8 @@ void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basic
 			coordinates && settingsView.window.showMouseCoordinates && !settingsView.camera.useRaytracer, itemID);
 	}
 
-	if (visSettings->contour.advanced.showColorBar && visSettings->contour.outputVariable != OutputVariableType::_None) //draw coordinate system
+	const GraphicsData* itemColorBar = ItemColorBarData(basicVisualizationSystemContainer); //the pressure of journal bearings (#4117)
+	if (visSettings->contour.advanced.showColorBar && (visSettings->contour.outputVariable != OutputVariableType::_None || itemColorBar))
 	{
 		Float3 p0 = basicVisualizationSystemContainer->PixelsToModelViewCoordinates((float)textIndentPixels,
 			(float)height - fontSizeScaled * (fontLargeFactor*1.5f + 1.54f*(3.f + (float)computationMessageNumberOfLines)), //values for compatibility with previous modes
@@ -2486,15 +2495,25 @@ void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basic
 		float minVal = 0;
 		float maxVal = 1;
 		ResizableArray<GraphicsData*>* graphicsDataList = &basicVisualizationSystemContainer->GetGraphicsDataList();
-		if (graphicsDataList)
+		STDstring contourStr;
+		if (itemColorBar)
 		{
-			minVal = graphicsDataList->GetItem(0)->GetContourCurrentMinValue();
-			maxVal = graphicsDataList->GetItem(0)->GetContourCurrentMaxValue();
+			minVal = itemColorBar->GetItemColorBarMinValue();
+			maxVal = itemColorBar->GetItemColorBarMaxValue();
+			contourStr = STDstring(itemColorBar->GetItemColorBarTitle());
 		}
-		STDstring contourStr = STDstring("contour plot: ") + GetOutputVariableTypeString(visSettings->contour.outputVariable) +
-			"\ncomponent=" + EXUstd::ToString(visSettings->contour.outputVariableComponent) +
-			"\nmin=" + EXUstd::Num2String(minVal, visSettings->contour.advanced.colorBarPrecision) + ",max=" + EXUstd::Num2String(maxVal, visSettings->contour.advanced.colorBarPrecision);
-		
+		else
+		{
+			if (graphicsDataList)
+			{
+				minVal = graphicsDataList->GetItem(0)->GetContourCurrentMinValue();
+				maxVal = graphicsDataList->GetItem(0)->GetContourCurrentMaxValue();
+			}
+			contourStr = STDstring("contour plot: ") + GetOutputVariableTypeString(visSettings->contour.outputVariable) +
+				"\ncomponent=" + EXUstd::ToString(visSettings->contour.outputVariableComponent);
+		}
+		contourStr += "\nmin=" + EXUstd::Num2String(minVal, visSettings->contour.advanced.colorBarPrecision) + ",max=" + EXUstd::Num2String(maxVal, visSettings->contour.advanced.colorBarPrecision);
+
 		graphicsData.AddText(p0, textColor, contourStr.c_str(), fontSize,
 			0, 0, itemID);
 		p0 += Float3({ 0.f,-2.5f * dBasic,0.f });

@@ -240,6 +240,29 @@ VSettingsBodies has the following items:
 
 
 
+(sec-vsettingsjournalbearings)=
+### VSettingsJournalBearings
+
+Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors and alphaTransparency); the color bar shows the range of the pressure if contour.outputVariable is _None.
+
+Reached as `SC.visualizationSettings.connectors.journalBearings`.
+
+VSettingsJournalBearings has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `gapMagnification` | PFloat | 1 | the factor $k$ by which the clearance $c$ and the eccentricity are drawn: the journal at the center of the bearing plus $k$ times the eccentricity, with the radius $R_B - k c$; $k$ is at least 1 and limited so that this radius is at least $0.3 R_B$; the body graphics of the journal stay where they are, the user switches them off |
+| `pressureRange` | Float2 | [0.,0.] | `[pmin, pmax]` the range of the pressure colors; both 0: automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa] |
+| `pressureScale` | UFloat | 0 | the height $s$ of the pressure hill per pressure; 0: automatic, the largest pressure drawn as $0.5 R_B$ [SI:m/Pa] |
+| `pressureTiling` | Index2 | [72,8] | the number of facets of the film and the pressure hill over the circumference and over the length |
+| `showFilm` | bool | False | draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region |
+| `showPressure` | bool | False | draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius $1.2 R_B + s\,p(\theta, z)$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long |
+
+
+
 (sec-vsettingsconnectors)=
 ### VSettingsConnectors
 
@@ -254,6 +277,7 @@ VSettingsConnectors has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `journalBearings` | VSettingsJournalBearings |  | visualization settings for journal bearings (ObjectJournalBearing) |
 | `curveTiling` | PInt | 32 | number of segments of a full turn of a space curve drawn by a connector: a winding of a spring, the arc of a rope on a sheave (ObjectConnectorReevingSystemSprings); an arc gets the share of its angle, at least one segment; circles and cylinders take the tilings of general |
 | `defaultColor` | Float4 | [0.2,0.2,1.,1.] | default RGBA color for connectors; 4th value is alpha-transparency |
 | `defaultSize` | float | 0.1 | global connector size; if -1.f, connector size is relative to maxSceneSize |

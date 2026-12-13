@@ -154,6 +154,10 @@ inline float TransformVertexZ_CM(const Float3& in, const Matrix4DF& modelViewMat
 void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainer,
 	GraphicsData& graphicsData, const RenderStateMachine& stateMachine, bool flushData = true);
 
+//! the graphics data (of the first system) whose item color bar is shown, if no contour.outputVariable is selected;
+//! nullptr if none
+const GraphicsData* ItemColorBarData(VisualizationSystemContainerBase* basicVisualizationSystemContainer);
+
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //replacements for GLFW functions, if GLFW not loaded (and then they are not needed)
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

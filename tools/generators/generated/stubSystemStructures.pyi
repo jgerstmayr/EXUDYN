@@ -737,9 +737,29 @@ class VSettingsBodies:
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 
+#information for VSettingsJournalBearings
+class VSettingsJournalBearings:
+    """Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors and alphaTransparency); the color bar shows the range of the pressure if contour.outputVariable is _None."""
+    gapMagnification: float
+    """the factor :math:`k` by which the clearance :math:`c` and the eccentricity are drawn: the journal at the center of the bearing plus :math:`k` times the eccentricity, with the radius :math:`R_B - k c`; :math:`k` is at least 1 and limited so that this radius is at least :math:`0.3 R_B`; the body graphics of the journal stay where they are, the user switches them off."""
+    pressureRange: Tuple[float,float]
+    """``[pmin, pmax]`` the range of the pressure colors; both 0: automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]."""
+    pressureScale: float
+    """the height :math:`s` of the pressure hill per pressure; 0: automatic, the largest pressure drawn as :math:`0.5 R_B` [SI:m/Pa]."""
+    pressureTiling: Tuple[int,int]
+    """the number of facets of the film and the pressure hill over the circumference and over the length."""
+    showFilm: bool
+    """draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region."""
+    showPressure: bool
+    r"""draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius :math:`1.2 R_B + s\,p(\theta, z)`, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long."""
+    def GetDictionary(self) -> dict: ...
+    def SetDictionary(self, d: dict) -> None: ...
+
 #information for VSettingsConnectors
 class VSettingsConnectors:
     """Visualization settings for connectors."""
+    journalBearings: VSettingsJournalBearings
+    """visualization settings for journal bearings (ObjectJournalBearing)."""
     curveTiling: int
     """number of segments of a full turn of a space curve drawn by a connector: a winding of a spring, the arc of a rope on a sheave (ObjectConnectorReevingSystemSprings); an arc gets the share of its angle, at least one segment; circles and cylinders take the tilings of general."""
     defaultColor: Tuple[float,float,float,float]
