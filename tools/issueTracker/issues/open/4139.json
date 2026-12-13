@@ -1,0 +1,13 @@
+{
+  "number": 4139,
+  "title": "A text wider than its control drawn beyond the frame, the frame keeping its size",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "#4124 (RG4.95) draws a text wider than its element on a background and frame grown to the text. The maintainer (2026-12-13) keeps the size of the frame as given: the text is drawn in full, centered on the element, beyond the border of the frame; GUI.md says so.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "file": "src/Graphics/RendererControls.cpp"
+}

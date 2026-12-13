@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.358.dev1
 - last change = 2026-12-13
-- Number of issues = 4138
+- Number of issues = 4141
 - Number of resolved issues = 4111 (358 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` A link check of the minimal build (#4140)
+  - description: setup.py --minimal failed with 23 unresolved symbols (\#4131, RG4.101) and nothing noticed it: the minimal source list of sources.json is not checked when files are added to the full build. A check that the minimal build links - in the release checklist or as an exudev check (the minimal list against the symbols the minimal files need, or a minimal build in a scratch copy) - catches a missing file when it is added.
+  - date raised: 2026-12-13
+- `CHANGE` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
+  - description: \#4124 (RG4.95) draws a text wider than its element on a background and frame grown to the text. The maintainer (2026-12-13) keeps the size of the frame as given: the text is drawn in full, centered on the element, beyond the border of the frame; GUI.md says so.
+  - date raised: 2026-12-13
 - `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` The size of OutputVariableType.Info checked against its component names (#4137)
   - description: The values of Info are written in C++ in the order of the components of the definition (SetNumberOfItems(14) in CObjectJournalBearing.cpp), the names generated from the definition; nothing checks that both have the same length, and a scope falls back silently to Info\[i\] when they differ, while PlotSensor raises. Proposal: the size taken from the generated GetOutputVariableComponentNames in the item, or a check where a sensor or GetObjectOutput evaluates Info (debug build), and a test over all items with Info. Found in the cleanup review of RG26.
   - date raised: 2026-12-13
@@ -12698,6 +12704,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
+  - description: The arrows of contact.show.forces are drawn at the surface of the drawn journal in the direction of the smallest gap, while the force of the film is turned from it by the attitude angle: the arrows miss the axis (maintainer 2026-12-13: the forces seem at the wrong place, too much off the axis). The pressure is normal to the journal, so its resultant passes through the axis. Fix: the arrows on the line of the force through the drawn journal center, meeting at the journal surface on the side of the pressure; the item description and the design note say so. Follows \#4117 (RG26.5).
+  - date raised: 2026-12-13
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
   - date raised: 2026-12-11

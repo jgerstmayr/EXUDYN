@@ -1,0 +1,13 @@
+{
+  "number": 4138,
+  "title": "The force arrows of ObjectJournalBearing on the line through the journal axis",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "The arrows of contact.show.forces are drawn at the surface of the drawn journal in the direction of the smallest gap, while the force of the film is turned from it by the attitude angle: the arrows miss the axis (maintainer 2026-12-13: the forces seem at the wrong place, too much off the axis). The pressure is normal to the journal, so its resultant passes through the axis. Fix: the arrows on the line of the force through the drawn journal center, meeting at the journal surface on the side of the pressure; the item description and the design note say so. Follows #4117 (RG26.5).",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "file": "src/ImplObjects/CObjectJournalBearing.cpp"
+}

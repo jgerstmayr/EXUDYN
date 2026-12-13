@@ -104,6 +104,9 @@ when there is more time; RG14 is done by someone else.
   - RG4.105 Sensor traces of user sensors and other sensors of three values (#4135)
   - RG4.106 The planar journal bearing as the mini example of ObjectJournalBearing (#4136)
   - RG4.107 The size of OutputVariableType.Info checked against its component names (#4137)
+  - RG4.108 The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
+  - RG4.109 A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
+  - RG4.110 A link check of the minimal build (#4140)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -152,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 4 | Implementation problems and bugs |
+| RG4 | OPEN | 7 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -666,6 +669,18 @@ Found in the cleanup review of RG26 (2026-12-13): suggestion D1 of journalBearin
 ### **OPEN_RG4.107** The size of OutputVariableType.Info checked against its component names (#4137)
 
 Found in the cleanup review of RG26 (2026-12-13). S.
+
+### **OPEN_RG4.108** The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
+
+Maintainer 2026-12-13: the forces seem at the wrong place, too much off the axis. Follows RG26.5. S.
+
+### **OPEN_RG4.109** A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
+
+Maintainer 2026-12-13, against the frame grown to the text of RG4.95: keep the frame size, the text written beyond its border. S.
+
+### **OPEN_RG4.110** A link check of the minimal build (#4140)
+
+Found in RG4.101: the minimal build failed unnoticed. Maintainer 2026-12-13: raise it. S.
 
 ## **OPEN_RG5** Performance
 

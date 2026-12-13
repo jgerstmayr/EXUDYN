@@ -1,0 +1,13 @@
+{
+  "number": 4140,
+  "title": "A link check of the minimal build",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "setup.py --minimal failed with 23 unresolved symbols (#4131, RG4.101) and nothing noticed it: the minimal source list of sources.json is not checked when files are added to the full build. A check that the minimal build links - in the release checklist or as an exudev check (the minimal list against the symbols the minimal files need, or a minimal build in a scratch copy) - catches a missing file when it is added.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "file": "sources.json"
+}
