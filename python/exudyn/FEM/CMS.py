@@ -965,14 +965,15 @@ def _InterfaceConstraintMatrix(indices, boundaryNodesList, weightsList, centers,
 
 def _UnitConstraintModes(solve, n, rowsC, firstRow, unit, scale, withoutRigidMotion):
     """the static modes of an averaging interface: unit values of its constraints (the rows from firstRow on of the
-    saddle-point solve of n coordinates and rowsC constraints scaled by scale), the others zero, scaled to the largest
-    displacement 1; withoutRigidMotion: the first interface, whose rigid motion defines the frame, gives its fields only"""
+    saddle-point solve of n coordinates and rowsC constraints scaled by scale), the others zero, scaled together so that
+    their largest displacement has the magnitude 1; withoutRigidMotion: the first interface, whose rigid motion
+    defines the frame, gives its fields only"""
     fUnit = np.zeros((n + rowsC, unit.shape[0]))
     fUnit[n + firstRow:n + firstRow + unit.shape[0], :] = scale*unit
     modes = solve(fUnit)[:n, :] #without the Lagrange multipliers
     if withoutRigidMotion:
         modes = modes[:, 6:]
-    maxDisplacement = np.amax(modes) if modes.shape[1] else 1.
+    maxDisplacement = np.max(np.abs(modes)) if modes.shape[1] else 1. #the largest magnitude, which keeps the signs
     return (1/(maxDisplacement if maxDisplacement != 0 else 1))*modes
 
 def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNodesList, weightsList, centers, nodesPos,
