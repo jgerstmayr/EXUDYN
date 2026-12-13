@@ -828,6 +828,11 @@ def ItemCppHeaders(definition):
             #the names of the components, the default names of the sensor values for the legends (#4115)
             componentNames = OutputVariableComponentNames(definition)
             if len(componentNames) != 0:
+                #the number of components: the C++ of the item checks the size of its values against it at compile time (#4137)
+                for (variableName, names) in componentNames.items():
+                    sList[indexComp] += (space4 + '//! AUTO:  the number of components of the output variable ' + variableName
+                                         + ', one per name of GetOutputVariableComponentNames\n'
+                                         + space4 + 'static constexpr Index numberOfComponents' + variableName + ' = ' + str(len(names)) + ';\n\n')
                 sList[indexComp] += (space4 + '//! AUTO:  the names of the components of an output variable; empty for the others\n'
                                      + space4 + 'virtual StringList GetOutputVariableComponentNames(OutputVariableType variableType) const override\n    {\n')
                 for (variableName, names) in componentNames.items():

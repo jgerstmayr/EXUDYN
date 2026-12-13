@@ -789,7 +789,9 @@ def ItemOutputVariable(outputVariable, description, condition=None, components=N
     e.g. where a user function is given (#2989). components: the components of a vector output,
     a list of (name, description) - the names are the default names of the sensor values for the
     legends (CObject::GetOutputVariableComponentNames, exudyn.types), the descriptions go into
-    the table of the page; for OVInfo they are required (#4115)."""
+    the table of the page; for OVInfo they are required (#4115). Their number is the constant
+    numberOfComponents<variable> of the computational class, which the C++ of the item checks
+    its values against with a static_assert (#4137)."""
 
     if outputVariable.name == 'Info' and not components:
         raise ValueError('ItemOutputVariable(OVInfo): the components (name, description) are required')
