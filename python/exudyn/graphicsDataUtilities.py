@@ -5,7 +5,8 @@
 #           note that specific function for GraphicsData creation now moved into the graphics submodule;
 #           includes functionality like mesh manipulation and some helper functions
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-07-26 (created)
 # Modified: 2024-05-10 (moved primitive functions to graphics)
 #

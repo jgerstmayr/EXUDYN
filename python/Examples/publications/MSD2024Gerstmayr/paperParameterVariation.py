@@ -18,7 +18,8 @@
 #           J. Gerstmayr, Exudyn - a C++-based Python package for flexible multibody systems, Multibody System
 #           Dynamics 60, 533-561 (2024), https://doi.org/10.1007/s11044-023-09937-1
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2026-11-14
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

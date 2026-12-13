@@ -3,7 +3,8 @@
 #
 # Details:  This file shows integration with OpenAI gym by testing a inverted quadruple pendulum example
 #
-# Author:    Johannes Gerstmayr
+# Author:    Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:    Modified by Anthropic Claude Code
 # edited by: Peter Manzl          
 # Date:      2022-05-25
 #

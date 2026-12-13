@@ -4,7 +4,8 @@
 # Details:  The class FEMmodel: its data, storage, matrices and node data; composed of the mixins of the topic files
 #           of exudyn.FEM. The deprecated FEMinterface, its subclass with the earlier names and arguments, is in legacy.py.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

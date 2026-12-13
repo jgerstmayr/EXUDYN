@@ -12,7 +12,8 @@
 #           and the Jacobian of the solver; the initial state, the state written back into mbs (#3113). What
 #           SymbolicSystem refuses.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-26
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

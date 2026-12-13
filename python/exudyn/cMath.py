@@ -7,7 +7,8 @@
 #           their documentation and cMath.pyi); this module takes them and the limits of Exudyn's Real and adds pi and norm. Documented in the
 #           Python-C++ interface, page Exudyn module functions.
 #
-# Authors:  Johannes Gerstmayr
+# Authors:  Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-10
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -5,7 +5,8 @@
 #           has any); the capsules of the collision shapes (#3374) contain the binary STL collision meshes. Skipped if
 #           CommonData_git is not there.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-08
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

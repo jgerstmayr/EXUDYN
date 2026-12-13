@@ -11,7 +11,8 @@
 #           The SolutionViewer shows the von Mises stress (stress modes of the reduced bodies, the stresses of the solid);
 #           the console prints the angle of the upper piece and the bending of the rubber end at the lowest point.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-26
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

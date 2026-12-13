@@ -8,7 +8,8 @@
 *               increments dA = skew(dtheta) A, are analytic; the time derivative of the equations is the same row
 *               times the twists of the frames, [v0, omega0, v1, omega1] with the global angular velocities.
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-10 (generated)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

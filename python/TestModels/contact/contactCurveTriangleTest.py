@@ -8,7 +8,8 @@
 #           a MarkerBeamCurve dropped onto the quad, at rest at the radius minus rho A g/k; (4) the data node of the
 #           wrong size is refused. The result is the number of failed checks plus the rest height of the beam.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-24
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

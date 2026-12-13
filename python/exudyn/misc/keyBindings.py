@@ -13,7 +13,8 @@
 #           GlfwClient.cpp and reports what one of them has and the other does not, which is the
 #           only way the third copy can be kept honest without moving it.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-23
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

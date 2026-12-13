@@ -6,7 +6,8 @@
 *                 of the marker, so that connectors and loads on it act on them
 *               - the formulas of MarkerBodiesRelativeRotationCoordinate, with the frames of the markers
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-12-04
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

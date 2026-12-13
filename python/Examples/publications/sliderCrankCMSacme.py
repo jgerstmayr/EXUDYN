@@ -6,7 +6,8 @@
 #           A. Zwölfer, J. Gerstmayr. The nodal-based floating frame of reference formulation with modal reduction. Acta Mechanica, Vol. 232, pp.  835–851 (2021). 
 #           https://doi.org/10.1007/s00707-020-02886-2
 #
-# Author:   Johannes Gerstmayr, Andreas Zwölfer
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Andreas Zwölfer
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-05-26
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

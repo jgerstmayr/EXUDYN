@@ -5,6 +5,9 @@
 # through the internal exudyn._compiledModule._IconBarImages, without a window: every icon is there, in the order
 # of the bar and then the images of the second layer (#3592), and draws something that stays inside its square with a
 # transparent border.
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import numpy as np

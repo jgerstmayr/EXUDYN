@@ -9,7 +9,8 @@
 #           and gravity by LoadMassProportional; an inactive single element as a view of the mesh; explicit
 #           integration with lumped mass and the mass inverse per body. The result is the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

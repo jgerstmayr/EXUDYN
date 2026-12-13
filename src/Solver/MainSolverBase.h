@@ -2,7 +2,8 @@
 * @class        MainSolverBase
 * @brief        PyBind interface (trampoline) class for CSolverStatic. With this interface, the static solver and its substructures can be accessed via python. NOTE that except from SolveSystem(...), these functions are only intended for experienced users and they need to be handled with care, as unexpected crashes may happen if used inappropriate. Furthermore, the functions have a lot of overhead (performance much lower than internal solver) due to python interfaces, and should thus be used for small systems.
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use       Modified by Anthropic Claude Code
 * @date         2019-07-01 (generated)
 * @date         2020-01-07 (last modfied)
 *

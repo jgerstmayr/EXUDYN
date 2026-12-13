@@ -7,7 +7,8 @@
 #           To make use of this libraries, you need to install openAI gym with 'pip install gym';
 #           For standard machine learning algorithms, install e.g. stable\_baselines3 using 'pip install stable\_baselines3'
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-05-21 (created)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

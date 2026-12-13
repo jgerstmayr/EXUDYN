@@ -23,7 +23,8 @@
 #           and why `EXUDYN_NO_USER_SETTINGS=1` ignores the file completely. The test runners set
 #           that variable, so a stored setting can never move a test result.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-26 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

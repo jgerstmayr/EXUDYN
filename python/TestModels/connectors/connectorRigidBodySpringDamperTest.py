@@ -5,7 +5,8 @@
 #           the RigidBodySpringDamper can be used to model complicance effects in joints where 
 #           one axis undergoes large rotations, and the other rotations are small
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-01-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

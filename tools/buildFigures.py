@@ -16,7 +16,8 @@
 #           python tools/buildFigures.py --check    exit 1 if a chart was changed and not compiled
 #           exudev figures [--all]                  the same, through the driver
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-03
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

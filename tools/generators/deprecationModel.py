@@ -21,7 +21,8 @@
 #           tools/checkUserScripts.py reports the library's deprecations in a user's script. LibraryNotes() gives the
 #           library's deprecations to its documentation, which marks them as the generators mark all others (#3860).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-03
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

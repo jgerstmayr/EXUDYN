@@ -6,7 +6,8 @@
 #           one PreStepUserFunction, and touch by general contact. The dummy needs articulatedDummy.h5 of the repository
 #           CommonData_git beside this one (internal).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-08-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

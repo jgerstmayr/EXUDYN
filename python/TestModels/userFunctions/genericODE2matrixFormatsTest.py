@@ -6,7 +6,8 @@
 #           pulled at the other, as one GenericODE2 on four 1D coordinates. All four combinations give the same
 #           motion, and the static deflection is the one of the springs in series.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -4,7 +4,8 @@
 # Details:  The eigenmodes of the rotor of testData/rotorDiscTest (mass and stiffness matrices from Abaqus) as an
 #           ObjectFFRFreducedOrder, shown one after the other by exudyn.interactive.AnimateModes
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-05-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -2,7 +2,8 @@
 * @brief		Implementation for computational loads;
 *               This file covers implementation parts of loads, specifically python bindings
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2019-12-01 (generated)
 * @pre			...
 *

@@ -15,7 +15,8 @@
 #           to python/logs/tmp/mathFunctions_<platform>_<module>_<implementation>.npz (or --out); EXUDYN_MODULE=fast
 #           evaluates in exudynCPPfast.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-10 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or
 #           modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

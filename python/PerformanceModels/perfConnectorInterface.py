@@ -8,7 +8,8 @@
 #           and explicit. The legacy path these runs were measured against is gone (revision2026b step RG14.2.13);
 #           the measurements are in the log of steps RG14.2.4 to RG14.2.8.1.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

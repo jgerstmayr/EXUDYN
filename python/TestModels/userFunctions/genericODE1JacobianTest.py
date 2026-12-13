@@ -8,7 +8,8 @@
 #           to the accuracy of the differences, and the implicit solver gives the same solution in one Newton
 #           step per time step with both. The result is the final state plus the number of checks that pass.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

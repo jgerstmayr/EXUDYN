@@ -7,7 +7,8 @@
 #           its own bending coefficient) and with mass-proportional damping. The derivative by the coordinates and
 #           the one by the velocities are compared. The result is the number of comparisons that pass.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

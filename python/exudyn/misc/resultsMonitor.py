@@ -19,7 +19,8 @@
 #           This module replaces the 2021 script python/exudyn/resultsMonitor.py, which parsed
 #           sys.argv and started plotting while it was being imported.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2021-01-14 (created as resultsMonitor.py)
 # Date:     2026-09-19 (rewritten as a module with a library function and a CLI)
 #

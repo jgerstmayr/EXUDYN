@@ -5,7 +5,8 @@
 #           for examples and first models, not for design (the values vary with the grade, the treatment and the
 #           temperature); the sections of beams and plates from a material and a section geometry
 #
-# Authors:  Johannes Gerstmayr
+# Authors:  Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

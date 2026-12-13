@@ -7,7 +7,8 @@
 #           Run directly, three robots side by side follow the path of RRT-Connect, the shortened path and the path to the pose of the tool, each with its wall
 #           and table and the planned path of its tool drawn on the ground.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

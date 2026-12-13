@@ -9,7 +9,8 @@
                 - ResizableArray is not designed for classes with dynamically allocated data (or linked date as in ConstSizeVector ) or
                     initalization in constructors. Use array of pointers instead: ResizableArray<SpecialClass*> .
 
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			1997-06-19 (first created)
 * @date			2018-05-01 (refactored)
 * @pre			Indizes of []-operator run from 0 to dataSize-1;

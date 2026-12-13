@@ -10,7 +10,8 @@
 #           stiffening is far off. The full curves are in Examples/ffrfRotorWithDisks.py.
 #           The result is the number of failed checks plus the steady deflection of the reduced body over 1e-4 m.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

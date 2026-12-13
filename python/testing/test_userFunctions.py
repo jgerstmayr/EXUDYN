@@ -21,7 +21,8 @@
 #
 # Usage:    pytest python/testing/test_userFunctions.py
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-26
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

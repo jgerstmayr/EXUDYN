@@ -11,7 +11,8 @@
 # Usage:    pytest python/testing/test_rendererExitCode.py
 #           python python/testing/test_rendererExitCode.py      (with render windows)
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-12
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

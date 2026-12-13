@@ -3,7 +3,8 @@
 #
 # Details:  This file shows reinforcement learning of walking for the quadruped Spot, a kinematic tree on a floating base; needs spotData.h5 of the repository CommonData_git beside this one (internal); by default it shows the trained SAC policy spotReinforcementLearningSAC.zip stored beside this file
 #
-# Author:   Johannes Gerstmayr, Janik Thentie
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Janik Thentie
+# AI-use:   Modified by Anthropic Claude Code
 # 
 # Date:      2025-03-10
 #

@@ -6,7 +6,8 @@
 #           boundary conditions, edge loads and springs of such a mesh. The slopes of a mapped mesh follow from the
 #           derivatives of the map, computed with exu.symbolic; a component of the map may be a plain float.
 #
-# Author:   Johannes Gerstmayr, Michael Pieber (symbolic and numeric mappings)
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Michael Pieber (symbolic and numeric mappings)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2026-01-11 (created)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

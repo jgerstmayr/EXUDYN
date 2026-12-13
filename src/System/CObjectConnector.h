@@ -7,7 +7,8 @@
 *				- specifically, connectors can be spring/dampers (penalty constraint), or real constraints 
 *				- for constraints, use the derived CObjectConstraint class
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2018-05-17 (generated)
 * @pre			...
 *

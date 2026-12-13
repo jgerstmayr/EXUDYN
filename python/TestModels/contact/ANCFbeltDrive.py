@@ -5,7 +5,8 @@
 #           this is an advanced example for a belt drive according to literature; 
 #           note that the belt is very thin in order to avoid bending effects, to make this comparible to analytical results
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2022-01-31
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

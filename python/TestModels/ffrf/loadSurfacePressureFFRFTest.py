@@ -11,7 +11,8 @@
 #           Assemble: Reference and Follower on both floating frame bodies. The result is the number of failed checks
 #           plus the final position of the center of mass of ObjectFFRFreducedOrder in x.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

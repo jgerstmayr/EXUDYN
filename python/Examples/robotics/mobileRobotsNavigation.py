@@ -7,7 +7,8 @@
 #           kinematics of each drive; the contact of the wheels with the ground is not modeled. The floor shows the distance map of the obstacles as texture, the planned paths are drawn with a
 #           sphere at each waypoint, the simulated paths as sensor traces; a matplotlib figure shows the map and the paths.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

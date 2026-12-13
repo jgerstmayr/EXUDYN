@@ -2,7 +2,8 @@
 * @brief        The faces of the solid elements: their nodes, shape functions, the face mass matrix and the forces
 *               of a pressure with their stiffness (#3559, #3916, #3985); docs/dev/internals/solidTetrahedra.md
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-12-08 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

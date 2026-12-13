@@ -2,7 +2,8 @@
 * @brief        The icons of the icon bar (#3026): a small rasterizer with anti-aliased lines, arcs, discs and
 *               polygons by their distance to the pixel center, and one drawing per icon on a 64 x 64 canvas
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-10-19
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

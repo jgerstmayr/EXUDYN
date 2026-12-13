@@ -17,7 +17,8 @@
 #           the relative errors over the number of elements, and the nonlinear solution on 20 x 20 elements with
 #           graphics and the SolutionViewer. The linear case converges to 0.0935, 1 percent above 0.0924.
 #
-# Author:   Michael Pieber
+# Author:   Michael Pieber (Design / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -9,7 +9,8 @@
 #           coordinates, order 2. The modified Newton method gives the same solution as the full one (#3300). The
 #           result is the number of passed checks plus the ODE1 coordinate at the end.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

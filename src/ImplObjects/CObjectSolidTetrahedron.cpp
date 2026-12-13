@@ -4,7 +4,8 @@
 *               those of Solids/SolidKernel.h, which ObjectSolidFEM shares, the single element those of
 *               Solids/SolidSingleElement.h, which ObjectSolidElement shares; here the data node of the history
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-16 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

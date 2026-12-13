@@ -30,7 +30,8 @@
 #   stringIf         additional C++ condition for that text, e.g. '!(var & Body)'
 #   deprecated       Deprecated(since, expires, advice=...) of a value that goes: the note opens its description,
 #                    and each item parameter of the type declares the value in deprecatedValues, which warns
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 from definitionTypes import Deprecated

@@ -5,7 +5,8 @@
 #           and dynamics. Useful Euler parameter and Tait-Bryan angle conversion functions
 #           are included. A class for rigid body inertia creating and transformation is available.
 #
-# Author:   Johannes Gerstmayr, Stefan Holzinger (rotation vector and Tait-Bryan angles)
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting), Stefan Holzinger (rotation vector and Tait-Bryan angles)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-03-10 (created)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

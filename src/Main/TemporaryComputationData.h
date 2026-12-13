@@ -3,7 +3,8 @@
 * @brief		includes temporary storage data for efficient computation
 * @details		Details: 
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2021-11-01 (generated)
 * @pre			...
 *

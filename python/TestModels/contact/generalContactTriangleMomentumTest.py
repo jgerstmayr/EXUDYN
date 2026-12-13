@@ -11,7 +11,8 @@
 #           (angular momentum off by 7e-3 of 0.015). Run directly, the SolutionViewer shows the ball hitting
 #           the plate, with friction.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

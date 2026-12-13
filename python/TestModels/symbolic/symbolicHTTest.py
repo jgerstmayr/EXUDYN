@@ -11,7 +11,8 @@
 #           angles from 3 down to 0, where their limits are taken, and the derivative of the rotation vector (#3185).
 #           exudyn.HT and exudyn.Twist of symbolic arguments, and exudyn.HT times a symbolic point (#3186).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

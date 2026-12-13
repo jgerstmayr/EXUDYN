@@ -16,7 +16,8 @@
 #       bit; the emitter refuses duplicates and anything >= 64. The exception: UserType0 to
 #       UserType3 take the last four bits and move up for a new variable (files and Python use
 #       their names); the bit 39 is free.
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 

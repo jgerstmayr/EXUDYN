@@ -2,7 +2,8 @@
 * @class		ResizableVectorParallelBase
 * @brief		A resizable vector using AVX and multithreading for performance speedup
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2022-07-10
 * @pre			Indizes of []-operator run from 0 to dataSize-1;
 * 				

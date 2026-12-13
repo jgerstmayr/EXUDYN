@@ -7,6 +7,7 @@
 *               - with nDiff being the number of differentiations
 *
 * @author		Joachim Schoeberl; adapted by Gerstmayr Johannes
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2002-10-24 
 * @copyright	This file is adapted from Netgen/NGsolve. See 'LICENSE.txt' for more details.
 * @note			Bug reports, support and further information:

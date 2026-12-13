@@ -8,7 +8,8 @@
 #           import: EXUDYN_RECORD_URDF_REFERENCE=1 pytest <this file> in an environment with the toolbox, pymeshlab and
 #           h5py, then look at the checks of urdfRobotHDF5Test.py
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

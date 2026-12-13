@@ -8,7 +8,8 @@
 #           flatOperations is the number of operations GetFlatProgram() writes; tableOperations those computed by the
 #           table of operations (#3160), the scalar ones and those of vectors and matrices (#3176).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-28
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

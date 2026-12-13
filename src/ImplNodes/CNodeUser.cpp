@@ -2,7 +2,8 @@
 * @brief        CNodeUser implementation: a node whose position and orientation are computed by Python user
 *               functions (#2974); the calls of the user functions are in evaluateUserFunctions.cpp
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-10-18
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

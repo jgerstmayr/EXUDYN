@@ -11,7 +11,8 @@
 #           fails (#3841); the ball rolls on, carried by the mat, with few step reductions. The result is the number
 #           of failed checks plus the position of the ball at the end.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -15,7 +15,8 @@
 # Usage:    python tools/benchmarks/avx2Benchmark.py [--output FILE] [--repeat N] [--quick]
 #           python tools/benchmarks/avx2Benchmark.py --compare FILE1 FILE2 [FILE3 ...]
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-16 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

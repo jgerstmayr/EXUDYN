@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # Created on Fri May 10 08:53:30 2019
-# @author: Johannes Gerstmayr
+# @author: Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# @AI-use: Modified by Anthropic Claude Code
 
 # Issue tracker: the rules. The FILES are issueStore.py - one JSON file per open or recently
 # closed issue in tools/issueTracker/issues/, one per year for the older ones. trackerlog.txt, a

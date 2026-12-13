@@ -17,7 +17,8 @@
 #           for FFFF and CCCC) over the number of elements, and the eigenmodes of CCCC on 16 x 16 elements with
 #           AnimateModes. The first eigenfrequency of CCCC is closer on 2 x 2 than on 4 x 4 elements.
 #
-# Author:   Michael Pieber (test cases extracted from pytest.py of Johannes Gerstmayr)
+# Author:   Michael Pieber (Design / Prompting; test cases extracted from pytest.py of Johannes Gerstmayr)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

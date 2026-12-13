@@ -3,6 +3,9 @@
 #(1) ObjectGenericODE2.forceUserFunction with n coordinates: q and q_t in, n values out - symbolic,
 #    Python computing a list, Python returning a prepared list, Python returning a prepared numpy array
 #(2) LoadCoordinate.loadUserFunction with scalar arguments only: symbolic and Python, the reference without vectors
+#
+#Author:   Johannes Gerstmayr (Maintainer / Prompting)
+#AI-use:   Implemented by Anthropic Claude Code
 import exudyn as exu
 from exudyn.utilities import *
 from exudyn.advancedUtilities import CreateSymbolicUserFunction

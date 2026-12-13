@@ -16,7 +16,8 @@
 #           with 20 000 steps; without it the step size control alone gives 0.1147 to 0.1196. Run directly, the
 #           SolutionViewer shows this drop on ObjectContactSphereSphere with the recommended step size.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

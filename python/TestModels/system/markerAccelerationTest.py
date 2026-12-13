@@ -8,7 +8,8 @@
 #           a_c + alpha x r - omega^2 r, and the ground; a marker on a kinematic tree, computed from its Jacobian and the
 #           derivative of its velocity, against central differences of its velocities.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -8,7 +8,8 @@
 #           is installed; the result does not depend on it: the first eigenfrequencies of the steel box as block meshes
 #           of FEMmodel, Tet4 and Tet10, in kHz, plus the number of failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

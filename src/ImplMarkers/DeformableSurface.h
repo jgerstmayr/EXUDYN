@@ -13,7 +13,8 @@
 *                 r + delta n acts by J_pos + delta J_n, as the rigid surfaces do with their rotation Jacobian
 *               - the neighbours of the patches from the nodes they share at their edges
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-26
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

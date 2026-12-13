@@ -10,7 +10,8 @@
 #           give the same motion. weightingFactors changed after Assemble are taken into account without a new
 #           Assemble. The result is the sum of the displacements of the right marker over the cases.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

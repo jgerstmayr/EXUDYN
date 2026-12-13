@@ -2,7 +2,8 @@
 * @brief		Implementation for computational sensors (collective implementation file for GetSensorValues functions);
 *               This file covers implementation parts of loads, specifically python bindings
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2020-01-24 (generated)
 * @pre			...
 *

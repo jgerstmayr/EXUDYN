@@ -8,7 +8,8 @@
 #           hinged at one end, small amplitude: its period equals the one of the rigid rod,
 #           2*pi*sqrt(2L/(3g)) = 1.638 (lumped: 2.006 with one element, 1.664 with four).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -8,7 +8,8 @@
 #           Every use is counted in exu.diagnostics.deprecation; with exu.special.deprecations.warnOnce = False, every
 #           use also warns, not only the first one of the session (#2804, #2806).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-03
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

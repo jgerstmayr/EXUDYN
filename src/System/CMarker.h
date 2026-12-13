@@ -2,7 +2,8 @@
 * @class        CMarker
 * @brief        A marker is the interface between forces and their application (body, node, etc.) as well as the interface between the Sensor and the sensor position; this means, forces are applied to markers and they know how to apply the force to the body or node
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use       Modified by Anthropic Claude Code
 * @date         2018-05-18 (generated)
 * @date         2019-05-07 (last modfied)
 *

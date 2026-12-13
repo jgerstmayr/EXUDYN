@@ -9,6 +9,9 @@
 # functions to MainSystem.
 #
 # Moved here (#2552); nothing but the location changed.
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 #the subpackage itself exports nothing; import exudyn.misc.<module> directly

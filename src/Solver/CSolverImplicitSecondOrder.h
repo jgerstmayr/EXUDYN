@@ -7,7 +7,8 @@
 *               - in the final version it should include GGL stabilization, Brüls/Arnold implementation of gen-alpha and Lie group integration
 *				- step is solved by nonlinear iteration and Newton's method for accelerations
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2021-01-27 (generated)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

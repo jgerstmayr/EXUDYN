@@ -45,7 +45,8 @@
 #           The short version runs 2 minutes (two disks) and 6 minutes (thick disk); it starts the renderer and prints
 #           the progress of the simulations.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -16,7 +16,8 @@
 #           python tools/regenerate.py --check    the same, but exit non-zero on Tier 1 drift (CI)
 #           python tools/regenerate.py --no-run   only check drift, do not run the generators
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-09 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

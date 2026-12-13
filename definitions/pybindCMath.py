@@ -12,7 +12,8 @@
 #           description", before writing or changing one - what the text may
 #           contain, and how it is checked.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-10
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

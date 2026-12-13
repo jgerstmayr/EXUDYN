@@ -13,6 +13,9 @@
 #   python tools/checkIssues.py            #report
 #   python tools/checkIssues.py --check    #exit 1 when something is wrong (the gate)
 #   python tools/checkIssues.py --contribution BASE   #a contribution changes no number and no version (#3083)
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import argparse
 import io

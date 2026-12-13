@@ -6,7 +6,8 @@
 #           The raytracer has threads of its own, independent of the solver's, so both images are equal and show the
 #           bodies moved. The result is the number of rendered pairs plus the number of errors.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

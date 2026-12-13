@@ -7,7 +7,8 @@
 *                 (ContactPrimitiveForce.h), per length of the curve; the Jacobian numerically
 *               - the data node: the gap, the tangential velocity and the impact velocity of each point (active set)
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-24
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

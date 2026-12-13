@@ -5,7 +5,8 @@
 * 				- a base class for visualization of a object
 *				- all derived classes need to implement drawing functions to work with VisualizationSystem::UpdateGraphicsData
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2020-01-24 (generated)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

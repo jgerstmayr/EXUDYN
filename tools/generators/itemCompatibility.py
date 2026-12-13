@@ -14,6 +14,9 @@
 #
 # Only what is declared is said. A marker whose object is named in its own description (the cable
 # and beam shape markers) and a connector that requests no marker type are not listed.
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import definitionLoader

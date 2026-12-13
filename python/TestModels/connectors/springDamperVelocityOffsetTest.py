@@ -7,7 +7,8 @@
 #           Run directly, the SolutionViewer shows the three masses: the Mass1D (blue, drawn above the others), the mass
 #           point (orange) and the rigid body, which also turns.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-12
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

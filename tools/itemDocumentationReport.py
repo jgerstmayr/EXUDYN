@@ -19,6 +19,9 @@
 # Usage:
 #   python tools/itemDocumentationReport.py                 #the table, as Markdown, to stdout
 #   python tools/itemDocumentationReport.py --summary       #the counts per kind of item only
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import argparse
 import os

@@ -1,7 +1,8 @@
 /** ***********************************************************************************************
 * @brief		Implementation of CSystem: the assembly of the system and its checks (#3202)
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2026-11-01 (split from CSystem.cpp, #3202)
 * @pre			...
 *

@@ -11,7 +11,8 @@
                     - ConstSizeVectorBase has templated available memory 'dataSize' and current length 'numberOfItems'<='dataSize'
                     - Only a portion of the available memory can be used
 
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2018-04-30 (created)
 * @pre			Indizes of []-operator run from 0 to dataSize-1;
 * 				Use ConstSizeVectorBase for small vector sizes (<100; better: <=12)

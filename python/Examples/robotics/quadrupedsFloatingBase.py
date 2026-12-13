@@ -5,7 +5,8 @@
 #           standing on the ground on contact spheres at their feet by their PD control, then lowering the body and rising again. ANYmal comes from
 #           exudyn.robotics.models; Spot needs spotData.h5 of the repository CommonData_git beside this one, without it only ANYmal is simulated. The values of the mass of Spot are assumed, as its URDF has none.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-09
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

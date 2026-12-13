@@ -5,7 +5,8 @@
 #           the particular reason for this test example is the copying of the model as well as load save;
 #           shows reading and writing mbs with dictionaries and export by HDF5 files
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-10-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

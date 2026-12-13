@@ -20,7 +20,8 @@
 #           run would happily stamp 'unknown' into generated sources. Missing the version file is
 #           now a hard, named error.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2026-09-12 (rewritten)
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

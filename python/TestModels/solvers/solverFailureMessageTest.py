@@ -6,7 +6,8 @@
 #           the possible reasons and solutions; an exception from inside the solve - here from a user function -
 #           keeps its type and message and carries the hints as a note (Python 3.11 and later).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-13
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

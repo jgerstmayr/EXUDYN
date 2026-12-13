@@ -17,6 +17,9 @@
 #
 # Usage:
 #   python tools/itemDrawingReport.py           #the table, as Markdown, to stdout
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import glob
 import os

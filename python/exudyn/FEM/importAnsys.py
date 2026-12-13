@@ -5,7 +5,8 @@
 #           and the matrices, nodes and elements of the text exports (the mixin _AnsysImportMixin of FEMmodel and the
 #           readers).
 #
-# Author:   Johannes Gerstmayr; Stefan Holzinger (Ansys import utilities)
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting); Stefan Holzinger (Original co-implementation of the Ansys import utilities)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-03-10 (created as FEM.py), 2026-12-08 (the Ansys import in a file of its own)
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

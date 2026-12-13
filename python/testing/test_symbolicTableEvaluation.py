@@ -7,7 +7,8 @@
 #           as expressions, esym.Jacobian; the operations without derivative raise only where they depend on the
 #           variable; Diff of an expression is the one-pass derivative.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-29 (created)
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or
 #           modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

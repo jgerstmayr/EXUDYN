@@ -4,7 +4,8 @@
 *               elements on the modal coordinates q, with its analytic Jacobian; the element formulas are those of
 *               Solids/SolidKernel.h, which ObjectSolidFEM shares
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-12-12 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

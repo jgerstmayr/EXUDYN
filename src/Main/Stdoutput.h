@@ -3,7 +3,8 @@
 * @brief
 * @details		Details: externals which provide directives for output, error and warning messages
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2019-04-02 (generated)
 * @pre			...
 *

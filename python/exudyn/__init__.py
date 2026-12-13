@@ -3,7 +3,8 @@
 #
 # Details:  Main Python library file for import of C++ module
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-08-14
 # Update:   2022-12-26
 #

@@ -9,7 +9,8 @@
 *                 NodalTemperatures(), EnforceFullIntegration() and UserLawContext(...); what is particular to an object (the data node of
 *                 the tetrahedron, its pressure faces) stays in its .cpp file
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-12-08 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -10,7 +10,8 @@
 #           loop is then computed in the main thread. The positions with 4 threads equal those with 1 thread, also
 #           of a second system, built while the first lives, that takes the spring recordings of the first.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -5,7 +5,8 @@
 #
 # Model:    Cantilever beam with cable elements
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-11-15
 # Update:   2022-03-16: get to run static example again, compared to paper!
 #

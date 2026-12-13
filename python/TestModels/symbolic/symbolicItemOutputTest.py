@@ -10,7 +10,8 @@
 #           constants of the recording, an output of two dimensions is refused, UserFunction.Evaluate needs the mbs.
 #           mbs.systemData.GetTime is read at every call, also in the threads: the step size t - GetTime(StartOfStep).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-25
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -10,7 +10,8 @@
 #           by SetParameterValues, which writes the values into the items; the numpy code of GetFlatProgram takes m1
 #           and k as arguments; a value that is not that of the item is refused.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -12,7 +12,8 @@
 #           goes to build/pytestOutput/<worker>, not into the directory pytest was started from
 #           (#3127). An EXUDYN_OUTPUTDIRECTORY set already is kept; "exudev clean" removes it.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-26
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

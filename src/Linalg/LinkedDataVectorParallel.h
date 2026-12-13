@@ -7,7 +7,8 @@
                 - LinkedDataVectorParallelBase should be used to avoid copying (portions of) vectors for efficient operation on subvectors
                 - does not perform any memory allocation or delete; LinkedDataVectorParallelBase assumes that memory management is done by data which it is linked to
 
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2018-05-04 (created)
 * @pre			Indizes of []-operator run from 0 to dataSize-1;
  				- Use LinkedDataVectorParallelBase for small and large vector sizes

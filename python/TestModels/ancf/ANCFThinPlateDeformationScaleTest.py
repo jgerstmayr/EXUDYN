@@ -9,7 +9,8 @@
 #           surface plus and minus half the thickness along the normal of the scaled slopes.
 #           The result is the number of passed checks plus the drawn edge deflection with the scale 3.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-26
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

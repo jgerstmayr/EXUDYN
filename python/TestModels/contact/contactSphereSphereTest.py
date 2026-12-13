@@ -4,7 +4,8 @@
 # Details:  ObjectContactSphereSphere: a rigid sphere bouncing on a ground sphere, optionally between two of them,
 #           with the impact models and the restitution coefficient of the contact
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2024-11-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

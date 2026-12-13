@@ -18,7 +18,8 @@
 #           rolling disc, whose Jacobians contain dv/dq, also at velocities. The
 #           comparison for each sub-step of RG9.11; the test suite is the test of the Jacobians in the solvers.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-01
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

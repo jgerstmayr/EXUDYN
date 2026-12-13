@@ -2,7 +2,8 @@
 * @brief        CObjectJointUser implementation: a joint whose constraint equations are a Python user function of the
 *               frames of its two rigid markers (#2976)
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-10-24
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

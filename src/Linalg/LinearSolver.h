@@ -2,7 +2,8 @@
 * @brief		Include files and data strcutures linalg solvers (link to Eigen);
 *				this file includes defines for activation of eigen sparse solvers (increases drastically number of include files and dependencies, compile time and size of executable!)
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2019-11-09 (generated)
 * @date			2019-11-09 (last modified)
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

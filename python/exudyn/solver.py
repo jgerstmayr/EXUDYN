@@ -4,7 +4,8 @@
 # Details:  The solver module provides interfaces to static, dynamic and eigenvalue solvers.
 #           Most of the solvers are implemented inside the C++ core.
 #
-# Author:   Johannes Gerstmayr 
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-12-02
 # Notes:    Solver functions are included directly in exudyn and can be used with mbs.SolveStatic(...)
 #

@@ -12,7 +12,8 @@
 #           q = (-tau + (k + kb)*X - kb*b/2 + kLimits*sUpper)/(k + kb + kLimits). The result is the largest error of the
 #           force law plus the final positions of both loads.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-04
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -7,7 +7,8 @@
 #           the prismatic axis accelerates a mass of 2 kg by 0.5 m/s^2, so q1 = 0.25 after 1 s in
 #           every case - as long as the Jacobian column is the global axis.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-29
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

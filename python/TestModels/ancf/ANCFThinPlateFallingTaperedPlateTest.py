@@ -12,7 +12,8 @@
 #           The result is the sum of the coordinates of the displacement of the free corner (L, L) at the end,
 #           divided by L.
 #
-# Author:   Michael Pieber
+# Author:   Michael Pieber (Design / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-06
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

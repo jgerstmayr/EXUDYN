@@ -2,7 +2,8 @@
 * @class        CLoad
 * @brief        A general class to handle loads which are applied to markers
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use       Modified by Anthropic Claude Code
 * @date         2018-05-18 (generated)
 * @date         2019-05-02 (last modfied)
 *

@@ -4,7 +4,8 @@
 # Details:  Test model for cable with contact and friction; test model for ObjectContactFrictionCircleCable2D,
 #           which models frictional contact between 2D ANCF element and circular object, using contact and stick-slip friction;
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2019-08-15 (created)
 # Date:     2022-07-20 (last modified)
 #

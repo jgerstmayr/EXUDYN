@@ -5,7 +5,8 @@
 #           these methods are integrated into the C++ kernel as a larger set of explicit Lie group methods 
 #           and automatically used, if Lie group Nodes are used
 #               
-# Author:   Stefan Holzinger, Johannes Gerstmayr
+# Author:   Stefan Holzinger, Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2020-09-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

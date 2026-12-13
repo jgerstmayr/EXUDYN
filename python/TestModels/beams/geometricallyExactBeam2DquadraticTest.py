@@ -12,7 +12,8 @@
 #           give -0.001827 and -0.001830. Run directly, the SolutionViewer shows the load steps of (2) with 4
 #           elements, the cantilever rolling up into the half circle.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-09-30
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

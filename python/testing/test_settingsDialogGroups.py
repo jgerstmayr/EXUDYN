@@ -8,7 +8,8 @@
 #
 # Usage:    pytest python/testing/test_settingsDialogGroups.py
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-29
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #

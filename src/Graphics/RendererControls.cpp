@@ -2,7 +2,8 @@
 * @brief        The drawing of the buttons, sliders and labels of the render window (#3400) as one list of primitives
 *               in pixels of the window, which OpenGL and the raytracer draw (#4127)
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-12-12
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

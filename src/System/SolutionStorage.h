@@ -7,7 +7,8 @@
 *               stored as it is. Rows are appended until the size limit is reached; then the rows stored are kept and
 *               further ones are not stored. Written by the solver in the main thread, read after the run.
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-25
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 *

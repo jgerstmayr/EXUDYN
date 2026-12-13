@@ -35,6 +35,9 @@
 #   python tools/checkUserScripts.py <folder> --fix                   #rewrite the renamed settings in place (#2813)
 #   python tools/checkUserScripts.py <folder> --run [--timeout 120]   #check, then run each script in a copy (#2713)
 #   exudev scripts <folder> [...]                                     #the same, through the driver
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 import argparse
 import ast

@@ -5,7 +5,8 @@
 *               pointer, so that CMaterial.h and the element kernels stay free of pybind11; the evaluation with its
 *               derivatives, MaterialSolid::UserStress, is in evaluateUserFunctions.cpp.
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-24 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

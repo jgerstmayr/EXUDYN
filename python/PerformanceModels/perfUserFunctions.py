@@ -16,7 +16,8 @@
 #           coordinates. tools/benchmarks/userFunctionPerformance.py compares the runs with a reference version; it
 #           imports this file and solves single runs.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-16
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

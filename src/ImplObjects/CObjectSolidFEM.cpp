@@ -5,7 +5,8 @@
 *               Solids/SolidKernel.h; it gives the parallel loops of the system one task per block of elements of
 *               about equal cost (#3453, #3530, #3531, #4068, #4075)
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-16 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

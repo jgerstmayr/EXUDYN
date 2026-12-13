@@ -6,7 +6,8 @@
 #           against the formula omega = (tr(S) I - R S R^T)^-1 sum w (R X_c) x v_c, which the marker would use.
 #           Run directly: python tools/benchmarks/markerSuperElementRigidStudy.py (about 2 minutes).
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-11-19
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

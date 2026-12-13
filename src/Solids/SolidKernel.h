@@ -5,7 +5,8 @@
 *               (#3453, #3529); the types, shape functions, integration rules and faces in the headers it includes;
 *               docs/dev/internals/solidTetrahedra.md
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-11-16 (created)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

@@ -8,7 +8,8 @@
 #           the frame turning fast, against the numerical one (numericalJacobian = True), with the terms of
 #           dG/dt theta_t. The result is the sum of the coordinates of the end of the shaft plus the failed checks.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-11
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

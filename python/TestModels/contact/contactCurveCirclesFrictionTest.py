@@ -9,7 +9,8 @@
 #           ForceLocal the force on the circle, [-mu*m*g, m*g] while it slides. Run directly, the SolutionViewer shows
 #           the circle sliding, its edges how friction turns it.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-10-07
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

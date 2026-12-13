@@ -6,7 +6,8 @@
                 - use this Vector, e.g. if algorithms need different sized temporary vectors (e.g. element routines)
                 - works similar to ResizableArray, however, dynamic enlargement is not possible (numberOfItems must be set properly)
 
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Original implementation / Maintainer / Prompting)
+* @AI-use		Modified by Anthropic Claude Code
 * @date			2018-05-04
 * @pre			Indizes of []-operator run from 0 to dataSize-1;
 * 				

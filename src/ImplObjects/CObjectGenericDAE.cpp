@@ -2,7 +2,8 @@
 * @brief        CObjectGenericDAE implementation: ODE2, ODE1 and algebraic equations on the coordinates of its nodes,
 *               linear by matrices, nonlinear by user functions (#3143)
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-10-29 (generated)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

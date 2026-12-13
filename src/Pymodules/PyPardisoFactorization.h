@@ -9,7 +9,8 @@
 *				  gives METIS), on top of the defaults of PardisoSolver
 *				- bound by hand in Pybind_manual_classes.cpp as the private class _PardisoFactorization
 *
-* @author		Gerstmayr Johannes
+* @author		Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use		Implemented by Anthropic Claude Code
 * @date			2026-12-09
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.

@@ -7,7 +7,8 @@
 #           side is a symbolic user function; in the stroboscopic section and by the largest Lyapunov exponent and the
 #           0-1 test: period 1 at the excitation frequency 2.3, period 2 at 1.4, chaos at 1.1.
 #
-# Author:   Johannes Gerstmayr
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
 # Date:     2026-12-05
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.

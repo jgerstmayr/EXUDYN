@@ -8,7 +8,8 @@
 *               - the coordinates of the surface: those of the active patches of all points (GetMarkerODE2Coordinates)
 *               - the data node: per point the patch, (u, v), the gap, the tangential velocity, the impact velocity
 *
-* @author       Gerstmayr Johannes
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
 * @date         2026-12-01
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
