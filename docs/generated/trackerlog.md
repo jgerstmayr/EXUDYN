@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.368.dev1
 - last change = 2026-12-13
-- Number of issues = 4148
+- Number of issues = 4149
 - Number of resolved issues = 4121 (368 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The SVK tensors as a reference, and the range of BestFit at large interface rotations (#4148)
+  - description: Revision1.15 step RG16.17.5 (N4, N5 of FEMredesign.md): the range of the BestFit interface markers measured on the link tests of RG16.17.4; the tensor force of the Saint Venant-Kirchhoff material from RG16.17.3 against ECSW on the same tests, deciding P21 (the tensors as an evaluation of the item for SVK).
+  - date raised: 2026-12-13
 - `CHANGE` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The icon bar settings in general.iconBar, the settings of the window controls in interactive.controls (#4147)
   - description: Requested by the maintainer 2026-12-13: the top-level groups visualizationSettings.iconBar and visualizationSettings.controls (\#4143, \#4144, not released) add too many top-level groups; they move to general.iconBar and interactive.controls without deprecation. The general.iconBar\* names of 1.14.6 point to general.iconBar and are removed in 2027 instead of 2028. The description of controls.top says that with the contour color bar the column needs about top = 0.5, depending on the aspect ratio and the font sizes. Investigated with it: the controls settings act only when an element is added; a way to move the column of controls live (an offset applied by the renderer, or dragging with the mouse) is proposed.
   - date raised: 2026-12-13

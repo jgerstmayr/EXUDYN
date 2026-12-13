@@ -2373,9 +2373,9 @@ Done in part 2026-12-12: `ObjectReducedSolidForces` (C++, the sampled elements o
 
 #4107. Found in RG16.17.4. S.
 
-#### **OPEN_RG16.17.5** The SVK tensors as a reference, and the range of BestFit at large interface rotations
+#### **OPEN_RG16.17.5** The SVK tensors as a reference, and the range of BestFit at large interface rotations (#4148)
 
-N4, and N5 against ECSW: the range of BestFit measured on the link tests of RG16.17.4; the tensor force of RG16.17.3 against ECSW on the same tests, deciding P21 (the tensors as an evaluation of the item for SVK). S.
+#4148. N4, and N5 against ECSW: the range of BestFit measured on the link tests of RG16.17.4; the tensor force of RG16.17.3 against ECSW on the same tests, deciding P21 (the tensors as an evaluation of the item for SVK). S.
 
 ## **CLOSED_RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
 
