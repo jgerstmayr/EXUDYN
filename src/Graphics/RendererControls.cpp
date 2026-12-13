@@ -58,30 +58,24 @@ namespace RendererControls
 			Index nCharacters = 0;
 			for (unsigned char c : text) { if ((c & 0xC0) != 0x80) { nCharacters++; } } //UTF-8: the bytes that start a character
 			float textWidth = scale * (float)font.characterWidth * (float)nCharacters;
-			//a text wider than the element is drawn in full: the background grows to it, inside the window; the mouse acts on
-			//the location of the element (#4124)
-			float bx0 = x0, bx1 = x1;
-			float margin = 0.25f * fontPixels;
-			if (textWidth + 2.f * margin > x1 - x0)
-			{
-				bx0 = 0.5f * (x0 + x1 - textWidth) - margin;
-				bx1 = bx0 + textWidth + 2.f * margin;
-				float shift = (bx1 > (float)width) ? (float)width - bx1 : 0.f;
-				if (bx0 + shift < 0.f) { shift = -bx0; }
-				bx0 += shift; bx1 += shift;
-			}
+			//the text is centered on the element and drawn in full: a text wider than the element runs beyond its frame,
+			//shifted into the window if it would leave it; the frame and the mouse area are the location (#4124, #4139)
+			float textX = 0.5f * (x0 + x1 - textWidth);
+			if (textX + textWidth > (float)width) { textX = (float)width - textWidth; }
+			if (textX < 0.f) { textX = 0.f; }
+			bool beyondFrame = textX < x0 || textX + textWidth > x1;
 
 			const Float4& back = control.backgroundColor;
 			bool isButton = control.type == ControlType::Button;
 			bool isSlider = control.type == ControlType::Slider;
 			float shade = (control.pressed || (isButton && control.toggle && control.state != 0.)) ? 0.75f : 1.f; //pressed or switched on
-			Rectangle(bx0, y0, bx1, y1, Float4({ shade * back[0], shade * back[1], shade * back[2], back[3] }));
+			Rectangle(x0, y0, x1, y1, Float4({ shade * back[0], shade * back[1], shade * back[2], back[3] }));
 			//the frame: the outer pixels of the background, as four rectangles that do not overlap
 			Float4 frame({ 0.45f * back[0], 0.45f * back[1], 0.45f * back[2], EXUstd::Minimum(1.f, back[3] + 0.2f) });
-			Rectangle(bx0, y0, bx1, y0 + 1.f, frame);
-			Rectangle(bx0, y1 - 1.f, bx1, y1, frame);
-			Rectangle(bx0, y0 + 1.f, bx0 + 1.f, y1 - 1.f, frame);
-			Rectangle(bx1 - 1.f, y0 + 1.f, bx1, y1 - 1.f, frame);
+			Rectangle(x0, y0, x1, y0 + 1.f, frame);
+			Rectangle(x0, y1 - 1.f, x1, y1, frame);
+			Rectangle(x0, y0 + 1.f, x0 + 1.f, y1 - 1.f, frame);
+			Rectangle(x1 - 1.f, y0 + 1.f, x1, y1 - 1.f, frame);
 
 			float textCenterY = 0.5f * (y0 + y1);
 			if (isSlider) //the track and the knob, in the location of the element
@@ -99,7 +93,16 @@ namespace RendererControls
 
 			if (nCharacters) //the bottom left of the cell of the first character, so that the capitals are centered at textCenterY
 			{
-				graphics.AddText(Float2({ 0.5f * (bx0 + bx1 - textWidth), H - (textCenterY + scale * capMiddle) }), text, control.color, fontPixels);
+				Float2 position({ textX, H - (textCenterY + scale * capMiddle) });
+				if (beyondFrame) //a halo in the background color, so that the text is readable on the scene outside the frame
+				{
+					float d = EXUstd::Maximum(1.f, std::round(fontPixels / 16.f));
+					for (float dx : { -d, 0.f, d }) for (float dy : { -d, 0.f, d })
+					{
+						if (dx != 0.f || dy != 0.f) { graphics.AddText(Float2({ position[0] + dx, position[1] + dy }), text, back, fontPixels); }
+					}
+				}
+				graphics.AddText(position, text, control.color, fontPixels);
 			}
 		}
 	}
