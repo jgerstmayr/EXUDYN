@@ -2,12 +2,16 @@
   "number": 4139,
   "title": "A text wider than its control drawn beyond the frame, the frame keeping its size",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "#4124 (RG4.95) draws a text wider than its element on a background and frame grown to the text. The maintainer (2026-12-13) keeps the size of the frame as given: the text is drawn in full, centered on the element, beyond the border of the frame; GUI.md says so.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "src/Graphics/RendererControls.cpp"
+  "dateResolved": "2026-12-13 09:12",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/RendererControls.cpp",
+  "releaseNotes": "A text wider than its button, slider or label is drawn in full beyond the frame, which keeps the size given by the location, with a thin halo in the background color so that it stays readable on the scene.",
+  "resolvedInVersion": "1.14.363"
 }

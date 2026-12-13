@@ -2,11 +2,15 @@
   "number": 4135,
   "title": "Sensor traces of user sensors and other sensors of three values",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "visualizationSettings.sensors.traces draws a trace only for sensors of OutputVariableType.Position (GetSensorsPositionsVectorsLists); a SensorUserFunction has the type _None and is never drawn, so decision C6 of the journal bearing (a sensor user function can magnify the trace) does not hold, and journalBearingDemo.py draws the path of the magnified journal center by a graphicsDataUserFunction. Proposal: a trace accepts any sensor listed in positionSensors whose stored rows have 3 values; the empty list keeps the Position sensors only. A test with a user sensor that magnifies a point, and the demo drawing its path by the trace. Found in the cleanup review of RG26.",
   "dateRaised": "2026-12-13",
-  "deadline": "2027-06-11"
+  "deadline": "2027-06-11",
+  "dateResolved": "2026-12-13 09:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A sensor listed in `visualizationSettings.sensors.traces.listOfPositionSensors` is drawn as a trace whatever its type if it stores three values, so a `SensorUserFunction` can draw e.g. a path magnified about a reference point.",
+  "resolvedInVersion": "1.14.361"
 }

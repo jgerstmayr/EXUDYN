@@ -101,9 +101,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
-  - RG4.105 Sensor traces of user sensors and other sensors of three values (#4135)
-  - RG4.107 The size of OutputVariableType.Info checked against its component names (#4137)
-  - RG4.109 A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
   - RG4.110 A link check of the minimal build (#4140)
   - RG4.111 RedrawAndGetImage without a window after journalBearingDemo.py: the items and labels of the start (#4141)
   - RG4.112 GetGraphicsData leaves out the sensor traces (#4142)
@@ -155,7 +152,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 7 | Implementation problems and bugs |
+| RG4 | OPEN | 4 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -658,25 +655,25 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4134. The 1 s solver timeout of the runner cuts the steady run short; the window before steadyTime is then empty. The same evaluation in ffrfBladedRotor.py. Done 2026-12-13: the steady window before the last stored time in ffrfRotorWithDisks.py and ffrfBladedRotor.py; the same tables for a complete run, no failure in runTestExamples.py. [log](exudynRevisionLog1.15.md#rg4-104)
 
-### **OPEN_RG4.105** Sensor traces of user sensors and other sensors of three values (#4135)
+### **CLOSED_RG4.105** Sensor traces of user sensors and other sensors of three values (#4135)
 
-Found in the cleanup review of RG26 (2026-12-13): decision C6 assumed a user sensor could magnify the trace; traces draw Position sensors only. M.
+#4135. Found in the cleanup review of RG26 (2026-12-13): decision C6 assumed a user sensor could magnify the trace; traces draw Position sensors only. M. Done 2026-12-13: a listed sensor of any type with 3 values is drawn as a trace (the empty list keeps the Position sensors); journalBearingDemo.py draws the journal path as the trace of a user sensor, the same picture; sensorTraceUserFunctionTest.py. [log](exudynRevisionLog1.15.md#rg4-105)
 
 ### **CLOSED_RG4.106** The planar journal bearing as the mini example of ObjectJournalBearing (#4136)
 
 #4136. Found in the cleanup review of RG26 (2026-12-13): suggestion D1 of journalBearing.md section 11, not decided. S. Done 2026-12-13: the mini example as the planar journal (ObjectRigidBody2D with MarkerBodyRigid), a sentence in the overall description, D1 decided in the design note; reference -8.02141824739392e-05 -> -8.021494411272222e-05. [log](exudynRevisionLog1.15.md#rg4-106)
 
-### **OPEN_RG4.107** The size of OutputVariableType.Info checked against its component names (#4137)
+### **CLOSED_RG4.107** The size of OutputVariableType.Info checked against its component names (#4137)
 
-Found in the cleanup review of RG26 (2026-12-13). S.
+#4137. Found in the cleanup review of RG26 (2026-12-13). S. Done 2026-12-13: the generated constant numberOfComponentsInfo, against which the journal bearing static_asserts its Info values; test_inspectOutputVariables.py compares the length of every output with component names to the names. [log](exudynRevisionLog1.15.md#rg4-107)
 
 ### **CLOSED_RG4.108** The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
 
 #4138. Maintainer 2026-12-13: the forces seem at the wrong place, too much off the axis. Follows RG26.5. S. Done 2026-12-13: the force arrows on the line of the force through the drawn journal axis, meeting at the journal surface on the side of the pressure; checked on raytraced images, journalBearingDrawingTest 27.2682 -> 29.2682. [log](exudynRevisionLog1.15.md#rg4-108)
 
-### **OPEN_RG4.109** A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
+### **CLOSED_RG4.109** A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
 
-Maintainer 2026-12-13, against the frame grown to the text of RG4.95: keep the frame size, the text written beyond its border. S.
+#4139. Maintainer 2026-12-13, against the frame grown to the text of RG4.95: keep the frame size, the text written beyond its border. S. Done 2026-12-13: the frame and background of an element keep its location; a wider text is drawn in full beyond the frame, centered on the element and kept in the window, with a halo in the background color for readability on the scene; rendererControlsTest.py checks the frame and the text extent on a raytraced image. [log](exudynRevisionLog1.15.md#rg4-109) [log](exudynRevisionLog1.15.md#rg4-109)
 
 ### **OPEN_RG4.110** A link check of the minimal build (#4140)
 

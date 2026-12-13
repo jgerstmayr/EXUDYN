@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 357 | 1.14.360 |
+| 1.14 | Parker | 360 | 1.14.363 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,17 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.363** `CHANGE` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
+  - description: \#4124 (RG4.95) draws a text wider than its element on a background and frame grown to the text. The maintainer (2026-12-13) keeps the size of the frame as given: the text is drawn in full, centered on the element, beyond the border of the frame; GUI.md says so.
+  - **notes:** A text wider than its button, slider or label is drawn in full beyond the frame, which keeps the size given by the location, with a thin halo in the background color so that it stays readable on the scene.
+  - date resolved: **2026-12-13 09:12**, date raised: 2026-12-13
+- **1.14.362** `CHECK` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The size of OutputVariableType.Info checked against its component names (#4137)
+  - description: The values of Info are written in C++ in the order of the components of the definition (SetNumberOfItems(14) in CObjectJournalBearing.cpp), the names generated from the definition; nothing checks that both have the same length, and a scope falls back silently to Info\[i\] when they differ, while PlotSensor raises. Proposal: the size taken from the generated GetOutputVariableComponentNames in the item, or a check where a sensor or GetObjectOutput evaluates Info (debug build), and a test over all items with Info. Found in the cleanup review of RG26.
+  - date resolved: **2026-12-13 09:12**, date raised: 2026-12-13
+- **1.14.361** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Sensor traces of user sensors and other sensors of three values (#4135)
+  - description: visualizationSettings.sensors.traces draws a trace only for sensors of OutputVariableType.Position (GetSensorsPositionsVectorsLists); a SensorUserFunction has the type \_None and is never drawn, so decision C6 of the journal bearing (a sensor user function can magnify the trace) does not hold, and journalBearingDemo.py draws the path of the magnified journal center by a graphicsDataUserFunction. Proposal: a trace accepts any sensor listed in positionSensors whose stored rows have 3 values; the empty list keeps the Position sensors only. A test with a user sensor that magnifies a point, and the demo drawing its path by the trace. Found in the cleanup review of RG26.
+  - **notes:** A sensor listed in \`visualizationSettings.sensors.traces.listOfPositionSensors\` is drawn as a trace whatever its type if it stores three values, so a \`SensorUserFunction\` can draw e.g. a path magnified about a reference point.
+  - date resolved: **2026-12-13 09:12**, date raised: 2026-12-13
 - **1.14.360** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The force arrows of ObjectJournalBearing on the line through the journal axis (#4138)
   - description: The arrows of contact.show.forces are drawn at the surface of the drawn journal in the direction of the smallest gap, while the force of the film is turned from it by the attitude angle: the arrows miss the axis (maintainer 2026-12-13: the forces seem at the wrong place, too much off the axis). The pressure is normal to the journal, so its resultant passes through the axis. Fix: the arrows on the line of the force through the drawn journal center, meeting at the journal surface on the side of the pressure; the item description and the design note say so. Follows \#4117 (RG26.5).
   - **notes:** The force arrows of ObjectJournalBearing are drawn on the line of the force through the journal axis.

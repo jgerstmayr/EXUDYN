@@ -9199,3 +9199,78 @@ Done by a sub-agent in a worktree (wt_jb26cleanup, branch jb26cleanup, venvP313)
 - Test: journalBearingDrawingTest.py, the point sums of the defaults (which draw the forces) recorded again, and a check
   of the arrows alone for both models: every point within the arrow radius of the line through the axis, the arrows
   meeting at R - c; 27.2682 -> 29.2682.
+
+<a id="rg4-105"></a>
+### RG4.105 — Sensor traces of user sensors and other sensors of three values (2026-12-13, #4135)
+
+Done by a sub-agent in a worktree:
+
+- Found: `GetSensorsPositionsVectorsLists` (VisualizationSystemContainer.cpp) accepted a trace sensor only if its
+  `OutputVariableType` contains Position; a `SensorUserFunction` has `_None` and was never drawn, also when listed.
+  The vector and triad sensors are read only inside that branch, paired by the index of the list, so a sensor
+  accepted as position gets them as well. The stored rows were already checked for 4 columns (time, x, y, z).
+- Done: a sensor listed in `listOfPositionSensors` is accepted whatever its type, if its rows have 4 columns; without
+  a list the Position sensors only, as before. The descriptions of `listOfPositionSensors` and `showPositionTrace`,
+  introductionBasics.md (traces paragraph), revisions.md (*What is new to use*), the design note journalBearing.md
+  (section 8 and C6 in section 11).
+- Demo: journalBearingDemo.py draws the path of the magnified journal center as the trace of a user sensor
+  `[500 e_x, 500 e_y, zFront]` instead of the `graphicsDataUserFunction` and the path list in PreStep; 'clear path'
+  sets `traces.timeSpan` with the scopes' `timeHistory`. Raytraced images of the old and the new demo at t = 0.05 s
+  and t = 1 s (3000 1/min, damping off) are the same picture: 46 and 55 of 810000 pixels differ, along the path,
+  which the trace draws with every stored row (writePeriod 5e-4) where the old path took points 0.5 % of the
+  clearance apart.
+- Test: sensorTraceUserFunctionTest.py (graphics): a mass point on a circle of 10 mm, a user sensor of the position
+  magnified 20 times; on the raytracer image the listed user sensor is a circle of 160 px (expected 160), without a
+  list only the Position sensor (8 px) and no user trace, both listed 8 px and 160 px, a listed user sensor of 2 values
+  is not drawn, and a velocity vector sensor paired with the user sensor is drawn at the magnified position. The trace
+  lines are not part of `SC.renderer.GetGraphicsData()` (they are added in the raytracer and in OpenGL only), so the
+  test counts pixels instead of lines.
+
+<a id="rg4-107"></a>
+### RG4.107 — The size of Info from the number of its component names in the definition (2026-12-13, #4137)
+
+Done by a sub-agent in a worktree:
+
+- Found: only ObjectJournalBearing has `components` in an `ItemOutputVariable` (Info, 14 names). Its C++ wrote
+  `value.SetNumberOfItems(14)` and `value[0]` ... `value[13]` by hand; a name added to the definition without its value
+  would have given a scope falling back to `Info[i]` and PlotSensor raising, nothing checked it.
+- Done: the generator (itemHeaderEmitter.py) writes, for every output variable with component names,
+  `static constexpr Index numberOfComponents<Variable>` into the computational class, next to the generated
+  `GetOutputVariableComponentNames` (CObjectJournalBearing.h: `numberOfComponentsInfo = 14`). The bearing collects its
+  values in one array `info[]`, `static_assert`s its length against that constant and sizes the output by it - a name
+  forgotten in C++ or a value too many is a compile error, with no cost at run time. The docstring of
+  `ItemOutputVariable` names the constant. A run-time check in the sensor or in `GetObjectOutput` was not needed.
+- Test: test_inspectOutputVariables.py reads every output variable of every MiniExample and now also compares its
+  length with the component names of `exudyn.types` (a 15th name appended there gives "14 values, 15 component
+  names"); a new test asserts that every item with component names has a MiniExample, so the check reaches it.
+- Gates (venvP313): build OK; regenerate.py changes only CObjectJournalBearing.h; runTestSuite.py --parallel: 608 test
+  models and 134 mini examples successful, no reference value changed; pytest all passed; checkAll only the known order of `__all__` in solver.py.
+
+<a id="rg4-109"></a>
+### RG4.109 — A text wider than its element drawn beyond the frame, the frame keeping its size (2026-12-13, #4139)
+
+Done by a sub-agent in a worktree (wt_rg4109, branch rg4109, venvP314):
+- **Found**: since RG4.95 `RendererControls::BuildControls` grew the background and the frame of an element to a text
+  wider than it (text width plus 0.25 of the font size on each side), centered on the element and shifted into the
+  window. The maintainer decided on 2026-12-13 that the frame keeps the size given by the user.
+- **Done**: the background and the frame are drawn at the location of the element only. The text is still drawn in
+  full, centered on the element and shifted into the window if it would leave it (the long label at the left edge
+  starts at x = 0); it runs beyond the frame onto the scene. Vertical position unchanged (centered; of a slider between
+  the top and the knob), the track, the knob and the mouse area are the location as before. **Readability**: a text
+  that runs beyond the frame gets a halo - the text drawn 8 times in the background color of the element (with its
+  alpha), offset by d = max(1, round(fontPixels/16)) pixels in the 8 directions, under the text in its color. Inside the
+  frame the halo is almost invisible (background color on background), outside it is a thin light outline: black text
+  stays readable on the default light scene, on the blue model and on a dark background (looked at on raytraced
+  images, longSliderDark3.png: the slider text over the dark scene background readable). A text that fits gets no halo,
+  so all earlier images are unchanged.
+- **Test**: rendererControlsTest.py, raytraced 640x480: a label 'HEIGHT OF THE MASS IN METERS' at x 192 to 384: the
+  top and bottom rows of the frame are frame color from 192 to 384 and the plain image outside (the grown frame of
+  RG4.95 would fail it); the dark text pixels reach from column 145 to 429, centered on 288 within 2 px. Result
+  unchanged, -0.5.
+- **Check** (raytraced, no window; images in C:/DATA/cpp/ClaudeTemp_nosync/wt_rg4109_out): longLabel.png (a label at
+  the left edge and a button at the right edge with long texts, both kept in the window), longSlider.png (a long slider
+  text and a short one), longSliderDark.png, longSliderDark2.png, longSliderDark3.png (dark scene background).
+- Docs: GUI.md (the bullet on a text wider than its element), `controlLookDescription` of pybindRenderer.py (AddButton,
+  AddSlider, AddLabel), the revisions.md entry of #4124 now describing the text beyond the frame (#4124, #4139).
+- Gates (venvP314): build ok; regenerate clean (only line-ending churn, which git normalizes); runTestSuite --parallel:
+  ALL 608 TestModel and 134 MINI EXAMPLE tests successful; pytest and checkAll see the report.

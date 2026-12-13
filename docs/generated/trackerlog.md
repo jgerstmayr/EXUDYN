@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.360.dev1
+- Exudyn version = 1.14.363.dev1
 - last change = 2026-12-13
 - Number of issues = 4143
-- Number of resolved issues = 4113 (360 in current version)
+- Number of resolved issues = 4116 (363 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12615,15 +12615,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-13
 - `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` A link check of the minimal build (#4140)
   - description: setup.py --minimal failed with 23 unresolved symbols (\#4131, RG4.101) and nothing noticed it: the minimal source list of sources.json is not checked when files are added to the full build. A check that the minimal build links - in the release checklist or as an exudev check (the minimal list against the symbols the minimal files need, or a minimal build in a scratch copy) - catches a missing file when it is added.
-  - date raised: 2026-12-13
-- `CHANGE` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` A text wider than its control drawn beyond the frame, the frame keeping its size (#4139)
-  - description: \#4124 (RG4.95) draws a text wider than its element on a background and frame grown to the text. The maintainer (2026-12-13) keeps the size of the frame as given: the text is drawn in full, centered on the element, beyond the border of the frame; GUI.md says so.
-  - date raised: 2026-12-13
-- `CHECK` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` The size of OutputVariableType.Info checked against its component names (#4137)
-  - description: The values of Info are written in C++ in the order of the components of the definition (SetNumberOfItems(14) in CObjectJournalBearing.cpp), the names generated from the definition; nothing checks that both have the same length, and a scope falls back silently to Info\[i\] when they differ, while PlotSensor raises. Proposal: the size taken from the generated GetOutputVariableComponentNames in the item, or a check where a sensor or GetObjectOutput evaluates Info (debug build), and a test over all items with Info. Found in the cleanup review of RG26.
-  - date raised: 2026-12-13
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Sensor traces of user sensors and other sensors of three values (#4135)
-  - description: visualizationSettings.sensors.traces draws a trace only for sensors of OutputVariableType.Position (GetSensorsPositionsVectorsLists); a SensorUserFunction has the type \_None and is never drawn, so decision C6 of the journal bearing (a sensor user function can magnify the trace) does not hold, and journalBearingDemo.py draws the path of the magnified journal center by a graphicsDataUserFunction. Proposal: a trace accepts any sensor listed in positionSensors whose stored rows have 3 values; the empty list keeps the Position sensors only. A test with a user sensor that magnifies a point, and the demo drawing its path by the trace. Found in the cleanup review of RG26.
   - date raised: 2026-12-13
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
   - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.
