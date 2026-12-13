@@ -246,8 +246,9 @@ in C++):
 - `Maintainer / Prompting`: the maintainer, who prompted Claude Code; a created file has
   `Author: Johannes Gerstmayr (Maintainer / Prompting)`;
 - `Original implementation`: who wrote the file before Claude Code changed it; a changed file of the maintainer has
-  `Johannes Gerstmayr (Original implementation / Maintainer / Prompting)`, a changed file of another author keeps
-  its author line;
+  `Johannes Gerstmayr (Original implementation / Maintainer / Prompting)` and each of his co-authors the role as
+  well, one for names in a row (`M. Pieber, R. Winkler (Original implementation), J. Gerstmayr (...)`); a changed file
+  of another author keeps its author line;
 - `Design / Prompting`: a contributor who designed the file and prompted Claude Code to implement it - the form
   recommended for a contribution made this way, e.g. `Michael Pieber (Design / Prompting)`;
 - `Original co-implementation`: a co-author of the original code, e.g. the importers of `exudyn.FEM`.

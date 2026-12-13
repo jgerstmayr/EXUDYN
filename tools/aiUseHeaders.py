@@ -8,6 +8,8 @@
 #                       AI-use:   Implemented by Anthropic Claude Code
 #             modified: Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 #                       AI-use:   Modified by Anthropic Claude Code
+#           The co-authors of a modified file get '(Original implementation)', shared by names in a
+#           row, or '(Original co-implementation of the X)' where the line says what X they did.
 #           A modified file of another author keeps its author line. In C++ the fields are '* @author'
 #           and '* @AI-use', and the name is written 'Gerstmayr Johannes'. What differs from these
 #           rules (another author, a file derived from an older one, 'Assisted by') is in the table
@@ -67,24 +69,8 @@ KEPT = '='                                      #in the table: the author line s
 exceptions = [
     ('src/Utilities/PortableMath.cpp', None, 'Gerstmayr Johannes (Maintainer / Prompting)',
      'a port of the code of musl and Arm, said in the details'),
-    ('python/exudyn/FEM/__init__.py', None,
-     r'Johannes Gerstmayr (Original implementation / Maintainer / Prompting); Stefan Holzinger (Original '
-     r'co-implementation of the Abaqus and Ansys import utilities); Joachim Schöberl (Original co-implementation of the '
-     r'support for Netgen and NGsolve \cite{Schoeberl1997,NGsolve2014,NGsolve2022} import and eigen computations)',
-     'the co-authors of the original FEM.py'),
-    ('python/exudyn/FEM/importers.py', None, 'Johannes Gerstmayr (Original implementation / Maintainer / Prompting); '
-     'Stefan Holzinger (Original co-implementation of the Abaqus and Ansys import utilities)',
-     'Abaqus and Ansys import co-implemented by Stefan Holzinger'),
-    ('python/exudyn/FEM/importAbaqus.py', None, 'Johannes Gerstmayr (Original implementation / Maintainer / Prompting); '
-     'Stefan Holzinger (Original co-implementation of the Abaqus import utilities)',
-     'Abaqus import co-implemented by Stefan Holzinger'),
-    ('python/exudyn/FEM/importAnsys.py', None, 'Johannes Gerstmayr (Original implementation / Maintainer / Prompting); '
-     'Stefan Holzinger (Original co-implementation of the Ansys import utilities)',
-     'Ansys import co-implemented by Stefan Holzinger'),
-    ('python/exudyn/FEM/ngsolveInterface.py', None,
-     r'Johannes Gerstmayr (Original implementation / Maintainer / Prompting); Joachim Schöberl (Original '
-     r'co-implementation of the support for Netgen and NGsolve \cite{Schoeberl1997,NGsolve2014,NGsolve2022} import and '
-     r'eigen computations)', 'NGsolve interface co-implemented by Joachim Schöberl'),
+    ('python/exudyn/misc/mainSystemExtensions.py', None, 'Johannes Gerstmayr (Original implementation / Maintainer / '
+     'Prompting) and others (see functions)', 'the co-authors named in the functions'),
     ('python/Examples/NGsolveLinearFEM.py', None, 'Johannes Gerstmayr (Original implementation / Maintainer / Prompting), '
      'Joachim Schöberl (Original co-implementation)', 'NGsolve code co-implemented by Joachim Schöberl'),
     ('python/Examples/publications/MSD2024Gerstmayr/*.py', 'modified', None, 'based on the files of the maintainer'),
@@ -247,10 +233,59 @@ def AuthorValue(value, kind, path):
         m = maintainerOnly.match(value)
         return m.group(1) + ' (' + roles[kind] + ')' if m else value
 
-    def WithRoles(m):
-        rest = earlierRoles.sub('', m.group(2) or '')
-        return m.group(1) + ' (' + roles[kind] + ('; ' + rest if rest else '') + ')'
-    return maintainerNamed.sub(WithRoles, value.replace(', Claude-JG', ''))
+    value = value.replace(', Claude-JG', '')
+    if not maintainerNamed.search(value):
+        return value                            #a file of another author keeps its author line
+    #the co-authors of a modified file: '(Original implementation)' after a group of plain names,
+    #'(Original co-implementation of the X)' after a name whose parentheses say what X they did
+    items, separators = SplitAuthors(value)
+    result, group = '', []
+    for item, separator in zip(items, separators + ['']):
+        item = re.sub(r' \(Original implementation\)$', '', item)     #grouped anew, so that a rerun changes nothing
+        m = maintainerNamed.fullmatch(item)
+        if m:
+            rest = earlierRoles.sub('', m.group(2) or '')
+            item = m.group(1) + ' (' + roles[kind] + ('; ' + rest if rest else '') + ')'
+        else:
+            n = re.fullmatch(r'(.*?) \((.*)\)', item)
+            if n and not n.group(2).startswith('Original'):
+                item = n.group(1) + ' (Original co-implementation of ' + ('' if n.group(2).startswith('the ')
+                                                                          else 'the ') + n.group(2) + ')'
+            elif not n:
+                group.append(item + separator)
+                continue
+        if group:                               #the plain names before share one role
+            result += ''.join(g for g in group[:-1]) + GroupEnd(group[-1])
+            group = []
+        result += item + separator
+    if group:
+        result += ''.join(group[:-1]) + GroupEnd(group[-1])
+    return result
+
+
+def GroupEnd(itemWithSeparator):
+    """the last plain name of a group with its role, followed by its separator"""
+    for separator in [', ', '; ', ' and ', ' / ']:
+        if itemWithSeparator.endswith(separator):
+            return itemWithSeparator[:-len(separator)] + ' (Original implementation)' + separator
+    return itemWithSeparator + ' (Original implementation)'
+
+
+def SplitAuthors(value):
+    """the names of an author line and the separators between them (', ', '; ', ' and ', ' / '), outside parentheses"""
+    items, separators, depth, start, k = [], [], 0, 0, 0
+    while k < len(value):
+        depth += (value[k] == '(') - (value[k] == ')')
+        separator = next((s for s in [', ', '; ', ' and ', ' / '] if depth == 0 and value.startswith(s, k)), None)
+        if separator:
+            items.append(value[start:k])
+            separators.append(separator)
+            k += len(separator)
+            start = k
+        else:
+            k += 1
+    items.append(value[start:])
+    return items, separators
 
 
 def InsertedAuthor(lines, path, kind):
