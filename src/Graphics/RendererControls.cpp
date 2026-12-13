@@ -21,7 +21,7 @@
 
 namespace RendererControls
 {
-	void BuildControls(ControlList& controls, Index viewID, Index width, Index height, float fontScaling,
+	void BuildControls(ControlList& controls, Index viewID, Index width, Index height, const Float2& offset, float fontScaling,
 		const BitmapFont& font, ScopePlot::Graphics& graphics)
 	{
 		graphics.Clear();
@@ -52,7 +52,7 @@ namespace RendererControls
 		for (const Control& control : items)
 		{
 			float x0, y0, x1, y1;
-			ControlRectangle(control, width, height, x0, y0, x1, y1);
+			ControlRectangle(control, width, height, offset, x0, y0, x1, y1);
 			STDstring text = DisplayedText(control);
 			float fontPixels = control.fontSize * fontScaling;
 			float scale = fontPixels / (float)font.fontSize;

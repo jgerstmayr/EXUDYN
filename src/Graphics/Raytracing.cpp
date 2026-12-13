@@ -2113,7 +2113,7 @@ ResizableArray<GLLine> triangles6Edges;
 		{
 			ScopePlot::Graphics controlGraphics;
 			RendererControls::BuildControls(basicVisualizationSystemContainer->GetRendererControls(), viewID, width, height,
-				RTS.displayScaling, bitmapFont, controlGraphics);
+				visSettings->interactive.controls.offset, RTS.displayScaling, bitmapFont, controlGraphics);
 			DrawPixelGraphics(controlGraphics, width, height, nearPlaneZ);
 		}
 

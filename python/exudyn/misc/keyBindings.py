@@ -65,6 +65,11 @@ mouseBindings = [
                'and the mouse wheel over a slider moves it by 1/100 of its track (with CTRL 1/1000); '
                'over a button or slider, the mouse does not move or zoom the model',
                'click a button, drag a slider or turn the wheel over it'),
+    KeyBinding('CTRL + left mouse button', 'move buttons and sliders',
+               'hold CTRL and drag any button, slider or label to move all of them together; this sets '
+               'interactive.controls.offset, and a part of them stays inside the window; the element '
+               'itself does not act',
+               'hold CTRL and drag an element'),
     KeyBinding('wheel, left button', 'zoom and move a scope',
                'while the simulation is paused or finished, the mouse wheel over a scope zooms it about the '
                'mouse (with SHIFT only the horizontal axis, with CTRL only the vertical one) and dragging '

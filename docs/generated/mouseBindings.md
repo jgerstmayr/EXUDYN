@@ -8,4 +8,5 @@
 | **right mouse button** | show item dictionary | (short) press and release on an item; opens the edit dialog if it is activated in visualizationSettings |
 | **mouse wheel** | zoom | use the mouse wheel to zoom (on touch screens 'pinch-to-zoom' might work as well) |
 | **left button, wheel** | buttons and sliders | a button acts when released over it, a slider follows the mouse while it is dragged, and the mouse wheel over a slider moves it by 1/100 of its track (with CTRL 1/1000); over a button or slider, the mouse does not move or zoom the model |
+| **CTRL + left mouse button** | move buttons and sliders | hold CTRL and drag any button, slider or label to move all of them together; this sets interactive.controls.offset, and a part of them stays inside the window; the element itself does not act |
 | **wheel, left button** | zoom and move a scope | while the simulation is paused or finished, the mouse wheel over a scope zooms it about the mouse (with SHIFT only the horizontal axis, with CTRL only the vertical one) and dragging with the left mouse button moves its lines; a double click, or the simulation continuing, shows the ranges of its settings again |

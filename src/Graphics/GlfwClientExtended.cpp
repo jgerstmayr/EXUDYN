@@ -1371,33 +1371,46 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 
 namespace
 {
-	//! the value of a slider at the mouse position x
-	Real SliderValueAt(const RendererControls::Control& control, int width, int height, double x)
+	//! the value of a slider at the mouse position x; offset is interactive.controls.offset
+	Real SliderValueAt(const RendererControls::Control& control, int width, int height, const Float2& offset, double x)
 	{
 		float x0, y0, x1, y1, xa, xb, yTrack, knob;
-		RendererControls::ControlRectangle(control, width, height, x0, y0, x1, y1);
+		RendererControls::ControlRectangle(control, width, height, offset, x0, y0, x1, y1);
 		RendererControls::SliderTrack(x0, y0, x1, y1, xa, xb, yTrack, knob);
 		return control.SliderValue(xb > xa ? ((Real)x - xa) / (Real)(xb - xa) : 0.);
 	}
+
+	//! the drag of all elements with CTRL + left mouse button, which writes interactive.controls.offset (#4154)
+	struct ControlsDragState
+	{
+		bool active = false;
+		Index viewID = -1;
+		double mouseX = 0., mouseY = 0.;	//!< the mouse at the press, in pixels from the top left
+		Float2 offset;						//!< the offset at the press
+		Float2 lower, upper;				//!< the range of the offset, so that a part of the elements stays in the window
+	};
+	ControlsDragState controlsDrag;
 }
 
-//! the index of the element at a mouse position in pixels of the frame buffer, the last added on top; -1 for none; the
-//! caller holds the lock of the list
-Index GlfwRenderer::ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y)
+//! the index of the element at a mouse position in pixels of the frame buffer, the last added on top; -1 for none; a
+//! label takes the mouse only withLabels; the caller holds the lock of the list
+Index GlfwRenderer::ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y, bool withLabels)
 {
+	const Float2 offset = visSettings->interactive.controls.offset;
 	for (Index i = (Index)controls.items.size() - 1; i >= 0; i--)
 	{
 		const RendererControls::Control& control = controls.items[i];
-		if (control.view != viewID || control.type == RendererControls::ControlType::Label) { continue; } //a label takes no mouse
+		if (control.view != viewID || (control.type == RendererControls::ControlType::Label && !withLabels)) { continue; }
 		float x0, y0, x1, y1;
-		RendererControls::ControlRectangle(control, width, height, x0, y0, x1, y1);
+		RendererControls::ControlRectangle(control, width, height, offset, x0, y0, x1, y1);
 		if (x >= x0 && x <= x1 && y >= y0 && y <= y1) { return i; }
 	}
 	return -1;
 }
 
 //! a press on an element starts it, the release ends it: a button sends its state when released over it, a slider its
-//! value while it is dragged; true if the mouse acted on an element
+//! value while it is dragged; CTRL + left mouse button over any element drags all elements instead; true if the mouse
+//! acted on an element
 bool GlfwRenderer::ControlsMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods)
 {
 	if (basicVisualizationSystemContainer == nullptr) { return false; }
@@ -1409,8 +1422,37 @@ bool GlfwRenderer::ControlsMouseButton(GLFWwindow* window, Index viewID, int but
 	bool used = false;
 	Index queueID = -1;
 	Real queueState = 0.;
+	if (action == GLFW_RELEASE && controlsDrag.active) //the end of a drag of all elements
+	{
+		controlsDrag.active = false;
+		return true;
+	}
 	EXUstd::WaitAndLockSemaphore(controls.lock);
-	if (action == GLFW_RELEASE)
+	if (action == GLFW_PRESS && button == GLFW_MOUSE_BUTTON_LEFT && (mods & GLFW_MOD_CONTROL) && width > 0 && height > 0
+		&& ControlIndexAt(controls, viewID, width, height, x, y, true) >= 0)
+	{
+		//the range of the offset: at least a margin of the box of the elements of the view stays in the window
+		const float margin = 0.02f;
+		Float2 boxMin({ 1.f, 1.f }), boxMax({ 0.f, 0.f });
+		for (const RendererControls::Control& control : controls.items)
+		{
+			if (control.view != viewID) { continue; }
+			for (Index j = 0; j < 2; j++)
+			{
+				boxMin[j] = EXUstd::Minimum(boxMin[j], (float)EXUstd::Minimum(control.location[0][j], control.location[1][j]));
+				boxMax[j] = EXUstd::Maximum(boxMax[j], (float)EXUstd::Maximum(control.location[0][j], control.location[1][j]));
+			}
+		}
+		controlsDrag.active = true;
+		controlsDrag.viewID = viewID;
+		controlsDrag.mouseX = x;
+		controlsDrag.mouseY = y;
+		controlsDrag.offset = visSettings->interactive.controls.offset;
+		controlsDrag.lower = Float2({ margin - boxMax[0], margin - boxMax[1] });
+		controlsDrag.upper = Float2({ 1.f - margin - boxMin[0], 1.f - margin - boxMin[1] });
+		used = true; //no element acts and the view does not move
+	}
+	else if (action == GLFW_RELEASE)
 	{
 		Index i = controls.Find(controls.activeID);
 		if (i >= 0)
@@ -1440,7 +1482,7 @@ bool GlfwRenderer::ControlsMouseButton(GLFWwindow* window, Index viewID, int but
 				controls.activeID = control.id;
 				if (control.type == RendererControls::ControlType::Slider)
 				{
-					Real value = SliderValueAt(control, width, height, x);
+					Real value = SliderValueAt(control, width, height, visSettings->interactive.controls.offset, x);
 					if (value != control.state) { control.state = value; queueID = control.id; queueState = value; }
 				}
 			}
@@ -1452,16 +1494,30 @@ bool GlfwRenderer::ControlsMouseButton(GLFWwindow* window, Index viewID, int but
 	return used;
 }
 
-//! a slider follows the mouse while it is dragged; true while an element is active, so that the view does not move
+//! a slider follows the mouse while it is dragged, all elements while they are dragged with CTRL; true while an element
+//! is active or the elements are dragged, so that the view does not move
 bool GlfwRenderer::ControlsCursor(GLFWwindow* window, Index viewID)
 {
 	if (basicVisualizationSystemContainer == nullptr) { return false; }
 	RendererControls::ControlList& controls = basicVisualizationSystemContainer->GetRendererControls();
-	if (controls.activeID < 0) { return false; }
+	bool dragAll = controlsDrag.active && controlsDrag.viewID == viewID;
+	if (controls.activeID < 0 && !dragAll) { return false; }
 	int width, height;
 	GetWindowSize(window, width, height);
 	double x, y;
 	IconBarMouse(window, width, height, x, y);
+	if (dragAll) //the offset written into the setting, read by the next frame
+	{
+		if (width > 0 && height > 0)
+		{
+			Float2& offset = visSettings->interactive.controls.offset;
+			offset[0] = EXUstd::Clamp(controlsDrag.offset[0] + (float)((x - controlsDrag.mouseX) / width), controlsDrag.lower[0], controlsDrag.upper[0]);
+			offset[1] = EXUstd::Clamp(controlsDrag.offset[1] + (float)((y - controlsDrag.mouseY) / height), controlsDrag.lower[1], controlsDrag.upper[1]);
+			SetCallBackRefreshSignal();
+		}
+		return true;
+	}
+	const Float2 offset = visSettings->interactive.controls.offset;
 	Index queueID = -1;
 	Real queueState = 0.;
 	EXUstd::WaitAndLockSemaphore(controls.lock);
@@ -1469,7 +1525,7 @@ bool GlfwRenderer::ControlsCursor(GLFWwindow* window, Index viewID)
 	if (i >= 0 && controls.items[i].type == RendererControls::ControlType::Slider)
 	{
 		RendererControls::Control& control = controls.items[i];
-		Real value = SliderValueAt(control, width, height, x);
+		Real value = SliderValueAt(control, width, height, offset, x);
 		if (value != control.state) { control.state = value; queueID = control.id; queueState = value; }
 	}
 	bool active = (i >= 0);
@@ -1512,7 +1568,7 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 	if (basicVisualizationSystemContainer == nullptr || width <= 0 || height <= 0) { return; }
 	static ScopePlot::Graphics controlGraphics;
 	RendererControls::BuildControls(basicVisualizationSystemContainer->GetRendererControls(), viewID, width, height,
-		GetFontScaling(viewID), bitmapFont, controlGraphics);
+		visSettings->interactive.controls.offset, GetFontScaling(viewID), bitmapFont, controlGraphics);
 	if (controlGraphics.items.empty()) { return; }
 
 	glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_LINE_BIT);

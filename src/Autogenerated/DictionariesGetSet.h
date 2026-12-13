@@ -6089,13 +6089,13 @@ inline void SetDictionary(VSettingsExportImages& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.";
+    structureDict["structureDescription"] = "The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the shift of all of them, the look of an element added without it, and the column in which WindowControls places the elements without location.";
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = EPyUtils::ToPythonMember(data.backgroundColor);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{4};
-    d["description"] = "color of an element added without backgroundColor; its alpha value is the transparency";
+    d["description"] = "color of an element added without backgroundColor; its alpha value is the transparency; NOTE: only for elements added afterwards, changing it does not change existing elements";
     structureDict["backgroundColor"] = d;
 
     d = py::dict(); //reset local dict
@@ -6103,7 +6103,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
     d["value"] = data.columnWidth;
     d["type"] = "PReal";
     d["size"] = std::vector<int>{1};
-    d["description"] = "width of the elements in the column of WindowControls, relative to the window width";
+    d["description"] = "width of the elements in the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards";
     structureDict["columnWidth"] = d;
 
     d = py::dict(); //reset local dict
@@ -6111,7 +6111,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
     d["value"] = data.fontSize;
     d["type"] = "PFloat";
     d["size"] = std::vector<int>{1};
-    d["description"] = "size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize";
+    d["description"] = "size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize; NOTE: only for elements added afterwards, changing it does not change existing elements";
     structureDict["fontSize"] = d;
 
     d = py::dict(); //reset local dict
@@ -6119,15 +6119,23 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
     d["value"] = data.left;
     d["type"] = "UReal";
     d["size"] = std::vector<int>{1};
-    d["description"] = "left edge of the column of WindowControls, relative to the window width";
+    d["description"] = "left edge of the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them";
     structureDict["left"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = EPyUtils::ToPythonMember(data.offset);
+    d["type"] = "VectorFloat";
+    d["size"] = std::vector<int>{2};
+    d["description"] = "shift [dx, dy] of all buttons, sliders and labels, relative to the window width and height, dy downwards; added to their locations at every frame, for drawing and for the mouse, while GetControls() gives the locations unchanged; a script or the settings dialog moves the elements with it, and dragging an element with CTRL and the left mouse button sets it";
+    structureDict["offset"] = d;
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.rowGap;
     d["type"] = "UReal";
     d["size"] = std::vector<int>{1};
-    d["description"] = "vertical space between two elements in the column of WindowControls, relative to the window height";
+    d["description"] = "vertical space between two elements in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards";
     structureDict["rowGap"] = d;
 
     d = py::dict(); //reset local dict
@@ -6135,7 +6143,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
     d["value"] = data.rowHeight;
     d["type"] = "PReal";
     d["size"] = std::vector<int>{1};
-    d["description"] = "height of each element in the column of WindowControls, relative to the window height";
+    d["description"] = "height of each element in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards";
     structureDict["rowHeight"] = d;
 
     d = py::dict(); //reset local dict
@@ -6151,7 +6159,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
     d["value"] = EPyUtils::ToPythonMember(data.textColor);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{4};
-    d["description"] = "color of the text of an element added without color";
+    d["description"] = "color of the text of an element added without color; NOTE: only for elements added afterwards, changing it does not change existing elements";
     structureDict["textColor"] = d;
 
     d = py::dict(); //reset local dict
@@ -6159,7 +6167,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
     d["value"] = data.top;
     d["type"] = "UReal";
     d["size"] = std::vector<int>{1};
-    d["description"] = "upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes";
+    d["description"] = "upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them";
     structureDict["top"] = d;
 
     return structureDict;
@@ -6172,6 +6180,7 @@ inline py::dict GetDictionary(const VSettingsControls& data) {
     structureDict["columnWidth"] = data.columnWidth;
     structureDict["fontSize"] = data.fontSize;
     structureDict["left"] = data.left;
+    structureDict["offset"] = EPyUtils::ToPythonMember(data.offset);
     structureDict["rowGap"] = data.rowGap;
     structureDict["rowHeight"] = data.rowHeight;
     structureDict["showInImages"] = data.showInImages;
@@ -6186,6 +6195,7 @@ inline void SetDictionary(VSettingsControls& data, const py::dict& d) {
     EPyUtils::FromPython(d["columnWidth"], data.columnWidth, EPyUtils::RangeCheck::positive, "VSettingsControls.columnWidth");
     EPyUtils::FromPython(d["fontSize"], data.fontSize, EPyUtils::RangeCheck::positive, "VSettingsControls.fontSize");
     EPyUtils::FromPython(d["left"], data.left, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.left");
+    EPyUtils::FromPython(d["offset"], data.offset, "VSettingsControls.offset");
     EPyUtils::FromPython(d["rowGap"], data.rowGap, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.rowGap");
     EPyUtils::FromPython(d["rowHeight"], data.rowHeight, EPyUtils::RangeCheck::positive, "VSettingsControls.rowHeight");
     EPyUtils::FromPython(d["showInImages"], data.showInImages, "VSettingsControls.showInImages");

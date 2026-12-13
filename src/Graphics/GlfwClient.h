@@ -840,7 +840,7 @@ public:
 	static void IconBarZoomToRegion(Index viewID, double x0, double y0, double x1, double y1);
 	static void DrawIconBar(GLFWwindow* window, Index viewID, int width, int height);
 	//! the buttons, sliders and labels of the render window (#3400), see GlfwClientExtended.cpp
-	static Index ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y);
+	static Index ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y, bool withLabels = false);
 	static bool ControlsMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
 	static bool ControlsCursor(GLFWwindow* window, Index viewID);
 	static bool ControlsScroll(GLFWwindow* window, Index viewID, double yoffset);

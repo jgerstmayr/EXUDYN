@@ -1291,6 +1291,13 @@ The development versions after 1.14.6, which lead to 1.15.
   without a window calls the user function of the controls for each label of the view before it draws them (with
   `interactive.controls.showInImages`), so that the labels of `WindowControls` show the state of the image; only a frame of the
   window called them, so such an image showed the texts of the labels when they were added.
+- **Moving the buttons, sliders and labels while the window is open** (#4154): `interactive.controls.offset` `[dx, dy]`,
+  relative to the window, shifts all elements at every frame, in the window, in the raytraced images and for the mouse,
+  so that a script or the settings dialog moves them live; dragging any element with CTRL + left mouse button moves
+  all of them. `GetControls()` gives the locations unchanged. The settings `left`, `top`, `columnWidth`, `rowHeight`,
+  `rowGap`, `fontSize`, `textColor` and `backgroundColor` of `interactive.controls` act only when an element is added,
+  which their descriptions say ({ref}`sec-gui-controls`,
+  [rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
 - **The file headers say where Claude Code wrote or changed a file** (#4018): the C++ and Python files created with
   Claude Code since September 2026 carry `AI-use: Implemented by Anthropic Claude Code`, with the author
   `Johannes Gerstmayr (Maintainer / Prompting)`, the files changed with it `AI-use: Modified by Anthropic Claude
