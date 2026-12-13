@@ -128,6 +128,11 @@ of its material. A contour plot replaces the colors.
   surface keeps the facets of the linear mesh, while the generators place them on the circles. The element and
   surface sets stay, the node sets get the mid nodes of their edges, and the matrices and modes are deleted
   ([femQuadraticElementsTest.py](../../python/TestModels/fem/femQuadraticElementsTest.py)).
+- [`ConvertToTetrahedra`](#sec-fem-femmodel-converttotetrahedra) splits the hexahedra, wedges and pyramids of a mesh
+  into tetrahedra - Hex8, Wedge6 and Pyramid5 into Tet4, Hex20 and Wedge15 into Tet10 -, for a material with a
+  history, which the tetrahedra take; the quadrilaterals are split by their diagonal from the corner of the smallest
+  node number, so that neighbours conform. The element, node and surface sets stay
+  ([femConvertToTetrahedraTest.py](../../python/TestModels/fem/femConvertToTetrahedraTest.py)).
 - [`Merge`](#sec-fem-femmodel-merge): parts meshed separately with matching faces become one mesh - the nodes,
   elements, sets and matrices of the other part are added, and `MergeCoincidentNodes` joins the nodes at the same
   position ([femMergeMeshesTest.py](../../python/TestModels/fem/femMergeMeshesTest.py)).

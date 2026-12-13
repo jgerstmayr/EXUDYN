@@ -98,6 +98,83 @@ _solidElementEdges = {
 _quadraticType = {'Tet4': 'Tet10', 'Hex8': 'Hex20', 'Wedge6': 'Wedge15'}
 _linearType = {quadratic: linear for (linear, quadratic) in _quadraticType.items()}
 
+#the tetrahedra of each type of ConvertToTetrahedra, and the natural coordinates of the corners and of the centroid of
+#the quadratic types (those of exudyn.cFEM.ShapeFunctions), for the new mid nodes
+_tetrahedralType = {'Tet4': 'Tet4', 'Hex8': 'Tet4', 'Wedge6': 'Tet4', 'Pyramid5': 'Tet4',
+                    'Tet10': 'Tet10', 'Hex20': 'Tet10', 'Wedge15': 'Tet10'}
+_naturalCorners = {'Hex20': [[-1,-1,-1], [1,-1,-1], [1,1,-1], [-1,1,-1], [-1,-1,1], [1,-1,1], [1,1,1], [-1,1,1], [0,0,0]],
+                   'Wedge15': [[0,0,-1], [1,0,-1], [0,1,-1], [0,0,1], [1,0,1], [0,1,1], [1/3,1/3,0]]}
+
+def _FaceTriangles(elementType, corners):
+    """the triangles of the faces of the elements of one linear type with the corners (mesh node numbers, m x number
+    of corners): per face of _solidElementFaces an array m x (1 or 2) x 3 of the local corners of its triangles, a
+    quadrilateral split by its diagonal from its corner of the smallest node number, so that two elements sharing the
+    face split it alike"""
+    split = np.array([[[0, 1, 2], [0, 2, 3]], [[1, 2, 3], [1, 3, 0]]]) #the diagonal 0-2, the diagonal 1-3
+    result = []
+    for face in _solidElementFaces[elementType]:
+        face = np.array(_FaceCorners(face))
+        if len(face) == 3:
+            result.append(np.broadcast_to(face, (len(corners), 1, 3)))
+        else:
+            result.append(face[split[np.argmin(corners[:, face], axis=1) % 2]])
+    return result
+
+def _ElementTetrahedra(elementType, elements, positions):
+    """the tetrahedra of the hexahedra, wedges or pyramids elements (mesh node numbers, one type, linear or quadratic) of
+    ConvertToTetrahedra by their local corners, the centroid as the local corner after the last one: each element as
+    the cones from its corner of the smallest node number to the triangles of its faces that do not contain this
+    corner (6 tetrahedra of a hexahedron, 3 of a wedge, 2 of a pyramid), which split the faces at this corner by their
+    diagonals from it; an element for which a tetrahedron of these is not oriented as the element (a strongly
+    distorted element) as the cones from its centroid to the triangles of all its faces; the faces are split as
+    _FaceTriangles splits them, so that the tetrahedra of neighbouring elements conform
+
+    Returns:
+        (tets, owner, centroid): tets the local corners, one row per tetrahedron, owner the row in elements of each,
+        ascending; centroid the rows of the elements split about their centroid
+    """
+    linear = _linearType.get(elementType, elementType)
+    nCorners = _solidElementCorners[elementType]
+    corners = elements[:, :nCorners]
+    faces = [_FaceCorners(face) for face in _solidElementFaces[linear]]
+    triangles = _FaceTriangles(linear, corners)
+    first = np.argmin(corners, axis=1)
+    nTets = None
+    star = None
+    for c in range(nCorners):
+        selected = np.nonzero(first == c)[0]
+        if len(selected) == 0:
+            continue
+        cones = np.concatenate([triangles[f][selected] for f in range(len(faces)) if c not in faces[f]], axis=1)
+        if star is None:
+            nTets = cones.shape[1]
+            star = np.zeros((len(elements), nTets, 4), dtype=int)
+        star[selected] = np.concatenate([np.full(cones.shape[:2] + (1,), c), cones], axis=2)
+    #the centroid split of the elements with a tetrahedron of the star not oriented as the element
+    points = np.concatenate([positions[corners], np.mean(positions[corners], axis=1)[:, None, :]], axis=1)
+    sign = np.where(_PositiveElements(linear, corners, positions), 1., -1.)
+    def Volumes6(tets, rows):
+        p = points[rows[:, None, None], tets] #element, tetrahedron, corner, 3
+        return np.einsum('ijk,ijk->ij', np.cross(p[:, :, 1] - p[:, :, 0], p[:, :, 2] - p[:, :, 0]), p[:, :, 3] - p[:, :, 0])
+    rows = np.arange(len(elements))
+    centroid = np.nonzero(np.any(sign[:, None]*Volumes6(star, rows) <= 0, axis=1))[0]
+    tets = [star.reshape(-1, 4)]
+    owner = [np.repeat(rows, nTets)]
+    if len(centroid):
+        cones = np.concatenate([triangles[f][centroid] for f in range(len(faces))], axis=1)
+        cones = np.concatenate([np.full(cones.shape[:2] + (1,), nCorners), cones], axis=2)
+        bad = np.nonzero(np.any(sign[centroid, None]*Volumes6(cones, centroid) <= 0, axis=1))[0]
+        if len(bad):
+            raise ValueError('FEMmodel.ConvertToTetrahedra: the ' + elementType + ' element ' + str(centroid[bad[0]])
+                             + ' of its list is too distorted to be split into tetrahedra; check the mesh (CheckMesh)')
+        keep = np.ones(len(elements), dtype=bool)
+        keep[centroid] = False
+        tets = [star[keep].reshape(-1, 4), cones.reshape(-1, 4)]
+        owner = [np.repeat(rows[keep], nTets), np.repeat(centroid, cones.shape[1])]
+    (tets, owner) = (np.vstack(tets), np.concatenate(owner))
+    order = np.argsort(owner, kind='stable')
+    return (tets[order], owner[order], centroid)
+
 #the integration points (xi, eta, weight) of the faces of 3, 4, 6 and 8 nodes for the loads on them, those of
 #LoadSurfacePressure (src/Solids/SolidFaces.h): the centre of the flat triangle, the 6 points of degree 4 of Dunavant
 #for the 6-node triangle, 2x2 and 3x3 Gauss points of the quadrilaterals of 4 and 8 nodes
@@ -835,6 +912,178 @@ class _MeshMixin:
         self.VolumeToSurfaceElements()
         self._ClearModes()
         return newEdges
+
+    def ConvertToTetrahedra(self):
+        """split the hexahedra, wedges and pyramids of the mesh into tetrahedra, e.g. for a material with a history
+        (plasticity, viscoelasticity, a user law with a history), which the tetrahedra take: Hex8, Wedge6 and Pyramid5
+        into Tet4, Hex20 and Wedge15 into Tet10, in the node order of Abaqus and positively oriented; the tetrahedra
+        stay. Each element is split into the tetrahedra from its corner of the smallest node number to the faces that
+        do not contain it - 6 per hexahedron, 3 per wedge, 2 per pyramid -, and a quadrilateral face by its diagonal from
+        its corner of the smallest node number, so that the tetrahedra of neighbouring elements share their faces in
+        any conforming mesh (Dompierre et al., How to subdivide pyramids, prisms and hexahedra into tetrahedra, 1999);
+        a strongly distorted element, for which one of these tetrahedra would be turned inside out, is split about a new
+        node at its centroid instead, and an element too distorted for this as well raises a ValueError. The quadratic elements keep their nodes; the new mid nodes of the tetrahedra - the centres
+        of the quadrilateral faces, the centre of a hexahedron on its diagonal - are placed by the shape functions of
+        the element, shared by the elements at the face. The tetrahedra of an element follow each other in the
+        order of the elements; the element sets get the tetrahedra of their elements, the surface sets the faces of
+        the tetrahedra on their faces, a node set the new nodes between two of its nodes (the weight 0 if the set has
+        weights; compute the weights of the new mesh again, e.g. by GetNodeWeightsFromSurfaceAreas); the materials of
+        the element sets stay; the surface is computed again (VolumeToSurfaceElements); the mass and stiffness
+        matrices, the modes, the post processing modes and the interfaces are deleted, as they belong to the earlier
+        elements; a mesh with ties (TieSurfaces) is refused
+
+        Returns:
+            a numpy array of int, the element number of the original mesh of each tetrahedron, in the order of the
+            element numbers of the converted mesh
+
+        Example:
+            fem = FEMmodel()
+            fem.CreateBlockMesh(size=[1,0.2,0.2], divisions=[10,2,2], elementType='Hex20')
+            fem.ConvertToTetrahedra()  #the mesh of Tet10, 6 per hexahedron
+            fem.CheckMesh(verbose=True)
+        """
+        from exudyn.cFEM import ShapeFunctions
+        from .CMS import _PositivelyOrientedTets
+        where = 'FEMmodel.ConvertToTetrahedra'
+        positions = self._NodePositions('ConvertToTetrahedra')
+        nNodes = len(positions)
+        if self.ties:
+            raise ValueError(where + ': the mesh has ties; convert the elements before TieSurfaces')
+        oldBlocks = self._SolidElementBlocks()
+        nOld = sum(len(elements) for (elementType, elements, first) in oldBlocks)
+
+        #the tetrahedra of each list of elements: the corners, the new nodes at the centroids, the keys of the new mid nodes
+        chunks = [] #(block, tetrahedral type, tets of mesh nodes or new nodes, old element numbers)
+        centroidPositions = []
+        (midKeys, midPositions) = ([np.zeros((0, 2), dtype=int)], [np.zeros((0, 3))])
+        nCentroids = 0
+        first = 0
+        for (b, block) in enumerate(self.elements):
+            for (elementType, value) in block.items():
+                if elementType not in _solidElementNodes:
+                    continue
+                elements = np.array(value, dtype=int).reshape(-1, _solidElementNodes[elementType])
+                if elementType in ('Tet4', 'Tet10') or len(elements) == 0:
+                    chunks.append((b, elementType, elements, first + np.arange(len(elements))))
+                    first += len(elements)
+                    continue
+                (local, owner, centroid) = _ElementTetrahedra(elementType, elements, positions)
+                nCorners = _solidElementCorners[elementType]
+                centroidNodes = np.full(len(elements), -1)
+                centroidNodes[centroid] = nNodes + nCentroids + np.arange(len(centroid))
+                nCentroids += len(centroid)
+                nodes = np.hstack([elements[:, :nCorners], centroidNodes[:, None]]) #the corners and the centroid
+                tets = nodes[owner[:, None], local]
+                if elementType in _linearType: #the mid nodes of the edges 01, 12, 20, 03, 13, 23 of the tetrahedra
+                    natural = np.array(_naturalCorners[elementType], dtype=float)
+                    centroidPositions.append(np.einsum('n,knd->kd', ShapeFunctions(elements.shape[1], natural[-1])[0],
+                                                       positions[elements[centroid]]))
+                    localMid = np.full((nCorners + 1, nCorners + 1), -1)
+                    for (k, (i, j)) in enumerate(_solidElementEdges[_linearType[elementType]]):
+                        localMid[i, j] = localMid[j, i] = nCorners + k
+                    shapes = np.array([[ShapeFunctions(elements.shape[1], 0.5*(natural[i] + natural[j]))[0]
+                                        for j in range(nCorners + 1)] for i in range(nCorners + 1)])
+                    mids = np.zeros((len(tets), 6), dtype=int)
+                    for (k, (i, j)) in enumerate([[0, 1], [1, 2], [2, 0], [0, 3], [1, 3], [2, 3]]):
+                        (li, lj) = (local[:, i], local[:, j])
+                        existing = localMid[li, lj] >= 0
+                        mids[existing, k] = elements[owner[existing], localMid[li[existing], lj[existing]]]
+                        new = np.nonzero(~existing)[0]
+                        mids[new, k] = -1 - (sum(len(keys) for keys in midKeys) + np.arange(len(new))) #numbered below
+                        midKeys.append(np.sort(tets[new][:, [i, j]], axis=1))
+                        midPositions.append(np.einsum('kn,knd->kd', shapes[li[new], lj[new]], positions[elements[owner[new]]]))
+                    tets = np.hstack([tets, mids])
+                else:
+                    centroidPositions.append(np.mean(positions[elements[centroid]], axis=1))
+                chunks.append((b, _tetrahedralType[elementType], tets, first + owner))
+                first += len(elements)
+
+        #the new mid nodes, one per pair of nodes, after the mesh nodes and the centroids; the mid node of a Tet10 of the
+        #mesh where the pair is its edge
+        (midKeys, midPositions) = (np.vstack(midKeys), np.vstack(midPositions))
+        (edges, firstKey, keyIndex) = np.unique(midKeys, axis=0, return_index=True, return_inverse=True)
+        edgeNodes = np.full(len(edges), -1)
+        tet10 = [tets for (b, kind, tets, old) in chunks if kind == 'Tet10' and len(tets) and tets.min() >= 0] #those of the mesh
+        if len(edges) and len(tet10):
+            tet10 = np.vstack(tet10)
+            knownEdges = np.sort(tet10[:, _solidElementEdges['Tet4']], axis=2).reshape(-1, 2)
+            knownNodes = tet10[:, 4:].ravel()
+            (unique, inverse) = np.unique(np.vstack([knownEdges, edges]), axis=0, return_inverse=True)
+            inverse = inverse.ravel()
+            byUnique = np.full(len(unique), -1)
+            byUnique[inverse[:len(knownEdges)]] = knownNodes
+            edgeNodes = byUnique[inverse[len(knownEdges):]]
+        isNew = edgeNodes < 0
+        newEdges = edges[isNew]
+        edgeNodes[isNew] = nNodes + nCentroids + np.arange(len(newEdges))
+        midNumbers = edgeNodes[keyIndex.ravel()]
+        allPositions = np.vstack([positions] + centroidPositions + [midPositions[firstKey[isNew]]])
+
+        #the elements, in their blocks: the tetrahedra of a block in one list per type, in the order of the elements
+        newElements = []
+        oldOf = []
+        for (b, block) in enumerate(self.elements):
+            lists = {}
+            for (bb, kind, tets, old) in chunks:
+                if bb == b:
+                    if kind == 'Tet10':
+                        tets = tets.copy()
+                        pending = tets < 0
+                        tets[pending] = midNumbers[-1 - tets[pending]]
+                    lists.setdefault(kind, []).append((tets, old))
+            newBlock = {key: value for (key, value) in block.items() if key not in _solidElementNodes}
+            for (kind, parts) in lists.items():
+                newBlock[kind] = _PositivelyOrientedTets(allPositions, np.vstack([tets for (tets, old) in parts]))
+                oldOf.append(np.concatenate([old for (tets, old) in parts]))
+            newElements.append(newBlock)
+        oldOf = np.concatenate(oldOf) if len(oldOf) else np.zeros(0, dtype=int)
+
+        #the surface sets: the faces of the tetrahedra on the faces of the sets, found by their sorted corners
+        if len(self.surfaceSets):
+            tetFaces = {}
+            #the tetrahedra in the order of the element numbers: the lists of each block in their order
+            allTets = np.vstack([block[kind][:, :4] for block in newElements for kind in block if kind in ('Tet4', 'Tet10')] + [np.zeros((0, 4), dtype=int)])
+            wanted = np.zeros(nOld, dtype=bool)
+            for entry in self.surfaceSets:
+                wanted[np.array(entry['Faces'], dtype=int).reshape(-1, 2)[:, 0]] = True
+            for e in np.nonzero(wanted[oldOf])[0]:
+                for (face, faceNodes) in enumerate(_solidElementFaces['Tet4']):
+                    tetFaces[(int(oldOf[e]),) + tuple(sorted(allTets[e, faceNodes]))] = (int(e), face)
+            oldElements = {}
+            for (elementType, elements, firstOld) in oldBlocks:
+                for k in range(len(elements)):
+                    oldElements[firstOld + k] = (elementType, elements[k])
+            for entry in self.surfaceSets:
+                faces = []
+                for (e, f) in np.array(entry['Faces'], dtype=int).reshape(-1, 2):
+                    (elementType, element) = oldElements[int(e)]
+                    linear = _linearType.get(elementType, elementType)
+                    corners = element[:_solidElementCorners[elementType]][None, :]
+                    for triangle in _FaceTriangles(linear, corners)[f][0]:
+                        faces.append(tetFaces[(int(e),) + tuple(sorted(element[triangle]))])
+                entry['Faces'] = np.unique(np.array(faces, dtype=int).reshape(-1, 2), axis=0).reshape(-1, 2)
+        for entry in self.elementSets:
+            entry['ElementNumbers'] = np.nonzero(np.isin(oldOf, np.array(entry['ElementNumbers'], dtype=int)))[0]
+
+        #the node sets: the new mid nodes between two nodes of the set
+        for entry in self.nodeSets:
+            numbers = np.array(entry['NodeNumbers'], dtype=int)
+            inSet = np.zeros(nNodes + nCentroids, dtype=bool)
+            inSet[numbers] = True
+            added = nNodes + nCentroids + np.nonzero(inSet[newEdges[:, 0]] & inSet[newEdges[:, 1]])[0]
+            entry['NodeNumbers'] = np.concatenate([numbers, added])
+            if 'NodeWeights' in entry:
+                entry['NodeWeights'] = np.concatenate([np.array(entry['NodeWeights'], dtype=float), np.zeros(len(added))])
+        if 'nodeLabels' in self.metaData:
+            self.metaData['nodeLabels'] = list(self.metaData['nodeLabels']) + [''] * (len(allPositions) - nNodes)
+
+        self.elements = newElements
+        self.nodes['Position'] = allPositions
+        self.massMatrix = None
+        self.stiffnessMatrix = None
+        self.VolumeToSurfaceElements()
+        self._ClearModes()
+        return oldOf
 
     def MergeCoincidentNodes(self, tolerance=1e-8):
         """merge the nodes at the same position into one node, e.g. of parts meshed separately with matching faces

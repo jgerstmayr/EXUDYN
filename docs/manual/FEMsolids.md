@@ -425,7 +425,7 @@ object as for one type, and works as one body with every solver:
 What a mesh of several types does not take:
 
 - a material with a history (plasticity, viscoelasticity, a user law with a history) for elements other than the
-  tetrahedra;
+  tetrahedra; `FEMmodel.ConvertToTetrahedra()` splits the other types into tetrahedra first;
 - a nonzero `numberOfIntegrationPoints` that is not a rule of every type of the mesh, which for tetrahedra together with
   the other types is any nonzero number; the `ObjectSolidFEM` refuses it at `Assemble`,
   `FEMmodel.ComputeMassAndStiffnessMatrices` when called - the default rules (0) or `enforceFullIntegration` apply to
@@ -455,7 +455,11 @@ per type on the same nodes.
   magnitude at the stretch $1/\sqrt{3}$); use Neo-Hooke for large compressive strains.
 - Nearly incompressible materials lock without `meanDilatation`.
 - A material with a history is available for the tetrahedra only, `ObjectSolidTetrahedron` and the tetrahedra of
-  `ObjectSolidFEM`; in a mesh of several types a history material is allowed for its tetrahedra. The heat equation is
-  that of `ObjectSolidFEM`, of any element types; a single element takes no temperature node.
+  `ObjectSolidFEM`; in a mesh of several types a history material is allowed for its tetrahedra.
+  `FEMmodel.ConvertToTetrahedra()` splits the hexahedra, wedges and pyramids of a mesh into tetrahedra - Hex8, Wedge6
+  and Pyramid5 into Tet4, Hex20 and Wedge15 into Tet10 -, conforming between neighbours and with the element, node and
+  surface sets kept, so that a history material takes the whole mesh; Tet4 is stiffer in bending than Hex8, Tet10
+  comes close to Hex20 (femConvertToTetrahedraTest.py). The heat equation is that of `ObjectSolidFEM`, of any element
+  types; a single element takes no temperature node.
 - The test models that verify the theory are listed in the developer documentation of the solid elements,
   {doc}`/docs/dev/internals/solidTetrahedra`.
