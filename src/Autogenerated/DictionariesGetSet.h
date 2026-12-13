@@ -3225,7 +3225,15 @@ inline void SetDictionary(VSettingsBodies& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsJournalBearings& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors and alphaTransparency); the color bar shows the range of the pressure if contour.outputVariable is _None.";
+    structureDict["structureDescription"] = "Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors) in the range of contour: with contour.automaticRange from the smallest pressure (at most 0) to the largest, per frame and bearing (contour.reduceRange is not used), else from contour.minValue to contour.maxValue, which makes the colors of several bearings comparable; the color bar shows this range if contour.outputVariable is _None, for several bearings the range of all.";
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.alphaTransparency;
+    d["type"] = "UFloat";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings";
+    structureDict["alphaTransparency"] = d;
+
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.gapMagnification;
@@ -3233,14 +3241,6 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsJournalBearings& data) 
     d["size"] = std::vector<int>{1};
     d["description"] = "the factor k by which the clearance c and the eccentricity are drawn: the journal at the center of the bearing plus k times the eccentricity, with the radius R_B - k c; k is at least 1 and limited so that this radius is at least 0.3 R_B; the body graphics of the journal stay where they are, the user switches them off";
     structureDict["gapMagnification"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = EPyUtils::ToPythonMember(data.pressureRange);
-    d["type"] = "VectorFloat";
-    d["size"] = std::vector<int>{2};
-    d["description"] = "`[pmin, pmax]` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]";
-    structureDict["pressureRange"] = d;
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
@@ -3271,8 +3271,16 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsJournalBearings& data) 
     d["value"] = data.showPressure;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius 1.2 R_B + s\\,p(\\theta, z), colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long";
+    d["description"] = "draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius (1.2+g) R_B + s\\,p(\\theta, z) with the surfaceGap g, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long";
     structureDict["showPressure"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.surfaceGap;
+    d["type"] = "UFloat";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "the gap g between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius R_B: with showFilm the bore of the tube is drawn at (1+g) R_B (the film keeps the bore R_B), and the hill starts at (1.2+g) R_B; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding";
+    structureDict["surfaceGap"] = d;
 
     return structureDict;
 }
@@ -3280,23 +3288,25 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsJournalBearings& data) 
 //! AUTO: read access to structure; converting into dictionary without type info
 inline py::dict GetDictionary(const VSettingsJournalBearings& data) {
     auto structureDict = py::dict();
+    structureDict["alphaTransparency"] = data.alphaTransparency;
     structureDict["gapMagnification"] = data.gapMagnification;
-    structureDict["pressureRange"] = EPyUtils::ToPythonMember(data.pressureRange);
     structureDict["pressureScale"] = data.pressureScale;
     structureDict["pressureTiling"] = EPyUtils::ToPythonMember(data.pressureTiling);
     structureDict["showFilm"] = data.showFilm;
     structureDict["showPressure"] = data.showPressure;
+    structureDict["surfaceGap"] = data.surfaceGap;
     return structureDict;
 }
 
 //! AUTO: write access to data structure; converting dictionary d into structure
 inline void SetDictionary(VSettingsJournalBearings& data, const py::dict& d) {
+    EPyUtils::FromPython(d["alphaTransparency"], data.alphaTransparency, EPyUtils::RangeCheck::nonNegative, "VSettingsJournalBearings.alphaTransparency");
     EPyUtils::FromPython(d["gapMagnification"], data.gapMagnification, EPyUtils::RangeCheck::positive, "VSettingsJournalBearings.gapMagnification");
-    EPyUtils::FromPython(d["pressureRange"], data.pressureRange, "VSettingsJournalBearings.pressureRange");
     EPyUtils::FromPython(d["pressureScale"], data.pressureScale, EPyUtils::RangeCheck::nonNegative, "VSettingsJournalBearings.pressureScale");
     EPyUtils::FromPython(d["pressureTiling"], data.pressureTiling, "VSettingsJournalBearings.pressureTiling");
     EPyUtils::FromPython(d["showFilm"], data.showFilm, "VSettingsJournalBearings.showFilm");
     EPyUtils::FromPython(d["showPressure"], data.showPressure, "VSettingsJournalBearings.showPressure");
+    EPyUtils::FromPython(d["surfaceGap"], data.surfaceGap, EPyUtils::RangeCheck::nonNegative, "VSettingsJournalBearings.surfaceGap");
 }
 
 //! AUTO: read access to structure; converting into dictionary

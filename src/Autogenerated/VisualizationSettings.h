@@ -771,7 +771,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        VSettingsJournalBearings
-* @brief        Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors and alphaTransparency); the color bar shows the range of the pressure if contour.outputVariable is _None.
+* @brief        Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors) in the range of contour: with contour.automaticRange from the smallest pressure (at most 0) to the largest, per frame and bearing (contour.reduceRange is not used), else from contour.minValue to contour.maxValue, which makes the colors of several bearings comparable; the color bar shows this range if contour.outputVariable is _None, for several bearings the range of all.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
@@ -786,12 +786,13 @@ public: // AUTO:
 class VSettingsJournalBearings // AUTO: 
 {
 public: // AUTO: 
+  float alphaTransparency;                        //!< AUTO: must be >= 0; the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings
   float gapMagnification;                         //!< AUTO: must be > 0; the factor \f$k\f$ by which the clearance \f$c\f$ and the eccentricity are drawn: the journal at the center of the bearing plus \f$k\f$ times the eccentricity, with the radius \f$R_B - k c\f$; \f$k\f$ is at least 1 and limited so that this radius is at least \f$0.3 R_B\f$; the body graphics of the journal stay where they are, the user switches them off
-  Float2 pressureRange;                           //!< AUTO: `[pmin, pmax]` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]
   float pressureScale;                            //!< AUTO: must be >= 0; the height \f$s\f$ of the pressure hill per pressure; 0: automatic, the largest pressure drawn as \f$0.5 R_B\f$ [SI:m/Pa]
   Index2 pressureTiling;                          //!< AUTO: the number of facets of the film and the pressure hill over the circumference and over the length
   bool showFilm;                                  //!< AUTO: draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region
-  bool showPressure;                              //!< AUTO: draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius \f$1.2 R_B + s\,p(\theta, z)\f$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long
+  bool showPressure;                              //!< AUTO: draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius \f$(1.2+g) R_B + s\,p(\theta, z)\f$ with the surfaceGap \f$g\f$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long
+  float surfaceGap;                               //!< AUTO: must be >= 0; the gap \f$g\f$ between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius \f$R_B\f$: with showFilm the bore of the tube is drawn at \f$(1+g) R_B\f$ (the film keeps the bore \f$R_B\f$), and the hill starts at \f$(1.2+g) R_B\f$; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding
 
 private: // AUTO: 
   VisualizationSettings* backlink; //!< AUTO: backlink for global access of structure
@@ -802,12 +803,13 @@ public: // AUTO:
   VSettingsJournalBearings()
   {
     backlink=nullptr;
+    alphaTransparency = 1;
     gapMagnification = 1;
-    pressureRange = Float2({0.f,0.f});
     pressureScale = 0;
     pressureTiling = Index2({72,8});
     showFilm = false;
     showPressure = false;
+    surfaceGap = 0.01f;
   };
   void Init(VisualizationSettings* backlinkInit) //!< AUTO: called from parent structure
   {
@@ -819,12 +821,13 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsJournalBearings" << ":\n";
+    os << "  alphaTransparency = " << alphaTransparency << "\n";
     os << "  gapMagnification = " << gapMagnification << "\n";
-    os << "  pressureRange = " << pressureRange << "\n";
     os << "  pressureScale = " << pressureScale << "\n";
     os << "  pressureTiling = " << pressureTiling << "\n";
     os << "  showFilm = " << showFilm << "\n";
     os << "  showPressure = " << showPressure << "\n";
+    os << "  surfaceGap = " << surfaceGap << "\n";
     os << "\n";
   }
 

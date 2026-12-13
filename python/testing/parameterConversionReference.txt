@@ -394,7 +394,6 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectUserBody: VgraphicsData(class,dict,set)
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError list2=[1.0,2.0] !ExudynValueError !ExudynValueError !ExudynValueError !ExudynTypeError !ExudynTypeError !ExudynTypeError list2=[0.0,1.0] !ExudynTypeError
-  VisualizationSettings.connectors.journalBearings: pressureRange(attribute,dict)
   VisualizationSettings.view0.window.scope0: minMaxX(attribute,dict) minMaxY(attribute,dict)
   VisualizationSettings.view0.window.scope1: minMaxX(attribute,dict) minMaxY(attribute,dict)
   VisualizationSettings.view0.window.scope2: minMaxX(attribute,dict) minMaxY(attribute,dict)
@@ -803,7 +802,7 @@ outcome: !ExudynValueError float=0.0 float=2.0 float=2.5 !ExudynTypeError float=
   SimulationSettings.timeIntegration.newton.numericalDifferentiation: minimumCoordinateSize(attribute,dict) relativeEpsilon(attribute,dict)
   VisualizationSettings.bodies.beams: drawVerticalFactor(attribute,dict)
   VisualizationSettings.bodies.shells: drawNormalFactor(attribute,dict)
-  VisualizationSettings.connectors.journalBearings: pressureScale(attribute,dict)
+  VisualizationSettings.connectors.journalBearings: alphaTransparency(attribute,dict) pressureScale(attribute,dict) surfaceGap(attribute,dict)
   VisualizationSettings.contact: forcesRadius(attribute,dict) pointsSize(attribute,dict) surfaceNormalsLength(attribute,dict)
   VisualizationSettings.contour.advanced: minimumRelativeRange(attribute,dict)
   VisualizationSettings.controls: left(attribute,dict) rowGap(attribute,dict) top(attribute,dict)

@@ -729,11 +729,11 @@ class VSettingsBodies:
 
 #information for VSettingsJournalBearings
 class VSettingsJournalBearings:
-    """Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors and alphaTransparency); the color bar shows the range of the pressure if contour.outputVariable is _None."""
+    """Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors) in the range of contour: with contour.automaticRange from the smallest pressure (at most 0) to the largest, per frame and bearing (contour.reduceRange is not used), else from contour.minValue to contour.maxValue, which makes the colors of several bearings comparable; the color bar shows this range if contour.outputVariable is _None, for several bearings the range of all."""
+    alphaTransparency: float
+    """the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings."""
     gapMagnification: float
     """the factor :math:`k` by which the clearance :math:`c` and the eccentricity are drawn: the journal at the center of the bearing plus :math:`k` times the eccentricity, with the radius :math:`R_B - k c`; :math:`k` is at least 1 and limited so that this radius is at least :math:`0.3 R_B`; the body graphics of the journal stay where they are, the user switches them off."""
-    pressureRange: Tuple[float,float]
-    """``[pmin, pmax]`` the range of the pressure colors; pmax not above pmin (both 0, the default): automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]."""
     pressureScale: float
     """the height :math:`s` of the pressure hill per pressure; 0: automatic, the largest pressure drawn as :math:`0.5 R_B` [SI:m/Pa]."""
     pressureTiling: Tuple[int,int]
@@ -741,7 +741,9 @@ class VSettingsJournalBearings:
     showFilm: bool
     """draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region."""
     showPressure: bool
-    r"""draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius :math:`1.2 R_B + s\,p(\theta, z)`, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long."""
+    r"""draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius :math:`(1.2+g) R_B + s\,p(\theta, z)` with the surfaceGap :math:`g`, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long."""
+    surfaceGap: float
+    """the gap :math:`g` between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius :math:`R_B`: with showFilm the bore of the tube is drawn at :math:`(1+g) R_B` (the film keeps the bore :math:`R_B`), and the hill starts at :math:`(1.2+g) R_B`; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding."""
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 
