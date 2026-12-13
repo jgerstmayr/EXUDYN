@@ -817,6 +817,7 @@
     <ClInclude Include="..\src\Utilities\ObjectContainer.h" />
     <ClInclude Include="..\src\Utilities\Parallel.h" />
     <ClInclude Include="..\src\Utilities\Physics.h" />
+    <ClInclude Include="..\src\Utilities\JournalBearingFilm.h" />
     <ClInclude Include="..\src\Utilities\ReleaseAssert.h" />
     <ClInclude Include="..\src\Utilities\ResizableArray.h" />
     <ClInclude Include="..\src\Utilities\FlatArray.h" />

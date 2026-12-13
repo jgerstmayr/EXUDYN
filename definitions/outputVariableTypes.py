@@ -15,7 +15,7 @@
 #       to a file by an older version keeps its meaning. Add a new variable with the next free
 #       bit; the emitter refuses duplicates and anything >= 64. The exception: UserType0 to
 #       UserType3 take the last four bits and move up for a new variable (files and Python use
-#       their names); the bits 38 and 39 are free.
+#       their names); the bit 39 is free.
 # Author:   Johannes Gerstmayr
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -136,6 +136,8 @@ outputVariableTypes = [
                    referenceConfiguration=True),
     OutputVariable('ForceCoordinates', 37,
                    'measure the generalized forces on the coordinates of a body by SensorBody: the forces of the connectors, constraints, loads and GeneralContacts acting on its coordinates, a vector of the size of its coordinates, in their order; for mass points, rigid bodies, FFRF bodies and superelements'),
+    OutputVariable('Info', 38,
+                   'measure the values special to an item, a vector whose components the page of the item lists, e.g. the eccentricity ratio, the Sommerfeld number and the largest pressure of ObjectJournalBearing; its components have names, which the legends of the scopes and PlotSensor show if the sensor has no componentNames'),
     ] + [OutputVariable('UserType' + str(i), 43 + i, 'a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value', userType=i) for i in range(4)]
 
 #bits allocated to variables that were considered and are not implemented. They are listed so

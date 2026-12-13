@@ -496,6 +496,12 @@ enum class JournalBearingModel {
     Long = 1   //!< the infinitely long bearing of Sommerfeld, with the half-film (Guembel) condition
 };
 
+//! the film boundary of the journal bearing (#4114)
+enum class JournalBearingFilm {
+    FixedPiFilm = 0,  //!< the pressure over the half of the circumference from the largest gap in the direction of rotation, whatever the rate of the eccentricity, after Flores et al. (2009): exact in the steady state, but a pure squeeze motion gets a tangential force and the wrong radial force
+    ZeroPressure = 1  //!< the positive pressure only, between the two angles where it vanishes, which move with the rate of the eccentricity: the same steady state as FixedPiFilm, and the exact force of a squeeze motion
+};
+
 //! the shape of ObjectContactPrimitiveConvex (#3364)
 enum class ContactPrimitiveType {
     Sphere = 0,   //!< a sphere of the radius

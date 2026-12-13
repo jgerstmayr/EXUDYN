@@ -96,6 +96,9 @@ def ItemData(definition):
     if member is not None and 'accessFunctionTypes' in member:
         data['accessFunctionTypes'] = list(member['accessFunctionTypes'])
     data['outputVariables'] = [entry['outputVariable'].name for entry in (definition.get('outputVariables') or [])]
+    componentNames = im.OutputVariableComponentNames(definition)
+    if len(componentNames) != 0: #the default names of the sensor values, e.g. of Info (#4115)
+        data['outputVariableComponentNames'] = componentNames
     parameters, visualization = {}, {}
     deprecated = {}
     for member in definition['members']:

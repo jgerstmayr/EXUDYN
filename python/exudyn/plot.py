@@ -648,6 +648,14 @@ def PlotSensor(mbs, sensorNumbers=[], components=0, xLabel=None, yLabel=None, la
             if not (sensorDict['storeInternal'] or (sensorDict['writeToFile']
                     and len(sensorDict['fileName'])!=0)):
                 raise ValueError('PlotSensor: sensor '+str(sensorNumber) +' has neither writeToFile=True nor storeInternal=True or filenName is empty, thus sensor cannot be plotted!')
+            if len(sensorDict.get('componentNames', [])) == 0 and 'objectNumber' in sensorDict:
+                #without componentNames, the names the object gives to the values of its output variable, e.g. Info
+                from exudyn.types.items import items
+                objectName = 'Object' + mbs.GetObject(sensorDict['objectNumber'])['objectType']
+                variableName = str(sensorDict['outputVariableType']).replace('OutputVariableType.','')
+                defaultNames = items.get(objectName, {}).get('outputVariableComponentNames', {}).get(variableName, [])
+                if len(defaultNames) != 0:
+                    sensorDict['componentNames'] = defaultNames
 
         sensorDicts += [sensorDict]
         

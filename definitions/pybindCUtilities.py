@@ -128,6 +128,14 @@ for (name, argList, argTypes, twistReturnType, cFunction, description) in twistF
                                returnType=twistReturnType,
                                )
 
+#the film of the journal bearing (#4115); exudyn.machines.JournalBearingState calls it
+module.DefPyFunctionAccess(cClass='', pyName='JournalBearingPressure', cName='PyCUtilities::JournalBearingPressure',
+                           description=r'the pressure of the oil film of ObjectJournalBearing in the midplane at the angles theta (a list or numpy array; from the largest gap, positive about the axis of the bearing), as a numpy array: the pressure the film force of the item integrates, for the eccentricity ratio epsilon (below 1), its rate epsilon_t, the wedge velocity $\omega - 2\dot\gamma$, the journal radius, the radial clearance, the length and the viscosity, the bearingModel (exu.JournalBearingModel) and the filmBoundary (exu.JournalBearingFilm); with ZeroPressure the positive pressure, with FixedPiFilm the pressure in the half from the largest gap in the direction of rotation and 0 in the other; computed by ExuJournalBearing::MidplanePressure of the C++ code, the function of the item',
+                           argList=['theta', 'epsilon', 'epsilon_t', 'wedgeVelocity', 'journalRadius', 'clearance', 'bearingLength',
+                                    'viscosity', 'bearingModel', 'filmBoundary'],
+                           argTypes=[vector, 'float', 'float', 'float', 'float', 'float', 'float', 'float', 'Any', 'Any'],
+                           returnType=returnType)
+
 #the kinematic chain of a robot (#3259); exudyn.robotics.Robot.GetKinematicChain() creates it
 classStr = 'PyKinematicChain'
 module.DefPyStartClass(classStr, 'KinematicChain', 'The KinematicChain is the kinematics of a serial or tree-like robot in C++: per link a joint type, the parent link, preHT (from the link frame of the parent to the joint frame, before the joint motion), localHT (from the joint frame after the joint motion to the link frame), mass, center of mass and inertia tensor in the link frame; the base HT, the tool HT relative to the frame of the last link, and gravity - the data of exudyn.robotics.Robot, whose GetKinematicChain() creates it. The joint frame of link i is JointHT_i = LinkHT_parent * preHT_i * HTjoint(q_i), its link frame LinkHT_i = JointHT_i * localHT_i. Robot.JointHT, Robot.LinkHT, Robot.Jacobian, Robot.StaticTorques, Robot.InverseDynamics and Robot.InverseKinematicsAnalytic are the Python versions of the same algorithms.',

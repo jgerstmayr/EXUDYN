@@ -1410,6 +1410,13 @@ bool MainObjectJournalBearing::CheckPreAssembleConsistency(const MainSystem& mai
 		return false;
 	}
 	if (!IsInRange(errorString, (Index)parameters.bearingModel, 0, 1, "ObjectJournalBearing::CheckPreAssembleConsistency: ", "bearingModel")) { return false; }
+	if (!IsInRange(errorString, (Index)parameters.filmBoundary, 0, 1, "ObjectJournalBearing::CheckPreAssembleConsistency: ", "filmBoundary")) { return false; }
+	if (!(parameters.cavitatedShear <= 1.))
+	{
+		errorString = "ObjectJournalBearing: cavitatedShear must be between 0 and 1, the share of the shear in the cavitated region (found " +
+			EXUstd::ToString(parameters.cavitatedShear) + ")";
+		return false;
+	}
 	return true;
 }
 

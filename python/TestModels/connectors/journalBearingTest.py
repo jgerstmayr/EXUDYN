@@ -4,16 +4,17 @@
 # Details:  ObjectJournalBearing (#3335): the film force of the short bearing at the closed-form equilibrium of Ocvirk -
 #           the eccentricity ratio of the load capacity W = mu omega R L^3/(4 c^2) eps/(1-eps^2)^2
 #           sqrt(pi^2 (1-eps^2) + 16 eps^2) = m g and the attitude angle arctan(pi sqrt(1-eps^2)/(4 eps)) - carries m g;
-#           then journals under their weight, turning at a constant angular velocity in fixed bearings, float on the
+#           then journals under their weight, turning in fixed bearings (a large polar inertia against the friction torque), float on the
 #           film near that equilibrium (a small whirl decays slowly; at eccentricity ratios below about 0.8 a rigid rotor
 #           whirls, so the loads are chosen above): the short bearing, the long bearing against the steady force of
-#           Sommerfeld, the short bearing as forceUserFunction against the built-in one; without viscosity the journal
-#           rests on the contact, m g/k beyond the clearance; journals turning the other way float at the mirrored
-#           eccentricities (#3345); a bearing turning about its axis, together with the journal (no film force) and about
-#           a journal at rest (the force of the journal turning in a fixed bearing), the user function getting the angular
-#           velocity relative to the bearing (#4113); the arguments of the user function for a tilted journal off the
-#           center, and its torque on free bodies, whose momentum and angular momentum stay zero (#4119). Run directly,
-#           the SolutionViewer shows the six journals.
+#           Sommerfeld, the short bearing of the fixed pi-film with its friction torque as forceUserFunction against the built-in one with
+#           filmBoundary=FixedPiFilm, which floats at the same eccentricity as the default ZeroPressure (#4114); without
+#           viscosity the journal rests on the contact, m g/k beyond the clearance; journals turning the other way float
+#           at the mirrored eccentricities (#3345); a bearing turning about its axis, together with the journal (no film
+#           force) and about a journal at rest (the force of the journal turning in a fixed bearing), the user function
+#           getting the angular velocity relative to the bearing (#4113); the arguments of the user function for a tilted
+#           journal off the center, and its torque on free bodies, whose momentum and angular momentum stay zero (#4119).
+#           Run directly, the SolutionViewer shows the seven journals.
 #           The result is the sum of the checks and of the eccentricity ratios.
 #
 # Author:   Johannes Gerstmayr
@@ -44,7 +45,8 @@ checks = []
 def Journal(y, omega=omegaShort, displacement=[0, 0, 0], **bearing):
     node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, y, 0] + eulerParameters0, initialCoordinates=displacement + [0]*4,
                                        initialVelocities=[0, 0, 0] + list(AngularVelocity2EulerParameters_t([0, 0, omega], eulerParameters0))))
-    journal = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[1e-3, 1e-3, 2e-3, 0, 0, 0]))
+    #the polar inertia large: the friction torque of the film changes the angular velocity by 1e-5 relative in 2 s
+    journal = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[1e-3, 1e-3, 100, 0, 0, 0]))
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=journal)), loadVector=[0, -g, 0]))
     mBearing = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround, localHT=exu.HT(translation=[0, y, 0])))
     return mbs.AddObject(ObjectJournalBearing(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=journal)), mBearing],
@@ -77,7 +79,10 @@ def UFshortBearing(mbs, t, itemNumber, relativePosition, relativeVelocity, angul
     s = 1 - e2
     Fr = -K*(2*e2*w/(s*s) + np.pi*(1 + 2*e2)*eps_t/((s*s)*cMath.sqrt(s)))
     Ft = K*(np.pi*eps*w/(2*s*cMath.sqrt(s)) + 4*eps*eps_t/(s*s))
-    return [Fr*ur[0] + Ft*ut[0], Fr*ur[1] + Ft*ut[1], Fr*ur[2] + Ft*ut[2], 0, 0, 0] #the force and no torque
+    #the friction torque: the Couette shear over the circumference, the integral of R/h is 2 pi/sqrt(1-eps^2), and the
+    #moment of the film force
+    M = -mu*angularVelocity*R*R*R*L/c*2*np.pi/cMath.sqrt(s) - 0.5*eps*c*Ft
+    return [Fr*ur[0] + Ft*ut[0], Fr*ur[1] + Ft*ut[1], Fr*ur[2] + Ft*ut[2], M*a[0], M*a[1], M*a[2]] #the force and the torque
 
 bShort = Journal(0, viscosity=mu, bearingModel=exu.JournalBearingModel.Short)
 bLong = Journal(0.1, omega=omegaLong, viscosity=mu, bearingModel=exu.JournalBearingModel.Long)
@@ -85,6 +90,7 @@ bUser = Journal(0.2, viscosity=mu, forceUserFunction=UFshortBearing)
 bDry = Journal(0.3, displacement=[0, -(c + m*g/kc), 0]) #starts at rest on the contact
 bShortReverse = Journal(0.4, omega=-omegaShort, viscosity=mu, bearingModel=exu.JournalBearingModel.Short) #turning the other way (#3345)
 bLongReverse = Journal(0.5, omega=-omegaLong, viscosity=mu, bearingModel=exu.JournalBearingModel.Long)
+bShortFixed = Journal(0.6, viscosity=mu, bearingModel=exu.JournalBearingModel.Short, filmBoundary=exu.JournalBearingFilm.FixedPiFilm)
 mbs.Assemble()
 
 #the film force at the closed-form equilibrium of the short bearing: the journal placed at the eccentricity ratio of
@@ -133,15 +139,18 @@ Fr = -K*epsL**2*omegaLong/((2 + epsL**2)*(1 - epsL**2))
 Ft = K*np.pi*epsL*omegaLong/(2*(2 + epsL**2)*cMath.sqrt(1 - epsL**2))
 exu.Print('long bearing: eps =', epsL, ', force', cMath.sqrt(Fr**2 + Ft**2), 'against m g')
 checks += [abs(cMath.sqrt(Fr**2 + Ft**2) - m*g) < 1e-3*m*g]
-#the user function and the dry contact
-errorUser = cMath.norm(eUser - eShort)
-exu.Print('the user function against the built-in short bearing:', errorUser, '; dry: e - c =', cMath.norm(eDry) - c, 'against m g/k =', m*g/kc)
-checks += [errorUser < 1e-12, abs(cMath.norm(eDry) - c - m*g/kc) < 1e-10]
+#the user function against the built-in fixed pi-film, which floats at the eccentricity of ZeroPressure; the dry contact
+eShortFixed = Eccentricity(bShortFixed)
+errorUser = cMath.norm(eUser - eShortFixed)
+errorFilmBoundary = cMath.norm(eShortFixed - eShort)
+exu.Print('the user function against the built-in short bearing with FixedPiFilm:', errorUser, '; FixedPiFilm against ZeroPressure:',
+          errorFilmBoundary, '; dry: e - c =', cMath.norm(eDry) - c, 'against m g/k =', m*g/kc)
+checks += [errorUser < 1e-12, errorFilmBoundary < 1e-4*c, abs(cMath.norm(eDry) - c - m*g/kc) < 1e-10]
 #turning the other way: the mirrored eccentricities
 eShortReverse, eLongReverse = Eccentricity(bShortReverse), Eccentricity(bLongReverse)
 errorReverse = max(cMath.norm(eShortReverse - eShort*np.array([-1, 1, 1])), cMath.norm(eLongReverse - eLong*np.array([-1, 1, 1])))
 exu.Print('turning the other way, the eccentricities against the mirrored ones:', errorReverse)
-checks += [errorReverse < 1e-4*c] #the same equilibrium; the squeeze term of F_t differs during the transient
+checks += [errorReverse < 1e-12*c] #with ZeroPressure the film of the other side, also during the transient
 
 #a turning bearing (#4113): the rates and the angular velocity are seen from the bearing. A journal and a bearing turning
 #together at Omega with a fixed eccentricity get no film force; a bearing turning at Omega about a journal at rest gives

@@ -733,16 +733,26 @@ $c = R_B - R_J$, whose axis is the local z axis of marker 1: it gives only the f
 motion and the tilting of the journal are supplied by other joints or connectors. The oil film carries the journal by
 the force of the infinitely short bearing (Ocvirk) or of the infinitely long bearing (Sommerfeld),
 `exu.JournalBearingModel`, as functions of the eccentricity ratio $\varepsilon = e/c$, its rate, the rate of the
-attitude angle and the angular velocity of the journal, all relative to the bearing, after Flores, Ambrosio, Claro,
-Lankarani and Koshy (2009); a penalty contact acts where $e > c$. For a steady
-load $W$ the short bearing gives
+attitude angle and the angular velocity of the journal, all relative to the bearing; a penalty contact acts where
+$e > c$. The oil carries no tension: with `filmBoundary` = `exu.JournalBearingFilm.ZeroPressure` the force is the
+integral of the positive pressure, over the half of the circumference between the two angles where the pressure
+vanishes, which move with the rate of the eccentricity (Alshaer and Lankarani 2023 for the long bearing), in closed
+form; `FixedPiFilm` integrates over the half from the largest gap whatever the rate, after Flores, Ambrosio, Claro,
+Lankarani and Koshy (2009). Both give the same steady state; in a squeeze motion the fixed half gives a tangential
+force, which pushes a journal sideways that falls onto the film without rotation. For a steady load $W$ the short
+bearing gives
 
 $$
 W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2} ,
 $$
 
 with the viscosity $\mu$, the angular velocity $\omega$, the journal radius $R$ and the length $L$. A rigid rotor whirls
-at eccentricity ratios below about 0.8. The `forceUserFunction` adds further bearing models: it gets the full relative
+at eccentricity ratios below about 0.8. The film acts with a friction torque about the axis, on the journal and
+negative on the bearing: the Couette shear over the film, and with the weight `cavitatedShear` over the cavitated rest
+of the circumference, and the moment of the film force; the centered journal gets Petroff's torque
+$M = -2\pi\mu R^3 L \omega/c$. The output `Info` gives the values of the bearing - the eccentricity ratio, the
+attitude angle, the Sommerfeld number, the smallest film thickness, the largest pressure and the power loss among them;
+`exudyn.machines.JournalBearingState` evaluates them together with the steady closed forms. The `forceUserFunction` adds further bearing models: it gets the full relative
 position and velocity of the journal center, seen from the bearing, the angular velocities and the axes of the journal
 and the bearing, and returns the force and the torque on the journal, so that also a bearing of finite length or a
 misaligned journal can be modelled.

@@ -287,6 +287,9 @@ public:
     virtual AccessFunctionType GetAccessFunctionTypes() const { CHECKandTHROWstring("ERROR: illegal call to CObject::GetAccessFunctionTypes"); return AccessFunctionType::_None; }
 	//! get available output variable types for constraints and for sensors
 	virtual OutputVariableType GetOutputVariableTypes() const { CHECKandTHROWstring("ERROR: illegal call to CObject::GetOutputVariableTypes"); return OutputVariableType::_None; }
+	//! the names of the components of an output variable, e.g. of Info: the default names of the sensor values for the
+	//! legends; empty, where the item gives none (#4115)
+	virtual StringList GetOutputVariableComponentNames(OutputVariableType variableType) const { return StringList(); }
 
 	//! get access function 'accessType' in (matrix) value
 	virtual void GetAccessFunction(AccessFunctionType accessType, Matrix& value) const { CHECKandTHROWstring("ERROR: illegal call to CObject::GetAccessFunction"); }

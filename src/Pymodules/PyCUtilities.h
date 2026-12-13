@@ -20,6 +20,7 @@
 #include "Linalg/RigidBodyMath.h"
 #include "Pymodules/PybindUtilities.h"
 #include "Pymodules/PyHomogeneousTransformation.h"
+#include "Utilities/JournalBearingFilm.h"
 
 namespace PyCUtilities {
 
@@ -364,6 +365,31 @@ namespace PyCUtilities {
 	inline PyTwist RelativeTwist(const PyHT& HT0, const PyTwist& twist0, const PyHT& HT1, const PyTwist& twist1)
 	{
 		return PyTwist(RigidBodyMath::RelativeTwist(HT0, twist0, HT1, twist1));
+	}
+
+	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//the film of ObjectJournalBearing (#4115)
+
+	//! the pressure in the midplane at the angles theta, by the function of the item
+	inline py::array_t<Real> JournalBearingPressure(const py::object& theta, Real epsilon, Real epsilon_t, Real wedgeVelocity,
+		Real journalRadius, Real clearance, Real bearingLength, Real viscosity, const py::object& bearingModel, const py::object& filmBoundary)
+	{
+		ArrayReal angles = ToArray(theta, "JournalBearingPressure", "theta");
+		if (!(clearance > 0.) || !(journalRadius > 0.) || !(bearingLength > 0.) || !(epsilon >= 0. && epsilon < 1.))
+		{
+			PyError("JournalBearingPressure: journalRadius, clearance and bearingLength must be positive and epsilon in [0, 1)", PyErrorType::valueError);
+		}
+		ExuJournalBearing::Film film{ journalRadius, clearance, bearingLength, viscosity, JournalBearingModel::Short, JournalBearingFilm::ZeroPressure };
+		EPyUtils::EnumFromPython(bearingModel, film.model, (Index)JournalBearingModel::Long, "JournalBearingPressure.bearingModel");
+		EPyUtils::EnumFromPython(filmBoundary, film.boundary, (Index)JournalBearingFilm::ZeroPressure, "JournalBearingPressure.filmBoundary");
+		ExuJournalBearing::Motion motion{ epsilon, epsilon_t, wedgeVelocity };
+		py::array_t<Real> result((py::ssize_t)angles.size());
+		Real* data = result.mutable_data();
+		for (py::ssize_t i = 0; i < angles.size(); i++)
+		{
+			data[i] = ExuJournalBearing::MidplanePressure(film, motion, angles.data()[i]);
+		}
+		return result;
 	}
 
 } //namespace PyCUtilities

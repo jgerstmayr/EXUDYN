@@ -549,10 +549,11 @@ namespace ScopePlot
 
 	//! a line in the legend: the name of the sensor, and for a sensor of more than one component the component,
 	//! "m0.Pos-X" or "m0.F[3]"; the name says what the sensor measures (#3248); the componentNames of the sensor,
-	//! if given, name every component, also a single one: "bearing-mu"
-	STDstring LineName(const MainSensor& mainSensor, const CSensor& sensor, Index component, Index components)
+	//! if given, name every component, also a single one: "bearing-mu"; without them the names the object gives to
+	//! its output variable: "bearing-eps"
+	STDstring LineName(const MainSensor& mainSensor, const CSensor& sensor, const CSystemData& cSystemData, Index component, Index components)
 	{
-		StringList names = sensor.GetComponentNames();
+		StringList names = sensor.ComponentNamesOrDefault(cSystemData);
 		if ((Index)names.size() == components && component >= 0 && component < components) { return mainSensor.GetName() + "-" + names[component]; }
 		if (components <= 1) { return mainSensor.GetName(); }
 		STDstring componentName = ComponentName(VariableName(sensor), component);
@@ -644,11 +645,12 @@ namespace ScopePlot
 			Index firstComponent = row[1] < 0 ? 0 : row[1];
 			Index lastComponent = row[1] < 0 ? componentsY - 1 : row[1];
 			STDstring overX; //a line over another sensor: "m0.Pos-Y over m0.Pos-X"
-			if (sensorX) { overX = " over " + LineName(*mainSensors[row[2]], *sensorX, row[3], componentsX); }
+			const CSystemData& cSystemData = mainSystem->GetCSystem().GetSystemData();
+			if (sensorX) { overX = " over " + LineName(*mainSensors[row[2]], *sensorX, cSystemData, row[3], componentsX); }
 			for (Index component = firstComponent; component <= lastComponent && (Index)sources.size() < maxLines; component++)
 			{
 				sources.push_back({ sensorY, sensorX, component, row[3], time,
-					LineName(*mainSensors[row[0]], *sensorY, component, componentsY) + overX });
+					LineName(*mainSensors[row[0]], *sensorY, cSystemData, component, componentsY) + overX });
 			}
 		}
 	}
