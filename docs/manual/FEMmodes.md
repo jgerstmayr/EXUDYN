@@ -945,9 +945,9 @@ of a beam with rigid sections, by a quarter for the backward whirl of a thin dis
 umbrella mode of the disk does not rise with the speed
 ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
 
-**The rotors of Holzinger et al.** The three rotors of Holzinger, Zwoelfer, Trainotti and Gerstmayr (2025) are
-examples on the Ansys meshes of the paper, with the bearings, unbalances and sensors of its scripts: the high-speed
-rotor with two disks on soft bearings and the rotor with a thick disk in
+**The rotors of Holzinger et al.** The three rotors of Holzinger, Zwoelfer, Trainotti and Gerstmayr (Multibody System
+Dynamics 68, 2026) are examples on the Ansys meshes of the paper, with the bearings, unbalances and sensors of its
+scripts: the high-speed rotor with two disks on soft bearings and the rotor with a thick disk in
 [ffrfRotorWithDisks.py](../../python/Examples/ffrfRotorWithDisks.py), the three-bladed rotor with a damaged bearing in
 [ffrfBladedRotor.py](../../python/Examples/ffrfBladedRotor.py). Each compares the reduced body without stiffening, the
 reduced body with the secant stiffness of the speed of the paper's tangent stiffness

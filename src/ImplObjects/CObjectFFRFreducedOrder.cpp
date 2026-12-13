@@ -765,12 +765,11 @@ void CObjectFFRFreducedOrder::GetPositionJacobian(const Vector3D& localPosition,
 #endif
 
 	//this function relates a 3D translatory velocity to the time derivative of all coordinates: v_trans = Jac*q_dot
-	//Jac = -A*uLocalTilde*Glocal
+	//Jac = [I, -A*uLocalTilde*Glocal]
 	ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> Glocal;
-	((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetGlocal(Glocal);// RigidBodyMath::EP2Glocal(rot);
+	((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetGlocal(Glocal);
 
 	Matrix3D uLocalTilde = RigidBodyMath::Vector2SkewMatrix(-localPosition); //negative sign in -A*uLocalTilde*Glocal
-	//uLocalTilde *= -1.;//moved into (-localPosition)
 
 	ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> temp; //temporary matrix during computation
 	EXUmath::MultMatrixMatrix(uLocalTilde, Glocal, temp);
@@ -782,7 +781,7 @@ void CObjectFFRFreducedOrder::GetPositionJacobian(const Vector3D& localPosition,
 	value(1, 0) = 0.; value(1, 1) = 1.; value(1, 2) = 0.;
 	value(2, 0) = 0.; value(2, 1) = 0.; value(2, 2) = 1.;
 
-	//-A*uLocalTilde*Glocal part (=L in this case
+	//-A*uLocalTilde*Glocal part
 	for (Index i = 0; i < CNodeRigidBody::nDim3D; i++)
 	{
 		for (Index j = 0; j < ((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetNumberOfRotationCoordinates(); j++)
@@ -796,9 +795,8 @@ void CObjectFFRFreducedOrder::GetPositionJacobian(const Vector3D& localPosition,
 void CObjectFFRFreducedOrder::GetRotationJacobian(const Vector3D& localPosition, Matrix& value) const
 {
 	//d(omega)/d(q_t): derivative of angular velocity w.r.t. all coordinates_t = [0_{3x3} G-matrix]
-	//ConstSizeVector<CNodeRigidBody::maxRotationCoordinates> rot = ((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetRotationParameters();
 	ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> G;
-	((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetG(G);// RigidBodyMath::EP2G(rot);
+	((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetG(G);
 
 	value.SetNumberOfRowsAndColumns(CNodeRigidBody::nDim3D, GetODE2Size());
 	for (Index i = 0; i < CNodeRigidBody::nDim3D; i++)
@@ -821,23 +819,22 @@ void CObjectFFRFreducedOrder::GetMassWeightedPositionJacobian(Matrix& value) con
 	Real m = mass;
 
 	ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> AuTildeGlocal;
-	((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetGlocal(AuTildeGlocal);// RigidBodyMath::EP2Glocal(rot);
+	((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetGlocal(AuTildeGlocal);
 
-	//negative sign in -A*uLocalTilde*Glocal; transposed as compared to paper and earlier gravity force in FEM.py
-	Matrix3D uLocalTilde = RigidBodyMath::Vector2SkewMatrix((-m)*centerOfMass); 
+	//value = [m*I, -m*A*tilde(centerOfMass)*Glocal, A*mPhitTPsi]
+	Matrix3D uLocalTilde = RigidBodyMath::Vector2SkewMatrix((-m)*centerOfMass); //negative sign in -m*A*tilde(centerOfMass)*Glocal
 
 	ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> temp; //temporary matrix during computation
 	EXUmath::MultMatrixMatrix(uLocalTilde, AuTildeGlocal, temp);
 	Matrix3D A = ((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetRotationMatrix();
 	EXUmath::MultMatrixMatrix(A, temp, AuTildeGlocal); //AuTildeGlocal=A*(-m*uLocalTilde)*Glocal
 
-	//g.T @ (self.totalMass*np.eye(3))
+	//m*I part
 	value(0, 0) = m; value(0, 1) = 0.; value(0, 2) = 0.;
 	value(1, 0) = 0.; value(1, 1) = m; value(1, 2) = 0.;
 	value(2, 0) = 0.; value(2, 1) = 0.; value(2, 2) = m;
 
-	//m * Glocal.T @ (Skew(self.chiU) @ (A.T @ g)) ==> - m*g.T * A * Skew(self.chiU) * Glocal
-	//-m*A*uLocalTilde*Glocal part = m*Glocal^T uLocalTilde A^T
+	//-m*A*tilde(centerOfMass)*Glocal part
 	for (Index i = 0; i < CNodeRigidBody::nDim3D; i++)
 	{
 		for (Index j = 0; j < ((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetNumberOfRotationCoordinates(); j++)
@@ -845,10 +842,8 @@ void CObjectFFRFreducedOrder::GetMassWeightedPositionJacobian(Matrix& value) con
 			value(i, CNodeRigidBody::nDim3D + j) = AuTildeGlocal(i, j);
 		}
 	}
-	//pout << "value               =" << value.NumberOfRows() << " x " << value.NumberOfColumns() << "\n";
-	//pout << "parameters.mPhitTPsi=" << parameters.mPhitTPsi.NumberOfRows() << " x " << parameters.mPhitTPsi.NumberOfColumns() << "\n";
 
-	//self.mPhitTPsi.T @ (A.T * g) ==> g.T * A * self.mPhitTPsi
+	//A*mPhitTPsi part of the flexible coordinates
 	if (parameters.mPhitTPsi.NumberOfRows() != 0) //otherwise it uses the user function ...
 	{
 		Index nODE2Rigid = GetCNode(rigidBodyNodeNumber)->GetNumberOfODE2Coordinates(); //number of rigid body coordinates
@@ -857,9 +852,7 @@ void CObjectFFRFreducedOrder::GetMassWeightedPositionJacobian(Matrix& value) con
 			(parameters.mPhitTPsi.NumberOfColumns() == GetCNode(genericNodeNumber)->GetNumberOfODE2Coordinates()), 
             "CObjectFFRFreducedOrder::GetMassWeightedPositionJacobian:DisplacementMassIntegral_q: inconsistent dimensions of matrix mPhitTPsi", ExudynValueError);
 
-		//EXUmath::MultMatrixTransposedMatrix(parameters.mPhitTPsi, A.GetTransposed(), tempMatrix);
 		EXUmath::MultMatrixMatrix(A, parameters.mPhitTPsi, tempMatrix);
-		//pout << "tempMatrix          =" << tempMatrix.NumberOfRows() << " x " << tempMatrix.NumberOfColumns() << "\n";
 
 		for (Index i = 0; i < tempMatrix.NumberOfRows(); i++)
 		{

@@ -1333,6 +1333,11 @@ The development versions after 1.14.6, which lead to 1.15.
   Code`, with the roles of the authors such as `Original implementation`, and a file written by its author with the
   help of Claude Code `AI-use: Assisted by Anthropic Claude Code`; the examples, test models and library modules show
   it in their header.
+- **`ObjectFFRFreducedOrder` with the explicit Lie group integration, described and tested** (#4164): on
+  `NodeRigidBodyRotVecLG` (`ObjectFFRFreducedOrderInterface(..., rigidBodyNodeType=exu.NodeType.RotationRotationVector)`)
+  the explicit solvers with `explicit.useLieGroupIntegration = True` integrate the reduced body as they do the rigid
+  body; a tilting rotor follows the one on Euler parameters to round-off ({ref}`sec-explicitsolver-liegroup`,
+  [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py)).
 
 ### Errors that say more
 

@@ -676,13 +676,15 @@ For more details, see Hairer et al. [Hairer1987].
 
 Note that there are hard limitations for every explicit integration method regarding the step size. Especially for stiff systems (basically with high stiffness parameters and small masses, but also with restrictions to damping), the **step size** $h$ **has an upper limit**: $h < h_{lim}$. Above that limit the method is inherently unstable, which needs to be considered both for constant and automatic step size selection.
 
+(sec-explicitsolver-liegroup)=
 ### Explicit Lie group integrators
 
 All explicit solvers including the automatic step size solvers (DOPRI5, ODE23) have been equiped with Lie group integration functionality, see Holzinger et al. [HolzingerArnoldGerst2023].
 
 Basically, the integration formulas, see {ref}`sec-rungekuttamethod` are extended for special rotation parameters.
-Lie group integration is currently only available for `NodeRigidBodyRotVecLG` used in `ObjectRigidBody` (3D rigid body).
-`FFRFreducedOrder` will be extended to such nodes in the near future.
+Lie group integration is available for `NodeRigidBodyRotVecLG`, e.g. in `ObjectRigidBody` (3D rigid body) and in
+`ObjectFFRFreducedOrder` (`ObjectFFRFreducedOrderInterface(..., rigidBodyNodeType=exu.NodeType.RotationRotationVector)`,
+[ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py)).
 To get Lie group integrators running with rigid body models, all 3D node types need to be set to `NodeRigidBodyRotVecLG` and
 set `explicit.useLieGroupIntegration = True`.
 

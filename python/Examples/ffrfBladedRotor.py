@@ -2,16 +2,17 @@
 # This is an EXUDYN example
 #
 # Details:  The three-bladed rotor with a damaged bearing of Holzinger, Zwoelfer, Trainotti and Gerstmayr, "The floating
-#           frame of reference formulation for rotordynamics applications: limitations and practical solutions" (2025),
-#           Section 4.3: a steel shaft with an aluminum hub and three thin blades of fiber glass, on two bearings, the
-#           one next to the hub damaged (soft in y), gravity in -x and an unbalance mass at the hub, turning with a
-#           constant speed. The mesh is that of the paper, an Ansys text export of Hex8 elements from the repository
-#           CommonData_git beside this one (FEM/rotors), read by ReadNodalCoordinatesFromAnsys and ReadElementsFromAnsys
-#           and converted to Hex20, as Exudyn's Hex8 of the blades, one element thick, are far too stiff in bending;
-#           without CommonData_git a mesh of the same geometry (CreateRotorMesh, the blades by QuadMeshBetweenLines and
-#           CreateExtrudedMesh, Hex20). Positions, bearings, unbalance, sensors and speeds are those of the paper's
-#           scripts, in the coordinates of the mesh: the shaft from z = -0.08 to 0.0135 (0.0935 m), the bearings at
-#           z = -0.08 and, the damaged one, at z = -0.02, the blades in the plane z = 0. Three models of the same mesh:
+#           frame of reference formulation for rotordynamics applications: limitations and practical solutions",
+#           Multibody System Dynamics 68 (2026), Section 4.3: a steel shaft with an aluminum hub and three thin blades
+#           of fiber glass, on two bearings, the one next to the hub damaged (soft in y), gravity in -x and an unbalance
+#           mass at the hub, turning with a constant speed. The mesh is that of the paper, an Ansys text export of Hex8
+#           elements from the repository CommonData_git beside this one (FEM/rotors), read by
+#           ReadNodalCoordinatesFromAnsys and ReadElementsFromAnsys and converted to Hex20, as Exudyn's Hex8 of the
+#           blades, one element thick, are far too stiff in bending; without CommonData_git a mesh of the same geometry
+#           (CreateRotorMesh, the blades by QuadMeshBetweenLines and CreateExtrudedMesh, Hex20). Positions, bearings,
+#           unbalance, sensors and speeds are those of the paper's scripts, in the coordinates of the mesh: the shaft
+#           from z = -0.08 to 0.0135 (0.0935 m), the bearings at z = -0.08 and, the damaged one, at z = -0.02, the
+#           blades in the plane z = 0. Three models of the same mesh:
 #           (1) the full mesh, ObjectSolidFEM with nonlinear kinematics in the frame turning with the speed, its
 #               centrifugal and Coriolis forces by an ObjectGenericODE2 of the mass matrix, the bearings and gravity
 #               fixed in space seen from that frame;
