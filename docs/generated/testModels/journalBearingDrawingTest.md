@@ -21,7 +21,8 @@ You can view and download this file on Github: [journalBearingDrawingTest.py](ht
 #           images along the axis: the drawn journal at the center plus k times the eccentricity with the radius
 #           R_B - k c, k limited to 0.7 R_B/c; the farthest point of the hill at (1.2+g) R_B + s pMax, in the direction of
 #           the angle thetaPMax of the output Info; the color bar of the pressure. The force arrows on the line of the
-#           force through the journal axis, meeting at the journal surface on the side of the pressure.
+#           force through the journal axis, meeting at the journal surface on the side of the pressure. The bases of
+#           the drawn journal and of the bearing (showBasisJournal, showBasisBearing) at their drawn centers.
 #           The result is the number of checks passed plus the triangle counts divided by 1e4.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -52,13 +53,14 @@ def UFforce(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVeloc
             axisBearing, axisJournal):
     return [0]*6
 
-#a bearing on the ground with the journal at the eccentricity eps c along x, turning at omega about z
-def Bearing(model=exu.JournalBearingModel.Short, eps=0.5, omega=200., userFunction=0):
+#a bearing on the ground with the journal at the eccentricity eps c along x, turned by angle and turning at omega about z
+def Bearing(model=exu.JournalBearingModel.Short, eps=0.5, omega=200., userFunction=0, angle=0.):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     oGround = mbs.CreateGround()
-    node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[eps*c, 0, 0] + eulerParameters0,
-                                       initialVelocities=[0, 0, 0] + list(AngularVelocity2EulerParameters_t([0, 0, omega], eulerParameters0))))
+    ep0 = eulerParameters0 if angle == 0 else list(RotationMatrix2EulerParameters(RotationMatrixZ(angle)))
+    node = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[eps*c, 0, 0] + ep0,
+                                       initialVelocities=[0, 0, 0] + list(AngularVelocity2EulerParameters_t([0, 0, omega], ep0))))
     journal = mbs.AddObject(ObjectRigidBody(nodeNumber=node, mass=1, inertia=[1e-3, 1e-3, 1e-3, 0, 0, 0]))
     oBearing = mbs.AddObject(ObjectJournalBearing(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=journal)),
                                                                  mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))],
@@ -206,6 +208,36 @@ jb.surfaceGap = 0 #coinciding surfaces, as drawn without the gap
 Check(PointsAtRadius(R) > nFilmBore, 'surfaceGap 0: the bore of the tube at R_B')
 jb.surfaceGap = g
 v.contact.show.cylinders = False
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the bases of the drawn journal and of the bearing: three lines each from the drawn center along the axes of the marker
+#orientation, of length basisSize; arrows instead of lines without nodes.drawSimplified
+SC, mbs, oBearing = Bearing(eps=0.5, omega=0, angle=0.3)
+v = SC.visualizationSettings
+jb = v.connectors.journalBearings
+Check(not jb.showBasisJournal and not jb.showBasisBearing and abs(jb.basisSize - 0.2) < 1e-7, 'the defaults of the bases')
+jb.gapMagnification = 50
+jb.basisSize = 0.5*R
+def Lines(SC):
+    return np.array(SC.renderer.GetGraphicsData()['lines']['points'])
+def BasisError(lines, center, A):
+    """the largest distance of the lines starting at center from the axes basisSize A[:, i] of the basis there"""
+    lines = [line for line in lines if cMath.norm(line[0] - center) < 1e-6*R]
+    if len(lines) != 3: return 1.
+    return max(cMath.norm(lines[i][1] - center - jb.basisSize*A[:, i]) for i in range(3))
+n0 = len(Lines(SC))
+jb.showBasisJournal = True
+centerJournal = np.array([50*0.5*c, 0, 0]) #the drawn journal at the center plus k e, k = gapMagnification
+errorJournal = BasisError(Lines(SC), centerJournal, np.array(RotationMatrixZ(0.3)))
+nJournal = len(Lines(SC)) - n0
+jb.showBasisJournal = False
+jb.showBasisBearing = True
+errorBearing = BasisError(Lines(SC), np.zeros(3), np.eye(3))
+exu.Print('bases: the drawn journal', errorJournal, 'with', nJournal, 'lines; the bearing', errorBearing)
+Check(errorJournal < 1e-6*R and nJournal == 3, 'the basis of the drawn journal: 3 lines at the center plus k e, turned with the journal')
+Check(errorBearing < 1e-6*R and len(Lines(SC)) == n0 + 3, 'the basis of the bearing: 3 lines at its center')
+v.nodes.drawSimplified = False
+Check(len(Lines(SC)) == n0 and len(Triangles(SC)['points']) > 0, 'the bases as arrows without nodes.drawSimplified')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #raytraced images along the axis, orthographic: the drawn journal and the hill

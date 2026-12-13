@@ -2120,12 +2120,18 @@ class VSettingsJournalBearings:
     """Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors) in the range of contour: with contour.automaticRange from the smallest pressure (at most 0) to the largest, per frame and bearing (contour.reduceRange is not used), else from contour.minValue to contour.maxValue, which makes the colors of several bearings comparable; the color bar shows this range if contour.outputVariable is _None, for several bearings the range of all."""
     alphaTransparency: float
     """the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings."""
+    basisSize: float
+    """the length of the axes of showBasisJournal and showBasisBearing, drawn as the bases of the nodes: lines with nodes.drawSimplified, else arrows."""
     gapMagnification: float
     """the factor :math:`k` by which the clearance :math:`c` and the eccentricity are drawn: the journal at the center of the bearing plus :math:`k` times the eccentricity, with the radius :math:`R_B - k c`; :math:`k` is at least 1 and limited so that this radius is at least :math:`0.3 R_B`; the body graphics of the journal stay where they are, the user switches them off."""
     pressureScale: float
     """the height :math:`s` of the pressure hill per pressure; 0: automatic, the largest pressure drawn as :math:`0.5 R_B` [SI:m/Pa]."""
     pressureTiling: Tuple[int,int]
     """the number of facets of the film and the pressure hill over the circumference and over the length."""
+    showBasisBearing: bool
+    """draw the basis of the bearing, the three axes of the orientation of marker 1, at the center of the bearing."""
+    showBasisJournal: bool
+    """draw the basis of the journal, the three axes of the orientation of marker 0, at the center of the drawn journal: the center of the journal plus :math:`(k-1)` times the eccentricity with the gapMagnification :math:`k`; the basis of its node (nodes.showBasis) stays at the real position."""
     showFilm: bool
     """draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region."""
     showPressure: bool

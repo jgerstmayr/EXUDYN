@@ -691,6 +691,18 @@ definitions.append(StructureDefinition(
             pythonName='surfaceGap',
             defaultValue=0.002,
             description=r'the gap $g$ between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius $R_B$: with showFilm the bore of the tube is drawn at $(1+g) R_B$ (the film keeps the bore $R_B$), and the hill starts at $(1.2+g) R_B$; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding'),
+        StructureParameter(type=Tbool,
+            pythonName='showBasisJournal',
+            defaultValue=False,
+            description=r'draw the basis of the journal, the three axes of the orientation of marker 0, at the center of the drawn journal: the center of the journal plus $(k-1)$ times the eccentricity with the gapMagnification $k$; the basis of its node (nodes.showBasis) stays at the real position'),
+        StructureParameter(type=Tbool,
+            pythonName='showBasisBearing',
+            defaultValue=False,
+            description=r'draw the basis of the bearing, the three axes of the orientation of marker 1, at the center of the bearing'),
+        StructureParameter(type=Tfloat,
+            pythonName='basisSize',
+            defaultValue=0.2,
+            description=r'the length of the axes of showBasisJournal and showBasisBearing, drawn as the bases of the nodes: lines with nodes.drawSimplified, else arrows'),
         ],
     ))
 

@@ -855,9 +855,12 @@ class VSettingsJournalBearings // AUTO:
 {
 public: // AUTO: 
   float alphaTransparency;                        //!< AUTO: must be >= 0; the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings
+  float basisSize;                                //!< AUTO: the length of the axes of showBasisJournal and showBasisBearing, drawn as the bases of the nodes: lines with nodes.drawSimplified, else arrows
   float gapMagnification;                         //!< AUTO: must be > 0; the factor \f$k\f$ by which the clearance \f$c\f$ and the eccentricity are drawn: the journal at the center of the bearing plus \f$k\f$ times the eccentricity, with the radius \f$R_B - k c\f$; \f$k\f$ is at least 1 and limited so that this radius is at least \f$0.3 R_B\f$; the body graphics of the journal stay where they are, the user switches them off
   float pressureScale;                            //!< AUTO: must be >= 0; the height \f$s\f$ of the pressure hill per pressure; 0: automatic, the largest pressure drawn as \f$0.5 R_B\f$ [SI:m/Pa]
   Index2 pressureTiling;                          //!< AUTO: the number of facets of the film and the pressure hill over the circumference and over the length
+  bool showBasisBearing;                          //!< AUTO: draw the basis of the bearing, the three axes of the orientation of marker 1, at the center of the bearing
+  bool showBasisJournal;                          //!< AUTO: draw the basis of the journal, the three axes of the orientation of marker 0, at the center of the drawn journal: the center of the journal plus \f$(k-1)\f$ times the eccentricity with the gapMagnification \f$k\f$; the basis of its node (nodes.showBasis) stays at the real position
   bool showFilm;                                  //!< AUTO: draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region
   bool showPressure;                              //!< AUTO: draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius \f$(1.2+g) R_B + s\,p(\theta, z)\f$ with the surfaceGap \f$g\f$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long
   float surfaceGap;                               //!< AUTO: must be >= 0; the gap \f$g\f$ between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius \f$R_B\f$: with showFilm the bore of the tube is drawn at \f$(1+g) R_B\f$ (the film keeps the bore \f$R_B\f$), and the hill starts at \f$(1.2+g) R_B\f$; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding
@@ -872,9 +875,12 @@ public: // AUTO:
   {
     backlink=nullptr;
     alphaTransparency = 1;
+    basisSize = 0.2f;
     gapMagnification = 1;
     pressureScale = 0;
     pressureTiling = Index2({72,8});
+    showBasisBearing = false;
+    showBasisJournal = false;
     showFilm = false;
     showPressure = false;
     surfaceGap = 0.002f;
@@ -890,9 +896,12 @@ public: // AUTO:
   {
     os << "VSettingsJournalBearings" << ":\n";
     os << "  alphaTransparency = " << alphaTransparency << "\n";
+    os << "  basisSize = " << basisSize << "\n";
     os << "  gapMagnification = " << gapMagnification << "\n";
     os << "  pressureScale = " << pressureScale << "\n";
     os << "  pressureTiling = " << pressureTiling << "\n";
+    os << "  showBasisBearing = " << showBasisBearing << "\n";
+    os << "  showBasisJournal = " << showBasisJournal << "\n";
     os << "  showFilm = " << showFilm << "\n";
     os << "  showPressure = " << showPressure << "\n";
     os << "  surfaceGap = " << surfaceGap << "\n";
