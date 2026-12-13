@@ -350,6 +350,7 @@ The test models of [ffrf](https://github.com/jgerstmayr/EXUDYN/tree/master/pytho
 |---|---|
 | {doc}`createFFRFReducedOrderObjectTest.py <createFFRFReducedOrderObjectTest>` | Test for MainSystem.CreateFFRFReducedOrderObject (#3164): a flexible pendulum from the mesh of testData/netgenTestMesh, ... |
 | {doc}`ffrfGeometricStiffeningTest.py <ffrfGeometricStiffeningTest>` | The geometric stiffening of a reduced body in the simulation: ObjectFFRFreducedOrder with geometricStiffnessMatrices, ... |
+| {doc}`ffrfHyperReducedLinkTest.py <ffrfHyperReducedLinkTest>` | A geometrically nonlinear reduced link between two joints at large deflection, against the full mesh: a TET10 bar 1 x ... |
 | {doc}`ffrfParametricStiffeningRotorTest.py <ffrfParametricStiffeningRotorTest>` | The parametric stiffening of ObjectFFRFreducedOrder (parametricStiffnessMatrices, parametricStiffnessOffsets, ... |
 | {doc}`ffrfRotorTwoDisksTest.py <ffrfRotorTwoDisksTest>` | The high-speed rotor with two disks of Holzinger et al |
 | {doc}`ffrfSpinUpSolidTest.py <ffrfSpinUpSolidTest>` | The spin-up beam of Kane, Ryan and Banerjee (1987) as a reduced body with geometric stiffening against the full mesh: a ... |

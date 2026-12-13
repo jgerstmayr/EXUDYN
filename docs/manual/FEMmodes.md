@@ -1047,7 +1047,12 @@ iterations. In [femReducedSolidForcesTest.py](../../python/TestModels/fem/femRed
 gives the force of the Python evaluation to round-off and the free vibration of the cantilever within 2.5 percent of
 `ObjectSolidFEM` at a tenth of its CPU time; in
 [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py) the spin-up beam with 55 of 60 elements
-sampled follows the full mesh within 0.5 percent, as the reduced body with geometric stiffening does.
+sampled follows the full mesh within 0.5 percent, as the reduced body with geometric stiffening does. In
+[ffrfHyperReducedLinkTest.py](../../python/TestModels/ffrf/ffrfHyperReducedLinkTest.py) a link between two joints,
+its basis enriched by the snapshots of its second interface moved in pairs of directions, is bent by 1 rad and twisted
+by 0.5 rad while its frame turns by 90 degrees: the end follows the full mesh within 0.7 percent of the length and the
+joint torque within 6 percent; with the markers in `MarkerRotationMode.Alternative` the errors are 14 percent and
+three times the torque.
 
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes

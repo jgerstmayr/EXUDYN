@@ -1402,7 +1402,9 @@ and nothing of the FFRF (6.2). Reconsidered only if a test of RG16.17.4 needs fe
   the energy drift of undamped free vibration; the spin-up beam of `ffrfSpinUpSolidTest.py` with the centrifugal
   shapes and their modal derivatives in the basis against `ObjectSolidFEM` and against R4 (the same at small
   deflection, without the stiffening matrices); the two-interface link (the rod of a slider-crank, BestFit) against the
-  full mesh with the same joints; Neo-Hooke against the full model; the CPU time against `ObjectSolidFEM`.
+  full mesh with the same joints; Neo-Hooke against the full model; the CPU time against `ObjectSolidFEM`. The link
+  built 2026-12-13 (RG16.17.4.1, `ffrfHyperReducedLinkTest.py`) as a chain of a driven hub, the link and a guide with
+  a prescribed rotation, the link bent by 1 rad and twisted by 0.5 rad: 0.66 % of the length, 6 % of the joint torque.
 - **RG16.17.5**: the range of BestFit on the link; the tensors against ECSW on the tests of RG16.17.4 (P21).
 
 ---
