@@ -115,7 +115,6 @@ def Link(model, rotationMode=exu.MarkerRotationMode.BestFit):
     simulationSettings.timeIntegration.endTime = endTime
     simulationSettings.timeIntegration.numberOfSteps = numberOfSteps
     simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
-    simulationSettings.timeIntegration.newton.absoluteTolerance = 1e-8 #the stiff coordinates of the enriched basis
     simulationSettings.timeIntegration.verboseMode = 0
     simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     simulationSettings.solution.file.write = not testIsActive and model == 'reduced' and rotationMode == exu.MarkerRotationMode.BestFit

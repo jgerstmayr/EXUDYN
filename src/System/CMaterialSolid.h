@@ -1,6 +1,6 @@
 /** ***********************************************************************************************
 * @brief        The solid laws of CMaterial (#3453, #3522): the second Piola-Kirchhoff stress S, the material tangent
-*               D = dS/dE in Voigt form and the strain energy density, for a deformation gradient F, total
+*               D = dS/dE in Voigt form and the strain energy density, for a displacement gradient H = F - I, total
 *               Lagrangian; St. Venant-Kirchhoff (MaterialSolidBasic), compressible Neo-Hooke and compressible
 *               Mooney-Rivlin, the hyperelastic laws by the invariants of C = F^T F (docs/dev/internals/materials.md,
 *               docs/dev/internals/solidTetrahedra.md section 3). Voigt order xx, yy, zz, yz, xz, xy; strains with the engineering
@@ -151,20 +151,81 @@ namespace MaterialSolid
 		}
 	}
 
-	//! the second Piola-Kirchhoff stress S of the deformation gradient F and, if computeTangent, the material tangent
-	//! D = dS/dE (Voigt, engineering shear strains); the solid law of the material
-	inline void Stress(const CMaterial& material, const Matrix3D& F, Matrix3D& S, Matrix6D& D, bool computeTangent)
+	//! the Green-Lagrange strain E = (H + H^T + H^T H)/2 of the displacement gradient H = F - I; equal to (F^T F - I)/2,
+	//! but without its cancellation, which leaves an absolute error of the round-off of 1 in E at any strain (#4151)
+	inline Matrix3D GreenLagrangeStrain(const Matrix3D& H)
 	{
-		const Matrix3D C = F.GetTransposed() * F;
+		Matrix3D E;
+		for (Index i = 0; i < 3; i++)
+		{
+			for (Index j = 0; j < 3; j++)
+			{
+				Real HTH = 0.;
+				for (Index k = 0; k < 3; k++) { HTH += H(k, i) * H(k, j); }
+				E(i, j) = 0.5 * (H(i, j) + H(j, i) + HTH);
+			}
+		}
+		return E;
+	}
+
+	//! det(I + H) - 1 of the displacement gradient H, by the invariants of H: tr H + I2(H) + det H, without the
+	//! cancellation of det F - 1
+	inline Real DeterminantMinusOne(const Matrix3D& H)
+	{
+		const Real trace = H(0, 0) + H(1, 1) + H(2, 2);
+		const Real I2 = H(0, 0) * H(1, 1) + H(1, 1) * H(2, 2) + H(0, 0) * H(2, 2) - H(0, 1) * H(1, 0) - H(1, 2) * H(2, 1) - H(0, 2) * H(2, 0);
+		return trace + I2 + H.GetDeterminant();
+	}
+
+	//! ln(1 + x), accurate for small x, by EM::Log (Goldberg's form: the rounding of 1 + x cancels)
+	inline Real Log1p(Real x)
+	{
+		const Real u = 1. + x;
+		if (u == 1.) { return x; }
+		return EM::Log(u) * x / (u - 1.);
+	}
+
+	//! exp(x) - 1, accurate for small x, by EM::Exp and EM::Log (Kahan's form: the rounding of exp(x) cancels)
+	inline Real Expm1(Real x)
+	{
+		const Real u = EM::Exp(x);
+		if (u == 1.) { return x; }
+		const Real uMinusOne = u - 1.;
+		if (uMinusOne == -1.) { return -1.; }
+		return uMinusOne * x / EM::Log(u);
+	}
+
+	//! J - 1 with J = sqrt(det C) = |det F| of the displacement gradient H, the volume ratio of the hyperelastic laws
+	inline Real VolumeRatioMinusOne(const Matrix3D& H)
+	{
+		Real JminusOne = DeterminantMinusOne(H);
+		if (JminusOne < -1.) { JminusOne = -2. - JminusOne; } //an inverted element: J = -det F
+		CHECKandTHROW(JminusOne > -1., "MaterialSolid::Stress: the deformation gradient has a non-positive determinant (an inverted element)", ExudynModelError);
+		return JminusOne;
+	}
+
+	//! the symmetric part (A + A^T)/2 of A = Cinv T, for C^-1 times a tensor T that commutes with C, symmetric up to round-off
+	inline Matrix3D SymmetricProduct(const Matrix3D& Cinv, const Matrix3D& T)
+	{
+		const Matrix3D A = Cinv * T;
+		Matrix3D S;
+		for (Index i = 0; i < 3; i++) { for (Index j = 0; j < 3; j++) { S(i, j) = 0.5 * (A(i, j) + A(j, i)); } }
+		return S;
+	}
+
+	//! the second Piola-Kirchhoff stress S of the displacement gradient H = F - I and, if computeTangent, the material
+	//! tangent D = dS/dE (Voigt, engineering shear strains); the solid law of the material. The stress is formed from the
+	//! Green-Lagrange strain E of H without the cancellation of C - I and I - C^-1, so that its round-off scales with the
+	//! strain (#4151): Neo-Hooke S = C^-1 (2 mu E + lambda ln J I), Mooney-Rivlin with the deviators of E
+	inline void Stress(const CMaterial& material, const Matrix3D& H, Matrix3D& S, Matrix6D& D, bool computeTangent)
+	{
+		const Matrix3D E = GreenLagrangeStrain(H);
 		Real lambda, mu;
 		LameConstants(material, lambda, mu);
 		switch (material.solidLaw)
 		{
 		case MaterialSolidLaw::Basic: //St. Venant-Kirchhoff: S = lambda tr(E) I + 2 mu E
 		{
-			Matrix3D E = C;
-			for (Index i = 0; i < 3; i++) { E(i, i) -= 1.; }
-			E *= 0.5;
 			const Real trace = E.Trace();
 			S = E;
 			S *= 2. * mu;
@@ -172,35 +233,60 @@ namespace MaterialSolid
 			if (computeTangent) { LinearElasticity(material, D); }
 			break;
 		}
-		case MaterialSolidLaw::NeoHooke: //psi = mu/2 (I1 - 3) - mu ln J + lambda/2 (ln J)^2, ln J = ln(I3)/2
+		case MaterialSolidLaw::NeoHooke: //psi = mu/2 (I1 - 3) - mu ln J + lambda/2 (ln J)^2
 		{
-			const Real I3 = C.GetDeterminant();
-			CHECKandTHROW(I3 > 0., "MaterialSolid::Stress: the deformation gradient has a non-positive determinant (an inverted element)", ExudynModelError);
-			const Real lnJ = 0.5 * EM::Log(I3);
-			const Real psi3 = (-mu + lambda * lnJ) / (2. * I3);
-			const Real psi33 = (mu + 0.5 * lambda - lambda * lnJ) / (2. * I3 * I3);
-			const Real psi[3][3] = { {0., 0., 0.}, {0., 0., 0.}, {0., 0., psi33} };
-			InvariantLaw(C, 0.5 * mu, 0., psi3, psi, S, D, computeTangent);
+			const Real JminusOne = VolumeRatioMinusOne(H);
+			const Real J = 1. + JminusOne;
+			const Real lnJ = Log1p(JminusOne);
+			Matrix3D C = 2. * E;
+			for (Index i = 0; i < 3; i++) { C(i, i) += 1.; }
+			Matrix3D T = 2. * mu * E; //S = mu (I - C^-1) + lambda ln J C^-1 = C^-1 (2 mu E + lambda ln J I)
+			for (Index i = 0; i < 3; i++) { T(i, i) += lambda * lnJ; }
+			if (computeTangent)
+			{
+				const Real I3 = J * J;
+				const Real psi3 = (-mu + lambda * lnJ) / (2. * I3);
+				const Real psi33 = (mu + 0.5 * lambda - lambda * lnJ) / (2. * I3 * I3);
+				const Real psi[3][3] = { {0., 0., 0.}, {0., 0., 0.}, {0., 0., psi33} };
+				InvariantLaw(C, 0.5 * mu, 0., psi3, psi, S, D, computeTangent);
+			}
+			S = SymmetricProduct(C.GetInverse(), T);
 			break;
 		}
 		case MaterialSolidLaw::MooneyRivlin: //psi = c10 (I1 I3^-1/3 - 3) + c01 (I2 I3^-2/3 - 3) + K/2 (J - 1)^2
 		{
-			const Real I1 = C.Trace();
-			const Real I2 = 0.5 * (I1 * I1 - (C * C).Trace());
-			const Real I3 = C.GetDeterminant();
-			CHECKandTHROW(I3 > 0., "MaterialSolid::Stress: the deformation gradient has a non-positive determinant (an inverted element)", ExudynModelError);
+			const Real JminusOne = VolumeRatioMinusOne(H);
+			const Real J = 1. + JminusOne;
 			const Real c10 = material.c10, c01 = material.c01, K = material.bulkModulus;
-			const Real J = std::sqrt(I3);
-			const Real psi1 = c10 * EM::Pow(I3, -1. / 3.);
-			const Real psi2 = c01 * EM::Pow(I3, -2. / 3.);
-			const Real psi3 = -c10 / 3. * I1 * EM::Pow(I3, -4. / 3.) - 2. / 3. * c01 * I2 * EM::Pow(I3, -5. / 3.)
-				+ 0.5 * K * (J - 1.) / J;
-			const Real psi13 = -c10 / 3. * EM::Pow(I3, -4. / 3.);
-			const Real psi23 = -2. / 3. * c01 * EM::Pow(I3, -5. / 3.);
-			const Real psi33 = 4. / 9. * c10 * I1 * EM::Pow(I3, -7. / 3.) + 10. / 9. * c01 * I2 * EM::Pow(I3, -8. / 3.)
-				+ 0.25 * K / I3 - 0.25 * K * (J - 1.) / (I3 * J);
-			const Real psi[3][3] = { {0., 0., psi13}, {0., 0., psi23}, {psi13, psi23, psi33} };
-			InvariantLaw(C, psi1, psi2, psi3, psi, S, D, computeTangent);
+			Matrix3D C = 2. * E;
+			for (Index i = 0; i < 3; i++) { C(i, i) += 1.; }
+			//S = C^-1 (4 c10 J^-2/3 dev E + 2 c01 J^-4/3 dev(2 E + 4 tr(E) E - 4 E^2) + K J (J - 1) I): the parts of I1 and
+			//I2 with C = I + 2 E, whose terms of order 0 cancel exactly
+			const Real traceE = E.Trace();
+			const Matrix3D E2 = E * E;
+			Matrix3D devE = E, devA = (2. + 4. * traceE) * E - 4. * E2;
+			const Real traceA = devA.Trace();
+			for (Index i = 0; i < 3; i++) { devE(i, i) -= traceE / 3.; devA(i, i) -= traceA / 3.; }
+			const Real Jm23 = EM::Pow(J, -2. / 3.); //I3^-1/3
+			Matrix3D T = (4. * c10 * Jm23) * devE + (2. * c01 * Jm23 * Jm23) * devA;
+			for (Index i = 0; i < 3; i++) { T(i, i) += K * J * JminusOne; }
+			if (computeTangent)
+			{
+				const Real I1 = 3. + 2. * traceE;
+				const Real I2 = 3. + 4. * traceE + 2. * (traceE * traceE - E2.Trace());
+				const Real I3 = J * J;
+				const Real psi1 = c10 * EM::Pow(I3, -1. / 3.);
+				const Real psi2 = c01 * EM::Pow(I3, -2. / 3.);
+				const Real psi3 = -c10 / 3. * I1 * EM::Pow(I3, -4. / 3.) - 2. / 3. * c01 * I2 * EM::Pow(I3, -5. / 3.)
+					+ 0.5 * K * JminusOne / J;
+				const Real psi13 = -c10 / 3. * EM::Pow(I3, -4. / 3.);
+				const Real psi23 = -2. / 3. * c01 * EM::Pow(I3, -5. / 3.);
+				const Real psi33 = 4. / 9. * c10 * I1 * EM::Pow(I3, -7. / 3.) + 10. / 9. * c01 * I2 * EM::Pow(I3, -8. / 3.)
+					+ 0.25 * K / I3 - 0.25 * K * JminusOne / (I3 * J);
+				const Real psi[3][3] = { {0., 0., psi13}, {0., 0., psi23}, {psi13, psi23, psi33} };
+				InvariantLaw(C, psi1, psi2, psi3, psi, S, D, computeTangent);
+			}
+			S = SymmetricProduct(C.GetInverse(), T);
 			break;
 		}
 		default:
@@ -208,36 +294,35 @@ namespace MaterialSolid
 		}
 	}
 
-	//! the strain energy density psi of the deformation gradient F
-	inline Real StrainEnergyDensity(const CMaterial& material, const Matrix3D& F)
+	//! the strain energy density psi of the displacement gradient H = F - I, with the strain E of H as Stress
+	inline Real StrainEnergyDensity(const CMaterial& material, const Matrix3D& H)
 	{
-		const Matrix3D C = F.GetTransposed() * F;
+		const Matrix3D E = GreenLagrangeStrain(H);
 		Real lambda, mu;
 		LameConstants(material, lambda, mu);
 		switch (material.solidLaw)
 		{
 		case MaterialSolidLaw::Basic:
 		{
-			Matrix3D E = C;
-			for (Index i = 0; i < 3; i++) { E(i, i) -= 1.; }
-			E *= 0.5;
 			Real EE = 0.;
 			for (Index i = 0; i < 3; i++) { for (Index j = 0; j < 3; j++) { EE += E(i, j) * E(i, j); } }
 			return 0.5 * lambda * E.Trace() * E.Trace() + mu * EE;
 		}
-		case MaterialSolidLaw::NeoHooke:
+		case MaterialSolidLaw::NeoHooke: //(I1 - 3)/2 = tr E
 		{
-			const Real lnJ = 0.5 * EM::Log(C.GetDeterminant());
-			return 0.5 * mu * (C.Trace() - 3.) - mu * lnJ + 0.5 * lambda * lnJ * lnJ;
+			const Real lnJ = Log1p(VolumeRatioMinusOne(H));
+			return mu * (E.Trace() - lnJ) + 0.5 * lambda * lnJ * lnJ;
 		}
-		case MaterialSolidLaw::MooneyRivlin:
+		case MaterialSolidLaw::MooneyRivlin: //I1 I3^-1/3 - 3 = J^-2/3 (I1 - 3 - 3 (J^2/3 - 1)), I2 alike
 		{
-			const Real I1 = C.Trace();
-			const Real I2 = 0.5 * (I1 * I1 - (C * C).Trace());
-			const Real I3 = C.GetDeterminant();
-			const Real J = std::sqrt(I3);
-			return material.c10 * (I1 * EM::Pow(I3, -1. / 3.) - 3.) + material.c01 * (I2 * EM::Pow(I3, -2. / 3.) - 3.)
-				+ 0.5 * material.bulkModulus * (J - 1.) * (J - 1.);
+			const Real JminusOne = VolumeRatioMinusOne(H);
+			const Real lnJ = Log1p(JminusOne);
+			const Real traceE = E.Trace();
+			const Real I1minus3 = 2. * traceE;
+			const Real I2minus3 = 4. * traceE + 2. * (traceE * traceE - (E * E).Trace());
+			return material.c10 * EM::Exp(-2. / 3. * lnJ) * (I1minus3 - 3. * Expm1(2. / 3. * lnJ))
+				+ material.c01 * EM::Exp(-4. / 3. * lnJ) * (I2minus3 - 3. * Expm1(4. / 3. * lnJ))
+				+ 0.5 * material.bulkModulus * JminusOne * JminusOne;
 		}
 		default:
 			return 0.;
