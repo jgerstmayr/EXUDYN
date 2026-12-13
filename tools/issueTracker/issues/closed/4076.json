@@ -2,10 +2,14 @@
   "number": 4076,
   "title": "Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "MEDIUM",
   "description": "The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-13 17:06",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The full mesh of a rotor in the turning frame (LoadDistributed FrameMotion) follows the same mesh turning in the fixed frame in time when its angle is held by two opposite nodes; a single node held in the turning frame makes the rotor anisotropic and unstable, which the rotor examples did.",
+  "resolvedInVersion": "1.14.376"
 }

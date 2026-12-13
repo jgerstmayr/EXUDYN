@@ -133,7 +133,7 @@ when there is more time; RG14 is done by someone else.
   - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7) (1 open sub-step)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
-  - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices (1 open sub-step)
+  - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
   - RG16.17 Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force (2 open sub-steps)
 - **RG18** MultiContact: the future contact module
   - RG18.3 The design of the contact module decided: the open questions of docs/dev/design/futureContactModule.md
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 3 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
-| RG16 | OPEN | 6 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
+| RG16 | OPEN | 5 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
 | RG26 | CLOSED | 0 | The journal bearing: the simple bearing of journalBearing.md sections 3 to 8 |
@@ -2318,9 +2318,9 @@ R4 prototype (with a function for the static load responses of a clamped support
 
 #4073. Found in RG16.16.19. S. Done 2026-12-11: SaveToFile and LoadFromFile of ObjectFFRFreducedOrderInterface keep the geometric and the parametric stiffening; old files load without; tested in femParametricStiffeningTest.py for NPZ, PKL and HDF5. [log](exudynRevisionLog1.15.md#rg16-16-21)
 
-#### **OPEN_RG16.16.22** The full mesh with LoadDistributed FrameMotion diverges in time integration in the turning frame
+#### **CLOSED_RG16.16.22** The full mesh with LoadDistributed FrameMotion diverges in time integration in the turning frame
 
-#4076. Found in RG16.16.13: the disk rotors of ffrfRotorWithDisks.py; the static solution is right. M. Maintainer 2026-12-12: the Eulerian-like approach of FrameMotion is useful for the linearized solutions, the steady state and the stress stiffening, but likely fails in transient simulation (the nonlinear rotations, small errors accumulating); the maintainer checks FrameMotion first, a second try is fine. The transient reference of the full mesh is the direct simulation of the rotating ObjectSolidFEM in the fixed frame - stable, but slow (hence Holzinger's coarse mesh); the co-rotated Jacobian of RG13.15 may speed it up later. The bladed rotor of ffrfBladedRotor.py (now an ObjectGenericODE2 of the inertia forces in the turning frame) goes the same way.
+#4076. Found in RG16.16.13: the disk rotors of ffrfRotorWithDisks.py; the static solution is right. M. Maintainer 2026-12-12: the Eulerian-like approach of FrameMotion is useful for the linearized solutions, the steady state and the stress stiffening, but likely fails in transient simulation (the nonlinear rotations, small errors accumulating); the maintainer checks FrameMotion first, a second try is fine. The transient reference of the full mesh is the direct simulation of the rotating ObjectSolidFEM in the fixed frame - stable, but slow (hence Holzinger's coarse mesh); the co-rotated Jacobian of RG13.15 may speed it up later. The bladed rotor of ffrfBladedRotor.py (now an ObjectGenericODE2 of the inertia forces in the turning frame) goes the same way. Done 2026-12-13: not FrameMotion but the model - the angle held by a single node fixed in the turning frame makes the rotor anisotropic and unstable above the rigid-body criticals (Re +40/s at the static equilibrium); held by two opposite nodes the full mesh in the turning frame follows the fixed-frame mesh in time (O(h^2), 0.44 percent at h = 5e-5); solidFEMRotorTurningFrameTest.py, both rotor examples fixed, ffrfRotorWithDisks.py shows the full mesh in the time histories. [log](exudynRevisionLog1.15.md#rg16-16-22)
 
 #### **CLOSED_RG16.16.23** The rotor examples with the original data of Holzinger et al.: meshes, parameters and the Ansys references
 

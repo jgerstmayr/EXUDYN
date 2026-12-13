@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 372 | 1.14.375 |
+| 1.14 | Parker | 373 | 1.14.376 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.376** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
+  - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
+  - **notes:** The full mesh of a rotor in the turning frame (LoadDistributed FrameMotion) follows the same mesh turning in the fixed frame in time when its angle is held by two opposite nodes; a single node held in the turning frame makes the rotor anisotropic and unstable, which the rotor examples did.
+  - date resolved: **2026-12-13 17:06**, date raised: 2026-12-11
 - **1.14.375** `CHECK` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The SVK tensors as a reference, and the range of BestFit at large interface rotations (#4148)
   - description: Revision1.15 step RG16.17.5 (N4, N5 of FEMredesign.md): the range of the BestFit interface markers measured on the link tests of RG16.17.4; the tensor force of the Saint Venant-Kirchhoff material from RG16.17.3 against ECSW on the same tests, deciding P21 (the tensors as an evaluation of the item for SVK).
   - **notes:** (documentation only) The range of the BestFit markers of a hyper-reduced body measured on a link bent up to 3.5 rad, and the cost of the St. Venant-Kirchhoff tensors against the sampled force, in the FEM manual.

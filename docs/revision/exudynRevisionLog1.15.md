@@ -9737,3 +9737,56 @@ Options (none implemented; the tests keep 1e-6 and 1e-8):
   by the Jacobian diagonal; the general Newton, for all models; not recommended now.
 - D: the item reporting its own round-off (eps sum_e w_e |Psi_e^T| |f_e|) as a floor to Newton: a new interface between
   items and the solver; not recommended.
+
+<a id="rg16-16-22"></a>
+### RG16.16.22 — The full mesh in the turning frame in time: the angle held by two nodes, not by one (2026-12-13, #4076)
+
+Done by a sub-agent in a worktree (branch rg161622, venvP315):
+- Reproduced: the two-disk rotor of ffrfRotorWithDisks.py (1620 nodes, Hex8) at 500 Hz, h = 1e-5, generalized-alpha
+  0.8: with `computeLoadsJacobian` 0 or 2 the Newton iterations per step rise from 4 to 6 within 2 ms; the deflection of
+  the middle grows from 2e-5 m to 4e-3 m in 9 ms, almost only in y of the turning frame, with a rate of about 1600/s.
+- Cause: neither FrameMotion nor its Jacobian nor the integrator, but the model. The angle about the axis was held
+  by one rim node of the shaft end, its y displacement fixed in the turning frame (CoordinateConstraint to ground).
+  That ties the lateral motion in y to the angle, u_y = t_y + r theta = 0: the polar inertia J/r^2 (12 times the mass
+  for a rigid disk of radius R = 5r) acts in y only, an anisotropic rotor, which is unstable above the rigid-body
+  critical speeds (2 DOF: m(m+mu) s^4 + (kappa(2m+mu) + 4 m^2 Omega^2) s^2 + kappa^2 = 0, kappa = k - m Omega^2, has a
+  positive real root for mu > 2m at large Omega; growth of the order of Omega). The static solution is the same, the
+  torque on the constraint vanishes there - so the steady whirl was right and only the time integration failed.
+- The fix in the models: the tangential displacements of two opposite rim nodes equal (CoordinateConstraint between
+  them), which holds the angle and leaves the lateral motion free; or no constraint in time. The two-disk rotor at
+  500 Hz then stays at 3.8e-5 m over 10 ms (both variants).
+- Checked against the fixed frame (a small rotor, shaft r = 0.01, disk r = 0.06, 0.4 m, Hex8, bearings 1e5 N/m, 20 Ns/m,
+  unbalance 1e-3 kg, Omega = 400 rad/s above the rigid-body criticals): the full mesh in the turning frame against the
+  same mesh turning in the fixed frame (free spin, CartesianSpringDamper), the middle node turned into the frame, over
+  0.15 s: difference 6.9 / 1.7 / 0.44 percent of the largest deflection (1.04e-4 m) with h = 2e-4 / 1e-4 / 5e-5, i.e.
+  O(h^2), the time integration error of the fixed frame (Omega h = 0.08); the turning frame costs about half per step
+  (12.6 s against 20.8 s). With the single node the deflection grows to 1.2e-2 m; the complex eigenvalues at the static
+  equilibrium give Re = +39.7/s with the single node (measured growth 37.5/s) and 0 (1e-9) with the pair or none.
+  Linearized at the undeformed state the pair gives a spurious Re = +3.2/s, the missing stress stiffening of the
+  centrifugal prestress - the eigenvalues need computeAtStaticEquilibrium=True.
+- Analytic: a mass point on an isotropic spring fixed in space, seen from a frame turning with 3 omega0 (negative
+  stiffness k - m Omega^2, gyroscopically stable): the time integration with FrameMotion against the closed form,
+  0.25 percent over 3 periods with 1000 steps per period. FrameMotion, its Jacobians (checked in RG16.16.9 against
+  differences) and generalized-alpha are fine for gyroscopic systems in this range; no case (c) found.
+- Test solidFEMRotorTurningFrameTest.py (solids, 1.5 s, in SlowTests): (1) the mass point, (2) the rotor in the
+  turning frame with the pair against the fixed frame (suite: 0.01 s, 0.62 percent; full: 0.15 s, 1.7 percent),
+  (3) the largest real parts of the eigenvalues at the static equilibrium, pair 5e-10, single node 43.5/s. Result
+  0.44339355580204287 (failed checks + errors + Re/100), tolerance default. Run alone: the plot of the three
+  deflections over 0.15 s and the solution viewer of the growing rotor. Raytraced start and end (rotor_start.png,
+  rotor_pair_end.png, rotor_single_end.png in wt_rg161622_out) checked.
+- Examples: ffrfRotorWithDisks.py and ffrfBladedRotor.py hold the angle by two opposite nodes. ffrfRotorWithDisks.py
+  adds the full mesh to the time histories (0.02 s, 'full' 0.1 s, turned into the fixed frame): two disks at 500 Hz
+  3.83e-5 m on the curve of the proposed approach (3.82e-5 m), at 900 Hz 9.8e-5 m (Ansys 9.9e-5 m), 30 s per speed;
+  thick disk (6133 nodes Hex20) at 30 Hz and 10000 rpm on the reduced bodies up to 0.01 s, then at 10000 rpm 4.04e-5 m
+  at 0.016 s against about 3e-5 m of the reduced bodies, 150 to 200 s per speed. The steady states are unchanged
+  (critical speeds 935 Hz, 37 and 420 Hz). The short version now runs about 3 and 12 minutes.
+- Documentation: FEMmodes.md (the rotors of Holzinger et al.: the transient of the full mesh, how to hold the angle),
+  revisions.md.
+- ffrfBladedRotor.py (its full mesh is an ObjectGenericODE2 of the inertia forces, not FrameMotion; mesh of
+  CreateRotorMesh, 20 Hz, 0.05 s, h = 1e-4): the single node and the pair give the same 3.30e-3 m at the end of the
+  shaft, and the full mesh follows the proposed reduced body within 8e-6 m (0.25 percent) - no growth there in that
+  span (stiff bearing 5e7 N/m in x); the pair is taken for consistency. 19 minutes per run.
+- Gates (venvP315): build OK; regenerate.py clean after the commit; runTestSuite.py --parallel: 605 models OK (5
+  skipped for ngsolve/h5py), 134 mini examples OK; pytest -q in python/testing all pass (test_checkPythonMath found
+  np.cos/np.sin in the new model at first - cMath now); checkAll.py only the known solver.py __all__ order.
+  Commit 362e8b02d on branch rg161622.
