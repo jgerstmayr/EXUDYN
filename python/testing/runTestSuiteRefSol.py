@@ -91,7 +91,7 @@ def TestExamplesReferenceSolution():
         'computeODE2AEeigenvaluesTest.py': 0.3881173295041329, #2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 0.3881173295041342;
         'computeODE2EigenvaluesTest.py':-2.747979063144612e-11,
         'connectorGravityTest.py': 1014867.2330320379,
-        'connectorOutputsVisualizationTest.py':128, #2026-12-13: DisplacementLocal, ForceLocal, Torque and Info of ObjectJournalBearing (#4115), +4, before 124; new 2026-12-12: the output variables of connectors in ConfigurationType.Visualization (#4120)
+        'connectorOutputsVisualizationTest.py':244, #2026-12-13: the outputs compared after the solve, the visualization state is the end state (#4133), +116, before 128; 2026-12-13: DisplacementLocal, ForceLocal, Torque and Info of ObjectJournalBearing (#4115), +4, before 124; new 2026-12-12: the output variables of connectors in ConfigurationType.Visualization (#4120)
         'connectorOutputVariablesTest.py':-1.557855069028514, #new 2026-10-01: output variables of connectors and joints (#2735), from python/testing/test_connectorOutputVariables.py
         'connectorRigidBodySpringDamperTest.py':0.18276224743194636, #new 2022-07-11 (CState Parallel); 
         'contactCoordinateTest.py':0.0553131995062827,

@@ -1217,6 +1217,11 @@ The development versions after 1.14.6, which lead to 1.15.
 - **A space between the text and the value of a slider** (#4130): `SC.renderer.AddSlider` has the default format
   `'= {:.3g}'` as `WindowControls.Slider`, and a format that starts without a space gets one, e.g. 'stiffness 2.5'
   for `'{:.3g}'`, where the default showed 'stiffness2.5'.
+- **The visualization state after a solve without a render window is the end state** (#4133): `GetObjectOutput`,
+  `GetNodeOutput` and the other outputs in `exu.ConfigurationType.Visualization` give the state at the end of
+  `SolveDynamic` or `SolveStatic`; only a drawing copied the state of the solver into the visualization state, so they
+  gave the state of the last image or of `Assemble`. With a running renderer the visualization state stays the one
+  drawn last.
 
 ### Errors that say more
 

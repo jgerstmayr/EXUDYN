@@ -82,7 +82,7 @@ The class **ConfigurationType** has the following **functions and structures**:
 - **`Current`**: current configuration during and at the end of the computation of a step (static or dynamic)
 - **`Reference`**: configuration used to define deformable bodies (reference configuration for finite elements) or joints (configuration for which some joints are defined)
 - **`StartOfStep`**: during computation, this refers to the solution at the start of the step = end of last step, to which the solver falls back if convergence fails
-- **`Visualization`**: this is a state completely de-coupled from computation, used for visualization
+- **`Visualization`**: this is a state completely de-coupled from computation, used for visualization: the state drawn last by a running renderer, the end state after a solve without a running renderer, or a state written by the user, e.g. with SetSolutionState
 - **`EndOfEnumList`**: this marks the end of the list, usually not important to the user
 
 
