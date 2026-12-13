@@ -33,7 +33,8 @@ def _RotationMatrix(rotationVector):
 def _NNLS(G, b, tolerance, x=None):
     """the non-negative least squares min |G x - b|, x >= 0, by Lawson and Hanson, stopped as soon as
     |G x - b| <= tolerance |b|, so that few columns are taken; x: the start, whose positive entries are the first active
-    set (the weights of the former blocks); returns x and the relative residual"""
+    set (the weights of the former blocks); of the columns that decrease the residual as much as the best one, to 1e-6,
+    the first is taken, so that ties by symmetry are not decided by round-off; returns x and the relative residual"""
     nColumns = G.shape[1]
     x = np.zeros(nColumns) if x is None else np.array(x, dtype=float)
     active = x > 0.
@@ -51,6 +52,9 @@ def _NNLS(G, b, tolerance, x=None):
         j = int(np.argmax(w))
         if not w[j] > 1e-14*cMath.norm(G[:, j])*cMath.norm(r): #optimal: no column decreases the residual
             break
+        #the first of the columns within 1e-6 of the largest: the elements of a symmetric mesh tie to round-off, and
+        #the one taken must not depend on it (#4161); real gaps are 1e-3 and more
+        j = int(np.argmax(w >= w[j]*(1. - 1e-6)))
         active[j] = True
         while True: #the least squares of the active columns, moved back into x >= 0 where an entry turns negative
             columns = np.nonzero(active)[0]
@@ -478,7 +482,8 @@ class _ReducedNonlinearMixin:
         approximated by a few sampled elements e with positive weights w_e, f_r(q) ~ sum_e w_e Psi_e^T f_e(Psi_e q),
         Psi_e the rows of the nodes of element e; the elements and weights by non-negative least squares (Lawson-Hanson)
         on training snapshots, the projected forces of each snapshot scaled by the norm of their sum over all elements,
-        stopped when the residual is below tolerance; with linearStiffness also the m^2 entries of the reduced linear
+        stopped when the residual is below tolerance, elements of equal benefit (mirror images in a symmetric mesh) taken
+        in a fixed order, so that the sampling does not depend on round-off and platform; with linearStiffness also the m^2 entries of the reduced linear
         stiffness Psi^T K_0 Psi in the training, so that the sampled model has the linear frequencies of the basis to the
         tolerance; the whole elastic force is sampled, the linear part included (a reduced body with it has no
         stiffnessMatrixReduced); the reduced tangent sum_e w_e Psi_e^T K_e Psi_e is symmetric and the sampled force has

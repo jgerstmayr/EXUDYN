@@ -49,6 +49,11 @@ The development versions after 1.14.6, which lead to 1.15.
   reaches the default `absoluteTolerance` also for stiff bodies at small strain: the hyper-reduced steel beam spinning
   up of `ffrfSpinUpSolidTest.py` (enriched basis) takes with the default 1001 steps and 37 Jacobians instead of 6607
   steps and 13832 Jacobians. Results of the solids change at the level of the Newton tolerance.
+- **`FEMmodel.TrainECSW` samples the same elements on every platform** (#4161): elements that reduce the residual of
+  the training equally, to $10^{-6}$ - the mirror images in a symmetric mesh -, are taken in a fixed order instead of
+  by round-off, which picked another set of the same training residual between environments and moved the results of
+  a hyper-reduced body by percents. A symmetric mesh may sample other elements than before; the link of
+  `ffrfHyperReducedLinkTest.py` deviates from the full mesh by 0.63 instead of 0.66 percent of its length.
 - **Python 3.10 is no longer supported** (#3799): wheels and tests cover Python 3.11 to 3.15, and `requires-python` is
   `>=3.11`.
 - **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and

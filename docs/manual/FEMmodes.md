@@ -1020,7 +1020,8 @@ $\sum_e \xi_e U_e$, so that its tangent is symmetric and a time integration cons
 serves every elastic material of the solid elements, and the whole elastic force is sampled, the linear part included:
 - `FEMmodel.TrainECSW` selects the elements and their weights by non-negative least squares on training states, the
   projected element forces of each state scaled by their sum over the mesh, stopped when the residual falls below a
-  tolerance; with `linearStiffness=True` the entries of the reduced linear stiffness are trained as well, each relative
+  tolerance; elements of equal benefit, the mirror images of a symmetric mesh, are taken in a fixed order, so that the
+  sampling is the same on every platform; with `linearStiffness=True` the entries of the reduced linear stiffness are trained as well, each relative
   to its diagonal, so that the linear frequencies of the sampled model follow those of the basis; a mesh larger than
   `memoryLimit` allows is trained in blocks of elements; the result is stored in `fem.hyperReduction`, saved with the
   `FEMmodel` and cleared by a new basis;
