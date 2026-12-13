@@ -2004,7 +2004,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tfloat(minimum=0), 
             pythonName='initialZoom',
             defaultValue=1.,
-            description=r'initial zoom of scene; overwritten/ignored if autoFitScene = True'),
+            description=r'initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True'),
         StructureParameter(type=Tfloat(greaterThan=0), 
             pythonName='initialMaxSceneSize',
             defaultValue=1.,

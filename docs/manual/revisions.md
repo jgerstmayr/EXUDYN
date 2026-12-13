@@ -951,6 +951,9 @@ The development versions after 1.14.6, which lead to 1.15.
   the process at its exit (exit code 0xC0000409 on Windows, 127 in a bash), so a batch run or a CI job saw a failure.
 - **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
   center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene.
+- **The `zoom` of `renderer.SetModelView` is half the visible height** (#4132), as the renderers have always drawn
+  it: the view shows the model from `-zoom` to `+zoom` around the center point; the description said the visible
+  height. Saved views are unchanged.
 - **`exudyn.interactive.ShowImage(SC, modelRotation=...)` draws in the rotation given at every call** (#4043), also
   after an earlier image or `renderer.SetModelView`; the rotation stays the one of the view for the following images.
   It went into `openGL.advanced.initialModelRotation`, which sets the view only at the first image of a container.

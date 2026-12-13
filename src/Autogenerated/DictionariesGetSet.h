@@ -5557,7 +5557,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGLAdvanced& data) {
     d["value"] = data.initialZoom;
     d["type"] = "UFloat";
     d["size"] = std::vector<int>{1};
-    d["description"] = "initial zoom of scene; overwritten/ignored if autoFitScene = True";
+    d["description"] = "initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True";
     structureDict["initialZoom"] = d;
 
     d = py::dict(); //reset local dict

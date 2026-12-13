@@ -2649,7 +2649,7 @@ class VSettingsOpenGLAdvanced:
     initialModelRotation: ArrayLike
     """initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; only used in case that modelCentricView=True."""
     initialZoom: float
-    """initial zoom of scene; overwritten/ignored if autoFitScene = True."""
+    """initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True."""
     lightModelLocalViewer: bool
     """True: the camera origin is used to compute shininess effects (more realistic); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER,...)."""
     lightModelTwoSide: bool
@@ -4934,7 +4934,7 @@ class Renderer:
         ...
     @overload
     def SetModelView(self, zoom: float=0, rotationVector: [float,float,float]=[0,0,0], centerPoint: [float,float,float]=[0,0,0], viewID: int=0) -> None: 
-        """Adjusts the current view in renderState; rotationVector and centerPoint transform the modelView while zoom equals the visible scene height; rotationVector is the axis of rotation times the angle in radiant; zoom=0 fits the scene in the rotation given, as ZoomAll: zoom and centerPoint are computed from the scene and the centerPoint given is not used; use this function in particular for raytracing before RedrawAndGetImage() or with regular OpenGL after renderer.Start(); you can also store the renderState and write the full renderState alternatively; NOTE: without an active renderer, the first call initializes renderState from visualizationSettings and computes the scene size of the view; the view set is kept for the following images.
+        """Adjusts the current view in renderState; rotationVector and centerPoint transform the modelView while zoom is half the visible height of the scene, from the center to the top border of the window (in a model-centric perspective view: in the plane of the centerPoint); rotationVector is the axis of rotation times the angle in radiant; zoom=0 fits the scene in the rotation given, as ZoomAll: zoom and centerPoint are computed from the scene and the centerPoint given is not used; use this function in particular for raytracing before RedrawAndGetImage() or with regular OpenGL after renderer.Start(); you can also store the renderState and write the full renderState alternatively; NOTE: without an active renderer, the first call initializes renderState from visualizationSettings and computes the scene size of the view; the view set is kept for the following images.
         
         Examples:
             SC.renderer.SetModelView(10,[0,0,pi],[2.5,0,0])

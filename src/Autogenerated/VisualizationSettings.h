@@ -2647,7 +2647,7 @@ public: // AUTO:
   Float3 initialCenterPoint;                      //!< AUTO: centerpoint of scene (3D) at renderer startup; overwritten if autoFitScene = True; only used in case that modelCentricView=True
   float initialMaxSceneSize;                      //!< AUTO: must be > 0; initial maximum scene size (auto: diagonal of cube with maximum scene coordinates); used for 'zoom all' functionality and for visibility of objects; overwritten if autoFitScene = True
   StdArray33F initialModelRotation;               //!< AUTO: initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; only used in case that modelCentricView=True
-  float initialZoom;                              //!< AUTO: must be >= 0; initial zoom of scene; overwritten/ignored if autoFitScene = True
+  float initialZoom;                              //!< AUTO: must be >= 0; initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True
   bool lightModelLocalViewer;                     //!< AUTO: True: the camera origin is used to compute shininess effects (more realistic); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER,...)
   bool lightModelTwoSide;                         //!< AUTO: enlighten also backside of object; may cause problems on some graphics cards and lead to slower performance; maps to OpenGL glLightModeli(GL_LIGHT_MODEL_TWO_SIDE,...)
   bool lineSmooth;                                //!< AUTO: draw lines smooth
