@@ -2217,7 +2217,7 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 	float zoom = state->zoom;
 
 	const bool useRaytracer = GetSettingsView(viewID, *visSettings).camera.useRaytracer;
-	const bool controlsInImages = visSettings->controls.showInImages; //the controls and the scopes (#4144)
+	const bool controlsInImages = visSettings->interactive.controls.showInImages; //the controls and the scopes (#4144)
 	if (useRaytracer)
 	{
 		glfwSetWindowRefreshCallback(window, NULL); //resolve problems with timeouts
@@ -2386,7 +2386,7 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 	//front buffer reads black under a compositor or a remote desktop (#2881)
 	ScopesIdle(viewID); //a new state of the simulation resets the zoom of the scopes (#3401)
 	//the scopes, the buttons, sliders and the icon bar are drawn before the frame is saved if they are in the images, else after (#3400, #4143)
-	const bool iconBarInImages = visSettings->iconBar.showInImages;
+	const bool iconBarInImages = visSettings->general.iconBar.showInImages;
 	if (controlsInImages) { DrawControls(window, viewID, width, height); }
 	if (iconBarInImages) { DrawIconBar(window, viewID, width, height); }
 	SaveImage(viewID); //in case of flag, save frame to image file

@@ -4,8 +4,8 @@
 # The icons are drawn by C++ code into 64 x 64 RGBA images when the renderer starts; these tests read the images
 # through the internal exudyn._compiledModule._IconBarImages, without a window: every icon is there, in the order
 # of the bar and then the images of the second layer (#3592), and draws something that stays inside its square with a
-# transparent border. The settings of the bar are visualizationSettings.iconBar; the former names in
-# visualizationSettings.general forward to them with a DeprecationWarning, once per session (#4143).
+# transparent border. The settings of the bar are visualizationSettings.general.iconBar; the former names in
+# visualizationSettings.general forward to them with a DeprecationWarning, once per session (#4143, #4147).
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -49,14 +49,21 @@ def testTheIconsDiffer():
 
 def testTheSettingsOfTheBarAndTheirDefaults():
     settings = exu.SystemContainer().visualizationSettings
-    bar = settings.iconBar
+    bar = settings.general.iconBar
     assert (bar.scaling, bar.foldDistance, bar.timeout, bar.startTime) == (np.float32(0.7), 20., 300, 5000)
-    assert not bar.showInImages and settings.controls.showInImages  #the controls in the images, the icon bar not
+    assert not bar.showInImages and settings.interactive.controls.showInImages  #the controls in the images, the icon bar not
     assert settings.view0.window.showIconBar and settings.view3.window.showIconBar  #per view
+    #sub-structures of general and interactive, no top-level groups; in the dictionary as well
+    assert not hasattr(settings, 'iconBar') and not hasattr(settings, 'controls')
+    d = settings.GetDictionary()
+    assert 'iconBar' not in d and 'controls' not in d
+    assert d['general']['iconBar']['timeout'] == 300 and d['interactive']['controls']['top'] == 0.25
+    settings.SetDictionary({'general': {'iconBar': {'timeout': 555}}, 'interactive': {'controls': {'top': 0.5}}})
+    assert bar.timeout == 555 and settings.interactive.controls.top == 0.5
 
 
 def testTheFormerNamesForwardAndWarnOnce():
-    #general.iconBarAndControlsInImages forwards to iconBar.showInImages only; the controls are in the images by default
+    #general.iconBarAndControlsInImages forwards to general.iconBar.showInImages only; the controls are in the images by default
     formerNames = [('iconBarScaling', 'scaling', 1.25, 0.5), ('iconBarFoldDistance', 'foldDistance', 35., 0.),
                    ('iconBarTimeout', 'timeout', 1000, 0), ('iconBarStartTime', 'startTime', 0, 10),
                    ('iconBarAndControlsInImages', 'showInImages', True, False)]
@@ -67,14 +74,14 @@ def testTheFormerNamesForwardAndWarnOnce():
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter('always')
             setattr(settings.general, former, value)
-            assert getattr(settings.iconBar, name) == value, former
-            setattr(settings.iconBar, name, other)
+            assert getattr(settings.general.iconBar, name) == value, former
+            setattr(settings.general.iconBar, name, other)
             assert getattr(settings.general, former) == other, former  #reads the new one
         warned = [str(entry.message) for entry in caught if issubclass(entry.category, DeprecationWarning)]
-        assert len(warned) == 1 and 'iconBar.' + name in warned[0], (former, warned)  #once per session
+        assert len(warned) == 1 and 'general.iconBar.' + name in warned[0], (former, warned)  #once per session
         assert exu.diagnostics.deprecation.counts['visualizationSettings.general.' + former] == count + 2, former
     #the dictionary of the settings takes the former names as well
     with warnings.catch_warnings():
         warnings.simplefilter('ignore', DeprecationWarning)
         settings.SetDictionary({'general': {'iconBarTimeout': 777}})
-    assert settings.iconBar.timeout == 777
+    assert settings.general.iconBar.timeout == 777

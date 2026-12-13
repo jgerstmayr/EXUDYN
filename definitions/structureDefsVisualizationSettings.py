@@ -20,7 +20,7 @@
 #           description", before writing or changing one - what the text may
 #           contain, and how it is checked.
 #
-# Contents: VSettingsGeneral, VSettingsContourAdvanced, VSettingsContour, VSettingsNodes, VSettingsBeams, VSettingsShells, ...
+# Contents: VSettingsIconBar, VSettingsGeneral, VSettingsContourAdvanced, VSettingsContour, VSettingsNodes, VSettingsBeams, VSettingsShells, ...
 #
 # Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
@@ -31,14 +31,14 @@ from definitionTypes import *
 
 definitions = []
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#++++++++++++++++   VSettingsGeneral   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   VSettingsIconBar   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(StructureDefinition(
-    className='VSettingsGeneral',
+    className='VSettingsIconBar',
     writeFile='VisualizationSettings.h',
     addDictionaryAccess=False,
     appendToFile=False,
-    classDescription=r'General settings for visualization that influence all windows, default values, autofit, multithreading, etc.',
+    classDescription=r'The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.',
     cppText=r"""class VisualizationSettings; //! AUTO: forward declaration for backlink
 """,
     sectionText=r"""
@@ -49,6 +49,41 @@ definitions.append(StructureDefinition(
 
 This section includes hierarchical structures for visualization settings, e.g., drawing of nodes, bodies, connectors, loads and markers and furthermore openGL, window and save image options. For further information, see [](#sec-overview-basics-visualizationsettings).
 """,
+    typicalPaths='SC.visualizationSettings.general',
+    writePybindIncludes=True,
+    members=[
+        StructureParameter(type=Tfloat(greaterThan=0),
+            pythonName='scaling',
+            defaultValue=0.7,
+            description=r'size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them'),
+        StructureParameter(type=Tfloat(minimum=0),
+            pythonName='foldDistance',
+            defaultValue=20.,
+            description=r'distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='timeout',
+            defaultValue=300,
+            description=r'time in milliseconds the icon bar stays after the mouse left it, before it folds out'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='startTime',
+            defaultValue=5000,
+            description=r'time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse'),
+        StructureParameter(type=Tbool,
+            pythonName='showInImages',
+            defaultValue=False,
+            description=r'True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   VSettingsGeneral   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(StructureDefinition(
+    className='VSettingsGeneral',
+    writeFile='VisualizationSettings.h',
+    addDictionaryAccess=False,
+    appendToFile=True,
+    classDescription=r'General settings for visualization that influence all windows, default values, autofit, multithreading, etc.',
     typicalPaths='SC.visualizationSettings',
     writePybindIncludes=True,
     members=[
@@ -94,31 +129,35 @@ This section includes hierarchical structures for visualization settings, e.g., 
             deprecated=Deprecated('1.12.445', 2031),
             defaultValue=NoDefaultValue,
             description=r'displayScaleFactor'),
+        StructureParameter(type='VSettingsIconBar',
+            pythonName='iconBar',
+            defaultValue=NoDefaultValue,
+            description=r'settings of the icon bar of the render window'),
         StructureParameter(type=Tfloat, cFlags=SFDeprecated,
             pythonName='iconBarScaling',
-            deprecated=Deprecated('1.14.363', 2028),
+            deprecated=Deprecated('1.14.363', 2027),
             defaultValue=NoDefaultValue,
-            description=r'iconBar.scaling'),
+            description=r'general.iconBar.scaling'),
         StructureParameter(type=Tfloat, cFlags=SFDeprecated,
             pythonName='iconBarFoldDistance',
-            deprecated=Deprecated('1.14.363', 2028),
+            deprecated=Deprecated('1.14.363', 2027),
             defaultValue=NoDefaultValue,
-            description=r'iconBar.foldDistance'),
+            description=r'general.iconBar.foldDistance'),
         StructureParameter(type=TIndex, cFlags=SFDeprecated,
             pythonName='iconBarTimeout',
-            deprecated=Deprecated('1.14.363', 2028),
+            deprecated=Deprecated('1.14.363', 2027),
             defaultValue=NoDefaultValue,
-            description=r'iconBar.timeout'),
+            description=r'general.iconBar.timeout'),
         StructureParameter(type=TIndex, cFlags=SFDeprecated,
             pythonName='iconBarStartTime',
-            deprecated=Deprecated('1.14.363', 2028),
+            deprecated=Deprecated('1.14.363', 2027),
             defaultValue=NoDefaultValue,
-            description=r'iconBar.startTime'),
+            description=r'general.iconBar.startTime'),
         StructureParameter(type=Tbool, cFlags=SFDeprecated,
             pythonName='iconBarAndControlsInImages',
-            deprecated=Deprecated('1.14.363', 2028),
+            deprecated=Deprecated('1.14.363', 2027),
             defaultValue=NoDefaultValue,
-            description=r'iconBar.showInImages'),
+            description=r'general.iconBar.showInImages'),
         StructureParameter(type=Tbool, 
             pythonName='useBitmapText',
             defaultValue=True,
@@ -1663,92 +1702,6 @@ definitions.append(StructureDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#++++++++++++++++   VSettingsIconBar   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-definitions.append(StructureDefinition(
-    className='VSettingsIconBar',
-    writeFile='VisualizationSettings.h',
-    addDictionaryAccess=False,
-    appendToFile=True,
-    classDescription=r'The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.',
-    typicalPaths='SC.visualizationSettings',
-    writePybindIncludes=True,
-    members=[
-        StructureParameter(type=Tfloat(greaterThan=0),
-            pythonName='scaling',
-            defaultValue=0.7,
-            description=r'size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them'),
-        StructureParameter(type=Tfloat(minimum=0),
-            pythonName='foldDistance',
-            defaultValue=20.,
-            description=r'distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in'),
-        StructureParameter(type=TIndex(minimum=0),
-            pythonName='timeout',
-            defaultValue=300,
-            description=r'time in milliseconds the icon bar stays after the mouse left it, before it folds out'),
-        StructureParameter(type=TIndex(minimum=0),
-            pythonName='startTime',
-            defaultValue=5000,
-            description=r'time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse'),
-        StructureParameter(type=Tbool,
-            pythonName='showInImages',
-            defaultValue=False,
-            description=r'True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen'),
-        ],
-    ))
-
-#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#++++++++++++++++   VSettingsControls   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-definitions.append(StructureDefinition(
-    className='VSettingsControls',
-    writeFile='VisualizationSettings.h',
-    addDictionaryAccess=False,
-    appendToFile=True,
-    classDescription=r'The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.',
-    typicalPaths='SC.visualizationSettings',
-    writePybindIncludes=True,
-    members=[
-        StructureParameter(type=Tbool,
-            pythonName='showInImages',
-            defaultValue=True,
-            description=r'True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway'),
-        StructureParameter(type=Tfloat(greaterThan=0),
-            pythonName='fontSize',
-            defaultValue=12.,
-            description=r'size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize'),
-        StructureParameter(type=TFloat4,
-            pythonName='textColor',
-            defaultValue='Float4({0.f,0.f,0.f,1.f})',
-            description=r'color of the text of an element added without color'),
-        StructureParameter(type=TFloat4,
-            pythonName='backgroundColor',
-            defaultValue='Float4({0.85f,0.87f,0.9f,0.8f})',
-            description=r'color of an element added without backgroundColor; its alpha value is the transparency'),
-        StructureParameter(type=TReal(minimum=0),
-            pythonName='left',
-            defaultValue=0.01,
-            description=r'left edge of the column of WindowControls, relative to the window width'),
-        StructureParameter(type=TReal(minimum=0),
-            pythonName='top',
-            defaultValue=0.25,
-            description=r'upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner'),
-        StructureParameter(type=TReal(greaterThan=0),
-            pythonName='columnWidth',
-            defaultValue=0.3,
-            description=r'width of the elements in the column of WindowControls, relative to the window width'),
-        StructureParameter(type=TReal(greaterThan=0),
-            pythonName='rowHeight',
-            defaultValue=0.07,
-            description=r'height of each element in the column of WindowControls, relative to the window height'),
-        StructureParameter(type=TReal(minimum=0),
-            pythonName='rowGap',
-            defaultValue=0.005,
-            description=r'vertical space between two elements in the column of WindowControls, relative to the window height'),
-        ],
-    ))
-
-#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   VSettingsMaterial   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(StructureDefinition(
@@ -2602,6 +2555,57 @@ definitions.append(StructureDefinition(
 
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   VSettingsControls   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(StructureDefinition(
+    className='VSettingsControls',
+    writeFile='VisualizationSettings.h',
+    addDictionaryAccess=False,
+    appendToFile=True,
+    classDescription=r'The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.',
+    typicalPaths='SC.visualizationSettings.interactive',
+    writePybindIncludes=True,
+    members=[
+        StructureParameter(type=Tbool,
+            pythonName='showInImages',
+            defaultValue=True,
+            description=r'True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway'),
+        StructureParameter(type=Tfloat(greaterThan=0),
+            pythonName='fontSize',
+            defaultValue=12.,
+            description=r'size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize'),
+        StructureParameter(type=TFloat4,
+            pythonName='textColor',
+            defaultValue='Float4({0.f,0.f,0.f,1.f})',
+            description=r'color of the text of an element added without color'),
+        StructureParameter(type=TFloat4,
+            pythonName='backgroundColor',
+            defaultValue='Float4({0.85f,0.87f,0.9f,0.8f})',
+            description=r'color of an element added without backgroundColor; its alpha value is the transparency'),
+        StructureParameter(type=TReal(minimum=0),
+            pythonName='left',
+            defaultValue=0.01,
+            description=r'left edge of the column of WindowControls, relative to the window width'),
+        StructureParameter(type=TReal(minimum=0),
+            pythonName='top',
+            defaultValue=0.25,
+            description=r'upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes'),
+        StructureParameter(type=TReal(greaterThan=0),
+            pythonName='columnWidth',
+            defaultValue=0.3,
+            description=r'width of the elements in the column of WindowControls, relative to the window width'),
+        StructureParameter(type=TReal(greaterThan=0),
+            pythonName='rowHeight',
+            defaultValue=0.07,
+            description=r'height of each element in the column of WindowControls, relative to the window height'),
+        StructureParameter(type=TReal(minimum=0),
+            pythonName='rowGap',
+            defaultValue=0.005,
+            description=r'vertical space between two elements in the column of WindowControls, relative to the window height'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   VSettingsInteractiveAdvanced   ++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(StructureDefinition(
@@ -2692,6 +2696,10 @@ definitions.append(StructureDefinition(
             pythonName='advanced',
             defaultValue=NoDefaultValue,
             description=r'advanced interactive visualization settings'),
+        StructureParameter(type='VSettingsControls',
+            pythonName='controls',
+            defaultValue=NoDefaultValue,
+            description=r'settings of the buttons, sliders and labels of the render window'),
         StructureParameter(type=Tbool, 
             pythonName='autoRotateModelView',
             defaultValue=False,
@@ -2902,14 +2910,6 @@ definitions.append(StructureDefinition(
             pythonName='interactive',
             defaultValue=NoDefaultValue,
             description=r'Settings for interaction with renderer'),
-        StructureParameter(type='VSettingsIconBar',
-            pythonName='iconBar',
-            defaultValue=NoDefaultValue,
-            description=r'settings of the icon bar of the render window'),
-        StructureParameter(type='VSettingsControls',
-            pythonName='controls',
-            defaultValue=NoDefaultValue,
-            description=r'settings of the buttons, sliders and labels of the render window'),
         StructureParameter(type='VSettingsDialogs', 
             pythonName='dialogs',
             defaultValue=NoDefaultValue,

@@ -189,11 +189,11 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
-| `VSettingsGeneral.iconBarAndControlsInImages` | 1.14.363 | 2028 | iconBar.showInImages | definitions (VSettingsGeneral) |
-| `VSettingsGeneral.iconBarFoldDistance` | 1.14.363 | 2028 | iconBar.foldDistance | definitions (VSettingsGeneral) |
-| `VSettingsGeneral.iconBarScaling` | 1.14.363 | 2028 | iconBar.scaling | definitions (VSettingsGeneral) |
-| `VSettingsGeneral.iconBarStartTime` | 1.14.363 | 2028 | iconBar.startTime | definitions (VSettingsGeneral) |
-| `VSettingsGeneral.iconBarTimeout` | 1.14.363 | 2028 | iconBar.timeout | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarAndControlsInImages` | 1.14.363 | 2027 | general.iconBar.showInImages | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarFoldDistance` | 1.14.363 | 2027 | general.iconBar.foldDistance | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarScaling` | 1.14.363 | 2027 | general.iconBar.scaling | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarStartTime` | 1.14.363 | 2027 | general.iconBar.startTime | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarTimeout` | 1.14.363 | 2027 | general.iconBar.timeout | definitions (VSettingsGeneral) |
 | `VSettingsConnectors.contactPointsDefaultSize` | 1.14.76 | 2029 | contact.pointsSize | definitions (VSettingsConnectors) |
 | `VSettingsConnectors.showContact` | 1.14.76 | 2029 | contact.show.curves | definitions (VSettingsConnectors) |
 | `VSettingsContact.colorBoundingBoxes` | 1.14.76 | 2029 | contact.color.boundingBoxes | definitions (VSettingsContact) |

@@ -671,8 +671,34 @@
 
     //++++++++++++++++++++++++++++++++
     //++++++++++++++++++++++++++++++++
+    py::class_<VSettingsIconBar>(m, "VSettingsIconBar", "VSettingsIconBar class") // AUTO: 
+        .def(py::init<>())
+        .def_property("foldDistance", EPyUtils::MemberGetter(&VSettingsIconBar::foldDistance), EPyUtils::MemberSetter(&VSettingsIconBar::foldDistance, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.foldDistance"), "distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in")
+        .def_property("scaling", EPyUtils::MemberGetter(&VSettingsIconBar::scaling), EPyUtils::MemberSetter(&VSettingsIconBar::scaling, EPyUtils::RangeCheck::positive, "VSettingsIconBar.scaling"), "size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them")
+        .def_property("showInImages", EPyUtils::MemberGetter(&VSettingsIconBar::showInImages), EPyUtils::MemberSetter(&VSettingsIconBar::showInImages, "VSettingsIconBar.showInImages"), "True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen")
+        .def_property("startTime", EPyUtils::MemberGetter(&VSettingsIconBar::startTime), EPyUtils::MemberSetter(&VSettingsIconBar::startTime, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.startTime"), "time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse")
+        .def_property("timeout", EPyUtils::MemberGetter(&VSettingsIconBar::timeout), EPyUtils::MemberSetter(&VSettingsIconBar::timeout, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.timeout"), "time in milliseconds the icon bar stays after the mouse left it, before it folds out")
+        // AUTO: access functions for VSettingsIconBar
+        .def("__repr__", [](const VSettingsIconBar &item) { return "<VSettingsIconBar:\n" + EXUstd::ToString(item) + " >"; } ) //!< AUTO: add representation for object based on ostream operator
+        .def("GetDictionary", [](const VSettingsIconBar &item) { return EPyUtils::GetDictionary(item); }) //!< AUTO: add read for dictionary access
+        .def("SetDictionary", [](VSettingsIconBar &item, const py::dict& d) { return EPyUtils::SetDictionary(item, d); }) //!< AUTO: add write from dictionary access
+        .def(py::pickle(
+            [](const VSettingsIconBar& self) {
+                return py::make_tuple(EPyUtils::GetDictionary(self));
+            },
+            [](const py::tuple& t) {
+                CHECKandTHROW(t.size() == 1, "VSettingsIconBar: loading data with pickle received invalid data structure!", ExudynValueError);
+                VSettingsIconBar self;
+                EPyUtils::SetDictionary(self,py::cast<py::dict>(t[0]));
+                return self;
+            }))
+        ; // AUTO: end of class definition!!!
+
+    //++++++++++++++++++++++++++++++++
+    //++++++++++++++++++++++++++++++++
     py::class_<VSettingsGeneral>(m, "VSettingsGeneral", "VSettingsGeneral class") // AUTO: 
         .def(py::init<>())
+        .def_readwrite("iconBar", &VSettingsGeneral::iconBar, "settings of the icon bar of the render window")
         .def_property("autoFitScene", EPyUtils::MemberGetter(&VSettingsGeneral::autoFitScene), EPyUtils::MemberSetter(&VSettingsGeneral::autoFitScene, "VSettingsGeneral.autoFitScene"), "automatically fit scene within startup after SC.renderer.Start()")
         .def_property("axesTiling", EPyUtils::MemberGetter(&VSettingsGeneral::axesTiling), EPyUtils::MemberSetter(&VSettingsGeneral::axesTiling, EPyUtils::RangeCheck::positive, "VSettingsGeneral.axesTiling"), "global number of segments for drawing cylinders for axes and cones for arrows (reduce this number, e.g. to 4, if many axes are drawn)")
         .def_property("backgroundColor", EPyUtils::MemberGetter(&VSettingsGeneral::backgroundColor), EPyUtils::MemberSetter(&VSettingsGeneral::backgroundColor, "VSettingsGeneral.backgroundColor"), "red, green, blue and alpha values for background color of render window (white=[1,1,1,1]; black = [0,0,0,1])")
@@ -1470,60 +1496,6 @@
 
     //++++++++++++++++++++++++++++++++
     //++++++++++++++++++++++++++++++++
-    py::class_<VSettingsIconBar>(m, "VSettingsIconBar", "VSettingsIconBar class") // AUTO: 
-        .def(py::init<>())
-        .def_property("foldDistance", EPyUtils::MemberGetter(&VSettingsIconBar::foldDistance), EPyUtils::MemberSetter(&VSettingsIconBar::foldDistance, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.foldDistance"), "distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in")
-        .def_property("scaling", EPyUtils::MemberGetter(&VSettingsIconBar::scaling), EPyUtils::MemberSetter(&VSettingsIconBar::scaling, EPyUtils::RangeCheck::positive, "VSettingsIconBar.scaling"), "size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them")
-        .def_property("showInImages", EPyUtils::MemberGetter(&VSettingsIconBar::showInImages), EPyUtils::MemberSetter(&VSettingsIconBar::showInImages, "VSettingsIconBar.showInImages"), "True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen")
-        .def_property("startTime", EPyUtils::MemberGetter(&VSettingsIconBar::startTime), EPyUtils::MemberSetter(&VSettingsIconBar::startTime, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.startTime"), "time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse")
-        .def_property("timeout", EPyUtils::MemberGetter(&VSettingsIconBar::timeout), EPyUtils::MemberSetter(&VSettingsIconBar::timeout, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.timeout"), "time in milliseconds the icon bar stays after the mouse left it, before it folds out")
-        // AUTO: access functions for VSettingsIconBar
-        .def("__repr__", [](const VSettingsIconBar &item) { return "<VSettingsIconBar:\n" + EXUstd::ToString(item) + " >"; } ) //!< AUTO: add representation for object based on ostream operator
-        .def("GetDictionary", [](const VSettingsIconBar &item) { return EPyUtils::GetDictionary(item); }) //!< AUTO: add read for dictionary access
-        .def("SetDictionary", [](VSettingsIconBar &item, const py::dict& d) { return EPyUtils::SetDictionary(item, d); }) //!< AUTO: add write from dictionary access
-        .def(py::pickle(
-            [](const VSettingsIconBar& self) {
-                return py::make_tuple(EPyUtils::GetDictionary(self));
-            },
-            [](const py::tuple& t) {
-                CHECKandTHROW(t.size() == 1, "VSettingsIconBar: loading data with pickle received invalid data structure!", ExudynValueError);
-                VSettingsIconBar self;
-                EPyUtils::SetDictionary(self,py::cast<py::dict>(t[0]));
-                return self;
-            }))
-        ; // AUTO: end of class definition!!!
-
-    //++++++++++++++++++++++++++++++++
-    //++++++++++++++++++++++++++++++++
-    py::class_<VSettingsControls>(m, "VSettingsControls", "VSettingsControls class") // AUTO: 
-        .def(py::init<>())
-        .def_property("backgroundColor", EPyUtils::MemberGetter(&VSettingsControls::backgroundColor), EPyUtils::MemberSetter(&VSettingsControls::backgroundColor, "VSettingsControls.backgroundColor"), "color of an element added without backgroundColor; its alpha value is the transparency")
-        .def_property("columnWidth", EPyUtils::MemberGetter(&VSettingsControls::columnWidth), EPyUtils::MemberSetter(&VSettingsControls::columnWidth, EPyUtils::RangeCheck::positive, "VSettingsControls.columnWidth"), "width of the elements in the column of WindowControls, relative to the window width")
-        .def_property("fontSize", EPyUtils::MemberGetter(&VSettingsControls::fontSize), EPyUtils::MemberSetter(&VSettingsControls::fontSize, EPyUtils::RangeCheck::positive, "VSettingsControls.fontSize"), "size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize")
-        .def_property("left", EPyUtils::MemberGetter(&VSettingsControls::left), EPyUtils::MemberSetter(&VSettingsControls::left, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.left"), "left edge of the column of WindowControls, relative to the window width")
-        .def_property("rowGap", EPyUtils::MemberGetter(&VSettingsControls::rowGap), EPyUtils::MemberSetter(&VSettingsControls::rowGap, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.rowGap"), "vertical space between two elements in the column of WindowControls, relative to the window height")
-        .def_property("rowHeight", EPyUtils::MemberGetter(&VSettingsControls::rowHeight), EPyUtils::MemberSetter(&VSettingsControls::rowHeight, EPyUtils::RangeCheck::positive, "VSettingsControls.rowHeight"), "height of each element in the column of WindowControls, relative to the window height")
-        .def_property("showInImages", EPyUtils::MemberGetter(&VSettingsControls::showInImages), EPyUtils::MemberSetter(&VSettingsControls::showInImages, "VSettingsControls.showInImages"), "True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway")
-        .def_property("textColor", EPyUtils::MemberGetter(&VSettingsControls::textColor), EPyUtils::MemberSetter(&VSettingsControls::textColor, "VSettingsControls.textColor"), "color of the text of an element added without color")
-        .def_property("top", EPyUtils::MemberGetter(&VSettingsControls::top), EPyUtils::MemberSetter(&VSettingsControls::top, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.top"), "upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner")
-        // AUTO: access functions for VSettingsControls
-        .def("__repr__", [](const VSettingsControls &item) { return "<VSettingsControls:\n" + EXUstd::ToString(item) + " >"; } ) //!< AUTO: add representation for object based on ostream operator
-        .def("GetDictionary", [](const VSettingsControls &item) { return EPyUtils::GetDictionary(item); }) //!< AUTO: add read for dictionary access
-        .def("SetDictionary", [](VSettingsControls &item, const py::dict& d) { return EPyUtils::SetDictionary(item, d); }) //!< AUTO: add write from dictionary access
-        .def(py::pickle(
-            [](const VSettingsControls& self) {
-                return py::make_tuple(EPyUtils::GetDictionary(self));
-            },
-            [](const py::tuple& t) {
-                CHECKandTHROW(t.size() == 1, "VSettingsControls: loading data with pickle received invalid data structure!", ExudynValueError);
-                VSettingsControls self;
-                EPyUtils::SetDictionary(self,py::cast<py::dict>(t[0]));
-                return self;
-            }))
-        ; // AUTO: end of class definition!!!
-
-    //++++++++++++++++++++++++++++++++
-    //++++++++++++++++++++++++++++++++
     py::class_<VSettingsMaterial>(m, "VSettingsMaterial", "VSettingsMaterial class") // AUTO: 
         .def(py::init<>())
         .def_property("alpha", EPyUtils::MemberGetter(&VSettingsMaterial::alpha), EPyUtils::MemberSetter(&VSettingsMaterial::alpha, EPyUtils::RangeCheck::nonNegative, "VSettingsMaterial.alpha"), "opacity of the material, which replaces the alpha value of the color: 1 opaque, 0 fully transparent; a ray through a transparent face is traced further, up to raytracer.maxTransparencyDepth faces, and a shadow lets light through in proportion to 1 - alpha; costs one more ray per transparent face")
@@ -1814,6 +1786,35 @@
 
     //++++++++++++++++++++++++++++++++
     //++++++++++++++++++++++++++++++++
+    py::class_<VSettingsControls>(m, "VSettingsControls", "VSettingsControls class") // AUTO: 
+        .def(py::init<>())
+        .def_property("backgroundColor", EPyUtils::MemberGetter(&VSettingsControls::backgroundColor), EPyUtils::MemberSetter(&VSettingsControls::backgroundColor, "VSettingsControls.backgroundColor"), "color of an element added without backgroundColor; its alpha value is the transparency")
+        .def_property("columnWidth", EPyUtils::MemberGetter(&VSettingsControls::columnWidth), EPyUtils::MemberSetter(&VSettingsControls::columnWidth, EPyUtils::RangeCheck::positive, "VSettingsControls.columnWidth"), "width of the elements in the column of WindowControls, relative to the window width")
+        .def_property("fontSize", EPyUtils::MemberGetter(&VSettingsControls::fontSize), EPyUtils::MemberSetter(&VSettingsControls::fontSize, EPyUtils::RangeCheck::positive, "VSettingsControls.fontSize"), "size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize")
+        .def_property("left", EPyUtils::MemberGetter(&VSettingsControls::left), EPyUtils::MemberSetter(&VSettingsControls::left, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.left"), "left edge of the column of WindowControls, relative to the window width")
+        .def_property("rowGap", EPyUtils::MemberGetter(&VSettingsControls::rowGap), EPyUtils::MemberSetter(&VSettingsControls::rowGap, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.rowGap"), "vertical space between two elements in the column of WindowControls, relative to the window height")
+        .def_property("rowHeight", EPyUtils::MemberGetter(&VSettingsControls::rowHeight), EPyUtils::MemberSetter(&VSettingsControls::rowHeight, EPyUtils::RangeCheck::positive, "VSettingsControls.rowHeight"), "height of each element in the column of WindowControls, relative to the window height")
+        .def_property("showInImages", EPyUtils::MemberGetter(&VSettingsControls::showInImages), EPyUtils::MemberSetter(&VSettingsControls::showInImages, "VSettingsControls.showInImages"), "True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway")
+        .def_property("textColor", EPyUtils::MemberGetter(&VSettingsControls::textColor), EPyUtils::MemberSetter(&VSettingsControls::textColor, "VSettingsControls.textColor"), "color of the text of an element added without color")
+        .def_property("top", EPyUtils::MemberGetter(&VSettingsControls::top), EPyUtils::MemberSetter(&VSettingsControls::top, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.top"), "upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes")
+        // AUTO: access functions for VSettingsControls
+        .def("__repr__", [](const VSettingsControls &item) { return "<VSettingsControls:\n" + EXUstd::ToString(item) + " >"; } ) //!< AUTO: add representation for object based on ostream operator
+        .def("GetDictionary", [](const VSettingsControls &item) { return EPyUtils::GetDictionary(item); }) //!< AUTO: add read for dictionary access
+        .def("SetDictionary", [](VSettingsControls &item, const py::dict& d) { return EPyUtils::SetDictionary(item, d); }) //!< AUTO: add write from dictionary access
+        .def(py::pickle(
+            [](const VSettingsControls& self) {
+                return py::make_tuple(EPyUtils::GetDictionary(self));
+            },
+            [](const py::tuple& t) {
+                CHECKandTHROW(t.size() == 1, "VSettingsControls: loading data with pickle received invalid data structure!", ExudynValueError);
+                VSettingsControls self;
+                EPyUtils::SetDictionary(self,py::cast<py::dict>(t[0]));
+                return self;
+            }))
+        ; // AUTO: end of class definition!!!
+
+    //++++++++++++++++++++++++++++++++
+    //++++++++++++++++++++++++++++++++
     py::class_<VSettingsInteractiveAdvanced>(m, "VSettingsInteractiveAdvanced", "VSettingsInteractiveAdvanced class") // AUTO: 
         .def(py::init<>())
         .def_property("highlightColor", EPyUtils::MemberGetter(&VSettingsInteractiveAdvanced::highlightColor), EPyUtils::MemberSetter(&VSettingsInteractiveAdvanced::highlightColor, "VSettingsInteractiveAdvanced.highlightColor"), "RGBA color for highlighted item; 4th value is alpha-transparency")
@@ -1852,6 +1853,7 @@
     py::class_<VSettingsInteractive>(m, "VSettingsInteractive", "VSettingsInteractive class") // AUTO: 
         .def(py::init<>())
         .def_readwrite("advanced", &VSettingsInteractive::advanced, "advanced interactive visualization settings")
+        .def_readwrite("controls", &VSettingsInteractive::controls, "settings of the buttons, sliders and labels of the render window")
         .def_property("autoRotateModelView", EPyUtils::MemberGetter(&VSettingsInteractive::autoRotateModelView), EPyUtils::MemberSetter(&VSettingsInteractive::autoRotateModelView, "VSettingsInteractive.autoRotateModelView"), "True: rotate model view with autorotation")
         .def_property("autoRotationVelocity", EPyUtils::MemberGetter(&VSettingsInteractive::autoRotationVelocity), EPyUtils::MemberSetter(&VSettingsInteractive::autoRotationVelocity, "VSettingsInteractive.autoRotationVelocity"), "Angular velocity vector for auto-rotation of scene (only visualization view is rotated, not the model itself!)")
         .def_property("highlightColor", &VSettingsInteractive::PyGetHighlightColor, &VSettingsInteractive::PySetHighlightColor)
@@ -1911,11 +1913,9 @@
         .def_readwrite("connectors", &VisualizationSettings::connectors, "connector visualization settings")
         .def_readwrite("contact", &VisualizationSettings::contact, "contact visualization settings")
         .def_readwrite("contour", &VisualizationSettings::contour, "contour plot visualization settings")
-        .def_readwrite("controls", &VisualizationSettings::controls, "settings of the buttons, sliders and labels of the render window")
         .def_readwrite("dialogs", &VisualizationSettings::dialogs, "dialogs settings")
         .def_readwrite("exportImages", &VisualizationSettings::exportImages, "settings for exporting (saving) images to files in order to create animations")
         .def_readwrite("general", &VisualizationSettings::general, "general visualization settings")
-        .def_readwrite("iconBar", &VisualizationSettings::iconBar, "settings of the icon bar of the render window")
         .def_readwrite("interactive", &VisualizationSettings::interactive, "Settings for interaction with renderer")
         .def_readwrite("loads", &VisualizationSettings::loads, "load visualization settings")
         .def_readwrite("markers", &VisualizationSettings::markers, "marker visualization settings")

@@ -2176,10 +2176,79 @@ inline void SetDictionary(SimulationSettings& data, const py::dict& dGiven) {
 }
 
 //! AUTO: read access to structure; converting into dictionary
+inline py::dict GetDictionaryWithTypeInfo(const VSettingsIconBar& data) {
+    auto structureDict = py::dict();
+    auto d = py::dict(); //local dict
+    structureDict["structureDescription"] = "The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.";
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.foldDistance;
+    d["type"] = "UFloat";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in";
+    structureDict["foldDistance"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.scaling;
+    d["type"] = "PFloat";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them";
+    structureDict["scaling"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.showInImages;
+    d["type"] = "bool";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen";
+    structureDict["showInImages"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.startTime;
+    d["type"] = "UInt";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse";
+    structureDict["startTime"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.timeout;
+    d["type"] = "UInt";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "time in milliseconds the icon bar stays after the mouse left it, before it folds out";
+    structureDict["timeout"] = d;
+
+    return structureDict;
+}
+
+//! AUTO: read access to structure; converting into dictionary without type info
+inline py::dict GetDictionary(const VSettingsIconBar& data) {
+    auto structureDict = py::dict();
+    structureDict["foldDistance"] = data.foldDistance;
+    structureDict["scaling"] = data.scaling;
+    structureDict["showInImages"] = data.showInImages;
+    structureDict["startTime"] = data.startTime;
+    structureDict["timeout"] = data.timeout;
+    return structureDict;
+}
+
+//! AUTO: write access to data structure; converting dictionary d into structure
+inline void SetDictionary(VSettingsIconBar& data, const py::dict& d) {
+    EPyUtils::FromPython(d["foldDistance"], data.foldDistance, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.foldDistance");
+    EPyUtils::FromPython(d["scaling"], data.scaling, EPyUtils::RangeCheck::positive, "VSettingsIconBar.scaling");
+    EPyUtils::FromPython(d["showInImages"], data.showInImages, "VSettingsIconBar.showInImages");
+    EPyUtils::FromPython(d["startTime"], data.startTime, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.startTime");
+    EPyUtils::FromPython(d["timeout"], data.timeout, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.timeout");
+}
+
+//! AUTO: read access to structure; converting into dictionary
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsGeneral& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
     structureDict["structureDescription"] = "General settings for visualization that influence all windows, default values, autofit, multithreading, etc.";
+    structureDict["iconBar"] = GetDictionaryWithTypeInfo(data.iconBar);
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.autoFitScene;
@@ -2442,6 +2511,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsGeneral& data) {
 //! AUTO: read access to structure; converting into dictionary without type info
 inline py::dict GetDictionary(const VSettingsGeneral& data) {
     auto structureDict = py::dict();
+    structureDict["iconBar"] = GetDictionary(data.iconBar);
     structureDict["autoFitScene"] = data.autoFitScene;
     structureDict["axesTiling"] = data.axesTiling;
     structureDict["backgroundColor"] = EPyUtils::ToPythonMember(data.backgroundColor);
@@ -2479,6 +2549,7 @@ inline py::dict GetDictionary(const VSettingsGeneral& data) {
 
 //! AUTO: write access to data structure; converting dictionary d into structure
 inline void SetDictionary(VSettingsGeneral& data, const py::dict& d) {
+    SetDictionary(data.iconBar, py::cast<py::dict>(d["iconBar"]));
     EPyUtils::FromPython(d["autoFitScene"], data.autoFitScene, "VSettingsGeneral.autoFitScene");
     EPyUtils::FromPython(d["axesTiling"], data.axesTiling, EPyUtils::RangeCheck::positive, "VSettingsGeneral.axesTiling");
     EPyUtils::FromPython(d["backgroundColor"], data.backgroundColor, "VSettingsGeneral.backgroundColor");
@@ -5041,182 +5112,6 @@ inline void SetDictionary(VSettingsDialogs& data, const py::dict& d) {
 }
 
 //! AUTO: read access to structure; converting into dictionary
-inline py::dict GetDictionaryWithTypeInfo(const VSettingsIconBar& data) {
-    auto structureDict = py::dict();
-    auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.";
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.foldDistance;
-    d["type"] = "UFloat";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in";
-    structureDict["foldDistance"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.scaling;
-    d["type"] = "PFloat";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them";
-    structureDict["scaling"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.showInImages;
-    d["type"] = "bool";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen";
-    structureDict["showInImages"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.startTime;
-    d["type"] = "UInt";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse";
-    structureDict["startTime"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.timeout;
-    d["type"] = "UInt";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "time in milliseconds the icon bar stays after the mouse left it, before it folds out";
-    structureDict["timeout"] = d;
-
-    return structureDict;
-}
-
-//! AUTO: read access to structure; converting into dictionary without type info
-inline py::dict GetDictionary(const VSettingsIconBar& data) {
-    auto structureDict = py::dict();
-    structureDict["foldDistance"] = data.foldDistance;
-    structureDict["scaling"] = data.scaling;
-    structureDict["showInImages"] = data.showInImages;
-    structureDict["startTime"] = data.startTime;
-    structureDict["timeout"] = data.timeout;
-    return structureDict;
-}
-
-//! AUTO: write access to data structure; converting dictionary d into structure
-inline void SetDictionary(VSettingsIconBar& data, const py::dict& d) {
-    EPyUtils::FromPython(d["foldDistance"], data.foldDistance, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.foldDistance");
-    EPyUtils::FromPython(d["scaling"], data.scaling, EPyUtils::RangeCheck::positive, "VSettingsIconBar.scaling");
-    EPyUtils::FromPython(d["showInImages"], data.showInImages, "VSettingsIconBar.showInImages");
-    EPyUtils::FromPython(d["startTime"], data.startTime, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.startTime");
-    EPyUtils::FromPython(d["timeout"], data.timeout, EPyUtils::RangeCheck::nonNegative, "VSettingsIconBar.timeout");
-}
-
-//! AUTO: read access to structure; converting into dictionary
-inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
-    auto structureDict = py::dict();
-    auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.";
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = EPyUtils::ToPythonMember(data.backgroundColor);
-    d["type"] = "VectorFloat";
-    d["size"] = std::vector<int>{4};
-    d["description"] = "color of an element added without backgroundColor; its alpha value is the transparency";
-    structureDict["backgroundColor"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.columnWidth;
-    d["type"] = "PReal";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "width of the elements in the column of WindowControls, relative to the window width";
-    structureDict["columnWidth"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.fontSize;
-    d["type"] = "PFloat";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize";
-    structureDict["fontSize"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.left;
-    d["type"] = "UReal";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "left edge of the column of WindowControls, relative to the window width";
-    structureDict["left"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.rowGap;
-    d["type"] = "UReal";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "vertical space between two elements in the column of WindowControls, relative to the window height";
-    structureDict["rowGap"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.rowHeight;
-    d["type"] = "PReal";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "height of each element in the column of WindowControls, relative to the window height";
-    structureDict["rowHeight"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.showInImages;
-    d["type"] = "bool";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway";
-    structureDict["showInImages"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = EPyUtils::ToPythonMember(data.textColor);
-    d["type"] = "VectorFloat";
-    d["size"] = std::vector<int>{4};
-    d["description"] = "color of the text of an element added without color";
-    structureDict["textColor"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.top;
-    d["type"] = "UReal";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner";
-    structureDict["top"] = d;
-
-    return structureDict;
-}
-
-//! AUTO: read access to structure; converting into dictionary without type info
-inline py::dict GetDictionary(const VSettingsControls& data) {
-    auto structureDict = py::dict();
-    structureDict["backgroundColor"] = EPyUtils::ToPythonMember(data.backgroundColor);
-    structureDict["columnWidth"] = data.columnWidth;
-    structureDict["fontSize"] = data.fontSize;
-    structureDict["left"] = data.left;
-    structureDict["rowGap"] = data.rowGap;
-    structureDict["rowHeight"] = data.rowHeight;
-    structureDict["showInImages"] = data.showInImages;
-    structureDict["textColor"] = EPyUtils::ToPythonMember(data.textColor);
-    structureDict["top"] = data.top;
-    return structureDict;
-}
-
-//! AUTO: write access to data structure; converting dictionary d into structure
-inline void SetDictionary(VSettingsControls& data, const py::dict& d) {
-    EPyUtils::FromPython(d["backgroundColor"], data.backgroundColor, "VSettingsControls.backgroundColor");
-    EPyUtils::FromPython(d["columnWidth"], data.columnWidth, EPyUtils::RangeCheck::positive, "VSettingsControls.columnWidth");
-    EPyUtils::FromPython(d["fontSize"], data.fontSize, EPyUtils::RangeCheck::positive, "VSettingsControls.fontSize");
-    EPyUtils::FromPython(d["left"], data.left, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.left");
-    EPyUtils::FromPython(d["rowGap"], data.rowGap, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.rowGap");
-    EPyUtils::FromPython(d["rowHeight"], data.rowHeight, EPyUtils::RangeCheck::positive, "VSettingsControls.rowHeight");
-    EPyUtils::FromPython(d["showInImages"], data.showInImages, "VSettingsControls.showInImages");
-    EPyUtils::FromPython(d["textColor"], data.textColor, "VSettingsControls.textColor");
-    EPyUtils::FromPython(d["top"], data.top, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.top");
-}
-
-//! AUTO: read access to structure; converting into dictionary
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsMaterial& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
@@ -6191,6 +6086,114 @@ inline void SetDictionary(VSettingsExportImages& data, const py::dict& d) {
 }
 
 //! AUTO: read access to structure; converting into dictionary
+inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
+    auto structureDict = py::dict();
+    auto d = py::dict(); //local dict
+    structureDict["structureDescription"] = "The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.";
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = EPyUtils::ToPythonMember(data.backgroundColor);
+    d["type"] = "VectorFloat";
+    d["size"] = std::vector<int>{4};
+    d["description"] = "color of an element added without backgroundColor; its alpha value is the transparency";
+    structureDict["backgroundColor"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.columnWidth;
+    d["type"] = "PReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "width of the elements in the column of WindowControls, relative to the window width";
+    structureDict["columnWidth"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.fontSize;
+    d["type"] = "PFloat";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize";
+    structureDict["fontSize"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.left;
+    d["type"] = "UReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "left edge of the column of WindowControls, relative to the window width";
+    structureDict["left"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.rowGap;
+    d["type"] = "UReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "vertical space between two elements in the column of WindowControls, relative to the window height";
+    structureDict["rowGap"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.rowHeight;
+    d["type"] = "PReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "height of each element in the column of WindowControls, relative to the window height";
+    structureDict["rowHeight"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.showInImages;
+    d["type"] = "bool";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway";
+    structureDict["showInImages"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = EPyUtils::ToPythonMember(data.textColor);
+    d["type"] = "VectorFloat";
+    d["size"] = std::vector<int>{4};
+    d["description"] = "color of the text of an element added without color";
+    structureDict["textColor"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.top;
+    d["type"] = "UReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes";
+    structureDict["top"] = d;
+
+    return structureDict;
+}
+
+//! AUTO: read access to structure; converting into dictionary without type info
+inline py::dict GetDictionary(const VSettingsControls& data) {
+    auto structureDict = py::dict();
+    structureDict["backgroundColor"] = EPyUtils::ToPythonMember(data.backgroundColor);
+    structureDict["columnWidth"] = data.columnWidth;
+    structureDict["fontSize"] = data.fontSize;
+    structureDict["left"] = data.left;
+    structureDict["rowGap"] = data.rowGap;
+    structureDict["rowHeight"] = data.rowHeight;
+    structureDict["showInImages"] = data.showInImages;
+    structureDict["textColor"] = EPyUtils::ToPythonMember(data.textColor);
+    structureDict["top"] = data.top;
+    return structureDict;
+}
+
+//! AUTO: write access to data structure; converting dictionary d into structure
+inline void SetDictionary(VSettingsControls& data, const py::dict& d) {
+    EPyUtils::FromPython(d["backgroundColor"], data.backgroundColor, "VSettingsControls.backgroundColor");
+    EPyUtils::FromPython(d["columnWidth"], data.columnWidth, EPyUtils::RangeCheck::positive, "VSettingsControls.columnWidth");
+    EPyUtils::FromPython(d["fontSize"], data.fontSize, EPyUtils::RangeCheck::positive, "VSettingsControls.fontSize");
+    EPyUtils::FromPython(d["left"], data.left, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.left");
+    EPyUtils::FromPython(d["rowGap"], data.rowGap, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.rowGap");
+    EPyUtils::FromPython(d["rowHeight"], data.rowHeight, EPyUtils::RangeCheck::positive, "VSettingsControls.rowHeight");
+    EPyUtils::FromPython(d["showInImages"], data.showInImages, "VSettingsControls.showInImages");
+    EPyUtils::FromPython(d["textColor"], data.textColor, "VSettingsControls.textColor");
+    EPyUtils::FromPython(d["top"], data.top, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.top");
+}
+
+//! AUTO: read access to structure; converting into dictionary
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsInteractiveAdvanced& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
@@ -6364,6 +6367,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsInteractive& data) {
     auto d = py::dict(); //local dict
     structureDict["structureDescription"] = "Functionality to interact with render window; includes special rotation and zoom factors, item-highlighting, marker tracking, item selection and keyPressUserFunction.";
     structureDict["advanced"] = GetDictionaryWithTypeInfo(data.advanced);
+    structureDict["controls"] = GetDictionaryWithTypeInfo(data.controls);
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.autoRotateModelView;
@@ -6435,6 +6439,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsInteractive& data) {
 inline py::dict GetDictionary(const VSettingsInteractive& data) {
     auto structureDict = py::dict();
     structureDict["advanced"] = GetDictionary(data.advanced);
+    structureDict["controls"] = GetDictionary(data.controls);
     structureDict["autoRotateModelView"] = data.autoRotateModelView;
     structureDict["autoRotationVelocity"] = EPyUtils::ToPythonMember(data.autoRotationVelocity);
     structureDict["highlightItemIndex"] = data.highlightItemIndex;
@@ -6449,6 +6454,7 @@ inline py::dict GetDictionary(const VSettingsInteractive& data) {
 //! AUTO: write access to data structure; converting dictionary d into structure
 inline void SetDictionary(VSettingsInteractive& data, const py::dict& d) {
     SetDictionary(data.advanced, py::cast<py::dict>(d["advanced"]));
+    SetDictionary(data.controls, py::cast<py::dict>(d["controls"]));
     EPyUtils::FromPython(d["autoRotateModelView"], data.autoRotateModelView, "VSettingsInteractive.autoRotateModelView");
     EPyUtils::FromPython(d["autoRotationVelocity"], data.autoRotationVelocity, "VSettingsInteractive.autoRotationVelocity");
     EPyUtils::FromPython(d["highlightItemIndex"], data.highlightItemIndex, "VSettingsInteractive.highlightItemIndex");
@@ -6480,8 +6486,6 @@ inline py::dict GetDictionaryWithTypeInfo(const VisualizationSettings& data) {
     structureDict["raytracer"] = GetDictionaryWithTypeInfo(data.raytracer);
     structureDict["general"] = GetDictionaryWithTypeInfo(data.general);
     structureDict["interactive"] = GetDictionaryWithTypeInfo(data.interactive);
-    structureDict["iconBar"] = GetDictionaryWithTypeInfo(data.iconBar);
-    structureDict["controls"] = GetDictionaryWithTypeInfo(data.controls);
     structureDict["dialogs"] = GetDictionaryWithTypeInfo(data.dialogs);
     structureDict["exportImages"] = GetDictionaryWithTypeInfo(data.exportImages);
     return structureDict;
@@ -6506,8 +6510,6 @@ inline py::dict GetDictionary(const VisualizationSettings& data) {
     structureDict["raytracer"] = GetDictionary(data.raytracer);
     structureDict["general"] = GetDictionary(data.general);
     structureDict["interactive"] = GetDictionary(data.interactive);
-    structureDict["iconBar"] = GetDictionary(data.iconBar);
-    structureDict["controls"] = GetDictionary(data.controls);
     structureDict["dialogs"] = GetDictionary(data.dialogs);
     structureDict["exportImages"] = GetDictionary(data.exportImages);
     return structureDict;
@@ -6595,11 +6597,11 @@ inline void SetDictionary(VisualizationSettings& data, const py::dict& dGiven) {
         {"raytracer.ambientLightColor", "openGL.lightModelAmbient"},
         {"general.useWindowsDisplayScaleFactor", "openGL.dummyBool"},
         {"general.linuxDisplayScaleFactor", "general.displayScaleFactor"},
-        {"general.iconBarScaling", "iconBar.scaling"},
-        {"general.iconBarFoldDistance", "iconBar.foldDistance"},
-        {"general.iconBarTimeout", "iconBar.timeout"},
-        {"general.iconBarStartTime", "iconBar.startTime"},
-        {"general.iconBarAndControlsInImages", "iconBar.showInImages"},
+        {"general.iconBarScaling", "general.iconBar.scaling"},
+        {"general.iconBarFoldDistance", "general.iconBar.foldDistance"},
+        {"general.iconBarTimeout", "general.iconBar.timeout"},
+        {"general.iconBarStartTime", "general.iconBar.startTime"},
+        {"general.iconBarAndControlsInImages", "general.iconBar.showInImages"},
         {"general.drawWorldBasis", "view0.scene.drawWorldBasis"},
         {"general.worldBasisSize", "view0.scene.worldBasisSize"},
         {"general.drawCoordinateSystem", "view0.scene.drawCoordinateSystem"},
@@ -6653,8 +6655,6 @@ inline void SetDictionary(VisualizationSettings& data, const py::dict& dGiven) {
     SetDictionary(data.raytracer, py::cast<py::dict>(d["raytracer"]));
     SetDictionary(data.general, py::cast<py::dict>(d["general"]));
     SetDictionary(data.interactive, py::cast<py::dict>(d["interactive"]));
-    SetDictionary(data.iconBar, py::cast<py::dict>(d["iconBar"]));
-    SetDictionary(data.controls, py::cast<py::dict>(d["controls"]));
     SetDictionary(data.dialogs, py::cast<py::dict>(d["dialogs"]));
     SetDictionary(data.exportImages, py::cast<py::dict>(d["exportImages"]));
 }

@@ -6,6 +6,28 @@
 
 This section includes hierarchical structures for visualization settings, e.g., drawing of nodes, bodies, connectors, loads and markers and furthermore openGL, window and save image options. For further information, see [](#sec-overview-basics-visualizationsettings).
 
+(sec-vsettingsiconbar)=
+### VSettingsIconBar
+
+The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.
+
+Reached as `SC.visualizationSettings.general.iconBar`.
+
+VSettingsIconBar has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `foldDistance` | UFloat | 20. | distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in |
+| `scaling` | PFloat | 0.7 | size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them |
+| `showInImages` | bool | False | True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen |
+| `startTime` | UInt | 5000 | time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse |
+| `timeout` | UInt | 300 | time in milliseconds the icon bar stays after the mouse left it, before it folds out |
+
+
+
 (sec-vsettingsgeneral)=
 ### VSettingsGeneral
 
@@ -20,6 +42,7 @@ VSettingsGeneral has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `iconBar` | VSettingsIconBar |  | settings of the icon bar of the render window |
 | `autoFitScene` | bool | True | automatically fit scene within startup after SC.renderer.Start() |
 | `axesTiling` | PInt | 12 | global number of segments for drawing cylinders for axes and cones for arrows (reduce this number, e.g. to 4, if many axes are drawn) |
 | `backgroundColor` | Float4 | [1.0,1.0,1.0,1.0] | red, green, blue and alpha values for background color of render window (white=[1,1,1,1]; black = [0,0,0,1]) |
@@ -679,54 +702,6 @@ VSettingsDialogs has the following items:
 
 
 
-(sec-vsettingsiconbar)=
-### VSettingsIconBar
-
-The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.
-
-Reached as `SC.visualizationSettings.iconBar`.
-
-VSettingsIconBar has the following items:
-
-```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
-```
-
-| name | type | default | description |
-|---|---|---|---|
-| `foldDistance` | UFloat | 20. | distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in |
-| `scaling` | PFloat | 0.7 | size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them |
-| `showInImages` | bool | False | True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen |
-| `startTime` | UInt | 5000 | time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse |
-| `timeout` | UInt | 300 | time in milliseconds the icon bar stays after the mouse left it, before it folds out |
-
-
-
-(sec-vsettingscontrols)=
-### VSettingsControls
-
-The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.
-
-Reached as `SC.visualizationSettings.controls`.
-
-VSettingsControls has the following items:
-
-```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
-```
-
-| name | type | default | description |
-|---|---|---|---|
-| `backgroundColor` | Float4 | [0.85,0.87,0.9,0.8] | color of an element added without backgroundColor; its alpha value is the transparency |
-| `columnWidth` | PReal | 0.3 | width of the elements in the column of WindowControls, relative to the window width |
-| `fontSize` | PFloat | 12. | size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize |
-| `left` | UReal | 0.01 | left edge of the column of WindowControls, relative to the window width |
-| `rowGap` | UReal | 0.005 | vertical space between two elements in the column of WindowControls, relative to the window height |
-| `rowHeight` | PReal | 0.07 | height of each element in the column of WindowControls, relative to the window height |
-| `showInImages` | bool | True | True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway |
-| `textColor` | Float4 | [0.,0.,0.,1.] | color of the text of an element added without color |
-| `top` | UReal | 0.25 | upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner |
-
-
-
 (sec-vsettingsmaterial)=
 ### VSettingsMaterial
 
@@ -942,6 +917,32 @@ VSettingsExportImages has the following items:
 
 
 
+(sec-vsettingscontrols)=
+### VSettingsControls
+
+The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.
+
+Reached as `SC.visualizationSettings.interactive.controls`.
+
+VSettingsControls has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `backgroundColor` | Float4 | [0.85,0.87,0.9,0.8] | color of an element added without backgroundColor; its alpha value is the transparency |
+| `columnWidth` | PReal | 0.3 | width of the elements in the column of WindowControls, relative to the window width |
+| `fontSize` | PFloat | 12. | size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize |
+| `left` | UReal | 0.01 | left edge of the column of WindowControls, relative to the window width |
+| `rowGap` | UReal | 0.005 | vertical space between two elements in the column of WindowControls, relative to the window height |
+| `rowHeight` | PReal | 0.07 | height of each element in the column of WindowControls, relative to the window height |
+| `showInImages` | bool | True | True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway |
+| `textColor` | Float4 | [0.,0.,0.,1.] | color of the text of an element added without color |
+| `top` | UReal | 0.25 | upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes |
+
+
+
 (sec-vsettingsinteractiveadvanced)=
 ### VSettingsInteractiveAdvanced
 
@@ -989,6 +990,7 @@ VSettingsInteractive has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `advanced` | VSettingsInteractiveAdvanced |  | advanced interactive visualization settings |
+| `controls` | VSettingsControls |  | settings of the buttons, sliders and labels of the render window |
 | `autoRotateModelView` | bool | False | True: rotate model view with autorotation |
 | `autoRotationVelocity` | Float3 | [0.,0.,1.047198] | Angular velocity vector for auto-rotation of scene (only visualization view is rotated, not the model itself!) |
 | `highlightItemIndex` | Int | -1 | index of item that shall be highlighted (e.g., to find item which cauess problems); if set -1, no item is highlighted |
@@ -1019,11 +1021,9 @@ VisualizationSettings has the following items:
 | `connectors` | VSettingsConnectors |  | connector visualization settings |
 | `contact` | VSettingsContact |  | contact visualization settings |
 | `contour` | VSettingsContour |  | contour plot visualization settings |
-| `controls` | VSettingsControls |  | settings of the buttons, sliders and labels of the render window |
 | `dialogs` | VSettingsDialogs |  | dialogs settings |
 | `exportImages` | VSettingsExportImages |  | settings for exporting (saving) images to files in order to create animations |
 | `general` | VSettingsGeneral |  | general visualization settings |
-| `iconBar` | VSettingsIconBar |  | settings of the icon bar of the render window |
 | `interactive` | VSettingsInteractive |  | Settings for interaction with renderer |
 | `loads` | VSettingsLoads |  | load visualization settings |
 | `markers` | VSettingsMarkers |  | marker visualization settings |
@@ -1041,11 +1041,11 @@ VisualizationSettings has the following items:
 
 - `visualizationSettings.general.drawCoordinateSystem`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.drawCoordinateSystem`
 - `visualizationSettings.general.drawWorldBasis`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.drawWorldBasis`
-- `visualizationSettings.general.iconBarAndControlsInImages`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.showInImages`
-- `visualizationSettings.general.iconBarFoldDistance`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.foldDistance`
-- `visualizationSettings.general.iconBarScaling`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.scaling`
-- `visualizationSettings.general.iconBarStartTime`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.startTime`
-- `visualizationSettings.general.iconBarTimeout`: **DEPRECATED** (since 1.14.363, removed in 2028): use `visualizationSettings.iconBar.timeout`
+- `visualizationSettings.general.iconBarAndControlsInImages`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.showInImages`
+- `visualizationSettings.general.iconBarFoldDistance`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.foldDistance`
+- `visualizationSettings.general.iconBarScaling`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.scaling`
+- `visualizationSettings.general.iconBarStartTime`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.startTime`
+- `visualizationSettings.general.iconBarTimeout`: **DEPRECATED** (since 1.14.363, removed in 2027): use `visualizationSettings.general.iconBar.timeout`
 - `visualizationSettings.general.linuxDisplayScaleFactor`: **DEPRECATED** (since 1.12.445, removed in 2031): use `visualizationSettings.general.displayScaleFactor`
 - `visualizationSettings.general.showComputationInfo`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.showComputationInfo`
 - `visualizationSettings.general.textSize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.globalFontSize`
