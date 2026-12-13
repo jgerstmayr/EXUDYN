@@ -1208,6 +1208,7 @@ def AVX2ReferenceSolutionUpdate():
         'contactCylinderTriangleRollingTest.py':   0.6730120458905576,        #drift 2.2e-12
         'sphereCylinderContactTest.py':            8.613788897723134,         #drift 1.9e-12
         'genericODE2matrixFormatsTest.py':         2.089237240674427,         #drift 1.9e-12
+        'femConvertToTetrahedraTest.py':           -0.6735576582865885,       #drift 1.8e-12
         'ballBearingTest.py':                      0.036756018775660454,      #drift 1.8e-12
         'bricardMechanism.py':                     4.172189592782869,         #drift 1.6e-12
         'userMarkerTest.py':                       -0.35693486535366314,      #drift 1.4e-12
