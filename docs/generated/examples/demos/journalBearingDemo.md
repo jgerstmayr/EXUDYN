@@ -83,7 +83,7 @@ def UFlocus(mbs, t, sensorNumbers, factors, configuration):
     e = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.DisplacementLocal, configuration)
     return [e[0]/c, e[1]/c]
 sLocus = mbs.AddSensor(SensorUserFunction(sensorUserFunction=UFlocus, storeInternal=True, name='e/c', componentNames=['x', 'y']))
-state = {'load': F, 'nTarget': 0., 'omega': 0., 'runUpStart': None, 'tLast': 0., 'tClear': 0., 'stribeck': 0, 'path': []}
+state = {'load': F, 'nTarget': 0., 'omega': 0., 'runUpStart': None, 'tLast': 0., 'tClear': 0., 'path': []}
 def UFstribeck(mbs, t, sensorNumbers, factors, configuration):
     omega = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.Info, configuration)[2]
     torque = mbs.GetObjectOutput(oBearing, exu.OutputVariableType.Torque, configuration)[2]
@@ -125,7 +125,7 @@ def PreStep(mbs, t):
         path.append(e)
         if len(path) > 5000:
             del path[0]
-    #the scopes and the path show the values since the last 'clear path'
+    #the scopes show the values since the last 'clear path'
     span = max(t - state['tClear'], 1e-6)
     for scope in [window.scope0, window.scope1, window.scope2]:
         scope.timeHistory = span
@@ -170,7 +170,6 @@ lengthToDiameter = L/(2*R)
 lociTheory = [('Guembel', [0, 0.5, 0, 1], 'Guembel'), ('Short', [0.8, 0.3, 0, 1], 'short bearing'),
               ('Long', [0.5, 0.2, 0.8, 1], 'long bearing')]
 def SetScopes(stribeck):
-    state['stribeck'] = stribeck
     window.scope0.sensors = [[sLocus, 1, sLocus, 0, 0]]
     window.scope0.xLabel = 'e_x/c'
     window.scope0.yLabel = 'e_y/c'
