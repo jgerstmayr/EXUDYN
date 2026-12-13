@@ -9,9 +9,11 @@
 #           With controls.showInImages (default) the raytraced image of RedrawAndGetImage has them: the frame of a
 #           button, its text centered, the knob of a linear and a logarithmic slider at its value, a space between
 #           the text and the value of a slider, the ink of a text growing with the square of its size, a text wider
-#           than its element drawn in full beyond the frame, which keeps its location; without, nothing.
+#           than its element drawn in full beyond the frame, which keeps its location, and the scopes; without, nothing.
+#           An element added without fontSize, color or backgroundColor takes them from visualizationSettings.controls.
 #           exudyn.interactive.WindowControls calls the function of each element, takes the text of a label from its
-#           function, warns once about a label function that raises, and places elements without location in a column.
+#           function, warns once about a label function that raises, and places elements without location in a column,
+#           whose position and size are those of visualizationSettings.controls unless its arguments give them.
 #           A mass on a spring-damper is simulated with the stiffness and the gravity set through the controls, a
 #           label shows its height.
 #
@@ -23,7 +25,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn as exu
-from exudyn.itemInterface import MarkerBodyMass, LoadMassProportional
+from exudyn.itemInterface import MarkerBodyMass, LoadMassProportional, NodePointGround, SensorNode
 from exudyn.interactive import WindowControls
 import exudyn.graphics as graphics
 import numpy as np
@@ -109,7 +111,17 @@ Check(renderer.GetControls() == [], 'ClearControls')
 #the elements in the raytraced image without a window, with controls.showInImages; nothing else is drawn,
 #so that the image is white besides them; 640 x 480 pixels, so that the locations are whole pixels
 SCi = exu.SystemContainer()
-SCi.AddSystem().Assemble()
+mbsi = SCi.AddSystem()
+#a sensor with stored values for a scope; the node and the sensor are not drawn
+nScope = mbsi.AddNode(NodePointGround(visualization={'show': False}))
+sScope = mbsi.AddSensor(SensorNode(nodeNumber=nScope, storeInternal=True, outputVariableType=exu.OutputVariableType.Position,
+                                   visualization={'show': False}))
+mbsi.Assemble()
+simulationSettingsScope = exu.SimulationSettings()
+simulationSettingsScope.timeIntegration.numberOfSteps = 10
+simulationSettingsScope.timeIntegration.verboseMode = 0
+simulationSettingsScope.solution.file.write = False
+mbsi.SolveDynamic(simulationSettingsScope)
 vi = SCi.visualizationSettings
 vi.view0.window.renderWindowSize = [640, 480]
 vi.view0.window.showComputationInfo = False
@@ -191,6 +203,37 @@ Check(len(textColumns) > 0 and textColumns.min() < 192 - 20 and textColumns.max(
       'a long text is drawn in full beyond the frame, centered on the element: ' + str(textColumns[[0, -1]] if len(textColumns) else 'no text'))
 vi.controls.showInImages = False
 Check(np.array_equal(RaytracedImage(), plain), 'without controls.showInImages the elements are drawn')
+#the scopes are in the images with controls.showInImages, as the elements
+ri.ClearControls()
+vi.view0.window.scope0.sensors = [[sScope, 0]]
+vi.view0.window.showScopes = True
+Check(np.array_equal(RaytracedImage(), plain), 'without controls.showInImages the scopes are drawn')
+vi.controls.showInImages = True
+Check(not np.array_equal(RaytracedImage(), plain), 'with controls.showInImages the scopes are not drawn')
+vi.view0.window.showScopes = False
+#an element added without fontSize, color or backgroundColor takes them from visualizationSettings.controls
+defaults = ri.AddButton('default')
+vi.controls.fontSize = 20
+vi.controls.textColor = [1, 0, 0, 1]
+vi.controls.backgroundColor = [0, 0, 1, 0.5]
+fromSettings = ri.AddLabel('from the settings')
+given = ri.AddSlider('given', fontSize=9, color=[0, 1, 0, 1], backgroundColor=[1, 1, 0, 1])
+looks = [(c['fontSize'], c['color'], c['backgroundColor']) for c in ri.GetControls()]
+Check(looks == [(14., [0., 0., 0., 1.], [np.float32(c) for c in [0.85, 0.87, 0.9, 0.8]]), (20., [1., 0., 0., 1.], [0., 0., 1., 0.5]),
+                (9., [0., 1., 0., 1.], [1., 1., 0., 1.])], 'the look of the elements from controls: ' + str(looks))
+#the column of WindowControls from controls, unless the arguments give it
+ri.ClearControls()
+vi.controls.left = 0.05
+vi.controls.top = 0.1
+vi.controls.rowGap = 0.03
+vi.controls.columnWidth = 0.2
+windowControlsSettings = WindowControls(SCi, rowHeight=0.1)
+windowControlsSettings.Button('a')
+windowControlsSettings.Label('b')
+locations = [c['location'] for c in ri.GetControls()]
+Check(np.allclose(locations, [[[0.05, 0.1], [0.25, 0.2]], [[0.05, 0.23], [0.25, 0.33]]], atol=1e-7)
+      and [c['fontSize'] for c in ri.GetControls()] == [20.]*2, 'the column of WindowControls from controls: ' + str(locations))
+ri.ClearControls()
 
 #WindowControls: the function of each element, the column of the elements without location
 mass = 1.

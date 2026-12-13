@@ -68,9 +68,11 @@ size and color (`ScopePlot::Graphics`). `BuildScopes` is called by both renderer
   and in the console (`MessageIsNew`, `ResetMessage`).
 
 **OpenGL** (`GlfwRenderer::RenderScopes`) converts the primitives to the modelview coordinates of the overlay and
-draws them after it, without depth test and before the image is saved - in saved images and animations, under the
-icon bar. **The raytracer** (`Raytracer::DrawPixelGraphics`) draws them into its image after the texts, before the
-image is scaled down: rectangles blended per pixel, lines as static lines with their width, texts with `DrawString`; a
+draws them after it, without depth test and, with `controls.showInImages`, before the image is saved - in saved
+images and animations, under the icon bar -, else after it, in the projection of the overlay that is still set.
+**The raytracer** (`Raytracer::DrawPixelGraphics`) draws them into its image after the texts, before the image is
+scaled down, in the window always (OpenGL does not draw them over a raytraced frame), into the images made without it
+with `controls.showInImages`: rectangles blended per pixel, lines as static lines with their width, texts with `DrawString`; a
 line shorter than a pixel is drawn one pixel long.
 
 **The buttons, sliders and labels** of the render window use the same list: `RendererControls::BuildControls`

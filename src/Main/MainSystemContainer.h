@@ -231,14 +231,14 @@ public:
 
 	//! the buttons, sliders and labels of the render window (#3400): add one from the dict of its keys, returns its ID
 	Index AddControl(const py::dict& d, const STDstring& function);
-	//! add a button; None for the default location and colors
-	Index AddButton(const STDstring& text, const py::object& location, bool toggle, Real state, float fontSize,
+	//! add a button; None for the default location, and for the font size and colors of visualizationSettings.controls
+	Index AddButton(const STDstring& text, const py::object& location, bool toggle, Real state, const py::object& fontSize,
 		const py::object& color, const py::object& backgroundColor, Index view);
 	//! add a slider; value None: minMax[0]; log: the position is the logarithm of the value
 	Index AddSlider(const STDstring& text, const py::object& location, const py::object& minMax, const py::object& value,
-		const STDstring& format, float fontSize, const py::object& color, const py::object& backgroundColor, Index view, bool log);
+		const STDstring& format, const py::object& fontSize, const py::object& color, const py::object& backgroundColor, Index view, bool log);
 	//! add a label, a text without state that takes no mouse
-	Index AddLabel(const STDstring& text, const py::object& location, float fontSize, const py::object& color,
+	Index AddLabel(const STDstring& text, const py::object& location, const py::object& fontSize, const py::object& color,
 		const py::object& backgroundColor, Index view);
 	//! set the text of an element; a redraw only if it changed
 	void SetControlText(Index controlID, const STDstring& text);

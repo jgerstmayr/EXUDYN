@@ -5102,14 +5102,78 @@ inline void SetDictionary(VSettingsIconBar& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add.";
+    structureDict["structureDescription"] = "The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.";
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = EPyUtils::ToPythonMember(data.backgroundColor);
+    d["type"] = "VectorFloat";
+    d["size"] = std::vector<int>{4};
+    d["description"] = "color of an element added without backgroundColor; its alpha value is the transparency";
+    structureDict["backgroundColor"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.columnWidth;
+    d["type"] = "PReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "width of the elements in the column of WindowControls, relative to the window width";
+    structureDict["columnWidth"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.fontSize;
+    d["type"] = "PFloat";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize";
+    structureDict["fontSize"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.left;
+    d["type"] = "UReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "left edge of the column of WindowControls, relative to the window width";
+    structureDict["left"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.rowGap;
+    d["type"] = "UReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "vertical space between two elements in the column of WindowControls, relative to the window height";
+    structureDict["rowGap"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.rowHeight;
+    d["type"] = "PReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "height of each element in the column of WindowControls, relative to the window height";
+    structureDict["rowHeight"] = d;
+
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.showInImages;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: the buttons, sliders and labels are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen";
+    d["description"] = "True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway";
     structureDict["showInImages"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = EPyUtils::ToPythonMember(data.textColor);
+    d["type"] = "VectorFloat";
+    d["size"] = std::vector<int>{4};
+    d["description"] = "color of the text of an element added without color";
+    structureDict["textColor"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.top;
+    d["type"] = "UReal";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner";
+    structureDict["top"] = d;
 
     return structureDict;
 }
@@ -5117,13 +5181,29 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsControls& data) {
 //! AUTO: read access to structure; converting into dictionary without type info
 inline py::dict GetDictionary(const VSettingsControls& data) {
     auto structureDict = py::dict();
+    structureDict["backgroundColor"] = EPyUtils::ToPythonMember(data.backgroundColor);
+    structureDict["columnWidth"] = data.columnWidth;
+    structureDict["fontSize"] = data.fontSize;
+    structureDict["left"] = data.left;
+    structureDict["rowGap"] = data.rowGap;
+    structureDict["rowHeight"] = data.rowHeight;
     structureDict["showInImages"] = data.showInImages;
+    structureDict["textColor"] = EPyUtils::ToPythonMember(data.textColor);
+    structureDict["top"] = data.top;
     return structureDict;
 }
 
 //! AUTO: write access to data structure; converting dictionary d into structure
 inline void SetDictionary(VSettingsControls& data, const py::dict& d) {
+    EPyUtils::FromPython(d["backgroundColor"], data.backgroundColor, "VSettingsControls.backgroundColor");
+    EPyUtils::FromPython(d["columnWidth"], data.columnWidth, EPyUtils::RangeCheck::positive, "VSettingsControls.columnWidth");
+    EPyUtils::FromPython(d["fontSize"], data.fontSize, EPyUtils::RangeCheck::positive, "VSettingsControls.fontSize");
+    EPyUtils::FromPython(d["left"], data.left, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.left");
+    EPyUtils::FromPython(d["rowGap"], data.rowGap, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.rowGap");
+    EPyUtils::FromPython(d["rowHeight"], data.rowHeight, EPyUtils::RangeCheck::positive, "VSettingsControls.rowHeight");
     EPyUtils::FromPython(d["showInImages"], data.showInImages, "VSettingsControls.showInImages");
+    EPyUtils::FromPython(d["textColor"], data.textColor, "VSettingsControls.textColor");
+    EPyUtils::FromPython(d["top"], data.top, EPyUtils::RangeCheck::nonNegative, "VSettingsControls.top");
 }
 
 //! AUTO: read access to structure; converting into dictionary

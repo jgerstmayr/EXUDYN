@@ -1257,6 +1257,13 @@ The development versions after 1.14.6, which lead to 1.15.
 - **A space between the text and the value of a slider** (#4130): `SC.renderer.AddSlider` has the default format
   `'= {:.3g}'` as `WindowControls.Slider`, and a format that starts without a space gets one, e.g. 'stiffness 2.5'
   for `'{:.3g}'`, where the default showed 'stiffness2.5'.
+- **The look of the buttons, sliders and labels in `visualizationSettings.controls`** (#4144): `fontSize` (14),
+  `textColor` and `backgroundColor` are taken by `SC.renderer.AddButton`, `AddSlider` and `AddLabel` for what their
+  arguments leave out (None), so that the default text of an element added directly is 14 points, as in
+  `WindowControls`, where it was 12; `left`, `top`, `columnWidth`, `rowHeight` and `rowGap` place the column of
+  `exudyn.interactive.WindowControls`, whose arguments of these names default to None, the setting. The defaults are
+  the former values, so that the examples look as before. `controls.showInImages` puts the scopes into the images with
+  the elements; with False, both are on the screen only ({ref}`sec-gui-controls`).
 - **The visualization state after a solve without a render window is the end state** (#4133): `GetObjectOutput`,
   `GetNodeOutput` and the other outputs in `exu.ConfigurationType.Visualization` give the state at the end of
   `SolveDynamic` or `SolveStatic`; only a drawing copied the state of the solver into the visualization state, so they

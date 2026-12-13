@@ -150,8 +150,9 @@ A scope plots stored sensor values in a region of the render window, faster than
 saved images, so that an animation of the solution viewer shows the plots with the model. Each view has three
 scopes, `visualizationSettings.view0.window.scope0`, `scope1` and `scope2` (`view1`, ... for the other views), shown
 with `window.showScopes` or the scope icon of the icon bar. OpenGL and the raytracer draw them alike, so that they
-are in the saved images of the window and in those of the raytracer; the buttons, sliders and labels are drawn over
-them, in the images with `controls.showInImages`, see {ref}`sec-gui-controls`.
+are in the saved images of the window and in those of the raytracer, with `visualizationSettings.controls.showInImages`
+(default True) as the buttons, sliders and labels, which are drawn over them, see {ref}`sec-gui-controls`; a window
+with the raytracer has them in its frames anyway.
 
 - **The sensors** of a scope are rows of integers, `[sensorY, componentY]` for a component over time, or
   `[sensorY, componentY, sensorX, componentX, mbsNumber]`, with `sensorX = -1` for the time; `componentY = -1` plots
@@ -232,7 +233,9 @@ and `SC.renderer.AddLabel` add one and return its ID:
 - **location** `[[x0, y0], [x1, y1]]`, its corners relative to the window from its top left corner, so that it
   scales with the window; the **text** is centered, its capital letters in the middle of the element (of a slider
   above its track), in **fontSize** points as `window.globalFontSize`, scaled with the display scaling; **color** is
-  the color of the text and **backgroundColor** that of the element, whose alpha value is its transparency;
+  the color of the text and **backgroundColor** that of the element, whose alpha value is its transparency; what is
+  not given (None) is taken from `visualizationSettings.controls`, `fontSize` (14), `textColor` and `backgroundColor`,
+  when the element is added;
 - a text wider than its element is drawn in full, centered on the element and kept inside the window: it runs beyond
   the frame, which keeps the location of the element as the mouse area does, with a thin halo in the background color
   of the element, so that it stays readable on the scene;
@@ -258,17 +261,20 @@ The mouse acts on the icon bar first, then on the buttons and sliders, then on t
 model, so that a click on a button never rotates the model.
 
 In the window, OpenGL draws the elements over each frame, also over a raytraced one. With
-`visualizationSettings.controls.showInImages` True (default) they are in every image: OpenGL draws them before the
+`visualizationSettings.controls.showInImages` True (default) they and the scopes are in every image: OpenGL draws them before the
 frame is saved (the images of `exportImages` and `recordImagesInterval`, the solution viewer, `RedrawAndGetImage()`),
 and the raytracer draws them into the images it makes without the window, `RedrawAndGetImage(useRaytracer=True)`,
 with or without a started renderer. Both draw the same rectangles and texts, built once, so that the elements look
-alike in both. With False, they are on the screen only. The icon bar has its own flag, `iconBar.showInImages`
-(default False), for the saved images of the window; the scopes have their own switch, `window.showScopes`.
+alike in both. With False, they and the scopes are on the screen only. The icon bar has its own flag,
+`iconBar.showInImages` (default False), for the saved images of the window; whether the scopes are shown at all is
+`window.showScopes`.
 
 `exudyn.interactive.WindowControls` gives each element its own Python function and places the elements without a
-location in a column at the left side of the window, below the texts of the renderer; its arguments `top`,
-`columnWidth` and `rowHeight` set the upper edge of the column, its width and the height of each element, relative to
-the window (0.25, 0.3 and 0.07), and `fontSize` the text of the elements (14 points). The function of a label returns
+location in a column at the left side of the window, below the texts of the renderer; its arguments `left`, `top`,
+`columnWidth`, `rowHeight` and `rowGap` set the left and the upper edge of the column, its width, the height of each
+element and the space between two of them, relative to the window, and `fontSize` the text of the elements; each
+argument that is None (default) is the setting of the same name in `visualizationSettings.controls` (0.01, 0.25, 0.3,
+0.07, 0.01 and 14 points), so that one setting changes the column of all `WindowControls`. The function of a label returns
 its text; it is called after each frame that shows the label, at most once per `period` seconds if given, and by
 `UpdateLabels()`. An error of the function after a frame is a warning (`renderer.callbackFailed`), given once with the
 ID and the text of the label, which keeps its text, and again only after the function has succeeded in between;

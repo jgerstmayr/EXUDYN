@@ -2319,7 +2319,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        VSettingsControls
-* @brief        The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add.
+* @brief        The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
@@ -2334,7 +2334,15 @@ public: // AUTO:
 class VSettingsControls // AUTO: 
 {
 public: // AUTO: 
-  bool showInImages;                              //!< AUTO: True: the buttons, sliders and labels are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen
+  Float4 backgroundColor;                         //!< AUTO: color of an element added without backgroundColor; its alpha value is the transparency
+  Real columnWidth;                               //!< AUTO: must be > 0; width of the elements in the column of WindowControls, relative to the window width
+  float fontSize;                                 //!< AUTO: must be > 0; size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize
+  Real left;                                      //!< AUTO: must be >= 0; left edge of the column of WindowControls, relative to the window width
+  Real rowGap;                                    //!< AUTO: must be >= 0; vertical space between two elements in the column of WindowControls, relative to the window height
+  Real rowHeight;                                 //!< AUTO: must be > 0; height of each element in the column of WindowControls, relative to the window height
+  bool showInImages;                              //!< AUTO: True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway
+  Float4 textColor;                               //!< AUTO: color of the text of an element added without color
+  Real top;                                       //!< AUTO: must be >= 0; upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner
 
 private: // AUTO: 
   VisualizationSettings* backlink; //!< AUTO: backlink for global access of structure
@@ -2345,7 +2353,15 @@ public: // AUTO:
   VSettingsControls()
   {
     backlink=nullptr;
+    backgroundColor = Float4({0.85f,0.87f,0.9f,0.8f});
+    columnWidth = 0.3;
+    fontSize = 14.f;
+    left = 0.01;
+    rowGap = 0.01;
+    rowHeight = 0.07;
     showInImages = true;
+    textColor = Float4({0.f,0.f,0.f,1.f});
+    top = 0.25;
   };
   void Init(VisualizationSettings* backlinkInit) //!< AUTO: called from parent structure
   {
@@ -2357,7 +2373,15 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsControls" << ":\n";
+    os << "  backgroundColor = " << backgroundColor << "\n";
+    os << "  columnWidth = " << columnWidth << "\n";
+    os << "  fontSize = " << fontSize << "\n";
+    os << "  left = " << left << "\n";
+    os << "  rowGap = " << rowGap << "\n";
+    os << "  rowHeight = " << rowHeight << "\n";
     os << "  showInImages = " << showInImages << "\n";
+    os << "  textColor = " << textColor << "\n";
+    os << "  top = " << top << "\n";
     os << "\n";
   }
 

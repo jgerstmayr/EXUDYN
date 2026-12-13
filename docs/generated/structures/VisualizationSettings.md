@@ -703,7 +703,7 @@ VSettingsIconBar has the following items:
 (sec-vsettingscontrols)=
 ### VSettingsControls
 
-The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add.
+The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.
 
 Reached as `SC.visualizationSettings.controls`.
 
@@ -714,7 +714,15 @@ VSettingsControls has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
-| `showInImages` | bool | True | True: the buttons, sliders and labels are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen |
+| `backgroundColor` | Float4 | [0.85,0.87,0.9,0.8] | color of an element added without backgroundColor; its alpha value is the transparency |
+| `columnWidth` | PReal | 0.3 | width of the elements in the column of WindowControls, relative to the window width |
+| `fontSize` | PFloat | 14. | size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize |
+| `left` | UReal | 0.01 | left edge of the column of WindowControls, relative to the window width |
+| `rowGap` | UReal | 0.01 | vertical space between two elements in the column of WindowControls, relative to the window height |
+| `rowHeight` | PReal | 0.07 | height of each element in the column of WindowControls, relative to the window height |
+| `showInImages` | bool | True | True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway |
+| `textColor` | Float4 | [0.,0.,0.,1.] | color of the text of an element added without color |
+| `top` | UReal | 0.25 | upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner |
 
 
 

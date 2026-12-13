@@ -75,14 +75,18 @@ class WindowControls:
     its state - 0 or 1 for a button, the value of a slider; the function of a label gives its text after each frame that
     shows it. The functions are called in the main thread while a simulation runs or in SC.renderer.DoIdleTasks. An
     element without a location is placed in a column at the left side of the window, one below the other, starting
-    below the texts which the renderer writes at the top left corner.
+    below the texts which the renderer writes at the top left corner. An argument that is None takes its value from
+    SC.visualizationSettings.controls when an element is added, as does the look of an element (fontSize, color,
+    backgroundColor) that is not given to it.
 
     Args:
         systemContainer: the SystemContainer whose render window shows the elements
-        columnWidth: the width of the column of the elements without location, relative to the window width
-        rowHeight: the height of each of them, relative to the window height
-        top: the upper edge of the column, relative to the window height from its top
-        fontSize: the size of the texts in points, for the elements that are not given their own fontSize
+        columnWidth: the width of the column of the elements without location, relative to the window width; None: controls.columnWidth
+        rowHeight: the height of each of them, relative to the window height; None: controls.rowHeight
+        top: the upper edge of the column, relative to the window height from its top; None: controls.top
+        fontSize: the size of the texts in points, for the elements that are not given their own fontSize; None: controls.fontSize
+        left: the left edge of the column, relative to the window width; None: controls.left
+        rowGap: the vertical space between two elements of the column, relative to the window height; None: controls.rowGap
 
     Example:
         controls = WindowControls(SC)
@@ -90,7 +94,7 @@ class WindowControls:
         controls.Slider('stiffness', minMax=[100, 1000], value=500, function=lambda value: mbs.SetObjectParameter(oSpring, 'stiffness', value))
         controls.Label(lambda: 'y = {:.3f} m'.format(mbs.GetSensorValues(sPosition)[1]))
     """
-    def __init__(self, systemContainer, columnWidth=0.3, rowHeight=0.07, top=0.25, fontSize=14):
+    def __init__(self, systemContainer, columnWidth=None, rowHeight=None, top=None, fontSize=None, left=None, rowGap=None):
         self.systemContainer = systemContainer
         self.functions = {}  #the function of each element by its ID
         self.labels = {}     #per label ID: its function, period, the time and the text of the last call, whether it failed
@@ -98,8 +102,15 @@ class WindowControls:
         self.rowHeight = rowHeight
         self.top = top
         self.fontSize = fontSize
+        self.left = left
+        self.rowGap = rowGap
         self.nextRow = 0  #the row of the next element without location
         systemContainer.renderer.SetControlUserFunction(self._UserFunction)
+
+    def _Setting(self, name):
+        #the argument given to __init__, else the setting of visualizationSettings.controls at this moment
+        value = getattr(self, name)
+        return getattr(self.systemContainer.visualizationSettings.controls, name) if value is None else value
 
     def _UserFunction(self, controlID, data):
         if controlID in self.labels:
@@ -134,9 +145,10 @@ class WindowControls:
     def _Location(self, location):
         if location is not None:
             return location
-        y0 = self.top + self.nextRow*(self.rowHeight + 0.01)
+        (left, top, rowHeight) = (self._Setting('left'), self._Setting('top'), self._Setting('rowHeight'))
+        y0 = top + self.nextRow*(rowHeight + self._Setting('rowGap'))
         self.nextRow += 1
-        return [[0.01, y0], [0.01 + self.columnWidth, y0 + self.rowHeight]]
+        return [[left, y0], [left + self._Setting('columnWidth'), y0 + rowHeight]]
 
     def Button(self, text, location=None, function=None, toggle=False, state=0, **kwargs):
         """Add a button (SC.renderer.AddButton; fontSize, color, backgroundColor and view as keyword arguments as there);
@@ -153,7 +165,8 @@ class WindowControls:
         Returns:
             the ID of the button
         """
-        kwargs.setdefault('fontSize', self.fontSize)
+        if self.fontSize is not None: #else the renderer takes controls.fontSize
+            kwargs.setdefault('fontSize', self.fontSize)
         controlID = self.systemContainer.renderer.AddButton(text, location=self._Location(location), toggle=toggle, state=state, **kwargs)
         self.functions[controlID] = function
         return controlID
@@ -174,7 +187,8 @@ class WindowControls:
         Returns:
             the ID of the slider
         """
-        kwargs.setdefault('fontSize', self.fontSize)
+        if self.fontSize is not None: #else the renderer takes controls.fontSize
+            kwargs.setdefault('fontSize', self.fontSize)
         controlID = self.systemContainer.renderer.AddSlider(text, location=self._Location(location), minMax=minMax, value=value,
                                                             format=format, log=log, **kwargs)
         self.functions[controlID] = function
@@ -199,7 +213,8 @@ class WindowControls:
             function = lambda: text
         elif not callable(function):
             raise TypeError('WindowControls.Label: function must be a function returning the text, or a str, but is ' + str(function))
-        kwargs.setdefault('fontSize', self.fontSize)
+        if self.fontSize is not None: #else the renderer takes controls.fontSize
+            kwargs.setdefault('fontSize', self.fontSize)
         text = str(function())
         controlID = self.systemContainer.renderer.AddLabel(text, location=self._Location(location), **kwargs)
         self.labels[controlID] = {'function': function, 'period': period, 'time': time.perf_counter(), 'text': text, 'failed': False}
