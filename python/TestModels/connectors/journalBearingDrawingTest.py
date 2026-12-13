@@ -75,7 +75,7 @@ for model in [exu.JournalBearingModel.Short, exu.JournalBearingModel.Long]:
     jb = v.connectors.journalBearings
     Check(jb.gapMagnification == 1 and not jb.showFilm and not jb.showPressure and jb.pressureScale == 0
           and list(jb.pressureTiling) == [72, 8]
-          and jb.alphaTransparency == 1 and abs(jb.surfaceGap - 0.01) < 1e-7, 'the defaults of journalBearings')
+          and jb.alphaTransparency == 1 and abs(jb.surfaceGap - 0.002) < 1e-7, 'the defaults of journalBearings')
     triangles = Triangles(SC)
     lines = SC.renderer.GetGraphicsData()['lines']
     pointSum = float(np.sum(np.abs(np.array(triangles['points']))))

@@ -809,7 +809,7 @@ public: // AUTO:
     pressureTiling = Index2({72,8});
     showFilm = false;
     showPressure = false;
-    surfaceGap = 0.01f;
+    surfaceGap = 0.002f;
   };
   void Init(VisualizationSettings* backlinkInit) //!< AUTO: called from parent structure
   {
@@ -2358,9 +2358,9 @@ public: // AUTO:
     backlink=nullptr;
     backgroundColor = Float4({0.85f,0.87f,0.9f,0.8f});
     columnWidth = 0.3;
-    fontSize = 14.f;
+    fontSize = 12.f;
     left = 0.01;
-    rowGap = 0.01;
+    rowGap = 0.005;
     rowHeight = 0.07;
     showInImages = true;
     textColor = Float4({0.f,0.f,0.f,1.f});

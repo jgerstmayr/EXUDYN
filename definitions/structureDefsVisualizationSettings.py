@@ -650,7 +650,7 @@ definitions.append(StructureDefinition(
             description=r'the opacity (alpha) of the film, its cavitated white region included, and of the pressure hill, from 0 (invisible) to 1 (opaque); it replaces contour.alphaTransparency for the bearings'),
         StructureParameter(type=Tfloat(minimum=0),
             pythonName='surfaceGap',
-            defaultValue=0.01,
+            defaultValue=0.002,
             description=r'the gap $g$ between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius $R_B$: with showFilm the bore of the tube is drawn at $(1+g) R_B$ (the film keeps the bore $R_B$), and the hill starts at $(1.2+g) R_B$; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding'),
         ],
     ))
@@ -1715,7 +1715,7 @@ definitions.append(StructureDefinition(
             description=r'True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway'),
         StructureParameter(type=Tfloat(greaterThan=0),
             pythonName='fontSize',
-            defaultValue=14.,
+            defaultValue=12.,
             description=r'size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize'),
         StructureParameter(type=TFloat4,
             pythonName='textColor',
@@ -1743,7 +1743,7 @@ definitions.append(StructureDefinition(
             description=r'height of each element in the column of WindowControls, relative to the window height'),
         StructureParameter(type=TReal(minimum=0),
             pythonName='rowGap',
-            defaultValue=0.01,
+            defaultValue=0.005,
             description=r'vertical space between two elements in the column of WindowControls, relative to the window height'),
         ],
     ))

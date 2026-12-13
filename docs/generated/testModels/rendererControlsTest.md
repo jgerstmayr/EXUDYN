@@ -229,7 +229,7 @@ vi.controls.backgroundColor = [0, 0, 1, 0.5]
 fromSettings = ri.AddLabel('from the settings')
 given = ri.AddSlider('given', fontSize=9, color=[0, 1, 0, 1], backgroundColor=[1, 1, 0, 1])
 looks = [(c['fontSize'], c['color'], c['backgroundColor']) for c in ri.GetControls()]
-Check(looks == [(14., [0., 0., 0., 1.], [np.float32(c) for c in [0.85, 0.87, 0.9, 0.8]]), (20., [1., 0., 0., 1.], [0., 0., 1., 0.5]),
+Check(looks == [(12., [0., 0., 0., 1.], [np.float32(c) for c in [0.85, 0.87, 0.9, 0.8]]), (20., [1., 0., 0., 1.], [0., 0., 1., 0.5]),
                 (9., [0., 1., 0., 1.], [1., 1., 0., 1.])], 'the look of the elements from controls: ' + str(looks))
 #the column of WindowControls from controls, unless the arguments give it
 ri.ClearControls()
@@ -266,9 +266,9 @@ lHeight = windowControls.Label(lambda: 'y = {:.3f} m'.format(mbs.GetObjectOutput
 lFixed = windowControls.Label('spring-damper', period=0.5)
 controls = renderer.GetControls()
 locations = [c['location'] for c in controls]
-Check(abs(locations[0][0][1] - 0.25) < 1e-12 and abs(locations[1][0][1] - (0.25 + 0.07 + 0.01)) < 1e-12
+Check(abs(locations[0][0][1] - 0.25) < 1e-12 and abs(locations[1][0][1] - (0.25 + 0.07 + 0.005)) < 1e-12
       and abs(locations[0][1][0] - (0.01 + 0.3)) < 1e-12 and locations[0][0][0] == locations[2][0][0]
-      and [c['fontSize'] for c in controls] == [14.]*5, 'the column of elements: ' + str(locations))
+      and [c['fontSize'] for c in controls] == [12.]*5, 'the column of elements: ' + str(locations))
 Check(controls[3]['text'] == 'y = -0.500 m' and controls[4]['text'] == 'spring-damper', 'the texts of the labels: ' + str(controls[3:]))
 Check(controls[2]['log'] and controls[2]['state'] == 2., 'the logarithmic slider of WindowControls: ' + str(controls[2]))
 Check(Refused(lambda: windowControls.Label(5), TypeError), 'a label needs a function or a str')

@@ -255,7 +255,7 @@ VSettingsJournalBearings has the following items:
 | `pressureTiling` | Index2 | [72,8] | the number of facets of the film and the pressure hill over the circumference and over the length |
 | `showFilm` | bool | False | draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region |
 | `showPressure` | bool | False | draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius $(1.2+g) R_B + s\,p(\theta, z)$ with the surfaceGap $g$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long |
-| `surfaceGap` | UFloat | 0.01 | the gap $g$ between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius $R_B$: with showFilm the bore of the tube is drawn at $(1+g) R_B$ (the film keeps the bore $R_B$), and the hill starts at $(1.2+g) R_B$; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding |
+| `surfaceGap` | UFloat | 0.002 | the gap $g$ between the film and the pressure hill and the surfaces of the drawn bearing tube, relative to the bearing radius $R_B$: with showFilm the bore of the tube is drawn at $(1+g) R_B$ (the film keeps the bore $R_B$), and the hill starts at $(1.2+g) R_B$; coinciding surfaces would flicker in OpenGL and in the raytracer (depth fighting); 0 draws them coinciding |
 
 
 
@@ -717,9 +717,9 @@ VSettingsControls has the following items:
 |---|---|---|---|
 | `backgroundColor` | Float4 | [0.85,0.87,0.9,0.8] | color of an element added without backgroundColor; its alpha value is the transparency |
 | `columnWidth` | PReal | 0.3 | width of the elements in the column of WindowControls, relative to the window width |
-| `fontSize` | PFloat | 14. | size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize |
+| `fontSize` | PFloat | 12. | size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize |
 | `left` | UReal | 0.01 | left edge of the column of WindowControls, relative to the window width |
-| `rowGap` | UReal | 0.01 | vertical space between two elements in the column of WindowControls, relative to the window height |
+| `rowGap` | UReal | 0.005 | vertical space between two elements in the column of WindowControls, relative to the window height |
 | `rowHeight` | PReal | 0.07 | height of each element in the column of WindowControls, relative to the window height |
 | `showInImages` | bool | True | True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway |
 | `textColor` | Float4 | [0.,0.,0.,1.] | color of the text of an element added without color |

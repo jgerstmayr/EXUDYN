@@ -221,7 +221,7 @@ def SetScopes(stribeck):
 SetScopes(0)
 
 #the controls: sliders, buttons and labels in a column at the left side
-controls = WindowControls(SC, columnWidth=0.2, rowHeight=0.05, top=0.3) #above them: the time and the color bar of the pressure
+controls = WindowControls(SC, columnWidth=0.2, rowHeight=0.05, top=0.4) #above them: the time and the color bar of the pressure
 def SetSpeed(value):
     state['nTarget'], state['runUpStart'] = value, None
 sSpeed = controls.Slider('n', minMax=[10, nMax], value=10, format='= {:.0f} rpm', log=True, function=SetSpeed)
