@@ -1,0 +1,11 @@
+{
+  "number": 4175,
+  "title": "Overlapping solid tests: loadSurfacePressureTest and solidFEMPressureTest, the names femSolidElementTypesTest and solidFEMElementTypesTest, the four solidFEMMixedMesh tests",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "Proposed by the cleanup review of RG15 (2026-12-13): loadSurfacePressureTest.py and solidFEMPressureTest.py both check the pressure on an ObjectSolidFEM cube and the follower Jacobian; merge them. fem/femSolidElementTypesTest.py (FEMmodel functions per type) and fem/solidFEMElementTypesTest.py (ObjectSolidFEM per type) are hard to tell apart by name. The four solidFEMMixedMesh*Test.py rebuild the same mixed bars: a shared builder. Results may move.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}

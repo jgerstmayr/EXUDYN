@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.386.dev1
+- Exudyn version = 1.14.392.dev1
 - last change = 2026-12-13
-- Number of issues = 4172
-- Number of resolved issues = 4139 (386 in current version)
+- Number of issues = 4177
+- Number of resolved issues = 4145 (392 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,23 +12610,26 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` FEM: a mesh of hexahedra, wedges and pyramids converted into tetrahedra (#4168)
-  - description: History materials (plasticity, viscoelasticity, user laws with history) are implemented for the tetrahedra only. A mesh of other element types is converted into tetrahedra: every hexahedron, wedge and pyramid split into tetrahedra, conforming between neighbours (the face diagonals chosen by the global node numbers), linear elements into Tet4, quadratic ones into Tet10 with the missing mid nodes interpolated. Element sets, node sets and surfaces are kept.
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` \_solidElementPoints copies the C++ point table of SolidElementInfo; builtTypes named after the build-up (#4176)
+  - description: Proposed by the cleanup review of RG15 (2026-12-13): \_solidElementPoints in exudyn/FEM/nonlinear.py repeats the point table of SolidElementInfo by hand; read it through exudyn.cFEM. builtTypes and numberOfBuiltTypes in SolidElementTypes.h are named after the build-up, when all seven types are built.
+  - date raised: 2026-12-13
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Overlapping solid tests: loadSurfacePressureTest and solidFEMPressureTest, the names femSolidElementTypesTest and solidFEMElementTypesTest, the four solidFEMMixedMesh tests (#4175)
+  - description: Proposed by the cleanup review of RG15 (2026-12-13): loadSurfacePressureTest.py and solidFEMPressureTest.py both check the pressure on an ObjectSolidFEM cube and the follower Jacobian; merge them. fem/femSolidElementTypesTest.py (FEMmodel functions per type) and fem/solidFEMElementTypesTest.py (ObjectSolidFEM per type) are hard to tell apart by name. The four solidFEMMixedMesh\*Test.py rebuild the same mixed bars: a shared builder. Results may move.
+  - date raised: 2026-12-13
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` The design notes solidElements.md and surfacePressure.md have served: their decisions into the internals, solidTetrahedra.md renamed solidElements.md (#4174)
+  - description: Proposed by the cleanup review of RG15 (2026-12-13): docs/dev/design/solidElements.md (RG15.8) and surfacePressure.md (RG15.10) open with the code before their steps; their decisions and migration notes go into internals/solidTetrahedra.md (sections 5, 10) or internals/surfaces.md and the notes are removed; internals/solidTetrahedra.md covers all seven types and is renamed solidElements.md, with the links in CMaterialSolid.h, internals/materials.md, FEMsolids.md and FEMredesign.md updated. Moves and deletes tracked files: needs the maintainer's approval.
+  - date raised: 2026-12-13
+- `DOCU` `LOW EFF` `raised by: Claude-JG` FEM texts: the unused verbose of the Ansys node readers, the Args of GetNodesOnCylinder and GetNodesOnCircle, the APDL note of ReadMatrixFromAnsysMMF, the count of spurious Hex20 modes (#4173)
+  - description: Found in RG1.9.28 and the cleanup review of RG15 (2026-12-13): the verbose argument of ReadNodalCoordinatesFromAnsysTxt and FEMmodel.ReadNodalCoordinatesFromAnsys has no effect (documented as not used: remove or deprecate it); GetNodesOnCylinder and GetNodesOnCircle have no Args; the APDL note of ReadMatrixFromAnsysMMF is one run-on line on the generated page; the item page of ObjectSolidElement says Hex20 with its default rule keeps three to five spurious modes in a row, internals/solidTetrahedra.md 2 to 5 - settle by the log of RG15.8.15.
   - date raised: 2026-12-13
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open (#4165)
   - description: From the cleanup review of RG16.16 (2026-12-13): stiffening.py, the stiffening terms and the Jacobian of ObjectFFRFreducedOrder in C++, the reduced Campbell diagram, the parametric models, inside; the design note has largely served for tier 3, section 5 keeps only the open points (P9 accelerations, R4 test variants).
-  - date raised: 2026-12-13
-- `DOCU` `LOW EFF` `raised by: Claude-JG` Leftovers of the FFRF texts: commented-out code of CObjectFFRFreducedOrder.cpp, a stale promise in solver.md, the year of Holzinger et al., the header date of FEMredesign.md (#4164)
-  - description: From the cleanup review of RG16.16 (2026-12-13): the pout lines and commented formulas around GetAccessFunctionBody of CObjectFFRFreducedOrder.cpp (about lines 790-890); docs/manual/solver.md about line 685 'FFRFreducedOrder will be extended to such nodes in the near future'; FEMmodes.md and the rotor examples cite Holzinger et al. 2025, the reference in FEMredesign.md Multibody System Dynamics 68 (2026), one year everywhere; the header of FEMredesign.md 'Checked against the code on 2026-12-07'.
   - date raised: 2026-12-13
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeMassAndStiffnessMatrices(prestressState) computes a linear stiffness it discards (#4163)
   - description: From the cleanup review of RG16.16 (2026-12-13): with prestressState it assembles a system and calls ComputeLinearizedSystem for M and K, then replaces K by the tangent of the MeshEvaluator; only the mass matrix is needed there, which saves time on large meshes.
   - date raised: 2026-12-13
 - `CHANGE` `LOW EFF` `raised by: Claude-JG` One check of the parametric stiffening data for the Campbell diagram and AddObjectFFRFreducedOrder (#4162)
   - description: From the cleanup review of RG16.16 (2026-12-13): FEMmodel.ComputeCampbellDiagram checks basisColumns and rotationAxis itself, \_ParametricStiffnessParameters (AddObjectFFRFreducedOrder) only basisColumns; one helper with an optional axis check; a new refusal in AddObjectFFRFreducedOrder.
-  - date raised: 2026-12-13
-- `DOCU` `LOW EFF` `raised by: Claude-JG` FEM: the missing and malformed Args of the older readers and node functions (#4159)
-  - description: From the cleanup review of RG15.7 (2026-12-13): ReadMatrixFromAnsysMMF, the Ansys text readers, ReadNodalCoordinatesFromAnsys, ReadElementsFromAnsys, GetNodeAtPoint, GetNodesInPlane, GetNodesOnLine (text copied from the cylinder function), CreateLinearFEMObjectGenericODE2 (color), CreateNGsolveBoundaryNodeSets (warnNodeSets), CheckMassOrthogonality (tolerance), rigidBodyNodeType of ObjectFFRFreducedOrderInterface.
   - date raised: 2026-12-13
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ngsolveInterface.py: the duplicated material code, the swallowed kwargs of ImportMeshFromNGsolve, GetNodesOfNGsolveBoundary, SecondOrder called twice (#4158)
   - description: From the cleanup review of RG15.7 (2026-12-13): the materials-to-CoefficientFunction block twice (about lines 133 and 402), the Lame formula four times, Strain2Stress three times; ImportMeshFromNGsolve takes undocumented \*\*kwargs that swallow misspelled arguments (removal needs a deprecation); GetNodesOfNGsolveBoundary is public, unused and duplicates the loop of CreateNGsolveBoundaryNodeSets (deprecate); CreateNonlinearFEMObjectGenericODE2NGsolve calls mesh.ngmesh.SecondOrder() itself and again through ImportMeshFromNGsolve (check whether harmless). Testable only with NGsolve (venvP314).
@@ -12700,6 +12703,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ReadElementsFromAnsysTxt maps node numbers to indices as number-1, while the node reader ranks the nodes by their numbers (#4172)
+  - description: Found in RG1.9.28 (2026-12-13): ReadElementsFromAnsysTxt turns the Ansys node numbers into indices as number-1, but ReadNodalCoordinatesFromAnsysTxt stores the nodes ranked by their numbers; a node export whose numbers are not exactly 1..n connects the elements to the wrong nodes. Map the numbers through the numbers read with the nodes, or refuse gaps.
+  - date raised: 2026-12-13
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` DeleteFonts runs GL calls after glfwTerminate; the sphere display lists are never deleted (#4171)
   - description: Found in the inventory of the renderer (2026-12-13): FinishRunLoop calls glfwTerminate before DeleteFonts, which deletes textures and display lists without a current context; the display lists of the spheres (InitGLlists) are never deleted.
   - date raised: 2026-12-13
@@ -12708,13 +12714,4 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-13
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` renderer.DisableView of a secondary view stops the whole renderer (#4169)
   - description: Found in the inventory of the renderer (2026-12-13), by reading: CloseViewWindow sets the global stopRenderer before closing the window of view 1-3, and RunLoop ends when stopRenderer is set, so DisableView(1) would end the render loop of all views. Not yet reproduced.
-  - date raised: 2026-12-13
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ffrfHyperReducedLinkTest.py gives 4 percent different results in venvP315 and venvExuP313 (#4161)
-  - description: Found in the cleanup review of RG15.7 (2026-12-13): 0.06473314234514725 in venvP315 (Python 3.15, numpy 2.5.3, scipy 1.18.1) against the reference 0.0672166414519975 in venvExuP313 (Python 3.13, numpy 2.5.5, scipy 1.18.1), the same source. A difference far above round-off: an ill-conditioned choice (sampled elements, snapshot SVD, eigenvector signs or order) depends on the environment. Find it and make the result independent of it.
-  - date raised: 2026-12-13
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ReadMatrixFromAnsysMMF ignores the Matrix Market header and always mirrors the off-diagonal entries (#4160)
-  - description: From the cleanup review of RG15.7 (2026-12-13): a 'general' (non-symmetric) file would get its off-diagonal entries doubled; read the header, compare with scipy.io.mmread.
-  - date raised: 2026-12-13
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` CMS.py scales modes by the signed maximum instead of the largest absolute displacement (#4157)
-  - description: From the cleanup review of RG15.7 (2026-12-13): maxDisplacement = np.amax(modes) (CMS.py about line 1022) takes the signed maximum, while the docstring says scaled to the largest displacement 1; a mode with a larger negative entry is scaled wrongly. max(abs); results may move.
   - date raised: 2026-12-13

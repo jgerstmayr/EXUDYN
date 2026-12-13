@@ -744,8 +744,8 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 	}
 }
 
-//! the ODE2 Jacobian of the object (#3212) on Euler parameters and Tait-Bryan angles without a forceUserFunction, else
-//! and with numericalJacobian numerical by the system
+//! the ODE2 Jacobian of the object (#3212) on Euler parameters and Tait-Bryan angles without a forceUserFunction; with a
+//! forceUserFunction or numericalJacobian, the system computes it numerically
 JacobianType::Type CObjectFFRFreducedOrder::GetAvailableJacobians() const
 {
 	JacobianType::Type jacobians = (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t);

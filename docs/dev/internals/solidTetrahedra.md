@@ -292,7 +292,7 @@ rules of each type are on the item page; here what is behind them.
   those of C3D5, orientation included.
 - **What stays with the tetrahedra**: the history (J2, Maxwell, a `MaterialSolidUser` with history variables), the
   history output are refused at `Assemble` with a message naming the type (`SolidElementInfo`), in `ObjectSolidElement`
-  and per element in `ObjectSolidFEM` (#4168). Thermal strain from prescribed temperatures,
+  and per element in `ObjectSolidFEM`; `FEMmodel.ConvertToTetrahedra` splits a mesh of other types for them (#4168). Thermal strain from prescribed temperatures,
   the user law without history, mean dilatation, initial stress, the distributed loads and the outputs at positions,
   nodes and points work per type. The heat equation of `ObjectSolidFEM` takes every type (section 9: the conduction
   by the gradients and weights of the element, `LumpedVolumes` and `FaceMassMatrix` by the node count), also across

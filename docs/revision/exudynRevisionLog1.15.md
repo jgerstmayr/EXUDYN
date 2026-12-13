@@ -10127,3 +10127,222 @@ general.axesTiling (test_itemDrawing.py); parameterConversionReference.txt recor
 - raytracerUserFunctionErrorTest (RG4.85) and caughtErrorRendererTest count the errors of user functions that arrive
   as `exudyn.ModelError`; exudynCPPfast compiles out `__PYTHON_USERFUNCTION_CATCH__`, so the ValueError arrives as it
   is and the models stop. They go into `NotJudgedOutsideRegularModule()`, as exceptionTypesTest, with the reason.
+
+<a id="rg1-9-26"></a>
+### RG1.9.26 — CMS.py scales modes by the signed maximum (2026-12-13, #4157)
+
+Done by a sub-agent in a worktree: `_UnitConstraintModes` (CMS.py), which gives the static modes of an
+averaging interface (RBE3, FlexibleIE; also in a mixed basis by `_MixedInterfaceModes`), divided all static modes of
+one interface by `np.amax(modes)`, the largest positive displacement; the scale is one factor per interface, over all
+its modes, as the docstring says ("scaled to the largest displacement 1"), and stays so. It is now
+`np.max(np.abs(modes))`, the largest magnitude, which keeps the signs of the modes; before, a mode block whose largest
+magnitude was negative had a largest displacement above 1, a block without positive entries had its signs turned, and
+an all-zero maximum left it unscaled. No reference value of the suite moved: the unit translations of an interface
+give displacements of 1 in the positive direction, and the unit rotations move nodes by their lever arms, below 1 in
+models in m and symmetric about the center for even meshes - the signed and the absolute maximum coincide in all test
+models (checked with a probe on a block in m, RBE3 and FlexibleIE: max 1.0, min -0.14). They differ for an interface of
+nodes uneven about its center in mm: a block 1000 x 100 x 100 mm, Hex8 10 x 2 x 2, an RBE3 face of the nodes with z = 0
+plus those with y = 0 and z < 60: the largest positive displacement was 0.57 of the largest magnitude, so the old
+static modes reached 1.75. `hurtyCraigBamptonModesTest.py` checks this case as (7) (largest magnitude 1 to 1e-14, and
+negative); its result stays 0. The motion of a reduced body does not depend on the scale of its modes (the modal
+coordinates scale with it). One entry in revisions.md (*What can break a script*). The regeneration also brought
+`docs/generated/testModels/ffrfSpinUpSolidTest.md` up to the model of e83b31128 (two removed lines).
+
+<a id="rg1-9-28"></a>
+### RG1.9.28 — the missing Args of the older FEM readers (2026-12-13, #4159)
+
+Done by a sub-agent in a worktree: the docstrings of the issue in the Google style of their neighbours, each
+argument with what it is and its unit or form, the Returns where the function returns something:
+`ReadMatrixDOFmappingVectorFromAnsysTxt` (a summary of what the file holds, Args, Returns), `ReadNodalCoordinatesFromAnsysTxt`
+and `ReadElementsFromAnsysTxt` (the file format in fileName, verbose; the elements reader said it read nodal
+coordinates and returned an array - it returns a dict per element type), `FEMmodel.ReadNodalCoordinatesFromAnsys` and
+`ReadElementsFromAnsys` (summary, Args), `GetNodeAtPoint` (the tolerance per coordinate, raiseException, the return
+-1), `GetNodesInPlane`, `GetNodesOnLine` (the text copied from the cylinder function replaced: the segment from p1 to p2,
+the tolerance also beyond its ends), `CreateLinearFEMObjectGenericODE2` (color), `CreateNGsolveBoundaryNodeSets`
+(warnNodeSets), `CheckMassOrthogonality` (tolerance), `ObjectFFRFreducedOrderInterface` (rigidBodyNodeType: Euler
+parameters, rotation vector or Rxyz, as exu.NodeType or string). `ReadMatrixFromAnsysMMF` got its Args with RG1.9.29.
+No code changed; the pages FEM.importAnsys, FEM.mesh, FEM.CMS, FEM.ngsolveInterface and FEM regenerated. No entry in
+revisions.md (documentation only).
+
+<a id="rg1-9-29"></a>
+### RG1.9.29 — ReadMatrixFromAnsysMMF reads the Matrix Market header (2026-12-13, #4160)
+
+Done by a sub-agent in a worktree: `ReadMatrixFromAnsysMMF` (importAnsys.py) skipped the comment lines and
+added the transposed entry of every off-diagonal entry, whatever the file said, so a `general` file got the sum of
+each entry and its transposed one. It now reads the header line `%%MatrixMarket matrix coordinate <field>
+<symmetry>`: `general` gives the entries as they are, `symmetric` (what Ansys writes) one triangle plus the mirrored
+off-diagonal entries, `skew-symmetric` those with the opposite sign; a file without header line is read as symmetric,
+as before. The array (dense) format, `complex` and `pattern` fields and an unknown symmetry are refused with a
+ValueError naming the file and, for the array format, `FEMmodel.ReadMassMatrixFromMatrixMarket`, which reads it by
+scipy. The entries are read by `np.loadtxt` instead of a loop over lists; blank lines and comments after the header are
+skipped; the return value is unchanged (triplets row, column, value, 0-based, nEntries x 3; the mirrored entries now
+follow the read ones instead of being interleaved, which the CSR conversion does not see). The new test model
+`fem/ansysMatrixMarketTest.py` writes four 3x3 files into the output folder - general, symmetric (lower triangle),
+skew-symmetric, symmetric without header line - compares the read matrices with the dense ones exactly and, if scipy is
+installed, with `scipy.io.mmread`, and checks the refusal of an array file; result 84.0 (the sum of the absolute values
+of the four matrices, 28 + 22 + 12 + 22, plus the failed checks). The Ansys rotor models (compareAbaqusAnsysRotor-
+Eigenfrequencies, objectFFRFreducedOrderStressModesTest), whose files are symmetric, are unchanged. One entry in
+revisions.md (*What can break a script*).
+
+<a id="rg16-17-6-done"></a>
+### RG16.17.6 — ffrfHyperReducedLinkTest.py differs by 4 percent between environments (2026-12-13, #4161)
+
+Done by a sub-agent in a worktree (wt_RG16.17.6, branch rg16176, venvP315; runs also in venvExuP313 and, with the
+source before #4151 built into it, venvP312).
+
+- **Still there, hidden**: after #4151 both environments gave the reference 0.0672166414519975 (venvP315 numpy 2.5.3:
+  0.06721664145113437, venvExuP313 numpy 2.5.5: 0.06721664145114498), and so did the source before #4151 in venvP312.
+  But a relative perturbation of 1e-13 of the snapshots `U` gave 0.06473314229914268 with one random seed - the
+  value of the issue - and 0.0672166414 with others, in the old and in the new source alike: the result was decided
+  by round-off, and the agreement after #4151 was luck. #4151 did not cause or fix it.
+- **The choice**: the greedy step of the Lawson-Hanson NNLS of `TrainECSW` (`_NNLS`, the column of the largest
+  `G^T r`). The bar 1 x 0.1 x 0.1 of 10 x 6 Tet10 and its training states (the snapshots of all directions with both
+  signs) are symmetric, and the mirror elements tie: in the first choice columns 50 and 20 differed by 3.0e-11
+  relative, later ties by 2.2e-11 to 1.6e-10 (choices 2, 4, 6, 10), while all other gaps between the best and the
+  second column were 6.7e-3 to 0.6. The first tie decided by round-off led to another set of 53 elements (7 of them
+  exchanged, 12, 22, 23, 25, 33, 34, 38 against 17, 18, 19, 28, 31, 32, 39) with the same training residual
+  (0.0087355518 both) but a reduced link 4 percent different in its error against the full mesh.
+- **Done**: `_NNLS` takes the first of the columns whose `w` is within 1e-6 (relative) of the largest - four orders
+  above the ties and below the real gaps. The docstrings of `_NNLS` and `TrainECSW` and the ECSW paragraph of
+  FEMmodes.md say that elements of equal benefit (mirror images) are taken in a fixed order; revisions.md under *What
+  can break a script*. The column order is that of the fixed random permutation of the elements of `TrainECSW`.
+- **Agreement**: the same 53 elements under perturbations of the snapshots of 1e-13, 1e-12 and 1e-11 (five seeds);
+  unperturbed 0.06473314234540073 in venvP315, 0.06473314234541987 in venvExuP313 (patched `_NNLS`) and in venvP312
+  with the C++ before #4151: 3e-13 relative. The remaining sensitivity to perturbed snapshots (1.6e-9 at 1e-13,
+  3.4e-7 at 1e-11) comes from `EnrichBasis`, whose columns of nearly equal singular values are fixed only to
+  eps/gap within their span (the basis moved by 6.5e-9 for a 1e-13 perturbation); the span and the sampled elements
+  stay, the environments do not reach it (their snapshots agree bit for bit).
+- **Reference**: ffrfHyperReducedLinkTest.py 0.0672166414519975 -> 0.06473314234541987 (the position error of the
+  link 0.63 instead of 0.66 percent of its length, the torque error 5.8 instead of 6.1 percent; the checks unchanged).
+  femHyperReducedForceTest.py, femReducedSolidForcesTest.py and ffrfSpinUpSolidTest.py, the other users of
+  `TrainECSW`, unchanged.
+- Gates (venvP315): build; regenerate.py (FEM.reducedNonlinear.md, and the drift of ffrfSpinUpSolidTest.md left from
+  e83b31128); runTestSuite.py --parallel: all 606 test models and 134 mini examples; pytest; checkAll.
+
+<a id="rg1-9-32"></a>
+### RG1.9.32 — Leftovers of the FFRF texts (2026-12-13, #4164)
+
+Done by a sub-agent in a worktree (`wt_RG1.9.32`, branch `rg1932`, venvP312):
+
+- **CObjectFFRFreducedOrder.cpp**: the commented-out code around the access-function Jacobians (GetPositionJacobian,
+  GetRotationJacobian, GetMassWeightedPositionJacobian, which replaced GetAccessFunctionBody) removed: three `//pout`
+  dimension prints, the commented `GetRotationParameters` and `MultMatrixTransposedMatrix` lines, the trailing
+  `// RigidBodyMath::EP2Glocal(rot)` remarks and the Python formulas of the former FEM.py (`self.mPhitTPsi.T @ ...`,
+  `g.T @ (self.totalMass*np.eye(3))`); the comments that remain name the blocks of the matrices they fill,
+  `[I, -A tilde(u) Glocal]` and `[m I, -m A tilde(chi) Glocal, A mPhitTPsi]`. No code changed.
+- **solver.md, explicit Lie group integrators**: 'FFRFreducedOrder will be extended to such nodes in the near future'
+  was stale - `ObjectFFRFreducedOrder` on `NodeRigidBodyRotVecLG` (`ObjectFFRFreducedOrderInterface(...,
+  rigidBodyNodeType=exu.NodeType.RotationRotationVector)`) already runs with the explicit Lie group integration. A probe
+  (free beam spinning and tilting, RK44) gave the rotation matrix 5e-13 and the modal coordinates 4e-15 from Euler
+  parameters, without `useLieGroupIntegration` 0.87 off. The text says so; the section has the label
+  `sec-explicitsolver-liegroup`. Tested in ffrfGeometricStiffeningTest.py, new part (7): the tilting rotor of (6) on
+  NodeRigidBodyRotVecLG with RK44 and the Lie group integration against Euler parameters with RK44, 0.005 s in 1000
+  steps (the 400 steps of 0.02 s of (6) are unstable for the explicit solver): 8.5e-16; checked < 1e-9, the result
+  unchanged, +0.3 s.
+- **The citation of Holzinger, Zwoelfer, Trainotti, Gerstmayr**: FEMredesign.md gives Multibody System Dynamics 68
+  (2026) 223-247, doi:10.1007/s11044-025-10126-5, not marked as unverified; the 2025 elsewhere is the year of the
+  online publication in the DOI. Now 'Multibody System Dynamics 68 (2026)' in FEMmodes.md and the headers of
+  ffrfRotorWithDisks.py and ffrfBladedRotor.py, 'Holzinger et al. (2026)' in ansysTextMeshRotorTest.py,
+  ffrfRotorTwoDisksTest.py and two comments of runTestSuiteRefSol.py. Left: the releaseNotes of the closed #4041
+  ('(2025)', thus CHANGELOG.md) and the log, both history.
+- **FEMredesign.md header 'Checked against the code on 2026-12-07'**: no longer there - removed in fba43e382 (RG15.7);
+  nothing to do.
+- The regeneration also brought docs/generated/testModels/ffrfSpinUpSolidTest.md up to e83b31128 (the Newton tolerance
+  of the hyper-reduced body removed there).
+- Gates: build OK; regenerate.py clean after the commit; runTestSuite.py --parallel 611 test models and 134 mini
+  examples passed, no reference changed (ffrfGeometricStiffeningTest 3.200830156486574 against 3.2008301563978367,
+  8.9e-11 within its tolerance 1e-8; the parts before (7) are not touched by this step, the shift is that of the
+  strain of the solids of #4151 in the spin-up); pytest exit 0; checkAll OK (only the known solver.py __all__ order).
+  Commit 6d3f69e12 on rg1932.
+
+<a id="rg15-11-13"></a>
+### RG15.11.13 — a mesh of hexahedra, wedges and pyramids converted into tetrahedra (2026-12-13, #4168)
+
+- Done by a sub-agent in a worktree (branch rg151113, venvP311): `FEMmodel.ConvertToTetrahedra()` (exudyn.FEM.mesh,
+  next to `ConvertToQuadraticElements`) splits Hex8, Wedge6 and Pyramid5 into Tet4 and Hex20 and Wedge15 into Tet10;
+  Tet4 and Tet10 stay. Returns the element number of the original mesh of each tetrahedron. Hex27 and Pyramid13 do
+  not exist in exudyn.FEM, so nothing had to be refused for the type.
+- The split: each element as the cones from its corner of the smallest node number to the triangles of the faces that
+  do not contain it - 6 tetrahedra per hexahedron, 3 per wedge, 2 per pyramid -, a quadrilateral split by its
+  diagonal from its corner of the smallest node number (Dompierre et al. 1999). The faces at the first corner have
+  that corner as their smallest one, so the cones split them by the same rule: the split conforms with every
+  neighbour without knowing it. For a convex element the cones from a corner over the faces away from it are always
+  a tetrahedralization (the pulling triangulation), whatever the diagonals of the far faces: the configurations of
+  Dompierre that need an interior point are those with the diagonals in a cycle, which the rule of the smallest node
+  number never gives.
+- The centroid as interior point is the fallback for strongly distorted elements only: one cone tetrahedron not
+  oriented as the element -> 12, 8 or 6 tetrahedra about a new node at the centroid (mean of the corners; for Hex20
+  and Wedge15 the shape functions at the natural centroid). An element turned inside out by both splits raises a
+  ValueError. Measured on 10000 random hexahedra per amplitude (unit cube, corners moved by N(0, sigma), random node
+  numbers, det J > 0 at corners and centroid): sigma 0.05 and 0.1 all by the cones; sigma 0.15 0.6 percent centroid,
+  0.2 percent refused; sigma 0.2 3 and 2 percent; refused ones occur also with a smallest scaled Jacobian above 0.4,
+  as a strongly warped bilinear face has no tetrahedralization with the given diagonals.
+- Tet10 mid nodes: the edges of the element take its mid nodes; a new edge (a face diagonal, the diagonal 0-6 of a
+  hexahedron, an edge to the centroid) gets a node keyed by its two end nodes, shared by all elements (also by a Tet10
+  of the mesh with that edge), placed by `exudyn.cFEM.ShapeFunctions` of the element at the natural midpoint: the
+  face centre of Hex20 and of the quadrilaterals of Wedge15 depends on the 8 face nodes only, so both neighbours give
+  the same point; a warped face gives the face centre, not the midpoint of the straight diagonal.
+- Orientation by `_PositivelyOrientedTets` of CMS.py, imported (not moved: CMS.py is edited by another agent).
+- Sets: element sets get the tetrahedra of their elements; surface sets the tet faces on their faces (the face's
+  triangles by the same diagonal rule, looked up by sorted corners); node sets the new mid nodes between two of their
+  nodes, weight 0; materials per element set stay; surface recomputed; matrices, modes, interfaces deleted; ties refused.
+- Test model fem/femConvertToTetrahedraTest.py (0.8 s): sheared blocks of the five types - 6, 3, 2 per element,
+  volume and consistent mass to 1e-13, every tet face shared by at most two tets and the area of the faces of one tet
+  equal to the surface area (conformity), CheckMesh, sets; bars of Hex8+Wedge6+Pyramid5 and of Hex20+Wedge15 blocks
+  (4 x 2 x 2 cells each, two materials by element set), static deflection under gravity and a tip load: Hex20+Wedge15
+  converted 0.35 percent from the original mesh, the linear bar converted within 1.4 percent of the bar of Tet4
+  blocks (Tet4 is 42 percent stiffer than Hex8 here and couples y and z bending through the diagonals of the
+  structured split - a property of Tet4, the Tet4 blocks of CreateBlockMesh do the same), the traction force on the
+  converted surface set; J2 plasticity on converted cubes of Hex8 and Hex20 against the analytic uniaxial path to
+  1e-14; a distorted hexahedron split about its centroid; refusals (ties, a folded hexahedron). Reference
+  -0.6735576582883812 (the tip deflection of the converted quadratic bar). Raytraced images of both bars before and
+  after the conversion, at the start and the end of the static solution, checked.
+
+<a id="rg15-closed"></a>
+### RG15 closed — the cleanup review of the group (2026-12-13, sub-agent)
+
+Done by a sub-agent in a worktree (branch `review15`, venvP313):
+- Read once more: the steps RG15.2 to RG15.6 and RG15.8 to RG15.11 (RG15.7 had its own review, anchor
+  `rg15-7-closed`): the C++ of `ObjectSolidFEM`, `ObjectSolidElement`, `ObjectSolidTetrahedron` (src/ImplObjects),
+  the kernel in src/Solids/ and src/System/CMaterialSolid.h, the bindings PySolid*.h; the item definitions of the
+  three objects and of the materials; `CreateSolidFEM`, `CreateSolidElementsFromFEM` and `InitialStressFromFunction`
+  (FEM/nonlinear.py); the manual pages FEMsolids.md and FEM.md; internals/solidTetrahedra.md and materials.md; the
+  design notes FEMredesign.md section S7, materials.md, solidElements.md and surfacePressure.md; the headers of the
+  test models in TestModels/solids and TestModels/fem of these steps.
+  Changed, no reference value moved:
+  - FEMredesign.md S7: the sketch of 2026-12-08 with its column "today" (4 or 10 columns, an `elementTypes`
+    parameter, `pointStart[e]`, "Open, for the build") replaced by what is built, briefly: the padding (kept by
+    RG15.11.9), `ElementLayout` and `uniformLayout`, the rule check, the FEMmodel functions, the history for the
+    tetrahedra only (#4168); 48 to 25 lines.
+  - internals/solidTetrahedra.md: `ObjectSolidFEM` was "a mesh of one element type" in the introduction, and section 10
+    said it "takes the elements of any one type, the type from the number of columns" with the strides of one type -
+    now the per-element layout and the strides of a mesh of one type; the tasks of a mixed mesh by their cost; the
+    refusal of the history names where it is checked instead of pointing to FEMredesign.md.
+  - design/materials.md: "today each mesh has its own node, so meshes of several materials conduct no heat across
+    their interface" - a mesh of several materials is one object since #4028 and conducts across them; what is open
+    is a temperature node shared by separate objects, and the single elements of both kinds with a temperature node.
+  - `InitialStressFromFunction` named `ObjectSolidFEM` and `ObjectSolidTetrahedron` only and returned a numpy array
+    for an `ObjectSolidElement`; now the three objects, a list for both single elements as their `initialStress` is.
+  - `ElementInitialStress` of CObjectSolidFEM.cpp: the unused argument of the element dropped (7 calls).
+  - Texts: the item page of `ObjectSolidFEM` said "for a material with a history ..., if a material has a history"
+    twice; the comma missing in the overall description of `ObjectSolidElement`; the comment of `Layout` "as fast as a
+    mesh of one type was before the types could be mixed"; the comment of `_WarnHex20InRows` pointed to the design note
+    solidElements.md, now to internals/solidTetrahedra.md section 10, where the zero-energy modes are counted; the
+    header of loadSurfacePressureTest.py named the refused `ObjectFFRFreducedOrder` without saying that only `Follower`
+    is refused there (`BodyFixed` works since #3986).
+- Checked and kept: no commented-out code, debug output or unused functions in src/Solids/, the three objects and
+  CMaterialSolid.h (each function of these headers is called); FEMsolids.md and FEM.md describe the current state
+  (seven types, mixed meshes, the heat equation of every type, the limits); the item pages of the materials; the
+  CMS-side duplicates are those of #4156 (RG1.9.25). The Python table `_solidElementPoints` (nonlinear.py) mirrors
+  `SolidElementInfo` and says so. solidDeformationScaleTest.py builds its Hex20 block of `ObjectSolidElement` on
+  purpose (the single elements against the mesh).
+- Generated: docs/generated/testModels/ffrfSpinUpSolidTest.md was not regenerated by the last commit (e83b31128) and
+  comes with this one.
+- Proposed (see the report): the design notes solidElements.md and surfacePressure.md have served - their decisions
+  into the internals, the notes removed, internals/solidTetrahedra.md renamed for the seven types; the overlap of
+  loadSurfacePressureTest.py with solidFEMPressureTest.py and the names femSolidElementTypesTest.py /
+  solidFEMElementTypesTest.py; the element-type table of `SolidElementTypes.h` for Python through `exudyn.cFEM`
+  instead of the mirror in nonlinear.py, with `builtTypes` named for what it is now.
+- Gates (venvP313): build; regenerate clean after the commit; suite --parallel 611 and 134 pass, no result changed;
+  pytest; checkAll (the known solver.py order).
+- In the main session after the merge: the texts of the review on the history limitation name `ConvertToTetrahedra` (RG15.11.13, merged at the same time); the proposals raised as #4174-#4176 (RG1.9.37-39), the Hex20 count with #4173 (RG1.9.36). RG15.11.6 was closed as a known gap by the maintainer (2026-12-13). Gates on the merged v2-dev (venvExuP313): build, regenerate, suite --parallel 613 and 134, pytest, checkAll.

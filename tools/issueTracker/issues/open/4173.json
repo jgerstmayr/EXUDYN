@@ -1,0 +1,11 @@
+{
+  "number": 4173,
+  "title": "FEM texts: the unused verbose of the Ansys node readers, the Args of GetNodesOnCylinder and GetNodesOnCircle, the APDL note of ReadMatrixFromAnsysMMF, the count of spurious Hex20 modes",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "Found in RG1.9.28 and the cleanup review of RG15 (2026-12-13): the verbose argument of ReadNodalCoordinatesFromAnsysTxt and FEMmodel.ReadNodalCoordinatesFromAnsys has no effect (documented as not used: remove or deprecate it); GetNodesOnCylinder and GetNodesOnCircle have no Args; the APDL note of ReadMatrixFromAnsysMMF is one run-on line on the generated page; the item page of ObjectSolidElement says Hex20 with its default rule keeps three to five spurious modes in a row, internals/solidTetrahedra.md 2 to 5 - settle by the log of RG15.8.15.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}

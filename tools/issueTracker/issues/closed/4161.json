@@ -2,11 +2,15 @@
   "number": 4161,
   "title": "ffrfHyperReducedLinkTest.py gives 4 percent different results in venvP315 and venvExuP313",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "MEDIUM",
   "description": "Found in the cleanup review of RG15.7 (2026-12-13): 0.06473314234514725 in venvP315 (Python 3.15, numpy 2.5.3, scipy 1.18.1) against the reference 0.0672166414519975 in venvExuP313 (Python 3.13, numpy 2.5.5, scipy 1.18.1), the same source. A difference far above round-off: an ill-conditioned choice (sampled elements, snapshot SVD, eigenvector signs or order) depends on the environment. Find it and make the result independent of it.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "python/TestModels/ffrf/ffrfHyperReducedLinkTest.py"
+  "dateResolved": "2026-12-13 22:28",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/TestModels/ffrf/ffrfHyperReducedLinkTest.py",
+  "releaseNotes": "`FEMmodel.TrainECSW` samples the same elements on every platform: elements of equal benefit, the mirror images of a symmetric mesh, are taken in a fixed order instead of by round-off, which changed the results of a hyper-reduced body by percents between environments.",
+  "resolvedInVersion": "1.14.390"
 }

@@ -1,0 +1,12 @@
+{
+  "number": 4176,
+  "title": "_solidElementPoints copies the C++ point table of SolidElementInfo; builtTypes named after the build-up",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Proposed by the cleanup review of RG15 (2026-12-13): _solidElementPoints in exudyn/FEM/nonlinear.py repeats the point table of SolidElementInfo by hand; read it through exudyn.cFEM. builtTypes and numberOfBuiltTypes in SolidElementTypes.h are named after the build-up, when all seven types are built.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "file": "python/exudyn/FEM/nonlinear.py"
+}

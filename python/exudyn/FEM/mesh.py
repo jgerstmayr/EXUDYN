@@ -920,7 +920,9 @@ class _MeshMixin:
         stay. Each element is split into the tetrahedra from its corner of the smallest node number to the faces that
         do not contain it - 6 per hexahedron, 3 per wedge, 2 per pyramid -, and a quadrilateral face by its diagonal from
         its corner of the smallest node number, so that the tetrahedra of neighbouring elements share their faces in
-        any conforming mesh (Dompierre et al., How to subdivide pyramids, prisms and hexahedra into tetrahedra, 1999);
+        any conforming mesh (Dompierre et al., How to subdivide pyramids, prisms and hexahedra into tetrahedra, 1999) -
+        a quadrilateral face that meets the two triangles of tetrahedra directly does not conform before the conversion
+        and is not made to conform by it;
         a strongly distorted element, for which one of these tetrahedra would be turned inside out, is split about a new
         node at its centroid instead, and an element too distorted for this as well raises a ValueError. The quadratic elements keep their nodes; the new mid nodes of the tetrahedra - the centres
         of the quadrilateral faces, the centre of a hexahedron on its diagonal - are placed by the shape functions of

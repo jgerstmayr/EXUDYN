@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 383 | 1.14.386 |
+| 1.14 | Parker | 389 | 1.14.392 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,30 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.392** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEM: a mesh of hexahedra, wedges and pyramids converted into tetrahedra (#4168)
+  - description: History materials (plasticity, viscoelasticity, user laws with history) are implemented for the tetrahedra only. A mesh of other element types is converted into tetrahedra: every hexahedron, wedge and pyramid split into tetrahedra, conforming between neighbours (the face diagonals chosen by the global node numbers), linear elements into Tet4, quadratic ones into Tet10 with the missing mid nodes interpolated. Element sets, node sets and surfaces are kept.
+  - **notes:** \`FEMmodel.ConvertToTetrahedra()\` splits the hexahedra, wedges and pyramids of a mesh into conforming Tet4 or Tet10 elements, keeping the element, node and surface sets, so that a material with a history can be used with any mesh.
+  - date resolved: **2026-12-13 22:28**, date raised: 2026-12-13
+- **1.14.391** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Leftovers of the FFRF texts: commented-out code of CObjectFFRFreducedOrder.cpp, a stale promise in solver.md, the year of Holzinger et al., the header date of FEMredesign.md (#4164)
+  - description: From the cleanup review of RG16.16 (2026-12-13): the pout lines and commented formulas around GetAccessFunctionBody of CObjectFFRFreducedOrder.cpp (about lines 790-890); docs/manual/solver.md about line 685 'FFRFreducedOrder will be extended to such nodes in the near future'; FEMmodes.md and the rotor examples cite Holzinger et al. 2025, the reference in FEMredesign.md Multibody System Dynamics 68 (2026), one year everywhere; the header of FEMredesign.md 'Checked against the code on 2026-12-07'.
+  - **notes:** ObjectFFRFreducedOrder on NodeRigidBodyRotVecLG runs with the explicit Lie group integration, which the solver documentation now says and a test checks against Euler parameters; dead code of CObjectFFRFreducedOrder.cpp removed and the rotor paper of Holzinger et al. cited as Multibody System Dynamics 68 (2026) everywhere.
+  - date resolved: **2026-12-13 22:28**, date raised: 2026-12-13
+- **1.14.390** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ffrfHyperReducedLinkTest.py gives 4 percent different results in venvP315 and venvExuP313 (#4161)
+  - description: Found in the cleanup review of RG15.7 (2026-12-13): 0.06473314234514725 in venvP315 (Python 3.15, numpy 2.5.3, scipy 1.18.1) against the reference 0.0672166414519975 in venvExuP313 (Python 3.13, numpy 2.5.5, scipy 1.18.1), the same source. A difference far above round-off: an ill-conditioned choice (sampled elements, snapshot SVD, eigenvector signs or order) depends on the environment. Find it and make the result independent of it.
+  - **notes:** \`FEMmodel.TrainECSW\` samples the same elements on every platform: elements of equal benefit, the mirror images of a symmetric mesh, are taken in a fixed order instead of by round-off, which changed the results of a hyper-reduced body by percents between environments.
+  - date resolved: **2026-12-13 22:28**, date raised: 2026-12-13
+- **1.14.389** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ReadMatrixFromAnsysMMF ignores the Matrix Market header and always mirrors the off-diagonal entries (#4160)
+  - description: From the cleanup review of RG15.7 (2026-12-13): a 'general' (non-symmetric) file would get its off-diagonal entries doubled; read the header, compare with scipy.io.mmread.
+  - **notes:** ReadMatrixFromAnsysMMF reads the Matrix Market header and mirrors the entries only of symmetric and skew-symmetric files; a general file was read with each off-diagonal entry added to its transposed one.
+  - date resolved: **2026-12-13 22:28**, date raised: 2026-12-13
+- **1.14.388** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEM: the missing and malformed Args of the older readers and node functions (#4159)
+  - description: From the cleanup review of RG15.7 (2026-12-13): ReadMatrixFromAnsysMMF, the Ansys text readers, ReadNodalCoordinatesFromAnsys, ReadElementsFromAnsys, GetNodeAtPoint, GetNodesInPlane, GetNodesOnLine (text copied from the cylinder function), CreateLinearFEMObjectGenericODE2 (color), CreateNGsolveBoundaryNodeSets (warnNodeSets), CheckMassOrthogonality (tolerance), rigidBodyNodeType of ObjectFFRFreducedOrderInterface.
+  - **notes:** The FEM docstrings of the Ansys text readers, GetNodeAtPoint, GetNodesInPlane, GetNodesOnLine and some parameters list their arguments.
+  - date resolved: **2026-12-13 22:28**, date raised: 2026-12-13
+- **1.14.387** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CMS.py scales modes by the signed maximum instead of the largest absolute displacement (#4157)
+  - description: From the cleanup review of RG15.7 (2026-12-13): maxDisplacement = np.amax(modes) (CMS.py about line 1022) takes the signed maximum, while the docstring says scaled to the largest displacement 1; a mode with a larger negative entry is scaled wrongly. max(abs); results may move.
+  - **notes:** The static modes of RBE3 and FlexibleIE interfaces are scaled to the largest displacement magnitude 1, also where the largest displacement is negative.
+  - date resolved: **2026-12-13 22:28**, date raised: 2026-12-13
 - **1.14.386** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` raytracerUserFunctionErrorTest and caughtErrorRendererTest fail under the fast module: user function errors are not wrapped there (#4167)
   - description: Found in the fast-module run for closing RG16.16 (2026-12-13): exudynCPPfast compiles out \_\_PYTHON\_USERFUNCTION\_CATCH\_\_, so the ValueError of a user function arrives as it is instead of as exudyn.ModelError with the ValueError as \_\_cause\_\_; both models count the ModelErrors and fail (1234567890123456). They go into NotJudgedOutsideRegularModule, as exceptionTypesTest.
   - **notes:** raytracerUserFunctionErrorTest and caughtErrorRendererTest are not judged under the fast module, which does not wrap the errors of user functions into exudyn.ModelError.

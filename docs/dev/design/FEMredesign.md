@@ -346,7 +346,7 @@ body and the outputs see the whole mesh. As built (RG15.11.1 to RG15.11.5, #4068
   `CreateSolidElementsFromFEM` single elements of any type on its nodes; `ComputeMassAndStiffnessMatrices`,
   `ComputePostProcessingModes` and `MeshNodalOutputs` take any mix. `ObjectSolidElement` objects built by hand stay as
   they are.
-- A material with a history is for the tetrahedra only (#4168).
+- A material with a history is for the tetrahedra only; `FEMmodel.ConvertToTetrahedra` splits a mesh of other types into tetrahedra first (#4168).
 
 The user documentation is FEMsolids.md, section *A mesh of several element types*; the inside
 [internals/solidTetrahedra.md](../internals/solidTetrahedra.md) section 10.

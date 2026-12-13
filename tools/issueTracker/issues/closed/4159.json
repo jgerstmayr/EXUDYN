@@ -2,11 +2,15 @@
   "number": 4159,
   "title": "FEM: the missing and malformed Args of the older readers and node functions",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "LOW",
   "description": "From the cleanup review of RG15.7 (2026-12-13): ReadMatrixFromAnsysMMF, the Ansys text readers, ReadNodalCoordinatesFromAnsys, ReadElementsFromAnsys, GetNodeAtPoint, GetNodesInPlane, GetNodesOnLine (text copied from the cylinder function), CreateLinearFEMObjectGenericODE2 (color), CreateNGsolveBoundaryNodeSets (warnNodeSets), CheckMassOrthogonality (tolerance), rigidBodyNodeType of ObjectFFRFreducedOrderInterface.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "python/exudyn/FEM/importAnsys.py"
+  "dateResolved": "2026-12-13 22:28",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/importAnsys.py",
+  "releaseNotes": "The FEM docstrings of the Ansys text readers, GetNodeAtPoint, GetNodesInPlane, GetNodesOnLine and some parameters list their arguments.",
+  "resolvedInVersion": "1.14.388"
 }
