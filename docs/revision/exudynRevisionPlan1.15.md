@@ -649,6 +649,10 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4133. Found in RG26.5 and RG26.8 (2026-12-13). S. Done 2026-12-13: FinalizeSolver copies the end state into the visualization state when no renderer runs; descriptions of GetObjectOutput and ConfigurationType.Visualization; connectorOutputsVisualizationTest compares Visualization with Current after the solve, 128 -> 244 (commit 75dd71bc9). [log](exudynRevisionLog1.15.md#rg4-103)
 
+### **CLOSED_RG4.104** ffrfRotorWithDisks.py in runTestExamples.py: the steady window before the last stored time (#4134)
+
+#4134. The 1 s solver timeout of the runner cuts the steady run short; the window before steadyTime is then empty. The same evaluation in ffrfBladedRotor.py. Done 2026-12-13: the steady window before the last stored time in ffrfRotorWithDisks.py and ffrfBladedRotor.py; the same tables for a complete run, no failure in runTestExamples.py. [log](exudynRevisionLog1.15.md#rg4-104)
+
 ## **OPEN_RG5** Performance
 
 Measurement first, then the code that is actually hot.

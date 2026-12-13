@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 354 | 1.14.357 |
+| 1.14 | Parker | 355 | 1.14.358 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,9 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.358** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ffrfRotorWithDisks.py fails in runTestExamples.py when the solver timeout cuts its steady run short (#4134)
+  - description: runTestExamples.py stops every solve after 1 s. ffrfRotorWithDisks.py then evaluates the largest deflection in the window before the planned end time steadyTime, which is empty for a run that stopped at t = 0.21 s, so np.max raises 'zero-size array'. It is the only failure of the examples run on v2-dev. ffrfBladedRotor.py has the same evaluation and passes only because it reaches the process timeout first. Fix: take the window before the last stored time; this is the same for a complete run.
+  - date resolved: **2026-12-13 03:40**, date raised: 2026-12-13
 - **1.14.357** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One journal bearing demo from the three teaching examples (#4128)
   - description: The three teaching examples of the maintainer (tmp/journalBearing: the build-up of the film, Guembel's half circle, the Stribeck curve) joined into one demo with the features mixed, using the features of RG26 (film boundary, friction torque, Info outputs, mixed friction, 3D drawing): at least Guembel's half circle with similar options and switches (sliders of speed and load, run-up, extra damping, pressure, trace, scopes). Maintainer 2026-12-12.
   - **notes:** A demo of the journal bearing, demos/journalBearingDemo.py: speed and load by sliders, the bearing drawn with the gap magnified and the pressure, the locus of the journal center against Guembel's half circle and the short and long bearing, the Sommerfeld number, the attitude angle and the Stribeck curve in the scopes.

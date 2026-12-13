@@ -9088,3 +9088,15 @@ Done by a sub-agent in a worktree (wt_demo269, branch demo269, venvP313):
   xdist) 2486 passed, 19 skipped, none failed; checkAll only the known solver.py `__all__` order; runTestExamples.py:
   the demo and contactPrimitivesShowcase.py pass, 2 unrelated failures (ffrfRotorWithDisks.py: an empty array after
   the 1 s solver timeout; demos/flexibleBoomNGsolve.py: ARPACK error -9999). Commits bbb57fda3, 931f11e5b on demo269.
+
+<a id="rg4-104"></a>
+### RG4.104 — The rotor examples evaluate the steady window before the last stored time (2026-12-13, #4134)
+
+- Found: the examples run on v2-dev failed only on ffrfRotorWithDisks.py. runTestExamples.py stops every solve after
+  1 s; the steady run of the reduced body then ended at t = 0.21 s, the window before the planned end time
+  steadyTime was empty and `np.max` raised "zero-size array". ffrfBladedRotor.py has the same evaluation and passed
+  only because its process timeout came first. demos/flexibleBoomNGsolve.py, which failed in a merge run, passes.
+- Done: both examples take the window before the last stored time, `data[-1, 0] - steadyWindow`. For a complete run
+  this is the same: the output tables of ffrfRotorWithDisks.py before and after the change are identical (direct run,
+  91 s).
+- Test: runTestExamples.py, no example failed.

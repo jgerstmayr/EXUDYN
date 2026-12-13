@@ -1,0 +1,17 @@
+{
+  "number": 4134,
+  "title": "ffrfRotorWithDisks.py fails in runTestExamples.py when the solver timeout cuts its steady run short",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "runTestExamples.py stops every solve after 1 s. ffrfRotorWithDisks.py then evaluates the largest deflection in the window before the planned end time steadyTime, which is empty for a run that stopped at t = 0.21 s, so np.max raises 'zero-size array'. It is the only failure of the examples run on v2-dev. ffrfBladedRotor.py has the same evaluation and passes only because it reaches the process timeout first. Fix: take the window before the last stored time; this is the same for a complete run.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11",
+  "dateResolved": "2026-12-13 03:40",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/ffrfRotorWithDisks.py",
+  "line": "281",
+  "resolvedInVersion": "1.14.358"
+}
