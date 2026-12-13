@@ -1052,7 +1052,11 @@ sampled follows the full mesh within 0.5 percent, as the reduced body with geome
 its basis enriched by the snapshots of its second interface moved in pairs of directions, is bent by 1 rad and twisted
 by 0.5 rad while its frame turns by 90 degrees: the end follows the full mesh within 0.7 percent of the length and the
 joint torque within 6 percent; with the markers in `MarkerRotationMode.Alternative` the errors are 14 percent and
-three times the torque.
+three times the torque. Bent further with the same basis, trained at 1 rad, the error of the end stays below 2.5 percent up to
+3 rad and is 5 percent at 3.5 rad, the error of the torque grows to 23 percent; the markers in
+`MarkerRotationMode.Alternative` are within one percent only up to about 0.25 rad and are far off beyond 2 rad. All elements
+instead of the sampled ones give the same errors: they are those of the basis, and snapshots at larger amplitudes do
+not reduce them.
 
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes

@@ -646,7 +646,8 @@ The development versions after 1.14.6, which lead to 1.15.
   for St. Venant-Kirchhoff and hyperelastic materials; `CreateFFRFReducedOrderObject(..., hyperReduction=True)` adds it
   with `stiffnessMatrixReduced` zero and the interface markers in `MarkerRotationMode.BestFit`. The spin-up beam with
   the sampled force follows the full mesh as closely as with geometric stiffening, and a link between two joints,
-  bent by 1 rad and twisted by 0.5 rad, within 0.7 percent of its length (#4105)
+  bent by 1 rad and twisted by 0.5 rad, within 0.7 percent of its length (#4105); bent up to 3 rad with the same basis,
+  within 2.5 percent, where `MarkerRotationMode.Alternative` holds only to about 0.25 rad (#4148)
   ([femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py),
   [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py),
   [ffrfHyperReducedLinkTest.py](../../python/TestModels/ffrf/ffrfHyperReducedLinkTest.py)).
