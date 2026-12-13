@@ -310,10 +310,6 @@ class ObjectFFRFreducedOrderInterface:
             None; the data of the file replace those of this interface
         """
         [fileName, fileExtension, mode] = _FileNameToMode(fileName, mode)
-        
-            
-        
-        fileVersion = None
         if mode == 'NPZ':
             with np.load(fileName+fileExtension, allow_pickle=True) as dictData:
                 self.SetWithDictionary(dictData)
@@ -326,8 +322,6 @@ class ObjectFFRFreducedOrderInterface:
             from exudyn.advancedUtilities import LoadDictFromHDF5
             dictData = LoadDictFromHDF5(fileName+fileExtension)
             self.SetWithDictionary(dictData)
-
-        return fileVersion
 
     #the rigid body node and the node of the modal coordinates of the object, for both ways of adding it
     def _AddNodes(self, mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name,
@@ -1328,6 +1322,17 @@ class _CMSMixin:
                 'fields': fieldMatrix, 'coefficients': coefficients, 'projector': projector}
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def _MaterialRegions(self, material, where):
+        """the regions [(elementSet, material), ...] of a material argument as ComputeMassAndStiffnessMatrices takes it"""
+        if material is None:
+            stored = self.metaData.get('materials', [])
+            if len(stored) == 0:
+                raise ValueError('FEMmodel.' + where + ': no material given and none stored (SetMaterial)')
+            return [(entry['elementSet'] if entry['elementSet'] != '' else None, entry['material']) for entry in stored]
+        if isinstance(material, dict) and 'materialType' not in material:
+            return list(material.items()) #{elementSet: material}
+        return [(None, material)]
+
     def ComputeMassAndStiffnessMatrices(self, material=None, numberOfIntegrationPoints=0, lumpedMass=False,
                                         enforceFullIntegration=False, prestressState=None, meanDilatation=False):
         """the mass and stiffness matrices of the mesh from the elements of one ObjectSolidFEM of all its types, with
@@ -2288,7 +2293,6 @@ class _CMSMixin:
                 return Psi.T @ np.asarray(A @ Psi)
             (Mr, Kr, Gr, K2) = (Project(M), Project(K), Project(G), -Project(Mperp))
             if geometricStiffening:
-                from .stiffening import _GeometricStiffnessMatrices
                 m = Psi.shape[1]
                 Kbar = _GeometricStiffnessMatrices(self.geometricStiffening, m, 'FEMmodel.ComputeCampbellDiagram')
                 K2 = K2 + Kbar[rotationAxis*m:(rotationAxis + 1)*m] #the block of omega_axis^2

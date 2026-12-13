@@ -26,6 +26,11 @@ _inertiaLoadCases = {'omegaSquared': ['omega1^2', 'omega2^2', 'omega3^2', 'omega
                      'angularAcceleration': ['alpha1', 'alpha2', 'alpha3'],
                      'acceleration': ['a1', 'a2', 'a3']}
 
+def _OmegaSquaredColumn(loadCases):
+    """the first column (load parameter) of the load case 'omegaSquared' in the columns of the loadCases"""
+    loadCases = list(loadCases)
+    return sum(len(_inertiaLoadCases[case]) for case in loadCases[:loadCases.index('omegaSquared')])
+
 def _GeometricStiffnessMatrices(geometricStiffening, numberOfModes, where):
     """the parameter geometricStiffnessMatrices of ObjectFFRFreducedOrder from fem.geometricStiffening: the m x m
     matrices of the six omega_i omega_j stacked to 6m x m; raises if they are missing or belong to another basis"""
@@ -35,8 +40,7 @@ def _GeometricStiffnessMatrices(geometricStiffening, numberOfModes, where):
     if int(geometricStiffening['basisColumns']) != numberOfModes:
         raise ValueError(where + ': the geometric stiffening matrices belong to a basis of ' + str(geometricStiffening['basisColumns'])
                          + ' modes, but modeBasis has ' + str(numberOfModes) + '; compute them again for this basis')
-    loadCases = list(geometricStiffening['loadCases'])
-    first = sum(len(_inertiaLoadCases[case]) for case in loadCases[:loadCases.index('omegaSquared')])
+    first = _OmegaSquaredColumn(geometricStiffening['loadCases'])
     return np.vstack(np.asarray(geometricStiffening['matrices'], dtype=float)[first:first + 6])
 
 def _ParametricStiffnessParameters(parametricStiffening, numberOfModes, where):
@@ -122,18 +126,6 @@ class _StiffeningMixin:
         return np.asarray(self.GetMassMatrix(sparse=True) @ F)
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def _MaterialRegions(self, material, where):
-        """the regions [(elementSet, material), ...] of a material argument as ComputeMassAndStiffnessMatrices takes it"""
-        if material is None:
-            stored = self.metaData.get('materials', [])
-            if len(stored) == 0:
-                raise ValueError('FEMmodel.' + where + ': no material given and none stored (SetMaterial)')
-            return [(entry['elementSet'] if entry['elementSet'] != '' else None, entry['material']) for entry in stored]
-        if isinstance(material, dict) and 'materialType' not in material:
-            return list(material.items()) #{elementSet: material}
-        return [(None, material)]
-
-    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeGeometricStiffeningMatrices(self, material=None, loadCases=('omegaSquared',), support=None,
                                            numberOfIntegrationPoints=0, enforceFullIntegration=False):
         """the geometric stiffening matrices of the reduced body, the stiffness of the prestress of each unit load
@@ -144,9 +136,9 @@ class _StiffeningMixin:
         elements with nonlinear kinematics (MeshEvaluator, all element types), exact for St. Venant-Kirchhoff
         (MaterialSolidBasic); the basis should contain the static shapes u_k, added before by
         ComputeInertiaReliefModes(GetInertiaLoadVectors(...)), or by ComputeStaticResponseModes with the support
-        clamped, else the deformation itself is missing: the part of
-        each u_k outside the span of the basis is reported ('outsideBasis'), with a warning if the basis lacks the
-        centrifugal deformation of all three axes; the basis is not changed
+        clamped, else the deformation itself is missing: the part of each u_k outside the span of the basis is
+        reported ('outsideBasis'), with a warning if the basis lacks the centrifugal deformation of all three axes; the
+        basis is not changed
 
         Args:
             material: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); elastic
@@ -208,7 +200,7 @@ class _StiffeningMixin:
         outside[np.sum(np.abs(U), axis=0) == 0.] = 0.
         #a warning if the basis has the centrifugal deformation of no axis (#4021); a rotor needs that of its axis only
         if 'omegaSquared' in loadCases:
-            first = sum(len(_inertiaLoadCases[case]) for case in loadCases[:list(loadCases).index('omegaSquared')])
+            first = _OmegaSquaredColumn(loadCases)
             if np.min(outside[first:first + 3]) > 1e-2:
                 remedy = ('fem.ComputeInertiaReliefModes(fem.GetInertiaLoadVectors()[:, axis])' if support == 'inertiaRelief'
                           else 'fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, axis], interfaceNodes)')
@@ -322,8 +314,9 @@ class _StiffeningMixin:
         come from the kinetic energy, as in the reduced body; the static states are added to modeBasis where they are
         not in its span (to 1e-4 of their size) - for a basis with the rigid body motions (frame 'none') also their
         small rotations, the rigid motions of the deformed mesh, which keeps them zero modes -, and with basisFunction
-        the basis is the global one of the bases of the tangents of all speeds; the reference stays the undeformed mesh; the tangent comes from the element formulas
-        of the solid elements with nonlinear kinematics (MeshEvaluator, all element types)
+        the basis is the global one of the bases of the tangents of all speeds; the reference stays the undeformed
+        mesh; the tangent comes from the element formulas of the solid elements with nonlinear kinematics
+        (MeshEvaluator, all element types)
 
         Args:
             speeds: the speeds Omega_s in rad/s at which the static states and tangents are computed, a list of
@@ -336,12 +329,12 @@ class _StiffeningMixin:
                 'inertiaRelief' or the index of an interface of the Hurty-Craig-Bampton modes of modeBasis
             basisFunction: None: modeBasis is the basis, the static states added; or a function basisFunction(fem) that
                 computes modeBasis from the stiffness matrix of fem, e.g. lambda fem: fem.ComputeHurtyCraigBamptonModes(
-                interfaces, 8, computationMode=HCBstaticModeSelection.RBE2, frame='firstInterface'): it is called with the linear stiffness and with the tangent of
-                each speed, and the global basis is the leading part of the singular value decomposition of all these
-                modes, each normalized by the mass matrix and weighted by 1/omega, omega^2 its Rayleigh quotient in the
-                stiffness of its speed (the rigid body motions kept exactly if the first basis has them), with the static
-                states added; the modes of a large prestress change with the speed, and a basis of the linear stiffness
-                alone may miss them by percents
+                interfaces, 8, computationMode=HCBstaticModeSelection.RBE2, frame='firstInterface'): it is called with
+                the linear stiffness and with the tangent of each speed, and the global basis is the leading part of the
+                singular value decomposition of all these modes, each normalized by the mass matrix and weighted by
+                1/omega, omega^2 its Rayleigh quotient in the stiffness of its speed (the rigid body motions kept exactly
+                if the first basis has them), with the static states added; the modes of a large prestress change with
+                the speed, and a basis of the linear stiffness alone may miss them by percents
             numberOfModes: with basisFunction, the number of modes of the global basis before the static states are
                 added; None: that of the basis of the linear stiffness
             numberOfIntegrationPoints, enforceFullIntegration: as in ComputeMassAndStiffnessMatrices

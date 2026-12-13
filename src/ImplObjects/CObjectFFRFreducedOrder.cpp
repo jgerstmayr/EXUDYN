@@ -256,21 +256,8 @@ void CObjectFFRFreducedOrder::ComputeMassMatrix(EXUmath::MatrixContainer& massMa
 #ifdef CObjectFFRFreducedOrderComputeMassMatrixOutput
 		pout << "Mff=" << massMatrix.GetSubmatrix(nODE2Rigid, nODE2Rigid, nODE2FF, nODE2FF) << "\n";
 #endif
-
-//#ifdef CObjectFFRFreducedOrderComputeMassMatrixOutput
-//		pout << "Mtt Mtr Mtf=" << massMatrix.GetSubmatrix(0, 0, nDim3D, nODE2Rigid+nODE2FF) << "\n";
-//		pout << "Mrr        =" << massMatrix.GetSubmatrix(nDim3D, nDim3D, nODE2Rigid-nDim3D, nODE2Rigid - nDim3D) << "\n";
-//		pout << "Mff        =" << massMatrix.GetSubmatrix(nODE2Rigid, nODE2Rigid, nODE2FF, nODE2FF) << "\n";
-//#endif
 	}
 }
-
-
-
-
-
-
-
 
 //! Computational function: compute right-hand-side (LHS) of second order ordinary differential equations (ODE) to "ode2Lhs"
 //in fact, this is the LHS function!
@@ -291,10 +278,6 @@ void CObjectFFRFreducedOrder::ComputeODE2LHS(Vector& ode2Lhs) const
 	if (parameters.computeFFRFterms)
 	{
 		//link to flexible parts of vectors:
-		tempCoordinates.SetNumberOfItems(nODE2);
-		tempCoordinates_t.SetNumberOfItems(nODE2);
-		ComputeObjectCoordinates(tempCoordinates);
-		ComputeObjectCoordinates_t(tempCoordinates_t);
 		LinkedDataVector coordinatesFF(tempCoordinates, nODE2Rigid, nODE2FF);
 		LinkedDataVector coordinatesFF_t(tempCoordinates_t, nODE2Rigid, nODE2FF);
 		LinkedDataVector ode2LhsFF(ode2Lhs, nODE2Rigid, nODE2FF);
@@ -304,16 +287,13 @@ void CObjectFFRFreducedOrder::ComputeODE2LHS(Vector& ode2Lhs) const
 		//stiffness matrix:
 		if (parameters.stiffnessMatrixReduced.NumberOfRows() != 0)
 		{
-			//EXUmath::MultMatrixVectorAdd(parameters.stiffnessMatrixReduced, coordinatesFF, ode2LhsFF);
 			parameters.stiffnessMatrixReduced.MultMatrixVectorAdd(coordinatesFF, ode2LhsFF);
-			//pout << "coordinatesFF=" << coordinatesFF << "\n";
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		//damping matrix:
 		if (parameters.dampingMatrixReduced.NumberOfRows() != 0)
 		{
-			//EXUmath::MultMatrixVectorAdd(parameters.dampingMatrixReduced, coordinatesFF_t, ode2LhsFF);
 			parameters.dampingMatrixReduced.MultMatrixVectorAdd(coordinatesFF_t, ode2LhsFF);
 		}
 
@@ -361,12 +341,6 @@ void CObjectFFRFreducedOrder::ComputeODE2LHS(Vector& ode2Lhs) const
 		Real t = GetCSystemData()->GetCData().GetCurrent().GetTime();
 
 		EvaluateUserFunctionForce(tempUserFunctionForce, cSystemData->GetMainSystemBacklink(), t, tempCoordinates, tempCoordinates_t);
-		//UserFunctionExceptionHandling([&] //lambda function to add consistent try{..} catch(...) block
-		//{
-		//	//user function args:(t, coordinates, coordinates_t)
-		//	tempUserFunctionForce = (Vector)(parameters.forceUserFunction(t, tempCoordinates, tempCoordinates_t));
-		//}, "ObjectFFRFreducedOrder::forceUserFunction");
-
 		ode2Lhs -= tempUserFunctionForce;
 	}
 
@@ -464,37 +438,6 @@ void CObjectFFRFreducedOrder::ComputeQuadraticVelocityVector(const Matrix3D& A, 
 	ode2LhsRR += fTempRR; //-= [-G.T*(...) - G.T*(...) ] ==> +=
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//Q_rr SLOW
-	////(self.inertiaLocal + self.mXRefTildePsiTilde @ zetaI + (self.mXRefTildePsiTilde @ zetaI).T + zetaI.T @ self.mPsiTildePsiTilde @ zetaI):
-	//EXUmath::MultMatrixMatrix(parameters.mXRefTildePsiTilde, tempKronZetaI, temp);
-	//Matrix3D temp2 = temp;
-	//temp2.TransposeYourself();
-	//temp += temp2;
-	//temp += inertia;
-	//EXUmath::MultMatrixMatrix(parameters.mPsiTildePsiTilde, tempKronZetaI, tempMatrix);
-	//EXUmath::MultMatrixTransposedMatrixAdd(tempKronZetaI, tempMatrix, temp);
-
-	////G.T * omega3Dtilde * (...) *omega3D
-	//Vector3D QrrTerm1 = omega3Dtilde * (temp * omega3D);
-	//ConstSizeVector<CNodeRigidBody::maxRotationCoordinates> fTempRR(((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetNumberOfRotationCoordinates());
-	//EXUmath::MultMatrixVector(GlocalT, QrrTerm1, fTempRR);
-
-	//(self.mXRefTildePsiTilde @ zeta_tI + zetaI.T @ self.mPsiTildePsiTilde @ zeta_tI)
-	//EXUmath::MultMatrixMatrix(parameters.mXRefTildePsiTilde, tempKronZetaI_t, temp);
-	//EXUmath::MultMatrixMatrix(parameters.mPsiTildePsiTilde, tempKronZetaI_t, tempMatrix);
-	//EXUmath::MultMatrixTransposedMatrixAdd(tempKronZetaI, tempMatrix, temp);
-
-	////2 * G.T @ (...)*omega3D
-	//Vector3D QrrTerm2 = 2 * (temp * omega3D);
-	//EXUmath::MultMatrixVectorAdd(GlocalT, QrrTerm2, fTempRR);
-
-	//ode2LhsRR += fTempRR; //-= [-G.T*(...) - G.T*(...) ] ==> +=
-
-
-
-
-	
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//Q_ff
 	//		force[self.nODE2rigid:] -= (IZetadiadicOmega.T @ (self.mXRefTildePsiTilde.T + self.mPsiTildePsiTilde @ zetaI) @ omega3D +
 	//			2 * self.mPsiTildePsi.T @ zeta_tI @ omega3D )#identical to FFRF up to 1e-16
@@ -536,31 +479,6 @@ void CObjectFFRFreducedOrder::ComputeQuadraticVelocityVector(const Matrix3D& A, 
 		EXUmath::MultMatrixTransposedVectorAdd(parameters.mPsiTildePsi, tempVector2, tempVector);
 		ode2LhsFF -= tempVector;
 	}
-
-	////+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	////Q_ff SLOW:
-	////		force[self.nODE2rigid:] -= (IZetadiadicOmega.T @ (self.mXRefTildePsiTilde.T + self.mPsiTildePsiTilde @ zetaI) @ omega3D +
-	////			2 * self.mPsiTildePsi.T @ zeta_tI @ omega3D )#identical to FFRF up to 1e-16
-	//EXUmath::MultMatrixMatrix(parameters.mPsiTildePsiTilde, tempKronZetaI, tempMatrix);
-	//EXUmath::MultMatrixVector(tempMatrix, omega3D, tempVector);
-	//EXUmath::MultMatrixTransposedVectorAdd(parameters.mXRefTildePsiTilde, omega3D, tempVector);
-	//tempVector *= -1.; //(-): add to LHS ...
-	//EXUmath::MultMatrixVectorAdd(tempKronIZetaOmegaT, tempVector, ode2LhsFF);
-
-	////"-2"*omega3D: add to LHS, factor 2
-	//EXUmath::MultMatrixVector(tempKronZetaI_t, -2 * omega3D, tempVector);
-	//EXUmath::MultMatrixTransposedVectorAdd(parameters.mPsiTildePsi, tempVector, ode2LhsFF);
-
-
-
-
-//#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//			#add gravity(needs to be tested) :
-//			if True :
-//				force[0:self.dim3D] -= self.totalMass*np.array(self.gravity)
-//				force[self.dim3D:self.nODE2rigid] -= G.T @ (Skew(self.chiU) @ (self.totalMass*A.T @ np.array(self.gravity)))
-//				force[self.nODE2rigid:] -= self.mPhitTPsi.T @ (A.T @ np.array(self.gravity))
-//
 }
 
 //! the ODE2 Jacobian (#3212), factorODE2 d(LHS)/dq + factorODE2_t d(LHS)/dq_t, dense: the reduced stiffness and damping
