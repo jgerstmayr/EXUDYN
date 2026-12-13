@@ -11132,7 +11132,7 @@ class VObjectJournalBearing:
         return str(dict(self))
 
 class ObjectJournalBearing:
-    """A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque.
+    r"""A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); a user function for further models, which returns a force and a torque.
     
     The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
     
@@ -11157,9 +11157,17 @@ class ObjectJournalBearing:
 
         maximumEccentricityRatio: the largest eccentricity ratio :math:`e/c` the film force is evaluated at, below 1, where it is singular [SI:1]; type: float
 
-        contactStiffness: stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]; type: float
+        contactStiffness: stiffness of the asperity contact, which acts where the smallest film thickness is below transitionGap [SI:N/m] (units in case that :math:`n_\mathrm{exp}=1`); type: float
 
-        contactDamping: damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]; type: float
+        contactDamping: linear damping of the asperity contact [SI:N/(m s)]; type: float
+
+        contactStiffnessExponent: exponent in the law of the asperity contact, as in the contact primitives [SI:1]; 1 is linear; type: float
+
+        transitionGap: the smallest film thickness below which the asperities of journal and bearing touch, about the sum of their roughness depths :math:`R_{z,J} + R_{z,B}` [SI:m]; 0: the contact acts where the eccentricity exceeds the clearance; type: float
+
+        dynamicFriction: the friction coefficient of the asperity contact, the regularized Coulomb friction of the contact primitives [SI:1]; type: float
+
+        frictionProportionalZone: limit of the sliding velocity up to which the friction of the asperity contact is proportional to it [SI:m/s], as in the contact primitives; type: float
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
@@ -11176,9 +11184,10 @@ class ObjectJournalBearing:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, journalRadius, bearingRadius, bearingLength, viscosity, bearingModel,
          filmBoundary, cavitatedShear, maximumEccentricityRatio, contactStiffness, contactDamping,
-         activeConnector, forceUserFunction, Vshow, Vcolor,) = range(83968, 83984)
+         contactStiffnessExponent, transitionGap, dynamicFriction, frictionProportionalZone, activeConnector,
+         forceUserFunction, Vshow, Vcolor,) = range(83968, 83988)
 
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], journalRadius = 0., bearingRadius = 0., bearingLength = 0., viscosity = 0., bearingModel = exudyn.JournalBearingModel.Short, filmBoundary = exudyn.JournalBearingFilm.ZeroPressure, cavitatedShear = 1., maximumEccentricityRatio = 0.99, contactStiffness = 0., contactDamping = 0., activeConnector = True, forceUserFunction: Union[ObjectJournalBearingForceUserFunction, int] = 0, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], journalRadius = 0., bearingRadius = 0., bearingLength = 0., viscosity = 0., bearingModel = exudyn.JournalBearingModel.Short, filmBoundary = exudyn.JournalBearingFilm.ZeroPressure, cavitatedShear = 1., maximumEccentricityRatio = 0.99, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., transitionGap = 0., dynamicFriction = 0., frictionProportionalZone = 0.001, activeConnector = True, forceUserFunction: Union[ObjectJournalBearingForceUserFunction, int] = 0, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.journalRadius = journalRadius
@@ -11191,6 +11200,10 @@ class ObjectJournalBearing:
         self.maximumEccentricityRatio = maximumEccentricityRatio
         self.contactStiffness = contactStiffness
         self.contactDamping = contactDamping
+        self.contactStiffnessExponent = contactStiffnessExponent
+        self.transitionGap = transitionGap
+        self.dynamicFriction = dynamicFriction
+        self.frictionProportionalZone = frictionProportionalZone
         self.activeConnector = activeConnector
         self.forceUserFunction = forceUserFunction
         self.visualization = _ItemVisualization(visualization, VObjectJournalBearing)
@@ -11209,6 +11222,10 @@ class ObjectJournalBearing:
         yield 'maximumEccentricityRatio', self.maximumEccentricityRatio
         yield 'contactStiffness', self.contactStiffness
         yield 'contactDamping', self.contactDamping
+        yield 'contactStiffnessExponent', self.contactStiffnessExponent
+        yield 'transitionGap', self.transitionGap
+        yield 'dynamicFriction', self.dynamicFriction
+        yield 'frictionProportionalZone', self.frictionProportionalZone
         yield 'activeConnector', self.activeConnector
         yield 'forceUserFunction', self.forceUserFunction
         yield 'Vshow', dict(self.visualization)["show"]

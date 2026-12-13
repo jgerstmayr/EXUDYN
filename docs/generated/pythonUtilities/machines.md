@@ -168,7 +168,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 - **output**: the Sommerfeld number, a float
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBearingMixedFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingMixedFrictionTest.py) (TM), [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)
 
 
 (sec-machines-eccentricityfromsommerfeld)=
@@ -210,10 +210,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBear
   - `objectNumber`: the object number of the ObjectJournalBearing
   - `configuration`: the configuration of the outputs, e.g. exu.ConfigurationType.Current or Visualization
   - `nTheta`: the number of angles of the pressure over the circumference
-- **output**: a dict of floats and numpy arrays, in SI units: 'journalRadius' R, 'bearingRadius', 'clearance' c, 'relativeClearance' psi = c/R, 'bearingLength' L, 'lengthToDiameter' L/(2R), 'viscosity' mu, 'bearingModel', 'filmBoundary'; 'eccentricity' (global vector), 'eccentricityLocal' (in the frame of marker 1), 'force' (on the journal, global), 'forceLocal' [Fr, Ft, 0], 'torque' (the friction torque on the journal, global), 'frictionTorque' (about the axis; nan with a forceUserFunction at omega = 0); from Info: 'epsilon' e/c, 'epsilon_t', 'omega' (of the journal relative to the bearing), 'wedgeVelocity' omega - 2 gamma_t, 'attitudeAngle' beta, 'sommerfeldNumber', 'h0' the smallest film thickness, 'pMax', 'thetaPMax', 'powerLoss'; 'meanPressure' F/(L D), 'frictionCoefficient' |M|/(F R), 'petroffFrictionCoefficient' 2 pi mu |omega| R^2 L/(c F) (the centered journal), 'theta' and 'pressure' (the angles from the largest gap, positive about the axis, and the pressure in the midplane); the steady closed forms: 'steadySommerfeldNumber' at epsilon, 'steadyEccentricity' at the Sommerfeld number, 'steadyAttitudeAngle' at epsilon (for epsilon below 1)
+- **output**: a dict of floats and numpy arrays, in SI units: 'journalRadius' R, 'bearingRadius', 'clearance' c, 'relativeClearance' psi = c/R, 'bearingLength' L, 'lengthToDiameter' L/(2R), 'viscosity' mu, 'bearingModel', 'filmBoundary'; 'eccentricity' (global vector), 'eccentricityLocal' (in the frame of marker 1), 'force' (on the journal, global), 'forceLocal' [Fr, Ft, 0], 'torque' (the friction torque of the film and the asperities on the journal, global), 'frictionTorque' (its component about the axis of the bearing); from Info: 'epsilon' e/c, 'epsilon_t', 'omega' (of the journal relative to the bearing), 'wedgeVelocity' omega - 2 gamma_t, 'attitudeAngle' beta, 'sommerfeldNumber', 'h0' the smallest film thickness, 'pMax', 'thetaPMax', 'powerLoss' (of the film and the asperities), 'contactForce' (the normal force of the asperity contact), 'contactPowerLoss'; 'meanPressure' F/(L D), 'frictionCoefficient' |M|/(F R), 'petroffFrictionCoefficient' 2 pi mu |omega| R^2 L/(c F) (the centered journal), 'theta' and 'pressure' (the angles from the largest gap, positive about the axis, and the pressure in the midplane); the steady closed forms: 'steadySommerfeldNumber' at epsilon, 'steadyEccentricity' at the Sommerfeld number, 'steadyAttitudeAngle' at epsilon (for epsilon below 1)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBearingMixedFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingMixedFrictionTest.py) (TM), [`journalBearingTorqueTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTorqueTest.py) (TM)
 
 
 (sec-module-machines-class-involutegear)=

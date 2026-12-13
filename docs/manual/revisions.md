@@ -309,6 +309,15 @@ The development versions after 1.14.6, which lead to 1.15.
   `EccentricityFromSommerfeld`, `AttitudeAngle` (short, long, Guembel) - and `JournalBearingState` collects the state
   of a bearing with the pressure over the circumference, which `exudyn.cUtilities.JournalBearingPressure` computes
   with the function of the item.
+- **Mixed friction in `ObjectJournalBearing`** (#4116): the asperities of journal and bearing touch where the smallest
+  film thickness is below the new parameter `transitionGap` (default 0, the contact beyond the clearance as before),
+  with the contact law of the contact primitives (`contactStiffness`, `contactDamping` and the new
+  `contactStiffnessExponent`) and the regularized Coulomb friction (`dynamicFriction`, `frictionProportionalZone`) at
+  the sliding velocity of the journal surface; the friction acts with its force and its torque on both markers, and
+  Info gives the normal force and the power loss of the asperities. The load is shared between the film and the
+  asperities, so that a run-up gives the Stribeck curve without a Stribeck function
+  ([journalBearingMixedFrictionTest.py](../../python/TestModels/connectors/journalBearingMixedFrictionTest.py)).
+  `JournalBearingState` takes `frictionTorque` from the output Torque.
 - **Item handles and parameter IDs** (#3878): the index that the system returns - from `mbs.Add...`, the
   `mbs.Create...` functions, `mbs.Get...Number` and the parameters holding indices - gives access to its item:
   `oMass.mass = 2`, `oSpring.markerNumbers[1].bodyNumber`, `oSpring.visualization.show = False`, `oMass.typeName`,

@@ -9,6 +9,7 @@
 *				- the pressure of both models has the factor a sin(theta) - b cos(theta), whose sign alone changes: it is
 *				  positive on [theta1, theta1 + pi], theta1 = atan2(b, a), the region the forces of ZeroPressure
 *				  integrate in closed form (docs/dev/design/journalBearing.md, section 3.2)
+*				- the results of the asperity contact of the mixed friction (section 5)
 *
 * @author       Gerstmayr Johannes
 * @date         2026-12-13
@@ -45,6 +46,17 @@ namespace ExuJournalBearing {
 		Real epsilon;
 		Real epsilon_t;
 		Real wedgeVelocity;
+	};
+
+	//! the asperity contact of the mixed friction: the normal force on the journal (positive pressing), the sliding
+	//! velocity of the journal surface relative to the bearing at the contact point, the friction force on the journal
+	//! along the tangential direction and its power loss
+	struct Contact
+	{
+		Real normalForce = 0.;
+		Real slidingVelocity = 0.;
+		Real frictionForce = 0.;
+		Real powerLoss = 0.;
 	};
 
 	//! the factors of the pressure a sin(theta) - b cos(theta), which alone changes its sign: short bearing a = w epsilon,

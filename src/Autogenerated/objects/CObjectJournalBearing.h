@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-13  00:58:46 (last modified)
+* @date         2026-12-13  01:30:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -40,8 +40,12 @@ public: // AUTO:
     JournalBearingFilm filmBoundary;              //!< AUTO: the region of the film over which the pressure is integrated, see JournalBearingFilm: ZeroPressure, the positive pressure between the two angles where it vanishes, or FixedPiFilm, the half of the circumference from the largest gap; the integers 0, 1 are accepted as well
     Real cavitatedShear;                          //!< AUTO: must be >= 0; the share of the Couette shear in the cavitated region of the film in the friction torque, between 0 and 1: 1 the full shear of the circumference (Petroff), 0 the shear of the region of positive pressure only [SI:1]
     Real maximumEccentricityRatio;                //!< AUTO: must be > 0; the largest eccentricity ratio \f$e/c\f$ the film force is evaluated at, below 1, where it is singular [SI:1]
-    Real contactStiffness;                        //!< AUTO: must be >= 0; stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]
-    Real contactDamping;                          //!< AUTO: must be >= 0; damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]
+    Real contactStiffness;                        //!< AUTO: must be >= 0; stiffness of the asperity contact, which acts where the smallest film thickness is below transitionGap [SI:N/m] (units in case that \f$n_\mathrm{exp}=1\f$)
+    Real contactDamping;                          //!< AUTO: must be >= 0; linear damping of the asperity contact [SI:N/(m s)]
+    Real contactStiffnessExponent;                //!< AUTO: must be > 0; exponent in the law of the asperity contact, as in the contact primitives [SI:1]; 1 is linear
+    Real transitionGap;                           //!< AUTO: must be >= 0; the smallest film thickness below which the asperities of journal and bearing touch, about the sum of their roughness depths \f$R_{z,J} + R_{z,B}\f$ [SI:m]; 0: the contact acts where the eccentricity exceeds the clearance
+    Real dynamicFriction;                         //!< AUTO: must be >= 0; the friction coefficient of the asperity contact, the regularized Coulomb friction of the contact primitives [SI:1]
+    Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit of the sliding velocity up to which the friction of the asperity contact is proportional to it [SI:m/s], as in the contact primitives
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
     PythonUserFunctionBase< std::function<StdVector6D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdVector3D)> > forceUserFunction;//!< AUTO: A Python function which replaces the force of the bearing model and of the contact and returns the force and the torque of the film on marker 0, the journal; see description below
     //! AUTO: default constructor with parameter initialization
@@ -58,6 +62,10 @@ public: // AUTO:
         maximumEccentricityRatio = 0.99;
         contactStiffness = 0.;
         contactDamping = 0.;
+        contactStiffnessExponent = 1.;
+        transitionGap = 0.;
+        dynamicFriction = 0.;
+        frictionProportionalZone = 0.001;
         activeConnector = true;
         forceUserFunction = 0;
     };
@@ -66,7 +74,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectJournalBearing
-* @brief        A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
+* @brief        A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -113,8 +121,8 @@ public: // AUTO:
     //! AUTO:  call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places
     void EvaluateUserFunctionForce(Vector3D& force, Vector3D& torque, const MainSystemBase& mainSystem, Real t, const Vector3D& relativePosition, const Vector3D& relativeVelocity, const Vector3D& angularVelocityJournal, const Vector3D& angularVelocityBearing, const Vector3D& axisBearing, const Vector3D& axisJournal) const;
 
-    //! AUTO:  the eccentricity, its rate, the radial direction, the force and the torque of the film and the contact on marker 0, the motion of the film and the angular velocity of the journal relative to the bearing about the axis
-    void ComputeBearingForce(const MarkerDataStructure& markerData, Vector3D& eccentricity, Vector3D& eccentricity_t, Vector3D& radial, Vector3D& force, Vector3D& torque, ExuJournalBearing::Motion& motion, Real& angularVelocity) const;
+    //! AUTO:  the eccentricity, its rate, the radial direction, the force and the torque of the film and the contact on marker 0, the motion of the film and the angular velocity of the journal relative to the bearing about the axis; the results of the asperity contact, if contact is given
+    void ComputeBearingForce(const MarkerDataStructure& markerData, Vector3D& eccentricity, Vector3D& eccentricity_t, Vector3D& radial, Vector3D& force, Vector3D& torque, ExuJournalBearing::Motion& motion, Real& angularVelocity, ExuJournalBearing::Contact* contact = nullptr) const;
 
     //! AUTO:  the geometry, the viscosity and the model of the film
     ExuJournalBearing::Film GetFilm() const
@@ -211,7 +219,7 @@ public: // AUTO:
     //! AUTO:  the names of the components of an output variable; empty for the others
     virtual StringList GetOutputVariableComponentNames(OutputVariableType variableType) const override
     {
-        if (variableType == OutputVariableType::Info) { return StringList({ "eps", "eps_t", "omega", "omegaWedge", "beta", "So", "h0", "pMax", "thetaPMax", "powerLoss" }); }
+        if (variableType == OutputVariableType::Info) { return StringList({ "eps", "eps_t", "omega", "omegaWedge", "beta", "So", "h0", "pMax", "thetaPMax", "powerLoss", "contactForce", "contactPowerLoss" }); }
         return StringList();
     }
 

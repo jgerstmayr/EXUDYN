@@ -20156,7 +20156,7 @@ definitions.append(ItemDefinition(
     drawingSettings=['contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.forces', 'contact.show.cylinders', 'general.cylinderTiling'],
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.',
+    overallDescription=r'A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.',
     classType=ClassTypeObject,
     miniExample=r"""    #a journal under its weight in a fixed bearing, started at 100 rad/s: it floats on the film, which slows it down
     m, R, c, L = 10., 0.02, 1e-4, 0.01
@@ -20253,11 +20253,10 @@ definitions.append(ItemDefinition(
     For a steady load ($\dot\varepsilon = \dot\gamma = 0$) the short bearing carries
     $W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2}$
     at the attitude angle $\arctan\frac{\pi \sqrt{1-\varepsilon^2}}{4 \varepsilon}$. The ratio $\varepsilon$ is limited to
-    $\varepsilon_{max}$ = `maximumEccentricityRatio`, where the film forces become singular; where the eccentricity
-    exceeds the clearance, the penalty contact $-(k_c (e - c) + d_c \dot e)\, \LU{0}{\uv}_r$ is added, with
-    `contactStiffness` and `contactDamping`. The force acts on marker 0 (the output Force) and its negative on marker 1, on
-    the line through the center of the journal. The `forceUserFunction` replaces the force of the model and of the
-    contact: it gets the relative position and velocity of the journal center, the angular velocities and the axes of
+    $\varepsilon_{max}$ = `maximumEccentricityRatio`, where the film forces become singular; the contact of the
+    asperities is added to the film force (see Mixed friction). The force acts on marker 0 (the output Force) and its
+    negative on marker 1, on the line through the center of the journal. The `forceUserFunction` replaces the force of
+    the model and of the contact: it gets the relative position and velocity of the journal center, the angular velocities and the axes of
     the journal and the bearing, and returns the force and the torque on the journal at its center; marker 1 gets the
     negative force on the same line of action and the negative torque.
 
@@ -20276,7 +20275,26 @@ definitions.append(ItemDefinition(
     of the circumference (Petroff for the centered journal, $M_J = -2\pi\mu R^3 L \omega/c$), $\kappa = 0$ the shear
     of the region of the film only. The torque $M_J \LU{0}{\av}$ acts on marker 0, and marker 1 gets
     $-M_J \LU{0}{\av}$ with the moment of the offset of the force, so that the film neither creates nor destroys
-    angular momentum. The power loss of the film, which heats the oil, is $P = -M_J \omega$.
+    angular momentum. The power loss of the film, which heats the oil, is $P_f = -M_J \omega$.
+
+    #### Mixed friction
+
+    Where the smallest film thickness $h_0 = c - e$ falls below the transition gap $h_{tr}$ = `transitionGap` (about the
+    sum of the roughness depths of journal and bearing), the asperities touch, with the overlap $\delta = h_{tr} - h_0$
+    and the contact law of the contact primitives, the normal force on the journal
+    $f_N = k_c \delta^{n_\mathrm{exp}} + d_c \dot e$ against $\LU{0}{\uv}_r$, with `contactStiffness`,
+    `contactStiffnessExponent` and `contactDamping`; $h_{tr} = 0$ (the default) is a contact beyond the clearance. The
+    asperities carry the part of the load that the film does not carry: at a low speed the film is thin and the
+    asperities carry most of it, with a rising speed the film takes it over - the Stribeck curve follows from the model,
+    without a Stribeck function. The friction of the contact is the regularized Coulomb friction of the contact primitives,
+    with $\mu_d$ = `dynamicFriction` and $v_{reg}$ = `frictionProportionalZone`: the force
+    $-\mu_d f_N\, v_s/\max(|v_s|, v_{reg})\, \LU{0}{\uv}_t$ on the journal at the contact point $R \LU{0}{\uv}_r$ from
+    its center, with the sliding velocity of the journal surface relative to the bearing
+    $v_s = R\,\omega + \LU{0}{\dot{\mathbf{e}}}\tp \LU{0}{\uv}_t$, both seen from the bearing, so that
+    $v_s = R_J \omega_J - (R_J + e)\omega_B + \ldots$ for the angular velocities $\omega_J$, $\omega_B$ in a fixed frame.
+    Only a pressing normal force gives friction. The friction force $f_t$ is part of the force on the journal; its moment
+    $R f_t \LU{0}{\av}$ about the center of the journal is added to the torque, and marker 1 gets the negative
+    force and torque with the moment of the offset, as for the film. Its power loss is $P_a = \mu_d f_N v_s^2/\max(|v_s|, v_{reg})$.
 
     #### Info
 
@@ -20287,7 +20305,8 @@ definitions.append(ItemDefinition(
     $\mathrm{So} = \bar p \psi^2/(\mu |\omega - 2\dot\gamma|)$ with the mean pressure $\bar p = |\LU{0}{\fv}|/(2 R L)$ and
     the relative clearance $\psi = c/R$ (0 without wedge velocity or viscosity); the smallest film thickness $h_0 = c - e$;
     the largest pressure $p_{max}$ in the midplane and its angle $\theta$ (from the largest gap, positive about the axis,
-    in $(-\pi, \pi]$; both 0 with the `forceUserFunction`); the power loss $P$. The names of the components are the
+    in $(-\pi, \pi]$; both 0 with the `forceUserFunction`); the power loss $P = P_f + P_a$ of the film and the
+    asperities; the normal force $f_N$ of the asperity contact and its power loss $P_a$. The names of the components are the
     legends of a sensor of Info in the scopes and in `PlotSensor`, if the sensor has no `componentNames`.
     `exudyn.machines.JournalBearingState` gives these values together with the pressure over the circumference and the
     steady closed forms (`SommerfeldNumber`, `EccentricityFromSommerfeld`, `AttitudeAngle`); the pressure is computed by
@@ -20308,14 +20327,16 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVForce, 'global force of the film and the contact on marker 0, the journal; marker 1 gets its negative'),
         ItemOutputVariable(OVDisplacementLocal, 'the eccentricity in the frame of marker 1, the bearing; its third component, along the axis, is 0'),
         ItemOutputVariable(OVForceLocal, r'$[F_r, F_t, 0]$the force of the film and the contact on the journal along the eccentricity and normal to it, positive about the axis'),
-        ItemOutputVariable(OVTorque, 'global torque of the film on marker 0, the journal, about the axis of the bearing: the friction torque'),
+        ItemOutputVariable(OVTorque, 'global torque of the film and the asperity contact on marker 0, the journal, about the axis of the bearing: the friction torque'),
         ItemOutputVariable(OVInfo, 'the values of the bearing, see Info in the description',
             components=[('eps', r'the eccentricity ratio $e/c$'), ('eps_t', r'$\dot\varepsilon$, in 1/s'),
                         ('omega', r'the angular velocity $\omega$ of the journal relative to the bearing, in rad/s'),
                         ('omegaWedge', r'the wedge velocity $\omega - 2\dot\gamma$, in rad/s'),
                         ('beta', r'the attitude angle $\beta$, in rad'), ('So', 'the Sommerfeld number'),
                         ('h0', r'the smallest film thickness $h_0$, in m'), ('pMax', r'the largest pressure in the midplane, in Pa'),
-                        ('thetaPMax', r'the angle of pMax, in rad'), ('powerLoss', r'the power loss $P$ of the film, in W')]),
+                        ('thetaPMax', r'the angle of pMax, in rad'), ('powerLoss', r'the power loss $P$ of the film and the asperities, in W'),
+                        ('contactForce', r'the normal force $f_N$ of the asperity contact, in N'),
+                        ('contactPowerLoss', r'the power loss $P_a$ of the friction of the asperities, in W')]),
         ],
     visuParentClass=VisuParentClassVisualizationObject,
     members=[
@@ -20362,11 +20383,27 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactStiffness',
             defaultValue=0.,
-            description=r'$k_c$stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]'),
+            description=r'$k_c$stiffness of the asperity contact, which acts where the smallest film thickness is below transitionGap [SI:N/m] (units in case that $n_\mathrm{exp}=1$)'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='contactDamping',
             defaultValue=0.,
-            description=r'$d_c$damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]'),
+            description=r'$d_c$linear damping of the asperity contact [SI:N/(m s)]'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='contactStiffnessExponent',
+            defaultValue=1.,
+            description=r'$n_\mathrm{exp}$exponent in the law of the asperity contact, as in the contact primitives [SI:1]; 1 is linear'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='transitionGap',
+            defaultValue=0.,
+            description=r'$h_{tr}$the smallest film thickness below which the asperities of journal and bearing touch, about the sum of their roughness depths $R_{z,J} + R_{z,B}$ [SI:m]; 0: the contact acts where the eccentricity exceeds the clearance'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='dynamicFriction',
+            defaultValue=0.,
+            description=r'$\mu_d$the friction coefficient of the asperity contact, the regularized Coulomb friction of the contact primitives [SI:1]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='frictionProportionalZone',
+            defaultValue=0.001,
+            description=r'$v_{reg}$limit of the sliding velocity up to which the friction of the asperity contact is proportional to it [SI:m/s], as in the contact primitives'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeConnector',
             defaultValue=True,
@@ -20410,8 +20447,8 @@ mbs.AddObject(ObjectJournalBearing(markerNumbers=[mJournal, mBearing], journalRa
             description=r'call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeBearingForce',
-            args='const MarkerDataStructure& markerData, Vector3D& eccentricity, Vector3D& eccentricity_t, Vector3D& radial, Vector3D& force, Vector3D& torque, ExuJournalBearing::Motion& motion, Real& angularVelocity',
-            description=r'the eccentricity, its rate, the radial direction, the force and the torque of the film and the contact on marker 0, the motion of the film and the angular velocity of the journal relative to the bearing about the axis'),
+            args='const MarkerDataStructure& markerData, Vector3D& eccentricity, Vector3D& eccentricity_t, Vector3D& radial, Vector3D& force, Vector3D& torque, ExuJournalBearing::Motion& motion, Real& angularVelocity, ExuJournalBearing::Contact* contact = nullptr',
+            description=r'the eccentricity, its rate, the radial direction, the force and the torque of the film and the contact on marker 0, the motion of the film and the angular velocity of the journal relative to the bearing about the axis; the results of the asperity contact, if contact is given'),
         ItemFunction(type='ExuJournalBearing::Film', destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='GetFilm',
             implementation='return ExuJournalBearing::Film{ parameters.journalRadius, parameters.bearingRadius - parameters.journalRadius, parameters.bearingLength, parameters.viscosity, parameters.bearingModel, parameters.filmBoundary };',

@@ -1308,11 +1308,12 @@ def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.C
         'journalRadius' R, 'bearingRadius', 'clearance' c, 'relativeClearance' psi = c/R, 'bearingLength' L,
         'lengthToDiameter' L/(2R), 'viscosity' mu, 'bearingModel', 'filmBoundary';
         'eccentricity' (global vector), 'eccentricityLocal' (in the frame of marker 1), 'force' (on the journal, global),
-        'forceLocal' [Fr, Ft, 0], 'torque' (the friction torque on the journal, global), 'frictionTorque' (about the axis; nan with a
-        forceUserFunction at omega = 0);
+        'forceLocal' [Fr, Ft, 0], 'torque' (the friction torque of the film and the asperities on the journal, global),
+        'frictionTorque' (its component about the axis of the bearing);
         from Info: 'epsilon' e/c, 'epsilon_t', 'omega' (of the journal relative to the bearing), 'wedgeVelocity'
         omega - 2 gamma_t, 'attitudeAngle' beta, 'sommerfeldNumber', 'h0' the smallest film thickness, 'pMax', 'thetaPMax',
-        'powerLoss';
+        'powerLoss' (of the film and the asperities), 'contactForce' (the normal force of the asperity contact),
+        'contactPowerLoss';
         'meanPressure' F/(L D), 'frictionCoefficient' |M|/(F R), 'petroffFrictionCoefficient' 2 pi mu |omega| R^2 L/(c F)
         (the centered journal), 'theta' and 'pressure' (the angles from the largest gap, positive about the axis, and the
         pressure in the midplane);
@@ -1338,17 +1339,13 @@ def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.C
     state['torque'] = Output(OV.Torque)
     info = Output(OV.Info)
     for (key, value) in zip(['epsilon', 'epsilon_t', 'omega', 'wedgeVelocity', 'attitudeAngle', 'sommerfeldNumber', 'h0',
-                             'pMax', 'thetaPMax', 'powerLoss'], info):
+                             'pMax', 'thetaPMax', 'powerLoss', 'contactForce', 'contactPowerLoss'], info):
         state[key] = float(value)
     F = float(cMath.norm(state['force']))
     omega = state['omega']
     epsilonFilm = min(state['epsilon'], item['maximumEccentricityRatio'])
-    if omega != 0: #the torque about the axis from the power loss P = -M omega
-        state['frictionTorque'] = -state['powerLoss']/omega
-    elif item['forceUserFunction'] == 0: #at rest only the moment of the film force about the journal center
-        state['frictionTorque'] = -0.5*epsilonFilm*c*float(state['forceLocal'][1])
-    else:
-        state['frictionTorque'] = float('nan')
+    rotationBearing = np.array(mbs.GetMarkerOutput(item['markerNumbers'][1], OV.RotationMatrix, configuration)).reshape(3, 3)
+    state['frictionTorque'] = float(state['torque'] @ rotationBearing[:, 2]) #about the axis, the local z axis of marker 1
     state['meanPressure'] = F/(2*R*L)
     state['frictionCoefficient'] = abs(state['frictionTorque'])/(F*R) if F > 0 else 0.
     state['petroffFrictionCoefficient'] = 2*pi*mu*abs(omega)*R*R*L/(c*F) if F > 0 else 0.

@@ -30,7 +30,8 @@ axial motion and the tilting are free. It computes
   (2009) with the closed forms of Pinkus and Sternlicht, the pressure integrated over the half of the circumference
   from the largest gap in the direction of $\omega - 2\dot\gamma$, whatever the squeeze velocity;
 - the wedge term of $F_r$ with $|\omega - 2\dot\gamma|$ (the film on either side, #3345), $\varepsilon$ limited to
-  `maximumEccentricityRatio`, a linear penalty contact with damping beyond the clearance;
+  `maximumEccentricityRatio`; the asperity contact below `transitionGap` with the contact law and the regularized
+  friction of the contact primitives (section 5, RG26.4, #4116);
 - a `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal,
   angularVelocityBearing, axisBearing, axisJournal)` returning the force and the torque on the journal (6 values), which
   replaces the model and the contact (#4119);
@@ -157,22 +158,29 @@ shear of the pressure region only. The torque acts on both markers; output `Torq
 
 ## 5. Mixed friction (B2)
 
-Today the contact starts at $h_0 < 0$ with a linear penalty. For mixed friction the solid contact starts at the
-transition gap $h_0 < h_{tr}$ (the combined asperity height, $h_{tr} \approx R_{z1} + R_{z2}$, a few µm), and carries a
-friction force. Parameters:
+The solid contact starts at the transition gap, $h_0 < h_{tr}$ (the combined asperity height,
+$h_{tr} \approx R_{z1} + R_{z2}$, a few µm), and carries a friction force (RG26.4, #4116). Parameters:
 
-- `transitionGap` $h_{tr}$ [m], default 0 (the current contact);
-- `contactStiffness`, `contactDamping` as now, acting on $h_{tr} - h_0$; optionally a nonlinear law (exponent, as in
-  the other contacts: `contactExponent`, decision J3; Greenwood-Tripp in section 9);
-- `frictionCoefficient` $\mu_f$ and `frictionProportionalZone` $v_\mathrm{reg}$ (the regularized Coulomb friction of
-  the contacts, the same names as `ObjectContactConvexRoll` and the others): the friction force
-  $-\mu_f F_N\,\mathrm{reg}(v_s)$ tangential at the contact point, $v_s = R_J\omega_J - R_B\omega_B + \dot{\mathbf e}\cdot\mathbf u_t$,
-  its torque on both markers.
+- `transitionGap` $h_{tr}$ [m], default 0 (the contact beyond the clearance, the former contact, results unchanged);
+- `contactStiffness`, `contactDamping` acting on $h_{tr} - h_0$, with `contactStiffnessExponent` (default 1): the
+  contact law of the contact primitives, `ContactPrimitiveForce` with `ContactImpactModel::Linear` (decision J3;
+  Greenwood-Tripp in section 9);
+- `dynamicFriction` $\mu_d$ and `frictionProportionalZone` $v_\mathrm{reg}$, the names of the regularized Coulomb
+  friction of the contact primitives (`ObjectContactConvexRoll`, `ObjectContactCylinderCylinder` and the others; the
+  name `frictionCoefficient` of the first draft of this note is that of the cable contacts): the friction force
+  $-\mu_d F_N\,v_s/\max(|v_s|, v_\mathrm{reg})$ tangential at the contact point $R_J\mathbf u_r$ from the journal
+  center, with the sliding velocity seen from the bearing, $v_s = R_J\omega + \dot{\mathbf e}\cdot\mathbf u_t$
+  ($\omega$ and $\dot{\mathbf e}$ relative to the bearing as in RG26.1, i.e. $R_J\omega_J - (R_J + e)\omega_B$ plus the
+  tangential velocity of the centers in a fixed frame); its moment $R_J F_f$ about the journal center is added to the
+  torque, so both markers get it through the connector interface. Info gives `contactForce` and `contactPowerLoss`, and
+  `powerLoss` is that of film and asperities.
 
 A Stribeck function is **not** needed in the item: the Stribeck curve is what the model gives - the load shared
-between the film and the asperities as the speed changes (the example 3 of the maintainer shows exactly that). A
-separate `staticFriction` only if the regularized model proves too weak for the start from rest (decision J3). This
-makes example 3 one object without Python loads (the solver now warns of 400 000 allocations from the user functions).
+between the film and the asperities as the speed changes. The maintainer's example 3 (gleitlager03_stribeck.py: a
+second bearing object for the asperities and the friction as a Python load) gives with the same parameters and the
+run-up of 10 s the smallest friction coefficient 0.0010 at 241 1/min and 0.0064 at 3000 1/min; the item alone gives
+0.00102 at 246 1/min and 0.00639 (journalBearingMixedFrictionTest.py runs the same in 2 s: 0.00117 at 287 1/min; the
+short bearing theory has $h_0 = h_{tr}$ at 231 1/min). No `staticFriction` (decision J3).
 
 ## 6. Outputs (B3)
 
