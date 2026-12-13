@@ -984,7 +984,10 @@ that the mass matrix, the quadratic velocity vector and the markers of the reduc
   with the interfaces clamped or by inertia relief for a free body, from one factorization of $\Km_0$;
   $\boldsymbol{\theta}_{ii}/2$ is the second-order displacement of the load that gives $\boldsymbol{\psi}_i$ linearly;
 - `ComputeNonlinearSnapshots` gives nonlinear static states of the mesh: the interfaces turned as rigid surfaces in
-  the six directions with both signs and in pairs, the first interface clamped, and the states of given loads;
+  the six directions with both signs and in pairs, the first interface clamped, and the states of given loads; the
+  support is that of the body in its model - a basis clamped at its first interface takes snapshots with this
+  interface clamped, as by default, since snapshots by inertia relief (`interfaces=[]`) would put its rigid-body
+  motion into the basis as soft modes, for which a warning is given;
 - `EnrichBasis` removes the part of the shapes in the span of the basis, compresses the rest by the singular value
   decomposition in the mass metric and appends it, mass-orthonormal, with the existing columns unchanged.
 
@@ -1044,7 +1047,16 @@ iterations. In [femReducedSolidForcesTest.py](../../python/TestModels/fem/femRed
 gives the force of the Python evaluation to round-off and the free vibration of the cantilever within 2.5 percent of
 `ObjectSolidFEM` at a tenth of its CPU time; in
 [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py) the spin-up beam with 55 of 60 elements
-sampled follows the full mesh within 0.5 percent, as the reduced body with geometric stiffening does.
+sampled follows the full mesh within 0.5 percent, as the reduced body with geometric stiffening does. In
+[ffrfHyperReducedLinkTest.py](../../python/TestModels/ffrf/ffrfHyperReducedLinkTest.py) a link between two joints,
+its basis enriched by the snapshots of its second interface moved in pairs of directions, is bent by 1 rad and twisted
+by 0.5 rad while its frame turns by 90 degrees: the end follows the full mesh within 0.7 percent of the length and the
+joint torque within 6 percent; with the markers in `MarkerRotationMode.Alternative` the errors are 14 percent and
+three times the torque. Bent further with the same basis, trained at 1 rad, the error of the end stays below 2.5 percent up to
+3 rad and is 5 percent at 3.5 rad, the error of the torque grows to 23 percent; the markers in
+`MarkerRotationMode.Alternative` are within one percent only up to about 0.25 rad and are far off beyond 2 rad. All elements
+instead of the sampled ones give the same errors: they are those of the basis, and snapshots at larger amplitudes do
+not reduce them.
 
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes

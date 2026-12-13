@@ -1344,7 +1344,8 @@ ecsw = fem.TrainECSW(material=None, snapshotCoordinates=Q, tolerance=1e-3, linea
   `geometricStiffening` and `parametricStiffening`. The damping of the body is computed with the linear stiffness. The
   snapshots of `ComputeNonlinearSnapshots` need the support of the application: with `interfaces=[]` (inertia relief)
   the snapshots of a clamped beam carry rigid motion into the basis, in the spin-up beam a soft mode of 7 rad/s and
-  twice the deflection.
+  twice the deflection; the warning `FEM.snapshotsMoveClampedInterface` (RG16.17.4.3) says so when the snapshots move
+  the clamped interface of a basis of `frame='firstInterface'` by more than 1e-3 of their largest displacement.
 - **Prototype** in RG16.17.3 through `forceUserFunction`, on the measured errors of 6.2, before the C++ item.
 
 **The interface markers of a nonlinear reduced body.** `MarkerSuperElementPosition` and `MarkerSuperElementRigid`
@@ -1364,6 +1365,34 @@ add Jacobian columns, and the reaction forces of the joints act on the added coo
 Measure on the link tests of RG16.17.4 how far BestFit reaches at large relative interface rotations of the nonlinear
 reduced body, against `ObjectSolidFEM` with the same joints.
 
+**Measured 2026-12-13** (RG16.17.5) on the link of `ffrfHyperReducedLinkTest.py` (TET10 10 x 1 x 1, E = 1e7; the
+frame turned by 90 degrees, the second interface bent by $\theta$ and twisted by $\theta/2$ relative to the first; the
+basis of the test, the snapshots of the second interface at 0.05 L and 1 rad in pairs, m = 67, 53 of 60 elements);
+the largest error over the motion of the end position (of L) and of the joint torque (of its largest value):
+
+| $\theta$ (rad) | BestFit | all elements, BestFit | Alternative |
+|---|---|---|---|
+| 0.25 | 0.50 % / 6.9 % | 0.49 % / 7.0 % | 0.65 % / 10 % |
+| 0.5 | 0.44 % / 4.9 % | 0.43 % / 5.0 % | 1.8 % / 25 % |
+| 1 | 0.66 % / 6.1 % | 0.73 % / 6.5 % | 14 % / 3.0 times |
+| 1.5 | 1.2 % / 9.4 % | 1.3 % / 9.8 % | 48 % / 17 times |
+| 2 | 1.2 % / 12 % | 1.2 % / 12 % | 64 % / 49 times |
+| 2.5 | 0.6 % / 13 % | 0.6 % / 13 % | fails (120 %) |
+| 3 | 2.2 % / 15 % | 2.3 % / 15 % | fails |
+| 3.5 | 4.7 % / 23 % | 4.9 % / 23 % | fails |
+
+- **BestFit does not break** up to 3.5 rad of bending with 1.75 rad of torsion (strains of 17 %): its errors are those
+  of the basis - the force of all elements gives the same -, and grow smoothly beyond the 1 rad of the training.
+  Alternative is usable to about 0.25 rad; at 0.5 rad its torque is 25 % off, beyond 2 rad it fails (the end is lost,
+  in pure bending at 3 rad the solution diverges). This confirms P22.
+- **The training amplitude**: snapshots at the amplitude of the application are not better: trained at 1.5 rad the
+  link at 1.5 rad has 4.8 % and 36 % (m = 77), trained at 1 rad 1.2 % and 9.4 %; at 2 rad the snapshots of the
+  interface turned in place with the other directions do not converge (`ComputeNonlinearSnapshots` stops). The
+  interface paths turn the end in place, states far from those of a mechanism; 1 rad with pairs is a good default
+  for a link, larger motions are reached by the basis itself.
+- **Pairs**: without them (m = 39) the error at 1 rad is 9 % (3.7 % without the torsion): a bent end turns and
+  moves, which single-direction paths do not combine.
+
 ### N5. Exact SVK tensors as a reference
 
 $\mathbf{K}_T(\boldsymbol{\Psi}\mathbf{q}) = \mathbf{K}_0 + \mathbf{A}_1(\boldsymbol{\Psi}\mathbf{q}) +
@@ -1379,6 +1408,21 @@ $$
 
 $m(m+3)/2$ derivatives, no new C++ (6.3). `fem.ComputeReducedSVKTensors(material=None)` in Python, as the reference of
 the tests (RG16.17.3): it separates the ECSW error from the basis error.
+
+Measured 2026-12-13 against ECSW, on the TET10 beam of 60 elements (per evaluation, tensors in numpy, the item in C++):
+
+| case | $m$ | sampled | tensors: build, size | ECSW force error | tensors: force / tangent | item: force / Jacobian |
+|---|---|---|---|---|---|---|
+| cantilever, HCB and derivatives | 7 | 23/60 | 0.05 s, 35 derivatives | 8.3e-4 | 0.007 / 0.005 ms | 0.018 / 0.28 ms |
+| spin-up, enriched | 18 | 55/60 | 0.26 s, 189 derivatives, 0.8 MB | 1.3e-4 | 0.018 / 0.012 ms | 0.055 / 1.0 ms |
+| link, enriched | 67 | 53/60 | 6.8 s, 2345 derivatives, 154 MB | 2.1e-2 | 4.5 / 3.8 ms | 0.20 / 7.8 ms |
+
+The tensors reproduce the projected force of the mesh to 1e-10 relative (3e-8 for the spin-up, the round-off of the
+stiff modes), the item reproduces the ECSW of the evaluator to 1e-15. The tensors grow with $m^4$: faster than the item
+up to $m \approx 20$, twenty times slower at $m = 67$, the size of the basis that a link needs (RG16.17.4.1); the error
+of ECSW is small against that of the basis there (all elements give the same as ECSW). **Recommendation for P21**: no
+evaluation of the item by tensors; the tensors stay the Python reference. The online cost of the item is its Jacobian
+(12 to 150 µs per sampled element), not its force: a cheaper tangent of the item is the measure that pays.
 
 ### N6. Quadratic manifold: not planned
 
@@ -1401,7 +1445,9 @@ and nothing of the FFRF (6.2). Reconsidered only if a test of RG16.17.4 needs fe
   the energy drift of undamped free vibration; the spin-up beam of `ffrfSpinUpSolidTest.py` with the centrifugal
   shapes and their modal derivatives in the basis against `ObjectSolidFEM` and against R4 (the same at small
   deflection, without the stiffening matrices); the two-interface link (the rod of a slider-crank, BestFit) against the
-  full mesh with the same joints; Neo-Hooke against the full model; the CPU time against `ObjectSolidFEM`.
+  full mesh with the same joints; Neo-Hooke against the full model; the CPU time against `ObjectSolidFEM`. The link
+  built 2026-12-13 (RG16.17.4.1, `ffrfHyperReducedLinkTest.py`) as a chain of a driven hub, the link and a guide with
+  a prescribed rotation, the link bent by 1 rad and twisted by 0.5 rad: 0.66 % of the length, 6 % of the joint torque.
 - **RG16.17.5**: the range of BestFit on the link; the tensors against ECSW on the tests of RG16.17.4 (P21).
 
 ---
@@ -1550,7 +1596,7 @@ as section 6 stands, revised first by RG16.17.1):
 |---|---|---|
 | P19 | the linear part of the hyper-reduced force (revises P8) | **decided 2026-12-12**: the whole elastic force by ECSW, the $m^2$ entries of the linear reduced stiffness in the training; `stiffnessMatrixReduced` zero on a body with the item. The remainder on top of the exact $\mathbf{K}_r$ gave errors of 0.2 to 3 and an indefinite tangent (6.2) |
 | P20 | the training of a large mesh (the 2.4 GB of $\mathbf{G}$) | **decided 2026-12-12**: `ProjectedElementForces(..., elementNumbers)` and `TrainECSW` streamed in blocks under a memory limit, the elements in random order, the target of the whole mesh; no column-wise or matrix-free $\mathbf{G}$ |
-| P21 | the SVK tensors | **decided 2026-12-12**: a Python reference (N5); an evaluation of the item for SVK only if RG16.17.4 measures it faster for the $m$ of the tests |
+| P21 | the SVK tensors | **decided 2026-12-12**: a Python reference (N5); an evaluation of the item for SVK only if RG16.17.4 measures it faster for the $m$ of the tests. Measured 2026-12-13 (N5): faster only to $m \approx 20$, twenty times slower and 154 MB at $m = 67$; recommended: Python reference only |
 | P22 | the rotation mode of the interface markers of a nonlinear reduced body | **decided 2026-12-12**: BestFit by default with `hyperReduction=True`; Alternative stays the default otherwise |
 | P23 | the quadratic manifold (N6) | **decided 2026-12-12**: not planned; reconsidered only if a test needs fewer coordinates than N1 gives |
 

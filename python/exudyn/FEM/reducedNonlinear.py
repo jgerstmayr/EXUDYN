@@ -296,7 +296,10 @@ class _ReducedNonlinearMixin:
                 loads of GetInertiaLoadVectors scaled to a speed
             support: None: the first interface clamped, inertia relief without interfaces; the index of the interface
                 clamped; or 'inertiaRelief' for the load vectors of a free body, the loads balanced by the inertia of
-                the rigid-body motion and R^T M u = 0, as in ComputeInertiaReliefModes, without the interface paths
+                the rigid-body motion and R^T M u = 0, as in ComputeInertiaReliefModes, without the interface paths;
+                the support must be that of the body in its model: for a basis clamped at its first interface
+                (frame='firstInterface') snapshots that move this interface - e.g. with interfaces=[] - carry its
+                rigid-body motion into the enriched basis as soft modes, and a warning is given
             loadSteps: the number of steps of each path, each step a snapshot
             tolerance: of Newton's method, the residual relative to the loads and internal forces, or the correction
                 relative to the state
@@ -387,7 +390,17 @@ class _ReducedNonlinearMixin:
         for load in loads.T:
             snapshots.append(self._StaticPath(evaluator, free, np.zeros(0, dtype=int), lambda factor: np.zeros(0), load, C,
                                               loadSteps, tolerance, backend, where, verbose))
-        return np.hstack(snapshots) if len(snapshots) else np.zeros((n, 0))
+        U = np.hstack(snapshots) if len(snapshots) else np.zeros((n, 0))
+        #a basis clamped at its first interface: snapshots that move it put rigid-body motion into the basis (#4107)
+        basisInterfaces = self.modeBasis.get('interfaceNodes', [])
+        if self.modeBasis.get('frame', 'none') == 'firstInterface' and len(basisInterfaces) and U.shape[1]:
+            largest = np.max(np.abs(U))
+            clampedMotion = np.max(np.abs(U[self._ClampedCoordinates([basisInterfaces[0]])]))
+            if largest > 0. and clampedMotion > 1e-3*largest:
+                exu.diagnostics.Warn('FEM.snapshotsMoveClampedInterface', where + ': the snapshots move the interface at which '
+                                     'modeBasis is clamped by ' + format(clampedMotion/largest, '.2g') + ' of their largest '
+                                     'displacement, rigid-body motion in an enriched basis; clamp it by interfaces=None, support=None')
+        return U
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def EnrichBasis(self, shapes, tolerance=1e-3, normalize=True):

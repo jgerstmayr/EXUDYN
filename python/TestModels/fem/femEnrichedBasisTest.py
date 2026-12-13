@@ -10,7 +10,8 @@
 #           shortening), with the modal derivatives of the lowest four modes appended (0.5 percent), and with the
 #           nonlinear snapshots of tip loads along y, z and at 45 degrees as well (0.05 percent); the existing columns unchanged, the
 #           new ones mass-orthonormal; the modal derivatives symmetric and against the second-order part of static
-#           solutions; the snapshots of a turned interface with the second-order rigid motion; the modal derivatives
+#           solutions; the warning for snapshots by inertia relief, which move the clamped root; the snapshots of a
+#           turned interface with the second-order rigid motion; the modal derivatives
 #           of a free body by inertia relief, the mean-axis conditions kept. The result is the number of failed
 #           checks plus the three errors.
 #
@@ -118,9 +119,18 @@ Check(added.shape[1] == 10 and np.max(np.abs(added.T @ M @ added - np.eye(10))) 
       and np.max(np.abs(Psi0.T @ M @ added)) < 1e-12*np.sqrt(np.max(np.abs(Psi0.T @ M @ Psi0))), 'the new columns mass-orthonormal')
 errorDerivatives = Error(Psi1)
 
-#and the nonlinear snapshots of tip loads along y, z and at 45 degrees, two load steps each
+#and the nonlinear snapshots of tip loads along y, z and at 45 degrees, two load steps each, the root clamped as in the basis
+warned = exu.diagnostics.warnings.counts.get('FEM.snapshotsMoveClampedInterface', 0)
 U = fem.ComputeNonlinearSnapshots(loadVectors=np.column_stack([TipLoad([0, 100, 0]), TipLoad([0, 0, 100]), TipLoad([0, 50*np.sqrt(2), 50*np.sqrt(2)])]))
-Check(U.shape == (n, 6), 'two snapshots of each load')
+Check(U.shape == (n, 6) and exu.diagnostics.warnings.counts.get('FEM.snapshotsMoveClampedInterface', 0) == warned,
+      'two snapshots of each load, no warning')
+#without interfaces the load is balanced by inertia relief, which moves the clamped root: a warning
+suppressWarnings = exu.config.suppressWarnings
+exu.config.suppressWarnings = testIsActive
+fem.ComputeNonlinearSnapshots(interfaces=[], loadVectors=TipLoad([0, 100, 0]), loadSteps=1)
+exu.config.suppressWarnings = suppressWarnings
+Check(exu.diagnostics.warnings.counts.get('FEM.snapshotsMoveClampedInterface', 0) == warned + 1,
+      'the warning for snapshots that move the clamped root')
 added = fem.EnrichBasis(U, tolerance=1e-4)
 Psi2 = fem.modeBasis['matrix']
 Check(np.array_equal(Psi2[:, :16], Psi1) and np.max(np.abs(Psi2.T @ M @ Psi2 - np.diag(np.diag(Psi2.T @ M @ Psi2)))) < 1e-12,
