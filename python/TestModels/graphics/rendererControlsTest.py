@@ -6,7 +6,7 @@
 #           give [state, 0, 0], SetControlText sets a text, the user function f(id, data) is called with
 #           callUserFunction as a click calls it, a slider with log=True keeps its value on a logarithmic track,
 #           GetDictionary/SetDictionary carry them with their IDs, and what is wrong is refused.
-#           With general.iconBarAndControlsInImages the raytraced image of RedrawAndGetImage has them: the frame of a
+#           With controls.showInImages (default) the raytraced image of RedrawAndGetImage has them: the frame of a
 #           button, its text centered, the knob of a linear and a logarithmic slider at its value, a space between
 #           the text and the value of a slider, the ink of a text growing with the square of its size, a text wider
 #           than its element drawn in full beyond the frame, which keeps its location; without, nothing.
@@ -106,7 +106,7 @@ Check(Refused(lambda: renderer.SetControlUserFunction(5), exu.ExudynTypeError), 
 renderer.ClearControls()
 Check(renderer.GetControls() == [], 'ClearControls')
 
-#the elements in the raytraced image without a window, with general.iconBarAndControlsInImages; nothing else is drawn,
+#the elements in the raytraced image without a window, with controls.showInImages; nothing else is drawn,
 #so that the image is white besides them; 640 x 480 pixels, so that the locations are whole pixels
 SCi = exu.SystemContainer()
 SCi.AddSystem().Assemble()
@@ -122,9 +122,11 @@ ri.AddLabel('HEIGHT', location=[[0.05, 0.35], [0.35, 0.45]], fontSize=14) #y 168
 ri.ZoomAll()
 def RaytracedImage():
     return ri.RedrawAndGetImage(useRaytracer=True).astype(int)
+Check(vi.controls.showInImages and not vi.iconBar.showInImages, 'the controls are in the images by default, the icon bar is not')
+vi.controls.showInImages = False
 plain = RaytracedImage()
-Check(np.ptp(plain.reshape((-1, 3)), axis=0).max() == 0, 'without iconBarAndControlsInImages the image is not uniform')
-vi.general.iconBarAndControlsInImages = True
+Check(np.ptp(plain.reshape((-1, 3)), axis=0).max() == 0, 'without controls.showInImages the image is not uniform')
+vi.controls.showInImages = True
 image = RaytracedImage()
 #the frame: the outer pixels of the button, 0.45 of its background color; inside, the background blended with its alpha 0.8
 frameColor = [round(0.45*c*255) for c in [0.85, 0.87, 0.9]]
@@ -187,8 +189,8 @@ textColumns = np.nonzero((image[170:214].max(axis=2) < 100).any(axis=0))[0]
 Check(len(textColumns) > 0 and textColumns.min() < 192 - 20 and textColumns.max() > 384 + 20
       and abs(0.5*(textColumns.min() + textColumns.max() + 1) - 288) <= 2,
       'a long text is drawn in full beyond the frame, centered on the element: ' + str(textColumns[[0, -1]] if len(textColumns) else 'no text'))
-vi.general.iconBarAndControlsInImages = False
-Check(np.array_equal(RaytracedImage(), plain), 'without iconBarAndControlsInImages the elements are drawn')
+vi.controls.showInImages = False
+Check(np.array_equal(RaytracedImage(), plain), 'without controls.showInImages the elements are drawn')
 
 #WindowControls: the function of each element, the column of the elements without location
 mass = 1.

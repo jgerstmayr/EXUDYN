@@ -125,7 +125,6 @@ v.general.showSolverInformation = False
 v.general.showSolutionInformation = False
 v.general.graphicsUpdateInterval = 0.02
 v.general.autoFitScene = False
-v.general.iconBarAndControlsInImages = True
 v.nodes.drawSimplified = False
 v.nodes.showBasis = True #show rotating basis
 v.nodes.show = True

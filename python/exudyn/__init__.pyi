@@ -1888,16 +1888,6 @@ class VSettingsGeneral:
     """factor on the texts of the render window, multiplied with the display scaling of the system (monitor scaling, e.g. 150 percent on Windows, fractional scaling on Linux), which GLFW reads (glfwGetWindowContentScale; on Linux from GLFW 3.3.6 on) and follows when it changes; acts while the renderer runs; the dialogs are scaled with dialogs.fontScaling."""
     graphicsUpdateInterval: float
     """interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed."""
-    iconBarAndControlsInImages: bool
-    """True: the buttons, sliders and labels of the render window (SC.renderer.AddButton, AddSlider, AddLabel) are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); the icon bar, as far as it is shown, is in the saved images of the window; False: they are only on the screen; the scopes have their own switch, window.showScopes."""
-    iconBarFoldDistance: float
-    """distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in."""
-    iconBarScaling: float
-    """size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar."""
-    iconBarStartTime: int
-    """time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is in the saved images of the window only with iconBarAndControlsInImages."""
-    iconBarTimeout: int
-    """time in milliseconds the icon bar stays after the mouse left it, before it folds out."""
     limitWindowToScreenSize: bool
     """True: size for render window of respective view is limited to screen size; False: larger window sizes (e.g. for rendering) allowed according to renderWindowSize."""
     minSceneSize: float
@@ -2467,7 +2457,7 @@ class VSettingsWindow:
     showComputationInfo: bool
     """true = show (hide) all computation information including Exudyn and version."""
     showIconBar: bool
-    """True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout."""
+    """True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.iconBar for all views."""
     showMouseCoordinates: bool
     """True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key 'F3'; only works for axis-aligned ortho-projections."""
     showRenderStateInfo: bool
@@ -2522,6 +2512,30 @@ class VSettingsDialogs:
     """True: all sub-trees of the visusalization dialog are opened when opening the dialog; False: only some sub-trees are opened."""
     storeDialogPositions: bool
     """True: a dialog stores its size and position in ``~/.exudyn/config.json`` when it closes, so that the next dialog of the same kind starts with them. A geometry that IS stored - by this flag, by the store button of the settings dialog, or by a script - is used whenever such a dialog opens, whatever this flag says: the size always, the position only if the window would still be reachable on the current screen. See Section sec-usersettings."""
+    def GetDictionary(self) -> dict: ...
+    def SetDictionary(self, d: dict) -> None: ...
+
+
+class VSettingsIconBar:
+    """The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar."""
+    foldDistance: float
+    """distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in."""
+    scaling: float
+    """size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them."""
+    showInImages: bool
+    """True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen."""
+    startTime: int
+    """time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse."""
+    timeout: int
+    """time in milliseconds the icon bar stays after the mouse left it, before it folds out."""
+    def GetDictionary(self) -> dict: ...
+    def SetDictionary(self, d: dict) -> None: ...
+
+
+class VSettingsControls:
+    """The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add."""
+    showInImages: bool
+    """True: the buttons, sliders and labels are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen."""
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 
@@ -2832,12 +2846,16 @@ class VisualizationSettings:
     """contact visualization settings."""
     contour: VSettingsContour
     """contour plot visualization settings."""
+    controls: VSettingsControls
+    """settings of the buttons, sliders and labels of the render window."""
     dialogs: VSettingsDialogs
     """dialogs settings."""
     exportImages: VSettingsExportImages
     """settings for exporting (saving) images to files in order to create animations."""
     general: VSettingsGeneral
     """general visualization settings."""
+    iconBar: VSettingsIconBar
+    """settings of the icon bar of the render window."""
     interactive: VSettingsInteractive
     """Settings for interaction with renderer."""
     loads: VSettingsLoads
@@ -5060,7 +5078,7 @@ class Renderer:
         ...
     @overload
     def AddButton(self, text: str, location: list[list[float]] | None=None, toggle: bool=False, state: float=0., fontSize: float=12., color: list[float] | None=None, backgroundColor: list[float] | None=None, view: int=0) -> int: 
-        """Add a button to the render window; a push button (toggle=False) has the state 0 and sends 1 to the user function when it is released over the button, a toggle button switches its state between 0 and 1 when released and sends the new state; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered, a text wider than the element is drawn in full beyond its frame, with a halo in backgroundColor; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are in saved and raytraced images only if visualizationSettings.general.iconBarAndControlsInImages is True.
+        """Add a button to the render window; a push button (toggle=False) has the state 0 and sends 1 to the user function when it is released over the button, a toggle button switches its state between 0 and 1 when released and sends the new state; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered, a text wider than the element is drawn in full beyond its frame, with a halo in backgroundColor; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are in saved and raytraced images only if visualizationSettings.controls.showInImages is True.
         
         Examples:
             bStart = SC.renderer.AddButton('start', location=[[0.02, 0.02], [0.15, 0.08]])
@@ -5069,7 +5087,7 @@ class Renderer:
         ...
     @overload
     def AddSlider(self, text: str, location: list[list[float]] | None=None, minMax: list[float] | None=None, value: float | None=None, format: str="= {:.3g}", fontSize: float=12., color: list[float] | None=None, backgroundColor: list[float] | None=None, view: int=0, log: bool=False) -> int: 
-        """Add a slider to the render window, whose value in minMax = [min, max] (None: [0, 1]) is set by dragging it with the left mouse button or by the mouse wheel over it (1/100 of the track per step, with CTRL 1/1000); with log=True the position on the track is the logarithm of the value, each decade equally long, for a range over several decades, which needs 0 < min; it sends each new value to the user function; value is its initial value (None: min); format writes the value after the text and a space, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}, e.g. '= {:.2f} rad' (default '= {:.3g}'), or empty for no value; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered, a text wider than the element is drawn in full beyond its frame, with a halo in backgroundColor; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are in saved and raytraced images only if visualizationSettings.general.iconBarAndControlsInImages is True.
+        """Add a slider to the render window, whose value in minMax = [min, max] (None: [0, 1]) is set by dragging it with the left mouse button or by the mouse wheel over it (1/100 of the track per step, with CTRL 1/1000); with log=True the position on the track is the logarithm of the value, each decade equally long, for a range over several decades, which needs 0 < min; it sends each new value to the user function; value is its initial value (None: min); format writes the value after the text and a space, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}, e.g. '= {:.2f} rad' (default '= {:.3g}'), or empty for no value; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered, a text wider than the element is drawn in full beyond its frame, with a halo in backgroundColor; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are in saved and raytraced images only if visualizationSettings.controls.showInImages is True.
         
         Examples:
             sQ1 = SC.renderer.AddSlider('q1', location=[[0.7, 0.9], [0.98, 0.97]], minMax=[-3.14, 3.14], value=0., format='= {:.2f} rad')
@@ -5077,7 +5095,7 @@ class Renderer:
         ...
     @overload
     def AddLabel(self, text: str, location: list[list[float]] | None=None, fontSize: float=12., color: list[float] | None=None, backgroundColor: list[float] | None=None, view: int=0) -> int: 
-        """Add a label to the render window, a text without state that takes no mouse; after a frame that shows it, the user function is called with its ID and data = [0, 0, 0], so that it can update the text with SetControlText; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered, a text wider than the element is drawn in full beyond its frame, with a halo in backgroundColor; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element; it is in saved and raytraced images only if visualizationSettings.general.iconBarAndControlsInImages is True.
+        """Add a label to the render window, a text without state that takes no mouse; after a frame that shows it, the user function is called with its ID and data = [0, 0, 0], so that it can update the text with SetControlText; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered, a text wider than the element is drawn in full beyond its frame, with a halo in backgroundColor; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element; it is in saved and raytraced images only if visualizationSettings.controls.showInImages is True.
         
         Examples:
             lSpeed = SC.renderer.AddLabel('n = 0 rpm', location=[[0.02, 0.9], [0.2, 0.96]])

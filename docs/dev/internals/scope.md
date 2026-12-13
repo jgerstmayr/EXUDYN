@@ -76,7 +76,7 @@ line shorter than a pixel is drawn one pixel long.
 **The buttons, sliders and labels** of the render window use the same list: `RendererControls::BuildControls`
 (`RendererControls.cpp`, #4127) gives per element the background, a frame of one pixel and of a slider the track and
 the knob as rectangles, and the text centered on its capitals. `GlfwRenderer::DrawControls` draws them over every frame
-of the window; with `general.iconBarAndControlsInImages` before the frame is saved, else after. The raytracer draws them
+of the window; with `controls.showInImages` before the frame is saved, else after. The raytracer draws them
 with `DrawPixelGraphics` after the scopes, with the flag and only into the images made without the window
 (`RedrawAndGetImage(useRaytracer=True)`, `isCalledFromMainThread`), since in the window OpenGL draws them over the
 raytraced frame. The icon bar is drawn by OpenGL only.

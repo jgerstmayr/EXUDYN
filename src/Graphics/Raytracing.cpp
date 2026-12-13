@@ -2106,7 +2106,7 @@ ResizableArray<GLLine> triangles6Edges;
 		}
 		//the buttons, sliders and labels over the scopes, as OpenGL draws them; in the window OpenGL draws them over the
 		//raytraced frame, so only the images made without it, RedrawAndGetImage(useRaytracer=True), get them here (#4127)
-		if (visSettings->general.iconBarAndControlsInImages && RTS.isCalledFromMainThread)
+		if (visSettings->controls.showInImages && RTS.isCalledFromMainThread)
 		{
 			ScopePlot::Graphics controlGraphics;
 			RendererControls::BuildControls(basicVisualizationSystemContainer->GetRendererControls(), viewID, width, height,

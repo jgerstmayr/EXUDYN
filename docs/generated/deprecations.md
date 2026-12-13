@@ -185,10 +185,15 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 |---|---|---|---|---|
 | `MarkerRotationMode.Standard` | 1.13.796 | 2029 | use Alternative, or BestFit for large rotations of the interface | definitions/enumTypes.py |
 
-## Settings (177)
+## Settings (182)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
+| `VSettingsGeneral.iconBarAndControlsInImages` | 1.14.363 | 2028 | iconBar.showInImages | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarFoldDistance` | 1.14.363 | 2028 | iconBar.foldDistance | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarScaling` | 1.14.363 | 2028 | iconBar.scaling | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarStartTime` | 1.14.363 | 2028 | iconBar.startTime | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.iconBarTimeout` | 1.14.363 | 2028 | iconBar.timeout | definitions (VSettingsGeneral) |
 | `VSettingsConnectors.contactPointsDefaultSize` | 1.14.76 | 2029 | contact.pointsSize | definitions (VSettingsConnectors) |
 | `VSettingsConnectors.showContact` | 1.14.76 | 2029 | contact.show.curves | definitions (VSettingsConnectors) |
 | `VSettingsContact.colorBoundingBoxes` | 1.14.76 | 2029 | contact.color.boundingBoxes | definitions (VSettingsContact) |

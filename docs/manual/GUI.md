@@ -133,15 +133,15 @@ settings for display and contour plot, with only the groups of the icon expanded
   settings and model view in it, see {ref}`sec-usersettings-storedconfigurations`.
 
 An icon that switches something on is drawn pressed while it is on. Only OpenGL draws the bar: it is part of the
-saved images of the window, as far as it is shown, if `visualizationSettings.general.iconBarAndControlsInImages` is
-True, see {ref}`sec-gui-controls`, and never part of the images the raytracer makes without the window, as it is
-shown only for the mouse. The tooltips have the size of the version string, `window.globalFontSize` times 0.75 at the
-display scaling.
-`visualizationSettings.view0.window.showIconBar` (per view: `view1`, ... for the other views) switches it off. In
-`visualizationSettings.general`, `iconBarScaling` scales the icons relative to the display scaling of the monitor
-times `displayScaleFactor` - they are made smaller where the window is not high enough for all of them -,
-`iconBarFoldDistance` sets how near to the border the mouse must come, and `iconBarTimeout` how many milliseconds the
-bar stays after the mouse left it.
+saved images of the window, as far as it is shown, only if `visualizationSettings.iconBar.showInImages` is True
+(default False), and never part of the images the raytracer makes without the window, as it is shown only for the
+mouse. The tooltips have the size of the version string, `window.globalFontSize` times 0.75 at the display scaling.
+`visualizationSettings.view0.window.showIconBar` (per view: `view1`, ... for the other views) switches it off. The
+other settings of the bar, in `visualizationSettings.iconBar`, hold for all views: `scaling` scales the icons
+relative to the display scaling of the monitor times `general.displayScaleFactor` - they are made smaller where the
+window is not high enough for all of them -, `foldDistance` sets how near to the border the mouse must come,
+`timeout` how many milliseconds the bar stays after the mouse left it, and `startTime` how many milliseconds it is
+shown when the window opens.
 
 (sec-gui-scopes)=
 ### Scopes
@@ -151,7 +151,7 @@ saved images, so that an animation of the solution viewer shows the plots with t
 scopes, `visualizationSettings.view0.window.scope0`, `scope1` and `scope2` (`view1`, ... for the other views), shown
 with `window.showScopes` or the scope icon of the icon bar. OpenGL and the raytracer draw them alike, so that they
 are in the saved images of the window and in those of the raytracer; the buttons, sliders and labels are drawn over
-them, in the images with `general.iconBarAndControlsInImages`, see {ref}`sec-gui-controls`.
+them, in the images with `controls.showInImages`, see {ref}`sec-gui-controls`.
 
 - **The sensors** of a scope are rows of integers, `[sensorY, componentY]` for a component over time, or
   `[sensorY, componentY, sensorX, componentX, mbsNumber]`, with `sensorX = -1` for the time; `componentY = -1` plots
@@ -258,12 +258,12 @@ The mouse acts on the icon bar first, then on the buttons and sliders, then on t
 model, so that a click on a button never rotates the model.
 
 In the window, OpenGL draws the elements over each frame, also over a raytraced one. With
-`visualizationSettings.general.iconBarAndControlsInImages` True they are in every image: OpenGL draws them before the
+`visualizationSettings.controls.showInImages` True (default) they are in every image: OpenGL draws them before the
 frame is saved (the images of `exportImages` and `recordImagesInterval`, the solution viewer, `RedrawAndGetImage()`),
 and the raytracer draws them into the images it makes without the window, `RedrawAndGetImage(useRaytracer=True)`,
 with or without a started renderer. Both draw the same rectangles and texts, built once, so that the elements look
-alike in both. With False, they are on the screen only. The icon bar comes with the same flag into the saved images of
-the window, not into those of the raytracer; the scopes have their own switch, `window.showScopes`.
+alike in both. With False, they are on the screen only. The icon bar has its own flag, `iconBar.showInImages`
+(default False), for the saved images of the window; the scopes have their own switch, `window.showScopes`.
 
 `exudyn.interactive.WindowControls` gives each element its own Python function and places the elements without a
 location in a column at the left side of the window, below the texts of the renderer; its arguments `top`,
@@ -635,7 +635,7 @@ If the renderer is active, you directly get a snapshot of the current view.
 
 Setting the flag `useRaytracer=True` in `RedrawAndGetImage`, the software raytracer will be used; without a started renderer it is the only way to get an image, and the view is set before with `ZoomAll` or `SetModelView` - see {ref}`sec-raytracer-usage`.
 It retrieves images without opening the render window, as wanted in automated image retrieval or on HPC environments where OpenGL may not be available.
-The images contain the scopes ({ref}`sec-gui-scopes`) and, with `visualizationSettings.general.iconBarAndControlsInImages`, the buttons, sliders and labels ({ref}`sec-gui-controls`), as the frames of the window do; the icon bar is not in them.
+The images contain the scopes ({ref}`sec-gui-scopes`) and, with `visualizationSettings.controls.showInImages` (default True), the buttons, sliders and labels ({ref}`sec-gui-controls`), as the frames of the window do; the icon bar is not in them.
 
 Retrieved images can be conveniently used with `matplotlib` for further manipulation or storing, also see examples:
 

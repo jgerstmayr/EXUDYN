@@ -299,6 +299,15 @@ The development versions after 1.14.6, which lead to 1.15.
   from modes in another basis than the body's (a stiffening matrix of a rotor moved by 1-2 percent). A mode may change
   its sign once, and so may the modal coordinates of a reduced body; the modes of a repeated eigenvalue can still turn
   within their space.
+- **The settings of the icon bar are `visualizationSettings.iconBar`, and the buttons, sliders and labels are in the
+  images by default** (#4143): `general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout` and
+  `iconBarStartTime` are `iconBar.scaling`, `foldDistance`, `timeout` and `startTime`, for all views; whether a view
+  shows the bar stays `view0.window.showIconBar`. `general.iconBarAndControlsInImages` is split: `iconBar.showInImages`
+  (default False) puts the icon bar into the saved images of the window, `controls.showInImages` (default True) the
+  buttons, sliders and labels into the saved, recorded and raytraced images, which before had them only with the flag.
+  The former names are deprecated (removed in 2028) and forward with a `DeprecationWarning`,
+  `general.iconBarAndControlsInImages` to `iconBar.showInImages`; `controls.showInImages = False` keeps the controls
+  out of the images ({ref}`sec-gui-sec-iconbar`, {ref}`sec-gui-controls`).
 
 ### What is new to use
 

@@ -39,11 +39,6 @@ public: // AUTO:
   Index cylinderTiling;                           //!< AUTO: must be > 0; global number of segments for cylinders; if smaller than 2, 2 segments are used (flat); also around the rope of a reeving system and the wire of a spring drawn as a tube; the disc of ObjectJointRollingDisc and ObjectConnectorRollingDiscPenalty, large compared to the joint, takes 4 times as many; space curves use connectors.curveTiling
   float displayScaleFactor;                       //!< AUTO: must be > 0; factor on the texts of the render window, multiplied with the display scaling of the system (monitor scaling, e.g. 150 percent on Windows, fractional scaling on Linux), which GLFW reads (glfwGetWindowContentScale; on Linux from GLFW 3.3.6 on) and follows when it changes; acts while the renderer runs; the dialogs are scaled with dialogs.fontScaling
   float graphicsUpdateInterval;                   //!< AUTO: must be >= 0; interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed
-  bool iconBarAndControlsInImages;                //!< AUTO: True: the buttons, sliders and labels of the render window (SC.renderer.AddButton, AddSlider, AddLabel) are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); the icon bar, as far as it is shown, is in the saved images of the window; False: they are only on the screen; the scopes have their own switch, window.showScopes
-  float iconBarFoldDistance;                      //!< AUTO: must be >= 0; distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in
-  float iconBarScaling;                           //!< AUTO: must be > 0; size of the icons of the icon bar relative to 54 pixels at the display scaling (monitor scaling times displayScaleFactor); the icons are made smaller where the window is not high enough for all of them; see view0.window.showIconBar
-  Index iconBarStartTime;                         //!< AUTO: must be >= 0; time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse; it is in the saved images of the window only with iconBarAndControlsInImages
-  Index iconBarTimeout;                           //!< AUTO: must be >= 0; time in milliseconds the icon bar stays after the mouse left it, before it folds out
   bool limitWindowToScreenSize;                   //!< AUTO: True: size for render window of respective view is limited to screen size; False: larger window sizes (e.g. for rendering) allowed according to renderWindowSize
   float minSceneSize;                             //!< AUTO: must be > 0; minimum scene size for initial scene size and for autoFitScene: a scene of points (drawn in pixels) and texts has no size; reduce it for models smaller than it, see [](#sec-renderer-modelsize); SET GREATER THAN ZERO
   float pointSize;                                //!< AUTO: must be > 0; global point size (absolute)
@@ -86,11 +81,6 @@ public: // AUTO:
     cylinderTiling = 16;
     displayScaleFactor = 1.f;
     graphicsUpdateInterval = 0.1f;
-    iconBarAndControlsInImages = false;
-    iconBarFoldDistance = 20.f;
-    iconBarScaling = 0.7f;
-    iconBarStartTime = 5000;
-    iconBarTimeout = 300;
     limitWindowToScreenSize = true;
     minSceneSize = 0.01f;
     pointSize = 0.01f;
@@ -127,6 +117,31 @@ public: // AUTO:
   void PySetDrawWorldBasis(const bool& drawWorldBasisInit) ;
   //! AUTO: Read (Copy) access to: DEPRECATED; Instead use view0.scene.drawWorldBasis
   bool PyGetDrawWorldBasis() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use iconBar.showInImages
+  void PySetIconBarAndControlsInImages(const bool& showInImagesInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use iconBar.showInImages
+  bool PyGetIconBarAndControlsInImages() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use iconBar.foldDistance
+  void PySetIconBarFoldDistance(const float& foldDistanceInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use iconBar.foldDistance
+  float PyGetIconBarFoldDistance() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use iconBar.scaling
+  void PySetIconBarScaling(const float& scalingInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use iconBar.scaling
+  float PyGetIconBarScaling() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use iconBar.startTime
+  void PySetIconBarStartTime(const Index& startTimeInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use iconBar.startTime
+  Index PyGetIconBarStartTime() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use iconBar.timeout
+  void PySetIconBarTimeout(const Index& timeoutInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use iconBar.timeout
+  Index PyGetIconBarTimeout() const ;
 
   //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use displayScaleFactor
   void PySetLinuxDisplayScaleFactor(const float& displayScaleFactorInit) ;
@@ -168,11 +183,6 @@ public: // AUTO:
     os << "  cylinderTiling = " << cylinderTiling << "\n";
     os << "  displayScaleFactor = " << displayScaleFactor << "\n";
     os << "  graphicsUpdateInterval = " << graphicsUpdateInterval << "\n";
-    os << "  iconBarAndControlsInImages = " << iconBarAndControlsInImages << "\n";
-    os << "  iconBarFoldDistance = " << iconBarFoldDistance << "\n";
-    os << "  iconBarScaling = " << iconBarScaling << "\n";
-    os << "  iconBarStartTime = " << iconBarStartTime << "\n";
-    os << "  iconBarTimeout = " << iconBarTimeout << "\n";
     os << "  limitWindowToScreenSize = " << limitWindowToScreenSize << "\n";
     os << "  minSceneSize = " << minSceneSize << "\n";
     os << "  pointSize = " << pointSize << "\n";
@@ -1922,7 +1932,7 @@ public: // AUTO:
   Index2 renderWindowPosition;                    //!< AUTO: position of the top left corner of the render window of this view, in pixels; a NEGATIVE coordinate - which is the default - means that the window manager places the window, as it did before this setting existed. Set both to place the window, or store them in `~/.exudyn/config.json` to have every run start there, see Section [](#sec-usersettings). NOTE: this is the position of the OpenGL area, not of the title bar, so a small value hides part of the title bar and 0 hides it completely - which still leaves the escape key, and is a way to have a view without one. The position is only used while the window is created, and one that lies outside the screens you have now puts the window where you cannot reach it
   Index2 renderWindowSize;                        //!< AUTO: initial size of the render window of this view, in pixels
   bool showComputationInfo;                       //!< AUTO: true = show (hide) all computation information including Exudyn and version
-  bool showIconBar;                               //!< AUTO: True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; see general.iconBarScaling, general.iconBarFoldDistance and general.iconBarTimeout
+  bool showIconBar;                               //!< AUTO: True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.iconBar for all views
   bool showMouseCoordinates;                      //!< AUTO: True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key 'F3'; only works for axis-aligned ortho-projections
   bool showRenderStateInfo;                       //!< AUTO: True: show renderer.state infos regarding zoom, offset and rotation in renderer status message; switched on/off with 'CTRL-F3'
   bool showRuler;                                 //!< AUTO: True: show a ruler along the bottom and the left border of the window, with ticks at 1, 2 or 5 times a power of 10 in model units; in an axis-aligned view the labels are the coordinates of the view, as the mouse coordinates show them, else the distance from the left or bottom end; only shown with perspective=0; switched on/off with key 'F5'
@@ -2234,6 +2244,124 @@ public: // AUTO:
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsDialogs& object)
+  {
+    object.Print(os);
+    return os;
+  }
+
+};
+
+
+/** ***********************************************************************************************
+* @class        VSettingsIconBar
+* @brief        The icon bar at the right border of the render window, for all views; whether a view shows it is window.showIconBar of the view, view0.window.showIconBar to view3.window.showIconBar.
+*
+* @author       AUTO: Gerstmayr Johannes
+* @date         AUTO: 2019-07-01 (generated)
+* @date         AUTO: 2026-12-13 (last modfied)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: missing
+                
+************************************************************************************************ **/
+class VSettingsIconBar // AUTO: 
+{
+public: // AUTO: 
+  float foldDistance;                             //!< AUTO: must be >= 0; distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in
+  float scaling;                                  //!< AUTO: must be > 0; size of the icons relative to 54 pixels at the display scaling (monitor scaling times general.displayScaleFactor); the icons are made smaller where the window is not high enough for all of them
+  bool showInImages;                              //!< AUTO: True: the icon bar, as far as it is shown, is in the saved images of the window and in the images of RedrawAndGetImage() with the window; False: it is only on the screen
+  Index startTime;                                //!< AUTO: must be >= 0; time in milliseconds the icon bar is shown when the render window opens, so that it is seen where it is; 0: it folds in only at the mouse
+  Index timeout;                                  //!< AUTO: must be >= 0; time in milliseconds the icon bar stays after the mouse left it, before it folds out
+
+private: // AUTO: 
+  VisualizationSettings* backlink; //!< AUTO: backlink for global access of structure
+
+
+public: // AUTO: 
+  //! AUTO: default constructor with parameter initialization
+  VSettingsIconBar()
+  {
+    backlink=nullptr;
+    foldDistance = 20.f;
+    scaling = 0.7f;
+    showInImages = false;
+    startTime = 5000;
+    timeout = 300;
+  };
+  void Init(VisualizationSettings* backlinkInit) //!< AUTO: called from parent structure
+  {
+    backlink = backlinkInit;
+  }
+
+  // AUTO: access functions
+  //! AUTO: print function used in ostream operator (print is virtual and can thus be overloaded)
+  virtual void Print(std::ostream& os) const
+  {
+    os << "VSettingsIconBar" << ":\n";
+    os << "  foldDistance = " << foldDistance << "\n";
+    os << "  scaling = " << scaling << "\n";
+    os << "  showInImages = " << showInImages << "\n";
+    os << "  startTime = " << startTime << "\n";
+    os << "  timeout = " << timeout << "\n";
+    os << "\n";
+  }
+
+  friend std::ostream& operator<<(std::ostream& os, const VSettingsIconBar& object)
+  {
+    object.Print(os);
+    return os;
+  }
+
+};
+
+
+/** ***********************************************************************************************
+* @class        VSettingsControls
+* @brief        The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add.
+*
+* @author       AUTO: Gerstmayr Johannes
+* @date         AUTO: 2019-07-01 (generated)
+* @date         AUTO: 2026-12-13 (last modfied)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: missing
+                
+************************************************************************************************ **/
+class VSettingsControls // AUTO: 
+{
+public: // AUTO: 
+  bool showInImages;                              //!< AUTO: True: the buttons, sliders and labels are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen
+
+private: // AUTO: 
+  VisualizationSettings* backlink; //!< AUTO: backlink for global access of structure
+
+
+public: // AUTO: 
+  //! AUTO: default constructor with parameter initialization
+  VSettingsControls()
+  {
+    backlink=nullptr;
+    showInImages = true;
+  };
+  void Init(VisualizationSettings* backlinkInit) //!< AUTO: called from parent structure
+  {
+    backlink = backlinkInit;
+  }
+
+  // AUTO: access functions
+  //! AUTO: print function used in ostream operator (print is virtual and can thus be overloaded)
+  virtual void Print(std::ostream& os) const
+  {
+    os << "VSettingsControls" << ":\n";
+    os << "  showInImages = " << showInImages << "\n";
+    os << "\n";
+  }
+
+  friend std::ostream& operator<<(std::ostream& os, const VSettingsControls& object)
   {
     object.Print(os);
     return os;
@@ -3512,9 +3640,11 @@ public: // AUTO:
   VSettingsConnectors connectors;                 //!< AUTO: connector visualization settings
   VSettingsContact contact;                       //!< AUTO: contact visualization settings
   VSettingsContour contour;                       //!< AUTO: contour plot visualization settings
+  VSettingsControls controls;                     //!< AUTO: settings of the buttons, sliders and labels of the render window
   VSettingsDialogs dialogs;                       //!< AUTO: dialogs settings
   VSettingsExportImages exportImages;             //!< AUTO: settings for exporting (saving) images to files in order to create animations
   VSettingsGeneral general;                       //!< AUTO: general visualization settings
+  VSettingsIconBar iconBar;                       //!< AUTO: settings of the icon bar of the render window
   VSettingsInteractive interactive;               //!< AUTO: Settings for interaction with renderer
   VSettingsLoads loads;                           //!< AUTO: load visualization settings
   VSettingsMarkers markers;                       //!< AUTO: marker visualization settings
@@ -3542,9 +3672,11 @@ public: // AUTO:
     connectors = other.connectors;
     contact = other.contact;
     contour = other.contour;
+    controls = other.controls;
     dialogs = other.dialogs;
     exportImages = other.exportImages;
     general = other.general;
+    iconBar = other.iconBar;
     interactive = other.interactive;
     loads = other.loads;
     markers = other.markers;
@@ -3568,9 +3700,11 @@ public: // AUTO:
       connectors = other.connectors;
       contact = other.contact;
       contour = other.contour;
+      controls = other.controls;
       dialogs = other.dialogs;
       exportImages = other.exportImages;
       general = other.general;
+      iconBar = other.iconBar;
       interactive = other.interactive;
       loads = other.loads;
       markers = other.markers;
@@ -3593,9 +3727,11 @@ public: // AUTO:
     connectors.Init(backlinkInit);
     contact.Init(backlinkInit);
     contour.Init(backlinkInit);
+    controls.Init(backlinkInit);
     dialogs.Init(backlinkInit);
     exportImages.Init(backlinkInit);
     general.Init(backlinkInit);
+    iconBar.Init(backlinkInit);
     interactive.Init(backlinkInit);
     loads.Init(backlinkInit);
     markers.Init(backlinkInit);
@@ -3619,9 +3755,11 @@ public: // AUTO:
     os << "  connectors = " << connectors << "\n";
     os << "  contact = " << contact << "\n";
     os << "  contour = " << contour << "\n";
+    os << "  controls = " << controls << "\n";
     os << "  dialogs = " << dialogs << "\n";
     os << "  exportImages = " << exportImages << "\n";
     os << "  general = " << general << "\n";
+    os << "  iconBar = " << iconBar << "\n";
     os << "  interactive = " << interactive << "\n";
     os << "  loads = " << loads << "\n";
     os << "  markers = " << markers << "\n";
@@ -3669,6 +3807,61 @@ inline bool VSettingsGeneral::PyGetDrawWorldBasis() const {
     PyDeprecated("visualizationSettings", "general.drawWorldBasis", "VisualizationSettings parameter general.drawWorldBasis is deprecated! use view0.scene.drawWorldBasis instead!");
     if (backlink == nullptr) { CHECKandTHROWstring("general.drawWorldBasis is deprecated and forwards to view0.scene.drawWorldBasis, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
     return bool(backlink->view0.scene.drawWorldBasis); 
+    }
+
+inline void VSettingsGeneral::PySetIconBarAndControlsInImages(const bool& showInImagesInit) { 
+    PyDeprecated("visualizationSettings", "general.iconBarAndControlsInImages", "VisualizationSettings parameter general.iconBarAndControlsInImages is deprecated! use iconBar.showInImages instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarAndControlsInImages is deprecated and forwards to iconBar.showInImages, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->iconBar.showInImages= (const bool&)showInImagesInit; 
+    }
+inline bool VSettingsGeneral::PyGetIconBarAndControlsInImages() const { 
+    PyDeprecated("visualizationSettings", "general.iconBarAndControlsInImages", "VisualizationSettings parameter general.iconBarAndControlsInImages is deprecated! use iconBar.showInImages instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarAndControlsInImages is deprecated and forwards to iconBar.showInImages, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->iconBar.showInImages); 
+    }
+
+inline void VSettingsGeneral::PySetIconBarFoldDistance(const float& foldDistanceInit) { 
+    PyDeprecated("visualizationSettings", "general.iconBarFoldDistance", "VisualizationSettings parameter general.iconBarFoldDistance is deprecated! use iconBar.foldDistance instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarFoldDistance is deprecated and forwards to iconBar.foldDistance, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->iconBar.foldDistance= (const float&)foldDistanceInit; 
+    }
+inline float VSettingsGeneral::PyGetIconBarFoldDistance() const { 
+    PyDeprecated("visualizationSettings", "general.iconBarFoldDistance", "VisualizationSettings parameter general.iconBarFoldDistance is deprecated! use iconBar.foldDistance instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarFoldDistance is deprecated and forwards to iconBar.foldDistance, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return float(backlink->iconBar.foldDistance); 
+    }
+
+inline void VSettingsGeneral::PySetIconBarScaling(const float& scalingInit) { 
+    PyDeprecated("visualizationSettings", "general.iconBarScaling", "VisualizationSettings parameter general.iconBarScaling is deprecated! use iconBar.scaling instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarScaling is deprecated and forwards to iconBar.scaling, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->iconBar.scaling= (const float&)scalingInit; 
+    }
+inline float VSettingsGeneral::PyGetIconBarScaling() const { 
+    PyDeprecated("visualizationSettings", "general.iconBarScaling", "VisualizationSettings parameter general.iconBarScaling is deprecated! use iconBar.scaling instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarScaling is deprecated and forwards to iconBar.scaling, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return float(backlink->iconBar.scaling); 
+    }
+
+inline void VSettingsGeneral::PySetIconBarStartTime(const Index& startTimeInit) { 
+    PyDeprecated("visualizationSettings", "general.iconBarStartTime", "VisualizationSettings parameter general.iconBarStartTime is deprecated! use iconBar.startTime instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarStartTime is deprecated and forwards to iconBar.startTime, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->iconBar.startTime= (const Index&)startTimeInit; 
+    }
+inline Index VSettingsGeneral::PyGetIconBarStartTime() const { 
+    PyDeprecated("visualizationSettings", "general.iconBarStartTime", "VisualizationSettings parameter general.iconBarStartTime is deprecated! use iconBar.startTime instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarStartTime is deprecated and forwards to iconBar.startTime, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return Index(backlink->iconBar.startTime); 
+    }
+
+inline void VSettingsGeneral::PySetIconBarTimeout(const Index& timeoutInit) { 
+    PyDeprecated("visualizationSettings", "general.iconBarTimeout", "VisualizationSettings parameter general.iconBarTimeout is deprecated! use iconBar.timeout instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarTimeout is deprecated and forwards to iconBar.timeout, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->iconBar.timeout= (const Index&)timeoutInit; 
+    }
+inline Index VSettingsGeneral::PyGetIconBarTimeout() const { 
+    PyDeprecated("visualizationSettings", "general.iconBarTimeout", "VisualizationSettings parameter general.iconBarTimeout is deprecated! use iconBar.timeout instead!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.iconBarTimeout is deprecated and forwards to iconBar.timeout, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return Index(backlink->iconBar.timeout); 
     }
 
 inline void VSettingsGeneral::PySetLinuxDisplayScaleFactor(const float& displayScaleFactorInit) { 
