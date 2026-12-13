@@ -172,12 +172,21 @@ private:
 	//bool updateGraphicsDataNow;		//! flag set by Renderer to recompute graphics data (e.g. when settings changed)
 	float contourCurrentMinValue;	//! current minimum value for contour plot
 	float contourCurrentMaxValue;	//! current maximum value for contour plot
+	//! the color bar of an item that colors its own quantity with the contour colors (the pressure of a journal bearing,
+	//! #4117), shown if no contour.outputVariable is selected: a string literal (read by the render thread without a
+	//! lock, so not a string that is rebuilt), nullptr for none; set while drawing, reset by FlushData
+	const char* itemColorBarTitle;
+	float itemColorBarMinValue;
+	float itemColorBarMaxValue;
 
 public:
 	GraphicsData()
 	{
 		contourCurrentMinValue = EXUstd::_MAXFLOAT;
 		contourCurrentMaxValue = EXUstd::_MINFLOAT;
+		itemColorBarTitle = nullptr;
+		itemColorBarMinValue = 0.f;
+		itemColorBarMaxValue = 0.f;
 		visualizationCounter = 0;
 		ClearLock();
 	}
@@ -211,10 +220,29 @@ public:
 	const float& GetContourCurrentMaxValue() const { return contourCurrentMaxValue; };
 	float& GetContourCurrentMaxValue() { return contourCurrentMaxValue; };
 
+	//! the title of the color bar of an item, nullptr for none
+	const char* GetItemColorBarTitle() const { return itemColorBarTitle; }
+	float GetItemColorBarMinValue() const { return itemColorBarMinValue; }
+	float GetItemColorBarMaxValue() const { return itemColorBarMaxValue; }
+	//! an item colors its quantity in the range [minValue, maxValue] with the contour colors; the range of several items
+	//! with the same title is joined for the color bar; title must be a string literal
+	void SetItemColorBar(const char* title, float minValue, float maxValue)
+	{
+		if (itemColorBarTitle == title)
+		{
+			minValue = EXUstd::Minimum(minValue, itemColorBarMinValue);
+			maxValue = EXUstd::Maximum(maxValue, itemColorBarMaxValue);
+		}
+		itemColorBarMinValue = minValue;
+		itemColorBarMaxValue = maxValue;
+		itemColorBarTitle = title;
+	}
+
 	//! clear lists (keep allocated data) and deallocate data of texts, allocated with new
 	void FlushData()
 	{
 		LockData();
+		itemColorBarTitle = nullptr;
 		for (auto item : glTexts)
 		{
 			delete[] item.text;

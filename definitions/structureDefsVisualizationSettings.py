@@ -606,6 +606,45 @@ definitions.append(StructureDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   VSettingsJournalBearings   ++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(StructureDefinition(
+    className='VSettingsJournalBearings',
+    writeFile='VisualizationSettings.h',
+    addDictionaryAccess=False,
+    appendToFile=True,
+    classDescription=r'Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors and alphaTransparency); the color bar shows the range of the pressure if contour.outputVariable is _None.',
+    typicalPaths='SC.visualizationSettings.connectors',
+    writePybindIncludes=True,
+    members=[
+        StructureParameter(type=Tfloat(greaterThan=0),
+            pythonName='gapMagnification',
+            defaultValue=1,
+            description=r'the factor $k$ by which the clearance $c$ and the eccentricity are drawn: the journal at the center of the bearing plus $k$ times the eccentricity, with the radius $R_B - k c$; $k$ is at least 1 and limited so that this radius is at least $0.3 R_B$; the body graphics of the journal stay where they are, the user switches them off'),
+        StructureParameter(type=Tbool,
+            pythonName='showFilm',
+            defaultValue=False,
+            description=r'draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region'),
+        StructureParameter(type=Tbool,
+            pythonName='showPressure',
+            defaultValue=False,
+            description=r'draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius $1.2 R_B + s\,p(\theta, z)$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long'),
+        StructureParameter(type=Tfloat(minimum=0),
+            pythonName='pressureScale',
+            defaultValue=0,
+            description=r'the height $s$ of the pressure hill per pressure; 0: automatic, the largest pressure drawn as $0.5 R_B$ [SI:m/Pa]'),
+        StructureParameter(type=TIndexND(2),
+            pythonName='pressureTiling',
+            defaultValue='Index2({72,8})',
+            description=r'the number of facets of the film and the pressure hill over the circumference and over the length'),
+        StructureParameter(type=TFloat2,
+            pythonName='pressureRange',
+            defaultValue='Float2({0.f,0.f})',
+            description=r'`[pmin, pmax]` the range of the pressure colors; both 0: automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   VSettingsConnectors   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(StructureDefinition(
@@ -667,6 +706,10 @@ definitions.append(StructureDefinition(
             pythonName='defaultColor',
             defaultValue='Float4({0.2f,0.2f,1.f,1.f})',
             description=r'default RGBA color for connectors; 4th value is alpha-transparency'),
+        StructureParameter(type='VSettingsJournalBearings',
+            pythonName='journalBearings',
+            defaultValue=NoDefaultValue,
+            description=r'visualization settings for journal bearings (ObjectJournalBearing)'),
         ],
     ))
 

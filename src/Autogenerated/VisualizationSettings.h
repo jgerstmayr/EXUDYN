@@ -760,6 +760,74 @@ public: // AUTO:
 
 
 /** ***********************************************************************************************
+* @class        VSettingsJournalBearings
+* @brief        Visualization settings for journal bearings (ObjectJournalBearing), drawn with the bearing in the frame of the bearing from the state of the visualization: the clearance magnified, the oil film and the pressure. The pressure is colored by the color bar of contour (its colors and alphaTransparency); the color bar shows the range of the pressure if contour.outputVariable is _None.
+*
+* @author       AUTO: Gerstmayr Johannes
+* @date         AUTO: 2019-07-01 (generated)
+* @date         AUTO: 2026-12-13 (last modfied)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: missing
+                
+************************************************************************************************ **/
+class VSettingsJournalBearings // AUTO: 
+{
+public: // AUTO: 
+  float gapMagnification;                         //!< AUTO: must be > 0; the factor \f$k\f$ by which the clearance \f$c\f$ and the eccentricity are drawn: the journal at the center of the bearing plus \f$k\f$ times the eccentricity, with the radius \f$R_B - k c\f$; \f$k\f$ is at least 1 and limited so that this radius is at least \f$0.3 R_B\f$; the body graphics of the journal stay where they are, the user switches them off
+  Float2 pressureRange;                           //!< AUTO: `[pmin, pmax]` the range of the pressure colors; both 0: automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]
+  float pressureScale;                            //!< AUTO: must be >= 0; the height \f$s\f$ of the pressure hill per pressure; 0: automatic, the largest pressure drawn as \f$0.5 R_B\f$ [SI:m/Pa]
+  Index2 pressureTiling;                          //!< AUTO: the number of facets of the film and the pressure hill over the circumference and over the length
+  bool showFilm;                                  //!< AUTO: draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region
+  bool showPressure;                              //!< AUTO: draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius \f$1.2 R_B + s\,p(\theta, z)\f$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long
+
+private: // AUTO: 
+  VisualizationSettings* backlink; //!< AUTO: backlink for global access of structure
+
+
+public: // AUTO: 
+  //! AUTO: default constructor with parameter initialization
+  VSettingsJournalBearings()
+  {
+    backlink=nullptr;
+    gapMagnification = 1;
+    pressureRange = Float2({0.f,0.f});
+    pressureScale = 0;
+    pressureTiling = Index2({72,8});
+    showFilm = false;
+    showPressure = false;
+  };
+  void Init(VisualizationSettings* backlinkInit) //!< AUTO: called from parent structure
+  {
+    backlink = backlinkInit;
+  }
+
+  // AUTO: access functions
+  //! AUTO: print function used in ostream operator (print is virtual and can thus be overloaded)
+  virtual void Print(std::ostream& os) const
+  {
+    os << "VSettingsJournalBearings" << ":\n";
+    os << "  gapMagnification = " << gapMagnification << "\n";
+    os << "  pressureRange = " << pressureRange << "\n";
+    os << "  pressureScale = " << pressureScale << "\n";
+    os << "  pressureTiling = " << pressureTiling << "\n";
+    os << "  showFilm = " << showFilm << "\n";
+    os << "  showPressure = " << showPressure << "\n";
+    os << "\n";
+  }
+
+  friend std::ostream& operator<<(std::ostream& os, const VSettingsJournalBearings& object)
+  {
+    object.Print(os);
+    return os;
+  }
+
+};
+
+
+/** ***********************************************************************************************
 * @class        VSettingsConnectors
 * @brief        Visualization settings for connectors.
 *
@@ -776,6 +844,7 @@ public: // AUTO:
 class VSettingsConnectors // AUTO: 
 {
 public: // AUTO: 
+  VSettingsJournalBearings journalBearings;       //!< AUTO: visualization settings for journal bearings (ObjectJournalBearing)
   Index curveTiling;                              //!< AUTO: must be > 0; number of segments of a full turn of a space curve drawn by a connector: a winding of a spring, the arc of a rope on a sheave (ObjectConnectorReevingSystemSprings); an arc gets the share of its angle, at least one segment; circles and cylinders take the tilings of general
   Float4 defaultColor;                            //!< AUTO: default RGBA color for connectors; 4th value is alpha-transparency
   float defaultSize;                              //!< AUTO: global connector size; if -1.f, connector size is relative to maxSceneSize
@@ -810,6 +879,7 @@ public: // AUTO:
   void Init(VisualizationSettings* backlinkInit) //!< AUTO: called from parent structure
   {
     backlink = backlinkInit;
+    journalBearings.Init(backlinkInit);
   }
 
   // AUTO: access functions
@@ -827,6 +897,7 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsConnectors" << ":\n";
+    os << "  journalBearings = " << journalBearings << "\n";
     os << "  curveTiling = " << curveTiling << "\n";
     os << "  defaultColor = " << defaultColor << "\n";
     os << "  defaultSize = " << defaultSize << "\n";

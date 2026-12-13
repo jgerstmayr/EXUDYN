@@ -55,10 +55,16 @@ def WithoutComments(text):
 
 
 def Settings(body):
-    """visualizationSettings.a.b(.c) read in a body, also through 'X& name = visualizationSettings.a;'"""
+    """visualizationSettings.a.b(.c) read in a body, also through 'X& name = visualizationSettings.a;' and
+    'X& name = visualizationSettings.a.b;' with the members name.c"""
     found = set(re.findall(r'visualizationSettings\.(\w+\.\w+(?:\.\w+)?)', body))
     for (alias, structure) in re.findall(r'(\w+)\s*=\s*visualizationSettings\.(\w+)\s*;', body):
         found.update(structure + '.' + member for member in re.findall(r'\b' + alias + r'\.(\w+)', body))
+    for (alias, structure) in re.findall(r'&\s*(\w+)\s*=\s*visualizationSettings\.(\w+\.\w+)\s*;', body):
+        members = re.findall(r'\b' + alias + r'\.(\w+)', body)
+        if members: #a structure, not a setting
+            found.discard(structure)
+            found.update(structure + '.' + member for member in members)
     #a structure taken as a whole and passed on is not a setting read
     return {name for name in found if not name.endswith(('.size', '.NumberOfItems'))}
 

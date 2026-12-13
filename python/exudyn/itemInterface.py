@@ -11115,7 +11115,7 @@ class VObjectJournalBearing:
     """Visualization data for ObjectJournalBearing.
     
     Args:
-        show: set true, if item is shown in visualization and false if it is not shown; draws the bearing and the journal with the contact settings; type: bool
+        show: set true, if item is shown in visualization and false if it is not shown; draws the bearing and the journal with the contact settings, the film and the pressure with connectors.journalBearings; type: bool
 
         color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
 

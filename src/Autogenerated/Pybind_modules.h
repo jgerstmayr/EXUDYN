@@ -940,8 +940,35 @@
 
     //++++++++++++++++++++++++++++++++
     //++++++++++++++++++++++++++++++++
+    py::class_<VSettingsJournalBearings>(m, "VSettingsJournalBearings", "VSettingsJournalBearings class") // AUTO: 
+        .def(py::init<>())
+        .def_property("gapMagnification", EPyUtils::MemberGetter(&VSettingsJournalBearings::gapMagnification), EPyUtils::MemberSetter(&VSettingsJournalBearings::gapMagnification, EPyUtils::RangeCheck::positive, "VSettingsJournalBearings.gapMagnification"), "the factor $k$ by which the clearance $c$ and the eccentricity are drawn: the journal at the center of the bearing plus $k$ times the eccentricity, with the radius $R_B - k c$; $k$ is at least 1 and limited so that this radius is at least $0.3 R_B$; the body graphics of the journal stay where they are, the user switches them off")
+        .def_property("pressureRange", EPyUtils::MemberGetter(&VSettingsJournalBearings::pressureRange), EPyUtils::MemberSetter(&VSettingsJournalBearings::pressureRange, "VSettingsJournalBearings.pressureRange"), "`[pmin, pmax]` the range of the pressure colors; both 0: automatic per frame and bearing, from the smallest pressure (at most 0) to the largest; a range makes the colors of several bearings comparable [SI:Pa]")
+        .def_property("pressureScale", EPyUtils::MemberGetter(&VSettingsJournalBearings::pressureScale), EPyUtils::MemberSetter(&VSettingsJournalBearings::pressureScale, EPyUtils::RangeCheck::nonNegative, "VSettingsJournalBearings.pressureScale"), "the height $s$ of the pressure hill per pressure; 0: automatic, the largest pressure drawn as $0.5 R_B$ [SI:m/Pa]")
+        .def_property("pressureTiling", EPyUtils::MemberGetter(&VSettingsJournalBearings::pressureTiling), EPyUtils::MemberSetter(&VSettingsJournalBearings::pressureTiling, "VSettingsJournalBearings.pressureTiling"), "the number of facets of the film and the pressure hill over the circumference and over the length")
+        .def_property("showFilm", EPyUtils::MemberGetter(&VSettingsJournalBearings::showFilm), EPyUtils::MemberSetter(&VSettingsJournalBearings::showFilm, "VSettingsJournalBearings.showFilm"), "draw the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference, white in the cavitated region")
+        .def_property("showPressure", EPyUtils::MemberGetter(&VSettingsJournalBearings::showPressure), EPyUtils::MemberSetter(&VSettingsJournalBearings::showPressure, "VSettingsJournalBearings.showPressure"), "draw the pressure as a hill outside the drawn bearing, over the region of the film and the length at the radius $1.2 R_B + s,p(theta, z)$, colored by the pressure: parabolic over the length for JournalBearingModel.Short, constant for Long")
+        // AUTO: access functions for VSettingsJournalBearings
+        .def("__repr__", [](const VSettingsJournalBearings &item) { return "<VSettingsJournalBearings:\n" + EXUstd::ToString(item) + " >"; } ) //!< AUTO: add representation for object based on ostream operator
+        .def("GetDictionary", [](const VSettingsJournalBearings &item) { return EPyUtils::GetDictionary(item); }) //!< AUTO: add read for dictionary access
+        .def("SetDictionary", [](VSettingsJournalBearings &item, const py::dict& d) { return EPyUtils::SetDictionary(item, d); }) //!< AUTO: add write from dictionary access
+        .def(py::pickle(
+            [](const VSettingsJournalBearings& self) {
+                return py::make_tuple(EPyUtils::GetDictionary(self));
+            },
+            [](const py::tuple& t) {
+                CHECKandTHROW(t.size() == 1, "VSettingsJournalBearings: loading data with pickle received invalid data structure!", ExudynValueError);
+                VSettingsJournalBearings self;
+                EPyUtils::SetDictionary(self,py::cast<py::dict>(t[0]));
+                return self;
+            }))
+        ; // AUTO: end of class definition!!!
+
+    //++++++++++++++++++++++++++++++++
+    //++++++++++++++++++++++++++++++++
     py::class_<VSettingsConnectors>(m, "VSettingsConnectors", "VSettingsConnectors class") // AUTO: 
         .def(py::init<>())
+        .def_readwrite("journalBearings", &VSettingsConnectors::journalBearings, "visualization settings for journal bearings (ObjectJournalBearing)")
         .def_property("contactPointsDefaultSize", &VSettingsConnectors::PyGetContactPointsDefaultSize, &VSettingsConnectors::PySetContactPointsDefaultSize)
         .def_property("curveTiling", EPyUtils::MemberGetter(&VSettingsConnectors::curveTiling), EPyUtils::MemberSetter(&VSettingsConnectors::curveTiling, EPyUtils::RangeCheck::positive, "VSettingsConnectors.curveTiling"), "number of segments of a full turn of a space curve drawn by a connector: a winding of a spring, the arc of a rope on a sheave (ObjectConnectorReevingSystemSprings); an arc gets the share of its angle, at least one segment; circles and cylinders take the tilings of general")
         .def_property("defaultColor", EPyUtils::MemberGetter(&VSettingsConnectors::defaultColor), EPyUtils::MemberSetter(&VSettingsConnectors::defaultColor, "VSettingsConnectors.defaultColor"), "default RGBA color for connectors; 4th value is alpha-transparency")

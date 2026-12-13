@@ -154,41 +154,159 @@ void CObjectJournalBearing::GetOutputVariableConnector(OutputVariableType variab
 	}
 }
 
+//! the title of the color bar of the pressure, one pointer for all bearings, which join their ranges
+static const char* colorBarTitle = "contour plot: pressure\njournal bearings, Pa";
+
+//! the drawing with the settings of visualizationSettings.connectors.journalBearings (#4117): the clearance and the
+//! eccentricity magnified by k, the film and the pressure hill colored by the pressure, the force, journal and bearing
 void VisualizationObjectJournalBearing::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
 	Index itemID = Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID());
 	CObjectJournalBearing* cItem = (CObjectJournalBearing*)vSystem->systemData->GetCObjects()[itemNumber];
 	const auto& parameters = cItem->GetParameters();
-	if (DrawContactForces(visualizationSettings, parameters.forceUserFunction) && parameters.activeConnector)
+	const VSettingsJournalBearings& settings = visualizationSettings.connectors.journalBearings;
+	const bool drawForces = DrawContactForces(visualizationSettings, parameters.forceUserFunction) && parameters.activeConnector;
+	const bool drawCylinders = visualizationSettings.contact.show.cylinders;
+	if (!drawForces && !drawCylinders && !settings.showFilm && !settings.showPressure) { return; }
+
+	MarkerDataStructure markerData;
+	VisualizationMarkerData(*vSystem->systemData, cItem->GetMarkerNumbers(), markerData);
+	Vector3D eccentricity, eccentricity_t, radial, force, torque;
+	ExuJournalBearing::Motion motion;
+	Real angularVelocity;
+	cItem->ComputeBearingForce(markerData, eccentricity, eccentricity_t, radial, force, torque, motion, angularVelocity);
+	const Vector3D& positionBearing = markerData.GetMarkerData(1).position;
+	const Matrix3D& A = markerData.GetMarkerData(1).orientation;
+	Vector3D axis({ A(0, 2), A(1, 2), A(2, 2) });
+
+	//the magnification k of the clearance c and the eccentricity, limited so that the drawn journal has 0.3 R_B
+	const Real radiusBearing = parameters.bearingRadius;
+	const Real clearance = radiusBearing - parameters.journalRadius;
+	Real k = 1.;
+	if (clearance > 0.) { k = EXUstd::Maximum(EXUstd::Minimum((Real)settings.gapMagnification, 0.7 * radiusBearing / clearance), 1.); }
+	Vector3D positionJournal = markerData.GetMarkerData(0).position;
+	Real radiusJournal = parameters.journalRadius;
+	if (k != 1.)
 	{
-		//the force of the film on the journal, marker 0, at the journal surface towards the eccentricity (#3339)
-		MarkerDataStructure markerData;
-		VisualizationMarkerData(*vSystem->systemData, cItem->GetMarkerNumbers(), markerData);
-		Vector3D eccentricity, eccentricity_t, radial, force, torque;
-		ExuJournalBearing::Motion motion;
-		Real angularVelocity;
-		cItem->ComputeBearingForce(markerData, eccentricity, eccentricity_t, radial, force, torque, motion, angularVelocity);
-		DrawContactForce(visualizationSettings, vSystem, itemID, markerData.GetMarkerData(0).position + parameters.journalRadius * radial, force);
+		positionJournal += (k - 1.) * eccentricity;
+		radiusJournal = radiusBearing - k * clearance;
 	}
-	if (!visualizationSettings.contact.show.cylinders) { return; }
-	Float4 cylinderColor = visualizationSettings.contact.color.cylinders;
-	if (color[0] != -1.f) { cylinderColor = color; }
-	for (Index i = 0; i < 2; i++)
+
+	if (drawForces) //the force of the film on the journal, marker 0, at the drawn journal surface towards the eccentricity (#3339)
 	{
-		Vector3D position;
-		Matrix3D A;
-		vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[i]]->GetPosition(*vSystem->systemData, position, ConfigurationType::Visualization);
-		vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[1]]->GetRotationMatrix(*vSystem->systemData, A, ConfigurationType::Visualization);
-		Vector3D axis = parameters.bearingLength * Vector3D({ A(0, 2), A(1, 2), A(2, 2) });
-		if (i == 0) //the journal, a bit longer than the bearing
+		DrawContactForce(visualizationSettings, vSystem, itemID, positionJournal + radiusJournal * radial, force);
+	}
+	if (drawCylinders)
+	{
+		Float4 cylinderColor = visualizationSettings.contact.color.cylinders;
+		if (color[0] != -1.f) { cylinderColor = color; }
+		Vector3D axisL = parameters.bearingLength * axis;
+		//the journal, a bit longer than the bearing
+		EXUvis::DrawCylinder(positionJournal - 0.6 * axisL, 1.2 * axisL, radiusJournal, cylinderColor, vSystem->graphicsData, itemID,
+			visualizationSettings.general.cylinderTiling);
+		//the bearing as a tube
+		EXUvis::DrawCylinder(positionBearing - 0.5 * axisL, axisL, 1.2 * radiusBearing, cylinderColor, vSystem->graphicsData, itemID,
+			visualizationSettings.general.cylinderTiling, radiusBearing);
+	}
+	if (!settings.showFilm && !settings.showPressure) { return; }
+
+	//the pressure over the region of the film [theta1, theta1 + pi], theta from the largest gap, positive about the axis,
+	//the direction u(theta) = -(cos(theta) u_r + sin(theta) u_t); the cavitated rest without pressure
+	const bool hasPressure = parameters.activeConnector && !parameters.forceUserFunction;
+	const ExuJournalBearing::Film film = cItem->GetFilm();
+	const Vector3D tangent = axis.CrossProduct(radial);
+	const Index nHalf = EXUstd::Maximum((Index)2, (settings.pressureTiling[0] + 1) / 2); //facets over each half
+	const Index nLength = EXUstd::Maximum((Index)1, settings.pressureTiling[1]);
+	const Real theta1 = hasPressure ? ExuJournalBearing::FilmStart(film, motion) : 0.;
+	const Real L = parameters.bearingLength;
+	auto Direction = [&radial, &tangent](Real theta) { return -1. * (EM::Cos(theta) * radial + EM::Sin(theta) * tangent); };
+	auto LengthFactor = [&film, L](Real z) { return film.model == JournalBearingModel::Short ? 1. - 4. * z * z / (L * L) : 1.; };
+
+	ResizableArray<Real> pressure(nHalf + 1); //the midplane pressure over the region of the film
+	Real pMin = 0.;
+	Real pMax = 0.;
+	for (Index i = 0; i <= nHalf; i++)
+	{
+		Real p = hasPressure ? ExuJournalBearing::MidplanePressure(film, motion, theta1 + EXUstd::pi * i / nHalf) : 0.;
+		pressure.Append(p);
+		pMin = EXUstd::Minimum(pMin, p);
+		pMax = EXUstd::Maximum(pMax, p);
+	}
+	if (settings.pressureRange[1] > settings.pressureRange[0])
+	{
+		pMin = settings.pressureRange[0];
+		pMax = settings.pressureRange[1];
+	}
+	const float alpha = visualizationSettings.contour.alphaTransparency;
+	const Real range = pMax - pMin;
+	auto PressureColor = [pMin, range, alpha](Real p) { return EXUvis::EncodeContourColor(range > 0. ? (float)((p - pMin) / range) : 0.f, alpha); };
+	if (hasPressure) { vSystem->graphicsData.SetItemColorBar(colorBarTitle, (float)pMin, (float)pMax); }
+
+	GraphicsData& graphicsData = vSystem->graphicsData;
+	const Vector3D centerJournal = positionBearing + k * eccentricity; //in the midplane of the bearing
+	if (settings.showFilm) //the ring between the drawn journal and the bore: its end faces and the bore
+	{
+		Vector3D zEnd = 0.5 * L * axis;
+		for (Index region = 0; region < 2; region++) //the film, the cavitated region
 		{
-			EXUvis::DrawCylinder(position - 0.6 * axis, 1.2 * axis, parameters.journalRadius, cylinderColor, vSystem->graphicsData, itemID,
-				visualizationSettings.general.cylinderTiling);
+			for (Index i = 0; i < nHalf; i++)
+			{
+				Real thetaA = theta1 + EXUstd::pi * (region + (Real)i / nHalf);
+				Real thetaB = theta1 + EXUstd::pi * (region + (Real)(i + 1) / nHalf);
+				Vector3D uA = Direction(thetaA);
+				Vector3D uB = Direction(thetaB);
+				Float4 colorA = region == 0 ? PressureColor(pressure[i]) : EXUvis::white;
+				Float4 colorB = region == 0 ? PressureColor(pressure[i + 1]) : EXUvis::white;
+				std::array<Float4, 4> colors = { colorA, colorA, colorB, colorB };
+				for (Real side : {1., -1.})
+				{
+					Vector3D z = side * zEnd;
+					Vector3D normal = side * axis;
+					std::array<Vector3D, 4> points = { centerJournal + radiusJournal * uA + z, positionBearing + radiusBearing * uA + z,
+						positionBearing + radiusBearing * uB + z, centerJournal + radiusJournal * uB + z };
+					graphicsData.AddQuad(points, std::array<Vector3D, 4>({ normal, normal, normal, normal }), colors, itemID);
+				}
+				std::array<Vector3D, 4> points = { positionBearing + radiusBearing * uA - zEnd, positionBearing + radiusBearing * uA + zEnd,
+					positionBearing + radiusBearing * uB + zEnd, positionBearing + radiusBearing * uB - zEnd };
+				graphicsData.AddQuad(points, std::array<Vector3D, 4>({ uA, uA, uB, uB }), colors, itemID);
+			}
 		}
-		else //the bearing as a tube
+	}
+	if (settings.showPressure && hasPressure) //the hill outside the drawn bearing over the region of the film
+	{
+		const Real radius0 = 1.2 * radiusBearing; //the outer radius of the drawn bearing
+		Real scale = settings.pressureScale;
+		if (scale == 0.)
 		{
-			EXUvis::DrawCylinder(position - 0.5 * axis, axis, 1.2 * parameters.bearingRadius, cylinderColor, vSystem->graphicsData, itemID,
-				visualizationSettings.general.cylinderTiling, parameters.bearingRadius);
+			Real pLargest = 0.;
+			for (Real p : pressure) { pLargest = EXUstd::Maximum(pLargest, p); }
+			scale = pLargest > 0. ? 0.5 * radiusBearing / pLargest : 0.;
+		}
+		auto HillPoint = [&](Real theta, Real p, Real z) { return positionBearing + (radius0 + scale * EXUstd::Maximum(p, 0.)) * Direction(theta) + z * axis; };
+		for (Index i = 0; i < nHalf; i++)
+		{
+			Real thetaA = theta1 + EXUstd::pi * i / nHalf;
+			Real thetaB = theta1 + EXUstd::pi * (i + 1) / nHalf;
+			for (Index j = 0; j < nLength; j++)
+			{
+				Real zA = L * (-0.5 + (Real)j / nLength);
+				Real zB = L * (-0.5 + (Real)(j + 1) / nLength);
+				Real pAA = pressure[i] * LengthFactor(zA), pBA = pressure[i + 1] * LengthFactor(zA);
+				Real pAB = pressure[i] * LengthFactor(zB), pBB = pressure[i + 1] * LengthFactor(zB);
+				std::array<Vector3D, 4> points = { HillPoint(thetaA, pAA, zA), HillPoint(thetaB, pBA, zA), HillPoint(thetaB, pBB, zB), HillPoint(thetaA, pAB, zB) };
+				graphicsData.AddQuad(points, std::array<Float4, 4>({ PressureColor(pAA), PressureColor(pBA), PressureColor(pBB), PressureColor(pAB) }), itemID);
+			}
+			if (film.model != JournalBearingModel::Short) //the end faces of the hill, of zero height for the short bearing
+			{
+				for (Real side : {1., -1.})
+				{
+					Real z = 0.5 * side * L;
+					Vector3D normal = side * axis;
+					std::array<Vector3D, 4> points = { HillPoint(thetaA, 0., z), HillPoint(thetaB, 0., z), HillPoint(thetaB, pressure[i + 1], z), HillPoint(thetaA, pressure[i], z) };
+					graphicsData.AddQuad(points, std::array<Vector3D, 4>({ normal, normal, normal, normal }),
+						std::array<Float4, 4>({ PressureColor(0.), PressureColor(0.), PressureColor(pressure[i + 1]), PressureColor(pressure[i]) }), itemID);
+				}
+			}
 		}
 	}
 }

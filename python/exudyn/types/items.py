@@ -2045,7 +2045,7 @@ items = {
       'forceUserFunction': {'type': 'ObjectJournalBearingForceUserFunction', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'A Python function which replaces the force of the bearing model and of the contact and returns the force and the torque of the film on marker 0, the journal; see description below'},
     },
     'visualization': {
-      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; draws the bearing and the journal with the contact settings'},
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; draws the bearing and the journal with the contact settings, the film and the pressure with connectors.journalBearings'},
       'color': {'type': 'Float4', 'size': '4', 'range': '', 'default': '[0.7,0.7,0.7,1.]', 'mustBeGiven': False, 'description': 'RGBA connector color; if R==-1, use default color'},
     },
   },
