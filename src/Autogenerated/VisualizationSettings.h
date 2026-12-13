@@ -3300,7 +3300,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        VSettingsControls
-* @brief        The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.
+* @brief        The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the shift of all of them, the look of an element added without it, and the column in which WindowControls places the elements without location.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
@@ -3315,15 +3315,16 @@ public: // AUTO:
 class VSettingsControls // AUTO: 
 {
 public: // AUTO: 
-  Float4 backgroundColor;                         //!< AUTO: color of an element added without backgroundColor; its alpha value is the transparency
-  Real columnWidth;                               //!< AUTO: must be > 0; width of the elements in the column of WindowControls, relative to the window width
-  float fontSize;                                 //!< AUTO: must be > 0; size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize
-  Real left;                                      //!< AUTO: must be >= 0; left edge of the column of WindowControls, relative to the window width
-  Real rowGap;                                    //!< AUTO: must be >= 0; vertical space between two elements in the column of WindowControls, relative to the window height
-  Real rowHeight;                                 //!< AUTO: must be > 0; height of each element in the column of WindowControls, relative to the window height
+  Float4 backgroundColor;                         //!< AUTO: color of an element added without backgroundColor; its alpha value is the transparency; NOTE: only for elements added afterwards, changing it does not change existing elements
+  Real columnWidth;                               //!< AUTO: must be > 0; width of the elements in the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards
+  float fontSize;                                 //!< AUTO: must be > 0; size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize; NOTE: only for elements added afterwards, changing it does not change existing elements
+  Real left;                                      //!< AUTO: must be >= 0; left edge of the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them
+  Float2 offset;                                  //!< AUTO: shift [dx, dy] of all buttons, sliders and labels, relative to the window width and height, dy downwards; added to their locations at every frame, for drawing and for the mouse, while GetControls() gives the locations unchanged; a script or the settings dialog moves the elements with it, and dragging an element with CTRL and the left mouse button sets it
+  Real rowGap;                                    //!< AUTO: must be >= 0; vertical space between two elements in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards
+  Real rowHeight;                                 //!< AUTO: must be > 0; height of each element in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards
   bool showInImages;                              //!< AUTO: True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway
-  Float4 textColor;                               //!< AUTO: color of the text of an element added without color
-  Real top;                                       //!< AUTO: must be >= 0; upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes
+  Float4 textColor;                               //!< AUTO: color of the text of an element added without color; NOTE: only for elements added afterwards, changing it does not change existing elements
+  Real top;                                       //!< AUTO: must be >= 0; upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them
 
 private: // AUTO: 
   VisualizationSettings* backlink; //!< AUTO: backlink for global access of structure
@@ -3338,6 +3339,7 @@ public: // AUTO:
     columnWidth = 0.3;
     fontSize = 12.f;
     left = 0.01;
+    offset = Float2({0.f,0.f});
     rowGap = 0.005;
     rowHeight = 0.07;
     showInImages = true;
@@ -3358,6 +3360,7 @@ public: // AUTO:
     os << "  columnWidth = " << columnWidth << "\n";
     os << "  fontSize = " << fontSize << "\n";
     os << "  left = " << left << "\n";
+    os << "  offset = " << offset << "\n";
     os << "  rowGap = " << rowGap << "\n";
     os << "  rowHeight = " << rowHeight << "\n";
     os << "  showInImages = " << showInImages << "\n";

@@ -261,6 +261,14 @@ function.
 The mouse acts on the icon bar first, then on the buttons and sliders, then on the scopes, and only then on the
 model, so that a click on a button never rotates the model.
 
+**Moving the elements**: `visualizationSettings.interactive.controls.offset` `[dx, dy]` (default `[0, 0]`), relative
+to the window width and height with `dy` downwards, is added to the location of every element at every frame, for the
+drawing, the raytraced images and the mouse; a script or the settings dialog moves all elements with it while the
+window is open, and `GetControls()` gives the locations as they were added. Dragging any button, slider or label with
+**CTRL + left mouse button** moves all elements together by setting `offset`; the element itself does not act, and a
+part of the elements stays inside the window. The other settings of `interactive.controls` (`left`, `top`,
+`columnWidth`, `rowHeight`, `rowGap`, `fontSize`, `textColor`, `backgroundColor`) act only when an element is added.
+
 In the window, OpenGL draws the elements over each frame, also over a raytraced one. With
 `visualizationSettings.interactive.controls.showInImages` True (default) they and the scopes are in every image: OpenGL draws them before the
 frame is saved (the images of `exportImages` and `recordImagesInterval`, the solution viewer, `RedrawAndGetImage()`),

@@ -394,6 +394,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectUserBody: VgraphicsData(class,dict,set)
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError list2=[1.0,2.0] !ExudynValueError !ExudynValueError !ExudynValueError !ExudynTypeError !ExudynTypeError !ExudynTypeError list2=[0.0,1.0] !ExudynTypeError
+  VisualizationSettings.interactive.controls: offset(attribute,dict)
   VisualizationSettings.view0.window.scope0: minMaxX(attribute,dict) minMaxY(attribute,dict)
   VisualizationSettings.view0.window.scope1: minMaxX(attribute,dict) minMaxY(attribute,dict)
   VisualizationSettings.view0.window.scope2: minMaxX(attribute,dict) minMaxY(attribute,dict)

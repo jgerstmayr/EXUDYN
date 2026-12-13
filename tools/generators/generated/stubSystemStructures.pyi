@@ -1401,25 +1401,27 @@ class VSettingsExportImages:
 
 #information for VSettingsControls
 class VSettingsControls:
-    """The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location."""
+    """The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the shift of all of them, the look of an element added without it, and the column in which WindowControls places the elements without location."""
     backgroundColor: Tuple[float,float,float,float]
-    """color of an element added without backgroundColor; its alpha value is the transparency."""
+    """color of an element added without backgroundColor; its alpha value is the transparency; NOTE: only for elements added afterwards, changing it does not change existing elements."""
     columnWidth: float
-    """width of the elements in the column of WindowControls, relative to the window width."""
+    """width of the elements in the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards."""
     fontSize: float
-    """size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize."""
+    """size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize; NOTE: only for elements added afterwards, changing it does not change existing elements."""
     left: float
-    """left edge of the column of WindowControls, relative to the window width."""
+    """left edge of the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them."""
+    offset: Tuple[float,float]
+    """shift [dx, dy] of all buttons, sliders and labels, relative to the window width and height, dy downwards; added to their locations at every frame, for drawing and for the mouse, while GetControls() gives the locations unchanged; a script or the settings dialog moves the elements with it, and dragging an element with CTRL and the left mouse button sets it."""
     rowGap: float
-    """vertical space between two elements in the column of WindowControls, relative to the window height."""
+    """vertical space between two elements in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards."""
     rowHeight: float
-    """height of each element in the column of WindowControls, relative to the window height."""
+    """height of each element in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards."""
     showInImages: bool
     """True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway."""
     textColor: Tuple[float,float,float,float]
-    """color of the text of an element added without color."""
+    """color of the text of an element added without color; NOTE: only for elements added afterwards, changing it does not change existing elements."""
     top: float
-    """upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes."""
+    """upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them."""
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 

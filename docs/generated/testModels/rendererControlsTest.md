@@ -10,7 +10,7 @@ You can view and download this file on Github: [rendererControlsTest.py](https:/
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The buttons, sliders and labels of the render window (#3400, #4101, #4125, #4127, #4141), without a window:
+# Details:  The buttons, sliders and labels of the render window (#3400, #4101, #4125, #4127, #4141, #4154), without a window:
 #           SC.renderer.AddButton, AddSlider and AddLabel return their IDs, SetControlState and GetControlState set and
 #           give [state, 0, 0], SetControlText sets a text, the user function f(id, data) is called with
 #           callUserFunction as a click calls it, a slider with log=True keeps its value on a logarithmic track,
@@ -19,6 +19,7 @@ You can view and download this file on Github: [rendererControlsTest.py](https:/
 #           button, its text centered, the knob of a linear and a logarithmic slider at its value, a space between
 #           the text and the value of a slider, the ink of a text growing with the square of its size, a text wider
 #           than its element drawn in full beyond the frame, which keeps its location, and the scopes; without, nothing.
+#           visualizationSettings.interactive.controls.offset shifts all elements in the image, their locations unchanged.
 #           An element added without fontSize, color or backgroundColor takes them from visualizationSettings.interactive.controls.
 #           exudyn.interactive.WindowControls calls the function of each element, takes the text of a label from its
 #           function, also for a raytraced image without a window, warns once about a label function that raises, and places elements without location in a column,
@@ -178,6 +179,15 @@ def KnobCenter(value, log=False):
     return xa + s*(xb - xa), 0.5*(columns.min() + columns.max() + 1) if len(columns) else 0.
 expected, drawn = KnobCenter(2.5)
 Check(abs(expected - drawn) <= 1, 'the knob of the slider at 2.5 of [0, 10]: ' + str((expected, drawn)))
+#controls.offset shifts all elements at every frame, here by 80 and 30 pixels; their locations stay as given
+locationsBefore = [c['location'] for c in ri.GetControls()]
+vi.interactive.controls.offset = [0.125, 0.0625]
+shifted = RaytracedImage()
+Check(np.array_equal(shifted[30:, 80:], image[:-30, :-80]) and np.array_equal(shifted[:30], plain[:30])
+      and np.array_equal(shifted[:, :80], plain[:, :80]), 'the image with controls.offset is the image without, shifted')
+Check([c['location'] for c in ri.GetControls()] == locationsBefore, 'controls.offset changes the locations of GetControls')
+vi.interactive.controls.offset = [0, 0]
+Check(np.array_equal(RaytracedImage(), image), 'the image after controls.offset is set back')
 ri.DeleteControl(sImage)
 ri.AddSlider('n', location=[[0.05, 0.2], [0.45, 0.3]], minMax=[0.1, 1000], value=10., log=True, fontSize=14)
 image = RaytracedImage()

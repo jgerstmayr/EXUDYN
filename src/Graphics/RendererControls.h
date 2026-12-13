@@ -8,6 +8,7 @@
 *               the main thread calls the user function with its ID, which may set its text (#4101).
 *               BuildControls (RendererControls.cpp) gives their drawing as primitives, which OpenGL draws over the
 *               frame and the raytracer into the images it makes without a window (#4127).
+*               interactive.controls.offset shifts all elements at every frame; CTRL + left drag over an element sets it (#4154).
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
@@ -125,13 +126,15 @@ namespace RendererControls
 		return text + value;
 	}
 
-	//! the pixel rectangle of an element, x0 < x1, y0 < y1 from the top left of the window
-	inline void ControlRectangle(const Control& control, Index width, Index height, float& x0, float& y0, float& x1, float& y1)
+	//! the pixel rectangle of an element, x0 < x1, y0 < y1 from the top left of the window; offset is the shift of all
+	//! elements relative to the window, interactive.controls.offset, added at every frame (#4154)
+	inline void ControlRectangle(const Control& control, Index width, Index height, const Float2& offset,
+		float& x0, float& y0, float& x1, float& y1)
 	{
-		x0 = (float)control.location[0][0] * (float)width;
-		x1 = (float)control.location[1][0] * (float)width;
-		y0 = (float)control.location[0][1] * (float)height;
-		y1 = (float)control.location[1][1] * (float)height;
+		x0 = ((float)control.location[0][0] + offset[0]) * (float)width;
+		x1 = ((float)control.location[1][0] + offset[0]) * (float)width;
+		y0 = ((float)control.location[0][1] + offset[1]) * (float)height;
+		y1 = ((float)control.location[1][1] + offset[1]) * (float)height;
 		if (x1 < x0) { std::swap(x0, x1); }
 		if (y1 < y0) { std::swap(y0, y1); }
 	}
@@ -169,8 +172,9 @@ namespace RendererControls
 	//! the drawing of the elements of a view as one list of primitives in pixels of the window from its bottom left
 	//! corner, as the scopes, which OpenGL and the raytracer draw: per element its background, a frame of one pixel and
 	//! of a slider the track and the knob as rectangles, and the text centered on its capitals; fontScaling is the
-	//! display scaling of the font sizes, font the bitmap font of the renderer; a drawn label sets labelsDrawn
-	void BuildControls(ControlList& controls, Index viewID, Index width, Index height, float fontScaling,
+	//! display scaling of the font sizes, font the bitmap font of the renderer, offset the shift of all elements relative
+	//! to the window; a drawn label sets labelsDrawn
+	void BuildControls(ControlList& controls, Index viewID, Index width, Index height, const Float2& offset, float fontScaling,
 		const BitmapFont& font, ScopePlot::Graphics& graphics);
 }
 

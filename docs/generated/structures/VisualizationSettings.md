@@ -920,7 +920,7 @@ VSettingsExportImages has the following items:
 (sec-vsettingscontrols)=
 ### VSettingsControls
 
-The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the look of an element added without it, and the column in which WindowControls places the elements without location.
+The buttons, sliders and labels of the render window, which SC.renderer.AddButton, AddSlider and AddLabel and exudyn.interactive.WindowControls add: whether they and the scopes are in the images, the shift of all of them, the look of an element added without it, and the column in which WindowControls places the elements without location.
 
 Reached as `SC.visualizationSettings.interactive.controls`.
 
@@ -931,15 +931,16 @@ VSettingsControls has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
-| `backgroundColor` | Float4 | [0.85,0.87,0.9,0.8] | color of an element added without backgroundColor; its alpha value is the transparency |
-| `columnWidth` | PReal | 0.3 | width of the elements in the column of WindowControls, relative to the window width |
-| `fontSize` | PFloat | 12. | size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize |
-| `left` | UReal | 0.01 | left edge of the column of WindowControls, relative to the window width |
-| `rowGap` | UReal | 0.005 | vertical space between two elements in the column of WindowControls, relative to the window height |
-| `rowHeight` | PReal | 0.07 | height of each element in the column of WindowControls, relative to the window height |
+| `backgroundColor` | Float4 | [0.85,0.87,0.9,0.8] | color of an element added without backgroundColor; its alpha value is the transparency; NOTE: only for elements added afterwards, changing it does not change existing elements |
+| `columnWidth` | PReal | 0.3 | width of the elements in the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards |
+| `fontSize` | PFloat | 12. | size of the text in points, as view0.window.globalFontSize, scaled with the display scaling, of an element added without fontSize; NOTE: only for elements added afterwards, changing it does not change existing elements |
+| `left` | UReal | 0.01 | left edge of the column of WindowControls, relative to the window width; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them |
+| `offset` | Float2 | [0.,0.] | shift [dx, dy] of all buttons, sliders and labels, relative to the window width and height, dy downwards; added to their locations at every frame, for drawing and for the mouse, while GetControls() gives the locations unchanged; a script or the settings dialog moves the elements with it, and dragging an element with CTRL and the left mouse button sets it |
+| `rowGap` | UReal | 0.005 | vertical space between two elements in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards |
+| `rowHeight` | PReal | 0.07 | height of each element in the column of WindowControls, relative to the window height; NOTE: only for elements added afterwards |
 | `showInImages` | bool | True | True: the buttons, sliders and labels and the scopes are in the images: OpenGL draws them into the saved images of the window and RedrawAndGetImage(), the raytracer into the images it makes without the window, RedrawAndGetImage(useRaytracer=True); False: they are only on the screen; a window with the raytracer has the scopes in its frames anyway |
-| `textColor` | Float4 | [0.,0.,0.,1.] | color of the text of an element added without color |
-| `top` | UReal | 0.25 | upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes |
+| `textColor` | Float4 | [0.,0.,0.,1.] | color of the text of an element added without color; NOTE: only for elements added afterwards, changing it does not change existing elements |
+| `top` | UReal | 0.25 | upper edge of the column of WindowControls, relative to the window height from its top; below the texts which the renderer writes at the top left corner; with the color bar of a contour plot shown, about 0.5, so that the column does not overlap it - the value depends on the aspect ratio of the window and the font sizes; NOTE: only for elements added afterwards, changing it does not move existing elements, offset moves them |
 
 
 
