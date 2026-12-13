@@ -299,15 +299,16 @@ The development versions after 1.14.6, which lead to 1.15.
   from modes in another basis than the body's (a stiffening matrix of a rotor moved by 1-2 percent). A mode may change
   its sign once, and so may the modal coordinates of a reduced body; the modes of a repeated eigenvalue can still turn
   within their space.
-- **The settings of the icon bar are `visualizationSettings.iconBar`, and the buttons, sliders and labels are in the
-  images by default** (#4143): `general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout` and
-  `iconBarStartTime` are `iconBar.scaling`, `foldDistance`, `timeout` and `startTime`, for all views; whether a view
-  shows the bar stays `view0.window.showIconBar`. `general.iconBarAndControlsInImages` is split: `iconBar.showInImages`
-  (default False) puts the icon bar into the saved images of the window, `controls.showInImages` (default True) the
-  buttons, sliders and labels into the saved, recorded and raytraced images, which before had them only with the flag.
-  The former names are deprecated (removed in 2028) and forward with a `DeprecationWarning`,
-  `general.iconBarAndControlsInImages` to `iconBar.showInImages`; `controls.showInImages = False` keeps the controls
-  out of the images ({ref}`sec-gui-sec-iconbar`, {ref}`sec-gui-controls`).
+- **The settings of the icon bar are `visualizationSettings.general.iconBar`, and the buttons, sliders and labels are
+  in the images by default** (#4143, #4147): `general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout` and
+  `iconBarStartTime` are `general.iconBar.scaling`, `foldDistance`, `timeout` and `startTime`, for all views; whether
+  a view shows the bar stays `view0.window.showIconBar`. `general.iconBarAndControlsInImages` is split:
+  `general.iconBar.showInImages` (default False) puts the icon bar into the saved images of the window,
+  `interactive.controls.showInImages` (default True) the buttons, sliders and labels into the saved, recorded and
+  raytraced images, which before had them only with the flag. The former names are removed in 2027; until then they
+  forward with a `DeprecationWarning`, `general.iconBarAndControlsInImages` to `general.iconBar.showInImages`;
+  `interactive.controls.showInImages = False` keeps the controls out of the images ({ref}`sec-gui-sec-iconbar`,
+  {ref}`sec-gui-controls`).
 
 ### What is new to use
 
@@ -1250,7 +1251,7 @@ The development versions after 1.14.6, which lead to 1.15.
   `CylinderCylinder`, `CylinderTriangle`, `ConeCone`, `ConeTriangle`, `PrimitiveConvex`); the other connectors and
   `ConstraintEquation` raise a `NotImplementedFeatureError`, `Initial` and `Reference` stay refused for all
   connectors ([connectorOutputsVisualizationTest.py](../../python/TestModels/connectors/connectorOutputsVisualizationTest.py)).
-- **Buttons, sliders and labels in raytraced images** (#4127): with `controls.showInImages` the raytracer
+- **Buttons, sliders and labels in raytraced images** (#4127): with `interactive.controls.showInImages` the raytracer
   draws them into the images it makes without the window, `RedrawAndGetImage(useRaytracer=True)`, as OpenGL draws them
   into the saved frames of the window, so that every recorded frame has them with the scopes; only OpenGL drew them.
   The icon bar stays in the saved images of the window only ({ref}`sec-gui-controls`).
@@ -1260,12 +1261,13 @@ The development versions after 1.14.6, which lead to 1.15.
 - **A space between the text and the value of a slider** (#4130): `SC.renderer.AddSlider` has the default format
   `'= {:.3g}'` as `WindowControls.Slider`, and a format that starts without a space gets one, e.g. 'stiffness 2.5'
   for `'{:.3g}'`, where the default showed 'stiffness2.5'.
-- **The look of the buttons, sliders and labels in `visualizationSettings.controls`** (#4144): `fontSize` (12),
-  `textColor` and `backgroundColor` are taken by `SC.renderer.AddButton`, `AddSlider` and `AddLabel` for what their
-  arguments leave out (None); `left`, `top`, `columnWidth`, `rowHeight` and `rowGap` place the column of
-  `exudyn.interactive.WindowControls`, whose arguments of these names default to None, the setting. The defaults are
-  the former values, so that the examples look as before. `controls.showInImages` puts the scopes into the images with
-  the elements; with False, both are on the screen only ({ref}`sec-gui-controls`).
+- **The look of the buttons, sliders and labels in `visualizationSettings.interactive.controls`** (#4144, #4147):
+  `fontSize` (12), `textColor` and `backgroundColor` are taken by `SC.renderer.AddButton`, `AddSlider` and `AddLabel`
+  for what their arguments leave out (None); `left`, `top`, `columnWidth`, `rowHeight` and `rowGap` place the column of
+  `exudyn.interactive.WindowControls`, whose arguments of these names default to None, the setting; with the color bar
+  of a contour plot shown, `top` must be about 0.5. The text of `WindowControls` is 12 points instead of 14 and the gap
+  between its rows 0.005 instead of 0.01 of the window height. `interactive.controls.showInImages` puts the scopes into
+  the images with the elements; with False, both are on the screen only ({ref}`sec-gui-controls`).
 - **The visualization state after a solve without a render window is the end state** (#4133): `GetObjectOutput`,
   `GetNodeOutput` and the other outputs in `exu.ConfigurationType.Visualization` give the state at the end of
   `SolveDynamic` or `SolveStatic`; only a drawing copied the state of the solver into the visualization state, so they

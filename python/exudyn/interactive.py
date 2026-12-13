@@ -77,8 +77,9 @@ class WindowControls:
     shows it. The functions are called in the main thread while a simulation runs or in SC.renderer.DoIdleTasks. An
     element without a location is placed in a column at the left side of the window, one below the other, starting
     below the texts which the renderer writes at the top left corner. An argument that is None takes its value from
-    SC.visualizationSettings.controls when an element is added, as does the look of an element (fontSize, color,
-    backgroundColor) that is not given to it.
+    SC.visualizationSettings.interactive.controls when an element is added, as does the look of an element (fontSize,
+    color, backgroundColor) that is not given to it. With the color bar of a contour plot shown, top must be about 0.5,
+    so that the column does not overlap it; the value depends on the aspect ratio of the window and the font sizes.
 
     Args:
         systemContainer: the SystemContainer whose render window shows the elements
@@ -109,9 +110,9 @@ class WindowControls:
         systemContainer.renderer.SetControlUserFunction(self._UserFunction)
 
     def _Setting(self, name):
-        #the argument given to __init__, else the setting of visualizationSettings.controls at this moment
+        #the argument given to __init__, else the setting of visualizationSettings.interactive.controls at this moment
         value = getattr(self, name)
-        return getattr(self.systemContainer.visualizationSettings.controls, name) if value is None else value
+        return getattr(self.systemContainer.visualizationSettings.interactive.controls, name) if value is None else value
 
     def _UserFunction(self, controlID, data):
         if controlID in self.labels:

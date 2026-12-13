@@ -484,7 +484,7 @@ float GlfwRenderer::iconBarStandardUpdateInterval = -1.f;
 void GlfwRenderer::IconBarGeometry(Index viewID, int height, float& iconSize, float& gap, float& barWidth)
 {
 	RenderState* state = renderViews.State(viewID);
-	float scaling = EXUstd::Maximum(0.1f, visSettings->iconBar.scaling)*(state->displayScaling > 0.f ? state->displayScaling : 1.f);
+	float scaling = EXUstd::Maximum(0.1f, visSettings->general.iconBar.scaling)*(state->displayScaling > 0.f ? state->displayScaling : 1.f);
 	Index n = IconBar::NumberOfIcons();
 	gap = 4.f*scaling;
 	iconSize = 54.f*scaling;
@@ -1078,16 +1078,16 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 		hovered = glfwGetWindowAttrib(window, GLFW_HOVERED) != 0;
 	}
 	bool buttonPressed = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS || glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS;
-	float foldDistance = visSettings->iconBar.foldDistance*(renderViews.State(viewID)->displayScaling > 0.f ? renderViews.State(viewID)->displayScaling : 1.f);
+	float foldDistance = visSettings->general.iconBar.foldDistance*(renderViews.State(viewID)->displayScaling > 0.f ? renderViews.State(viewID)->displayScaling : 1.f);
 	Index choiceAt = hovered ? IconBarChoiceAt(viewID, width, height, x, y) : -1; //the mouse on the open second layer keeps the bar
 	bool show = showBar && hovered && bar.regionStep != 3 && (choiceAt >= 0 || (!buttonPressed && x >= (double)width - foldDistance) ||
 		(bar.visible > 0.f && x >= (double)width - barWidth - 2.f*gap));
 
-	//slide in or out; after the mouse left, the bar stays iconBar.timeout
+	//slide in or out; after the mouse left, the bar stays general.iconBar.timeout
 	double now = EXUstd::GetTimeInSeconds();
-	if (bar.startShownUntil < 0.) { bar.startShownUntil = now + 0.001*(double)visSettings->iconBar.startTime; }
+	if (bar.startShownUntil < 0.) { bar.startShownUntil = now + 0.001*(double)visSettings->general.iconBar.startTime; }
 	if (show) { bar.lastShownTime = now; }
-	else if (showBar && bar.visible > 0.f && now - bar.lastShownTime < 0.001*(double)visSettings->iconBar.timeout)
+	else if (showBar && bar.visible > 0.f && now - bar.lastShownTime < 0.001*(double)visSettings->general.iconBar.timeout)
 	{
 		show = true;
 		SetCallBackRefreshSignal(); //the next frame checks again

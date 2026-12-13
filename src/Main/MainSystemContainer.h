@@ -232,7 +232,7 @@ public:
 
 	//! the buttons, sliders and labels of the render window (#3400): add one from the dict of its keys, returns its ID
 	Index AddControl(const py::dict& d, const STDstring& function);
-	//! add a button; None for the default location, and for the font size and colors of visualizationSettings.controls
+	//! add a button; None for the default location, and for the font size and colors of visualizationSettings.interactive.controls
 	Index AddButton(const STDstring& text, const py::object& location, bool toggle, Real state, const py::object& fontSize,
 		const py::object& color, const py::object& backgroundColor, Index view);
 	//! add a slider; value None: minMax[0]; log: the position is the logarithm of the value

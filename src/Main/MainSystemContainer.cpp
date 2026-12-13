@@ -1699,9 +1699,9 @@ namespace
 
 Index MainRenderer::AddControl(const py::dict& dGiven, const STDstring& function)
 {
-	//what the arguments leave out comes from visualizationSettings.controls when the element is added (#4144)
+	//what the arguments leave out comes from visualizationSettings.interactive.controls when the element is added (#4144)
 	py::dict d = py::dict(dGiven);
-	const VSettingsControls& defaults = mainSystemContainer->GetVisualizationSystemContainer().GetVisualizationSettings().controls;
+	const VSettingsControls& defaults = mainSystemContainer->GetVisualizationSystemContainer().GetVisualizationSettings().interactive.controls;
 	if (!d.contains("fontSize")) { d["fontSize"] = defaults.fontSize; }
 	if (!d.contains("color")) { d["color"] = std::array<float, 4>({ defaults.textColor[0], defaults.textColor[1], defaults.textColor[2], defaults.textColor[3] }); }
 	if (!d.contains("backgroundColor")) { d["backgroundColor"] = std::array<float, 4>({ defaults.backgroundColor[0], defaults.backgroundColor[1], defaults.backgroundColor[2], defaults.backgroundColor[3] }); }
