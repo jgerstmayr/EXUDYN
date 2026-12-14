@@ -1,0 +1,3 @@
+Elementnummer	Elementtyp	Knoten	
+1	Hex8	7	12	15	8	40	41	44	42	
+2	Hex8	12	30	31	15	41	55	60	44	

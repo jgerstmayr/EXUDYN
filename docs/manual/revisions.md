@@ -324,6 +324,12 @@ The development versions after 1.14.6, which lead to 1.15.
   before, every file was mirrored, which added to every off-diagonal entry of a general file its transposed one. The array (dense) format
   is refused with a `ValueError` that names `FEMmodel.ReadMassMatrixFromMatrixMarket`, which reads it
   ([ansysMatrixMarketTest.py](../../python/TestModels/fem/ansysMatrixMarketTest.py)).
+- **The elements of an Ansys text export connect to the nodes of their numbers** (#4172): `FEMmodel.ReadElementsFromAnsys`
+  finds the node numbers of the elements among those read by `ReadNodalCoordinatesFromAnsys` (stored in
+  `metaData['nodeLabels']`), and `ReadElementsFromAnsysTxt` takes them as `nodeNumbers`; before, node number $n$ was
+  the node at index $n-1$, while the nodes are sorted by their numbers, so that a node export whose numbers are not
+  exactly 1 to $n$ connected the elements to wrong nodes. Exports numbered 1 to $n$ give the same mesh as before
+  ([ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py)).
 - **The settings of the icon bar are `visualizationSettings.general.iconBar`, and the buttons, sliders and labels are
   in the images by default** (#4143, #4147): `general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout` and
   `iconBarStartTime` are `general.iconBar.scaling`, `foldDistance`, `timeout` and `startTime`, for all views; whether
