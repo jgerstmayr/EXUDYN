@@ -3,7 +3,8 @@
 #
 # Details:  The logs of the runners are committed: they write the home directory of the account as
 #           %USERPROFILE% (Windows) or ~ (#2923). The processes of the parallel examples run divide the
-#           threads of the libraries among them (#3019).
+#           threads of the libraries among them (#3019),
+#           the test models get one thread each (#3927).
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -77,3 +78,12 @@ def testTheParallelProcessesShareTheThreadsOfTheLibraries(monkeypatch):
     assert environment['OMP_NUM_THREADS'] == '3'
     assert 'MKL_NUM_THREADS' not in os.environ
     assert testRunnerTools.ParallelProcessEnvironment(64, cores=8)['MKL_NUM_THREADS'] == '1'
+
+#the processes of the parallel test models run get one thread of OpenMP, OpenBLAS and MKL each, NGsolve's unset (#3927)
+def testTheParallelTestModelsGetOneThread(monkeypatch):
+    for name in testRunnerTools.threadEnvironmentVariables:
+        monkeypatch.delenv(name, raising=False)
+    environment = testRunnerTools.ParallelProcessEnvironment(8, cores=32, threads=1,
+                                                             names=['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'])
+    assert environment['OMP_NUM_THREADS'] == '1' and environment['MKL_NUM_THREADS'] == '1'
+    assert environment['OPENBLAS_NUM_THREADS'] == '1' and 'NGS_NUM_THREADS' not in environment
