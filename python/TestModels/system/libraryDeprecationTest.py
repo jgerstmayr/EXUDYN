@@ -5,7 +5,8 @@
 #           side (#2807): a DeprecationWarning at the line of the script that uses it, once per session
 #           and name - every time with exu.special.deprecations.warnOnce = False -, and each use counted
 #           in exu.diagnostics.deprecation as 'library.name'. graphics.BrickXYZ is a deprecated function,
-#           bodyNumbers of the Create functions a deprecated argument (#2863), and bodyOrNodeList is not
+#           bodyNumbers of the Create functions a deprecated argument (#2863), as verbose of
+#           ReadNodalCoordinatesFromAnsysTxt and FEMmodel.ReadNodalCoordinatesFromAnsys, and bodyOrNodeList is not
 #           accepted; graphics.Brick, which uses BrickXYZ inside, is not deprecated and records nothing.
 #           The deprecated functions of the module and the containers (exudyn.SolveDynamic,
 #           SetWithSparseMatrixCSR, AttachToRenderEngine, ...) warn the same way, counted as 'functions.name'.
@@ -73,6 +74,25 @@ caught = [entry for entry in caught if issubclass(entry.category, DeprecationWar
 deprecations.warnOnce = warnOnceStored
 exu.Print('bodyNumbers:', [str(entry.message) for entry in caught])
 if len(caught) != 1 or not FromThisScript(caught) or Uses('MainSystem.CreateSpringDamper.bodyNumbers') != used + 1:
+    errors += 1
+
+#the argument verbose of the Ansys node readers, which has no effect, reported for the function and for the method
+from exudyn.FEM import FEMmodel, ReadNodalCoordinatesFromAnsysTxt
+nodesFile = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'ansys', 'gapNumbersNodes.txt')
+used = [Uses('FEM.importAnsys.ReadNodalCoordinatesFromAnsysTxt.verbose'), Uses('FEMmodel.ReadNodalCoordinatesFromAnsys.verbose')]
+fem = FEMmodel()
+deprecations.warnOnce = False
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter('always')
+    positions = ReadNodalCoordinatesFromAnsysTxt(nodesFile, verbose=False)
+    fem.ReadNodalCoordinatesFromAnsys(nodesFile, verbose=True)
+    ReadNodalCoordinatesFromAnsysTxt(nodesFile) #without verbose: no warning
+caught = [entry for entry in caught if issubclass(entry.category, DeprecationWarning)]
+deprecations.warnOnce = warnOnceStored
+exu.Print('verbose:', [str(entry.message) for entry in caught])
+if (len(caught) != 2 or not FromThisScript(caught) or np.max(np.abs(positions - fem.GetNodePositionsAsArray())) != 0
+    or [Uses('FEM.importAnsys.ReadNodalCoordinatesFromAnsysTxt.verbose'), Uses('FEMmodel.ReadNodalCoordinatesFromAnsys.verbose')]
+        != [used[0] + 1, used[1] + 1]):
     errors += 1
 
 #the deprecated functions of the module and the containers warn the same way, counted as 'functions.name'

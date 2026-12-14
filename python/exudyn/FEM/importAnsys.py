@@ -18,6 +18,7 @@ import numpy as np
 import re
 import scipy.sparse
 from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets
+from exudyn.misc.deprecation import DeprecatedArgument
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -99,27 +100,12 @@ def ReadMatrixFromAnsysMMF(fileName, verbose=False):
         the non-zero entries as triplets [row, column, value] with 0-based indices, a numpy array of nEntries x 3
 
     Note:
-          A MMF file can be created in Ansys by placing the following APDL code inside
-          the solution tree in Ansys Workbench:
-          !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-          ! APDL code that exports sparse stiffnes and mass matrix in MMF format. If
-          ! the dense matrix is needed, replace *SMAT with *DMAT in the following
-          ! APDL code.
-          ! Export the stiffness matrix in MMF format
-          *SMAT,MatKD,D,IMPORT,FULL,file.full,STIFF
-          *EXPORT,MatKD,MMF,fileNameStiffnessMatrix,,,
-          ! Export the mass matrix in MMF format
-          *SMAT,MatMD,D,IMPORT,FULL,file.full,MASS
-          *EXPORT,MatMD,MMF,fileNameMassMatrix,,,
-          !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        In case a lumped mass matrix is needed, place the following APDL Code inside
-        the Modal Analysis Tree:
-          !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-          ! APDL code to force Ansys to use a lumped mass formulation (if available for
-          ! used elements)
-          LUMPM, ON, , 0
-          !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        A file in the array format (dense) is read by FEMmodel.ReadMassMatrixFromMatrixMarket.
+        Ansys writes the sparse matrices in the MMF format with APDL commands placed in the solution tree of Ansys
+        Workbench: the stiffness matrix with `*SMAT,MatKD,D,IMPORT,FULL,file.full,STIFF` and
+        `*EXPORT,MatKD,MMF,fileNameStiffnessMatrix,,,`, the mass matrix with `*SMAT,MatMD,D,IMPORT,FULL,file.full,MASS`
+        and `*EXPORT,MatMD,MMF,fileNameMassMatrix,,,`. With `*DMAT` instead of `*SMAT` Ansys writes the dense matrix,
+        in the array format, which FEMmodel.ReadMassMatrixFromMatrixMarket reads. A lumped mass matrix, where the
+        elements have one, needs `LUMPM, ON, , 0` in the tree of the modal analysis.
     """
     where = 'ReadMatrixFromAnsysMMF'
     if verbose: exu.Print("Start read matrix")
@@ -202,13 +188,13 @@ def ReadMatrixDOFmappingVectorFromAnsysTxt(fileName):
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 @docmeta(author='Stefan Holzinger')
-def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=False):
+def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=None):
     """This function reads the nodal coordinates exported from Ansys.
 
     Args:
         fileName: the text file (.txt) of the nodes: a header line, then per line the node number and the coordinates
             x, y and z, with a decimal point or a decimal comma
-        verbose: not used
+        verbose: has no effect
 
     Returns:
         the coordinates of the nodes in the order of their node numbers, a numpy array of nNodes x 3
@@ -224,6 +210,8 @@ def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=False):
         named selection tha was created and choose 'export' and save the nodal
         coordinates as .txt file.
     """
+    if verbose is not None:
+        DeprecatedArgument('verbose', '1.15.0', 2031)
     return _ReadAnsysNodesTxt(fileName)[1]
 
 
@@ -563,15 +551,17 @@ class _AnsysImportMixin:
         """
         self.stiffnessMatrix = _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, 'ReadStiffnessMatrixFromAnsys')
 
-    def ReadNodalCoordinatesFromAnsys(self, fileName, verbose=False):
+    def ReadNodalCoordinatesFromAnsys(self, fileName, verbose=None):
         """read the nodal coordinates exported from Ansys as a text file into the nodes, by
         ReadNodalCoordinatesFromAnsysTxt, sorted by their node numbers, which are stored in metaData['nodeLabels'] for
         ReadElementsFromAnsys; the existing nodes are replaced
 
         Args:
             fileName: the text file (.txt) of the nodes, as ReadNodalCoordinatesFromAnsysTxt reads it
-            verbose: not used
+            verbose: has no effect
         """
+        if verbose is not None:
+            DeprecatedArgument('verbose', '1.15.0', 2031, function='FEMmodel.ReadNodalCoordinatesFromAnsys')
         (numbers, positions) = _ReadAnsysNodesTxt(fileName)
         self.nodes['Position'] = positions
         self.metaData['nodeLabels'] = [str(number) for number in numbers]

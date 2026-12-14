@@ -289,12 +289,12 @@ rules of each type are on the item page; here what is behind them.
   the reduced 2 x 2 x 2 (C3D20R); `enforceFullIntegration` chooses the full rule of every type,
   `numberOfIntegrationPoints` any rule of the type, both together are refused at `Assemble`. Hex8 and Pyramid5 have no
   reduced rule - one point would need an hourglass control. The zero-energy modes of the stiffness besides the six
-  rigid body modes, counted on affine and distorted blocks of `CreateBlockMesh`: Hex20 with 8 points 6 in one element
-  and in a row of 2 to 4 cells 2 to 5, none in a mesh of at least 2 x 2 cells across; Wedge6 with 2 points 1 in one
-  element, none in a cell of two wedges; Wedge15 with 6 points 3 in one element, 1 in an affine cell of two wedges,
-  none in a distorted one; every full rule none. So the reduced rules of the wedges are options only, and
-  `CreateSolidFEM` warns about Hex20 elements with a neighbour across a face in fewer than two of their three
-  directions.
+  rigid body modes, counted on affine and distorted blocks of `CreateBlockMesh`: Hex20 with 8 points 6 in one element,
+  n + 1 in a straight row of n cells (3 to 5 for 2 to 4 cells), 1 in a curved row, none in a mesh of at least 2 x 2
+  cells across; Wedge6 with 2 points 1 in one element, none in a cell of two wedges; Wedge15 with 6 points 3 in one
+  element, 1 in an affine cell of two wedges, none in a distorted one; every full rule none. So the reduced rules of
+  the wedges are options only, and `CreateSolidFEM` warns about Hex20 elements with a neighbour across a face in fewer
+  than two of their three directions.
 - **The pyramid** is the hexahedron collapsed into the apex (Duffy); det J has the factor $(1 - \zeta)^2$ and is zero
   at the apex, so a nodal output there is the field fitted to the points (`IsSingularPoint`, $\zeta = 1$ within
   1e-12), never an evaluation. For an affine pyramid the integrands are polynomial, and the 8 and the 27 points give

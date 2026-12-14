@@ -4,7 +4,7 @@
 
 Every name of Exudyn that is deprecated, with the version it was deprecated in and the year it is removed. A use warns once per session and is counted in `exudyn.diagnostics.deprecation`; `tools/checkDeprecations.py` fails for a deprecation whose year has come, which then has to be removed. How to deprecate something: `CODING_STYLE.md` §10.5. The version is 1.11.0 for what was deprecated before the history of this repository begins.
 
-## Functions and arguments of the Python library (49)
+## Functions and arguments of the Python library (51)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
@@ -30,12 +30,14 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `robotics.utilities.GetRoboticsToolboxInternalModel` | 1.13.0 | 2029 | robotics.urdfImport.GetRoboticsToolboxInternalModel | python/exudyn/robotics/utilities.py |
 | `robotics.utilities.GetURDFrobotData` | 1.13.0 | 2029 | robotics.urdfImport.GetURDFrobotData | python/exudyn/robotics/utilities.py |
 | `robotics.utilities.LoadURDFrobot` | 1.13.0 | 2029 | robotics.urdfImport.LoadURDFrobot | python/exudyn/robotics/utilities.py |
+| `FEM.importAnsys.ReadNodalCoordinatesFromAnsysTxt.verbose` | 1.15.0 | 2031 |  | python/exudyn/FEM/importAnsys.py |
 | `FEM.legacy.FEMinterface` | 1.14.159 | 2031 | FEMmodel (interfaces for boundaryNodesList and boundaryNodesWeights, nEigenModes for nModes, verbose for verboseMode and timerTreshold, ComputeEigenmodesWithBoundaryNodes, GetNodesInBox) | python/exudyn/FEM/legacy.py |
 | `FEM.ngsolveInterface.KirchhoffMaterial` | 1.14.226 | 2031 | MaterialSolidBasic(density=..., youngsModulus=..., poissonsRatio=...), or {name: material} for the regions of an NGsolve mesh, or the materials stored by ImportMeshFromNGsolve (material=None) | python/exudyn/FEM/ngsolveInterface.py |
 | `FEMmodel.ComputeEigenmodesNGsolve` | 1.14.225 | 2031 | ComputeEigenmodes(nEigenModes, excludeRigidBodyModes, backend='ngsolve') | python/exudyn/FEM/ngsolveInterface.py |
 | `FEMmodel.ComputeHurtyCraigBamptonModes.excludeRigidBodyMotion` | 1.14.225 | 2031 | frame=HCBframe.firstInterface or HCBframe.none | python/exudyn/FEM/CMS.py |
 | `FEMmodel.ComputeHurtyCraigBamptonModesNGsolve` | 1.14.225 | 2031 | ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, backend='ngsolve') | python/exudyn/FEM/ngsolveInterface.py |
 | `FEMmodel.ComputePostProcessingModesNGsolve` | 1.14.225 | 2031 | ComputePostProcessingModes(material, outputVariableType, backend='ngsolve') | python/exudyn/FEM/ngsolveInterface.py |
+| `FEMmodel.ReadNodalCoordinatesFromAnsys.verbose` | 1.15.0 | 2031 |  | python/exudyn/FEM/importAnsys.py |
 | `MainSystem.CreateCartesianSpringDamper.bodyNumbers` | 1.12.337 | 2031 | itemNumbers | python/exudyn/misc/mainSystemExtensions.py |
 | `MainSystem.CreateCoordinateConstraint.bodyNumbers` | 1.12.337 | 2031 | itemNumbers | python/exudyn/misc/mainSystemExtensions.py |
 | `MainSystem.CreateCoordinateConstraint.factorValue1` | 1.12.258 | 2031 | factor1 | python/exudyn/misc/mainSystemExtensions.py |
