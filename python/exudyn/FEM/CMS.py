@@ -25,7 +25,7 @@ from enum import Enum
 from .misc import _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
 from .ngsolveInterface import _KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
-from .stiffening import _GeometricStiffnessMatrices, _ParametricStiffnessParameters
+from .stiffening import _GeometricStiffnessMatrices, _ParametricStiffnessParameters, _CheckParametricStiffening
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -2307,9 +2307,7 @@ class _CMSMixin:
             higher = []
             if parametricStiffening:
                 fitted = self.parametricStiffening
-                if not fitted or int(fitted['basisColumns']) != Psi.shape[1] or int(fitted['rotationAxis']) != rotationAxis:
-                    raise ValueError('FEMmodel.ComputeCampbellDiagram: parametricStiffening=True needs the matrices of '
-                                     'ComputeParametricStiffeningMatrices for modeBasis and the rotationAxis ' + str(rotationAxis))
+                _CheckParametricStiffening(fitted, Psi.shape[1], 'FEMmodel.ComputeCampbellDiagram', rotationAxis)
                 (matrices, referenceSpeed) = (np.asarray(fitted['matrices'], dtype=float), float(fitted['referenceSpeed']))
                 (Kr, K2) = (matrices[0], K2 + matrices[1]/referenceSpeed**2) #the polynomial in p as one in Omega^2
                 higher = [matrices[k]/referenceSpeed**(2*k) for k in range(2, len(matrices))]

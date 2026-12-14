@@ -43,16 +43,28 @@ def _GeometricStiffnessMatrices(geometricStiffening, numberOfModes, where):
     first = _OmegaSquaredColumn(geometricStiffening['loadCases'])
     return np.vstack(np.asarray(geometricStiffening['matrices'], dtype=float)[first:first + 6])
 
-def _ParametricStiffnessParameters(parametricStiffening, numberOfModes, where):
-    """the parameters of ObjectFFRFreducedOrder from fem.parametricStiffening, as a dict: parametricStiffnessMatrices
-    (the matrices 1..d stacked to d m x m; the matrix 0 is the reduced stiffness), parametricStiffnessOffsets (d x m),
-    parametricStiffnessReferenceSpeed and parametricStiffnessAxis; raises if they are missing or belong to another basis"""
+def _CheckParametricStiffening(parametricStiffening, numberOfModes, where, rotationAxis=None):
+    """raises if fem.parametricStiffening is missing, belongs to another basis, has no axis 0, 1 or 2, or, with
+    rotationAxis given, belongs to another axis"""
     if not parametricStiffening:
         raise ValueError(where + ': parametricStiffening=True needs the matrices of FEMmodel.ComputeParametricStiffeningMatrices '
                          'for the mode basis')
     if int(parametricStiffening['basisColumns']) != numberOfModes:
         raise ValueError(where + ': the parametric stiffening matrices belong to a basis of ' + str(parametricStiffening['basisColumns'])
                          + ' modes, but modeBasis has ' + str(numberOfModes) + '; compute them again for this basis')
+    axis = int(parametricStiffening['rotationAxis'])
+    if axis not in (0, 1, 2):
+        raise ValueError(where + ': the parametric stiffening matrices have the rotationAxis ' + str(axis)
+                         + ', which is not 0, 1 or 2; compute them again by FEMmodel.ComputeParametricStiffeningMatrices')
+    if rotationAxis is not None and axis != rotationAxis:
+        raise ValueError(where + ': the parametric stiffening matrices belong to the rotationAxis ' + str(axis)
+                         + ', not to the rotationAxis ' + str(rotationAxis) + '; compute them again for this axis')
+
+def _ParametricStiffnessParameters(parametricStiffening, numberOfModes, where):
+    """the parameters of ObjectFFRFreducedOrder from fem.parametricStiffening, as a dict: parametricStiffnessMatrices
+    (the matrices 1..d stacked to d m x m; the matrix 0 is the reduced stiffness), parametricStiffnessOffsets (d x m),
+    parametricStiffnessReferenceSpeed and parametricStiffnessAxis; raises as _CheckParametricStiffening"""
+    _CheckParametricStiffening(parametricStiffening, numberOfModes, where)
     return {'parametricStiffnessMatrices': np.vstack(np.asarray(parametricStiffening['matrices'], dtype=float)[1:]),
             'parametricStiffnessOffsets': np.asarray(parametricStiffening['offsets'], dtype=float)[1:],
             'parametricStiffnessReferenceSpeed': float(parametricStiffening['referenceSpeed']),

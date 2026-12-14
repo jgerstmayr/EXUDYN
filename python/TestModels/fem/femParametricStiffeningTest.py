@@ -254,15 +254,23 @@ Check(loaded.geometricStiffening == {} and loaded.parametricStiffening == {}, 'a
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(6) the refusals; a new basis clears the matrices
-def Refused(Function):
+def Refused(Function, message=''):
     try:
         Function()
-    except ValueError:
-        return True
+    except ValueError as error:
+        return message in str(error)
     return False
 Check(Refused(lambda: blade.ComputeCampbellDiagram(1., 4, 1, parametricStiffening=True)), 'parametricStiffening without reduced')
 Check(Refused(lambda: blade.ComputeCampbellDiagram(1., 4, 1, reduced=True, parametricStiffening=True, rotationAxis=0,
-                                                   useCorotationalFrame=True)), 'the matrices of another axis')
+                                                   useCorotationalFrame=True), 'belong to the rotationAxis 2, not to the rotationAxis 0'),
+      'the matrices of another axis')
+#the Campbell diagram and AddObjectFFRFreducedOrder check the data alike: an axis other than 0, 1 or 2 is refused by both
+fit = blade.parametricStiffening
+blade.parametricStiffening = interface.parametricStiffening = dict(fit, rotationAxis=-1)
+for Function in [lambda: interface.AddObjectFFRFreducedOrder(exu.SystemContainer().AddSystem(), parametricStiffening=True),
+                 lambda: blade.ComputeCampbellDiagram(1., 4, 1, reduced=True, parametricStiffening=True, useCorotationalFrame=True)]:
+    Check(Refused(Function, 'have the rotationAxis -1, which is not 0, 1 or 2'), 'the matrices with the rotationAxis -1')
+blade.parametricStiffening = interface.parametricStiffening = fit
 Check(Refused(lambda: blade.ComputeParametricStiffeningMatrices([0., 1.])), 'a speed of zero')
 blade.modeBasis = dict(blade.modeBasis)
 Check(blade.parametricStiffening == {} and Refused(lambda: blade.ComputeCampbellDiagram(1., 4, 1, reduced=True, parametricStiffening=True,
