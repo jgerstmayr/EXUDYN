@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 390 | 1.14.393 |
+| 1.14 | Parker | 391 | 1.14.394 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.394** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open (#4165)
+  - description: From the cleanup review of RG16.16 (2026-12-13): stiffening.py, the stiffening terms and the Jacobian of ObjectFFRFreducedOrder in C++, the reduced Campbell diagram, the parametric models, inside; the design note has largely served for tier 3, section 5 keeps only the open points (P9 accelerations, R4 test variants).
+  - **notes:** The developer documentation has an internals page on the stiffening of rotating reduced bodies: the geometric and the parametric stiffening, from the FEMmodel to the force and Jacobian of ObjectFFRFreducedOrder and the reduced Campbell diagram.
+  - date resolved: **2026-12-14 01:26**, date raised: 2026-12-13
 - **1.14.393** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The design notes solidElements.md and surfacePressure.md have served: their decisions into the internals, solidTetrahedra.md renamed solidElements.md (#4174)
   - description: Proposed by the cleanup review of RG15 (2026-12-13): docs/dev/design/solidElements.md (RG15.8) and surfacePressure.md (RG15.10) open with the code before their steps; their decisions and migration notes go into internals/solidTetrahedra.md (sections 5, 10) or internals/surfaces.md and the notes are removed; internals/solidTetrahedra.md covers all seven types and is renamed solidElements.md, with the links in CMaterialSolid.h, internals/materials.md, FEMsolids.md and FEMredesign.md updated. Moves and deletes tracked files: needs the maintainer's approval.
   - **notes:** The developer documentation of the solid elements is docs/dev/internals/solidElements.md, of the surface pressure section 7 of docs/dev/internals/surfaces.md; the design notes of the element types and of the surface pressure are taken into them.

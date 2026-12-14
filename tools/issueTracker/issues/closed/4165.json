@@ -2,11 +2,15 @@
   "number": 4165,
   "title": "An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "MEDIUM",
   "description": "From the cleanup review of RG16.16 (2026-12-13): stiffening.py, the stiffening terms and the Jacobian of ObjectFFRFreducedOrder in C++, the reduced Campbell diagram, the parametric models, inside; the design note has largely served for tier 3, section 5 keeps only the open points (P9 accelerations, R4 test variants).",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "docs/dev/design/FEMredesign.md"
+  "dateResolved": "2026-12-14 01:26",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/dev/design/FEMredesign.md",
+  "releaseNotes": "The developer documentation has an internals page on the stiffening of rotating reduced bodies: the geometric and the parametric stiffening, from the FEMmodel to the force and Jacobian of ObjectFFRFreducedOrder and the reduced Campbell diagram.",
+  "resolvedInVersion": "1.14.394"
 }

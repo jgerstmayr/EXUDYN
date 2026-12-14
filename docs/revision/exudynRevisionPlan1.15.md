@@ -340,9 +340,11 @@ Maintainer 2026-12-03: the deprecation warning of localPosition accepted for thi
 
 #4164. Found in the cleanup review of RG16.16. S. Done 2026-12-13: the commented-out code of the access-function Jacobians of CObjectFFRFreducedOrder.cpp removed; solver.md says that ObjectFFRFreducedOrder runs with the explicit Lie group integration on NodeRigidBodyRotVecLG, tested in ffrfGeometricStiffeningTest.py (7); Holzinger et al. cited as Multibody System Dynamics 68 (2026) everywhere; the header line of FEMredesign.md was already gone. [log](exudynRevisionLog1.15.md#rg1-9-32)
 
-#### **OPEN_RG1.9.33** An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open (#4165)
+#### **CLOSED_RG1.9.33** An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open (#4165)
 
 #4165. Found in the cleanup review of RG16.16. M.
+
+Done 2026-12-14: internals/reducedStiffening.md (the files, the geometric and the parametric stiffening, the force and Jacobian of ObjectFFRFreducedOrder, the reduced Campbell diagram, decisions, tests); FEMredesign.md section 5 reduced to the open points (P9 accelerations, the R4 test variants, a new stiffness matrix not clearing the stiffening, P17), R0-R6 kept as names. [log](exudynRevisionLog1.15.md#rg1-9-33)
 
 #### **CLOSED_RG1.9.34** The ROS 2 design notes into the internals: internals/ros2.md (#4166)
 
@@ -369,6 +371,10 @@ Done 2026-12-14: the two design notes deleted; their facts in internals/solidEle
 #### **OPEN_RG1.9.39** _solidElementPoints from exudyn.cFEM, builtTypes renamed (#4176)
 
 #4176. Proposed by the cleanup review of RG15. S.
+
+#### **OPEN_RG1.9.40** A new stiffness matrix of a FEMmodel clears the mode basis and the stiffening data of the old one (#4198)
+
+#4198. Found in RG1.9.33. S.
 
 ### **OPEN_RG1.10** Before the transition: README.rst with the highlights of 1.15, those of 1.14 removed
 

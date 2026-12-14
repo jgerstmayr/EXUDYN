@@ -10419,3 +10419,37 @@ when run alone - it is in the list of models whose results depend on the BLAS of
 reference from venvExuP313), unrelated to this commit, which changes comments and documentation only; pytest about 2490 passed, 24 skipped, 1 failed: the same `ffrfRotorTwoDisksTest.py`, same value; `checkAll.py` only the known `solver.py __all__` order; a link check of the changed Markdown files found
 no broken relative link or `{doc}` target.
 - In the main session after the merge: the header of CMarkerNodesSurface.cpp said faces of 3 or 6 nodes, now 3, 4, 6 or 8 (found by the sub-agent). The failure of ffrfRotorTwoDisksTest.py in venvP311 is that of the numpy BLAS (the model is listed for it); it passes in venvExuP313.
+
+<a id="rg1-9-33"></a>
+### RG1.9.33 — An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open (2026-12-14, #4165)
+
+Done by a sub-agent in a worktree:
+- New page docs/dev/internals/reducedStiffening.md, every statement read against stiffening.py, CMS.py
+  (ComputeMassAndStiffnessMatrices with prestressState, ComputeCampbellDiagram, ObjectFFRFreducedOrderInterface,
+  _InertiaRelief, _FixedStaticResponse, _MatrixContainers), FEMcore.py (the modeBasis setter), nonlinear.py
+  (MeshEvaluator), analysis/rotordynamics.py (_MatrixModes), CObjectFFRFreducedOrder.cpp (ComputeODE2LHS,
+  ComputeJacobianODE2_ODE2, GetAvailableJacobians), checkPreAssembleConsistenciesObjects.cpp and the item definition:
+  the files; what the FFRF body has from the kinetic energy and what the stiffening adds; the geometric stiffening
+  matrices (the unit loads per load case, the support of the basis, the static responses, the central difference of
+  the MeshEvaluator tangents with its step, the projection, outsideBasis and its warning, the stored dict and the 6m x m
+  parameter); the parametric stiffening (Newton's method of the static states with continuation in Omega^2, the
+  global basis of basisFunction, the static states and their rotations added, the fit with Kbar_0 fixed, the
+  offsets); the force and the Jacobian chain of ObjectFFRFreducedOrder (C = df/domega, the blocks of q, of the rotation
+  parameters and their velocities, Euler parameters and Tait-Bryan angles), the Assemble checks; the reduced Campbell
+  diagram (the matrices of Omega^2 and Omega^2k); the decisions P6, P9, P12-P16, P18 with their reasons; the tests of
+  each part. Listed in internals/README.md (table and toctree); femPackage.md got the missing row of stiffening.py.
+- FEMredesign.md section 5 (from 285 to about 60 lines): R0-R6 kept as one line each (sections 6 to 8 cite them), the
+  physics of 5.1, the baseline of 5.2, the methods, interfaces and measurements of R0-R6 left (they are in the new page,
+  the manual FEMmodes.md and the log, anchors rg16-15-... and rg16-16-...); the open points: the accelerations (P9;
+  the matrices of angularAcceleration and acceleration are computed and stored but not passed to the object), the
+  variants of the R4 tests not built as planned (test 1 against ANCF left out; test 2 the reduced blade and the full
+  mesh with FrameMotion both against Hodges and Rutkowski, not against each other; test 5 as a time response, not as
+  two Campbell diagrams), a new stiffness matrix does not clear modeBasis nor the stiffening (open since RG16.15.2),
+  orthotropic bearings only at standstill (P17), beyond R6 the force of tier 4 (P18). The header says tier 3 is built,
+  the list of internals pages names the new page. No link into section 5 by anchor existed (git grep); section 6 not
+  touched.
+- Manual: nothing wrong found in FEMmodes.md (the stiffening section) and the item description; no change.
+- Gates (venvP314): build (the installed wheel was 1.14.386); regenerate clean after the commit - it also regenerated
+  the pages of drawingErrorMainThreadTest.py and raytracerUserFunctionErrorTest.py, whose watchdog change of 6563945b6
+  had not been regenerated; suite --parallel 613 and 134 pass; pytest exit 0; checkAll (the known solver.py order).
+- In the main session: the finding "a new stiffnessMatrix does not clear modeBasis and the stiffening" raised as #4198 (RG1.9.40).

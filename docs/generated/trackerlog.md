@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.393.dev1
+- Exudyn version = 1.14.394.dev1
 - last change = 2026-12-14
-- Number of issues = 4198
-- Number of resolved issues = 4146 (393 in current version)
+- Number of issues = 4199
+- Number of resolved issues = 4147 (394 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `FIX` `LOW EFF` `raised by: Claude-JG` A new stiffness matrix of a FEMmodel does not clear the mode basis and the stiffening data computed from the old one (#4198)
+  - description: Found in RG1.9.33 (2026-12-14), open since RG16.15.2: ComputeMassAndStiffnessMatrices or an assigned stiffness matrix leaves modeBasis, the geometric and parametric stiffening data and the hyper-reduction of the former matrices in place, so that they no longer belong to the matrices; clear them (or warn) when the matrices change, as a new modeBasis clears the stiffening. Plan step revision1.15 step RG1.9.40.
+  - date raised: 2026-12-14
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M10: the legacy renderer removed, cleanup review (#4197)
   - description: The legacy OpenGL 1.x code and EXUDYN\_MODERN\_RENDERER removed at the time decided in RG28.8, exudyn.special.renderer.useModern deprecated, the cleanup review of the group. docs/dev/design/modernRenderer.md sections 2, 7. Plan step revision1.15 step RG28.11.
   - date raised: 2026-12-14
@@ -12681,9 +12684,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-13
 - `DOCU` `LOW EFF` `raised by: Claude-JG` FEM texts: the unused verbose of the Ansys node readers, the Args of GetNodesOnCylinder and GetNodesOnCircle, the APDL note of ReadMatrixFromAnsysMMF, the count of spurious Hex20 modes (#4173)
   - description: Found in RG1.9.28 and the cleanup review of RG15 (2026-12-13): the verbose argument of ReadNodalCoordinatesFromAnsysTxt and FEMmodel.ReadNodalCoordinatesFromAnsys has no effect (documented as not used: remove or deprecate it); GetNodesOnCylinder and GetNodesOnCircle have no Args; the APDL note of ReadMatrixFromAnsysMMF is one run-on line on the generated page; the item page of ObjectSolidElement says Hex20 with its default rule keeps three to five spurious modes in a row, internals/solidTetrahedra.md 2 to 5 - settle by the log of RG15.8.15.
-  - date raised: 2026-12-13
-- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open (#4165)
-  - description: From the cleanup review of RG16.16 (2026-12-13): stiffening.py, the stiffening terms and the Jacobian of ObjectFFRFreducedOrder in C++, the reduced Campbell diagram, the parametric models, inside; the design note has largely served for tier 3, section 5 keeps only the open points (P9 accelerations, R4 test variants).
   - date raised: 2026-12-13
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeMassAndStiffnessMatrices(prestressState) computes a linear stiffness it discards (#4163)
   - description: From the cleanup review of RG16.16 (2026-12-13): with prestressState it assembles a system and calls ComputeLinearizedSystem for M and K, then replaces K by the tangent of the MeshEvaluator; only the mass matrix is needed there, which saves time on large meshes.
