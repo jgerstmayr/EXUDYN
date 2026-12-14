@@ -10369,3 +10369,53 @@ Done by a sub-agent in a worktree (branch `review15`, venvP313):
   #4177-#4186, with #4169-#4171 in RG27.1) and RG28 (modern renderer, M0-M10 as RG28.1-RG28.11, #4187-#4197). The
   design notes have a section on where the renderer can fail during the transition and its safeguards.
 - RG16.17.4 closed: #4104 resolved earlier, its remaining parts were RG16.17.4.1-3.
+
+<a id="rg1-9-37"></a>
+### RG1.9.37 — The design notes solidElements.md and surfacePressure.md into the internals (2026-12-14, #4174)
+
+Done by a sub-agent in a worktree: the two design notes of RG15.8 (`docs/dev/design/solidElements.md`, 171 lines) and
+RG15.10 (`docs/dev/design/surfacePressure.md`, 177 lines) were read statement by statement against the sources
+(`src/Solids/`, `CMarkerNodesSurface.cpp`, `CMarkerSuperElementSurface.cpp`, `CMarker.h`, `CLoad.cpp`,
+`CSystem.cpp`, `CSystemJacobians.cpp`, `checkPreAssembleConsistenciesMarkers.cpp`, `mesh.py`, `nonlinear.py`), the item
+pages (`ObjectSolidElement`, `LoadSurfacePressure`, `MarkerNodesSurface`) and the manual (`FEMsolids.md`, `FEM.md`).
+Most of them was already said: the rule table per type is on the item page of `ObjectSolidElement`, the zero-energy
+counts, the pyramid, the mixed meshes and the conformity measurements in section 10 of the internals, the FEMmodel
+functions (`GetSolidElementsByType`, `GetEmbeddedPoint`, `TieSurfaces` with its patch-test limit) in their docstrings
+and `FEM.md`, the modes, forces and Jacobians of the pressure on the item page of `LoadSurfacePressure` and in the
+manual section *Surface pressure*.
+
+- Taken over into `docs/dev/internals/solidElements.md` (renamed from `solidTetrahedra.md` by `git mv`; it covers all
+  seven types): section 5 rewritten as *The faces and the pressure on them* - the face table of the types and its
+  Python copy `_solidElementFaces`, what `SolidFaces.h` computes on faces of 3/4/6/8 nodes (`FaceShapeFunctions`,
+  `FaceMassMatrix`, `FacePressureForces` with the exactness of its rules), that the objects have no pressure parameters
+  and both surface markers call the one face integration; the load itself moved to `surfaces.md`. Section 10 gained
+  the decision *two single elements and one mesh object* (why `ObjectSolidElement` exists beside the mesh object, why
+  one `ObjectSolidFEM` of all types rather than one per type on shared nodes), that a history of `ObjectSolidElement`
+  is not built (it would need a data node and `dataNodeNumber`), and Hex8 locking with C3D8I and B-bar not built.
+  Section 1 no longer claims pressure faces of `ObjectSolidTetrahedron` (removed in RG15.10.4).
+- Taken over into `docs/dev/internals/surfaces.md`, new section 7 *The pressure on a surface*: the marker interface
+  (`GivesSurfacePressure`, `ComputeSurfacePressure`, the default refusing `MarkerRigidSurface` and
+  `MarkerShellSurface` at `Assemble`), `MarkerSuperElementSurface` through the access functions of its mesh nodes,
+  `MarkerNodesSurface` with indices into `nodeNumbers` (why) and no contact surface, the modes per body with the
+  reasons (BodyFixed refused where it would silently equal Reference), the branches of `ComputeODE2SingleLoad` and
+  `JacobianODE2Loads` (Reference skipped, Follower analytic $J_i^T K_{ij} J_j$, BodyFixed numerical), a table of the
+  decisions (load not object parameter; one pressure per load, no `patches`, the hydrostatic user function not built;
+  one face size per marker and why not -1 padding; quadrilaterals for the pressure only); the plates-and-beams follower
+  sentence moved here from the solid page; the pressure tests in section 9. Two rows in the file table. Sections 7-9
+  became 8-10 (`design/curveMarkers.md` cited section 9, updated).
+- Dropped: the state tables and the history of the sub-steps, section 1 of both notes (the code before the change),
+  the migration section, the build-list remark, the size estimate (already in section 10), the statement that
+  `GetLoadValues` gives the pressure times the load factor (the code and the test give the pressure itself), the
+  `exu.PressureMode` decision (on the item page), the old decision text "one `ObjectSolidFEM` per tetrahedral type and
+  an `ObjectSolidElement` per other element" (superseded by option (b), built in RG15.11).
+- Links: `solidTetrahedra` replaced by `solidElements` in 15 tracked files (ARCHITECTURE.md, internals/README.md
+  twice incl. the toctree, femPackage.md, materials.md, design/FEMredesign.md, design/materials.md, manual
+  FEMsolids.md, nonlinear.py comment, six `src/Solids/*.h` headers and `CMaterialSolid.h`); the README rows of both
+  internals pages updated. docs/revision, CHANGELOG.md, docs/generated and tools/issueTracker keep the old names.
+
+Gates (venvP311): build OK (88.6 s); `regenerate.py` a no-op after the commit; `runTestSuite.py --parallel` 612 of 613
+test models and 134 of 134 mini examples pass, `ffrfRotorTwoDisksTest.py` differs by -4.3e-13 (tolerance 5e-14) also
+when run alone - it is in the list of models whose results depend on the BLAS of numpy (numpy 2.4.6 in venvP311, the
+reference from venvExuP313), unrelated to this commit, which changes comments and documentation only; pytest about 2490 passed, 24 skipped, 1 failed: the same `ffrfRotorTwoDisksTest.py`, same value; `checkAll.py` only the known `solver.py __all__` order; a link check of the changed Markdown files found
+no broken relative link or `{doc}` target.
+- In the main session after the merge: the header of CMarkerNodesSurface.cpp said faces of 3 or 6 nodes, now 3, 4, 6 or 8 (found by the sub-agent). The failure of ffrfRotorTwoDisksTest.py in venvP311 is that of the numpy BLAS (the model is listed for it); it passes in venvExuP313.

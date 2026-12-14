@@ -1,5 +1,5 @@
 /** ***********************************************************************************************
-* @brief        implementation of MarkerNodesSurface: faces of 3 or 6 point nodes, for a pressure on them
+* @brief        implementation of MarkerNodesSurface: faces of 3, 4, 6 or 8 point nodes, for a pressure on them
 * @details      Details:
 *               - the faces are rows of indices into nodeNumbers, nodes of 3 position coordinates (NodePoint), so that
 *                 the coordinates of the marker are those of its nodes in their order, 3 per node
