@@ -162,6 +162,7 @@ The test models of [contact](https://github.com/jgerstmayr/EXUDYN/tree/master/py
 | {doc}`generalContactFrictionTests.py <generalContactFrictionTests>` | test friction of spheres and spheres-trigs |
 | {doc}`generalContactImplicit1.py <generalContactImplicit1>` | test implicit integration of contact with spheres and triangles, focus on normal contact |
 | {doc}`generalContactImplicit2.py <generalContactImplicit2>` | test implicit integration of contact with spheres and triangles, focus on normal contact |
+| {doc}`generalContactImplicitFrictionTest.py <generalContactImplicitFrictionTest>` | GeneralContact with dry friction, the implicit solvers against an explicit one: each model is solved with ... |
 | {doc}`generalContactSpheresTest.py <generalContactSpheresTest>` | test with parallel computation and particles |
 | {doc}`generalContactTriangleMomentumTest.py <generalContactTriangleMomentumTest>` | Momentum conservation of the sphere-triangle contact of GeneralContact (#2849): a free ball hits a free plate off its ... |
 | {doc}`hollowContactTest.py <hollowContactTest>` | The contact inside a hollow cylinder and a hollow cone (#3334), isHollowCylinder1 of ObjectContactCylinderCylinder and ... |

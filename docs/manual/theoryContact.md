@@ -1,13 +1,9 @@
 (seccontacttheory)=
 # Modeling of contact in Exudyn
 
-The `GeneralContact` module, see {ref}`sec-generalcontact`,  which is
+The `GeneralContact` module, see {ref}`sec-generalcontact`, provides a simple, efficient and versatile interface to a general contact module. The motivation for this module is based on the need for simple contact modeling in robotics, but also for the efficient modeling of beam-cylinder or beam-beam contact. `GeneralContact` does not provide contact between deformable meshes; the contact items on curves and surfaces do, see {ref}`sec-theory-curves` and {ref}`sec-theory-surfaces`.
 
-- **still under development, consider with care!**
-
-provides a simple, efficient and versatile interface to a general contact module. The motivation for this module is based on the need for simple contact modeling in robotics, but also for the efficient modeling of beam-cylinder or beam-beam contact. `GeneralContact` does not provide contact between deformable meshes; the contact items on curves and surfaces do, see {ref}`sec-theory-curves` and {ref}`sec-theory-surfaces`.
-
-Note that there are currently only simplistic contact models, such as linear contact and simple damping, which are not representing realistic Hertzian contact (which will be implemented in near future). Furthermore, read the notes in `GeneralContact` carefully, how stiffness and damping is realized -- e.g., stiffness may be a serial spring against the other object, while damping is implemented as parallel damper.
+`GeneralContact` uses a linear contact law with linear damping; a nonlinear law, Hertzian with `contactStiffnessExponent` = 1.5, and impact models with a restitution coefficient are available with the contact items between primitive shapes, see {ref}`sec-contact-primitives`. Furthermore, read the notes in `GeneralContact` carefully, how stiffness and damping is realized -- e.g., stiffness may be a serial spring against the other object, while damping is implemented as parallel damper.
 
 (fig-available-contact)=
 ```{figure} /docs/figures/contactAvailable.*
@@ -76,7 +72,7 @@ $$ (eq-generalcontactregularizedfriction)
 The contact model between two spheres follows a penalty formulation, using a spring and optional damper to model the contact.
 Currently, only linear springs are utilized, however, the user is free to modify the equations in the code to model any nonlinear case as well.
 The equations for sphere-sphere contact in contact normal direction are very similar to the `ObjectConnectorSpringDamper`, see {ref}`sec-item-objectconnectorspringdamper`.
-Every sphere is attached to a position-based marker  (which can be attached itself to position nodes, rigid body nodes, point masses, rigid bodies as well as flexible bodies. NOTE, that in case of implicit integration, flexible bodies are not fully implemented!).
+Every sphere is attached to a position-based marker (which can be attached itself to position nodes, rigid body nodes, point masses, rigid bodies as well as flexible bodies, with explicit and implicit solvers). A sphere on a marker without orientation does not rotate; with friction, `Assemble` warns about it.
 In C++, the sphere attached to marker 0 is denoted as `sphereI` and
 the sphere attached to marker 1 is denoted as `sphereJ`.
 Input parameters for this contact model are
@@ -788,7 +784,7 @@ number and the Stribeck curve in the scopes.
 
  If contact is active, we have two relative axial reference coordinates $s_0$ and $s_1$, which define start and end location at the beam, for which the span in between intersects with the circle, see {numref}`fig-contact-ancf2dcircle`.
 The intersection points are either computed based on the exact 6th order polynomial equations or using a set of linear segments for interpolation.
-In this model, due to the active set strategy, the reference coordinates spanning $[s_0,\, s_1]$ are kept fixed, even though that they would change during Newton iterations.
+In this model, due to the active set strategy, the reference coordinates spanning $[s_0,\, s_1]$ are kept fixed, even though that they would change during Newton iterations. With friction, the implicit solvers need a large `frictionProportionalZone` (e.g. 0.1 m/s): with smaller values their Newton method may not converge where a circle changes from sliding to rolling on the cable.
 
 (fig-contact-ancf2dcircle)=
 ```{figure} /docs/figures/generalContactANCF2Dcircle.*
