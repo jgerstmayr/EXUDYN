@@ -2,10 +2,14 @@
   "number": 4181,
   "title": "Input per view: an InputController with a key table, ViewInput per view, SelectionState",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "key_callback split into a table of key bindings (also the source of keyBindings.md), the mouse state per view so that a drag in one view does not change the mode of another, highlight and status message process-wide. docs/dev/design/rendererRefactoring.md section 4.2. Plan step revision1.15 step RG27.5.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 15:08",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The keys of the render window are a table of bindings in the C++ (GlfwClientInput.cpp) instead of a chain of key tests, the mouse state is per view window, and the generator of the key bindings pages compares the table with the documented bindings; CTRL+N shows the nodes when it shows their numbers, as the other keys of this kind do.",
+  "resolvedInVersion": "1.14.420"
 }

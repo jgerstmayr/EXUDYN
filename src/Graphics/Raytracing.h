@@ -424,7 +424,7 @@ public:
 	//! render view with viewID;
 	//! either draw into existing GlfwClient window or store image in VisualizationSystemContainer
 	void SoftwareRenderer(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainerInit, 
-		const RenderStateMachine& stateMachine, bool storeImage=false, bool isCalledFromMainThread=false);
+		const ViewInput& input, const SelectionState& selection, bool storeImage=false, bool isCalledFromMainThread=false);
 
 	//! the sensor traces of visualizationSettings.sensors.traces as lines - position trace, vectors and triads -, global,
 	//! each with the itemID of the sensor that drew it; the OpenGL renderer, the raytracer and GetGraphicsData use the same lines (#2877, #4142)

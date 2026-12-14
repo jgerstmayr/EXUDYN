@@ -123,40 +123,30 @@ RendererService rendererService;
 RendererService::RendererService()
 {
 	renderViews.SetService(this); //the views find their renderer by it, the callbacks their view
-	ResetStateMachine();
+	ResetInput();
 };
 
 
-void RendererService::ResetStateMachine()
+void RendererService::ResetInput()
 {
-	stateMachine.Reset();
+	for (Index viewID = 0; viewID < renderViews.NumberOfViews(); viewID++) { renderViews.View(viewID).input.Reset(); }
+	selection.Reset();
 }
 
 //! add status message, e.g., if button is pressed
 void RendererService::ShowMessage(const STDstring& str, Real timeout)
 {
 	EXUstd::WaitAndLockSemaphore(showMessageSemaphore); 
-	stateMachine.rendererMessage = str;
+	selection.rendererMessage = str;
 	if (timeout != 0)
 	{
-		stateMachine.renderMessageTimeout = EXUstd::GetTimeInSeconds() + timeout;
+		selection.renderMessageTimeout = EXUstd::GetTimeInSeconds() + timeout;
 	}
 	else
 	{
-		stateMachine.renderMessageTimeout = 0;
+		selection.renderMessageTimeout = 0;
 	}
 	EXUstd::ReleaseSemaphore(showMessageSemaphore); 
-}
-
-//! the quit of Q (stop the simulation) or ESCAPE (also close the renderer) (#3772)
-void RendererService::QuitFromKey(bool escape)
-{
-	basicVisualizationSystemContainer->StopSimulation();		//stop solver if running
-	if (escape) //escape does more than Q
-	{
-		basicVisualizationSystemContainer->ForceQuitSimulation();	//if solver is not running, also tell that it shall be shut down if started
-		stopRenderer = true;
-	}
 }
 
 //! called when according key has been pressed to close window, etc.
@@ -203,586 +193,6 @@ void RendererService::OnContentScale(GLFWwindow* window, float xscale, float ysc
 }
 
 
-void RendererService::OnKey(GLFWwindow* window, int key, int scancode, int action, int mods)
-{
-	Index viewID = ViewWindow::Of(window).ViewID();
-	RenderState* state = renderViews.State(viewID);
-	VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
-
-	if (PyGetRendererCallbackLock()) { return; }
-	SetCallBackRefreshSignal();
-
-	const Real timeoutShowItem = 2; //seconds
-
-	//Q does not close the window, but stops simulation! ESCAPE stops renderer
-	if ((key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) ||
-        (key == GLFW_KEY_Q && action == GLFW_PRESS && mods == 0))
-	{
-		if (viewID == mainViewID)
-		{
-			bool escape = (key == GLFW_KEY_ESCAPE);
-			//check long-time runs as key affects all windows (in fact the simulation); the question is about stopping
-			//a running simulation, so it is not asked when none runs (#3779):
-			if ((EXUstd::GetTimeInSeconds() - rendererStartTime > visSettings->general.reallyQuitTimeLimit) &&
-				basicVisualizationSystemContainer->SimulationIsRunning())
-			{
-				//the question is queued and answered in the Python thread, which quits on Yes (QuitFromKey); the key
-				//callback does not wait for it: a tkinter dialog opened inside the key event of GLFW took over the text
-				//input of the window on macOS, and the next key crashed in Tk after the dialog was gone (#3772);
-				//a second key within 2 s quits without the question, also without tkinter
-				if (EXUstd::GetTimeInSeconds() - lastTryCloseWindow > 2 && !PyGetRendererPythonCommandLock()) //not while a dialog is open
-				{
-					lastTryCloseWindow = EXUstd::GetTimeInSeconds();
-					ShowMessage("To really quit, answer the question, or press Q or Escape a second time", 8);
-					UpdateGraphicsDataNow();
-					PyQueuePythonProcess(ProcessID::AskYesNo, escape ? 1 : 0);
-					return; //don't process keys or call user function
-				}
-			}
-			QuitFromKey(escape);
-			if (escape) { return; } //don't process keys or call user function
-		}
-		else
-		{
-			glfwSetWindowShouldClose(window, GL_TRUE); //notify that window shall be closed for this view; same as closing window itself
-			return; //don't process keys or call user function for this window
-		}
-	}
-
-	//switch ignore keys functionality
-	if (key == GLFW_KEY_F2 && action == GLFW_PRESS && mods == 0)
-	{
-		visSettings->interactive.ignoreKeys = !visSettings->interactive.ignoreKeys;
-		ShowMessage("ignore keys mode switched " + OnOffFromBool(visSettings->interactive.ignoreKeys), timeoutShowItem);
-		UpdateGraphicsDataNow(); //a redraw, so that the message is shown (#2877)
-	}
-
-	//do this first, as key may still have time to complete action
-	if (visSettings->interactive.ignoreKeys)
-	{
-		//keyPressUserFunction uses the pybind interface and thus causes crashes when set or copied (Python thread!):
-		PyQueueKeyPressed(key, action, mods); //call python user function
-	}
-
-	//+++++++++++++++++++++++++++++++++++++++++++++
-	//check if regular keys are ignored:
-	if (!visSettings->interactive.ignoreKeys)
-	{
-		//keycode to continue paused simulation or to pause:
-		if (((key == GLFW_KEY_SPACE && action == GLFW_PRESS) ||
-			(key == GLFW_KEY_SPACE && action == GLFW_REPEAT)) && mods == 0) //changed shift to repeat 
-		{
-            if (visSettings->interactive.advanced.pauseWithSpacebar)
-            {
-                ShowMessage("SPACE pressed: switch pause on/off", timeoutShowItem);
-                basicVisualizationSystemContainer->SwitchPauseSimulation();
-            }
-            else //only continue, but no pause:
-            {
-                basicVisualizationSystemContainer->ContinueSimulation();
-            }
-        }
-
-		//switch show mouse coordinates
-		if (key == GLFW_KEY_F3 && action == GLFW_PRESS && mods == 0)
-		{
-			settingsView.window.showMouseCoordinates = !settingsView.window.showMouseCoordinates;
-			stateMachine.rendererMessage = "";
-		}
-		//switch the ruler (#2244)
-		if (key == GLFW_KEY_F5 && action == GLFW_PRESS && mods == 0)
-		{
-			settingsView.window.showRuler = !settingsView.window.showRuler;
-		}
-		if (key == GLFW_KEY_F3 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-		{
-			settingsView.window.showRenderStateInfo = !settingsView.window.showRenderStateInfo;
-
-			if (settingsView.window.showRenderStateInfo) //if switched on:
-			{
-				//without trackMarker, as user wants to know how to set view relative to marker
-				Float3 translationMV = state->GetTranslationF();
-
-				STDstring str = "Set current view: SC.renderer.SetModelView(zoom=" + EXUstd::ToString(state->zoom, 7) + ",rotationVector=";
-				//without trackMarker, as user wants to know how to set view relative to marker
-				str += EXUstd::ToString(state->GetRotationVector(basicVisualizationSystemContainer, settingsView, false), 7) + ",centerPoint=";
-				str += EXUstd::ToString(translationMV, 7) + ")";
-				PrintDelayed(str);
-			}
-			stateMachine.rendererMessage = "";
-		}
-		if (key == GLFW_KEY_R && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-		{
-			settingsView.camera.useRaytracer = !settingsView.camera.useRaytracer;
-			ShowMessage(STDstring("CTRL-R pressed: switched raytracing ")+OnOffFromBool(settingsView.camera.useRaytracer)+" for view "+EXUstd::ToString(viewID),
-				timeoutShowItem);
-		}
-		if (key == GLFW_KEY_R && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->interactive.autoRotateModelView = !visSettings->interactive.autoRotateModelView;
-			ShowMessage(STDstring("autorotation ") + OnOffFromBool(visSettings->interactive.autoRotateModelView),
-				timeoutShowItem);
-		}
-
-		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++
-		//process keys for showing nodes, bodies, ...
-		if (key == GLFW_KEY_N && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->nodes.show = !visSettings->nodes.show; UpdateGraphicsDataNow();
-			ShowMessage("show nodes: "+ OnOffFromBool(visSettings->nodes.show), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_B && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->bodies.show = !visSettings->bodies.show; UpdateGraphicsDataNow();
-			ShowMessage("show bodies: " + OnOffFromBool(visSettings->bodies.show), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_C && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->connectors.show = !visSettings->connectors.show; UpdateGraphicsDataNow();
-			ShowMessage("show connectors: " + OnOffFromBool(visSettings->connectors.show), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_M && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->markers.show = !visSettings->markers.show; UpdateGraphicsDataNow();
-			ShowMessage("show markers: " + OnOffFromBool(visSettings->markers.show), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_L && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->loads.show = !visSettings->loads.show; UpdateGraphicsDataNow();
-			ShowMessage("show loads: " + OnOffFromBool(visSettings->loads.show), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_S && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->sensors.show = !visSettings->sensors.show; UpdateGraphicsDataNow();
-			ShowMessage("show sensors: " + OnOffFromBool(visSettings->sensors.show), timeoutShowItem);
-		}
-		//show node, object, ... numbers:
-		if (key == GLFW_KEY_N && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-		{
-			visSettings->nodes.showNumbers = !visSettings->nodes.showNumbers; UpdateGraphicsDataNow();
-			if (visSettings->nodes.showNumbers) { visSettings->nodes.showNumbers = true; }
-			ShowMessage("show node numbers: " + OnOffFromBool(visSettings->nodes.showNumbers), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_B && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-		{
-			visSettings->bodies.showNumbers = !visSettings->bodies.showNumbers; UpdateGraphicsDataNow();
-			if (visSettings->bodies.showNumbers) { visSettings->bodies.show = true; }
-			ShowMessage("show body numbers: " + OnOffFromBool(visSettings->bodies.showNumbers), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_C && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-		{
-			visSettings->connectors.showNumbers = !visSettings->connectors.showNumbers; UpdateGraphicsDataNow();
-			if (visSettings->connectors.showNumbers) { visSettings->connectors.show = true; }
-			ShowMessage("show connector numbers: " + OnOffFromBool(visSettings->connectors.showNumbers), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_M && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-		{
-			visSettings->markers.showNumbers = !visSettings->markers.showNumbers; UpdateGraphicsDataNow();
-			if (visSettings->markers.showNumbers) { visSettings->markers.show = true; }
-			ShowMessage("show markers numbers: " + OnOffFromBool(visSettings->markers.showNumbers), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_L && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-		{
-			visSettings->loads.showNumbers = !visSettings->loads.showNumbers; UpdateGraphicsDataNow();
-			if (visSettings->loads.showNumbers) { visSettings->loads.show = true; }
-			ShowMessage("show loads numbers: " + OnOffFromBool(visSettings->loads.showNumbers), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_S && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-		{
-			visSettings->sensors.showNumbers = !visSettings->sensors.showNumbers; UpdateGraphicsDataNow();
-			if (visSettings->sensors.showNumbers) { visSettings->sensors.show = true; }
-			ShowMessage("show sensor numbers: " + OnOffFromBool(visSettings->sensors.showNumbers), timeoutShowItem);
-		}
-		if (key == GLFW_KEY_T && action == GLFW_PRESS && mods == 0)
-		{
-			//switch between faces transparent + edges / faces transparent / only face edges / full faces with edges / only faces
-			if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
-			{
-				settingsView.scene.facesTransparent = false;
-				settingsView.scene.showFaces = true;
-				settingsView.scene.showFaceEdges = false;
-				settingsView.scene.showMeshFaces = true;
-				settingsView.scene.showMeshEdges = false;
-			}
-			else if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && !settingsView.scene.showMeshEdges)
-			{
-				settingsView.scene.facesTransparent = true;
-				settingsView.scene.showFaces = true;
-				settingsView.scene.showFaceEdges = true;
-				settingsView.scene.showMeshFaces = true;
-				settingsView.scene.showMeshEdges = true;
-			}
-			else if (settingsView.scene.facesTransparent && settingsView.scene.showFaces && settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
-			{
-				settingsView.scene.facesTransparent = true;
-				settingsView.scene.showFaces = true;
-				settingsView.scene.showFaceEdges = false;
-				settingsView.scene.showMeshFaces = true;
-				settingsView.scene.showMeshEdges = true;
-			}
-			else if (settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
-			{
-				settingsView.scene.facesTransparent = false;
-				settingsView.scene.showFaces = true;
-				settingsView.scene.showFaceEdges = true;
-				settingsView.scene.showMeshFaces = true;
-				settingsView.scene.showMeshEdges = true;
-			}
-			else if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
-			{
-				settingsView.scene.facesTransparent = false;
-				settingsView.scene.showFaces = false;
-				settingsView.scene.showFaceEdges = true;
-				settingsView.scene.showMeshFaces = false;
-				settingsView.scene.showMeshEdges = true;
-			}
-			else if (!settingsView.scene.facesTransparent && !settingsView.scene.showFaces && settingsView.scene.showFaceEdges && !settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
-			{
-				settingsView.scene.facesTransparent = false;
-				settingsView.scene.showFaces = false;
-				settingsView.scene.showFaceEdges = true;
-				settingsView.scene.showMeshFaces = true;
-				settingsView.scene.showMeshEdges = true;
-			}
-			else
-			{
-				settingsView.scene.facesTransparent = false;
-				settingsView.scene.showFaces = true;
-				settingsView.scene.showFaceEdges = false;
-				settingsView.scene.showMeshFaces = true;
-				settingsView.scene.showMeshEdges = true;
-			}
-			
-			UpdateGraphicsDataNow();
-			ShowMessage("faces transparent=" + OnOffFromBool(settingsView.scene.facesTransparent) +
-				", faces=" + OnOffFromBool(settingsView.scene.showFaces) +
-				", face edges=" + OnOffFromBool(settingsView.scene.showFaceEdges) +
-				", mesh faces=" + OnOffFromBool(settingsView.scene.showMeshFaces) +
-				", mesh edges=" + OnOffFromBool(settingsView.scene.showMeshEdges)
-				, timeoutShowItem);
-		}
-		if (key == GLFW_KEY_X && action == GLFW_PRESS && mods == 0)
-		{
-			if (PyGetRendererPythonCommandLock())
-			{
-				ShowMessage("execute command not possible; other dialog already running", 5);
-			}
-			else
-			{
-				ShowMessage("execute command ... (see other window)", 2);
-				UpdateGraphicsDataNow();
-				Render(window);
-				//queue process and execute as soon as possible in Python (main) thread
-				PySetRendererMultiThreadedDialogs(visSettings->dialogs.multiThreadedDialogs);
-				PyQueuePythonProcess(ProcessID::ShowPythonCommandDialog);
-			}
-		}
-		//visualization settings dialog
-		if (key == GLFW_KEY_V && action == GLFW_PRESS && mods == 0) { OpenVisualizationSettingsDialog(window, -1); }
-
-		//add further view, if available:
-		if (key == GLFW_KEY_V && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-		{
-			for (Index viewID = 1; viewID < renderViews.NumberOfViews(); viewID++)
-			{
-				if (!renderViews.IsValidWindow(viewID))
-				{
-					renderViews.SetWindowShouldBeCreated(viewID, true);
-					PrintDelayed(STDstring("Creating window for view " + EXUstd::ToString(viewID)));
-					break;
-				}
-			}
-		}
-		//help key
-		if (key == GLFW_KEY_H && action == GLFW_PRESS && mods == 0)
-		{
-			if (PyGetRendererPythonCommandLock())
-			{
-				ShowMessage("show help information not possible; other dialog already running", 5);
-			}
-			else
-			{
-				ShowMessage("show help information (see other window)", 2);
-				UpdateGraphicsDataNow();
-				Render(window);
-				//queue process and execute as soon as possible in Python (main) thread
-				PySetRendererMultiThreadedDialogs(visSettings->dialogs.multiThreadedDialogs);
-				PyQueuePythonProcess(ProcessID::ShowHelpDialog);
-			}
-		}
-
-		//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-		//visualization update keys:
-		if (key == GLFW_KEY_1 && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->general.graphicsUpdateInterval = 0.02f;
-			ShowMessage("Visualization update: 20ms", timeoutShowItem);
-		}
-
-		if (key == GLFW_KEY_2 && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->general.graphicsUpdateInterval = 0.1f;
-			ShowMessage("Visualization update: 100ms", timeoutShowItem);
-		}
-
-		if (key == GLFW_KEY_3 && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->general.graphicsUpdateInterval = 0.5f;
-			ShowMessage("Visualization update: 0.5s", timeoutShowItem);
-		}
-
-		if (key == GLFW_KEY_4 && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->general.graphicsUpdateInterval = 2.f;
-			ShowMessage("Visualization update: 2s", timeoutShowItem);
-		}
-
-		if (key == GLFW_KEY_5 && action == GLFW_PRESS && mods == 0)
-		{
-			visSettings->general.graphicsUpdateInterval = 100.f;
-			ShowMessage("Visualization update: 100s", timeoutShowItem);
-		}
-
-
-		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-		// operations that change zoom, rotation, view:
-		// process keys for move, rotate, zoom
-		if (!settingsView.window.lockModelView)
-		{
-			HomogeneousTransformationF previousModelView;
-			previousModelView.SetHT44(state->modelRotation.GetTransposed());
-			HomogeneousTransformationF newModelView = previousModelView;
-			HomogeneousTransformationF tempRot;
-
-			bool keyPressed = false;
-
-			float rotStep = visSettings->interactive.advanced.keypressRotationStep; //degrees
-			float transStep = visSettings->interactive.advanced.keypressTranslationStep * state->zoom; //degrees
-			if ((mods & GLFW_MOD_CONTROL) != 0) //only for rotStep and transStep
-			{
-				rotStep *= 0.1f;
-				transStep *= 0.1f;
-			}
-
-			float zoomStep = visSettings->interactive.advanced.zoomStepFactor;
-			Float3 incRot({ 0.f,0.f,0.f });
-			bool hasShift = (mods & GLFW_MOD_SHIFT) != 0;
-			bool hasAlt = (mods & GLFW_MOD_ALT) != 0;
-
-			if (key == GLFW_KEY_KP_2 && (action == GLFW_PRESS || action == GLFW_REPEAT) && (mods == 0 || mods == GLFW_MOD_CONTROL)) { incRot[0] = rotStep; keyPressed=true;}
-			if (key == GLFW_KEY_KP_8 && (action == GLFW_PRESS || action == GLFW_REPEAT) && (mods == 0 || mods == GLFW_MOD_CONTROL)) { incRot[0] = -rotStep; keyPressed=true;}
-			if (key == GLFW_KEY_KP_4 && (action == GLFW_PRESS || action == GLFW_REPEAT) && (mods == 0 || mods == GLFW_MOD_CONTROL)) { incRot[1] = rotStep; keyPressed=true;}
-			if (key == GLFW_KEY_KP_6 && (action == GLFW_PRESS || action == GLFW_REPEAT) && (mods == 0 || mods == GLFW_MOD_CONTROL)) { incRot[1] = -rotStep; keyPressed=true;}
-			if (key == GLFW_KEY_KP_7 && (action == GLFW_PRESS || action == GLFW_REPEAT) && (mods == 0 || mods == GLFW_MOD_CONTROL)) { incRot[2] = rotStep; keyPressed=true;}
-			if (key == GLFW_KEY_KP_9 && (action == GLFW_PRESS || action == GLFW_REPEAT) && (mods == 0 || mods == GLFW_MOD_CONTROL)) { incRot[2] = -rotStep; keyPressed=true;}
-
-			if (hasShift && key == GLFW_KEY_UP && (action == GLFW_PRESS || action == GLFW_REPEAT)) { incRot[0] = rotStep; keyPressed=true;}
-			if (hasShift && key == GLFW_KEY_DOWN && (action == GLFW_PRESS || action == GLFW_REPEAT)) { incRot[0] = -rotStep; keyPressed=true;}
-			if (hasShift && key == GLFW_KEY_LEFT && (action == GLFW_PRESS || action == GLFW_REPEAT)) { incRot[1] = rotStep; keyPressed=true;}
-			if (hasShift && key == GLFW_KEY_RIGHT && (action == GLFW_PRESS || action == GLFW_REPEAT)) { incRot[1] = -rotStep; keyPressed=true;}
-			if (hasAlt && key == GLFW_KEY_LEFT && (action == GLFW_PRESS || action == GLFW_REPEAT)) { incRot[2] = rotStep; keyPressed=true;}
-			if (hasAlt && key == GLFW_KEY_RIGHT && (action == GLFW_PRESS || action == GLFW_REPEAT)) { incRot[2] = -rotStep; keyPressed=true;}
-
-			if (incRot[0] + incRot[1] + incRot[2] != 0.f)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF * incRot);
-				newModelView = newModelView*previousModelView; //first multiply with newModelView to keep key-rotations aligned with screen axes
-			}
-
-			//change view:
-			if (key == GLFW_KEY_1 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-			{
-				newModelView.SetIdentity();
-
-				ShowMessage("View 1: 1-2-plane", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_2 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF * Float3({-90,0,0}));
-				ShowMessage("View 2: 1-3-plane", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_3 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0,-90,0 }));
-				tempRot.SetRotation(EXUstd::degree2radF * Float3({ -90,0,0 }));
-				newModelView = newModelView * tempRot;
-				ShowMessage("View 3: 2-3-plane", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_1 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0, 180 ,0 }));
-				ShowMessage("View 1: 1-2-plane mirrored about vertical axis", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_2 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF * Float3({ -90,0,0 }));
-				tempRot.SetRotation(EXUstd::degree2radF * Float3({ 0,0,180 }));
-				newModelView = newModelView * tempRot;
-				ShowMessage("View 2: 1-3-plane mirrored about vertical axis", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_3 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0,-90,0 }));
-				tempRot.SetRotation(EXUstd::degree2radF * Float3({ -90,0,0 }));
-				newModelView = newModelView * tempRot;
-				tempRot.SetRotation(EXUstd::degree2radF * Float3({ 0,0,180 }));
-				newModelView = newModelView * tempRot;
-				ShowMessage("View 3: 2-3-plane mirrored about vertical axis", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			//second group of views:
-			if (key == GLFW_KEY_4 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0,180,0 }));
-				tempRot.SetRotation(EXUstd::degree2radF * Float3({ 0,0,90 }));
-				newModelView = newModelView * tempRot;
-
-				ShowMessage("View 4: 2-1-plane", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_5 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0,90.f,0 }));
-				tempRot.SetRotation(EXUstd::degree2radF* Float3({ 0,0,90.f }));
-				newModelView = newModelView * tempRot;
-
-				ShowMessage("View 5: 3-1-plane", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_6 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF* Float3({ 0, 90 ,0 }));
-
-				ShowMessage("View 6: 3-2-plane", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_4 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF* Float3({ 0, 0, 90 }));
-
-				ShowMessage("View 4: 2-1-plane mirrored about vertical axis", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_5 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF* Float3({ -90,0,0 }));
-				tempRot.SetRotation(EXUstd::degree2radF* Float3({ 0,-90,0 }));
-				newModelView = newModelView * tempRot;
-
-				ShowMessage("View 5: 3-1-plane mirrored about vertical axis", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_6 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
-			{
-				newModelView.SetRotation(EXUstd::degree2radF* Float3({ 0, -90 ,0 }));
-
-				ShowMessage("View 6: 3-2-plane mirrored about vertical axis", timeoutShowItem);
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_7 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
-			{
-				newModelView.SetRotation((52 * EXUstd::degree2radF) * Float3({ -0.82f, 0.25f, 0.51487863f }));
-
-				ShowMessage("View 7: 3D view 1", timeoutShowItem);
-				keyPressed = true;
-			}
-			//++++++++++++++++++++++++
-			//now update rotations in modelRotation:
-			state->modelRotation = newModelView.GetHT44().GetTransposed();
-			//update centerPoint accordingly (looks like rotation around rotationCenterPoint):
-			state->CenterPointUpdateFromRotationChange(previousModelView.GetRotation(), newModelView.GetRotation(), false);//false=use row-major
-
-			//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-			if (!hasShift && !hasAlt && key == GLFW_KEY_UP && (action == GLFW_PRESS || action == GLFW_REPEAT)) { state->centerPoint[1] -= transStep; keyPressed=true;}
-			if (!hasShift && !hasAlt && key == GLFW_KEY_DOWN && (action == GLFW_PRESS || action == GLFW_REPEAT)) { state->centerPoint[1] += transStep; keyPressed=true;}
-			if (!hasShift && !hasAlt && key == GLFW_KEY_LEFT && (action == GLFW_PRESS || action == GLFW_REPEAT)) { state->centerPoint[0] += transStep; keyPressed=true;}
-			if (!hasShift && !hasAlt && key == GLFW_KEY_RIGHT && (action == GLFW_PRESS || action == GLFW_REPEAT)) { state->centerPoint[0] -= transStep; keyPressed=true;}
-
-			if ((key == GLFW_KEY_KP_SUBTRACT || key == GLFW_KEY_COMMA) && (action == GLFW_PRESS || action == GLFW_REPEAT) && (mods == 0 || mods == GLFW_MOD_CONTROL))
-			{
-				if (mods == GLFW_MOD_CONTROL)
-				{
-					state->zoom *= pow(zoomStep, 0.1f);
-				} //small zoom step
-				else { state->zoom *= zoomStep; }
-				keyPressed = true;
-			}
-			if ((key == GLFW_KEY_KP_ADD || key == GLFW_KEY_PERIOD) && (action == GLFW_PRESS || action == GLFW_REPEAT) && (mods == 0 || mods == GLFW_MOD_CONTROL))
-			{
-				if (mods == GLFW_MOD_CONTROL && zoomStep > 0)
-				{
-					state->zoom /= pow(zoomStep, 0.1f);
-				} //small zoom step
-				else { state->zoom /= zoomStep; }
-				keyPressed = true;
-			}
-
-			if (key == GLFW_KEY_A && action == GLFW_PRESS && mods == 0)
-			{
-				ZoomAll(viewID);
-				keyPressed = true;
-			}
-			if (key == GLFW_KEY_A && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL) //zoom to the selected item (#3027)
-			{
-				if (state->mouseSelectionItemType != ItemType::_None && state->mouseSelectionItemID != EXUstd::InvalidIndex)
-				{
-					ZoomToItem(viewID, Index2ItemID(state->mouseSelectionItemID, state->mouseSelectionItemType, state->mouseSelectionMbsNumber));
-				}
-				else { ShowMessage("CTRL+A zooms to the selected item: select one by a double click with the left mouse button first", 3); }
-				keyPressed = true;
-			}
-			if (key == GLFW_KEY_O && action == GLFW_PRESS && mods == 0)
-			{
-				const float* A = state->modelRotation.GetDataPointer();
-				Matrix3DF rotationMV(3, 3, { A[0], A[1], A[2],  A[4], A[5], A[6],  A[8], A[9], A[10] });
-
-				//we only update rotation center in sceen plane, but keep "Z" coordinate unchanged
-				Float3 oldRotationCenterProjected = state->rotationCenterPoint * rotationMV;
-				oldRotationCenterProjected[0] = 0; //this part is updated!
-				oldRotationCenterProjected[1] = 0; //this part is updated!
-				state->rotationCenterPoint = rotationMV * (state->centerPoint + oldRotationCenterProjected);
-
-				Index precision = visSettings->general.rendererPrecision;
-				ShowMessage(STDstring("Set rotationCenterPoint to current center: p=[")+
-					EXUstd::Num2String(state->rotationCenterPoint[0], precision) + "," +
-					EXUstd::Num2String(state->rotationCenterPoint[1], precision) + "," +
-					EXUstd::Num2String(state->rotationCenterPoint[2], precision) +
-					"]", timeoutShowItem);
-				keyPressed = true;
-			}
-			if (keyPressed) //do not show mouse coordinates/last point; it is invalid
-			{ 
-				stateMachine.hasLastMousePressed = 0; 
-				if (settingsView.window.showMouseCoordinates)
-				{
-					ShowMessage("show mouse coordinates turned of due to change of view", timeoutShowItem);
-				}
-				settingsView.window.showMouseCoordinates = false;
-			} 
-		}
-		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	}
-}
-
 //! Zoom all for OpenGL renderer
 void RendererService::ZoomAll(Index viewID, bool updateGraphicsData, bool computeMaxScene, bool render)
 {
@@ -793,7 +203,7 @@ void RendererService::ZoomAll(Index viewID, bool updateGraphicsData, bool comput
 	{ 
 		state->ComputeMaxSceneSize(*visSettings, graphicsDataList, basicVisualizationSystemContainer, viewID);
 	}
-	stateMachine.hasLastMousePressed = 0;
+	renderViews.View(viewID).input.hasLastMousePressed = 0;
 	state->ComputeZoomAll(*visSettings, basicVisualizationSystemContainer, viewID);
 
 	//a view enabled without a window (the raytracer of renderer.EnableView(viewID, createWindow=False)) is zoomed, not drawn (#4015)
@@ -803,296 +213,11 @@ void RendererService::ZoomAll(Index viewID, bool updateGraphicsData, bool comput
 void RendererService::ZoomToItem(Index viewID, Index itemID)
 {
 	RenderState* state = renderViews.State(viewID);
-	stateMachine.hasLastMousePressed = 0;
+	renderViews.View(viewID).input.hasLastMousePressed = 0;
 	if (!state->ComputeZoomToItem(*visSettings, graphicsDataList, basicVisualizationSystemContainer, viewID, itemID))
 	{
 		ShowMessage("zoom to item: the item draws nothing", 3);
 	}
-}
-
-void RendererService::OnScroll(GLFWwindow* window, double xoffset, double yoffset)
-{
-	Index viewID = ViewWindow::Of(window).ViewID();
-	RenderState* state = renderViews.State(viewID);
-
-	if (PyGetRendererCallbackLock()) { return; }
-	if (ControlsScroll(window, viewID, yoffset)) { return; } //the wheel over a slider (#3400)
-	if (ScopesScroll(window, viewID, yoffset)) { return; } //the wheel over a scope while idle (#3401)
-	if (GetSettingsView(viewID, *visSettings).window.lockModelView) { return; }
-	SetCallBackRefreshSignal();
-	stateMachine.hasLastMousePressed = 0;
-
-	bool ctrl = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS ||
-		glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
-
-	float zoomStep = visSettings->interactive.advanced.zoomStepFactor;
-	if (ctrl) { zoomStep = pow(fabs(zoomStep), 0.1f); } //small zoom step
-
-	if (yoffset*(double)zoomStep > 0) { state->zoom /= pow(fabs(zoomStep), fabs((float)yoffset)); }
-	if (yoffset*(double)zoomStep < 0) { state->zoom *= pow(fabs(zoomStep), fabs((float)yoffset)); }
-}
-
-void RendererService::OnMouseButton(GLFWwindow* window, int button, int action, int mods)
-{
-	Index viewID = ViewWindow::Of(window).ViewID();
-	RenderState* state = renderViews.State(viewID);
-
-	if (PyGetRendererCallbackLock()) { return; }
-	SetCallBackRefreshSignal();
-	if (IconBarMouseButton(window, viewID, button, action, mods)) { return; } //a click on the icon bar (#3026)
-	if (ControlsMouseButton(window, viewID, button, action, mods)) { return; } //a button or slider of the window (#3400)
-	if (ScopesMouseButton(window, viewID, button, action, mods)) { return; } //a scope while idle (#3401)
-
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//STATE MACHINE MOUSE MOVE
-	if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS)
-	{
-		bool isOrthoAxisAligned = (basicVisualizationSystemContainer->IsAxisAlignedView(*state) && GetSettingsView(viewID, *visSettings).camera.perspective == 0);
-
-		if (isOrthoAxisAligned)
-		{
-			if (GetSettingsView(viewID, *visSettings).window.showMouseCoordinates)
-			{
-				Vector2D lastMouseOpenGL = basicVisualizationSystemContainer->PixelsToOpenGLCoordinates2D(
-					stateMachine.lastMousePressedX, stateMachine.lastMousePressedY, *state);
-				double dist = (state->openGLcoordinates - lastMouseOpenGL).GetL2Norm();
-				Index prec = 4;
-				STDstring s = "p" + EXUstd::ToString(int(stateMachine.hasLastMousePressed)) + //print index for better measuring
-					": pos=[" + EXUstd::Num2String(state->openGLcoordinates[0], prec, true) + 
-					"," + EXUstd::Num2String(state->openGLcoordinates[1], prec, true) + "]";
-				if (stateMachine.hasLastMousePressed)
-				{
-					s += ", lastPos=[" + EXUstd::Num2String(lastMouseOpenGL[0], prec, true) + "," + EXUstd::Num2String(lastMouseOpenGL[1], prec, true) +
-						"], dist=" + EXUstd::Num2String(dist, prec, false);
-					stateMachine.hasLastMousePressed++; //increment as long as it is active!
-				}
-				else { stateMachine.hasLastMousePressed = 1; }
-				if (visSettings->interactive.logMouseCoordinates) { PrintDelayed(s); }
-			}
-		}
-
-		stateMachine.lastMousePressedX = stateMachine.mousePositionX;
-		stateMachine.lastMousePressedY = stateMachine.mousePositionY; //now see if the mouse moves, then switch to move mode!
-		stateMachine.mouseLeftPressed = true;
-		state->mouseLeftPressed = true;
-	}
-	if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE)
-	{
-		//check, if it was a regular mouse press without moving
-		if (stateMachine.lastMousePressedX == stateMachine.mousePositionX &&
-			stateMachine.lastMousePressedY == stateMachine.mousePositionY &&
-			visSettings->interactive.advanced.selectionLeftMouse &&
-			!GetSettingsView(viewID, *visSettings).window.showMouseCoordinates) //but not done if mouse coordinates shown
-		{
-			//a double click selects; a single click only activates the window, e.g. when coming back from the solution viewer;
-			//with selectionDoubleClick=False a single click selects
-			double now = EXUstd::GetTimeInSeconds();
-			if (!visSettings->interactive.advanced.selectionDoubleClick ||
-				(stateMachine.lastLeftClickTime >= 0. && IsDoubleClick(stateMachine.lastLeftClickTime, stateMachine.lastLeftClickX,
-					stateMachine.lastLeftClickY, now, stateMachine.mousePositionX, stateMachine.mousePositionY)))
-			{
-				stateMachine.lastLeftClickTime = -1.; //a third click starts a new double click
-				Index itemID;
-				MouseSelect(viewID, (Index)state->mouseCoordinates[0], (Index)state->mouseCoordinates[1], itemID);
-			}
-			else
-			{
-				stateMachine.lastLeftClickTime = now;
-				stateMachine.lastLeftClickX = stateMachine.mousePositionX;
-				stateMachine.lastLeftClickY = stateMachine.mousePositionY;
-			}
-		}
-
-		stateMachine.mouseLeftPressed = false;
-		state->mouseLeftPressed = false;
-	}
-
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS && !stateMachine.mouseLeftPressed)
-	{
-		stateMachine.mouseRightPressed = true;
-		stateMachine.lastMousePressedX = stateMachine.mousePositionX;
-		stateMachine.lastMousePressedY = stateMachine.mousePositionY; //now see if the mouse moves, then switch to move mode!
-	}
-	if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_RELEASE)
-	{
-		//check, if it was a regular mouse press without moving
-		if (stateMachine.lastMousePressedX == stateMachine.mousePositionX &&
-			stateMachine.lastMousePressedY == stateMachine.mousePositionY &&
-			visSettings->interactive.advanced.selectionRightMouse &&
-			!PyGetRendererPythonCommandLock())
-		{
-			Index itemID;
-			bool success = MouseSelect(viewID, (Index)state->mouseCoordinates[0], (Index)state->mouseCoordinates[1], itemID);
-
-			if (success)
-			{
-				ShowMessage("show item properties (see other window)", 2);
-				UpdateGraphicsDataNow();
-				Render(window);
-				//queue process and execute as soon as possible in Python (main) thread
-				PySetRendererMultiThreadedDialogs(visSettings->dialogs.multiThreadedDialogs);
-				PyQueuePythonProcess(ProcessID::ShowRightMouseSelectionDialog, itemID);
-			}
-		}
-
-		stateMachine.mouseRightPressed = false;
-	}
-
-	if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS)
-	{
-		state->mouseRightPressed = true;
-	}
-	if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_RELEASE)
-	{
-		state->mouseRightPressed = false;
-	}
-
-	if (button == GLFW_MOUSE_BUTTON_MIDDLE && action == GLFW_PRESS)
-	{
-		state->mouseMiddlePressed = true;
-	}
-	if (button == GLFW_MOUSE_BUTTON_MIDDLE && action == GLFW_RELEASE)
-	{
-		state->mouseMiddlePressed = false;
-	}
-}
-
-void RendererService::OnCursorPosition(GLFWwindow* window, double xpos, double ypos)
-{
-	Index viewID = ViewWindow::Of(window).ViewID();
-	RenderState* state = renderViews.State(viewID);
-
-	if (PyGetRendererCallbackLock()) { return; }
-	SetCallBackRefreshSignal();
-	stateMachine.mousePositionX = xpos;
-	stateMachine.mousePositionY = ypos;
-
-
-	float height = (float)state->currentWindowSize[1];
-	float factor = 2.f*state->zoom / height;
-
-	state->mouseCoordinates = Vector2D({ xpos, ypos });
-	state->openGLcoordinates = basicVisualizationSystemContainer->PixelsToOpenGLCoordinates2D(xpos, ypos, *state);
-	if (ControlsCursor(window, viewID)) { return; } //a slider is dragged (#3400)
-	if (ScopesCursor(window, viewID)) { return; } //a scope is dragged (#3401)
-
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//MOUSE MOVE state machine:
-	//check if one should switch to mouse move mode:
-	double minMove = 2;
-	if (stateMachine.mouseLeftPressed && stateMachine.mode == RendererMode::_None)
-	{
-		if (fabs(stateMachine.lastMousePressedX - xpos) >= minMove || fabs(stateMachine.lastMousePressedY - ypos) >= minMove)
-		{ 
-			stateMachine.mode = RendererMode::Move;
-			stateMachine.storedCenterPointX = state->centerPoint[0];
-			stateMachine.storedCenterPointY = state->centerPoint[1];
-		}
-	}
-
-	if (stateMachine.mode == RendererMode::Move)
-	{
-		stateMachine.hasLastMousePressed = 0; //do not show last point; it is invalid
-
-		if (stateMachine.mouseLeftPressed && !GetSettingsView(viewID, *visSettings).window.lockModelView)
-		{
-			state->centerPoint[0] = stateMachine.storedCenterPointX - (float)(xpos - stateMachine.lastMousePressedX) * factor;
-			state->centerPoint[1] = stateMachine.storedCenterPointY + (float)(ypos - stateMachine.lastMousePressedY) * factor;
-		}
-		else { stateMachine.mode = RendererMode::_None; } //finish move operation if button is released!
-	}
-
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//ROTATE state machine:
-	//check if one should switch to mouse move mode:
-	minMove = 2; //for rotation
-	if (stateMachine.mouseRightPressed && stateMachine.mode == RendererMode::_None)
-	{
-		stateMachine.hasLastMousePressed = 0; //do not show last point; it is invalid
-		if (fabs(stateMachine.lastMousePressedX - xpos) >= minMove || fabs(stateMachine.lastMousePressedY - ypos) >= minMove)
-		{
-			stateMachine.mode = RendererMode::Rotate;
-			stateMachine.storedModelRotation = state->modelRotation; //now store the current rotation of the modelview
-		}
-	}
-
-	if (stateMachine.mode == RendererMode::Rotate)
-	{
-		stateMachine.hasLastMousePressed = 0; //do not show last point; it is invalid
-		if (stateMachine.mouseRightPressed && !GetSettingsView(viewID, *visSettings).window.lockModelView)
-		{
-			//rotation shall be proportional to pixels
-			float deltaX = (float)(xpos - stateMachine.lastMousePressedX);
-			float deltaY = (float)(ypos - stateMachine.lastMousePressedY);
-			float rotationFactor = visSettings->interactive.advanced.mouseMoveRotationFactor;
-
-			//apply incremental rotation
-			HomogeneousTransformationF previousModelView;
-			previousModelView.SetHT44(stateMachine.storedModelRotation.GetTransposed());
-			HomogeneousTransformationF newModelView;
-			newModelView.SetRotation(EXUstd::degree2radF * Float3({ deltaY * rotationFactor, deltaX * rotationFactor, 0}) );
-			newModelView *= previousModelView;
-
-			//now store rotation in modelView and update centerPoint:
-			//compute rotationCenterPoint update: only compute changes from previous modelRotation, 
-			//  rest is already updated in centerPoint!!!
-			previousModelView.SetHT44(state->modelRotation.GetTransposed());
-
-			state->modelRotation = newModelView.GetHT44().GetTransposed(); //only contains rotation
-			
-			state->CenterPointUpdateFromRotationChange(previousModelView.GetRotation(), newModelView.GetRotation(), false); //false=use row-major
-
-		}
-		else { stateMachine.mode = RendererMode::_None; } //finish move operation if button is released!
-	}
-}
-
-//! return true, if joystick available and updated values are available; if joystickNumber==EXUstd::InvalidIndex, chose a joystick; 
-//! if joystickNumber!=EXUstd::InvalidIndex, it uses the fixed joystick until end of Renderer
-bool RendererService::GetJoystickValues(Vector3D& position, Vector3D& rotation, Index& joystickNumber)
-{
-	bool initFirst = false; //if initialized first, also reset stateMachine
-	if (joystickNumber == EXUstd::InvalidIndex)
-	{
-		//check if joystick available
-		for (Index i = 0; i <= GLFW_JOYSTICK_LAST - GLFW_JOYSTICK_1; i++)
-		{
-			if (glfwJoystickPresent(GLFW_JOYSTICK_1 + i))
-			{
-				int count;
-				glfwGetJoystickAxes(GLFW_JOYSTICK_1 + i, &count);
-				if (count == 6)
-				{
-					initFirst = true;
-					joystickNumber = i;
-					ShowMessage("found 6-axis joystick with ID " + EXUstd::ToString(i)+"; using for translation/rotation input", 5);
-					break;
-				}
-			}
-		}
-	}
-
-	if (joystickNumber >= 0)
-	{
-		int count;
-		const float* axes = glfwGetJoystickAxes(GLFW_JOYSTICK_1 + joystickNumber, &count);
-		if (count == 6) //ignore all other joysticks!
-		{
-			for (Index j = 0; j < 3; j++)
-			{
-				position[j] = axes[j];
-				rotation[j] = axes[j + 3];
-			}
-		}
-		if (initFirst)
-		{
-			stateMachine.storedJoystickPosition = position;
-			stateMachine.storedJoystickRotation = rotation;
-		}
-		return true;
-	}
-	return false;
 }
 
 void RendererService::DoAutoRotation(Index viewID)
@@ -1118,65 +243,6 @@ void RendererService::DoAutoRotation(Index viewID)
 	}
 }
 
-//! read joystick values; if changed, send refresh signal for graphics
-void RendererService::ProcessJoystick()
-{
-	//joysticks only affect opened windows which have focus
-	ForEachWindowOpen([&](Index viewID)
-		{
-			RenderState* state = renderViews.State(viewID);
-			GLFWwindow* window = renderViews.GetWindow(viewID);
-			bool focused = false;
-			{
-				KeepXErrorHandler keepXErrorHandler; //(#3778)
-				focused = glfwGetWindowAttrib(window, GLFW_FOCUSED);
-			}
-			if (focused)
-			{
-
-				if (visSettings->interactive.useJoystickInput &&
-					stateMachine.mode == RendererMode::_None && //only if no other move/zoom action ongoing!
-					GetJoystickValues(state->joystickPosition, state->joystickRotation, state->joystickAvailable))
-				{
-					Vector3D diffPos = state->joystickPosition - stateMachine.storedJoystickPosition;
-					Vector3D diffRot = state->joystickRotation - stateMachine.storedJoystickRotation;
-					stateMachine.storedJoystickPosition = state->joystickPosition;
-					stateMachine.storedJoystickRotation = state->joystickRotation;
-
-					if (GetSettingsView(viewID, *visSettings).window.lockModelView) { return; }
-
-					if (!(diffPos == 0. && diffRot == 0.))
-					{
-						SetCallBackRefreshSignal();
-					}
-					if (!(diffPos == 0.))
-					{
-						float fact = 2.f * state->zoom * visSettings->interactive.advanced.joystickScaleTranslation; //add more weight to translation in plane
-						state->centerPoint[0] -= fact * (float)diffPos[0];
-						state->centerPoint[1] += fact * (float)diffPos[1];
-
-						state->zoom *= (1.f + visSettings->interactive.advanced.joystickScaleTranslation * (float)diffPos[2]);
-					}
-					if (!(diffRot == 0.))
-					{
-						diffRot *= visSettings->interactive.advanced.joystickScaleRotation;
-
-						glMatrixMode(GL_MODELVIEW);
-						glLoadIdentity();	//start with identity
-						glRotatef((float)diffRot[0], 1.f, 0.f, 0.f); //apply "incremental" rotation around x
-						glRotatef(-(float)diffRot[1], 0.f, 1.f, 0.f); //apply "incremental" rotation around y
-						glRotatef(-(float)diffRot[2], 0.f, 0.f, 1.f); //apply "incremental" rotation around z
-						glMultMatrixf(state->modelRotation.GetDataPointer());
-						glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
-					}
-				}
-			}
-		}
-	);
-}
-
-
-
 //! zoom in to mouse position (x,y), used to render that area lateron (replacement for gluPickMatrix(...)
 void RendererService::SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble delX, GLdouble delY, GLint viewport[4])
 {
@@ -1199,23 +265,23 @@ bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Inde
 	RenderState* state = renderViews.State(viewID);
 
 	//the highlight of an earlier selection ends first: the item is picked as after the highlight period (#3804)
-	stateMachine.highlightIndex = EXUstd::InvalidIndex;
-	stateMachine.highlightTimeout = 0.;
+	selection.highlightIndex = EXUstd::InvalidIndex;
+	selection.highlightTimeout = 0.;
 
 	float zDepth;
 	MouseSelectOpenGL(viewID, mouseX, mouseY, itemID, zDepth);
 
 	const Real timeOutHighlightItem = 2.; //long enough to see which item it is (#2877)
-	ItemID2IndexType(itemID, stateMachine.highlightIndex, stateMachine.highlightType, stateMachine.highlightMbsNumber);
+	ItemID2IndexType(itemID, selection.highlightIndex, selection.highlightType, selection.highlightMbsNumber);
 
-	state->mouseSelectionMbsNumber = stateMachine.highlightMbsNumber;
-	state->mouseSelectionItemType = stateMachine.highlightType;
-	state->mouseSelectionItemID = stateMachine.highlightIndex;
+	state->mouseSelectionMbsNumber = selection.highlightMbsNumber;
+	state->mouseSelectionItemType = selection.highlightType;
+	state->mouseSelectionItemID = selection.highlightIndex;
 	state->mouseSelectionZdepth = zDepth;
 
-	if (stateMachine.highlightType != ItemType::_None && stateMachine.highlightIndex != EXUstd::InvalidIndex)
+	if (selection.highlightType != ItemType::_None && selection.highlightIndex != EXUstd::InvalidIndex)
 	{
-		stateMachine.highlightTimeout = EXUstd::GetTimeInSeconds() + timeOutHighlightItem;
+		selection.highlightTimeout = EXUstd::GetTimeInSeconds() + timeOutHighlightItem;
 
 		STDstring itemTypeName;
 		STDstring itemName;
@@ -1224,7 +290,7 @@ bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Inde
 		if (rv)
 		{
 			ShowMessage("Selected item: " + itemTypeName +
-				", index = " + EXUstd::ToString(stateMachine.highlightIndex) + " (" + itemName + ")", 0);
+				", index = " + EXUstd::ToString(selection.highlightIndex) + " (" + itemName + ")", 0);
 		}
 		return true;
 	}
@@ -1709,12 +775,13 @@ bool RendererService::CreateViewWindow(Index viewID)
 
 	//+++++++++++++++++++++++++++++++++
 	//joystick
-	renderViews.State(viewID)->joystickAvailable = EXUstd::InvalidIndex; //this causes to search for new joystick and, if found, initialize stateMachine!
+	renderViews.State(viewID)->joystickAvailable = EXUstd::InvalidIndex; //this causes to search for new joystick and, if found, store its first values in the input of the view
 	{
 		//the message and its timeout survive, so that the help hint of Start() goes away after its time (#3773)
-		Real messageTimeout = stateMachine.renderMessageTimeout;
-		ResetStateMachine(); //on each new view, we reset state machine!
-		stateMachine.renderMessageTimeout = messageTimeout;
+		Real messageTimeout = selection.renderMessageTimeout;
+		renderViews.View(viewID).input.Reset(); //the input of the new view, and the selection
+		selection.Reset();
+		selection.renderMessageTimeout = messageTimeout;
 	}
 
 	return true;
@@ -2213,7 +1280,7 @@ void RendererService::Render(GLFWwindow* window)
 	if (useRaytracer)
 	{
 		glfwSetWindowRefreshCallback(window, NULL); //resolve problems with timeouts
-		raytracer.SoftwareRenderer(viewID, basicVisualizationSystemContainer, stateMachine);
+		raytracer.SoftwareRenderer(viewID, basicVisualizationSystemContainer, renderViews.View(viewID).input, selection);
 
 		glfwSetWindowRefreshCallback(window, window_refresh_callback); //put it back
 
@@ -2249,7 +1316,7 @@ void RendererService::Render(GLFWwindow* window)
 
 			//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 			//new approach 2025-12 with static objects that are pre-computed
-			GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, graphicsDataStatic, stateMachine, true);
+			GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, graphicsDataStatic, renderViews.View(viewID).input, selection, true);
 
 			float offsetZ = 0.95f * visSettings->openGL.zMaxSceneFactor * 2.f * state->maxSceneSize; //absolute offset for lines and triangles
 			bool transparentText = true;
@@ -2366,11 +1433,11 @@ void RendererService::Render(GLFWwindow* window)
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 	//this only has to be done in GlfwClient
-	if (stateMachine.renderMessageTimeout != 0. &&
-		stateMachine.renderMessageTimeout < EXUstd::GetTimeInSeconds() &&
-		stateMachine.rendererMessage.size())
+	if (selection.renderMessageTimeout != 0. &&
+		selection.renderMessageTimeout < EXUstd::GetTimeInSeconds() &&
+		selection.rendererMessage.size())
 	{
-		stateMachine.rendererMessage = "";
+		selection.rendererMessage = "";
 		UpdateGraphicsDataNow(); //the texts are drawn from the graphics data: without it, the message stays until the next update (#3771)
 	}
 
@@ -2806,18 +1873,18 @@ void RendererService::RenderGraphicsData(Index viewID, bool selectionMode)
 		Index highlightIndex = visSettings->interactive.highlightItemIndex;
 		ItemType highlightType = visSettings->interactive.highlightItemType;
 		Index highlightMbsNumber = visSettings->interactive.highlightMbsNumber;
-		if (visSettings->interactive.advanced.selectionHighlights && stateMachine.highlightIndex != EXUstd::InvalidIndex)
+		if (visSettings->interactive.advanced.selectionHighlights && selection.highlightIndex != EXUstd::InvalidIndex)
 		{
 			//if selected with mouse, temporarily use this:
-			if (stateMachine.highlightTimeout != 0. && stateMachine.highlightTimeout < EXUstd::GetTimeInSeconds())
+			if (selection.highlightTimeout != 0. && selection.highlightTimeout < EXUstd::GetTimeInSeconds())
 			{
-				stateMachine.highlightIndex = EXUstd::InvalidIndex; //from now on, no further highlighting
+				selection.highlightIndex = EXUstd::InvalidIndex; //from now on, no further highlighting
 			}
 			else
 			{
-				highlightIndex = stateMachine.highlightIndex;
-				highlightType = stateMachine.highlightType;
-				highlightMbsNumber = stateMachine.highlightMbsNumber;
+				highlightIndex = selection.highlightIndex;
+				highlightType = selection.highlightType;
+				highlightMbsNumber = selection.highlightMbsNumber;
 			}
 		}
 

@@ -11243,3 +11243,40 @@ ANCFCable2D-circle contact.
   differs; ANCFbeltDrive.py and ANCFgeneralContactCircle.py (implicit, friction, zone 1 m/s) unchanged. After: all 613
   and 134 pass. The manual pages no longer state the limitation (introductionAdvanced.md, theoryContact.md), the
   descriptions of keepContactWhilePenetrating include the ANCFCable2D contact.
+
+<a id="rg27-5"></a>
+### RG27.5 — Input per view: the key table, ViewInput per view, SelectionState (2026-12-14, #4181, main session)
+
+Main session, step 5 of the design note `docs/dev/design/rendererRefactoring.md` (section 4.2):
+
+- **The key table**: `InputController` (GlfwClient.h) holds a `std::vector<KeyBinding>`, built by its constructor in
+  the new `src/Graphics/GlfwClientInput.cpp` - one row per binding with the GLFW key, the required modifiers, the
+  ignored modifiers (CONTROL where it makes the step small), whether it repeats while held, the scope (`Regular`:
+  unless `interactive.ignoreKeys`; `View`: also only unless `window.lockModelView`) and a lambda calling a `Key*`
+  member of `RendererService` with the `KeyEvent` (view, state, settings, key, action, modifiers). `OnKey` handles
+  ESCAPE, Q and F2 before the table (they act with `ignoreKeys`), queues the key press user function, and
+  `Dispatch` lets every matching row act, as the chain of `if` did; a row of the `View` scope sets `viewChanged`,
+  after which the last mouse point is dropped and the mouse coordinates switched off, as before. 64 rows replace the
+  580 lines; the view planes are one `KeySetView(view, mirrored)`, the rotations one `KeyRotate(axis, sign)`, the
+  translations, zooms and update intervals likewise.
+- **The documentation stays the Python table** `python/exudyn/misc/keyBindings.py` (the help dialog and the manual
+  pages read it); `keyBindingsEmitter.py` now reads the rows of the C++ table (the key and the two modifier columns on
+  one line) and the `key ==` tests before it, in both GlfwClientInput.cpp and GlfwClient.cpp, and reports the
+  differences - it found the CONTROL variants of the cursor keys (small steps), which the Python table now lists in its
+  comparison column; test_keyBindings.py reads the same two files.
+- **`ViewInput` per view** (GlfwClientBase.h), a member of `ViewWindow`: the mouse buttons, the mode, the drag start,
+  the stored center point and rotation, the last click of the double click, the points of the mouse coordinates and
+  the joystick values; `OnScroll`, `OnMouseButton`, `OnCursorPosition`, `GetJoystickValues` and `ProcessJoystick` act
+  on the input of their view (GlfwClientInput.cpp). `SelectionState` (highlight and status message, with timeouts) is
+  a member of the service. `GetGraphicsDataStatic` and `Raytracer::SoftwareRenderer` take both instead of the
+  `RenderStateMachine`; `RedrawAndGetImage` without a window passes default ones. `ResetStateMachine` is
+  `ResetInput` (every view and the selection); a new view window resets its own input and the selection, the
+  message timeout kept (#3773).
+- **Visible changes**, both tiny: CTRL+N shows the nodes when it shows their numbers (the other five keys did, the
+  line of CTRL+N set `showNumbers` again by a typo); the status messages of the numbers are uniform ("show marker
+  numbers", not "show markers numbers").
+- **Checks**: build; the graphics pytests (test_rendererImages.py, test_graphicsRegression.py,
+  test_graphicsMiniExamples.py) with the images and fingerprints unchanged; `keyBindingsEmitter.py` reports no
+  difference; the full gates. No test presses keys: the key paths were checked by reading the table against the
+  former `if` chain, row by row, and the icon bar (which sends its keys through `key_callback`) in use only.
+- GlfwClient.cpp shrinks from 3534 to 2601 lines; GlfwClientInput.cpp has 921.

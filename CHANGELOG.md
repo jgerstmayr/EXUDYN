@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 416 | 1.14.419 |
+| 1.14 | Parker | 417 | 1.14.420 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.420** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Input per view: an InputController with a key table, ViewInput per view, SelectionState (#4181)
+  - description: key\_callback split into a table of key bindings (also the source of keyBindings.md), the mouse state per view so that a drag in one view does not change the mode of another, highlight and status message process-wide. docs/dev/design/rendererRefactoring.md section 4.2. Plan step revision1.15 step RG27.5.
+  - **notes:** The keys of the render window are a table of bindings in the C++ (GlfwClientInput.cpp) instead of a chain of key tests, the mouse state is per view window, and the generator of the key bindings pages compares the table with the documented bindings; CTRL+N shows the nodes when it shows their numbers, as the other keys of this kind do.
+  - date resolved: **2026-12-14 15:08**, date raised: 2026-12-14
 - **1.14.419** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GeneralContact ANCFCable2D-circle with friction: the implicit solvers do not converge with a small frictionProportionalZone when the circle starts to roll (#4207)
   - description: With friction and frictionProportionalZone 0.03 m/s and below (also 1e-2, 1e-3), generalized-alpha and TrapezoidalIndex2 stop at the minimum step size when a disc sliding on an ANCFCable2D starts to roll; with the analytic and with the system-wide numerical Jacobian alike. The Newton iteration alternates between two states with increments of 1e-14 and a residual of 0.14 above the tolerance 0.13, the solver velocity flipping in the 6th digit: a friction force that keeps reversing its direction. Presumed cause (not verified): in CContactHelpers.h each segment decides between sliding and regularized friction by the largest relative velocity over the segment (maxRelFrictionVels), while a point of the segment already sticks. Reproduce: model (C) of python/TestModels/contact/generalContactImplicitFrictionTest.py with frictionProportionalZone 0.01. Found by \#4206 (RG1.9.45); the manual states the limitation (introductionAdvanced.md, theoryContact.md). Also found there: keepContactWhilePenetrating does not act on ANCFCable2D, so implicit and explicit results differ by design whenever the contact has damping.
   - **notes:** GeneralContact between ANCFCable2D and circles with friction: the implicit solvers decide sliding or sticking per integration point and converge with a small frictionProportionalZone, also where a circle starts to roll on the cable; keepContactWhilePenetrating acts on this contact.

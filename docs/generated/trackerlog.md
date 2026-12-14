@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.419.dev1
+- Exudyn version = 1.14.420.dev1
 - last change = 2026-12-14
 - Number of issues = 4209
-- Number of resolved issues = 4172 (419 in current version)
+- Number of resolved issues = 4173 (420 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12657,9 +12657,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Overlays: OverlayBuilder and OverlayGraphics for the static overlay, scopes, controls and the icon bar (#4182)
   - description: All overlays built on the CPU in pixel coordinates per view and frame and drawn by every backend; GetGraphicsDataStatic, AddRuler and ItemColorBarData moved out of Raytracing.cpp. docs/dev/design/rendererRefactoring.md section 4.3. Plan step revision1.15 step RG27.6.
-  - date raised: 2026-12-14
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Input per view: an InputController with a key table, ViewInput per view, SelectionState (#4181)
-  - description: key\_callback split into a table of key bindings (also the source of keyBindings.md), the mouse state per view so that a drag in one view does not change the mode of another, highlight and status message process-wide. docs/dev/design/rendererRefactoring.md section 4.2. Plan step revision1.15 step RG27.5.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

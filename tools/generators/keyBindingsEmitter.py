@@ -44,7 +44,9 @@ if toolsDirectory not in sys.path:
 import generatorPaths as paths                                                  # noqa: E402
 
 bindingsModuleFile = paths.pythonPackageDir + 'misc/keyBindings.py'
-glfwClientFile = paths.repositoryRoot + 'src/Graphics/GlfwClient.cpp'
+#the key table and the keys handled before it are in the first; the second is scanned so that a key test there is seen too
+glfwClientFiles = [paths.repositoryRoot + 'src/Graphics/GlfwClientInput.cpp',
+                   paths.repositoryRoot + 'src/Graphics/GlfwClient.cpp']
 
 
 def Banner():
@@ -93,15 +95,29 @@ def DocumentedKeys(bindings):
 
 
 def ImplementedKeys(text):
-    """{(GLFW key name, modifier)} of the key tests in GlfwClient.cpp
+    """{(GLFW key name, modifier)} of the key table and the key tests of GlfwClientInput.cpp
 
-    The implementation is one 'if (key == GLFW_KEY_X && action == ... && mods == ...)' per
-    binding, so the pair can be read out of it - per LINE, because one condition may hold two
-    keys and two modifier cases ('mods == 0 || mods == GLFW_MOD_CONTROL' for the zoom keys).
-    SHIFT is not distinguished: it is a variant of a binding, never one of its own.
+    A row of the key table starts with '{ GLFW_KEY_X, <required modifiers>, <ignored modifiers>,'
+    on one line: CONTROL among the required ones is the CONTROL variant, among the ignored ones
+    (a small step) both variants. The keys handled before the table are one
+    'if (key == GLFW_KEY_X && action == ... && mods == ...)' each, read per LINE as one condition
+    may hold two keys. SHIFT and ALT are not distinguished: they are variants of a binding, never
+    one of their own.
     """
     keys = set()
     for line in text.split('\n'):
+        row = re.match(r'^\s*\{\s*GLFW_KEY_(\w+)\s*,([^,]*),([^,]*),', line)
+        if row:
+            modifiers = set()
+            if 'GLFW_MOD_CONTROL' in row.group(2):
+                modifiers.add('CONTROL')
+            else:
+                modifiers.add('')
+                if 'GLFW_MOD_CONTROL' in row.group(3):
+                    modifiers.add('CONTROL')
+            for modifier in modifiers:
+                keys.add(('GLFW_KEY_' + row.group(1), modifier))
+            continue
         names = re.findall(r'key\s*==\s*GLFW_KEY_(\w+)', line)
         if names == []:
             continue
@@ -118,10 +134,12 @@ def ImplementedKeys(text):
 
 def Report(bindings):
     """what the table and the implementation say about each other"""
-    if not os.path.exists(glfwClientFile):
-        return
-    with io.open(glfwClientFile, encoding='utf-8', errors='replace') as file:
-        implemented = ImplementedKeys(file.read())
+    implemented = set()
+    for glfwClientFile in glfwClientFiles:
+        if not os.path.exists(glfwClientFile):
+            return
+        with io.open(glfwClientFile, encoding='utf-8', errors='replace') as file:
+            implemented |= ImplementedKeys(file.read())
     documented = DocumentedKeys(bindings)
 
     def Name(key):
@@ -130,9 +148,9 @@ def Report(bindings):
     missing = sorted(Name(key) for key in implemented - documented)
     extra = sorted(Name(key) for key in documented - implemented)
     if missing != []:
-        print('   NOTE: handled in GlfwClient.cpp and not in the table: ' + ', '.join(missing))
+        print('   NOTE: handled in GlfwClientInput.cpp and not in the table: ' + ', '.join(missing))
     if extra != []:
-        print('   WARNING: in the table and not handled in GlfwClient.cpp: ' + ', '.join(extra))
+        print('   WARNING: in the table and not handled in GlfwClientInput.cpp: ' + ', '.join(extra))
 
 
 def main():

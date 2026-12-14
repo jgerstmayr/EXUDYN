@@ -1463,7 +1463,7 @@ void Raytracer::SensorTraceLines(VisualizationSystemContainerBase* visualization
 }
 
 void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainerInit, 
-	const RenderStateMachine& stateMachine, bool storeImage, bool isCalledFromMainThread)
+	const ViewInput& input, const SelectionState& selection, bool storeImage, bool isCalledFromMainThread)
 {
 	if (inSoftwareRenderer) { std::cout << "ALREADY IN SoftwareRenderer!!!!!"; return; }
 	inSoftwareRenderer = true;
@@ -1704,7 +1704,7 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//add static overlay (status, Exudyn, coordinate system, contour bar, ...)
 	Index nTrigsDynamic = graphicsData.glTriangles.NumberOfItems();
-	GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, graphicsData, stateMachine, false);
+	GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, graphicsData, input, selection, false);
 
 	float offsetZ = EXUstd::Maximum(box3D.PMaxZ(), 0.f);
 	for (Index j = nTrigsDynamic; j < graphicsData.glTriangles.NumberOfItems(); j++)
@@ -2316,7 +2316,7 @@ const GraphicsData* ItemColorBarData(VisualizationSystemContainerBase* basicVisu
 }
 
 void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainer,
-	GraphicsData& graphicsData, const RenderStateMachine& stateMachine, bool flushData)
+	GraphicsData& graphicsData, const ViewInput& input, const SelectionState& selection, bool flushData)
 {
 	VisualizationSettings* visSettings = &basicVisualizationSystemContainer->GetVisualizationSettings();
 	RenderState* state = &basicVisualizationSystemContainer->GetRenderState(viewID);
@@ -2389,7 +2389,7 @@ void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basic
 	}
 
 	//	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	STDstring statusMessage = stateMachine.rendererMessage;
+	STDstring statusMessage = selection.rendererMessage;
 
 	if (settingsView.window.showMouseCoordinates)
 	{
@@ -2398,11 +2398,11 @@ void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basic
 		Vector2D centerPoint({ (double)state->centerPoint[0], (double)state->centerPoint[1] });
 		//float height = (float)state->currentWindowSize[1];
 		//float factor = 2.f * state->zoom / height;
-		//Vector2D lastPressedCoords = factor * Vector2D({ stateMachine.lastMousePressedX - 0.5 * state->currentWindowSize[0],
-		//	-1. * (stateMachine.lastMousePressedY - 0.5 * state->currentWindowSize[1]) }) + centerPoint;
+		//Vector2D lastPressedCoords = factor * Vector2D({ input.lastMousePressedX - 0.5 * state->currentWindowSize[0],
+		//	-1. * (input.lastMousePressedY - 0.5 * state->currentWindowSize[1]) }) + centerPoint;
 
 		Vector2D lastPressedCoords = basicVisualizationSystemContainer->PixelsToOpenGLCoordinates2D(
-			stateMachine.lastMousePressedX, stateMachine.lastMousePressedY, *state);
+			input.lastMousePressedX, input.lastMousePressedY, *state);
 
 		if (basicVisualizationSystemContainer->IsAxisAlignedView(*state) && 
 			settingsView.camera.perspective == 0 &&
@@ -2410,7 +2410,7 @@ void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basic
 		{
 			statusMessage += STDstring("mouse=(") + F2Str(state->openGLcoordinates[0]) + "," + F2Str(state->openGLcoordinates[1]) + ")";
 
-			if (stateMachine.hasLastMousePressed)
+			if (input.hasLastMousePressed)
 			{
 				statusMessage += ", last=(" + F2Str(lastPressedCoords[0]) + "," + F2Str(lastPressedCoords[1]) + "), dist=" +
 					F2Str((state->openGLcoordinates - lastPressedCoords).GetL2Norm());
@@ -2424,7 +2424,7 @@ void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basic
 				Vector3D dY({ 0., 2. * (Real)state->zoom,0. });
 				Real offCenter = 8. / (Real)state->currentWindowSize[1]; //do not show exact center
 
-				for (Index i = 0; i < 1+Index(stateMachine.hasLastMousePressed); i++)
+				for (Index i = 0; i < 1+Index(input.hasLastMousePressed); i++)
 				{
 					if (i == 1)
 					{

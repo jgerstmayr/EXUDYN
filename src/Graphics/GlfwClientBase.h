@@ -40,21 +40,20 @@ enum class RendererMode {
 	_None, Move, Rotate, ZoomView, Select
 };
 
-//! variables that describe the renderer's state machine ==> zoom, move, etc. with mouse
-class RenderStateMachine
+//! the mouse and joystick state of one view: the drag in progress and what it started from, the last click for the
+//! double click that selects, the last pressed point of the mouse coordinates; a drag in one view leaves the others alone
+class ViewInput
 {
 public:
 	bool mouseLeftPressed;
 	bool mouseRightPressed;
-	bool shiftPressed;
-	bool ctrlPressed;
-	RendererMode mode;			//!< determines the state of any action
+	RendererMode mode;			//!< the drag in progress: move with the left button, rotate with the right one
 
 	double mousePositionX;		//!< currently recorded mouse position; use double for GLFW compatibility
 	double mousePositionY;		//!< currently recorded mouse position; use double for GLFW compatibility
 	double lastMousePressedX;	//!< last mouse button position pressed
 	double lastMousePressedY;	//!< last mouse button position pressed
-	Index hasLastMousePressed;   //!< true, if last lastMousePressed is valid
+	Index hasLastMousePressed;	//!< 0 if lastMousePressed is invalid; else the count of the points of the mouse coordinates
 	double lastLeftClickTime;	//!< time of the last left click without a move, for the double click that selects; negative: none
 	double lastLeftClickX;		//!< position of the last left click without a move
 	double lastLeftClickY;		//!< position of the last left click without a move
@@ -67,29 +66,19 @@ public:
 	Vector3D storedJoystickPosition;    //!< stored position of joystick, if available
 	Vector3D storedJoystickRotation;	//!< stored rotation of joystick, if available
 
-	//++++++++++++++++++++++++++++++++++++
-	//selection:
-	Index highlightIndex;			//!< item index of selected item (with mouse click)
-	ItemType highlightType;			//!< item type of selected item
-	Index highlightMbsNumber;			//!< mbs number of selected item
-	Real highlightTimeout; 			//!< time at which highlighted item shall be removed, using EXUstd::GetTimeInSeconds(); 0, if no timeout
-
-	std::string rendererMessage;		//!< rendererMessage to be shown in status line
-	Real renderMessageTimeout; 			//!< time at which message shall be removed, using EXUstd::GetTimeInSeconds(); 0, if no timeout
+	ViewInput() { Reset(); }
 
 	void Reset()
 	{
 		mouseLeftPressed = false;
 		mouseRightPressed = false;
-		shiftPressed = false;
-		ctrlPressed = false;
-		mode = RendererMode::_None;			//!< determines the state of any action
+		mode = RendererMode::_None;
 
-		mousePositionX = 0;	//!< last mouse position used for move and zoom
-		mousePositionY = 0;	//!< last mouse position used for move and zoom
-		lastMousePressedX = 0;	//!< last left mouse button position pressed
+		mousePositionX = 0;
+		mousePositionY = 0;
+		lastMousePressedX = 0;
 		lastMousePressedY = 0;
-		hasLastMousePressed = 0; //!< 0=no, >0 is yes
+		hasLastMousePressed = 0;
 		lastLeftClickTime = -1.;
 		lastLeftClickX = 0;
 		lastLeftClickY = 0;
@@ -98,7 +87,27 @@ public:
 		storedCenterPointY = 0;
 
 		storedModelRotation.SetScalarMatrix(4, 1.f);
-		
+	}
+};
+
+//! the item highlighted by a mouse selection and the message of the status line, each with its timeout; one for all
+//! views, as the settings interactive.highlight* are
+class SelectionState
+{
+public:
+	Index highlightIndex;			//!< item index of selected item (with mouse click)
+	ItemType highlightType;			//!< item type of selected item
+	Index highlightMbsNumber;		//!< mbs number of selected item
+	Real highlightTimeout; 			//!< time at which highlighted item shall be removed, using EXUstd::GetTimeInSeconds(); 0, if no timeout
+
+	std::string rendererMessage;	//!< rendererMessage to be shown in status line
+	Real renderMessageTimeout; 		//!< time at which message shall be removed, using EXUstd::GetTimeInSeconds(); 0, if no timeout
+
+	SelectionState() { Reset(); }
+
+	//! the highlight and the timeout of the message; the message stays, as the help hint of Start() shall (#3773)
+	void Reset()
+	{
 		highlightIndex = EXUstd::InvalidIndex;
 		highlightType = ItemType::_None;
 		highlightMbsNumber = 0;
@@ -106,7 +115,6 @@ public:
 
 		renderMessageTimeout = 0;
 	}
-
 };
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -153,7 +161,7 @@ inline float TransformVertexZ_CM(const Float3& in, const Matrix4DF& modelViewMat
 //! this is used in GlfwClient and in Raytracer and does not need GLFWClient
 //! zOffset is added in GlfwClient such that it is put on top!
 void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainer,
-	GraphicsData& graphicsData, const RenderStateMachine& stateMachine, bool flushData = true);
+	GraphicsData& graphicsData, const ViewInput& input, const SelectionState& selection, bool flushData = true);
 
 //! the graphics data (of the first system) whose item color bar is shown, if no contour.outputVariable is selected;
 //! nullptr if none

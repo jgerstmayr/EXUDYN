@@ -27,6 +27,7 @@
 //#define GL_GLEXT_PROTOTYPES OpenGL3.2
 #include <GLFW/glfw3.h>
 #include <unordered_map>
+#include <functional> //the actions of the key table
 
 //glfwGetWindowContentScale: on Linux only from GLFW 3.3.6 on - with older versions (Ubuntu 18.04 and 20.04) it crashed (#2277, #2893)
 #if !defined(__EXUDYN__LINUX__) || (GLFW_VERSION_MAJOR*10000 + GLFW_VERSION_MINOR*100 + GLFW_VERSION_REVISION >= 30306)
@@ -164,6 +165,7 @@ public:
 	float contentScaling = 0.f;	//!< the display scaling the system reports; 0 until the window reports it (#2893)
 	IconBarState iconBarState;
 	ScopeMouseState scopeMouseState;
+	ViewInput input;			//!< the mouse and joystick state of the view: its drag and what it started from
 
 	ViewWindow() : window(nullptr), renderState(nullptr), windowShouldBeCreated(false), viewID(0), service(nullptr) {}
 	//! the window, the state link and the flag; the view number, the renderer and the per-view states stay
@@ -333,10 +335,59 @@ public:
 
 };
 
+//! where a binding acts: Regular unless interactive.ignoreKeys, View also only unless window.lockModelView
+enum class KeyScope { Regular, View };
+
+//! the view and the event a key action acts on
+struct KeyEvent
+{
+	Index viewID = 0;
+	GLFWwindow* window = nullptr;
+	RenderState* state = nullptr;
+	VSettingsView* settingsView = nullptr;
+	int key = 0;
+	int action = 0;						//!< GLFW_PRESS or GLFW_REPEAT
+	int mods = 0;
+	KeyScope scope = KeyScope::View;	//!< the widest scope that may act: Regular while the model view is locked
+	bool viewChanged = false;			//!< set when a binding of the View scope acted: the last mouse point of the status line is invalid then
+};
+
+//! one binding of the key table: the key, the modifiers it needs and those it ignores (CONTROL where it makes the step
+//! small), whether it acts again while the key is held, its scope and its action
+struct KeyBinding
+{
+	int key;
+	int modsRequired;
+	int modsIgnored;
+	bool repeat;
+	KeyScope scope;
+	std::function<void(RendererService&, KeyEvent&)> action;
+
+	bool Matches(int keyIn, int actionIn, int modsIn) const
+	{
+		return key == keyIn && (actionIn == GLFW_PRESS || (repeat && actionIn == GLFW_REPEAT)) &&
+			(modsIn & ~modsIgnored) == modsRequired;
+	}
+};
+
+//! the key table of the render window (GlfwClientInput.cpp), read by OnKey and by tools/generators/keyBindingsEmitter.py,
+//! which compares it with the documented bindings of python/exudyn/misc/keyBindings.py
+class InputController
+{
+private:
+	std::vector<KeyBinding> bindings;
+public:
+	InputController();
+	const std::vector<KeyBinding>& Bindings() const { return bindings; }
+	//! every binding that matches the event and fits its scope acts; true if one did
+	bool Dispatch(RendererService& renderer, KeyEvent& event) const;
+};
+
 //! the renderer: the views and their windows, the render loop, the links to the settings and the graphics data of the
 //! attached SystemContainer, and the OpenGL drawing; one instance, rendererService, which GlfwPlatform serves
 class RendererService
 {
+	friend class InputController; //its key table calls the key actions and reads the settings
 private:
 	std::atomic<bool> rendererActive{ false };	//!< signal that shows that renderer is active
 	std::atomic<bool> stopRenderer{ false };	//!< signal that shows that renderer should quit
@@ -354,7 +405,8 @@ private:
 	static constexpr Index mainViewID = 0;		//!< main view ID, used for special operations only applicable to main view (or during initialization)
 	ViewWindowList renderViews; //!< the views: GLFWwindow, RenderState and the state per view
 
-	RenderStateMachine stateMachine; //!< all variables (mouse, keyboard, ...) used for state machine (zoom, zoom-view, move, ...)
+	SelectionState selection;		//!< the item highlighted by a mouse selection and the message of the status line, for all views
+	InputController inputController;	//!< the key table
 	Index verboseRenderer = 0;        //!< initialized in StartRenderer(bool verbose): output helpful information; 0=False, 1=True (main output), 2=more info, 3=debug
 	bool hiddenWindows = false;           //!< set by StartRenderer: the windows of all views are created hidden and never shown, e.g. for image tests
 	std::atomic_flag renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
@@ -473,8 +525,8 @@ public:
 
 	VisualizationSystemContainerBase* GetVisualizationSystemContainer() { return basicVisualizationSystemContainer; }
 
-	//! reset some state machines, e.g., left mouse click, item select, etc.
-	void ResetStateMachine();
+	//! reset the input of every view and the selection
+	void ResetInput();
 
 	bool IsGlfwInitAndRendererActive()
 	{
@@ -692,6 +744,32 @@ private: //to be called internally only!
 	void OnWindowClose(GLFWwindow* window);
 	void OnContentScale(GLFWwindow* window, float xscale, float yscale);
 
+	//! the key actions of the key table (GlfwClientInput.cpp); each gets the view and the event it acts on
+	static constexpr Real keyMessageTimeout = 2.;	//!< seconds a message of a key stays in the status line
+	void KeyPause(KeyEvent&);
+	void KeyShowMouseCoordinates(KeyEvent& e);
+	void KeyShowRuler(KeyEvent& e);
+	void KeyShowRenderStateInfo(KeyEvent& e);
+	void KeyRaytracer(KeyEvent& e);
+	void KeyAutoRotate(KeyEvent&);
+	//! the items of one kind (numbers=false) or their numbers, which also shows the items
+	template<class TSettings>
+	void KeyToggleShow(KeyEvent& e, TSettings& settings, const char* name, bool numbers);
+	void KeyFacesMode(KeyEvent& e);
+	//! a dialog of the Python thread: the message, a frame that shows it, and the process queued
+	void QueueDialog(GLFWwindow* window, ProcessID::Type processID, const char* name);
+	void KeyPythonCommand(KeyEvent& e);
+	void KeyHelp(KeyEvent& e);
+	void KeyOpenView(KeyEvent&);
+	void KeyUpdateInterval(KeyEvent&, float interval, const char* text);
+	void ApplyKeyRotation(RenderState* state, const HomogeneousTransformationF& previousModelView, const HomogeneousTransformationF& newModelView);
+	void KeyRotate(KeyEvent& e, Index axis, float sign);
+	void KeySetView(KeyEvent& e, Index view, bool mirrored);
+	void KeyTranslate(KeyEvent& e, Index axis, float sign);
+	void KeyZoom(KeyEvent& e, bool zoomIn);
+	void KeyZoomToSelection(KeyEvent& e);
+	void KeyRotationCenter(KeyEvent& e);
+
 	//! compute unified content scaling based on values provided by GLFW
 	void SetContentScaling(Index viewID, float xScale, float yScale, bool showMessage = true);
 	//! the font scaling of a view from the display scaling the system reported and the settings (#2893)
@@ -701,7 +779,7 @@ private: //to be called internally only!
 
 	//! return true, if joystick available and updated values are available; if joystickNumber==invalidIndex, chose a joystick; 
 	//! if joystickNumber!=invalidIndex, it uses the fixed joystick until end of Renderer
-	bool GetJoystickValues(Vector3D& position, Vector3D& rotation, Index& joystickNumber);
+	bool GetJoystickValues(ViewInput& input, Vector3D& position, Vector3D& rotation, Index& joystickNumber);
 	
 	//! read joystick values; apply only to window which has focus; if changed, send refresh signal for graphics
 	void ProcessJoystick();

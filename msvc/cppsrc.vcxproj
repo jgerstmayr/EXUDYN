@@ -111,6 +111,7 @@
     <ClCompile Include="..\src\Graphics\characterBitmap.cpp" />
     <ClCompile Include="..\src\Graphics\GlfwClient.cpp" />
     <ClCompile Include="..\src\Graphics\GlfwClientExtended.cpp" />
+    <ClCompile Include="..\src\Graphics\GlfwClientInput.cpp" />
     <ClCompile Include="..\src\Graphics\PostProcessData.cpp" />
     <ClCompile Include="..\src\Graphics\Raytracing.cpp" />
     <ClCompile Include="..\src\Graphics\IconBar.cpp" />

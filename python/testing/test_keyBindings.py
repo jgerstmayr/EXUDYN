@@ -32,7 +32,20 @@ from exudyn.misc.keyBindings import keyBindings, mouseBindings, RendererHelpText
 repositoryRoot = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                '..', '..'))
 generatorFile = os.path.join(repositoryRoot, 'tools', 'generators', 'keyBindingsEmitter.py')
-glfwClientFile = os.path.join(repositoryRoot, 'src', 'Graphics', 'GlfwClient.cpp')
+#the key table and the keys handled before it; the second is scanned so that a key test there is seen too
+glfwClientFiles = [os.path.join(repositoryRoot, 'src', 'Graphics', 'GlfwClientInput.cpp'),
+                   os.path.join(repositoryRoot, 'src', 'Graphics', 'GlfwClient.cpp')]
+
+
+def ImplementedKeys(emitter):
+    """the keys of the key table and the key tests of the renderer; skips where the C++ is not there"""
+    implemented = set()
+    for glfwClientFile in glfwClientFiles:
+        if not os.path.exists(glfwClientFile):
+            pytest.skip('the C++ sources are not part of the installation')
+        with io.open(glfwClientFile, encoding='utf-8', errors='replace') as file:
+            implemented |= emitter.ImplementedKeys(file.read())
+    return implemented
 
 
 @pytest.fixture(scope='module')
@@ -93,27 +106,21 @@ undocumentedOnPurpose = []
 
 def testTheDocumentedBindingsExistInTheRenderer(emitter):
     """a documented key that nothing implements is worse than an undocumented one"""
-    if not os.path.exists(glfwClientFile):
-        pytest.skip('the C++ sources are not part of the installation')
-    with io.open(glfwClientFile, encoding='utf-8', errors='replace') as file:
-        implemented = emitter.ImplementedKeys(file.read())
+    implemented = ImplementedKeys(emitter)
     documented = emitter.DocumentedKeys(keyBindings)
 
     missing = sorted(key[0] + ('+CONTROL' if key[1] else '') for key in documented - implemented)
-    assert missing == [], 'documented but not handled in GlfwClient.cpp: ' + ', '.join(missing)
+    assert missing == [], 'documented but not handled in GlfwClientInput.cpp: ' + ', '.join(missing)
 
 
 def testTheRendererHasNoKeyThatIsDocumentedNowhere(emitter):
-    if not os.path.exists(glfwClientFile):
-        pytest.skip('the C++ sources are not part of the installation')
-    with io.open(glfwClientFile, encoding='utf-8', errors='replace') as file:
-        implemented = emitter.ImplementedKeys(file.read())
+    implemented = ImplementedKeys(emitter)
     documented = emitter.DocumentedKeys(keyBindings)
 
     undocumented = sorted(key[0] + ('+CONTROL' if key[1] else '')
                           for key in implemented - documented)
     unexpected = [key for key in undocumented if key not in undocumentedOnPurpose]
-    assert unexpected == [], ('handled in GlfwClient.cpp and documented nowhere: '
+    assert unexpected == [], ('handled in GlfwClientInput.cpp and documented nowhere: '
                              + ', '.join(unexpected))
 
 

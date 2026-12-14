@@ -1145,7 +1145,7 @@ void RendererService::IconBarZoomToRegion(Index viewID, double x0, double y0, do
 	state->centerPoint[0] = (float)center[0];
 	state->centerPoint[1] = (float)center[1];
 	state->zoom *= (float)factor;
-	stateMachine.hasLastMousePressed = 0;
+	renderViews.View(viewID).input.hasLastMousePressed = 0;
 	SetCallBackRefreshSignal();
 }
 

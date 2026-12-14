@@ -1514,6 +1514,12 @@ transparency, clipping or a selection flatten the instances and draw as before. 
 as objects of their own, GLFW and the render thread behind a small platform class, and the window callbacks find their
 view through the window; nothing visible changes, the Python interface and the images are the same.
 
+**The keys of the render window are a table** (#4181): one row per binding in the C++ (key, modifiers, action), the
+mouse state of each view window is its own, so that a drag in one window does not change the mode of another; the
+generator of the key bindings pages compares the table with the documented bindings. The only visible changes: CTRL+N
+shows the nodes when it shows their numbers, as the other five keys of this kind do, and the status messages of the
+item numbers are uniform.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

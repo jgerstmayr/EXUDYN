@@ -9,9 +9,9 @@
 #
 #           This table is the one source of the two prose copies: the help dialog builds its text
 #           from it (RendererHelpText), and tools/generators/keyBindingsEmitter.py writes the
-#           tables of the documentation from it. That emitter also compares the table with
-#           GlfwClient.cpp and reports what one of them has and the other does not, which is the
-#           only way the third copy can be kept honest without moving it.
+#           tables of the documentation from it. That emitter also compares the table with the
+#           key table of GlfwClientInput.cpp and reports what one of them has and the other does
+#           not, which is the only way the third copy can be kept honest without moving it.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -34,7 +34,8 @@ __all__ = [
 #remarks: the whole story, for the documentation
 #short:   the part of the story the help dialog shows; '' means the action alone is enough
 #glfw:    the GLFW key names this binding is implemented with, and the modifier - the emitter
-#         compares this with GlfwClient.cpp, and '' means "not a key of the render window"
+#         compares this with the key table of GlfwClientInput.cpp, and '' means "not a key of the
+#         render window"
 KeyBinding = namedtuple('KeyBinding', ['keys', 'action', 'remarks', 'short', 'glfw'],
                         defaults=['', ''])
 
@@ -120,7 +121,8 @@ keyBindings = [
                'use the cursor keys to move the scene up, down, left and right (use CTRL for '
                'small movements, SHIFT to rotate instead, ALT for the z-axis)',
                'use CTRL for small movements, SHIFT for rotations (ALT for z-axis)',
-               'GLFW_KEY_UP,GLFW_KEY_DOWN,GLFW_KEY_LEFT,GLFW_KEY_RIGHT'),
+               'GLFW_KEY_UP,GLFW_KEY_DOWN,GLFW_KEY_LEFT,GLFW_KEY_RIGHT,GLFW_KEY_UP+CONTROL,'
+               'GLFW_KEY_DOWN+CONTROL,GLFW_KEY_LEFT+CONTROL,GLFW_KEY_RIGHT+CONTROL'),
     KeyBinding('KEYPAD 2/8, 4/6, 7/9', 'rotate scene',
                'rotate about the 1, 2 and 3-axis (use CTRL for small rotations)',
                'about 1,2 or 3-axis (use CTRL for small rotations)',

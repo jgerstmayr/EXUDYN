@@ -17,6 +17,7 @@ plugs into the interface built here. Sources (2026-12-13):
 | step 2 of section 6 | built: `GLTextArena`, the split cache in `GraphicsData` (made by the first renderer that draws a build, with the edges it asks for - not at the end of the build, so that `GetGraphicsData` does not pay for a split it does not use), `graphicsData` (building) and `graphicsDataShown` of `VisualizationSystem` with `GraphicsData::Swap` and the lock-free read guard `GraphicsDataListReadGuard` (a counter of readers, -1 while swapping; nested guards allowed) | RG27.2 closed |
 | step 3 of section 6 | built: `GraphicsMesh` (immutable, a process-unique `meshID`, counted), `BodyGraphicsData` as the handle `shared_ptr<const GraphicsMesh>` of the item (the generated member type unchanged, so no change in `definitions/`), `GLInstance` for the plain triangles of the bodies of the table in 3.1, the flattening and the ordered visitor of 3.3, display lists per mesh in the legacy renderer (3.6), `exudyn.special.renderer.useMeshInstances` with the counts `numberOfMeshes` and `numberOfMeshDisplayLists`, the performance model `perfGraphicsRigidBodies.py`; no `MeshStore` - the meshes are owned by their handles and instances, the display-list cache expires by `weak_ptr` | RG27.3 closed |
 | step 4 of section 6 | built: `RendererService` (the former static `GlfwRenderer` as one object, `rendererService`), `GlfwPlatform` (glfwInit/Terminate with the activation policy of macOS, the event pump with the X error handler, the render thread, the single-thread rule of macOS), `ViewWindow` per view (window, RenderState link, content scaling, icon bar state, scope mouse state) in a `ViewWindowList`, the GLFW callbacks find their view by the window user pointer and call the `On*` members of its renderer; the per-frame scratch arrays and the window geometry helpers are members; `rendererActive` and `stopRenderer` atomic - no visible change, the same images, 4.1 says what stayed for the later steps | RG27.4 closed |
+| step 5 of section 6 | built: `InputController` with the key table of `GlfwClientInput.cpp` (one row per binding: key, required and ignored modifiers, repeat, scope, action; `keyBindingsEmitter.py` compares the rows with the documented bindings), `ViewInput` per `ViewWindow` (mouse mode, drag start, stored rotation, last click, joystick values), `SelectionState` in the service (highlight and status message); the key, mouse and joystick code in `GlfwClientInput.cpp` - no visible change, the same images, 4.2 says what stayed | RG27.5 closed |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
@@ -241,6 +242,23 @@ Python queues of `rendererPythonInterface.cpp` are untouched. The auto rotation 
 (key, modifiers, action function, help text) - the same table that `docs/generated/keyBindings.md` is generated from
 today by its own list, which then reads the table. The mouse callbacks act on the `ViewInput` of their view: a drag in
 view 2 no longer changes the mode of view 0.
+
+**Built in step 5 (RG27.5), and what it left.** The key table is a `std::vector<KeyBinding>` built by the constructor
+of `InputController` in `GlfwClientInput.cpp`, one row per binding: the GLFW key, the modifiers the binding needs, the
+modifiers it ignores (CONTROL where it makes the step small), whether it repeats while the key is held, its scope
+(`Regular`: unless `interactive.ignoreKeys`; `View`: also only unless `window.lockModelView`) and its action, a lambda
+that calls a `Key*` member of `RendererService` with the `KeyEvent` (view, state, settings, key, modifiers). `OnKey`
+handles ESCAPE, Q and F2 before the table, as they act with `ignoreKeys` as well, queues the key press user function
+and then lets every matching row act, as the chain of `if` did. The help text stays in `python/exudyn/misc/keyBindings.py`:
+it is Python prose for the help dialog and the manual, and moving it into C++ would have put the prose into string
+literals and the dialog behind a binding; instead `keyBindingsEmitter.py` reads the rows of the C++ table (the key and
+the two modifier columns are on one line for it) and reports what one of the two tables has and the other has not.
+`ViewInput` (`GlfwClientBase.h`) is a member of `ViewWindow`: the mouse buttons, the mode, the drag start, the stored
+center point and rotation, the last click of the double click, the points of the mouse coordinates and the joystick
+values; `SelectionState` is a member of the service. The raytracer and `GetGraphicsDataStatic` take both instead of the
+`RenderStateMachine`; `RedrawAndGetImage` without a window passes default ones. Not moved: the mouse code of the icon
+bar, the controls and the scopes stays in `GlfwClientExtended.cpp` (step 6, the overlays); the joystick acts on the
+view with the focus, as before.
 
 ### 4.3 Overlays
 

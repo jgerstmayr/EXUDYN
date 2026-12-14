@@ -688,14 +688,14 @@ py::array_t<uint8_t> MainRenderer::RedrawAndGetImage(bool useRaytracer, Index vi
 		if (!IsActive()) { VSC.InitializeRenderState(true, true); } //if first call to inactive renderer->initialize RenderState
 		ViewDisabledError(viewID, "RedrawAndGetImage");
 
-		//to adjust view, renderState can be used!
-		RenderStateMachine stateMachine;
-		stateMachine.Reset();
+		//the input and the selection of a window, here without one; to adjust the view, the renderState can be used
+		ViewInput input;
+		SelectionState selection;
 
 		UpdateGraphicsDataWithoutWindow();
 		if (!IsActive() && VSC.GetVisualizationSettings().interactive.controls.showInImages) { UpdateLabelsWithoutWindow(viewID); }
 
-		raytracer.SoftwareRenderer(viewID, &VSC, stateMachine, true, true); //storeImage=true
+		raytracer.SoftwareRenderer(viewID, &VSC, input, selection, true, true); //storeImage=true
 
 		return py::array_t<uint8_t>({ RVD.imageDataSize[1], RVD.imageDataSize[0], 3 }, //height, width, channels
 			RVD.imageData.GetDataPointer());
