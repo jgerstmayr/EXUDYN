@@ -255,7 +255,6 @@ The test models of [solids](https://github.com/jgerstmayr/EXUDYN/tree/master/pyt
 
 | file | what it shows |
 |---|---|
-| {doc}`loadSurfacePressureTest.py <loadSurfacePressureTest>` | LoadSurfacePressure on a MarkerSuperElementSurface of ObjectSolidFEM, a unit cube of TET10 and Neo-Hooke: (1) at the ... |
 | {doc}`materialHandlesTest.py <materialHandlesTest>` | The material handles: the index that mbs.AddMaterial and mbs.GetMaterialNumber return, and the materialNumber of an ... |
 | {doc}`materialItemsTest.py <materialItemsTest>` | Materials as items (#3522): mbs.AddMaterial with the dictionary of a material type - SolidBasic, SolidNeoHooke, ... |
 | {doc}`materialSolidUserHistoryTest.py <materialSolidUserHistoryTest>` | The history of the user material law MaterialSolidUser: numberOfHistoryVariables per integration point, h0 of the start ... |
@@ -318,6 +317,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`femMeshGeneratorsTest.py <femMeshGeneratorsTest>` | The meshes of FEM/meshGenerators.py placed by a homogeneous transformation: (1) CreateBlockMesh of Tet4 and Tet10 with ... |
 | {doc}`femMixedMeshImportTest.py <femMixedMeshImportTest>` | A mesh of hexahedra, wedges and pyramids imported from Abaqus and gmsh and computed against its all-HEX8 counterpart: a ... |
 | {doc}`femModalToolsTest.py <femModalToolsTest>` | The modal tools of the FEMmodel on a clamped beam of Tet4: (1) ComputeModalMasses with the rigid-body directions of ... |
+| {doc}`femModelElementTypesTest.py <femModelElementTypesTest>` | A FEMmodel of several solid element types: a bar of a HEX8, a WEDGE6 and a PYRAMID5 block of CreateBlockMesh merged at ... |
 | {doc}`femModelSetsTest.py <femModelSetsTest>` | The data of a FEMmodel: named node, element and surface sets (AddNodeSet, AddElementSet, AddSurfaceSet, GetNodeSet, ... |
 | {doc}`femParametricStiffeningTest.py <femParametricStiffeningTest>` | The reduced stiffness of a large centrifugal prestress fitted over the speed, ... |
 | {doc}`femPrestressedStiffnessTest.py <femPrestressedStiffnessTest>` | The tangent stiffness of a mesh at a prestressed state (FEMmodel.ComputeMassAndStiffnessMatrices with prestressState): ... |
@@ -326,7 +326,6 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`femReducedSolidForcesTest.py <femReducedSolidForcesTest>` | ObjectReducedSolidForces, the hyper-reduced elastic force of a geometrically nonlinear reduced body, added by ... |
 | {doc}`femRotorMeshTest.py <femRotorMeshTest>` | The structured meshes of cylinders, tubes and rotors, FEMmodel.CreateCylinderMesh and CreateRotorMesh: (1) full ... |
 | {doc}`femScaleGeometryTest.py <femScaleGeometryTest>` | FEMmodel.ScaleGeometry for meshes in mm: (1) a block in mm scaled by 1e-3 has the nodes of the block in m, its sets are ... |
-| {doc}`femSolidElementTypesTest.py <femSolidElementTypesTest>` | A FEMmodel of several solid element types: a bar of a HEX8, a WEDGE6 and a PYRAMID5 block of CreateBlockMesh merged at ... |
 | {doc}`femSurfaceLoadTest.py <femSurfaceLoadTest>` | FEMmodel.GetSurfaceLoadVector, the consistent nodal loads of a pressure and a traction on surface sets: (1) blocks of ... |
 | {doc}`femSurfacePatchesTest.py <femSurfacePatchesTest>` | FEMmodel.GetSolidSurfaceFaces and GetSolidSurfacePatches: the faces of the surface and its connected patches, for a ... |
 | {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, on ... |

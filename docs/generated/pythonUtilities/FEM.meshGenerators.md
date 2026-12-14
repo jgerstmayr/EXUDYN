@@ -31,7 +31,7 @@ placed by a homogeneous transformation; the methods of FEMmodel (the mixin _Mesh
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM), [`femSolidElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femSolidElementTypesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM), [`femModelElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModelElementTypesTest.py) (TM)
 
 
 (sec-fem-quadmeshbetweenlines)=

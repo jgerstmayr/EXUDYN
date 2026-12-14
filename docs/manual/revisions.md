@@ -84,6 +84,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `symbolic`, `userFunctions`, `solvers`, `analysis`, `graphics`, `system`), with a section each in the documentation;
   `testData` stays in `python/TestModels`. `doublePendulum2DControl.py` and `objectFFRFreducedOrderShowModes.py` are
   in `python/Examples`, `interfaceTest.py` in `python/PerformanceModels` (#4024).
+- **Test models of the solids merged and renamed** (#4175): `loadSurfacePressureTest.py` is part of
+  [solidFEMPressureTest.py](../../python/TestModels/solids/solidFEMPressureTest.py), the pressure on `ObjectSolidFEM`;
+  the test of the `FEMmodel` functions per element type is
+  [femModelElementTypesTest.py](../../python/TestModels/fem/femModelElementTypesTest.py), beside
+  [solidFEMElementTypesTest.py](../../python/TestModels/fem/solidFEMElementTypesTest.py) of `ObjectSolidFEM` per type.
 - **`ObjectContactConvexConvex` has contact points where a face or an edge crosses the edge of a face** (#3839):
   besides the corners over a face, the points where the edges of the other shape near the face cross its boundary,
   so that a box sliding over the edge of a plate, or tipping about it, has a force that changes continuously - the
@@ -675,8 +680,9 @@ The development versions after 1.14.6, which lead to 1.15.
   application with the entries of the reduced linear stiffness, in blocks of elements under a memory limit, stored in
   `fem.hyperReduction`; `MeshEvaluator.ProjectedElementForces` takes the sampled elements (`elementNumbers`), and
   `ComputeReducedSVKTensors` gives the exact cubic force of St. Venant-Kirchhoff material as the reference. A
-  cantilever at large deflection with 23 of its 60 elements is as accurate as with all, statically and in free vibration
-  against `ObjectSolidFEM` ([femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py)).
+  cantilever at large deflection with 23 of its 60 elements is as accurate as with all, statically
+  ([femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py)) and in free vibration
+  against `ObjectSolidFEM` ([femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py)).
 - **`ObjectReducedSolidForces`, the hyper-reduced elastic force in a system** ({ref}`sec-theory-cms-hyperreduction`,
   #4104): the new item evaluates the sampled elements of `fem.hyperReduction` with their weights in C++ on the modal
   coordinates of `ObjectFFRFreducedOrder`, the whole elastic force with its analytic Jacobian and the strain energy,
@@ -1147,7 +1153,7 @@ The development versions after 1.14.6, which lead to 1.15.
   every type, the mesh generators the surface sets of their node sets for every type; `CreateSolidFEM` adds an
   `ObjectSolidElement` per element of the other types beside the `ObjectSolidFEM` of the tetrahedra, so that
   `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` take such meshes
-  ([femSolidElementTypesTest.py](../../python/TestModels/fem/femSolidElementTypesTest.py)). `GetEmbeddedPoint` finds a
+  ([femModelElementTypesTest.py](../../python/TestModels/fem/femModelElementTypesTest.py)). `GetEmbeddedPoint` finds a
   point in the elements of every type (#3989), with the shape functions of the elements bound as
   `exudyn.cFEM.ShapeFunctions` and their Newton inverse map `LocalPosition`, also in distorted and
   curved elements ([femEmbeddedPointTypesTest.py](../../python/TestModels/fem/femEmbeddedPointTypesTest.py)).
@@ -1159,7 +1165,7 @@ The development versions after 1.14.6, which lead to 1.15.
   (`computeLoadsJacobian`). The `loadUserFunction` returns the pressure, which the static solver does not scale by
   its load factor. `FEMmodel.GetSolidElementFaceNodes` turns the rows `[element, face]` of `GetSolidElementFaces` into
   the faces of the markers, of one size per marker, by `nodesPerFace` for a surface of triangles and quadrilaterals
-  ([loadSurfacePressureTest.py](../../python/TestModels/solids/loadSurfacePressureTest.py),
+  ([solidFEMPressureTest.py](../../python/TestModels/solids/solidFEMPressureTest.py),
   [solidPressureTest.py](../../python/TestModels/solids/solidPressureTest.py),
   [solidQuadPressureTest.py](../../python/TestModels/solids/solidQuadPressureTest.py)).
   On `ObjectFFRF` and `ObjectFFRFreducedOrder` the pressure takes `pressureMode = BodyFixed` only (#3986): the

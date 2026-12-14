@@ -316,9 +316,9 @@ point only). The examples `contactFlexiblePlate.py` (a ball and a rope on a two-
 `contactFlexibleHalfPipe.py` (a ball and a sliding cube on the smooth inner face of a solid half-pipe) run them on
 deformable surfaces.
 
-The pressure (section 7): `loadSurfacePressureTest.py` (the two modes on `ObjectSolidFEM`, the Jacobian against the
-system, the load factor and the user function, the refusals), `solidPressureTest.py` and `solidFEMPressureTest.py`
-(uniaxial stress, a closed surface in equilibrium, a thick-walled cylinder against Lamé), `solidQuadPressureTest.py`
+The pressure (section 7): `solidPressureTest.py` and `solidFEMPressureTest.py` (uniaxial stress, the two modes, the
+Jacobian against the system, the load factor and the user function, a closed surface in equilibrium, a thick-walled
+cylinder against Lamé, on `ObjectSolidFEM` the refusals), `solidQuadPressureTest.py`
 (the quadrilaterals of the hexahedra, wedges and pyramids on both markers, closed surfaces of distorted and curved
 elements, the follower stiffness), `loadSurfacePressureFFRFTest.py` (`BodyFixed` on a spinning block of `ObjectFFRF` and
 `ObjectFFRFreducedOrder` against `ObjectSolidFEM` with `Follower`), `femSurfaceLoadTest.py` (the consistent nodal loads
