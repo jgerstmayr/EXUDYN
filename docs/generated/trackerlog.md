@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.418.dev1
+- Exudyn version = 1.14.419.dev1
 - last change = 2026-12-14
 - Number of issues = 4209
-- Number of resolved issues = 4171 (418 in current version)
+- Number of resolved issues = 4172 (419 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12729,7 +12729,4 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` A graphicsDataUserFunction limits the graphics updates of a real-time simulation to about 3 per second (#4208)
   - description: Measured with tmp/graphicsPerformance/frankaGraphicsPerformance.py (10 Franka robots as kinematic trees, 420000 triangles, realtime.active, graphicsUpdateInterval 1e-4, multi-threaded renderer, hidden window): the ObjectGround with a graphicsDataUserFunction that returns \[\] is called 3 times per second, while the renderer draws 60 frames per second (SC.renderer.GetRenderCount) and, without the user function, 760 frames per second with the mesh instances of \#4179 (10 per second with the copies of before). So every build with a user function costs about 300 ms: VisualizationSystem::UpdateGraphicsData sets postProcessData-\>requestUserFunctionDrawing and waits in 2 ms steps for the main thread to evaluate the function (ProcessUserFunctionDrawing), which the solver serves only at a few points of its loop and not in its realtime wait (CSolverBase.cpp, realtime.active) - the cause is presumed, not verified. Expected: a build per frame, delayed by the cost of the Python function only. Found while measuring revision1.15 step RG27.4; belongs to the thread handshakes of RG27.8.
-  - date raised: 2026-12-14
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` GeneralContact ANCFCable2D-circle with friction: the implicit solvers do not converge with a small frictionProportionalZone when the circle starts to roll (#4207)
-  - description: With friction and frictionProportionalZone 0.03 m/s and below (also 1e-2, 1e-3), generalized-alpha and TrapezoidalIndex2 stop at the minimum step size when a disc sliding on an ANCFCable2D starts to roll; with the analytic and with the system-wide numerical Jacobian alike. The Newton iteration alternates between two states with increments of 1e-14 and a residual of 0.14 above the tolerance 0.13, the solver velocity flipping in the 6th digit: a friction force that keeps reversing its direction. Presumed cause (not verified): in CContactHelpers.h each segment decides between sliding and regularized friction by the largest relative velocity over the segment (maxRelFrictionVels), while a point of the segment already sticks. Reproduce: model (C) of python/TestModels/contact/generalContactImplicitFrictionTest.py with frictionProportionalZone 0.01. Found by \#4206 (RG1.9.45); the manual states the limitation (introductionAdvanced.md, theoryContact.md). Also found there: keepContactWhilePenetrating does not act on ANCFCable2D, so implicit and explicit results differ by design whenever the contact has damping.
   - date raised: 2026-12-14

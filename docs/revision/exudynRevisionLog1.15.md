@@ -11202,3 +11202,44 @@ Done by a sub-agent in a worktree:
   second with the user function present and 760 per second without it (10 per second with the copies of before the
   instances of #4179); the handshake with the main thread for the user function costs about 300 ms per build, raised
   as #4208 (step RG27.8.1).
+
+<a id="rg1-9-46"></a>
+### RG1.9.46 — ANCFCable2D-circle contact with friction: the implicit solvers converge with a small frictionProportionalZone (2026-12-14, #4207)
+
+Done by a sub-agent in a worktree: the cause verified and fixed in the C++; `keepContactWhilePenetrating` acts on the
+ANCFCable2D-circle contact.
+
+- **Reproduction**: model (C) of generalContactImplicitFrictionTest.py with frictionProportionalZone 0.01: generalized
+  alpha stops at t = 0.05094 s, the Newton iteration fails at every step size down to 1e-8 s (relative error 0.083
+  each time) - the residual is discontinuous at the start state itself, not by a change within the step.
+- **Cause (the presumption verified)**: the contact of the disc on the cable is 0.03 m long (stiffness per length,
+  penetration 2e-3 m), and in a rolling contact the relative tangential velocity varies across it, here from -0.028
+  to +0.015 m/s, passing zero inside a segment. The post Newton step stored per segment the largest relative velocity
+  over its integration points (`maxRelFrictionVels`); a segment with one point above the zone slid as a whole, so that
+  the point with |v_t| = 1e-7 m/s got the full sliding force mu*N*v_t/|v_t|, whose direction reversed in every Newton
+  iteration (printed per integration point: the point x = 0.025 of the element, v_t = [-9.9e-8, -2.7e-8], force
+  [-23.0, -6.4] in a sliding segment).
+- **Fix**: the sliding or regularized friction is decided per integration point (Lobatto, 3 per segment): the active
+  set stores per segment the sum of 2^i over the sliding points (`slidingPoints`, in the third entry where the largest
+  relative velocity was), read by `ContactHelper::ANCFcablePointIsSliding` in the forces and in the Jacobian
+  (CContactHelpers.h, CContact.cpp, CContact.h).
+- **Result**: generalized-alpha and TrapezoidalIndex2 converge for frictionProportionalZone 0.1, 0.03, 0.01, 0.003 and
+  0.001 m/s (Nit/step 2.9, 3.6 and 4.9 for 0.1, 0.01, 0.001; 5 step reductions with 0.001), and agree with RK44 as for
+  0.1 (8.7e-6 m, 2.0e-4 m/s, 1.8e-3 rad/s with 0.01). Model (C) with 0.1 moves in the 6th digit (disc velocity
+  0.31452925 -> 0.31452615 m/s; largest position difference against RK44 7.8e-6 -> 8.6e-6 m): points of a segment
+  with one sliding point are now regularized.
+- **keepContactWhilePenetrating**: the post Newton step kept a segment only while its mean contact force pressed; the
+  explicit solvers compute every segment found by the geometry, i.e. while cable and circle penetrate. Contained fix:
+  with the flag, the post Newton step keeps every segment found (`settings.keepContactWhilePenetrating ||
+  contactForces[cnt] < 0`). Then model (C) converges to RK44 with the step (zone 0.01: 2.1e-6 m, 8.9e-5 m/s,
+  4.3e-4 rad/s with 1e-4 s; 2.1e-7 m, 8.5e-6 m/s, 4.3e-5 rad/s with 1e-5 s; without the flag 6.0e-6 m, 1.1e-4 m/s,
+  1.3e-3 rad/s with 1e-5 s). Default (False) unchanged. Not changed: the explicit solvers act while penetrating also
+  without the flag (as the sphere-triangle contact does), documented as such.
+- **Test**: generalContactImplicitFrictionTest.py gets model (C'), (C) with frictionProportionalZone 0.01 and
+  keepContactWhilePenetrating; its tolerances (6e-6 m, 2.7e-4 m/s, 1.3e-3 rad/s) fail without the flag (angular
+  velocity 1.8e-3). Reference 24.840457766238558 -> 31.265037387678355 (6 more passed checks, the velocities of the
+  disc of (C'), the 6th digit of (C)); raytraced images of (C') at start and end checked.
+- **Suite**: the full suite (parallel, venvP314) before the reference update: only generalContactImplicitFrictionTest
+  differs; ANCFbeltDrive.py and ANCFgeneralContactCircle.py (implicit, friction, zone 1 m/s) unchanged. After: all 613
+  and 134 pass. The manual pages no longer state the limitation (introductionAdvanced.md, theoryContact.md), the
+  descriptions of keepContactWhilePenetrating include the ANCFCable2D contact.

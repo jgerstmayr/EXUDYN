@@ -2,10 +2,14 @@
   "number": 4207,
   "title": "GeneralContact ANCFCable2D-circle with friction: the implicit solvers do not converge with a small frictionProportionalZone when the circle starts to roll",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "MEDIUM",
   "description": "With friction and frictionProportionalZone 0.03 m/s and below (also 1e-2, 1e-3), generalized-alpha and TrapezoidalIndex2 stop at the minimum step size when a disc sliding on an ANCFCable2D starts to roll; with the analytic and with the system-wide numerical Jacobian alike. The Newton iteration alternates between two states with increments of 1e-14 and a residual of 0.14 above the tolerance 0.13, the solver velocity flipping in the 6th digit: a friction force that keeps reversing its direction. Presumed cause (not verified): in CContactHelpers.h each segment decides between sliding and regularized friction by the largest relative velocity over the segment (maxRelFrictionVels), while a point of the segment already sticks. Reproduce: model (C) of python/TestModels/contact/generalContactImplicitFrictionTest.py with frictionProportionalZone 0.01. Found by #4206 (RG1.9.45); the manual states the limitation (introductionAdvanced.md, theoryContact.md). Also found there: keepContactWhilePenetrating does not act on ANCFCable2D, so implicit and explicit results differ by design whenever the contact has damping.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 14:53",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "GeneralContact between ANCFCable2D and circles with friction: the implicit solvers decide sliding or sticking per integration point and converge with a small frictionProportionalZone, also where a circle starts to roll on the cable; keepContactWhilePenetrating acts on this contact.",
+  "resolvedInVersion": "1.14.419"
 }
