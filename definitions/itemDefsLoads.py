@@ -736,7 +736,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([1, 1, 1])], exu.OutputVariableType.Displacement)[2] #-0.002
     """,
     miniExamplePerformanceTest={'skip': True},
-    examples=['TestModels/solids/solidFEMPressureTest.py', 'TestModels/solids/solidPressureTest.py', 'TestModels/solids/loadSurfacePressureTest.py',
+    examples=['TestModels/solids/solidFEMPressureTest.py', 'TestModels/solids/solidPressureTest.py',
               'TestModels/ffrf/loadSurfacePressureFFRFTest.py'],
     detailedDescription=r"""    #### Load and its faces
 
