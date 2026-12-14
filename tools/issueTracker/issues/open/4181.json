@@ -1,0 +1,11 @@
+{
+  "number": 4181,
+  "title": "Input per view: an InputController with a key table, ViewInput per view, SelectionState",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "key_callback split into a table of key bindings (also the source of keyBindings.md), the mouse state per view so that a drag in one view does not change the mode of another, highlight and status message process-wide. docs/dev/design/rendererRefactoring.md section 4.2. Plan step revision1.15 step RG27.5.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

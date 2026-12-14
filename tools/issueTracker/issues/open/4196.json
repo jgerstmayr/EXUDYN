@@ -1,0 +1,11 @@
+{
+  "number": 4196,
+  "title": "Modern renderer M9: the Metal backend on macOS",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "The Objective-C glue with a CAMetalLayer per window, the shaders of sokol-shdc. docs/dev/design/modernRenderer.md sections 1, 5. Plan step revision1.15 step RG28.10.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

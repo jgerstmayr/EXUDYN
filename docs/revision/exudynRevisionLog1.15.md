@@ -10352,3 +10352,20 @@ Done by a sub-agent in a worktree (branch `review15`, venvP313):
 - Gates (venvP313): build; regenerate clean after the commit; suite --parallel 611 and 134 pass, no result changed;
   pytest; checkAll (the known solver.py order).
 - In the main session after the merge: the texts of the review on the history limitation name `ConvertToTetrahedra` (RG15.11.13, merged at the same time); the proposals raised as #4174-#4176 (RG1.9.37-39), the Hex20 count with #4173 (RG1.9.36). RG15.11.6 was closed as a known gap by the maintainer (2026-12-13). Gates on the merged v2-dev (venvExuP313): build, regenerate, suite --parallel 613 and 134, pytest, checkAll. Closing the group with the fast module (V1.14.392): suite --fast-module --parallel 608 of 609 and 134 (exceptionTypesTest.py not judged outside the regular module), the new femConvertToTetrahedraTest.py differs by 1.8e-12 and got its AVX2 reference (recordAVX2References.py --write); performance tests 37.4 s fast, 49.1 s regular (reference 39.5 s and 48-51 s).
+
+<a id="rg4-85-closed"></a>
+### RG4.85 and RG4.90 closed; the new groups RG27 and RG28 (2026-12-14, main session)
+
+- RG4.90: gearBacklash.py checked by the maintainer. RG4.85: run by the maintainer in Spyder,
+  raytracerUserFunctionErrorTest.py stopped at `faulthandler.dump_traceback_later` with `io.UnsupportedOperation:
+  fileno` - the stderr of ipykernel has no file descriptor. The watchdog of this model and of
+  drawingErrorMainThreadTest.py is skipped there now (`io.UnsupportedOperation`, `AttributeError`); the test suite
+  keeps it. Checked with a stderr without file descriptor and with the render window open: errors caught 6, the brick
+  drawn (2500 red pixels), the image with the running window in 0.002 s - the check by hand of RG4.92.
+- The renderer: the maintainer agreed on 2026-12-14 to the design notes rendererRefactoring.md and modernRenderer.md
+  (sokol on GL first, the renderer chosen per process by `exudyn.special.renderer.useModern`, no new settings group, the
+  exact clipping plane, `shared_ptr<const GraphicsMesh>`, the hidden-window image test, the automatic fallback below GL
+  4.1), and moved the decision on removing the legacy renderer after M7. New groups RG27 (refactoring, 10 steps,
+  #4177-#4186, with #4169-#4171 in RG27.1) and RG28 (modern renderer, M0-M10 as RG28.1-RG28.11, #4187-#4197). The
+  design notes have a section on where the renderer can fail during the transition and its safeguards.
+- RG16.17.4 closed: #4104 resolved earlier, its remaining parts were RG16.17.4.1-3.

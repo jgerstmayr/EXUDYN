@@ -1,0 +1,11 @@
+{
+  "number": 4194,
+  "title": "Modern renderer M7: parity with the legacy renderer on Windows, Linux and macOS, the default switched, the decision on the legacy renderer",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "HIGH",
+  "description": "Image tests against the legacy renderer, the performance models, tests on all platforms with GL 4.1; the modern renderer the default; the maintainer decides when the legacy renderer is removed (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 6, 7, 9. Plan step revision1.15 step RG28.8.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

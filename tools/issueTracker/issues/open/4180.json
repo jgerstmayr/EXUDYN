@@ -1,0 +1,11 @@
+{
+  "number": 4180,
+  "title": "RendererService and ViewWindow: the static GlfwRenderer becomes objects",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "HIGH",
+  "description": "The 33 static members and about 140 static functions of GlfwRenderer moved to RendererService, GlfwPlatform and ViewWindow per view, callbacks by the window user pointer, mechanically and without visible change. docs/dev/design/rendererRefactoring.md section 4.1. Plan step revision1.15 step RG27.4.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

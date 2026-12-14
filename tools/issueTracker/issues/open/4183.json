@@ -1,0 +1,11 @@
+{
+  "number": 4183,
+  "title": "RenderBackend: the legacy OpenGL renderer and the raytracer behind one interface",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "LegacyGLBackend (today's drawing code moved, not rewritten) and RaytraceBackend, PresentImage with a texture per view, the raytracer without GL calls and without polling events. docs/dev/design/rendererRefactoring.md section 4.4. Plan step revision1.15 step RG27.7.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

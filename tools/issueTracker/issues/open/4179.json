@@ -1,0 +1,11 @@
+{
+  "number": 4179,
+  "title": "Meshes and instances: rigid bodies drawn as instances of immutable meshes, display lists per mesh in the legacy renderer",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "HIGH",
+  "description": "GraphicsMesh and MeshStore, the visualization items hold shared_ptr<const GraphicsMesh>, GLInstance emitted by rigid bodies, ground and kinematic trees, Flatten keeps GetGraphicsData identical, display lists per mesh with glMultMatrixf, exudyn.special.renderer.useMeshInstances during the group; a performance model with 1000 rigid bodies. docs/dev/design/rendererRefactoring.md sections 3.1-3.3, 3.6. Plan step revision1.15 step RG27.3.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

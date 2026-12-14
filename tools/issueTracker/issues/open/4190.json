@@ -1,0 +1,11 @@
+{
+  "number": 4190,
+  "title": "Modern renderer M3: texts, overlays and sensor traces",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The bitmap font as an atlas texture, OverlayGraphics (static overlay, scopes, controls, icon bar) in pixel coordinates, the sensor traces. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.4.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

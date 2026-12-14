@@ -1,0 +1,11 @@
+{
+  "number": 4192,
+  "title": "Modern renderer M5: shadow maps and transparency",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Shadow maps with PCF for the lights with shadow, the shadow strength kept; transparency with the per-item sort as today. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.6.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

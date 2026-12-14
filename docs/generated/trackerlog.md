@@ -9,8 +9,8 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 General information on current version:
 
 - Exudyn version = 1.14.392.dev1
-- last change = 2026-12-13
-- Number of issues = 4177
+- last change = 2026-12-14
+- Number of issues = 4198
 - Number of resolved issues = 4145 (392 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,69 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M10: the legacy renderer removed, cleanup review (#4197)
+  - description: The legacy OpenGL 1.x code and EXUDYN\_MODERN\_RENDERER removed at the time decided in RG28.8, exudyn.special.renderer.useModern deprecated, the cleanup review of the group. docs/dev/design/modernRenderer.md sections 2, 7. Plan step revision1.15 step RG28.11.
+  - date raised: 2026-12-14
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Modern renderer M9: the Metal backend on macOS (#4196)
+  - description: The Objective-C glue with a CAMetalLayer per window, the shaders of sokol-shdc. docs/dev/design/modernRenderer.md sections 1, 5. Plan step revision1.15 step RG28.10.
+  - date raised: 2026-12-14
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Modern renderer M8: the Direct3D 11 backend on Windows (#4195)
+  - description: sokol-shdc as a stage of tools/generators, a swapchain per window, WARP without a GPU, the default on Windows, image tests on CI; the GL window path kept while the legacy renderer is the fallback. docs/dev/design/modernRenderer.md sections 1, 2, 5. Plan step revision1.15 step RG28.9.
+  - date raised: 2026-12-14
+- `TESTING` `HIGH EFF` `raised by: Claude-JG` Modern renderer M7: parity with the legacy renderer on Windows, Linux and macOS, the default switched, the decision on the legacy renderer (#4194)
+  - description: Image tests against the legacy renderer, the performance models, tests on all platforms with GL 4.1; the modern renderer the default; the maintainer decides when the legacy renderer is removed (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 6, 7, 9. Plan step revision1.15 step RG28.8.
+  - date raised: 2026-12-14
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M6: image export offscreen at any size, PNG written in a worker thread (#4193)
+  - description: Images into an offscreen target of the requested size, read back, PNG encoded in a worker thread; RedrawAndGetImage. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.7.
+  - date raised: 2026-12-14
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M5: shadow maps and transparency (#4192)
+  - description: Shadow maps with PCF for the lights with shadow, the shadow strength kept; transparency with the per-item sort as today. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.6.
+  - date raised: 2026-12-14
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M4: picking by an ID target, the highlight, the clipping plane cut exactly in the shaders (#4191)
+  - description: Picking by an R32UI target read back at one pixel, the highlight of the selected item, the clipping plane in the shaders (exact cut, wanted by the maintainer 2026-12-14). docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.5.
+  - date raised: 2026-12-14
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M3: texts, overlays and sensor traces (#4190)
+  - description: The bitmap font as an atlas texture, OverlayGraphics (static overlay, scopes, controls, icon bar) in pixel coordinates, the sensor traces. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.4.
+  - date raised: 2026-12-14
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M2: the primitive arrays - triangles, split triangles6, textured triangles, lines, spheres, circles, contour colors, edges (#4189)
+  - description: The per-frame primitives of flexible bodies and items in stream buffers, contour colors decoded in the shader, the edges of faces and meshes. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.3.
+  - date raised: 2026-12-14
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M1: ModernBackend with meshes, instances, lights, camera and views; useModern with an automatic fallback below GL 4.1 (#4188)
+  - description: The skeleton of ModernBackend behind RenderBackend: the instances and meshes, the four lights per pixel, the background, the camera, several views; exudyn.special.renderer.useModern read at Start(); without a GL 4.1 context the legacy renderer is taken with a warning (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 2, 3, 9. Plan step revision1.15 step RG28.2.
+  - date raised: 2026-12-14
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M0: sokol\_gfx vendored and pinned, the switch EXUDYN\_MODERN\_RENDERER, a GL loader, one GL context for all views (#4187)
+  - description: sokol\_gfx.h in include/sokol at a pinned commit with its license, the compile switch and exudev build --modern-renderer, the vendored glad loader, the one-context glue of the views for Windows and Linux (X11 and Wayland tested), the sequence of legacy and sokol drawing in one context kept as a test. docs/dev/design/modernRenderer.md sections 1, 5, 7. Plan step revision1.15 step RG28.1.
+  - date raised: 2026-12-14
+- `DOCU` `LOW EFF` `raised by: Claude-JG` Cleanup review of the renderer refactoring, useMeshInstances removed, an internals page of the renderer (#4186)
+  - description: The cleanup review of the group, exudyn.special.renderer.useMeshInstances removed, docs/dev/internals/renderer.md from sections 2-4 of docs/dev/design/rendererRefactoring.md. Plan step revision1.15 step RG27.10.
+  - date raised: 2026-12-14
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` Unit meshes for the small shapes of nodes, markers, joints and loads, by measurement (#4185)
+  - description: Cylinders, cones, spheres and cubes of nodes, markers, joints and loads as instances of shared unit meshes with a scaling transformation instead of a tessellation in every update; done only if the measurement shows a gain. docs/dev/design/rendererRefactoring.md section 6 step 9. Plan step revision1.15 step RG27.9.
+  - date raised: 2026-12-14
+- `FIX` `MEDIUM EFF` `raised by: Claude-JG` Renderer threads: a settings snapshot per frame, change requests, a lock per RenderState, atomics, a raytracer per backend, no exit() (#4184)
+  - description: The render thread reads a snapshot of visualizationSettings and writes through change requests, RenderState copied under a lock per view, the flags atomic, one raytracer per backend and one for Python calls, a failure of glfwInit or of a window returns False from Start() instead of ending Python. docs/dev/design/rendererRefactoring.md section 4.5. Plan step revision1.15 step RG27.8.
+  - date raised: 2026-12-14
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` RenderBackend: the legacy OpenGL renderer and the raytracer behind one interface (#4183)
+  - description: LegacyGLBackend (today's drawing code moved, not rewritten) and RaytraceBackend, PresentImage with a texture per view, the raytracer without GL calls and without polling events. docs/dev/design/rendererRefactoring.md section 4.4. Plan step revision1.15 step RG27.7.
+  - date raised: 2026-12-14
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Overlays: OverlayBuilder and OverlayGraphics for the static overlay, scopes, controls and the icon bar (#4182)
+  - description: All overlays built on the CPU in pixel coordinates per view and frame and drawn by every backend; GetGraphicsDataStatic, AddRuler and ItemColorBarData moved out of Raytracing.cpp. docs/dev/design/rendererRefactoring.md section 4.3. Plan step revision1.15 step RG27.6.
+  - date raised: 2026-12-14
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Input per view: an InputController with a key table, ViewInput per view, SelectionState (#4181)
+  - description: key\_callback split into a table of key bindings (also the source of keyBindings.md), the mouse state per view so that a drag in one view does not change the mode of another, highlight and status message process-wide. docs/dev/design/rendererRefactoring.md section 4.2. Plan step revision1.15 step RG27.5.
+  - date raised: 2026-12-14
+- `CHANGE` `HIGH EFF` `raised by: Claude-JG` RendererService and ViewWindow: the static GlfwRenderer becomes objects (#4180)
+  - description: The 33 static members and about 140 static functions of GlfwRenderer moved to RendererService, GlfwPlatform and ViewWindow per view, callbacks by the window user pointer, mechanically and without visible change. docs/dev/design/rendererRefactoring.md section 4.1. Plan step revision1.15 step RG27.4.
+  - date raised: 2026-12-14
+- `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` Meshes and instances: rigid bodies drawn as instances of immutable meshes, display lists per mesh in the legacy renderer (#4179)
+  - description: GraphicsMesh and MeshStore, the visualization items hold shared\_ptr\<const GraphicsMesh\>, GLInstance emitted by rigid bodies, ground and kinematic trees, Flatten keeps GetGraphicsData identical, display lists per mesh with glMultMatrixf, exudyn.special.renderer.useMeshInstances during the group; a performance model with 1000 rigid bodies. docs/dev/design/rendererRefactoring.md sections 3.1-3.3, 3.6. Plan step revision1.15 step RG27.3.
+  - date raised: 2026-12-14
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Graphics data: a character arena for texts, the split of triangles6 and lines3 once per build, a double buffer with a read guard (#4178)
+  - description: GLText without an allocation per text, SplitTriangles6/SplitLines3 stored in the GraphicsData instead of per frame and view, two GraphicsData (shown and building) swapped under the lock, readers hold a read guard per frame; the build time of the performance models measured before and after. docs/dev/design/rendererRefactoring.md sections 3.4, 3.5. Plan step revision1.15 step RG27.2.
+  - date raised: 2026-12-14
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Safety net of the renderer refactoring: a legacy OpenGL image test in a hidden window, dead code removed (#4177)
+  - description: An image test of the legacy OpenGL renderer: a hidden GLFW window, a set of models rendered at a fixed size and compared with stored images by the tolerant metric of graphicsRegression.py, run only where a GL context can be created; the dead code found by the inventory removed (BitmapFont::DrawString, fontScale, hMatrix4f, detachGLFWthread, debug globals of the raytracer). docs/dev/design/rendererRefactoring.md section 6 step 1. Plan step revision1.15 step RG27.1.
+  - date raised: 2026-12-14
 - `CHANGE` `LOW EFF` `raised by: Claude-JG` \_solidElementPoints copies the C++ point table of SolidElementInfo; builtTypes named after the build-up (#4176)
   - description: Proposed by the cleanup review of RG15 (2026-12-13): \_solidElementPoints in exudyn/FEM/nonlinear.py repeats the point table of SolidElementInfo by hand; read it through exudyn.cFEM. builtTypes and numberOfBuiltTypes in SolidElementTypes.h are named after the build-up, when all seven types are built.
   - date raised: 2026-12-13

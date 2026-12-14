@@ -13,10 +13,10 @@ were weighed are in the sources (2026-12-13):
 
 | part | state | plan |
 |---|---|---|
-| sections 1-6 | design; decisions 1-6 and the clipping agreed by the maintainer (2026-12-14) | a new group "Modern renderer" (proposed in section 7), after steps 1-3 of the refactoring |
+| sections 1-6 | design, agreed by the maintainer (2026-12-14) | group RG28 of the plan 1.15: M0-M10 of section 7 are RG28.1-RG28.11, after RG27.1-RG27.3 |
 | section 8 | the later features, kept with priorities | parts of the group or later groups |
 | section 9 | where the renderer can fail during the transition | the safeguards are parts of M0, M1, M7 |
-| section 10 | open questions | - |
+| section 10 | decisions of the maintainer | - |
 
 **Priority.** A sustainable, stable renderer at parity with today's comes first; the quality features of the first
 evaluation (section 8) come after parity and never at the cost of stability.
@@ -154,7 +154,7 @@ context (the prototype ran in the default compatibility context); a GL loader (t
 
 ---
 
-## 7. Steps (proposed: a new group "Modern renderer")
+## 7. Steps (group RG28: Mk is RG28.(k+1))
 
 | step | content | effort |
 |---|---|---|
@@ -215,8 +215,8 @@ the modern renderer can draw nothing, and what prevents a user from being left w
 
 ---
 
-## 10. Open questions for the maintainer
+## 10. Decisions of the maintainer (2026-12-14)
 
-1. The two new groups as proposed (rendererRefactoring.md section 6, steps 1-10; this note section 7, M0-M10), with
-   #4169-#4171 in step 1 of the first.
-2. The automatic fallback to the legacy renderer when no GL 4.1 context can be created (section 9), with a warning.
+Decisions 1-6 of section 1, the exact clipping plane, the removal of the legacy renderer decided after M7 (decision 7),
+the automatic fallback to the legacy renderer with a warning when no GL 4.1 context can be created (in M1), the groups
+RG27 and RG28.

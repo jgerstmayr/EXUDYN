@@ -1,0 +1,11 @@
+{
+  "number": 4191,
+  "title": "Modern renderer M4: picking by an ID target, the highlight, the clipping plane cut exactly in the shaders",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Picking by an R32UI target read back at one pixel, the highlight of the selected item, the clipping plane in the shaders (exact cut, wanted by the maintainer 2026-12-14). docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.5.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

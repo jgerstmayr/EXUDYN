@@ -1,0 +1,11 @@
+{
+  "number": 4188,
+  "title": "Modern renderer M1: ModernBackend with meshes, instances, lights, camera and views; useModern with an automatic fallback below GL 4.1",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The skeleton of ModernBackend behind RenderBackend: the instances and meshes, the four lights per pixel, the background, the camera, several views; exudyn.special.renderer.useModern read at Start(); without a GL 4.1 context the legacy renderer is taken with a warning (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 2, 3, 9. Plan step revision1.15 step RG28.2.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

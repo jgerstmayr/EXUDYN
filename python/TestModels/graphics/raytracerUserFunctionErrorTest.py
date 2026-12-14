@@ -20,6 +20,7 @@ import exudyn as exu
 import exudyn.graphics as graphics
 import numpy as np
 import faulthandler
+import io
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -43,7 +44,10 @@ SC.visualizationSettings.view0.window.showComputationInfo = False
 SC.visualizationSettings.view0.scene.drawWorldBasis = False
 SC.visualizationSettings.raytracer.numberOfThreads = 1
 
-faulthandler.dump_traceback_later(60, exit=True) #a call that hangs ends the process instead of the test suite waiting
+try: #a call that hangs ends the process instead of the test suite waiting
+    faulthandler.dump_traceback_later(60, exit=True)
+except (io.UnsupportedOperation, AttributeError): #no watchdog where stderr has no file descriptor (Spyder, Jupyter)
+    pass
 caught = 0
 for function in [lambda: SC.renderer.RedrawAndGetImage(useRaytracer=True), SC.renderer.GetGraphicsData]:
     for k in range(3):

@@ -1,0 +1,11 @@
+{
+  "number": 4187,
+  "title": "Modern renderer M0: sokol_gfx vendored and pinned, the switch EXUDYN_MODERN_RENDERER, a GL loader, one GL context for all views",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "sokol_gfx.h in include/sokol at a pinned commit with its license, the compile switch and exudev build --modern-renderer, the vendored glad loader, the one-context glue of the views for Windows and Linux (X11 and Wayland tested), the sequence of legacy and sokol drawing in one context kept as a test. docs/dev/design/modernRenderer.md sections 1, 5, 7. Plan step revision1.15 step RG28.1.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

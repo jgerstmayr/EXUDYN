@@ -1,0 +1,11 @@
+{
+  "number": 4197,
+  "title": "Modern renderer M10: the legacy renderer removed, cleanup review",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "The legacy OpenGL 1.x code and EXUDYN_MODERN_RENDERER removed at the time decided in RG28.8, exudyn.special.renderer.useModern deprecated, the cleanup review of the group. docs/dev/design/modernRenderer.md sections 2, 7. Plan step revision1.15 step RG28.11.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

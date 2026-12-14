@@ -1,0 +1,11 @@
+{
+  "number": 4195,
+  "title": "Modern renderer M8: the Direct3D 11 backend on Windows",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "sokol-shdc as a stage of tools/generators, a swapchain per window, WARP without a GPU, the default on Windows, image tests on CI; the GL window path kept while the legacy renderer is the fallback. docs/dev/design/modernRenderer.md sections 1, 2, 5. Plan step revision1.15 step RG28.9.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

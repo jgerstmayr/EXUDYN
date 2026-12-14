@@ -12,7 +12,7 @@ plugs into the interface built here. Sources (2026-12-13):
 
 | part | state | plan |
 |---|---|---|
-| sections 1-7 | design, agreed in its direction by the maintainer (2026-12-14) | a new group "GLFW client and graphics data" (proposed in section 6) |
+| sections 1-7 | design, agreed by the maintainer (2026-12-14) | group RG27 of the plan 1.15: the steps of section 6 are RG27.1-RG27.10 |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
@@ -292,7 +292,7 @@ makes a torn read affect one frame at most. Locking the setters is a generator c
 
 ---
 
-## 6. Steps (proposed: a new group "GLFW client and graphics data")
+## 6. Steps (group RG27: step k is RG27.k)
 
 Each step: no visible change, the full suite, the graphics fingerprints and the image tests of step 1 unchanged.
 
@@ -326,12 +326,9 @@ Steps 1-3 do not depend on the decision for the modern renderer.
 
 ---
 
-## 8. Decisions and open questions
+## 8. Decisions
 
 Agreed by the maintainer (2026-12-14): the item member as `shared_ptr<const GraphicsMesh>` (3.2); the legacy image test
-of step 1 with a hidden window, run locally and skipped where no GL context can be created.
-
-Open:
-1. `exudyn.special.renderer.useMeshInstances` as the temporary switch of step 3 (rather than a compile switch), so that
-   one build can compare both paths.
-2. The group as proposed in section 6, with #4169-#4171 in step 1.
+of step 1 with a hidden window, run locally and skipped where no GL context can be created; the group as proposed in
+section 6 (RG27), with #4169-#4171 in step 1; `exudyn.special.renderer.useMeshInstances` as the temporary switch of
+step 3, so that one build compares both paths.
