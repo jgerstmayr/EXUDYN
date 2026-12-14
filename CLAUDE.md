@@ -23,7 +23,8 @@ Humans: [README.rst](README.rst) for users, [docs/dev/README.md](docs/dev/README
 | `MainSystem`, `SystemContainer`, renderer; simulation and visualization settings | [docs/generated/cInterface/](docs/generated/cInterface/), [docs/generated/structures/](docs/generated/structures/) |
 | what changed since an earlier version | [docs/manual/revisions.md](docs/manual/revisions.md) |
 
-**Finding an example.** [python/Examples/](python/Examples/) are applications (and `notebooks/`),
+**Finding an example.** [python/Examples/](python/Examples/) are applications, [python/Notebooks/](python/Notebooks/)
+the Jupyter tutorials,
 [python/MiniExamples/](python/MiniExamples/) are one short model per item, [python/TestModels/](python/TestModels/) test
 every user feature, each with a checked result. Most models build their items with the `mbs.Create...` functions, which
 add the nodes, objects and markers inside - so search for the **Create function** (`CreateRevoluteJoint`) as well as for
@@ -87,7 +88,7 @@ tools/issueTracker/                    the issue tracker and the source of the v
 python/exudyn/                         the Python library (shipped)
 python/testing/                        runTestSuite.py and the runners; pytest files of what is NOT a user example
 python/TestModels/                     the tests of what a USER does, in folders by feature - users search here (WORKFLOW.md §5)
-python/{MiniExamples,Examples,PerformanceModels}/   the models of the other suites
+python/{MiniExamples,Examples,PerformanceModels,Notebooks}/   the models of the other suites
 docs/manual/                           the user manual, hand-written
 docs/generated/                        GENERATED documentation
 docs/dev/, docs/howTo/                 developer documentation, hand-written (published); design/ is not published

@@ -967,23 +967,26 @@ def RunExampleInProcess(exampleFileName, examplesDirectory, outputDirectory='', 
 #such processes at once exceeded the memory Windows can commit (#3019)
 threadEnvironmentVariables = ['OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'NGS_NUM_THREADS']
 
-def ParallelProcessEnvironment(numberOfProcesses, cores=None):
+def ParallelProcessEnvironment(numberOfProcesses, cores=None, threads=None, names=None):
     """
-    The environment of a child process when numberOfProcesses run at once: the thread variables of
-    threadEnvironmentVariables are the cores divided by the processes, unless the environment sets them already.
+    The environment of a child process when numberOfProcesses run at once: the thread variables are the cores
+    divided by the processes, or threads, unless the environment sets them already.
     Only the child processes get it; the environment of the runner is not changed.
 
     Args:
         numberOfProcesses (int): the processes that run at the same time
         cores (int): the number of cores; default os.cpu_count()
+        threads (int): the threads per process instead of the cores divided by the processes
+        names (list): the thread variables to set; default threadEnvironmentVariables
 
     Returns:
         dict: a copy of os.environ with the thread variables
     """
     environment = dict(os.environ)
-    threads = str(max(1, (cores or os.cpu_count() or 4)//max(1, numberOfProcesses)))
-    for name in threadEnvironmentVariables:
-        environment.setdefault(name, threads)
+    if threads is None:
+        threads = (cores or os.cpu_count() or 4)//max(1, numberOfProcesses)
+    for name in (threadEnvironmentVariables if names is None else names):
+        environment.setdefault(name, str(max(1, threads)))
     return environment
 
 
@@ -1328,9 +1331,8 @@ def RunModelsInParallel(fileNames, solutionDirectory, invalidResult, numberOfPro
     finished = [0]
     #one thread for numpy's and scipy's BLAS in each model: with many processes, every model starting threads on all
     #cores made abaqusImportTest take 21 s instead of 1 s (#3497); a value set by the caller is kept
-    environment = dict(os.environ)
-    for name in ['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS']:
-        environment.setdefault(name, '1')
+    environment = ParallelProcessEnvironment(numberOfProcesses, threads=1,
+                                             names=['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'])
     startFirst = startFirst or {}
     order = sorted([f for f in fileNames if f in startFirst], key=lambda f: -startFirst[f])             + [f for f in fileNames if f not in startFirst]
 
