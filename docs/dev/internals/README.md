@@ -33,6 +33,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | [materials.md](materials.md) | the material items inside: CMaterial and MainMaterial, the dictionary interface, the generated classes and pages, active groups and the change counter, the beam and plate sections, the section helpers and standard materials of exudyn.materials, the decisions |
 | [analysisPackage.md](analysisPackage.md) | the package exudyn.analysis inside: the scope against solver.py, processing and signalProcessing, the files and the lazy scipy imports, the conventions of the inputs, outputs, results and units, what it reuses, how the modules work, the decisions |
 | [femPackage.md](femPackage.md) | the package exudyn.FEM inside: the modules, FEMmodel of mixins, the dependency rules, the matrices from ObjectSolidFEM, the TET10 interface weights, the material arguments, the two ways to add a reduced body, the decisions |
+| [reducedStiffening.md](reducedStiffening.md) | the stiffening of reduced bodies by a centrifugal prestress: the files, what the FFRF has and what is added, the geometric stiffening matrices, the parametric stiffening fitted over the speed, the force and Jacobian of ObjectFFRFreducedOrder, the reduced Campbell diagram, the decisions, the tests |
 | [ancfBeam.md](ancfBeam.md) | ObjectANCFBeam inside: the kernel for 2 or 3 nodes, the deformations of the slopes, the Jacobian by nested AD, the integration rules, the stress-free reference, the tests |
 | [diagnostics.md](diagnostics.md) | exudyn.diagnostics inside: the categories, counts and records, events from threads, PyWarning and diagnostics.Warn as one path, the deprecations, the suppression, the baseline of the test runners |
 | [scope.md](scope.md) | the scopes of the render window: the settings, one list of primitives for OpenGL and the raytracer, the static graphics, the locks |
@@ -72,6 +73,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/materials
 /docs/dev/internals/analysisPackage
 /docs/dev/internals/femPackage
+/docs/dev/internals/reducedStiffening
 /docs/dev/internals/ancfBeam
 /docs/dev/internals/diagnostics
 /docs/dev/internals/itemHandles
