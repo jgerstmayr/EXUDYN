@@ -287,6 +287,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `KirchhoffMaterial(materials=..., fes=fes)` of the regions of an NGsolve mesh is `{name: material}` or no material,
   the materials that `ImportMeshFromNGsolve` stores per region. It warns, and each `KirchhoffMaterial()` is counted in
   `exudyn.diagnostics.deprecation`.
+- **`ImportMeshFromNGsolve` warns on keyword arguments it does not know** (#4158, removed in 2031): it ignored them,
+  also a misspelled `meshorder=2`; they are deprecated, warn and are counted as
+  `library.FEMmodel.ImportMeshFromNGsolve.kwargs`. `FEMmodel.GetNodesOfNGsolveBoundary(mesh, name)` is deprecated
+  (removed in 2031): the node sets of the boundaries, `GetNodeSet(name)` after `ImportMeshFromNGsolve` or
+  `CreateNGsolveBoundaryNodeSets`, hold its nodes. `CreateNonlinearFEMObjectGenericODE2NGsolve` with `meshOrder=2`
+  works: it made the mesh second order twice, which added nodes that no element uses, and the force failed at the
+  first evaluation.
 - **`ComputeHurtyCraigBamptonModes` without `computationMode` warns** (#4059): the default `computationMode=None`
   computes RBE2 interfaces as before and warns (`FEM.interfacesDefaultRBE2`, once per call) where an interface has no
   `'type'` of its own, as RBE2 makes each interface rigid and stiffens a free body or a body in soft seats, where RBE3
@@ -709,6 +716,10 @@ The development versions after 1.14.6, which lead to 1.15.
   ([femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py),
   [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py),
   [ffrfHyperReducedLinkTest.py](../../python/TestModels/ffrf/ffrfHyperReducedLinkTest.py)).
+- **`ObjectReducedSolidForces` computes its Jacobian 2 to 3 times and its force 1.4 times faster** (#4202), with the
+  same results to the last digit: the link of `ffrfHyperReducedLinkTest.py` ($m = 67$, 53 elements) runs in 0.24 s
+  instead of 0.55 s, a cantilever of $m = 71$ and 227 sampled elements in 1.3 s instead of 2.2 s. The solid elements
+  skip the damping part of their tangent without Rayleigh damping.
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

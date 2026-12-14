@@ -5,7 +5,9 @@
 #           backend='ngsolve') and CreateNonlinearFEMObjectGenericODE2NGsolve take a material item, its
 #           dict or, for the regions of an NGsolve mesh, {name: material}, with the same results as the old arguments
 #           (density, youngsModulus, poissonsRatio, materials, the deprecated KirchhoffMaterial, each use counted); a
-#           material that is not linear elastic and two ways at once raise a ValueError. The eigenfrequencies of the
+#           material that is not linear elastic and two ways at once raise a ValueError. The nonlinear object of second
+#           order elements has the linearized stiffness of ImportMeshFromNGsolve; an unknown keyword argument of
+#           ImportMeshFromNGsolve and GetNodesOfNGsolveBoundary are deprecated and counted. The eigenfrequencies of the
 #           NGsolve mesh are checked against those of
 #           the same box as a block mesh of FEMmodel, within 20 percent, since another version of NGsolve gives
 #           another mesh; the result is the sum of the first two eigenfrequencies of the block mesh in kHz plus the
@@ -123,6 +125,27 @@ def LinearizedStiffness(**arguments):
     return mbs.ComputeLinearizedSystem(useSparseMatrices=True)[1]
 Check(Equal(LinearizedStiffness(material=MaterialSolidBasic(**steel)), LinearizedStiffness(**steel)),
       'CreateNonlinearFEMObjectGenericODE2NGsolve with a material number')
+#second order elements: the mesh made second order once, the linearized stiffness that of ImportMeshFromNGsolve
+femOrder2 = FEMmodel()
+femOrder2.ImportMeshFromNGsolve(Mesh(False), material=MaterialSolidBasic(**steel), meshOrder=2)
+K2 = LinearizedStiffness(material=MaterialSolidBasic(**steel), meshOrder=2)
+Check(K2.shape == femOrder2.stiffnessMatrix.shape
+      and abs(K2 - femOrder2.stiffnessMatrix).max()/abs(femOrder2.stiffnessMatrix).max() < 1e-10,
+      'CreateNonlinearFEMObjectGenericODE2NGsolve with meshOrder=2')
+
+#deprecated: the keyword arguments that ImportMeshFromNGsolve does not know, GetNodesOfNGsolveBoundary
+def Uses(name):
+    return exu.diagnostics.deprecation.counts.get('library.FEMmodel.' + name, 0)
+used = Uses('ImportMeshFromNGsolve.kwargs')
+FEMmodel().ImportMeshFromNGsolve(Mesh(False), material=MaterialSolidBasic(**steel), meshorder=2)
+Check(Uses('ImportMeshFromNGsolve.kwargs') == used + 1, 'an unknown keyword argument of ImportMeshFromNGsolve is counted')
+meshBoundaries = Mesh(False)
+femBoundaries = FEMmodel()
+femBoundaries.ImportMeshFromNGsolve(meshBoundaries, material=MaterialSolidBasic(**steel))
+name = meshBoundaries.GetBoundaries()[0]
+used = Uses('GetNodesOfNGsolveBoundary')
+Check(sorted(femBoundaries.GetNodesOfNGsolveBoundary(meshBoundaries, name)) == list(np.sort(femBoundaries.GetNodeSet(name)))
+      and Uses('GetNodesOfNGsolveBoundary') == used + 1, 'GetNodesOfNGsolveBoundary gives the node set, counted')
 
 exu.Print('failed checks:', failed)
 u = np.sum(fBlock)/1000 + failed

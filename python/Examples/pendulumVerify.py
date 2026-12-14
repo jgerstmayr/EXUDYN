@@ -116,10 +116,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #Use femInterface to import femInterface model and create FFRFreducedOrder object
-    eigenModesComputed = False
-    femInterface.ImportMeshFromNGsolve(mesh, density=rho, youngsModulus=Emodulus, poissonsRatio=nu, 
-                              computeEigenmodes=eigenModesComputed, verbose=False, excludeRigidBodyModes = 6,
-                              numberOfModes = nModes, maxEigensolveIterations=20)
+    femInterface.ImportMeshFromNGsolve(mesh, density=rho, youngsModulus=Emodulus, poissonsRatio=nu, verbose=False)
 
     P1=[0,0,0]
     nodesLeft = femInterface.GetNodesInPlane(P1, [1,0,0])

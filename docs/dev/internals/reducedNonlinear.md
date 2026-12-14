@@ -141,9 +141,15 @@ dense in the block of the modal coordinates; `PotentialEnergy` the weighted `Sol
 the orientation of the corners, positive weights, the integration rule of every type present, elastic materials only
 (no history, no `MaterialSolidUser`), `elementMaterials` empty or one per element.
 
-Measured (one thread, TET10): the force 0.084 ms for $m = 16$ and 53 elements, the Jacobian 1.35 ms (25-28 µs per
-element: $\mathbf{K}_e$ and its projection); over the tests 12 to 150 µs per sampled element, so the Jacobian is the
-cost of a Newton step, not the force. The Green-Lagrange strain is formed from the displacement gradient,
+Measured (one thread, TET10, the default module): per sampled element the force 1.1 µs for $m = 38$ and 1.4 µs for
+$m = 71$, the Jacobian 16 and 32 µs, of which $\mathbf{K}_e$ is about 5 µs and the rest its projection
+($n^2m + nm^2$ products, $n = 30$); the inner loops of the projection run on raw pointers, as the range checks of
+the matrices of the default module cost more than the products (#4202). Forming the projection from the
+integration points instead of $\mathbf{K}_e$ costs about the same $nm^2$ (the rank of $\mathbf{K}_e$ is $n$), so
+it saves only the 5 µs of $\mathbf{K}_e$; a parallel loop over the elements would nest in the loop of the system over
+the objects. The default modified Newton updates the Jacobian rarely: a cantilever ($m = 71$, 227 elements, 400
+steps) takes 13 Jacobians in 2173 iterations, 8 percent of the time, the right-hand side the rest; the link of
+`ffrfHyperReducedLinkTest.py` ($m = 67$, 37 Jacobians in 737 iterations) 30 percent. The Green-Lagrange strain is formed from the displacement gradient,
 $\frac12(\mathbf{H} + \mathbf{H}^\mathrm{T} + \mathbf{H}^\mathrm{T}\mathbf{H})$ (#4151): from
 $\frac12(\mathbf{F}^\mathrm{T}\mathbf{F} - \mathbf{I})$ the stiff coordinates of modal derivatives and snapshots had a
 residual floor above the default `newton.absoluteTolerance` (the spin-up beam 28 s instead of 0.87 s).

@@ -685,25 +685,34 @@ namespace Solids
 			}
 			if (!computeJacobian) { continue; }
 
-			//the material part B^T D B, the damping part beta B^T D0 B by the velocities
+			//the material part B^T D B, the damping part beta B^T D0 B by the velocities, only with damping (#4202)
 			Real DB[6][maxCoordinates], D0B[6][maxCoordinates];
 			for (Index I = 0; I < 6; I++)
 			{
 				for (Index c = 0; c < n; c++)
 				{
 					DB[I][c] = 0.;
-					D0B[I][c] = 0.;
-					for (Index J = 0; J < 6; J++) { DB[I][c] += D(I, J) * B[J][c]; D0B[I][c] += D0(I, J) * B[J][c]; }
+					for (Index J = 0; J < 6; J++) { DB[I][c] += D(I, J) * B[J][c]; }
+					if (beta != 0.)
+					{
+						D0B[I][c] = 0.;
+						for (Index J = 0; J < 6; J++) { D0B[I][c] += D0(I, J) * B[J][c]; }
+					}
 				}
 			}
 			for (Index r = 0; r < n; r++)
 			{
 				for (Index c = 0; c < n; c++)
 				{
-					Real stiffness = 0., damping = 0.;
-					for (Index I = 0; I < 6; I++) { stiffness += B[I][r] * DB[I][c]; damping += B[I][r] * D0B[I][c]; }
+					Real stiffness = 0.;
+					for (Index I = 0; I < 6; I++) { stiffness += B[I][r] * DB[I][c]; }
 					jacobianX(r, c) += w * stiffness;
-					if (beta != 0.) { jacobianV(r, c) += w * beta * damping; }
+					if (beta != 0.)
+					{
+						Real damping = 0.;
+						for (Index I = 0; I < 6; I++) { damping += B[I][r] * D0B[I][c]; }
+						jacobianV(r, c) += w * beta * damping;
+					}
 				}
 			}
 			if (userLaw) //the stress of the strain rate B v: B^T D_t B by the velocities, B^T D_t B(Fdot) by the positions (#3688)
