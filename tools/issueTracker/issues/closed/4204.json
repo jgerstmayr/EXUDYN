@@ -1,0 +1,15 @@
+{
+  "number": 4204,
+  "title": "The windows of views 1-3 inherit always-on-top from view 0",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in RG27.1 (2026-12-14): CreateViewWindow sets the GLFW_FLOATING hint only when window.alwaysOnTop is True; GLFW keeps hints for the next window, so the windows of views 1-3 opened after view 0 float even when their own setting is False. Set the hint for every window. Plan step revision1.15 step RG27.1.1.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 09:47",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The windows of views 1-3 float above other windows only by their own window.alwaysOnTop, not by that of view 0.",
+  "resolvedInVersion": "1.14.413"
+}

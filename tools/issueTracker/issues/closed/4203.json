@@ -1,0 +1,15 @@
+{
+  "number": 4203,
+  "title": "ComputeParametricStiffeningMatrices with basisFunction leaves the eigenvalues of the last tangent stiffness in fem.eigenValues",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in RG1.9.40 (2026-12-14): the loop over the tangent stiffness matrices calls basisFunction for each, which overwrites fem.eigenValues; afterwards they belong to the highest speed, not to the reference stiffness. Keep the eigenvalues of the reference stiffness. Plan step revision1.15 step RG1.9.40.1.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 09:47",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ComputeParametricStiffeningMatrices with basisFunction keeps fem.eigenValues of the stiffness matrix; before, they were those of the tangent stiffness of the largest speed.",
+  "resolvedInVersion": "1.14.412"
+}

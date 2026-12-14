@@ -2,10 +2,14 @@
   "number": 4198,
   "title": "A new stiffness matrix of a FEMmodel does not clear the mode basis and the stiffening data computed from the old one",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "effort": "LOW",
   "description": "Found in RG1.9.33 (2026-12-14), open since RG16.15.2: ComputeMassAndStiffnessMatrices or an assigned stiffness matrix leaves modeBasis, the geometric and parametric stiffening data and the hyper-reduction of the former matrices in place, so that they no longer belong to the matrices; clear them (or warn) when the matrices change, as a new modeBasis clears the stiffening. Plan step revision1.15 step RG1.9.40.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 09:47",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "New mass or stiffness matrices of a FEMmodel - computed, read, scaled or assigned - clear the mode basis, the eigenvalues, the postprocessing modes, the stiffening matrices and the hyper-reduction computed from the former ones.",
+  "resolvedInVersion": "1.14.407"
 }

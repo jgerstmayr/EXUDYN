@@ -1,0 +1,14 @@
+%%MatrixMarket matrix array integer general
+12 1
+44
+7
+30
+12
+60
+8
+40
+15
+55
+31
+42
+41

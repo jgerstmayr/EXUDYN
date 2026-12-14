@@ -1616,9 +1616,10 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 	glfwWindowHint(GLFW_SAMPLES, multiSamples);
 	glfwWindowHint(GLFW_VISIBLE, hiddenWindows ? GLFW_FALSE : GLFW_TRUE);
 
-	if (GetSettingsView(viewID, *visSettings).window.alwaysOnTop)
+	const bool alwaysOnTop = GetSettingsView(viewID, *visSettings).window.alwaysOnTop;
+	glfwWindowHint(GLFW_FLOATING, alwaysOnTop ? GLFW_TRUE : GLFW_FALSE); //floating above other windows; set for every window, which views 1-3 otherwise inherit from view 0 (#4204)
+	if (alwaysOnTop)
 	{
-		glfwWindowHint(GLFW_FLOATING, GLFW_TRUE); //GLFW_FLOATING (default: GLFW_FALSE)  specifies whether the windowed mode window will be floating above other regular windows, also called topmost or always - on - top.This is intended primarily for debugging purposes and cannot be used to implement proper full screen windows.Possible values are GLFW_TRUE and GLFW_FALSE.
 		if (verboseRenderer) { PrintDelayed("enable GLFW_FLOATING"); }
 	}
 

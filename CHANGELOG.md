@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 393 | 1.14.396 |
+| 1.14 | Parker | 411 | 1.14.414 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,78 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.414** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ReadMatrixDOFmappingVectorFromAnsysTxt maps node numbers to coordinates as number-1 (#4205)
+  - description: Found in RG1.9.35 (2026-12-14): the mapping of the rows of the Ansys matrices takes node number n as the node at index n-1, as ReadElementsFromAnsysTxt did before \#4172; with node numbers that are not exactly 1..n the matrix rows belong to wrong nodes. Map through metaData\['nodeLabels'\] as ReadElementsFromAnsys does, or refuse gaps. Plan step revision1.15 step RG1.9.35.1.
+  - **notes:** FEMmodel.ReadMassMatrixFromAnsys and ReadStiffnessMatrixFromAnsys map the matrix rows to the nodes of their Ansys numbers also when the numbers have gaps; ReadMatrixDOFmappingVectorFromAnsysTxt takes nodeNumbers.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-14
+- **1.14.413** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The windows of views 1-3 inherit always-on-top from view 0 (#4204)
+  - description: Found in RG27.1 (2026-12-14): CreateViewWindow sets the GLFW\_FLOATING hint only when window.alwaysOnTop is True; GLFW keeps hints for the next window, so the windows of views 1-3 opened after view 0 float even when their own setting is False. Set the hint for every window. Plan step revision1.15 step RG27.1.1.
+  - **notes:** The windows of views 1-3 float above other windows only by their own window.alwaysOnTop, not by that of view 0.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-14
+- **1.14.412** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeParametricStiffeningMatrices with basisFunction leaves the eigenvalues of the last tangent stiffness in fem.eigenValues (#4203)
+  - description: Found in RG1.9.40 (2026-12-14): the loop over the tangent stiffness matrices calls basisFunction for each, which overwrites fem.eigenValues; afterwards they belong to the highest speed, not to the reference stiffness. Keep the eigenvalues of the reference stiffness. Plan step revision1.15 step RG1.9.40.1.
+  - **notes:** ComputeParametricStiffeningMatrices with basisFunction keeps fem.eigenValues of the stiffness matrix; before, they were those of the tangent stiffness of the largest speed.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-14
+- **1.14.411** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A cheaper tangent of ObjectReducedSolidForces: the sampled elements in parallel, or the projection without the dense element tangent (#4202)
+  - description: Found in the cleanup review of RG16 (2026-12-14), open point of FEMredesign.md section 6: the tangent of ObjectReducedSolidForces dominates the time of a hyper-reduced body; measure first, then a parallel loop over the sampled elements or the projection without forming the dense element tangent. Plan step revision1.15 step RG1.9.44.
+  - **notes:** ObjectReducedSolidForces computes its Jacobian 2 to 3 times and its force 1.4 times faster with identical results; the solid elements skip the damping part of their tangent without Rayleigh damping.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-14
+- **1.14.410** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` \_SolidMaterialOf out of CMS.py, so that nonlinear.py does not import CMS.py (#4201)
+  - description: Found in the cleanup review of RG16 (2026-12-14): nonlinear.py imports \_SolidMaterialOf from CMS.py, against the rule of internals/femPackage.md that CMS.py calls nonlinear.py and never the other way round; move it to nonlinear.py or misc.py. Plan step revision1.15 step RG1.9.43.
+  - **notes:** The material conversion of the postprocessing and solid evaluation functions of exudyn.FEM lives in nonlinear.py, so that the module of the element formulas does not depend on the component mode synthesis (no change for users).
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-14
+- **1.14.409** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRFreducedOrderInterface saves the hyper-reduction with the stiffening, so that a loaded interface allows hyperReduction=True (#4200)
+  - description: Found in the cleanup review of RG16 (2026-12-14): GetDictionary/SetWithDictionary of ObjectFFRFreducedOrderInterface save the stiffening data but not fem.hyperReduction, so a loaded interface refuses hyperReduction=True. Plan step revision1.15 step RG1.9.42.
+  - **notes:** ObjectFFRFreducedOrderInterface.SaveToFile and LoadFromFile keep the hyper-reduction, so that a reduced body of a loaded interface takes hyperReduction=True.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-14
+- **1.14.408** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The free vibration of femHyperReducedForceTest removed: femReducedSolidForcesTest runs the same with the item (#4199)
+  - description: Found in the cleanup review of RG16 (2026-12-14): the free vibration of the prototype through forceUserFunction against ObjectSolidFEM in femHyperReducedForceTest.py is bit-identical to the one in femReducedSolidForcesTest.py, which also runs the item; removing it moves the reference of femHyperReducedForceTest. Plan step revision1.15 step RG1.9.41.
+  - **notes:** femHyperReducedForceTest.py tests the training and the accuracy of the hyper-reduced force; its free vibration in a system is tested once, in femReducedSolidForcesTest.py, with the item and with the Python prototype.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-14
+- **1.14.407** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A new stiffness matrix of a FEMmodel does not clear the mode basis and the stiffening data computed from the old one (#4198)
+  - description: Found in RG1.9.33 (2026-12-14), open since RG16.15.2: ComputeMassAndStiffnessMatrices or an assigned stiffness matrix leaves modeBasis, the geometric and parametric stiffening data and the hyper-reduction of the former matrices in place, so that they no longer belong to the matrices; clear them (or warn) when the matrices change, as a new modeBasis clears the stiffening. Plan step revision1.15 step RG1.9.40.
+  - **notes:** New mass or stiffness matrices of a FEMmodel - computed, read, scaled or assigned - clear the mode basis, the eigenvalues, the postprocessing modes, the stiffening matrices and the hyper-reduction computed from the former ones.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-14
+- **1.14.406** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Safety net of the renderer refactoring: a legacy OpenGL image test in a hidden window, dead code removed (#4177)
+  - description: An image test of the legacy OpenGL renderer: a hidden GLFW window, a set of models rendered at a fixed size and compared with stored images by the tolerant metric of graphicsRegression.py, run only where a GL context can be created; the dead code found by the inventory removed (BitmapFont::DrawString, fontScale, hMatrix4f, detachGLFWthread, debug globals of the raytracer). docs/dev/design/rendererRefactoring.md section 6 step 1. Plan step revision1.15 step RG27.1.
+  - **notes:** exudyn.special.userInterface.hiddenRenderWindow starts the OpenGL renderer with hidden windows whose images RedrawAndGetImage() reads; an image test of the OpenGL renderer runs in such a window; dead renderer code removed.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-14
+- **1.14.405** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` \_solidElementPoints copies the C++ point table of SolidElementInfo; builtTypes named after the build-up (#4176)
+  - description: Proposed by the cleanup review of RG15 (2026-12-13): \_solidElementPoints in exudyn/FEM/nonlinear.py repeats the point table of SolidElementInfo by hand; read it through exudyn.cFEM. builtTypes and numberOfBuiltTypes in SolidElementTypes.h are named after the build-up, when all seven types are built.
+  - **notes:** exudyn.cFEM.ElementTypeInfo(numberOfNodes) gives the table of a solid element type - its name, natural node coordinates, faces and integration rules - as ObjectSolidFEM and ObjectSolidElement use it.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-13
+- **1.14.404** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Overlapping solid tests: loadSurfacePressureTest and solidFEMPressureTest, the names femSolidElementTypesTest and solidFEMElementTypesTest, the four solidFEMMixedMesh tests (#4175)
+  - description: Proposed by the cleanup review of RG15 (2026-12-13): loadSurfacePressureTest.py and solidFEMPressureTest.py both check the pressure on an ObjectSolidFEM cube and the follower Jacobian; merge them. fem/femSolidElementTypesTest.py (FEMmodel functions per type) and fem/solidFEMElementTypesTest.py (ObjectSolidFEM per type) are hard to tell apart by name. The four solidFEMMixedMesh\*Test.py rebuild the same mixed bars: a shared builder. Results may move.
+  - **notes:** The test of LoadSurfacePressure on ObjectSolidFEM is solidFEMPressureTest.py (loadSurfacePressureTest.py merged into it), and the test of the FEMmodel functions per element type is femModelElementTypesTest.py.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-13
+- **1.14.403** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEM texts: the unused verbose of the Ansys node readers, the Args of GetNodesOnCylinder and GetNodesOnCircle, the APDL note of ReadMatrixFromAnsysMMF, the count of spurious Hex20 modes (#4173)
+  - description: Found in RG1.9.28 and the cleanup review of RG15 (2026-12-13): the verbose argument of ReadNodalCoordinatesFromAnsysTxt and FEMmodel.ReadNodalCoordinatesFromAnsys has no effect (documented as not used: remove or deprecate it); GetNodesOnCylinder and GetNodesOnCircle have no Args; the APDL note of ReadMatrixFromAnsysMMF is one run-on line on the generated page; the item page of ObjectSolidElement says Hex20 with its default rule keeps three to five spurious modes in a row, internals/solidTetrahedra.md 2 to 5 - settle by the log of RG15.8.15.
+  - **notes:** The argument verbose of ReadNodalCoordinatesFromAnsysTxt and FEMmodel.ReadNodalCoordinatesFromAnsys, which had no effect, is deprecated; GetNodesOnCylinder and GetNodesOnCircle document their arguments, and the item page of ObjectSolidElement gives the measured number of spurious modes of a row of Hex20 elements.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-13
+- **1.14.402** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ReadElementsFromAnsysTxt maps node numbers to indices as number-1, while the node reader ranks the nodes by their numbers (#4172)
+  - description: Found in RG1.9.28 (2026-12-13): ReadElementsFromAnsysTxt turns the Ansys node numbers into indices as number-1, but ReadNodalCoordinatesFromAnsysTxt stores the nodes ranked by their numbers; a node export whose numbers are not exactly 1..n connects the elements to the wrong nodes. Map the numbers through the numbers read with the nodes, or refuse gaps.
+  - **notes:** FEMmodel.ReadElementsFromAnsys connects the elements of an Ansys text export to the nodes of their numbers also when the node numbers have gaps, and ReadElementsFromAnsysTxt takes the node numbers as nodeNumbers; before, node number n was the n-th node.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-13
+- **1.14.401** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` DeleteFonts runs GL calls after glfwTerminate; the sphere display lists are never deleted (#4171)
+  - description: Found in the inventory of the renderer (2026-12-13): FinishRunLoop calls glfwTerminate before DeleteFonts, which deletes textures and display lists without a current context; the display lists of the spheres (InitGLlists) are never deleted.
+  - **notes:** The renderer deletes its fonts and display lists while its windows exist, so that a renderer started again in the same process begins clean.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-13
+- **1.14.400** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The multisampling hint of the render window: the condition is always true, GL\_MULTISAMPLE enabled before the context is current (#4170)
+  - description: Found in the inventory of the renderer (2026-12-13): the condition multiSampling \>= 2 \|\| multiSampling \<= 4 \|\| ... is true for every value, so every value of openGL.multiSampling is passed to GLFW\_SAMPLES; glEnable(GL\_MULTISAMPLE) runs before the context of the new window is current.
+  - **notes:** openGL.multiSampling passes to the window only its allowed values 2, 3, 4, 8 and 16, and multisampling is switched on in the context of the window.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-13
+- **1.14.399** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` renderer.DisableView of a secondary view stops the whole renderer (#4169)
+  - description: Found in the inventory of the renderer (2026-12-13), by reading: CloseViewWindow sets the global stopRenderer before closing the window of view 1-3, and RunLoop ends when stopRenderer is set, so DisableView(1) would end the render loop of all views. Not yet reproduced.
+  - **notes:** renderer.DisableView of a view 1-3 closes only the window of that view; before, it stopped the whole renderer.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-13
+- **1.14.398** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ngsolveInterface.py: the duplicated material code, the swallowed kwargs of ImportMeshFromNGsolve, GetNodesOfNGsolveBoundary, SecondOrder called twice (#4158)
+  - description: From the cleanup review of RG15.7 (2026-12-13): the materials-to-CoefficientFunction block twice (about lines 133 and 402), the Lame formula four times, Strain2Stress three times; ImportMeshFromNGsolve takes undocumented \*\*kwargs that swallow misspelled arguments (removal needs a deprecation); GetNodesOfNGsolveBoundary is public, unused and duplicates the loop of CreateNGsolveBoundaryNodeSets (deprecate); CreateNonlinearFEMObjectGenericODE2NGsolve calls mesh.ngmesh.SecondOrder() itself and again through ImportMeshFromNGsolve (check whether harmless). Testable only with NGsolve (venvP314).
+  - **notes:** ImportMeshFromNGsolve warns on keyword arguments it does not know (deprecated, they were ignored), GetNodesOfNGsolveBoundary is deprecated, and CreateNonlinearFEMObjectGenericODE2NGsolve works with meshOrder=2, where it made the mesh second order twice and failed at the first force evaluation.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-13
+- **1.14.397** `FIX` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CMS.py: the duplicated helpers merged, each with its check of identical results (#4156)
+  - description: From the cleanup review of RG15.7 (2026-12-13): the negative eigenvalue shift (CMS.py about line 979 and linearAlgebra.py), the second moment of the interface weights (three times), set-or-append of the basis (inertia relief and static response), \_RowsDependent, the fieldsGiven test, the reshape of load vectors, the tie rows on a column subset (\_TieRows and an inline copy), the dense conversion of modal.py (four times), the eigenmodes with and without ties (three branches, not quite identical). One implementation each, results identical or at round-off.
+  - **notes:** Internal cleanup of exudyn.FEM (CMS.py): duplicated helpers merged; results unchanged up to round-off.
+  - date resolved: **2026-12-14 09:47**, date raised: 2026-12-13
 - **1.14.396** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeMassAndStiffnessMatrices(prestressState) computes a linear stiffness it discards (#4163)
   - description: From the cleanup review of RG16.16 (2026-12-13): with prestressState it assembles a system and calls ComputeLinearizedSystem for M and K, then replaces K by the tangent of the MeshEvaluator; only the mass matrix is needed there, which saves time on large meshes.
   - **notes:** \`FEMmodel.ComputeMassAndStiffnessMatrices(prestressState=...)\` computes only the mass matrix of the system besides the tangent, 2.6 times faster for a Tet10 mesh of 140000 coordinates, with the same matrices.

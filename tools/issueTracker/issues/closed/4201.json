@@ -2,10 +2,14 @@
   "number": 4201,
   "title": "_SolidMaterialOf out of CMS.py, so that nonlinear.py does not import CMS.py",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "LOW",
   "description": "Found in the cleanup review of RG16 (2026-12-14): nonlinear.py imports _SolidMaterialOf from CMS.py, against the rule of internals/femPackage.md that CMS.py calls nonlinear.py and never the other way round; move it to nonlinear.py or misc.py. Plan step revision1.15 step RG1.9.43.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 09:47",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The material conversion of the postprocessing and solid evaluation functions of exudyn.FEM lives in nonlinear.py, so that the module of the element formulas does not depend on the component mode synthesis (no change for users).",
+  "resolvedInVersion": "1.14.410"
 }

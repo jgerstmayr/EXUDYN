@@ -2,10 +2,14 @@
   "number": 4202,
   "title": "A cheaper tangent of ObjectReducedSolidForces: the sampled elements in parallel, or the projection without the dense element tangent",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "MEDIUM",
   "description": "Found in the cleanup review of RG16 (2026-12-14), open point of FEMredesign.md section 6: the tangent of ObjectReducedSolidForces dominates the time of a hyper-reduced body; measure first, then a parallel loop over the sampled elements or the projection without forming the dense element tangent. Plan step revision1.15 step RG1.9.44.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 09:47",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectReducedSolidForces computes its Jacobian 2 to 3 times and its force 1.4 times faster with identical results; the solid elements skip the damping part of their tangent without Rayleigh damping.",
+  "resolvedInVersion": "1.14.411"
 }

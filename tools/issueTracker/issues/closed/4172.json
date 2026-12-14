@@ -2,11 +2,15 @@
   "number": 4172,
   "title": "ReadElementsFromAnsysTxt maps node numbers to indices as number-1, while the node reader ranks the nodes by their numbers",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found in RG1.9.28 (2026-12-13): ReadElementsFromAnsysTxt turns the Ansys node numbers into indices as number-1, but ReadNodalCoordinatesFromAnsysTxt stores the nodes ranked by their numbers; a node export whose numbers are not exactly 1..n connects the elements to the wrong nodes. Map the numbers through the numbers read with the nodes, or refuse gaps.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "python/exudyn/FEM/importAnsys.py"
+  "dateResolved": "2026-12-14 09:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/importAnsys.py",
+  "releaseNotes": "FEMmodel.ReadElementsFromAnsys connects the elements of an Ansys text export to the nodes of their numbers also when the node numbers have gaps, and ReadElementsFromAnsysTxt takes the node numbers as nodeNumbers; before, node number n was the n-th node.",
+  "resolvedInVersion": "1.14.402"
 }

@@ -1,0 +1,15 @@
+{
+  "number": 4205,
+  "title": "ReadMatrixDOFmappingVectorFromAnsysTxt maps node numbers to coordinates as number-1",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in RG1.9.35 (2026-12-14): the mapping of the rows of the Ansys matrices takes node number n as the node at index n-1, as ReadElementsFromAnsysTxt did before #4172; with node numbers that are not exactly 1..n the matrix rows belong to wrong nodes. Map through metaData['nodeLabels'] as ReadElementsFromAnsys does, or refuse gaps. Plan step revision1.15 step RG1.9.35.1.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 09:47",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ReadMassMatrixFromAnsys and ReadStiffnessMatrixFromAnsys map the matrix rows to the nodes of their Ansys numbers also when the numbers have gaps; ReadMatrixDOFmappingVectorFromAnsysTxt takes nodeNumbers.",
+  "resolvedInVersion": "1.14.414"
+}

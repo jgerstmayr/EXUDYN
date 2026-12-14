@@ -2,12 +2,16 @@
   "number": 4170,
   "title": "The multisampling hint of the render window: the condition is always true, GL_MULTISAMPLE enabled before the context is current",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found in the inventory of the renderer (2026-12-13): the condition multiSampling >= 2 || multiSampling <= 4 || ... is true for every value, so every value of openGL.multiSampling is passed to GLFW_SAMPLES; glEnable(GL_MULTISAMPLE) runs before the context of the new window is current.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
+  "dateResolved": "2026-12-14 09:47",
+  "resolvedAuthor": "Claude-JG",
   "file": "src/Graphics/GlfwClient.cpp",
-  "line": "1609"
+  "line": "1609",
+  "releaseNotes": "openGL.multiSampling passes to the window only its allowed values 2, 3, 4, 8 and 16, and multisampling is switched on in the context of the window.",
+  "resolvedInVersion": "1.14.400"
 }

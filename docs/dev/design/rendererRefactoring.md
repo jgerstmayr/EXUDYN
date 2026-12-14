@@ -13,6 +13,7 @@ plugs into the interface built here. Sources (2026-12-13):
 | part | state | plan |
 |---|---|---|
 | sections 1-7 | design, agreed by the maintainer (2026-12-14) | group RG27 of the plan 1.15: the steps of section 6 are RG27.1-RG27.10 |
+| step 1 of section 6 | built: the image test `python/testing/test_rendererImages.py` in a hidden window (`exudyn.special.userInterface.hiddenRenderWindow`), the bugs #4169-#4171, the dead code | RG27.1 closed |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same

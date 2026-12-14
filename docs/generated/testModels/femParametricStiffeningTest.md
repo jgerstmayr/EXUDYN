@@ -89,6 +89,10 @@ Check(stiffening['support'] == 0 and stiffening['matrices'].shape == (3, m, m) a
 exu.Print('femParametricStiffeningTest: a basis of', m, 'modes,', stiffening['addedModes'], 'of the static states; fit error',
           stiffening['fitError'])
 Check(np.max(stiffening['fitError']) < 1e-3, 'the fit of the stiffening: ' + str(stiffening['fitError']))
+referenceBlade = Blade()
+BasisFunction(referenceBlade)
+Check(len(blade.eigenValues) > 0 and np.allclose(blade.eigenValues, referenceBlade.eigenValues, rtol=1e-10, atol=0),
+      'the eigenvalues of the reference stiffness kept with basisFunction')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(1) the static state at the largest speed against the solid elements in the turning frame (FrameMotion)

@@ -139,13 +139,15 @@ def ReadMatrixFromAnsysMMF(fileName, verbose=False):
 
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def ReadMatrixDOFmappingVectorFromAnsysTxt(fileName):
+def ReadMatrixDOFmappingVectorFromAnsysTxt(fileName, nodeNumbers=None):
     """read the mapping of the rows of the mass and stiffness matrices exported by Ansys to the coordinates of the
-    nodes: a Matrix Market file of one integer column, the 1-based node of each matrix node, which gives three
+    nodes: a Matrix Market file of one integer column, the Ansys node number of each matrix node, which gives three
     coordinates per node, x, y and z
 
     Args:
         fileName: the mapping file
+        nodeNumbers: the Ansys numbers of the nodes, in the order of the nodal coordinates, as ReadElementsFromAnsysTxt
+            takes them; None: the node numbers are 1, 2, ..., n
 
     Returns:
         the 0-based coordinate of each row of the matrices, a numpy array of 3 integers per line of the file
@@ -174,13 +176,20 @@ def ReadMatrixDOFmappingVectorFromAnsysTxt(fileName):
     lineOffset+=1
 
     #read now the mapping of the DOF line by line
+    nodeIndexOf = None if nodeNumbers is None else {int(number): index for (index, number) in enumerate(nodeNumbers)}
     dataList = []
     lineCnt = 0
     for line in fileLines:
         if lineCnt>=lineOffset:
-            dataList += [(int(line)-1)*3+0] #convert to 0-base and apply for x,y and z coordinate of node ...
-            dataList += [(int(line)-1)*3+1] #convert to 0-base and apply for x,y and z coordinate of node ...
-            dataList += [(int(line)-1)*3+2] #convert to 0-base and apply for x,y and z coordinate of node ...
+            number = int(line)
+            if nodeIndexOf is None:
+                node = number-1 #node numbers 1..n
+            elif number in nodeIndexOf:
+                node = nodeIndexOf[number]
+            else:
+                raise ValueError("ReadMatrixDOFmappingVectorFromAnsysTxt: line " + str(lineCnt+1) + " of " + fileName
+                                 + " refers to node " + str(number) + ", which is not among the nodeNumbers")
+            dataList += [node*3+0, node*3+1, node*3+2] #the x, y and z coordinate of the node
         lineCnt+=1
                     
     return np.array(dataList)    
@@ -211,7 +220,7 @@ def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=None):
         coordinates as .txt file.
     """
     if verbose is not None:
-        DeprecatedArgument('verbose', '1.15.0', 2031)
+        DeprecatedArgument('verbose', '1.14.396', 2031)
     return _ReadAnsysNodesTxt(fileName)[1]
 
 
@@ -336,14 +345,14 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False, nodeNumbers=None):
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, where):
+def _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, where, nodeNumbers=None):
     """the matrix exported from Ansys as scipy CSR, its rows and columns in the order of the node coordinates"""
     if sparse:
         triplets = ReadMatrixFromAnsysMMF(fileName, verbose)
     else:
         triplets = _ScipySparseToTriplets(scipy.sparse.csr_matrix(np.loadtxt(fileName,delimiter=','))) #the non-zero entries
 
-    sorting = ReadMatrixDOFmappingVectorFromAnsysTxt(dofMappingVectorFile)
+    sorting = ReadMatrixDOFmappingVectorFromAnsysTxt(dofMappingVectorFile, nodeNumbers)
     if len(sorting) <= max(triplets[:,0]):
         raise ValueError(where + ": dofMappingVectorFile and matrix size do not fit")
 
@@ -534,22 +543,25 @@ class _AnsysImportMixin:
 
         Args:
             fileName: the matrix, in the MMF format of Ansys (sparse=True) or as a dense CSV file (sparse=False)
-            dofMappingVectorFile: the mapping of the matrix rows to the node coordinates, see ReadMatrixDOFmappingVectorFromAnsysTxt
+            dofMappingVectorFile: the mapping of the matrix rows to the node coordinates, see ReadMatrixDOFmappingVectorFromAnsysTxt;
+                the node numbers are those of the nodes read by ReadNodalCoordinatesFromAnsys (metaData['nodeLabels']), otherwise 1, 2, ...
             sparse: True for the MMF format, False for the CSV file
             verbose: if True, the progress is printed
         """
-        self.massMatrix = _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, 'ReadMassMatrixFromAnsys')
+        self.massMatrix = _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, 'ReadMassMatrixFromAnsys', self._AnsysNodeNumbers())
 
     def ReadStiffnessMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse=True, verbose=False):
         """read the stiffness matrix exported from Ansys
 
         Args:
             fileName: the matrix, in the MMF format of Ansys (sparse=True) or as a dense CSV file (sparse=False)
-            dofMappingVectorFile: the mapping of the matrix rows to the node coordinates, see ReadMatrixDOFmappingVectorFromAnsysTxt
+            dofMappingVectorFile: the mapping of the matrix rows to the node coordinates, see ReadMatrixDOFmappingVectorFromAnsysTxt;
+                the node numbers are those of the nodes read by ReadNodalCoordinatesFromAnsys (metaData['nodeLabels']), otherwise 1, 2, ...
             sparse: True for the MMF format, False for the CSV file
             verbose: if True, the progress is printed
         """
-        self.stiffnessMatrix = _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, 'ReadStiffnessMatrixFromAnsys')
+        self.stiffnessMatrix = _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, 'ReadStiffnessMatrixFromAnsys',
+                                                self._AnsysNodeNumbers())
 
     def ReadNodalCoordinatesFromAnsys(self, fileName, verbose=None):
         """read the nodal coordinates exported from Ansys as a text file into the nodes, by
@@ -561,7 +573,7 @@ class _AnsysImportMixin:
             verbose: has no effect
         """
         if verbose is not None:
-            DeprecatedArgument('verbose', '1.15.0', 2031, function='FEMmodel.ReadNodalCoordinatesFromAnsys')
+            DeprecatedArgument('verbose', '1.14.396', 2031, function='FEMmodel.ReadNodalCoordinatesFromAnsys')
         (numbers, positions) = _ReadAnsysNodesTxt(fileName)
         self.nodes['Position'] = positions
         self.metaData['nodeLabels'] = [str(number) for number in numbers]
@@ -576,9 +588,12 @@ class _AnsysImportMixin:
             fileName: the text file (.txt) of the elements, as ReadElementsFromAnsysTxt reads it
             verbose: True: print the progress
         """
-        nodeNumbers = None
-        if self.metaData.get('source', '') == 'Ansys' and 'nodeLabels' in self.metaData: #the node numbers of the nodes read before
-            nodeNumbers = [int(label) if label != '' else -1 for label in self.metaData['nodeLabels']] #'' for a node added in Exudyn
-        self.elements += [ReadElementsFromAnsysTxt(fileName, verbose, nodeNumbers)] #add dictionary to list of dicts
+        self.elements += [ReadElementsFromAnsysTxt(fileName, verbose, self._AnsysNodeNumbers())] #add dictionary to list of dicts
+
+    def _AnsysNodeNumbers(self):
+        """the Ansys numbers of the nodes read by ReadNodalCoordinatesFromAnsys or ImportFromAnsysArchive, otherwise None"""
+        if self.metaData.get('source', '') == 'Ansys' and 'nodeLabels' in self.metaData:
+            return [int(label) if label != '' else -1 for label in self.metaData['nodeLabels']] #'' for a node added in Exudyn
+        return None
         self.VolumeToSurfaceElements() #generate surface elements
         self.metaData['source'] = 'Ansys'

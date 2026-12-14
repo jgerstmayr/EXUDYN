@@ -51,7 +51,7 @@ what the backend does, a mesher of Exudyn's own.
 | where | what | geometry kind |
 |---|---|---|
 | Examples `NGsolveOCC*.py`, `NGsolveGeometry.py`, `netgenSTLtest.py`, `NGsolvePistonEngine.py` | `netgen.occ` scripted solids, faces named by `faces.Max(Y).name = ...`, meshed by `OCCGeometry(...).GenerateMesh` | B-rep (user code) |
-| `FEM/ngsolveInterface.py` | `ImportMeshFromNGsolve(mesh, ..., boundaryNamesList)`, `CreateNGsolveBoundaryNodeSets`, `GetNodesOfNGsolveBoundary`: the boundary names of an NGsolve mesh become node sets | mesh with names |
+| `FEM/ngsolveInterface.py` | `ImportMeshFromNGsolve(mesh, ..., boundaryNamesList)`, `CreateNGsolveBoundaryNodeSets` (`GetNodesOfNGsolveBoundary` deprecated): the boundary names of an NGsolve mesh become node sets | mesh with names |
 | `FEM/importers.py` | Abaqus `.inp` (nodes, one element block, surface triangles), Ansys text exports | mesh |
 | `FEM/mesh.py` | `GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInCube`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`, `GetNodeWeightsFromSurfaceAreas`, `VolumeToSurfaceElements`; `CreateBlockMesh` (`FEM/meshGenerators.py`) | mesh, by coordinates |
 | `FEM/CMS.py` | `GetInterface(nodeList, weights, fields)`: frame and polynomial fields of an interface (FlexibleIE, PolynomialIE) | mesh |

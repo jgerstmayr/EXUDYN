@@ -412,15 +412,16 @@ class _StiffeningMixin:
         rigidInBasis = np.max(np.sum(rigid*np.asarray(M @ rigid), axis=0)/np.sum(R*np.asarray(M @ R), axis=0)) < 1e-16
         changed = basisFunction is not None
         if basisFunction is not None:
-            #the tangents set in place of the stiffness for basisFunction only, without the clearing of a new stiffness matrix
-            (stiffness, bases) = (self._stiffnessMatrix, [Psi])
+            #the tangents set in place of the stiffness for basisFunction only, without the clearing of a new stiffness matrix;
+            #eigenValues stay those of the reference stiffness (#4203)
+            (stiffness, eigenValues, bases) = (self._stiffnessMatrix, self.eigenValues, [Psi])
             try:
                 for KT in tangents:
                     self._stiffnessMatrix = KT
                     basisFunction(self)
                     bases.append(np.asarray(self.modeBasis['matrix'], dtype=float))
             finally:
-                self._stiffnessMatrix = stiffness
+                (self._stiffnessMatrix, self.eigenValues) = (stiffness, eigenValues)
             count = Psi.shape[1] if numberOfModes is None else int(numberOfModes)
             #each mode normalized by its mass and weighted by 1/omega, omega^2 its Rayleigh quotient in the stiffness of its speed:
             #the low modes of every speed dominate the decomposition

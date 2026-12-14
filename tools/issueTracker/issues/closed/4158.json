@@ -2,11 +2,15 @@
   "number": 4158,
   "title": "ngsolveInterface.py: the duplicated material code, the swallowed kwargs of ImportMeshFromNGsolve, GetNodesOfNGsolveBoundary, SecondOrder called twice",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "From the cleanup review of RG15.7 (2026-12-13): the materials-to-CoefficientFunction block twice (about lines 133 and 402), the Lame formula four times, Strain2Stress three times; ImportMeshFromNGsolve takes undocumented **kwargs that swallow misspelled arguments (removal needs a deprecation); GetNodesOfNGsolveBoundary is public, unused and duplicates the loop of CreateNGsolveBoundaryNodeSets (deprecate); CreateNonlinearFEMObjectGenericODE2NGsolve calls mesh.ngmesh.SecondOrder() itself and again through ImportMeshFromNGsolve (check whether harmless). Testable only with NGsolve (venvP314).",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "python/exudyn/FEM/ngsolveInterface.py"
+  "dateResolved": "2026-12-14 09:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/ngsolveInterface.py",
+  "releaseNotes": "ImportMeshFromNGsolve warns on keyword arguments it does not know (deprecated, they were ignored), GetNodesOfNGsolveBoundary is deprecated, and CreateNonlinearFEMObjectGenericODE2NGsolve works with meshOrder=2, where it made the mesh second order twice and failed at the first force evaluation.",
+  "resolvedInVersion": "1.14.398"
 }

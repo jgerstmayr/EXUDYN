@@ -342,11 +342,15 @@ The development versions after 1.14.6, which lead to 1.15.
   `eigenValues`, `postProcessingModes`, the geometric and parametric stiffening and the hyper-reduction, which no
   longer belonged to the matrices; compute the modes after the matrices are final
   ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
+  `ComputeParametricStiffeningMatrices` with `basisFunction` keeps `eigenValues` of the stiffness matrix; before, they
+  were those of the tangent stiffness of the largest speed (#4203).
 - **The elements of an Ansys text export connect to the nodes of their numbers** (#4172): `FEMmodel.ReadElementsFromAnsys`
   finds the node numbers of the elements among those read by `ReadNodalCoordinatesFromAnsys` (stored in
   `metaData['nodeLabels']`), and `ReadElementsFromAnsysTxt` takes them as `nodeNumbers`; before, node number $n$ was
   the node at index $n-1$, while the nodes are sorted by their numbers, so that a node export whose numbers are not
-  exactly 1 to $n$ connected the elements to wrong nodes. Exports numbered 1 to $n$ give the same mesh as before
+  exactly 1 to $n$ connected the elements to wrong nodes. The same holds for the rows of the matrices,
+  `FEMmodel.ReadMassMatrixFromAnsys` and `ReadStiffnessMatrixFromAnsys`, and `ReadMatrixDOFmappingVectorFromAnsysTxt`
+  takes `nodeNumbers` (#4205). Exports numbered 1 to $n$ give the same mesh as before
   ([ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py)).
 - **The argument `verbose` of `ReadNodalCoordinatesFromAnsysTxt` and `FEMmodel.ReadNodalCoordinatesFromAnsys` is
   deprecated** (#4173, removed in 2031): it has no effect; a call with it warns and is counted in
@@ -1078,7 +1082,8 @@ The development versions after 1.14.6, which lead to 1.15.
   stopped the whole renderer, as closing the main window does. `openGL.multiSampling` passes to the window only the
   values it allows, 2, 3, 4, 8 and 16, and switches multisampling on in the context of the window (#4170); the renderer
   deletes its fonts and display lists while its windows still exist, so that a renderer started again in the same
-  process begins clean (#4171).
+  process begins clean (#4171). The windows of views 1-3 float above other windows only by their own
+  `window.alwaysOnTop`, not by that of view 0 (#4204).
 - **Render windows that are never shown** (#4177): `exudyn.special.userInterface.hiddenRenderWindow = True` starts the
   OpenGL renderer with hidden windows, which draw as visible ones do; `SC.renderer.RedrawAndGetImage()` reads their
   images, without the display scaling of the system. Such a renderer also starts under

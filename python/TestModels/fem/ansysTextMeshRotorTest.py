@@ -10,7 +10,8 @@
 #           of the paper, 0.107667 kg; the Ansys matrices give 866.9, 866.9, 1841.7, 2312.0 Hz with Young's modulus
 #           scaled by the paper so that the first bending mode is at 866.9 Hz (computed with a newer Exudyn on the
 #           original files). A second export of two Hex8 elements, gapNumbersNodes.txt and gapNumbersElements.txt, has
-#           node numbers with gaps and in no order: its elements must connect to the nodes of their numbers. The result
+#           node numbers with gaps and in no order: its elements must connect to the nodes of their numbers, as the rows of
+#           the matrices of gapNumbersDOFmapping.txt (ReadMatrixDOFmappingVectorFromAnsysTxt). The result
 #           is the sum of the first four eigenfrequencies in kHz and the number of failed checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -85,6 +86,18 @@ Check(np.array_equal(gapDict['Hex8'], gapElements), 'ReadElementsFromAnsysTxt wi
 try:
     ReadElementsFromAnsysTxt(os.path.join(folder, 'gapNumbersElements.txt'), nodeNumbers=numbers[1:])
     Check(False, 'a node number not among nodeNumbers is refused')
+except ValueError:
+    pass
+
+#the rows of the matrices exported from Ansys map to the coordinates of the nodes of their numbers
+from exudyn.FEM import ReadMatrixDOFmappingVectorFromAnsysTxt
+mappingFile = os.path.join(folder, 'gapNumbersDOFmapping.txt')
+mapping = ReadMatrixDOFmappingVectorFromAnsysTxt(mappingFile, nodeNumbers=numbers)
+mappedNodes = [numbers.index(number) for number in [44, 7, 30, 12, 60, 8, 40, 15, 55, 31, 42, 41]] #the numbers of the file
+Check(list(mapping) == [3*node + i for node in mappedNodes for i in range(3)], 'the matrix rows of a node export with gaps')
+try:
+    ReadMatrixDOFmappingVectorFromAnsysTxt(mappingFile, nodeNumbers=numbers[1:])
+    Check(False, 'a node number of the mapping not among nodeNumbers is refused')
 except ValueError:
     pass
 

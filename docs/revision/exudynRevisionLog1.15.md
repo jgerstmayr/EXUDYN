@@ -10557,3 +10557,465 @@ Done by a sub-agent in a worktree (branch `review1617`, venvP315):
   changed; pytest exit 0; checkAll (the known solver.py `__all__` order). Commit cc0ea73bb on branch `review1617`.
 - In the main session after the merge: the proposals raised as #4199-#4202 (RG1.9.41-44); the statement in the log of RG16.17.4.2 that ffrfSpinUpSolidTest keeps its absolute tolerance of 1e-6 is outdated - the model runs with the default since the maintainer dropped it (2026-12-13, e83b31128).
 - Gates on the merged v2-dev (venvExuP313): build, regenerate, suite --parallel 613 and 134, pytest, checkAll. Closing the group with the fast module: suite --fast-module --parallel 609 and 134, no AVX2 reference to record; performance tests 36.1 s fast, 42.4 s regular (reference 39.5 s and 48-51 s).
+
+<a id="rg1-9-43"></a>
+### RG1.9.43 — _SolidMaterialOf out of CMS.py, so that nonlinear.py does not import CMS.py (2026-12-14, #4201)
+
+Done by a sub-agent in a worktree (branch `rg1943`, venvP312):
+
+- `_SolidMaterialOf` (the material item dict of MeshNodalOutputs and MeshEvaluator from a material item, its dict, a
+  KirchhoffMaterial or a dict of density, youngsModulus and poissonsRatio) moved from CMS.py to nonlinear.py, beside
+  `_MaterialsOfElements`, its main user. misc.py was not possible: the function tests `_KirchhoffMaterial` of
+  ngsolveInterface.py, and misc.py depends on numpy, SciPy and exudyn only (femPackage.md). nonlinear.py imports
+  `_KirchhoffMaterial` at the top (ngsolveInterface.py imports neither CMS.py nor nonlinear.py at module level, and
+  needs no NGsolve to be imported).
+- The imports: CMS.py `ComputePostProcessingModes` imports it from nonlinear.py inside the method (the rule: CMS.py
+  calls nonlinear.py inside a method); reducedNonlinear.py `TrainECSW` and legacy.py
+  `InternalComputePostprocessingMode` from nonlinear.py; CMS.py no longer imports `_KirchhoffMaterial`. nonlinear.py
+  imports nothing of CMS.py now. `_PositivelyOrientedTets` stays in CMS.py (imported by mesh.py, reducedNonlinear.py and
+  legacy.py, not by nonlinear.py).
+- No behaviour change: runTestSuite.py --parallel 613 + 134 of 613 + 134, no result changed; pytest of python/testing
+  passed; checkAll known solver.py `__all__` order only; the regeneration moves only the line numbers of the links in
+  FEM.CMS.md, FEM.legacy.md, FEM.nonlinear.md.
+
+<a id="rg1-9-40"></a>
+### RG1.9.40 — A new stiffness matrix of a FEMmodel clears the mode basis and the stiffening data of the old one (2026-12-14, #4198)
+
+Done by a sub-agent in a worktree (branch `rg1943`, venvP312):
+
+- Found: every function that sets the matrices assigns `self.massMatrix` / `self.stiffnessMatrix`
+  (ComputeMassAndStiffnessMatrices, the readers of Abaqus, Ansys and Matrix Market, the NGsolve import, Scale...Matrix
+  by `*=`, AddElasticSupportAtNode, AddNodeMass, Transform, MergeCoincidentNodes, Merge, the mesh generators and
+  converters, which set None and call `_ClearModes` themselves), so one mechanism covers all of them and the users'
+  own assignments: `massMatrix` and `stiffnessMatrix` are properties of FEMmodel (FEMcore.py) like `modeBasis`; their
+  setters call `_ClearMatrixResults`, which sets `modeBasis = {}` (whose setter clears geometricStiffening,
+  parametricStiffening and hyperReduction), `eigenValues = []` and `postProcessingModes = {}`. eigenValues and
+  postProcessingModes are cleared as well, as they belong to the mode basis of the former matrices (beyond the text of
+  the issue, which names the mode basis, the stiffening and the hyper-reduction); `interfaces` stay, they depend on the
+  mesh only. In-place changes of a matrix (`fem.stiffnessMatrix[i, j] = ...`) do not reach the setter.
+- `SetWithDictionary` sets the attributes in the order of its list, the matrices before modeBasis, eigenValues and
+  postProcessingModes, so a loaded file keeps its modes (comment updated). `FEMmodel.__init__` assigns the matrices
+  through the setters first, the other members after.
+- `ComputeParametricStiffeningMatrices` with `basisFunction` sets each tangent as the stiffness for the basis function
+  and restores the stiffness afterwards; through the setter the restore would clear the eigenvalues; it now swaps
+  `_stiffnessMatrix` directly, as before (the basis is set at the end anyway).
+- Documented: the docstrings of the two properties (shown on the FEM.md page), the docstring of
+  ComputeMassAndStiffnessMatrices, the comments in `__init__`; femPackage.md section 1 (the three properties and their
+  setters); revisions.md under *What can break a script*.
+- Test: femParametricStiffeningTest.py part (8): the rotor of part (7) with modes and parametric stiffening,
+  ComputeMassAndStiffnessMatrices clears modeBasis, parametricStiffening and eigenValues; an assigned
+  `stiffnessMatrix` clears new eigenmodes. Result unchanged (failed checks 0).
+- One test relied on keeping the modes: ffrfParametricStiffeningRotorTest.py adds the unbalance mass
+  (`AddNodeMass`) to a turned copy of the rotor after its modes, on purpose the modes of the mesh without the
+  unbalance; it now keeps `modeBasis` around the call and sets it again (result 0.01158789491558937, reference
+  0.011587894915589314, unchanged within the tolerance). The examples (ffrfBladedRotor.py, ffrfRotorWithDisks.py,
+  objectFFRFreducedOrderShowModes.py, sliderCrankCMSacme.py) change the matrices before the modes. runTestSuite.py
+  --parallel then all 613 + 134 passed, no reference changed; checkAll known solver.py order only; exudev pytest ok.
+
+<a id="rg1-9-42"></a>
+### RG1.9.42 — ObjectFFRFreducedOrderInterface saves the hyper-reduction with the stiffening, so that a loaded interface allows hyperReduction=True (2026-12-14, #4200)
+
+Done by a sub-agent in a worktree (branch `rg1943`, venvP312):
+
+- `ObjectFFRFreducedOrderInterface.GetDictionary` adds `'hyperReduction'` (the parameters of ObjectReducedSolidForces
+  that the constructor made from `fem.hyperReduction` by `_ReducedSolidForcesData`: referencePositions, modeBasis,
+  elementNodes, elementWeights, the materials as dicts, elementMaterials, the integration rule - or `{'error': ...}`
+  if the hyper-reduction did not fit the basis, so that a loaded interface gives the same message); `SetWithDictionary`
+  reads it, `{}` for files without it (as the stiffening), `.item()` for NPZ. SaveToFile and LoadFromFile of all three
+  formats (NPZ, PKL, HDF5) need nothing else: the dict of numpy arrays, lists of dicts and scalars passes through
+  `SaveDictToHDF5` and `LoadDictFromHDF5`.
+- The interface stores the item parameters, not `fem.hyperReduction` itself, as the interface has no FEMmodel to
+  compute them from after loading.
+- Documented: the SaveToFile docstring; revisions.md, the entry of #4073 (saved stiffening) extended by the
+  hyper-reduction; reducedNonlinear.md (what is saved where); the open point removed from design/FEMredesign.md
+  (*The file of ObjectFFRFreducedOrderInterface*).
+- Test: femReducedSolidForcesTest.py, a new part after the check of the item against the prototype: the interface of
+  the trained cantilever saved to .npz, .pkl and .hdf5 and loaded, AddObjectFFRFreducedOrder(hyperReduction=True) of
+  both: referencePositions, modeBasis, elementNodes, elementWeights and the force ODE2LHS at the last training state
+  bit-identical (np.array_equal). Before the change the loaded interface raised the ValueError of hyperReduction=True.
+  Result 0.04483547205858411 (reference 0.04483547204163282, the Newton tolerance of the test, 1e-8; no change of
+  the reference).
+- Gates in venvP312: build ok; runTestSuite.py --parallel all 613 + 134 passed, no result changed against the run
+  before; regeneration clean after the commit; exudev pytest ok; checkAll known solver.py `__all__` order only.
+
+<a id="rg1-9-25"></a>
+### RG1.9.25 — CMS.py: the duplicated helpers merged (2026-12-14, #4156)
+
+Done by a sub-agent in a worktree (branch `rg1943`, venvP312):
+
+One implementation each, in CMS.py beside `_SubMatrix` unless said otherwise:
+
+- **The negative eigenvalue shift**: `linearAlgebra._NegativeShift(K, M)`, -1e-6 max|diag K|/max|diag M| (1e-3 of the
+  frequency of a node, squared), used by `_SmallestEigenvalues` (backends ngsolve, pardiso) and `_TiedEigenmodes`;
+  the same floating-point operations as both copies.
+- **The second moment of the interface weights** (three copies): `_InterfaceSecondMoment(relativePositions,
+  weights)`, sum -w Skew(p) Skew(p) in the order of the nodes, the form of `_InterfaceConstraintRows` (RBE3,
+  FlexibleIE, bit-identical there); `_CheckInterfaceRotation` (the check of nodes on a line, its threshold 1e-10 far
+  above round-off) and `GetInterface` (the projector of the rotation, sum w (|r|^2 I - r r^T) before) take it too:
+  their W differs by round-off.
+- **Set or append the basis** (inertia relief, static response): the method `_SetOrAppendModes(modes,
+  appendToBasis, basisType)`.
+- **`_RowsDependent(C)`**: the singular values from eigvalsh(C C^T) below 1e-8 of the largest, dense or sparse; the
+  warning of the rows of one interface and the error of shared nodes (`_InterfaceConstraintMatrix`,
+  `_ConstrainedInterfaceModes`).
+- **The fieldsGiven test**: `_FieldsGiven(interfaceFields)` (ComputeHurtyCraigBamptonModes, ComputeFreeInterfaceModes).
+- **The reshape of load vectors**: `_LoadColumns(loadVectors, n, where)`, the one message (ComputeInertiaReliefModes,
+  ComputeStaticResponseModes).
+- **The tie rows on a column subset**: `_TieRowsOn(ties, columns)` returns the rows and the mask of the rows kept;
+  `_TieRows` and `_MixedInterfaceModes` (which needs the mask for the rows on the rigid interfaces) use it.
+- **The dense conversion of modal.py** (four times in ComputeModalDampingMatrix): `modal._Dense`.
+- **The eigenmodes with and without ties** (ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, the free modes of
+  ComputeHurtyCraigBamptonModes): the method `_Eigenmodes(K, M, k, ties, where, nodes=None, shifted=True,
+  backend='native')`, `_SmallestEigenvalues` without ties, `_TiedEigenmodes` with them, the node positions read only
+  with ties (a mesh of imported matrices may have no nodes). The three branches differed in: the boundary-node
+  version not shifted (its K is regular) and without backend - kept by its arguments `shifted=False` and the default
+  backend; HCB passed the full name 'FEMmodel.ComputeHurtyCraigBamptonModes' to `_NodePositions`, whose message adds
+  'FEMmodel.' again - now the bare name as the other two.
+- Nothing left out: every merge keeps the behaviour.
+
+Results: runTestSuite.py --parallel all 613 + 134 passed; against the run before the change (deterministic: two
+runs before it gave identical results for all 740 models) two results moved, both models of GetInterface:
+interfaceElementsTorsionTest.py 5.3373114098664027 -> ...036 (1.7e-16 relative), interfaceSpringDamperFFRFTest.py
+8.4722915669493268 -> ...215 (6.3e-16 relative), the round-off of the second moment in the projector; no reference
+changed. CMS.py 2478 -> 2496 lines (seven helpers with docstrings; the call sites shorter).
+
+<a id="rg1-9-35"></a>
+### RG1.9.35 — The elements of an Ansys text export connect to the nodes of their numbers (2026-12-14, #4172)
+
+Done by a sub-agent in a worktree (`wt_rg1935`, branch `rg1935`, venvP311):
+- Found: ReadNodalCoordinatesFromAnsysTxt sorts the nodes by their Ansys numbers, ReadElementsFromAnsysTxt took node
+  number n as index n-1; an export whose node numbers are not exactly 1..n (gaps, e.g. a named selection of a part of
+  a larger mesh) connected the elements to wrong nodes or indexed past the nodes. The two-disk rotor export of
+  ansysTextMeshRotorTest.py is numbered 1..1620 and was not affected.
+- Done (importAnsys.py): a private reader `_ReadAnsysNodesTxt` gives the node numbers and the coordinates, both sorted
+  by the numbers (blank lines skipped); ReadNodalCoordinatesFromAnsysTxt returns its coordinates as before.
+  `FEMmodel.ReadNodalCoordinatesFromAnsys` stores the numbers in `metaData['nodeLabels']`, as ImportFromAnsysArchive,
+  ImportFromAbaqusInputFile and the Gmsh import do; `ReadElementsFromAnsysTxt` got the argument `nodeNumbers=None`
+  (the Ansys numbers of the nodes in their order; None: 1..n as before); an element node not among them raises a
+  ValueError naming the element, the line and the node. `FEMmodel.ReadElementsFromAnsys` passes the labels when
+  `metaData['source']` is 'Ansys' (labels '' of nodes added in Exudyn, e.g. by a conversion to Hex20, match nothing).
+  Refusing gaps was not needed, as the FEMmodel reads both files.
+- Test: ansysTextMeshRotorTest.py extended with testData/ansys/gapNumbersNodes.txt and gapNumbersElements.txt, two
+  Hex8 of a 2 x 1 x 1 block, the node numbers 7 to 60 with gaps and in no order, decimal commas: the corners of both
+  elements, the mass 2 of density 1, the labels sorted, ReadElementsFromAnsysTxt with nodeNumbers equal to the
+  FEMmodel's elements, a missing number refused. Result unchanged (5.858836032934229).
+- revisions.md: an entry in *What can break a script*.
+- Gates (venvP311): build; regenerate (FEM.importAnsys.md, the test model page), a no-op after the three commits;
+  suite --parallel 612 of 613 and 134 mini examples pass - ffrfRotorTwoDisksTest.py fails by 4.3e-13 (0.6058117811128358
+  against 0.6058117811132706, tolerance 5e-14), also alone and before any change of this branch touched what it
+  runs: the numpy/scipy of venvP311 (2.4.6, 1.17.1) against the reference of the main environment, a SerialTests
+  model; not changed. checkAll (the known solver.py order). Commit 809bc3232.
+
+<a id="rg1-9-36"></a>
+### RG1.9.36 — FEM texts: the unused verbose of the Ansys node readers, the Args of GetNodesOnCylinder and GetNodesOnCircle, the APDL note, the count of spurious Hex20 modes (2026-12-14, #4173)
+
+Done by a sub-agent in a worktree (`wt_rg1935`, branch `rg1935`, venvP311):
+- **verbose of ReadNodalCoordinatesFromAnsysTxt and FEMmodel.ReadNodalCoordinatesFromAnsys**: deprecated as the
+  library deprecates an argument (CODING_STYLE.md section 10.5, as `excludeRigidBodyMotion`): default None, a given
+  value is reported by `DeprecatedArgument('verbose', '1.15.0', 2031)` (the method with
+  `function='FEMmodel.ReadNodalCoordinatesFromAnsys'`), counted in `exudyn.diagnostics.deprecation`, listed in
+  docs/generated/deprecations.md (51 library entries) and marked on the generated page; the docstrings say "has no
+  effect". `since` is written '1.15.0', the release it goes out with (the neighbours carry the dev version of the day;
+  adjust if the main session prefers that). checkDeprecations passes. libraryDeprecationTest.py (exempt by its
+  `#uses deprecated names on purpose`) checks both: one warning each from the script's line, the counts +1, no warning
+  without verbose, the same positions; result unchanged (4).
+- **GetNodesOnCylinder, GetNodesOnCircle** (mesh.py): summary, Args and Returns in the style of GetNodesInPlane and
+  GetNodesOnLine; the tolerance of GetNodesOnCircle is said as it acts: the distance to the plane, and the squared
+  distance from the center within r^2 +- tolerance^2.
+- **ReadMatrixFromAnsysMMF**: the note was a block of APDL lines, which the generated page joins into one line (the
+  notes of a docstring are one paragraph); it is prose now, with the commands as code (`*SMAT`/`*EXPORT` per matrix,
+  `*DMAT` for the dense matrix in the array format, which ReadMassMatrixFromMatrixMarket reads, `LUMPM, ON, , 0`).
+- **Spurious Hex20 modes**: measured with FEMmodel.ComputeMassAndStiffnessMatrices (default reduced rule) and the
+  zero eigenvalues of the dense stiffness (below 1e-9 of the largest), CreateBlockMesh rows n x 1 x 1 with cells of 1
+  and 0.5: a straight row of n = 1..6 cells has 6, 3, 4, 5, 6, 7 spurious modes besides the six rigid body modes
+  (n + 1 for n >= 2), a curved row (y += 0.1 x^2, z += 0.05 x y) 1 for every n >= 2 - as in the log of RG15.8.15 (rows
+  of 2, 3, 4: 9, 10, 11 zero modes; the distorted row of 3: 7). The item page said "three to five" and
+  internals/solidElements.md "2 to 5", which fit neither a longer straight row nor a curved one; both say now n + 1 in
+  a straight row of n elements and one in a curved row (the internals page with "3 to 5 for 2 to 4 cells"). The issue
+  names internals/solidTetrahedra.md; the statement is in internals/solidElements.md.
+- Gates (venvP311): build; regenerate a no-op after the commits; suite --parallel on RG1.9.36 and RG1.9.39 together:
+  612 of 613 and 134 pass, the same ffrfRotorTwoDisksTest.py deviation as in RG1.9.35; checkAll. Commit 2d7ef4e07.
+
+<a id="rg1-9-39"></a>
+### RG1.9.39 — _solidElementPoints from exudyn.cFEM, builtTypes renamed (2026-12-14, #4176)
+
+Done by a sub-agent in a worktree (`wt_rg1935`, branch `rg1935`, venvP311):
+- Found: exudyn.cFEM had no function that gives the table of an element type (ShapeFunctions, FaceShapeFunctions,
+  LocalPosition, FaceClosestPoint, MeshJacobians, MeshNodalOutputs, MeshEvaluator; MeshEvaluator.NumberOfPoints would
+  need a mesh and a material).
+- Done: `exudyn.cFEM.ElementTypeInfo(numberOfNodes)` (PyCUtilities::SolidElementTypeInfo in PySolidShapeFunctions.h,
+  declared in definitions/pybindCFEM.py): the SolidElementInfo of the type as a dict - name, abaqusName,
+  numberOfNodes, numberOfCorners, nodes (natural coordinates, n x 3), faces, defaultPoints, fullPoints, massPoints,
+  pointCounts, plasticityAllowed, historyAllowed; an unknown number of nodes raises the ValueError of ShapeFunctions.
+  nonlinear.py: `_solidElementPoints` and `_solidTypeOfNodes` removed (and the import of `_solidElementNodes`, which
+  only they used); `_SolidPointsPerElement` reads defaultPoints or fullPoints once per type of the mesh.
+- SolidElementTypes.h: `builtTypes` / `numberOfBuiltTypes` are `solidElementTypes` / `numberOfSolidElementTypes`
+  (CObjectSolidFEM.cpp, SolidIntegrationRules.h, SolidShapeFunctions.h, checkPreAssembleConsistenciesObjects.cpp),
+  the comments "the types built" / "no type built" and internals/solidElements.md ("raising for a type not built",
+  "the built types in builtTypes") say what is.
+- Test: solidElementReducedIntegrationTest.py checks ElementTypeInfo of Hex8, Hex20, Wedge6, Wedge15, Pyramid5
+  against the natural nodes, the default, full and reduced rules the test checks on the elements, and the default
+  rules of Tet4 and Tet10. Result unchanged.
+- Finding: mesh.py still holds hand copies of the C++ table - `_solidElementFaces`, `_solidElementNodes`,
+  `_solidElementCorners` (and `_solidElementEdges`, which C++ has not as a table); ElementTypeInfo gives faces, nodes
+  and corners, so these could be read from it as well (not done: outside this step).
+- Gates (venvP311): build; regenerate a no-op after the commits; suite --parallel 612 of 613 and 134 pass (the
+  ffrfRotorTwoDisksTest.py deviation of RG1.9.35, unchanged); checkAll. Commit 468296040.
+
+<a id="rg1-9-41"></a>
+### RG1.9.41 — The free vibration of femHyperReducedForceTest removed: femReducedSolidForcesTest runs the same with the item (2026-12-14, #4199)
+
+Done by a sub-agent in a worktree: the last section of `python/TestModels/fem/femHyperReducedForceTest.py` - the free
+vibration of the TET10 cantilever released from the static deflection at 30 degrees, `ObjectSolidFEM` against
+`ObjectFFRFreducedOrder` with the sampled force of the Python prototype in a `forceUserFunction` - is the same model
+that `femReducedSolidForcesTest.py` runs against `ObjectSolidFEM` and the item `ObjectReducedSolidForces`, and was
+removed (56 lines). `CreateSolidFEM` is no longer imported. What stays is what only this test checks: `TrainECSW` (the
+stored dict, the count of elements with the tolerance 13/23/31 of 60, streamed in 3 blocks against one), the
+`ProjectedElementForces` of a subset, the static tip apart from the training against the full mesh (Galerkin 2.46 %,
+sampled 2.94 %), the sampled force against the Galerkin force (9.2 %), the reduced SVK tensors (2e-9), the linear
+frequencies of the sampled model (3.1e-4), the dictionary and the clearing by a new basis. The header says the test
+of the force in a system is `femReducedSolidForcesTest.py`.
+
+- Result: failed checks plus the sampled tip error plus the number of elements/1000, the vibration error (0.02526)
+  dropped: 0.07761053471575599 -> 0.052353245946507206 (dated comment with the old value in
+  `runTestSuiteRefSol.py`); 0.63 s in the parallel suite.
+- Documentation: `FEMmodes.md` names the free vibration through a `forceUserFunction` at `femReducedSolidForcesTest.py`
+  (beside the item), `revisions.md` links the free vibration to `femReducedSolidForcesTest.py`, the test table of
+  `docs/dev/internals/reducedNonlinear.md` (section 8) moved the prototype in free vibration to the row of
+  `femReducedSolidForcesTest.py`. The generated page of the test and two Relevant-Examples lists follow by
+  `regenerate.py`.
+
+Gates (venvP315): build OK (2 min 8 s); `regenerate.py` changes only the generated page of the test, `MainSystem.md` and
+`MainSystemCreateExt.md` (the Relevant-Examples lists), committed with the step; `runTestSuite.py --parallel` all 608
+test models and 134 mini examples pass (5 skipped, ngsolve/h5py not installed); pytest 2475 passed, 32 skipped; `checkAll.py` only the
+known `solver.py __all__` order; `regenerate.py` a no-op after the commit.
+
+<a id="rg1-9-38"></a>
+### RG1.9.38 — Overlapping solid tests merged and renamed (2026-12-14, #4175)
+
+Done by a sub-agent in a worktree:
+
+- **Pressure tests merged**: `solids/loadSurfacePressureTest.py` (a 1-cell TET10 cube) is merged into
+  `solids/solidFEMPressureTest.py` (the 2 x 2 x 2 cube, the cylinder, plasticity and heat) and removed by `git rm`. Its
+  parts are now sections of the one test on the one cube builder of `solidFEMPressureTest.py` (`Cube` and `Pressure`
+  return the load, take a `loadUserFunction`; one `ForcesAndJacobian` helper): (2) the load factor of 4 load steps on
+  the parameter, not on the user function, and `GetLoadValues`, on the TET4 cube - exact to 1e-12 as before; (3) the
+  resultant -p of the pressure at the reference state, Reference and Follower, on the TET10 cube of Neo-Hooke
+  (3e-16); (5) the two Jacobian checks merged into one deformed TET10 cube under the pressure on all faces: Follower
+  changes the forces against Reference (2.3 %), the follower stiffness (6.6e-4 of the Jacobian) against the numerical
+  Jacobian of the system (1.8e-7, tolerance 1e-6 as before), Reference adds nothing to the Jacobian (exactly 0);
+  (8) the three refusals at `Assemble` (BodyFixed on `ObjectSolidFEM`, a marker that is not a surface, Follower on
+  `ObjectFFRFreducedOrder`). The 1-cell cube of the old test is gone; the 2 x 2 x 2 cube covers the same checks. The
+  result (failed checks plus the radial displacement of the cylinder) is unchanged, 0.0038124301514771146; the merged
+  test takes 0.4 s alone (the two together before about 0.5 s).
+- **Renamed**: `fem/femSolidElementTypesTest.py` (the FEMmodel functions per element type) is
+  `fem/femModelElementTypesTest.py` (`git mv`), so that it is told apart from `fem/solidFEMElementTypesTest.py`
+  (`ObjectSolidFEM` per type), which keeps its name; the result is unchanged, 0.005060184827540782.
+- **The four `solidFEMMixedMesh*Test.py` kept separate**: the suite's convention for shared code is the one library
+  `modelLibrary.py` in the root of `python/TestModels` (WORKFLOW.md section 5: "testData/ and the library
+  modelLibrary.py stay in the root"), imported by `sys.path`; no test model imports a sibling helper in its folder, and
+  a helper there would be a file of the folder that is not a test model (listed in `DeliberatelyNotRun`, a page in the
+  test-model index). The four builders also differ: `[2, 1, 1]` against `[2, 2, 2]` divisions, element sets with a
+  material per type (CreateTest), the padded rows and the types per element (MixedMeshTest, DataTest), separate blocks
+  with a gap (DataTest), a `PointsOfType` of Hex20 with 27 (full) or 8 (reduced) points; the common part is about 12
+  lines per file. Options for the maintainer: a `MixedBar` builder in `modelLibrary.py`, or a user function of
+  `FEMmodel` that builds a block of several types (`CreateBlockMesh` with a list of element types), which the tests and
+  users would share.
+- Places that named the tests: `runTestSuiteRefSol.py` (the entry of loadSurfacePressureTest removed, the rename and
+  the merge in dated comments), `definitions/itemDefsLoads.py` (examples of `LoadSurfacePressure`),
+  `docs/dev/internals/surfaces.md` (the list of the pressure tests), `docs/dev/internals/solidElements.md` (the
+  test table), `docs/manual/revisions.md` (two links, and an entry under *What can break a script*); the generated
+  pages by `regenerate.py` (the test pages renamed and removed, the index, the item pages of `LoadSurfacePressure`
+  and `MarkerSuperElementSurface`, `FEM.meshGenerators.md`). docs/revision, CHANGELOG.md and tools/issueTracker keep
+  the old names.
+
+Gates (venvP315): build of the step before (no C++ change); `runTestSuite.py --parallel` all 607 test models and 134
+mini examples pass (5 skipped, ngsolve/h5py), solidFEMPressureTest 0.49 s and femModelElementTypesTest 0.41 s in the
+parallel run; pytest 2474 passed, 32 skipped; `checkAll.py` only the known `solver.py __all__` order;
+`regenerate.py` a no-op after the commit.
+
+<a id="rg1-9-27"></a>
+### RG1.9.27 — ngsolveInterface.py: one implementation of the material code, the kwargs and GetNodesOfNGsolveBoundary deprecated, SecondOrder once (2026-12-14, #4158)
+
+Done by a sub-agent in a worktree (branch `rg1927`, venvP314 with ngsolve 6.2.2608): three module functions replace
+the copies in `FEM/ngsolveInterface.py` - `_LameParameters` (four copies: the elasticity tensor and `LameParameters`
+of `_KirchhoffMaterial`, `ImportMeshFromNGsolve`, `CreateNonlinearFEMObjectGenericODE2NGsolve`), `_Strain2Stress`
+(three: the stiffness of the import, the post-processing modes, the deformation energy of the nonlinear object) and
+`_MaterialCoefficientFunctions` (the materials of the regions as coefficient functions, twice: `_KirchhoffMaterial`
+and the import). The Lame formula of the elasticity tensor was written `Em/(2*(1+nu))`; `E/2/(1+nu)` is the same
+number (E/2 and 2(1+nu) are exact). The boundary loop is `_NGsolveBoundaryNodes`, used by
+`CreateNGsolveBoundaryNodeSets` and by `GetNodesOfNGsolveBoundary`, which is deprecated (`@Deprecated('1.14.396',
+2031, use='GetNodeSet(boundaryName) after ImportMeshFromNGsolve, or CreateNGsolveBoundaryNodeSets')`, nothing in the
+repository called it). `ImportMeshFromNGsolve(**kwargs)`: a keyword argument it does not know warns through
+`DeprecatedArgument('kwargs', '1.14.396', 2031, function='FEMmodel.ImportMeshFromNGsolve')`, counted as
+`library.FEMmodel.ImportMeshFromNGsolve.kwargs`; the one script that passed some, `Examples/pendulumVerify.py`
+(`computeEigenmodes`, `excludeRigidBodyModes`, `numberOfModes`, `maxEigensolveIterations`, ignored since the
+FEMinterface of 1.x), no longer passes them.
+
+SecondOrder twice was **not harmless**: a second `mesh.ngmesh.SecondOrder()` on a second-order mesh adds points (a box
+of 112 vertices: 578 points after the first call, 714 after the second, the elements on 578 of them, 136 used by no
+element), and `NodalFESpace(order=2)` takes the number of points of the mesh at its creation. In
+`CreateNonlinearFEMObjectGenericODE2NGsolve(meshOrder=2)` the space of the nonlinear form was created after the first
+call, the nodes of the object by the import after the second: the force failed at the first evaluation (`NgException:
+BaseVector::Set: size of me = 657 != size of other = 792`). The function now calls the import first (which makes the
+mesh second order) and creates its space after it; meshOrder=2 works, its linearized stiffness at rest equals the
+stiffness of `ImportMeshFromNGsolve(meshOrder=2)` to 2.5e-17 relative. No test covered meshOrder=2 (ACFtest uses 1
+and is not run). Calling `ImportMeshFromNGsolve(meshOrder=2)` twice on the same mesh still adds the orphan points (a
+finding, not changed).
+
+Test: `fem/FEMmaterialArgumentsTest.py` extended - the nonlinear object of second order against the import, the
+unknown keyword argument counted, `GetNodesOfNGsolveBoundary` equal to the node set and counted; result unchanged
+2.9763477278706207 (comment added). The NGsolve tests (FEMmaterialArgumentsTest, NGsolveBackendTest,
+NGsolveTetrahedraImportTest, solidFEMInterfaceWeightsTest, solidFEMMassStiffnessTest, NGsolveCMStest,
+femInterfaceLegacyTest, femMeshDrawingTest) give results identical to the digit before and after; the examples
+pendulumVerify, NGsolveLinearFEM, NGsolveOCCboundaries, NGsolvePostProcessingStresses run without warning.
+ngsolveInterface.py: 75 lines added, 114 removed. One entry in revisions.md (*What can break a script*, beside
+KirchhoffMaterial).
+
+<a id="rg1-9-44"></a>
+### RG1.9.44 — A cheaper tangent of ObjectReducedSolidForces: measured, the range checks out of the inner loops (2026-12-14, #4202)
+
+Done by a sub-agent in a worktree (branch `rg1927`, venvP314, default module, one thread; the machine shared with
+other agents, so per-call times are the minimum of 15 batches): **measured first.** Two models: a hyper-reduced
+cantilever 1 x 0.1 x 0.1 of TET10 (HCB modes of both ends, modal derivatives, snapshots, ECSW; 10x1x1: m = 38, 49
+of 60 elements sampled; 20x2x2 with pairs and tolerance 1e-3: m = 71, 227 of 480 elements), 400 steps of
+generalized-alpha under a tip load, and the link of `ffrfHyperReducedLinkTest.py` (m = 67, 53 elements). Before:
+
+| model | Jacobian per call | per element | force per call | Jacobians / Newton iterations | share of the Jacobian in the run | run |
+|---|---|---|---|---|---|---|
+| m = 38, 49 el. | 1.78 ms | 36 µs | 0.070 ms | 13 / 2203 | 8.6 % | 0.30 s |
+| m = 71, 227 el. | 20.6 ms | 91 µs | 0.47 ms | 13 / 2173 | 15.5 % | 2.2 s |
+| link, m = 67, 53 el. | 4.7 ms | 88 µs | 0.12 ms | 37 / 737 | 50 % | 0.55 s |
+
+An instrumented build split the Jacobian of m = 38 into 6.5 µs per element for `Solids::ElementForces` with
+$\mathbf{K}_e$ and 24 µs for the projection: the projection, not $\mathbf{K}_e$, is the cost, and in it the range
+checks of `ResizableMatrix::operator()` of the default module (`(*jacobian)(i, j) += ...`, $nm^2$ times per element).
+
+The options of the issue: **the projection from the integration points without $\mathbf{K}_e$** saves only
+$\mathbf{K}_e$ - per point the material part $(\mathbf{B}\boldsymbol{\Psi})^\mathrm{T}\mathbf{D}(\mathbf{B}\boldsymbol{\Psi})$ and the
+geometric part $\sum_{ab}S_{ab}\mathbf{Y}_a^\mathrm{T}\mathbf{Y}_b$ cost together about $7.5m^2$ per point, 4 points
+$30m^2$, the same as $nm^2$ of the dense projection - not done. **A parallel loop over the sampled elements** would
+nest inside `ExuThreading::ParallelFor` of the system over the objects (CSystemJacobians.cpp), and with the default
+one thread there is nothing to share - not done. Done, both exact (results identical to the last bit):
+- `CObjectReducedSolidForces::ReducedForces`: the inner loops of the projection and of the force on raw pointers
+  (`GetDataPointer()` of the Jacobian, the force and q, the rows of $\mathbf{K}_e\boldsymbol{\Psi}_e$), the same
+  operations in the same order;
+- `Solids::ElementForces` (SolidKernel.h): $\mathbf{D}_0\mathbf{B}$ and the damping sum of the tangent only with
+  Rayleigh damping (beta != 0); they were computed and dropped (about 2 µs of 6.5 per TET10 element), shared with
+  `ObjectSolidFEM` and the single solid elements.
+
+After (the Jacobians of both cantilevers compared with `np.array_equal` before/after: identical; the force identical):
+
+| model | Jacobian per call | per element | force per call | share of the Jacobian | run |
+|---|---|---|---|---|---|
+| m = 38 | 0.79 ms (2.2x) | 16 µs | 0.054 ms | 5.3 % | 0.24 s |
+| m = 71 | 7.3 ms (2.8x) | 32 µs | 0.33 ms (1.4x) | 8.1 % | 1.27 s |
+| link | 1.55 ms (3.0x) | 29 µs | 0.075 ms (1.6x) | 30 % | 0.24 s |
+
+Also tried: the upper triangle only, mirrored (the tangent is symmetric) - with the range checks 36 -> 24 µs at
+m = 38, but the results change at round-off (the lower triangle 5.6e-16 relative, and the vectorized loop from j = i
+changed even the upper one); not kept, written into FEMredesign.md section 6 as what is left, with a blocked product.
+The full suite: all 740 results identical to the run before the change (diff of the result lists). No new test: the
+results are identical and femReducedSolidForcesTest checks the analytic Jacobian against the numerical one. Documented:
+reducedNonlinear.md section 5 (the measurements and why the two options do not pay), FEMredesign.md section 6 (the open
+point reduced to what is left), revisions.md (*What is new to use*, beside the item).
+
+<a id="rg27-1"></a>
+### RG27.1 — Safety net of the renderer refactoring: OpenGL images in a hidden window, dead code removed, #4169-#4171 (2026-12-14, #4177)
+
+Done by a sub-agent in a worktree (branch rg271, venvP313):
+
+- **Hidden render windows.** `exudyn.special.userInterface.hiddenRenderWindow` (new, default False) makes
+  `SC.renderer.Start()` create the windows of all views with `GLFW_VISIBLE` false and never show, iconify or maximize
+  them; the content scale of the display is not applied (1), so that the images do not depend on the display (on
+  this machine the texts of a visible window are scaled up by the display). The flag is read at `Start()`
+  (`GlfwRenderer::StartRenderer(verbose, hidden)`, static `hiddenWindows`), so the windows of views 1-3 opened later are
+  hidden as well. With the flag, `suppressRenderer` (`EXUDYN_SUPPRESS_UI_WINDOW_OPEN`) does not stop the renderer: the
+  four guards of `MainRenderer` (`Start`, `Stop`, `IsActive`, `DoIdleTasks`) ask `RendererSuppressed()` =
+  `suppressRenderer && !hiddenRenderWindow`. Reading back a hidden window works on this machine (glReadPixels of the
+  back buffer, `RedrawAndGetImage()`), 320 x 240 exactly (a decorated window of 200 px was widened to 208 by Windows).
+- **The image test** `python/testing/test_rendererImages.py` (pytest, in `exudev pytest --graphics`): a scene with a
+  checkerboard, a brick with edges, a sphere of triangles, two `graphics.Spheres` (the sphere display lists), a spring
+  (lines) and a text, 320 x 240, no computation info (the version) and no coordinate system. A child process
+  (subprocess, with `EXUDYN_SUPPRESS_UI_WINDOW_OPEN=1`) renders `default`, `noFaces`, `facesTransparent`,
+  `light0.shadow=0.8`, then enables view 1 (hidden), closes it with `DisableView(1)` and checks the renderer is still
+  active (#4169), stops and starts again (`restarted`), and starts with `openGL.multiSampling=4`. The child counts the
+  visible GLFW windows of its process (Win32 `EnumWindows`, class `GLFW*`, `IsWindowVisible`): 0 after each start. The
+  parent compares with reference PNGs in `graphicsReferences/openGL_*.png` (5 files, 2-7 kB) by
+  `graphicsRegression.ImageDifferences` (24 levels, 1 % of the pixels), checks that the variants change the image
+  (noFaces 52 %, facesTransparent 27 %, shadow 1.8 % of the pixels by more than 24 levels; multiSampling4 0.6 %, checked
+  as not identical) and that view 0 after closing view 1 and after a restart is the default image (identical here).
+  The child process isolates `exit(EXIT_FAILURE)` of a failed `glfwInit` or window (until RG27.8): on Linux without
+  `DISPLAY`/`WAYLAND_DISPLAY` the test is skipped before, a start that fails otherwise skips with the output. 3.6 s.
+  Choice of metric: the tolerant pixel metric of the raytracer images rather than a checksum - a checksum fails on any
+  driver; a downscaled image would hide the one-pixel edges and lines the refactoring is most likely to break.
+- **#4169**: `CloseViewWindow` sets `stopRenderer` only for the main view; the render loop destroys the window of view
+  1-3 and goes on. Checked by hand with visible windows (one run): 1 window after Start, 2 with view 1, 1 and the
+  renderer active after `DisableView(1)`, 0 after Stop, restart image identical.
+- **#4170**: the condition `>= 2 || <= 4 || ...` (always true) is `(>= 2 && <= 4) || 8 || 16`, the values of the
+  description; `GLFW_SAMPLES` is set for every window, 0 for the other values (window hints persist from window to window), and `glEnable(GL_MULTISAMPLE)` comes after `glfwMakeContextCurrent`.
+  The default `multiSampling=1` passed `GLFW_SAMPLES=1` before and 0 now.
+- **#4171**: `FinishRunLoop` makes the context of the main window current and calls `DeleteFonts`, the new
+  `DeleteGLlists` (the 8 sphere lists of `InitGLlists`) and `DeleteSceneTextures` before the windows are destroyed and
+  before `glfwTerminate`; `sceneTextures` is cleared in any case.
+- **Dead code removed**: `BitmapFont::DrawString` (glBitmap, 57 lines), `GlfwRenderer::fontScale`, the `hMatrix4f`
+  typedef with the three commented members of `GraphicsData` that used it, `detachGLFWthread`, the debug globals
+  `rendererDebug`, `nHits`, `warned` of `Raytracing.cpp` with their block and `tStart`, the commented `rendererDebug`
+  line in `GlfwClientBase.h`.
+- Gates: build OK; regeneration clean after commit; runTestSuite --parallel: 613 test models and 134 mini examples
+  successful; pytest python/testing: 2496 passed, 21 skipped; checkAll OK (known: solver.py `__all__` order). No
+  reference value changed. Commit f3f942eab on branch rg271.
+
+<a id="rg1-9-40-1"></a>
+### RG1.9.40.1 — ComputeParametricStiffeningMatrices with basisFunction keeps the eigenvalues of the reference stiffness (2026-12-14, #4203, main session)
+
+- Found by the sub-agent of RG1.9.40: the loop over the tangent stiffness matrices of the speeds calls `basisFunction`
+  for each tangent, which overwrites `fem.eigenValues`; afterwards they were those of the tangent of the largest
+  speed. The loop now restores `eigenValues` together with the stiffness matrix.
+- Test: femParametricStiffeningTest.py checks the eigenvalues of the blade after the fit against those of
+  `basisFunction` on a fresh blade (rtol 1e-10); result unchanged (26.83401866665956).
+
+<a id="rg27-1-1"></a>
+### RG27.1.1 — The windows of views 1-3 no longer inherit always-on-top from view 0 (2026-12-14, #4204, main session)
+
+- Found by the sub-agent of RG27.1: `CreateViewWindow` set the hint `GLFW_FLOATING` only when `window.alwaysOnTop` was
+  True; GLFW keeps a hint for the next window, so views 1-3 floated by the setting of view 0. The hint is now set for
+  every window from its own setting. Not tested automatically (a floating window is not visible in the image test).
+
+<a id="rg1-9-35-1"></a>
+### RG1.9.35.1 — The rows of the Ansys matrices map through the node numbers (2026-12-14, #4205, main session)
+
+- Found by the sub-agent of RG1.9.35: `ReadMatrixDOFmappingVectorFromAnsysTxt` took node number n as the node at index
+  n-1, as the element reader did before #4172. It takes `nodeNumbers` now, as `ReadElementsFromAnsysTxt` does, and
+  refuses a number not among them; `FEMmodel.ReadMassMatrixFromAnsys` and `ReadStiffnessMatrixFromAnsys` pass the
+  numbers of `metaData['nodeLabels']` through the new helper `_AnsysNodeNumbers`, which `ReadElementsFromAnsys` uses
+  as well.
+- Test: ansysTextMeshRotorTest.py reads testData/ansys/gapNumbersDOFmapping.txt (the twelve node numbers of the gap
+  export in the order of its node file) and checks the rows against the nodes of their numbers and the refusal;
+  result unchanged (5.858836032934229).
+
+<a id="rg1-9-batch-1214"></a>
+### The FEM review steps RG1.9.25-RG1.9.44 and RG27.1 merged (2026-12-14, main session)
+
+- Five sub-agents in worktrees: rg1935 (RG1.9.35, 36, 39; venvP311), rg1943 (RG1.9.43, 40, 42, 25; venvP312), rg1941
+  (RG1.9.41, 38; venvP315), rg1927 (RG1.9.27, 44; venvP314 with ngsolve), rg271 (RG27.1; venvP313). Merge conflicts:
+  nonlinear.py (the imports: `_KirchhoffMaterial` of RG1.9.43, `_solidElementNodes` removed by RG1.9.39), revisions.md
+  (two entries at the same place, both kept), the generated FEM.nonlinear.md and deprecations.md (regenerated).
+- The deprecations of RG1.9.36 got the dev version of the day as `since` ('1.14.396' instead of '1.15.0'), as all
+  other entries.
+- Not done, by decision of the main session: the shared builder of the four solidFEMMixedMesh*Test.py (RG1.9.38) - the
+  shared part is about 12 lines per file, the meshes differ (divisions, materials, padded rows, integration points),
+  and a shared builder would need either a new public function or test-only code in modelLibrary.py.
+- Raised: #4205 (RG1.9.35.1), `ReadMatrixDOFmappingVectorFromAnsysTxt` maps the node numbers as number-1 as the element
+  reader did before #4172.
+- Findings of the agents, not raised: a second `ImportMeshFromNGsolve(meshOrder=2)` on the same NGsolve mesh adds
+  orphan points again (a guard by the point count would help); ACFtest.py, the only test of the nonlinear NGsolve
+  object with meshOrder=1, is not run by the suite; mesh.py keeps hand copies of the C++ tables
+  (`_solidElementFaces`, `_solidElementNodes`, `_solidElementCorners`), which `exudyn.cFEM.ElementTypeInfo` now gives;
+  `GetNodesInBox` has no Args; with `multiSampling=4` the 1-pixel black edges of faces become grey. CADgeometry.md
+  marks `GetNodesOfNGsolveBoundary` as deprecated.
+- In venvP311, ffrfRotorTwoDisksTest.py differs from its reference by 4.3e-13 (numpy 2.4.6, scipy 1.17.1; a
+  SerialTests model, BLAS-sensitive); it passes in venvExuP313.
+- Gates on the merged v2-dev (venvExuP313): build; regenerate (the merged pages); suite --parallel 612 test models
+  (one fewer: loadSurfacePressureTest.py merged) and 134 mini examples pass; pytest exit 0; checkAll (the known
+  solver.py `__all__` order).
