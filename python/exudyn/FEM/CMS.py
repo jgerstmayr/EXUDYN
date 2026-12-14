@@ -25,7 +25,7 @@ from enum import Enum
 from .misc import _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
 from .ngsolveInterface import _KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
-from .stiffening import _GeometricStiffnessMatrices, _ParametricStiffnessParameters
+from .stiffening import _GeometricStiffnessMatrices, _ParametricStiffnessParameters, _CheckParametricStiffening
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -1393,6 +1393,7 @@ class _CMSMixin:
             setName = self._ElementSetName(elementSet, 'ComputeMassAndStiffnessMatrices')
             self.SetMaterial(regionMaterial, elementSet, color=colors.get('' if setName is None else setName))
         from .nonlinear import CreateSolidFEM, MeshEvaluator
+        from exudyn.solver import DeactivateWritingOfSolvers
         SC = exu.SystemContainer() #the mesh in a system of its own, with the materials stored above
         mbs = SC.AddSystem()
         types = self.GetSolidElementsByType()
@@ -1405,8 +1406,17 @@ class _CMSMixin:
                        numberOfIntegrationPoints=numberOfIntegrationPoints if len(tetrahedra) else 0,
                        enforceFullIntegration=bool(enforceFullIntegration) and len(tetrahedra) < len(types))
         mbs.Assemble()
-        [M, K, _] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
-        if prestressState is not None: #the tangent of the element formulas, of the same materials
+        if prestressState is None:
+            [M, K, _] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
+        else: #only the mass matrix of the system; the tangent of the element formulas, of the same materials
+            settings = exu.SimulationSettings()
+            DeactivateWritingOfSolvers(settings)
+            settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+            solver = exu.MainSolverStatic()
+            solver.InitializeSolver(mbs, settings)
+            solver.ComputeMassMatrix(mbs)
+            M = solver.GetSystemMassMatrix(sparse=True)
+            solver.FinalizeSolver(mbs, settings)
             K = MeshEvaluator(self, numberOfIntegrationPoints=numberOfIntegrationPoints, enforceFullIntegration=enforceFullIntegration,
                               meanDilatation=meanDilatation).TangentStiffness(u0)
         self.massMatrix = M
@@ -2307,9 +2317,7 @@ class _CMSMixin:
             higher = []
             if parametricStiffening:
                 fitted = self.parametricStiffening
-                if not fitted or int(fitted['basisColumns']) != Psi.shape[1] or int(fitted['rotationAxis']) != rotationAxis:
-                    raise ValueError('FEMmodel.ComputeCampbellDiagram: parametricStiffening=True needs the matrices of '
-                                     'ComputeParametricStiffeningMatrices for modeBasis and the rotationAxis ' + str(rotationAxis))
+                _CheckParametricStiffening(fitted, Psi.shape[1], 'FEMmodel.ComputeCampbellDiagram', rotationAxis)
                 (matrices, referenceSpeed) = (np.asarray(fitted['matrices'], dtype=float), float(fitted['referenceSpeed']))
                 (Kr, K2) = (matrices[0], K2 + matrices[1]/referenceSpeed**2) #the polynomial in p as one in Omega^2
                 higher = [matrices[k]/referenceSpeed**(2*k) for k in range(2, len(matrices))]

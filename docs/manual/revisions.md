@@ -1418,6 +1418,11 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`ObjectFFRFreducedOrder` refuses `geometricStiffnessMatrices` together with `parametricStiffnessMatrices`** at
   `Assemble` (#4071): both contain the stiffening of the spin, which was added twice; `CreateFFRFReducedOrderObject`
   refuses the combination already.
+- **`AddObjectFFRFreducedOrder(parametricStiffening=True)` checks the fit as `FEMmodel.ComputeCampbellDiagram` does**
+  (#4162): a `fem.parametricStiffening` whose `rotationAxis` is not 0, 1 or 2 - an edited or loaded dict - is refused
+  with a `ValueError` that names the axis; before, the object took the axis -1 as z and failed on 3 with an
+  `IndexError`. The Campbell diagram names the two axes when the fit belongs to another one
+  ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
 - **`CreateSolidFEM` refuses `activeElement=False` for the elements of an `ObjectSolidFEM`** (#4072), which are always
   active and ignored it; a mesh of several types without tetrahedra gives inactive `ObjectSolidElement` as before.
 - **The exception of a failing user function keeps its traceback on Python 3.11** (#4038): the `__cause__` of the
