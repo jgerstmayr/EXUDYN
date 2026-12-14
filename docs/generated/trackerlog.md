@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.421.dev1
+- Exudyn version = 1.14.422.dev1
 - last change = 2026-12-14
 - Number of issues = 4209
-- Number of resolved issues = 4174 (421 in current version)
+- Number of resolved issues = 4175 (422 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12658,9 +12658,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
   - date raised: 2026-12-11
-- `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
-  - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.
-  - date raised: 2026-12-07
 - `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The lists of the known platform differences re-measured: UnresolvedOnLinuxFastModule and the macOS entry of objectFFRFreducedOrderTest (#3926)
   - description: UnresolvedOnLinuxFastModule() of runTestSuiteRefSol.py holds four models measured on 2026-11-29; the AVX2 references moved since (2026-12-03), and standardMaterialsTest changed with RG15.2, so a Linux run of the fast module confirms or shrinks the list. UnresolvedOnMacOS() keeps objectFFRFreducedOrderTest with the reason that its modes come from numpy's eigenvalue solver; they come from ARPACK, which starts from a fixed vector since \#3808, so the entry goes if the next macOS run passes. Found by the cleanup review of group RG2.
   - date raised: 2026-12-07

@@ -11316,3 +11316,34 @@ Main session, step 6 of the design note `docs/dev/design/rendererRefactoring.md`
   the OpenGL image with the overlays differs in 2 pixels by at most 6 of 255 (the texts of the scopes, now placed in
   pixels instead of modelview coordinates), the images looked at; the full gates.
 - GlfwClientExtended.cpp 1862 -> 1812 lines, Raytracing.cpp 2646 -> 2134, OverlayBuilder.cpp 522.
+
+<a id="rg1-9"></a>
+### RG1.9 — The cleanup review before the release: thread limits of the runners, deprecations due, CLAUDE.md (2026-12-14, #3927)
+
+Done by a sub-agent in a worktree:
+
+- The 46 sub-steps covered: the remarks "under construction/development" (removed, replaced by the limitation, or a
+  test first; GeneralContact with #4206/#4207), the deprecations (marked where the reader meets them, every declared one
+  warns, CreateRedundantCoordinateMBS torques removed), docstrings and references (issue numbers out, Inspect and
+  ComputeItem, cUtilities, stubs in the wheel, sorted TOCs), the renderer controls and dead renderer code, flaky or
+  version-specific pytests, and the FEM/CMS/NGsolve cleanup of RG2 (#4156-#4176, #4198-#4205).
+- #3927: `testRunnerTools.ParallelProcessEnvironment(numberOfProcesses, cores=None, threads=None, names=None)` is the
+  one helper for the thread variables of the parallel child processes. The examples run calls it as before (OMP, MKL,
+  OpenBLAS and NGsolve threads = cores / processes); `RunModelsInParallel` of the test models now calls it with
+  `threads=1` and the three variables OMP, OpenBLAS and MKL, instead of its own loop - the same behaviour as before
+  (NGS_NUM_THREADS stays unset for the test models). No other runner sets thread variables (`git grep`; the performance
+  runner runs serially). A pytest in test_runnerLogs.py checks the test-model variant.
+- Deprecations due by the release: none. `tools/checkDeprecations.py`: 347 deprecations, 0 outdated, 0 inconsistent;
+  the earliest removal year is 2027 (the five iconBar settings of VSettingsGeneral, deprecated since 1.14.363), then
+  2029 and 2031. `git grep` of python/exudyn, definitions and docs/manual for removal versions up to 1.15 or dates in
+  2026 found none; the flags `special.deprecations.userFunctionListArguments` and `symbolicStarProduct` have no date.
+- CLAUDE.md read against the repository: paths, exudev verbs, planManager verbs, environments, the error types,
+  `types.MarkersForObject`, `mbs.Inspect/ComputeItem`, the environment variables and the CODING_STYLE/WORKFLOW
+  sections all hold. Fixed: the Jupyter notebooks are in `python/Notebooks/` (CLAUDE.md said `notebooks/` of
+  python/Examples, which holds their .py versions); the orientation block lists python/Notebooks. CLAUDE.local.md:
+  the archive path of the old logs is `C:\DATA\cpp\DocumentationAndInformation\development\_Revision2026\storedInfos`
+  (without `development` it does not exist), and venvP313test has Exudyn 1.14.386.dev1, not 1.14.6 - for the
+  maintainer.
+- Gates (venvP314): build OK; regenerate without a diff; runTestSuite.py --parallel: 613 test models and 134 mini
+  examples OK in 93 s (abaqusImportTest 0.67 s, so the one thread per model still acts); pytest and checkAll as in the
+  report.

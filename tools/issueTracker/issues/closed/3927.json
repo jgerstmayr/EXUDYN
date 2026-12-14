@@ -2,12 +2,16 @@
   "number": 3927,
   "title": "One helper for the thread limits of the parallel child processes of the test runners",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "priority": "LOW",
   "effort": "LOW",
   "description": "RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (#3019); one helper for both. Found by the cleanup review of group RG2.",
   "dateRaised": "2026-12-07",
   "deadline": "2027-06-05",
-  "file": "python/testing/testRunnerTools.py"
+  "dateResolved": "2026-12-14 16:16",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/testRunnerTools.py",
+  "releaseNotes": "The parallel runs of the test models and of the examples set the thread variables of OpenMP, MKL, OpenBLAS and NGsolve for their child processes through one function, testRunnerTools.ParallelProcessEnvironment; the test models get one thread each as before",
+  "resolvedInVersion": "1.14.422"
 }
