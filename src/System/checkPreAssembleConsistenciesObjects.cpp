@@ -3060,9 +3060,9 @@ bool MainObjectSolidElement::CheckPreAssembleConsistency(const MainSystem& mainS
 	if (nNodes == 4 || nNodes == 10 || Solids::TypeIndex(nNodes) < 0)
 	{
 		STDstring types; //the types of the table beyond the tetrahedra
-		for (Index k = 0; k < Solids::numberOfBuiltTypes; k++)
+		for (Index k = 0; k < Solids::numberOfSolidElementTypes; k++)
 		{
-			const Solids::SolidElementInfo& info = *Solids::builtTypes[k];
+			const Solids::SolidElementInfo& info = *Solids::solidElementTypes[k];
 			if (info.type == Solids::SolidElementType::Tet4 || info.type == Solids::SolidElementType::Tet10) { continue; }
 			types += (types.empty() ? "" : ", ") + EXUstd::ToString(info.numberOfNodes) + " (" + info.name + ")";
 		}
@@ -3141,16 +3141,16 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	const MatrixI& elements = cObject->GetParameters().elementNodes;
 	const Index nElements = elements.NumberOfRows();
 	auto IsTetrahedron = [](const Solids::SolidElementInfo& info) { return info.type == Solids::SolidElementType::Tet4 || info.type == Solids::SolidElementType::Tet10; };
-	bool typePresent[Solids::numberOfBuiltTypes] = {};
+	bool typePresent[Solids::numberOfSolidElementTypes] = {};
 	for (Index e = 0; e < nElements || nElements == 0; e++)
 	{
 		const Index count = nElements ? cObject->RowNodeCount(e) : 0;
 		if (Solids::TypeIndex(count) < 0)
 		{
 			STDstring types; //the node counts of the types
-			for (Index k = 0; k < Solids::numberOfBuiltTypes; k++)
+			for (Index k = 0; k < Solids::numberOfSolidElementTypes; k++)
 			{
-				types += (types.empty() ? "" : ", ") + EXUstd::ToString(Solids::builtTypes[k]->numberOfNodes) + " (" + Solids::builtTypes[k]->name + ")";
+				types += (types.empty() ? "" : ", ") + EXUstd::ToString(Solids::solidElementTypes[k]->numberOfNodes) + " (" + Solids::solidElementTypes[k]->name + ")";
 			}
 			errorString = "ObjectSolidFEM: elementNodes must have one element per row, its mesh node numbers followed by -1 up to the columns of the matrix, the number of nodes giving its type: "
 				+ types + "; but " + (nElements ? "row " + EXUstd::ToString(e) + " has " + EXUstd::ToString(count) + " nodes before the -1 padding in "
@@ -3188,10 +3188,10 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	}
 	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
 	Index nTypes = 0;
-	for (Index k = 0; k < Solids::numberOfBuiltTypes; k++) { nTypes += typePresent[k] ? 1 : 0; }
-	for (Index k = 0; k < Solids::numberOfBuiltTypes; k++) //a number of points allowed for every type of the mesh
+	for (Index k = 0; k < Solids::numberOfSolidElementTypes; k++) { nTypes += typePresent[k] ? 1 : 0; }
+	for (Index k = 0; k < Solids::numberOfSolidElementTypes; k++) //a number of points allowed for every type of the mesh
 	{
-		if (typePresent[k] && !CheckSolidIntegrationPoints("ObjectSolidFEM", Solids::builtTypes[k]->numberOfNodes, points, errorString, nTypes > 1)) { return false; }
+		if (typePresent[k] && !CheckSolidIntegrationPoints("ObjectSolidFEM", Solids::solidElementTypes[k]->numberOfNodes, points, errorString, nTypes > 1)) { return false; }
 	}
 	if (cObject->GetParameters().enforceFullIntegration && points != 0)
 	{
@@ -3383,7 +3383,7 @@ bool MainObjectReducedSolidForces::CheckPreAssembleConsistency(const MainSystem&
 	}
 	const MatrixI& elements = p.elementNodes;
 	const Index nElements = elements.NumberOfColumns() != 0 ? elements.NumberOfRows() : 0;
-	bool typePresent[Solids::numberOfBuiltTypes] = {};
+	bool typePresent[Solids::numberOfSolidElementTypes] = {};
 	for (Index e = 0; e < nElements; e++)
 	{
 		const Index count = cObject->RowNodeCount(e);
@@ -3424,10 +3424,10 @@ bool MainObjectReducedSolidForces::CheckPreAssembleConsistency(const MainSystem&
 		}
 	}
 	Index nTypes = 0;
-	for (Index k = 0; k < Solids::numberOfBuiltTypes; k++) { nTypes += typePresent[k] ? 1 : 0; }
-	for (Index k = 0; k < Solids::numberOfBuiltTypes; k++)
+	for (Index k = 0; k < Solids::numberOfSolidElementTypes; k++) { nTypes += typePresent[k] ? 1 : 0; }
+	for (Index k = 0; k < Solids::numberOfSolidElementTypes; k++)
 	{
-		if (typePresent[k] && !CheckSolidIntegrationPoints(itemName, Solids::builtTypes[k]->numberOfNodes, p.numberOfIntegrationPoints, errorString, nTypes > 1)) { return false; }
+		if (typePresent[k] && !CheckSolidIntegrationPoints(itemName, Solids::solidElementTypes[k]->numberOfNodes, p.numberOfIntegrationPoints, errorString, nTypes > 1)) { return false; }
 	}
 	if (p.enforceFullIntegration && p.numberOfIntegrationPoints != 0)
 	{

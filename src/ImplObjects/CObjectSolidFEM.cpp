@@ -106,7 +106,7 @@ void CObjectSolidFEM::ComputeElementLayout() const
 	bool uniform = true;
 	for (Index e = 1; e < nElements && uniform; e++) { uniform = RowNodeCount(e) == RowNodeCount(0); }
 	elementLayout.resize(uniform ? EXUstd::Minimum(nElements, 2) : nElements);
-	bool typeChecked[numberOfBuiltTypes] = {};
+	bool typeChecked[numberOfSolidElementTypes] = {};
 	size_t point = 0, gradient = 0, mass = 0, stiffness = 0, force = 0;
 	for (Index e = 0; e < (Index)elementLayout.size(); e++)
 	{

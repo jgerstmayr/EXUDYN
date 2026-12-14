@@ -223,13 +223,13 @@ namespace Solids
 		typedef std::vector<Real> Table;
 		static const std::vector<std::vector<Table>> tables = []()
 		{
-			std::vector<std::vector<Table>> list(numberOfBuiltTypes);
-			for (Index k = 0; k < numberOfBuiltTypes; k++)
+			std::vector<std::vector<Table>> list(numberOfSolidElementTypes);
+			for (Index k = 0; k < numberOfSolidElementTypes; k++)
 			{
-				const Index nodes = builtTypes[k]->numberOfNodes;
-				for (Index c = 0; c < builtTypes[k]->numberOfPointCounts; c++)
+				const Index nodes = solidElementTypes[k]->numberOfNodes;
+				for (Index c = 0; c < solidElementTypes[k]->numberOfPointCounts; c++)
 				{
-					const Index points = builtTypes[k]->pointCounts[c];
+					const Index points = solidElementTypes[k]->pointCounts[c];
 					Table table(points * nodes);
 					const Rule rule = IntegrationRule(nodes, points);
 					Real N[typeMaxNodes], dN[typeMaxNodes][3];

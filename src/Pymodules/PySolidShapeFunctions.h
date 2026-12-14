@@ -1,8 +1,9 @@
 /** ***********************************************************************************************
-* @brief		exudyn.cFEM.ShapeFunctions, FaceShapeFunctions, LocalPosition and
-*				FaceClosestPoint: the shape functions of the solid elements and of their faces
+* @brief		exudyn.cFEM.ShapeFunctions, FaceShapeFunctions, LocalPosition, FaceClosestPoint and
+*				ElementTypeInfo: the shape functions of the solid elements and of their faces
 *				(Solids/SolidShapeFunctions.h, Solids/SolidFaces.h) for Python, and their inverse maps, the natural
-*				coordinates of a point in an element and the closest point of a face
+*				coordinates of a point in an element and the closest point of a face; the table of an element type
+*				(Solids/SolidElementTypes.h)
 * @details		Details:
 *				- stateless: the node positions in, the natural coordinates out; no MainSystem
 *				- bound in definitions/pybindCFEM.py; FEMmodel.GetEmbeddedPoint and FEMmodel.TieSurfaces call them
@@ -56,6 +57,37 @@ namespace PyCUtilities {
 		m = single ? 1 : (Index)X.shape(0);
 		n = (Index)X.shape(X.ndim() - 2);
 		return X;
+	}
+
+	//! the table of the element type of numberOfNodes nodes (Solids::SolidElementInfo) as a dict
+	inline py::dict SolidElementTypeInfo(Index numberOfNodes)
+	{
+		CheckElementNodes(numberOfNodes, "ElementTypeInfo");
+		const Solids::SolidElementInfo& info = Solids::ElementInfo(numberOfNodes);
+		py::dict d;
+		d["name"] = STDstring(info.name);
+		d["abaqusName"] = STDstring(info.abaqusName);
+		d["numberOfNodes"] = info.numberOfNodes;
+		d["numberOfCorners"] = info.numberOfCorners;
+		py::array_t<Real> nodes(std::vector<py::ssize_t>({ (py::ssize_t)info.numberOfNodes, (py::ssize_t)3 }), &info.nodes[0][0]);
+		d["nodes"] = nodes;
+		py::list faces;
+		for (Index f = 0; f < info.numberOfFaces; f++)
+		{
+			py::list face;
+			for (Index k = 0; k < info.faceNumberOfNodes[f]; k++) { face.append(info.faces[f][k]); }
+			faces.append(face);
+		}
+		d["faces"] = faces;
+		d["defaultPoints"] = info.defaultPoints;
+		d["fullPoints"] = info.fullPoints;
+		d["massPoints"] = info.massPoints;
+		py::list pointCounts;
+		for (Index k = 0; k < info.numberOfPointCounts; k++) { pointCounts.append(info.pointCounts[k]); }
+		d["pointCounts"] = pointCounts;
+		d["plasticityAllowed"] = info.plasticityAllowed;
+		d["historyAllowed"] = info.historyAllowed;
+		return d;
 	}
 
 	//! the shape functions N (n,) and their derivatives dN/d(xi, eta, zeta) (n, 3) of an element of n nodes at its natural

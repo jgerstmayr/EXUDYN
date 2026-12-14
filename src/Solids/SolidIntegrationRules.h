@@ -174,7 +174,7 @@ namespace Solids
 		static const std::vector<Rule> rules = []()
 		{
 			std::vector<Rule> list;
-			for (Index k = 0; k < numberOfBuiltTypes; k++) { list.push_back(IntegrationRule(builtTypes[k]->numberOfNodes, builtTypes[k]->massPoints)); }
+			for (Index k = 0; k < numberOfSolidElementTypes; k++) { list.push_back(IntegrationRule(solidElementTypes[k]->numberOfNodes, solidElementTypes[k]->massPoints)); }
 			return list;
 		}();
 		ElementInfo(nNodes); //raises for a number of nodes without a type

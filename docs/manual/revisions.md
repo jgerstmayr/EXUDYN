@@ -1353,6 +1353,10 @@ The development versions after 1.14.6, which lead to 1.15.
   the explicit solvers with `explicit.useLieGroupIntegration = True` integrate the reduced body as they do the rigid
   body; a tilting rotor follows the one on Euler parameters to round-off ({ref}`sec-explicitsolver-liegroup`,
   [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py)).
+- **The table of a solid element type: `exudyn.cFEM.ElementTypeInfo(numberOfNodes)`** (#4176): the name and the
+  element of Abaqus, the natural coordinates of the nodes, the faces, the integration points of the default, the full
+  and the allowed rules and of the mass, and whether plasticity and a history are allowed, as `ObjectSolidFEM` and
+  `ObjectSolidElement` use them ({ref}`sec-exudyn-cfem`).
 
 ### Errors that say more
 
