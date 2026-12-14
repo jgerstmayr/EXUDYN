@@ -11151,3 +11151,23 @@ Done by a sub-agent in a worktree:
   (contactStiffnessExponent) instead of "will be implemented in near future", "flexible bodies not fully implemented"
   replaced (works implicitly, (D); a sphere on a marker without orientation does not rotate, Assemble warns with
   friction), the ANCF limitation at the active-set paragraph. definitions/ and python/exudyn have no such remark.
+
+<a id="rg1-10"></a>
+### RG1.10 — README.rst for 1.15 (2026-12-14)
+
+Done by a sub-agent in a worktree:
+
+- The paragraph "New in Exudyn V1.14" (nine lines) replaced by "New in Exudyn V1.15": eleven lines from *What is new to
+  use* of the section "After version 1.14" of revisions.md - item handles, nonlinear reduced bodies (stiffening,
+  enriched bases, `ObjectReducedSolidForces`), solids of every element type and the mesh tools of `exudyn.FEM`,
+  `mbs.SolveKinematic` and `exudyn.analysis`, force sensors, joint axis features, the journal bearing, line and area
+  contacts with surfaces, ROS 2, the renderer controls, the demos in `python/Examples/demos` - each with a link to its
+  manual section on Read the Docs (the example page for the joint axis features, which have no manual section), and
+  the link to the revisions chapter at `#sec-revisions-after-1-14`.
+- No new GIFs: none was added to the repository since 1.14 (`docs/demo/screenshots` has the same six). The
+  FlexBodyDemo GIFs stay as the first row; their caption no longer says "new in 1.14" and names their folder
+  `python/Examples/demos`, where the examples are now.
+- Left out: behind-the-scenes changes (double-buffered graphics, mesh instances), the errors that say more, fastmath,
+  single fixes; the many FEM, rotordynamics and renderer entries are folded into one line each.
+- `tools/checkLandingPages.py --check` OK (docutils 0.22.4, in venvExuP313; venvP315 has no docutils), rendered to
+  HTML and read; every anchor exists as a label in docs/manual or docs/generated. The version line is unchanged.
