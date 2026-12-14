@@ -1507,8 +1507,7 @@ point, a ground object or a link of a kinematic tree are kept in body coordinate
 position and rotation of the body instead of copying and transforming every triangle, and the OpenGL renderer draws the
 body from a display list of its mesh, compiled once, with the transformation of the body. A frame of 1000 bodies with
 1000 triangles each takes a third of the time; the raytracer, `GetGraphicsData` and the frames with shadows,
-transparency, clipping or a selection flatten the instances and draw as before. `exudyn.special.renderer.useMeshInstances
-= False` draws the copies as before, for comparison during the refactoring of the renderer.
+transparency, clipping or a selection flatten the instances and draw as before.
 
 **The OpenGL renderer is an object** (#4180): the static GLFW client of the C++ is one renderer object with the views
 as objects of their own, GLFW and the render thread behind a small platform class, and the window callbacks find their
@@ -1539,6 +1538,11 @@ timer tick (15.6 ms on Windows) per frame waiting for it (#4208).
 marker, a joint or a load is one scaled instance of a unit cylinder, cone or cube that the renderer keeps for the
 process, instead of a mesh tessellated for every item in every update. The shapes are the same to round-off; a frame
 with many such shapes draws faster.
+
+**The renderer refactoring is complete** (#4186): the experimental switch `exudyn.special.renderer.useMeshInstances`
+of the transition is removed - the bodies are always drawn as instances of their meshes; `exudyn.special.renderer`
+keeps the counts `numberOfMeshes` and `numberOfMeshDisplayLists` for tests. How the renderer works inside is
+`docs/dev/internals/renderer.md`.
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

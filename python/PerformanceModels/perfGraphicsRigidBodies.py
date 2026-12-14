@@ -4,8 +4,8 @@
 # Details:  Performance test of the graphics data of many rigid bodies: 1000 bodies, each with a sphere of 512
 #           triangles - the time of GetGraphicsData (the build of the graphics data and its conversion to numpy)
 #           and, where an OpenGL context can be created, the time of a frame of the OpenGL renderer in a hidden window
-#           with the bodies drawn as instances of their meshes (exudyn.special.renderer.useMeshInstances) and as
-#           copies of their triangles. The result is a checksum of the triangles of GetGraphicsData, the same for
+#           with the bodies drawn as instances of their meshes. The result is a checksum of the triangles of
+#           GetGraphicsData, the same for
 #           every run; the times are what is measured.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -72,18 +72,14 @@ AddRun('getGraphicsData-n%d' % nBodies, timeData, result)
 #process without a display on Linux) and not where the renderer cannot start
 noDisplay = sys.platform.startswith('linux') and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
 if not noDisplay:
-    useMeshInstances = exu.special.renderer.useMeshInstances
-    for (name, useInstances) in [('instances', True), ('copies', False)]:
-        exu.special.renderer.useMeshInstances = useInstances
-        if SC.renderer.Start():
-            SC.renderer.RedrawAndGetImage()   #the first frame compiles the display lists
-            timeFrame = Median(lambda: SC.renderer.RedrawAndGetImage())
-            SC.renderer.Stop()
-            exu.Print('OpenGL frame, %s: %.1f ms' % (name, 1000*timeFrame))
-            AddRun('openGLframe-%s-n%d' % (name, nBodies), timeFrame, result)
-        else:
-            exu.Print('OpenGL frame, %s: the renderer did not start' % name)
-    exu.special.renderer.useMeshInstances = useMeshInstances
+    if SC.renderer.Start():
+        SC.renderer.RedrawAndGetImage()   #the first frame compiles the display lists
+        timeFrame = Median(lambda: SC.renderer.RedrawAndGetImage())
+        SC.renderer.Stop()
+        exu.Print('OpenGL frame: %.1f ms' % (1000*timeFrame))
+        AddRun('openGLframe-n%d' % nBodies, timeFrame, result)
+    else:
+        exu.Print('OpenGL frame: the renderer did not start')
 else:
     exu.Print('OpenGL frame: no display')
 

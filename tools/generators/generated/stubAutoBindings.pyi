@@ -1893,9 +1893,7 @@ class SpecialUserInterface:
         """Set all four suppress flags at once; a run either wants windows or does not."""
         ...
 class SpecialRenderer:
-    """experimental switches of the renderer; not intended for regular users; for available features, see the C++ code class PySpecialRenderer"""
-    useMeshInstances:bool
-    """if True, rigid bodies, mass points, ground objects and the links of kinematic trees are drawn as instances of their meshes: the triangles of a body are kept in body coordinates and the OpenGL renderer draws them from a display list with the transformation of the body; the cylinders, cones and cubes of nodes, markers, joints, loads and connectors are instances of shared unit meshes with a scaling; False tessellates the shapes and copies and transforms every triangle in every update, as before - the same images, for comparison; default=True."""
+    """the counts of the renderer that tests read; not intended for regular users"""
     @property
     def numberOfMeshes(self) -> int:
         """the meshes of body graphics alive in the process; a new graphicsData of an item is a new mesh, the old one lives until the last frame that drew it is gone; for tests."""
@@ -2002,7 +2000,7 @@ class Special:
     userInterface:SpecialUserInterface
     """flags that stop Exudyn from opening windows; meant for automated runs (test runners, CI, AI-assisted development), where a window that waits for a human stops everything; not intended for regular users; for available features, see the C++ code class PySpecialUserInterface."""
     renderer:SpecialRenderer
-    """experimental switches of the renderer; not intended for regular users; for available features, see the C++ code class PySpecialRenderer."""
+    """the counts of the renderer that tests read; not intended for regular users."""
     deprecations:SpecialDeprecations
     """how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use; every use is counted in exudyn.diagnostics.deprecation; see the C++ code class PySpecialDeprecations."""
     userTypes:SpecialUserTypes

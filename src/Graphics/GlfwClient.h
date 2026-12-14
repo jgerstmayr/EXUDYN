@@ -576,7 +576,6 @@ public:
 			depths.Append(depth);
 		}
 		EXUstd::QuickSortIndexed(trigIndices, depths, false);
-		//pout << "indices=" << trigIndices << ", depths=" << depths << "\n" << std::flush;
 	}
 
 	//! transform vertex 'in' with modelViewMatrix
@@ -636,7 +635,6 @@ public:
 		Index boundTexture = -1;
 		for (Index k=0; k < triangles.NumberOfItems(); k++)
 		{
-			//pout << "trigIndices[k]=" << trigIndices[k] << ", k=" << k << "\n" << std::flush;
 			const TTriangle& trig = sortTriangles ? triangles[trigIndices[k]] : triangles[k];
 
 			if (selectionMode && trig.itemID != lastItemID) {
@@ -789,13 +787,12 @@ public:
 	RendererService(const RendererService&) = delete;
 	RendererService& operator=(const RendererService&) = delete;
 
-	//! Initializes and starts the Renderer in a separate thread;
-	//  Returns false, if problems with glfw library or windows creation, otherwise true; 
-	//  @todo test with apple and linux
-	//  hidden: the windows are created hidden and never shown; they draw, and their images are read back
+	//! initialize and start the renderer, in its own thread unless single-threaded; raises the Exudyn error if the
+	//! GLFW library or the window fails; hidden: the windows are created hidden and never shown, they draw and their
+	//! images are read back
 	bool StartRenderer(Index verbose = 0, bool hidden = false);
 
-	//! stop the renderer engine and its thread; @todo StopRenderer currently also stops also main thread (python)
+	//! stop the renderer and its thread
 	void StopRenderer();
 
 	//! Opens window for additional viewID=1,2, ...; write window into renderViews[viewID]; return false in case of error
@@ -917,7 +914,6 @@ public:
 		{
 			if (lineFeed)
 			{
-				//PyQueueExecutableString("print('" + str + "')\n");
 				outputBuffer.WriteVisualization(str+'\n'); 
 			}
 			else

@@ -360,7 +360,6 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 					if (!served && !visualizationSystemUpdateGraphicsDataTimeoutWarned)
 					{
 						visualizationSystemUpdateGraphicsDataTimeoutWarned = true;
-						//std::cout << "timeout for user function drawing, reduce complexity of user function drawing. Further warnings suppressed!\n";
 						PyQueueExecutableString("print('timeout for user function drawing, reduce complexity of user function drawing. Further warnings suppressed!')");
 					}
 				}
@@ -377,7 +376,6 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 
 			//++++++++++++++++++++++++++++++++++++++++++++++
 			//visualize nodes:
-			//pout << "UpdateGraphicsData nodes1\n";
 			if (settings.nodes.show)
 			{
 				cnt = 0;
@@ -387,7 +385,6 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 					cnt++; //synchronize itemNumber with item!!!
 				}
 			}
-			//pout << "UpdateGraphicsData nodes2\n";
 
 			//++++++++++++++++++++++++++++++++++++++++++++++
 			//visualize connectors: (draw connectors before objects, to make coordinate systems visible inside of bodies
@@ -427,7 +424,6 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 					float storedMinVal = graphicsData.GetContourCurrentMinValue(); //store range, for reduceRange option
 					float storedMaxVal = graphicsData.GetContourCurrentMaxValue();
 
-					//std::cout << "compute automatic range\n";
 					if (settings.contour.reduceRange)
 					{
 						minVal = EXUstd::_MAXFLOAT;
@@ -499,7 +495,6 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 						}
 					}
 
-					//std::cout << "range=" << minVal << ", " << maxVal << "\n";
 					if (minVal == EXUstd::_MAXFLOAT) { minVal = 0; } //introduce standard range if no items found!
 					if (maxVal == EXUstd::_MINFLOAT) { maxVal = 1; }
 

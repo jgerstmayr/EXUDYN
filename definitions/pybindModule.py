@@ -435,10 +435,8 @@ pb.DefDataAccess('special.userInterface.suppressDialogs','if True, InteractiveDi
 pb.DefDataAccess('special.userInterface.hiddenRenderWindow','if True, SC.renderer.Start() creates the render windows hidden and never shows them: the OpenGL renderer draws as with a visible window, SC.renderer.RedrawAndGetImage() reads its images, and nothing appears on the screen; the display scaling of the system is not applied, so that the images are the same on every display; it is read at Start(), and a renderer with hidden windows also starts if suppressRenderer is set; for image tests of the OpenGL renderer; default=False',
                         dataType='bool', isTopLevel = True)
 
-pb.DefDataAccess('special.renderer','experimental switches of the renderer; not intended for regular users; for available features, see the C++ code class PySpecialRenderer',
+pb.DefDataAccess('special.renderer','the counts of the renderer that tests read; not intended for regular users',
                         dataType='SpecialRenderer', isTopLevel = True)
-pb.DefDataAccess('special.renderer.useMeshInstances','if True, rigid bodies, mass points, ground objects and the links of kinematic trees are drawn as instances of their meshes: the triangles of a body are kept in body coordinates and the OpenGL renderer draws them from a display list with the transformation of the body; the cylinders, cones and cubes of nodes, markers, joints, loads and connectors are instances of shared unit meshes with a scaling; False tessellates the shapes and copies and transforms every triangle in every update, as before - the same images, for comparison; default=True',
-                        dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.renderer.numberOfMeshes','the meshes of body graphics alive in the process; a new graphicsData of an item is a new mesh, the old one lives until the last frame that drew it is gone; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.numberOfMeshDisplayLists','the meshes the OpenGL renderer holds display lists of; the lists of a dead mesh are deleted at the next frame; for tests',

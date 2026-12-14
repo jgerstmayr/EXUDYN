@@ -28,7 +28,6 @@
 
 
 
-//class CSystem;
 class VisualizationSystemContainer; //for UpdateGraphics(...) function
 class MainSystem; //for backlink
 

@@ -17,7 +17,7 @@ refraction, emission and fog. What a user sets and what each setting costs is {r
 ## 2. One image
 
 `SoftwareRenderer(viewID, ...)` runs from the renderer thread or, for `RedrawAndGetImage(useRaytracer=True)`, from the
-Python thread; one image at a time (a global `Raytracer`).
+Python thread; one image at a time per `Raytracer` (section 6: one per render window, one for the Python thread).
 
 1. **Settings**: `CopyVisSettings2RTS` copies and clamps the settings (section 7); the image has
    `A·W/f × A·H/f` pixels, W, H the window, A = `multiSampling`, f = `imageSizeFactor`.

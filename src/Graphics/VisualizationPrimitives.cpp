@@ -20,10 +20,8 @@
 #include "Linalg/RigidBodyMath.h"
 #include "Graphics/VisualizationSystemContainer.h"
 #include "Graphics/VisualizationPrimitives.h"
-#include "Main/Experimental.h" //pySpecial.renderer.useMeshInstances (#4179)
 #include <map>
 #include <mutex>
-extern PySpecial pySpecial;
 
 #include <stdio.h>
 
@@ -968,7 +966,7 @@ namespace EXUvis {
 			graphicsData.glTexts.Append(item);
 		}
 
-		if (pySpecial.renderer.useMeshInstances && !mesh.transient && mesh.glTriangles.NumberOfItems() != 0)
+		if (!mesh.transient && mesh.glTriangles.NumberOfItems() != 0)
 		{	//the triangles as an instance of the mesh (#4179): nothing copied, the legacy renderer draws a display list
 			graphicsData.AddInstance(bodyGraphicsData.MeshPointer(), position, rotation, applyRotation, itemID);
 		}
@@ -1300,9 +1298,9 @@ namespace EXUvis {
 	static const Vector3D unitAxis({ 0., 0., 1. });
 	static const Float4 unitColor({ 1.f, 1.f, 1.f, 1.f });
 
-	//! the unit meshes are used: the switch, and only for a data whose readers know the instances (the build of a
-	//! system; not an overlay or the temporary data of BuildUnitMesh, read as triangles only)
-	static bool UseUnitMeshes(const GraphicsData& graphicsData) { return pySpecial.renderer.useMeshInstances && graphicsData.acceptsInstances; }
+	//! the unit meshes are used only for a data whose readers know the instances (the build of a system; not an
+	//! overlay or the temporary data of BuildUnitMesh, read as triangles only)
+	static bool UseUnitMeshes(const GraphicsData& graphicsData) { return graphicsData.acceptsInstances; }
 
 	//! a unit mesh from the tessellation draw(graphicsData), under the mutex
 	static std::shared_ptr<const GraphicsMesh> BuildUnitMesh(const std::function<void(GraphicsData&)>& draw)

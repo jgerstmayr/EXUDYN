@@ -14,10 +14,9 @@
 #           The images come from a process of its own: a renderer that cannot start ends the process
 #           where no OpenGL context can be created (glfwInit, a machine without a display), and the
 #           test is then skipped. The same process stops and starts the renderer again, closes the
-#           window of a second view while the renderer runs, and starts with multisampling. The bodies
-#           are drawn as instances of their meshes (exudyn.special.renderer.useMeshInstances) and, as a
-#           variant, as copies of their triangles; the graphics of a body is modified after the first
-#           image, the mesh and its display lists then replaced.
+#           window of a second view while the renderer runs, and starts with multisampling. The graphics
+#           of a body is modified after the first image, its mesh and the display lists of the old one
+#           then replaced.
 #
 #           The references are images of the maintainer's graphics driver; another driver may draw
 #           edges and lines a pixel apart, which the metric tolerates up to a fraction of the pixels
@@ -105,11 +104,6 @@ SC.renderer.DoIdleTasks(waitSeconds=0.2)
 images['default'] = SC.renderer.RedrawAndGetImage()
 counts = {'default': (exu.special.renderer.numberOfMeshes, exu.special.renderer.numberOfMeshDisplayLists)} #(#4179)
 
-#the bodies drawn as copies of their triangles instead of instances of their meshes (#4179)
-exu.special.renderer.useMeshInstances = False
-images['copies'] = SC.renderer.RedrawAndGetImage()
-exu.special.renderer.useMeshInstances = True
-
 variants = {'noFaces': ('scene', 'showFaces', False), 'facesTransparent': ('scene', 'facesTransparent', True),
             'shadow': ('light0', 'shadow', 0.8)}
 for (name, (group, setting, value)) in variants.items():
@@ -181,8 +175,8 @@ def testOpenGLImages(tmp_path):
         assert graphicsRegression.ImageDifferences(name, images['default'], images[name]) != [], \
             name + ' no longer changes the image'
     assert not np.array_equal(images['default'], images['multiSampling4']), 'multisampling has no effect' #the edges only
-    #view 0 draws as before after the window of view 1 was closed, after a restart, and with the bodies as copies
-    for name in ['afterView1Closed', 'restarted', 'copies']:
+    #view 0 draws as before after the window of view 1 was closed and after a restart
+    for name in ['afterView1Closed', 'restarted']:
         assert graphicsRegression.ImageDifferences(name, images['default'], images[name]) == [], name
     #the modified brick replaced its mesh and the display lists of the old one: the counts are those of before
     counts = images.pop('counts')

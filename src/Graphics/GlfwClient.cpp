@@ -202,9 +202,6 @@ void ViewWindow::PresentImage(const ResizableArray<unsigned char>& pixelsRGBA, I
 	// --- Draw full-screen textured quad
 	glBindTexture(GL_TEXTURE_2D, imageTexture);
 
-	//GLint currentTex = 0;
-	//glGetIntegerv(GL_TEXTURE_BINDING_2D, &currentTex);
-	//std::cout << "Currently bound texture: " << currentTex << std::endl;
 
 	glBegin(GL_QUADS);
 	glTexCoord2f(0.0f, 0.0f); glVertex2i(0, 0);

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 423 | 1.14.426 |
+| 1.14 | Parker | 424 | 1.14.427 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.427** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Cleanup review of the renderer refactoring, useMeshInstances removed, an internals page of the renderer (#4186)
+  - description: The cleanup review of the group, exudyn.special.renderer.useMeshInstances removed, docs/dev/internals/renderer.md from sections 2-4 of docs/dev/design/rendererRefactoring.md. Plan step revision1.15 step RG27.10.
+  - **notes:** The renderer refactoring is complete: the experimental switch exudyn.special.renderer.useMeshInstances is removed (the bodies are always instances of their meshes; the counts numberOfMeshes and numberOfMeshDisplayLists stay for tests); how the renderer works inside is docs/dev/internals/renderer.md
+  - date resolved: **2026-12-14 19:12**, date raised: 2026-12-14
 - **1.14.426** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Unit meshes for the small shapes of nodes, markers, joints and loads, by measurement (#4185)
   - description: Cylinders, cones, spheres and cubes of nodes, markers, joints and loads as instances of shared unit meshes with a scaling transformation instead of a tessellation in every update; done only if the measurement shows a gain. docs/dev/design/rendererRefactoring.md section 6 step 9. Plan step revision1.15 step RG27.9.
   - **notes:** The cylinders, cones and cubes of nodes, markers, joints and loads are drawn as scaled instances of shared unit meshes instead of a tessellation per item and update; the shapes are the same to round-off, a frame with many of them draws faster (2000 bodies with all items as solids: 117 to 66 ms)

@@ -932,10 +932,9 @@ void Init_Pybind_manual_classes(py::module& m) {
 			})
 		;
 
-	//the experimental switches of the renderer (#4179)
-	py::class_<PySpecialRenderer>(m, "SpecialRenderer", "SpecialRenderer flags, to be handled with care")
+	//the counts of the renderer that tests read (#4179)
+	py::class_<PySpecialRenderer>(m, "SpecialRenderer", "the counts of the renderer, for tests")
 		.def(py::init<>())
-		.def_readwrite("useMeshInstances", &PySpecialRenderer::useMeshInstances)
 		.def_property_readonly("numberOfMeshes", [](const PySpecialRenderer&) { return (Index)GraphicsMesh::numberOfMeshes; })
 		.def_property_readonly("numberOfMeshDisplayLists", [](const PySpecialRenderer&) -> Index {
 #ifdef USE_GLFW_GRAPHICS

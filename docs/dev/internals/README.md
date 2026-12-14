@@ -26,6 +26,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | [beamCurves.md](beamCurves.md) | curves.CurveBuilder and beams.GenerateBeamElementsAlongCurve: the state of the builder, its pieces and their continuity, the orientation, the nodes of each beam type, the stress-free reference, the limits, the decisions, the tests |
 | [contactFriction.md](contactFriction.md) | rolling and drilling resistance and the bristle stiffness of the contact objects: which objects, the laws, the data coordinates, the decisions, the tests |
 | [constraintForces.md](constraintForces.md) | the reaction forces of the constraints and joints: from the Lagrange multipliers, the marker, the frame, the sign, static and dynamic solvers |
+| [renderer.md](renderer.md) | the renderer inside: the graphics data with its meshes, instances and unit meshes, the double buffer, the service with the platform and the views, the input, the overlays, the OpenGL and raytracer backends, the rules of the threads, the tests, the measurements, the decisions |
 | [raytracer.md](raytracer.md) | the raytracer: one image, the grid and its traversal, one ray, shadows (samples, adaptive probes, transmission, the shadow map), threads, the settings it reads, measurements, decisions |
 | [curves.md](curves.md) | the curve markers inside: EGeometry::Curve and its segments, the marker interface with the coordinates of a segment, MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve, the segment as a state of the user, ObjectJointCurve, the closest points, the tube contacts, the decisions, the tests |
 | [surfaces.md](surfaces.md) | the surface markers inside: EGeometry::Surface and its patches, the closest point, MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface and the deformable patches, ObjectContactSphereSurface with the patch switching, the pressure on a surface marker (LoadSurfacePressure, MarkerNodesSurface), the decisions, the tests, the options not planned |
@@ -67,6 +68,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/beamCurves
 /docs/dev/internals/contactFriction
 /docs/dev/internals/constraintForces
+/docs/dev/internals/renderer
 /docs/dev/internals/raytracer
 /docs/dev/internals/curves
 /docs/dev/internals/surfaces

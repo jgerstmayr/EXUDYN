@@ -277,10 +277,6 @@ namespace OverlayBuilder
 			if (statusMessage.size() != 0) { statusMessage += "\n"; }
 
 			Vector2D centerPoint({ (double)state->centerPoint[0], (double)state->centerPoint[1] });
-			//float height = (float)state->currentWindowSize[1];
-			//float factor = 2.f * state->zoom / height;
-			//Vector2D lastPressedCoords = factor * Vector2D({ input.lastMousePressedX - 0.5 * state->currentWindowSize[0],
-			//	-1. * (input.lastMousePressedY - 0.5 * state->currentWindowSize[1]) }) + centerPoint;
 
 			Vector2D lastPressedCoords = basicVisualizationSystemContainer->PixelsToOpenGLCoordinates2D(
 				input.lastMousePressedX, input.lastMousePressedY, *state);
@@ -428,7 +424,6 @@ namespace OverlayBuilder
 
 			Float3 p0 = basicVisualizationSystemContainer->PixelsToModelViewCoordinates(1*dPixels, 1*dPixels, width, height, zoom);
 			float d = onePixel[0] * dPixels;
-			//std::cout << "d=" << d << ",rot=" << rotationMV << "\n";
 
 			Float3 p1 = p0 + rotationMV * Float3({ d,  0.f,0.f });
 			Float3 p2 = p0 + rotationMV * Float3({ 0.f,  d,0.f });

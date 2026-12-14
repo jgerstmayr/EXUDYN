@@ -11485,3 +11485,36 @@ tessellation itself and are the same triangles to round-off.
   the window stopped the renderer" - `Matrix3DF(3, 3)`.
 - Documentation: the docstring of `special.renderer.useMeshInstances` (definitions/pybindModule.py), the design note
   (status row, 3.1, 3.6), revisions.md.
+
+<a id="rg27-10"></a>
+### RG27.10 — RG27 closed: the cleanup review of the renderer refactoring, useMeshInstances removed, the internals page (2026-12-14, #4186, main session)
+
+- **`useMeshInstances` removed**: `PySpecialRenderer` (Experimental.h) keeps only the counts `numberOfMeshes` and
+  `numberOfMeshDisplayLists`, bound as read-only properties; the bodies are always instances, the unit meshes only
+  into a data that `acceptsInstances`; `VisualizationPrimitives.cpp` no longer includes Experimental.h. The variant
+  'copies' of test_rendererImages.py and of perfGraphicsRigidBodies.py is gone (the variant compared against the
+  default image, it had no reference of its own); the docstring of `special.renderer` says what it is now.
+- **The cleanup review** of the files of RG27.1-RG27.9 (GlfwClient.h/.cpp, GlfwClientInput.cpp,
+  GlfwClientExtended.cpp, GlfwClientBase.h, LegacyGLBackend.cpp, RaytraceBackend.cpp, RenderBackend.h,
+  OverlayBuilder, OverlayGraphics.h, GraphicsData.h, VisualizationPrimitives, VisualizationSystem, PostProcessData):
+  no name of the former static class, the state machine, `DrawImageRGBA` or `inSoftwareRenderer` is left in the
+  code; the commented-out debug prints (eleven lines in GlfwClient.h/.cpp, OverlayBuilder.cpp,
+  VisualizationSystem.cpp/.h) and the two stale `@todo` notes of `StartRenderer` and `StopRenderer` (apple and linux
+  tested long since; StopRenderer does not stop the Python thread) are removed. Kept, by the design note: the
+  `REMOVE` backlinks `systemData` and `mainSystemUF` of `VisualizationSystem`, which the graphics user functions and
+  the contour colors still use - a step of their own if they are ever removed.
+- **The internals page** `docs/dev/internals/renderer.md`: the files, the structure, the graphics data (instances and
+  the unit meshes, the meshes, the flattening and the ordered visitor, the double buffer, the texts and the split
+  cache), the service with the platform and the views, the input, the overlays, the backends, the rules of the
+  threads as a table, the tests, the measurements, the decisions - written from sections 2-5 and 7 of the design
+  note and the "built in step N" paragraphs, as what is. The design note keeps its status table, section 1 (what
+  the refactoring was for), the steps and the decisions; its sections 2-5 and 7 are replaced by a pointer to the
+  page. `internals/README.md` and `ARCHITECTURE.md` link it; `raytracer.md` section 2 no longer says "a global
+  Raytracer".
+- **Checks**: regeneration, build, the graphics pytests (test_rendererImages.py, test_graphicsRegression.py,
+  test_graphicsMiniExamples.py, test_rendererState.py, test_rendererUserFunctionHandshake.py),
+  perfGraphicsRigidBodies.py (a frame 31.5 ms, GetGraphicsData 54.9 ms, as before), `exudyn.special.renderer` without
+  the attribute; the full gates.
+- Not found: dead code of the group beyond the debug lines; duplicated code - the two `MovedTriangle` overloads
+  serve the body instances (no scale, no color) and the general case. revisions.md: the sentence on the switch in the
+  entry of #4179 removed, an entry of #4186.

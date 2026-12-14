@@ -287,22 +287,16 @@ public:
 
 };
 
-//!experimental switches of the renderer (#4179)
+//!the counts of the renderer that tests read (numberOfMeshes, numberOfMeshDisplayLists, bound as properties); no switches
 class PySpecialRenderer
 {
 public:
-    bool useMeshInstances;                  //!< rigid bodies, mass points, ground objects and the links of kinematic trees are drawn as instances of their meshes; False copies and transforms every triangle in every update, as before
-
     PySpecialRenderer() { Initialize(); }
 
-    void Initialize()
-    {
-        useMeshInstances = true;
-    }
+    void Initialize() {}
 
     virtual void Print(std::ostream& os) const
     {
-        os << "  useMeshInstances = " << useMeshInstances << "\n";
         os << "\n";
     }
 
