@@ -323,6 +323,8 @@ useAVX512 = false           #AVX-512 instead of AVX2 in the fast module; require
                             #to be measured, not to be shipped: no gain on Zen 5 (fact 27)
 compileExudynFastMath = false #additionally build exudynCPPfastmath: fast floating point and the
                             #math functions of the C++ library; results differ, never shipped (#3845)
+modernRenderer = false      #compile the modern renderer (sokol_gfx) next to the legacy one; in
+                            #construction, a developer build: exudev build --modern-renderer (#4187)
 
 [tool.setuptools]
 zip-safe = false

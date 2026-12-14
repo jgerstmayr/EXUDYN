@@ -1,0 +1,113 @@
+/** ***********************************************************************************************
+* @brief        The GL side of the modern renderer (RG28): the entry points beyond GL 1.1 that Exudyn's own code
+*               calls, loaded through glfwGetProcAddress; the one GL context for all views (a window without a
+*               context of its own, drawn with the context of the main window: WGL on Windows, GLX on X11); the
+*               hand-over between the legacy fixed-function drawing and a sokol_gfx pass in one context; the hooks
+*               of sokol_gfx (assert, log); the self-test of the first step (M0). Compiled only with
+*               EXUDYN_MODERN_RENDERER (exudev build --modern-renderer)
+*
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
+* @date         2026-12-14 (generated)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+#ifndef MODERNGL__H
+#define MODERNGL__H
+
+#include "Utilities/BasicDefinitions.h"
+
+#ifdef EXUDYN_MODERN_RENDERER
+
+#define GLFW_INCLUDE_GLEXT
+#include <GLFW/glfw3.h>
+#include <cstdint>
+#include <string>
+#include <vector>
+#include <utility>
+
+namespace ModernGL
+{
+	//! the GL entry points beyond GL 1.1 that Exudyn's own code calls: the framebuffer objects of the read-back, and
+	//! what the hand-over to the legacy drawing unbinds. sokol_gfx loads its own entry points (on Windows in sg_setup,
+	//! on Linux and macOS the prototypes of the system headers), so these are only Exudyn's. Loaded by Load() with a
+	//! current context; the context is one for all views, so one set serves the process
+	struct Functions
+	{
+		PFNGLGENFRAMEBUFFERSPROC GenFramebuffers = nullptr;
+		PFNGLDELETEFRAMEBUFFERSPROC DeleteFramebuffers = nullptr;
+		PFNGLBINDFRAMEBUFFERPROC BindFramebuffer = nullptr;
+		PFNGLFRAMEBUFFERTEXTURE2DPROC FramebufferTexture2D = nullptr;
+		PFNGLCHECKFRAMEBUFFERSTATUSPROC CheckFramebufferStatus = nullptr;
+		PFNGLUSEPROGRAMPROC UseProgram = nullptr;
+		PFNGLBINDVERTEXARRAYPROC BindVertexArray = nullptr;
+		PFNGLBINDBUFFERPROC BindBuffer = nullptr;
+		PFNGLBINDSAMPLERPROC BindSampler = nullptr;
+		PFNGLACTIVETEXTUREPROC ActiveTexture = nullptr;
+		bool loaded = false;	//!< every entry point found
+	};
+	Functions& GL();		//!< the entry points of the process
+	bool Load();			//!< load the entry points through glfwGetProcAddress; false if one is missing (a context below GL 3.3)
+
+	//! what the current context is
+	struct ContextInfo
+	{
+		int major = 0, minor = 0;	//!< GL_MAJOR_VERSION, GL_MINOR_VERSION (0 below GL 3.0)
+		bool core = false;			//!< a core profile (no fixed-function drawing: the legacy renderer cannot draw in it)
+		int samples = 0;			//!< GL_SAMPLES of the default framebuffer
+		STDstring version;			//!< GL_VERSION
+		STDstring renderer;			//!< GL_RENDERER
+	};
+	ContextInfo Info();
+	Index DrainErrors();	//!< the number of pending glGetError codes; cleared
+
+	//! the hand-over sequence between the legacy fixed-function drawing and a sokol_gfx pass in one compatibility
+	//! context, as the prototype of the design measured it (docs/dev/design/modernRenderer.md section 1, decision 2):
+	//! before the pass the legacy state is pushed and sokol's state cache reset (the legacy drawing changed GL state
+	//! sokol believes it knows); after it the legacy state is popped and sokol's program, vertex array, buffers,
+	//! framebuffer, samplers and active texture are unbound (the legacy drawing would otherwise draw with sokol's
+	//! program - nothing drawn, GL errors, once a driver crash). The legacy side must not leave glPolygonMode(GL_LINE),
+	//! GL_ALPHA_TEST or GL_COLOR_LOGIC_OP enabled before a pass, and sets its own glFrontFace: sokol leaves GL_CW
+	void BeginSokolPass();
+	void EndSokolPass();
+
+	//! the one GL context for all views: sokol_gfx keeps one vertex array, its framebuffers and one state cache, which
+	//! the shared contexts of GLFW do not carry (the GL specification does not share them); so the windows of the
+	//! views 1-3 are created with GLFW_NO_API and drawn with the context of the main window. On Windows the window
+	//! gets the pixel format of the main window and wglMakeCurrent takes the context to it; on X11 glXMakeCurrent, if
+	//! the visual of the window is that of the context (a GLFW_NO_API window has the default visual of the screen,
+	//! the context the visual of its framebuffer configuration - a multisampled one differs); not on macOS, where the
+	//! modern renderer gets Metal
+	bool SharedContextAvailable();
+	//! prepare window (GLFW_NO_API) to be drawn with the context of mainWindow; false with the reason in error
+	bool AttachWindowToContext(GLFWwindow* mainWindow, GLFWwindow* window, STDstring& error);
+	//! make the context of mainWindow current on window (prepared by AttachWindowToContext); window == nullptr: on
+	//! mainWindow itself, through GLFW
+	bool MakeContextCurrent(GLFWwindow* mainWindow, GLFWwindow* window);
+	//! swap the buffers of a window drawn with the context of the main window (glfwSwapBuffers refuses a GLFW_NO_API window)
+	void SwapBuffers(GLFWwindow* window);
+
+	//! SOKOL_ASSERT of SokolImpl.cpp: raises the Exudyn error with the condition and the place, instead of ending the process
+	void SokolAssertFailed(const char* condition, const char* file, int line);
+	//! the logger given to sg_setup: counts by level, keeps the last messages
+	void SokolLog(const char* tag, uint32_t level, uint32_t item, const char* message, uint32_t line, const char* file, void* user);
+	struct LogCounters { Index panics = 0, errors = 0, warnings = 0, infos = 0; };
+	LogCounters SokolLogCounters();
+	void ResetSokolLog();
+	STDstring SokolLogSummary();	//!< the counts and the last messages, one line
+
+	//! the self-test of M0 (python: exudyn.special.renderer.ModernRendererSelfTest()): a hidden window with the
+	//! context as Exudyn creates it, sg_setup in it, the hand-over sequence with the legacy drawing before and after a
+	//! sokol pass in one frame (the pixels of every part read back), a second window drawn with the same context, the
+	//! cost of the hand-over; the renderer must not run. Returns key-value pairs: "context", "sgSetup", "sequence"
+	//! ("ok" or what is wrong), "depthB", "glErrors", "sokolLog", "secondWindow" ("ok", "not available: ..." or what
+	//! is wrong), "cost"
+	std::vector<std::pair<STDstring, STDstring>> SelfTest();
+}
+
+#endif //EXUDYN_MODERN_RENDERER
+#endif //MODERNGL__H

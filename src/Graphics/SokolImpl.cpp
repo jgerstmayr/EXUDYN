@@ -1,0 +1,32 @@
+/** ***********************************************************************************************
+* @brief        The implementation of sokol_gfx.h (include/sokol) with its OpenGL core backend, one instance per
+*               process; its assertions raise the Exudyn error (ModernGL::SokolAssertFailed), its log goes to the
+*               logger given at sg_setup (ModernGL::SokolLog). No GL header before it: on Windows sokol_gfx loads
+*               the GL entry points itself. Compiled only with EXUDYN_MODERN_RENDERER
+*
+* @author       Gerstmayr Johannes (Maintainer / Prompting)
+* @AI-use       Implemented by Anthropic Claude Code
+* @date         2026-12-14 (generated)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: https://github.com/jgerstmayr/EXUDYN
+
+************************************************************************************************ */
+
+#include "Utilities/BasicDefinitions.h" //EXUDYN_MODERN_RENDERER
+
+#ifdef EXUDYN_MODERN_RENDERER
+
+namespace ModernGL { void SokolAssertFailed(const char* condition, const char* file, int line); } //ModernGL.h, which brings GL headers
+
+#define SOKOL_IMPL
+#define SOKOL_GLCORE
+#if defined(_DEBUG) || defined(_MYDEBUG)
+	#define SOKOL_DEBUG //the validation layer and glGetError after the GL calls, in debug builds only
+#endif
+#define SOKOL_ASSERT(c) do { if (!(c)) { ModernGL::SokolAssertFailed(#c, __FILE__, __LINE__); } } while (0)
+#include "sokol_gfx.h"
+
+#endif //EXUDYN_MODERN_RENDERER

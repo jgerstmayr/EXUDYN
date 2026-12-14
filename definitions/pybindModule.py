@@ -441,8 +441,17 @@ pb.DefDataAccess('special.renderer.numberOfMeshes','the meshes of body graphics 
                         dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.numberOfMeshDisplayLists','the meshes the OpenGL renderer holds display lists of; the lists of a dead mesh are deleted at the next frame; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('special.renderer.hasModernRenderer','True if the module is built with the modern renderer (sokol_gfx, in construction; a developer build: exudev build --modern-renderer)',
+                        dataType='bool', isTopLevel = True, readOnly = True)
 
 pb.BeginCppWrittenByHand() #bound in Pybind_manual_classes.cpp
+pb.DefPyFunctionAccess(cClass='', pyName='special.renderer.ModernRendererSelfTest', cName='unused',
+                        description='the self-test of the first step of the modern renderer: a hidden window, sokol_gfx set up in the context of the legacy renderer, the hand-over between the legacy drawing and a sokol pass in one frame, a second window drawn with the same context; returns a dict with the keys context, sgSetup, sequence (ok or what is wrong), depthB, glErrors, sokolLog, secondWindow and cost; raises if the module has no modern renderer or the renderer runs',
+                        argList=[],
+                        defaultArgs=[],
+                        argTypes=[],
+                        returnType='dict',
+                        )
 pb.DefPyFunctionAccess(cClass='', pyName='special.userInterface.SuppressAll', cName='unused',
                         description='set all four suppress flags at once; a run either wants windows or does not',
                         argList=['flag'],

@@ -59,7 +59,7 @@
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)\src;$(SolutionDir)\include;$(SolutionDir)\include\lest;$(SolutionDir)\include\glfw;$(SolutionDir)\include\glfw\deps;$(SolutionDir)\include\pybind11local;"C:\Program Files (x86)\Microsoft Visual Studio\Shared\Python39_64\include";%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)\src;$(SolutionDir)\include;$(SolutionDir)\include\lest;$(SolutionDir)\include\glfw;$(SolutionDir)\include\glfw\deps;$(SolutionDir)\include\sokol;$(SolutionDir)\include\pybind11local;"C:\Program Files (x86)\Microsoft Visual Studio\Shared\Python39_64\include";%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <EnableParallelCodeGeneration>true</EnableParallelCodeGeneration>
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -88,7 +88,7 @@
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
       <EnableParallelCodeGeneration>true</EnableParallelCodeGeneration>
-      <AdditionalIncludeDirectories>$(SolutionDir)\src;$(SolutionDir)\include;$(SolutionDir)\include\lest;$(SolutionDir)\include\glfw;$(SolutionDir)\include\glfw\deps;$(SolutionDir)\include\pybind11local;C:\Program Files (x86)\Microsoft Visual Studio\Shared\Python39_64\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)\src;$(SolutionDir)\include;$(SolutionDir)\include\lest;$(SolutionDir)\include\glfw;$(SolutionDir)\include\glfw\deps;$(SolutionDir)\include\sokol;$(SolutionDir)\include\pybind11local;C:\Program Files (x86)\Microsoft Visual Studio\Shared\Python39_64\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_MBCS;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -113,6 +113,9 @@
     <ClCompile Include="..\src\Graphics\GlfwClientExtended.cpp" />
     <ClCompile Include="..\src\Graphics\GlfwClientInput.cpp" />
     <ClCompile Include="..\src\Graphics\LegacyGLBackend.cpp" />
+    <ClCompile Include="..\src\Graphics\ModernGL.cpp" />
+    <ClCompile Include="..\src\Graphics\ModernSelfTest.cpp" />
+    <ClCompile Include="..\src\Graphics\SokolImpl.cpp" />
     <ClCompile Include="..\src\Graphics\RaytraceBackend.cpp" />
     <ClCompile Include="..\src\Graphics\PostProcessData.cpp" />
     <ClCompile Include="..\src\Graphics\Raytracing.cpp" />
@@ -677,6 +680,7 @@
     <ClInclude Include="..\src\Graphics\GlfwClientBitmapText.h" />
     <ClInclude Include="..\src\Graphics\GlfwClientText.h" />
     <ClInclude Include="..\src\Graphics\GraphicsData.h" />
+    <ClInclude Include="..\src\Graphics\ModernGL.h" />
     <ClInclude Include="..\src\Graphics\PostProcessData.h" />
     <ClInclude Include="..\src\Graphics\Raytracing.h" />
     <ClInclude Include="..\src\Graphics\TextureStore.h" />

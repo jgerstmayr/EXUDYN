@@ -158,6 +158,8 @@ The class **exudyn** has the following **functions and structures**:
 - **`special.renderer`**: the counts of the renderer that tests read; not intended for regular users
 - **`special.renderer.numberOfMeshes`**: the meshes of body graphics alive in the process; a new graphicsData of an item is a new mesh, the old one lives until the last frame that drew it is gone; for tests
 - **`special.renderer.numberOfMeshDisplayLists`**: the meshes the OpenGL renderer holds display lists of; the lists of a dead mesh are deleted at the next frame; for tests
+- **`special.renderer.hasModernRenderer`**: True if the module is built with the modern renderer (sokol_gfx, in construction; a developer build: exudev build --modern-renderer)
+- **`special.renderer.ModernRendererSelfTest()`**: the self-test of the first step of the modern renderer: a hidden window, sokol_gfx set up in the context of the legacy renderer, the hand-over between the legacy drawing and a sokol pass in one frame, a second window drawn with the same context; returns a dict with the keys context, sgSetup, sequence (ok or what is wrong), depthB, glErrors, sokolLog, secondWindow and cost; raises if the module has no modern renderer or the renderer runs
 - **`special.userInterface.SuppressAll(flag = True)`**: set all four suppress flags at once; a run either wants windows or does not
 
 (sec-exudyn-special-deprecations)=

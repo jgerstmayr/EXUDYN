@@ -1902,6 +1902,14 @@ class SpecialRenderer:
     def numberOfMeshDisplayLists(self) -> int:
         """the meshes the OpenGL renderer holds display lists of; the lists of a dead mesh are deleted at the next frame; for tests."""
         ...
+    @property
+    def hasModernRenderer(self) -> bool:
+        """True if the module is built with the modern renderer (sokol_gfx, in construction; a developer build: exudev build --modern-renderer)."""
+        ...
+    @overload
+    def ModernRendererSelfTest(self) -> dict: 
+        """The self-test of the first step of the modern renderer: a hidden window, sokol_gfx set up in the context of the legacy renderer, the hand-over between the legacy drawing and a sokol pass in one frame, a second window drawn with the same context; returns a dict with the keys context, sgSetup, sequence (ok or what is wrong), depthB, glErrors, sokolLog, secondWindow and cost; raises if the module has no modern renderer or the renderer runs."""
+        ...
 class SpecialDeprecations:
     """how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use; every use is counted in exudyn.diagnostics.deprecation; see the C++ code class PySpecialDeprecations"""
     warnOnce:bool

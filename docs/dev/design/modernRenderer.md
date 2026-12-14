@@ -17,6 +17,7 @@ were weighed are in the sources (2026-12-13):
 | section 8 | the later features, kept with priorities | parts of the group or later groups |
 | section 9 | where the renderer can fail during the transition | the safeguards are parts of M0, M1, M7 |
 | section 10 | decisions of the maintainer | - |
+| M0 | built (RG28.1, 2026-12-14): what is built is `docs/dev/internals/renderer.md` section 12; the X11 glue is compiled, not run; Wayland is untested | - |
 
 **Priority.** A sustainable, stable renderer at parity with today's comes first; the quality features of the first
 evaluation (section 8) come after parity and never at the cost of stability.
@@ -139,8 +140,10 @@ Frame of one view (the order of today's `Render3Dobjects`, so that images match)
 | no window | raytracer as today; later offscreen with D3D11/WARP or EGL | - | Python thread |
 
 The GL context of the modern renderer is requested as GL 4.1 core where available (macOS requires it), else the default
-context (the prototype ran in the default compatibility context); a GL loader (the vendored `glad` in
-`include/glfw/deps`, unused today) provides the entry points beyond GL 1.1.
+context (the prototype ran in the default compatibility context). The entry points beyond GL 1.1 that Exudyn's own
+code calls are loaded through `glfwGetProcAddress` (`ModernGL::Load`); sokol_gfx loads its own. The vendored `glad`
+of `include/glfw/deps` is not used: it is generated for GL 3.2 and lacks the sampler binding of GL 3.3 that the
+hand-over to the legacy drawing unbinds (M0).
 
 ---
 

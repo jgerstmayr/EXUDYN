@@ -87,6 +87,10 @@
 #ifndef __NOGLFW //passed from compiler
   #define USE_GLFW_GRAPHICS		//!< set this flag to enable OpenGL graphics with glfw
 #endif
+//#define EXUDYN_MODERN_RENDERER //passed from the compiler (exudev build --modern-renderer, VS: a define of the configuration): the modern renderer (sokol_gfx) next to the legacy one; needs USE_GLFW_GRAPHICS
+#if defined(EXUDYN_MODERN_RENDERER) && !defined(USE_GLFW_GRAPHICS)
+  #error "EXUDYN_MODERN_RENDERER needs the GLFW graphics (USE_GLFW_GRAPHICS)"
+#endif
 
 #define MAX_VIEWS_GLFW 4 //!< max views in GLFW, globally fixed!
 #define MAX_LIGHTS_GLFW 4 //!< max lights used in GLFW and raytracer
@@ -255,6 +259,11 @@ namespace EXUstd {
 	const bool compiledwithGLFW = true;
 #else
 	const bool compiledwithGLFW = false;
+#endif
+#ifdef EXUDYN_MODERN_RENDERER
+	const bool compiledWithModernRenderer = true;
+#else
+	const bool compiledWithModernRenderer = false;
 #endif
 
 

@@ -339,6 +339,15 @@
     <ClCompile Include="..\src\Graphics\GlfwClient.cpp">
       <Filter>CPPvisualization</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\Graphics\ModernGL.cpp">
+      <Filter>CPPvisualization</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Graphics\ModernSelfTest.cpp">
+      <Filter>CPPvisualization</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Graphics\SokolImpl.cpp">
+      <Filter>CPPvisualization</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\System\checkPreAssembleConsistenciesMarkers.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
@@ -726,6 +735,9 @@
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Graphics\GraphicsData.h">
+      <Filter>Headerdateien</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Graphics\ModernGL.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Graphics\VisualizationSystem.h">

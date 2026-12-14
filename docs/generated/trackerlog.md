@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.427.dev1
+- Exudyn version = 1.14.428.dev1
 - last change = 2026-12-14
 - Number of issues = 4209
-- Number of resolved issues = 4180 (427 in current version)
+- Number of resolved issues = 4181 (428 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12639,9 +12639,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M1: ModernBackend with meshes, instances, lights, camera and views; useModern with an automatic fallback below GL 4.1 (#4188)
   - description: The skeleton of ModernBackend behind RenderBackend: the instances and meshes, the four lights per pixel, the background, the camera, several views; exudyn.special.renderer.useModern read at Start(); without a GL 4.1 context the legacy renderer is taken with a warning (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 2, 3, 9. Plan step revision1.15 step RG28.2.
-  - date raised: 2026-12-14
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M0: sokol\_gfx vendored and pinned, the switch EXUDYN\_MODERN\_RENDERER, a GL loader, one GL context for all views (#4187)
-  - description: sokol\_gfx.h in include/sokol at a pinned commit with its license, the compile switch and exudev build --modern-renderer, the vendored glad loader, the one-context glue of the views for Windows and Linux (X11 and Wayland tested), the sequence of legacy and sokol drawing in one context kept as a test. docs/dev/design/modernRenderer.md sections 1, 5, 7. Plan step revision1.15 step RG28.1.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

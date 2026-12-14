@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 424 | 1.14.427 |
+| 1.14 | Parker | 425 | 1.14.428 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.428** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M0: sokol\_gfx vendored and pinned, the switch EXUDYN\_MODERN\_RENDERER, a GL loader, one GL context for all views (#4187)
+  - description: sokol\_gfx.h in include/sokol at a pinned commit with its license, the compile switch and exudev build --modern-renderer, the vendored glad loader, the one-context glue of the views for Windows and Linux (X11 and Wayland tested), the sequence of legacy and sokol drawing in one context kept as a test. docs/dev/design/modernRenderer.md sections 1, 5, 7. Plan step revision1.15 step RG28.1.
+  - **notes:** The first step of the modern renderer: a developer build option exudev build --modern-renderer compiles sokol\_gfx (vendored at a pinned commit) next to the OpenGL 1.x renderer, with the GL entry points, the hand-over between the legacy drawing and a sokol pass in one context, one GL context for all views (Windows, X11) and a self-test exudyn.special.renderer.ModernRendererSelfTest(); exudyn.special.renderer.hasModernRenderer says whether a build has it; a shipped build is unchanged.
+  - date resolved: **2026-12-14 19:35**, date raised: 2026-12-14
 - **1.14.427** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Cleanup review of the renderer refactoring, useMeshInstances removed, an internals page of the renderer (#4186)
   - description: The cleanup review of the group, exudyn.special.renderer.useMeshInstances removed, docs/dev/internals/renderer.md from sections 2-4 of docs/dev/design/rendererRefactoring.md. Plan step revision1.15 step RG27.10.
   - **notes:** The renderer refactoring is complete: the experimental switch exudyn.special.renderer.useMeshInstances is removed (the bodies are always instances of their meshes; the counts numberOfMeshes and numberOfMeshDisplayLists stay for tests); how the renderer works inside is docs/dev/internals/renderer.md

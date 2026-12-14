@@ -28,7 +28,8 @@ place of the OpenGL 1.x code is designed in `docs/dev/design/modernRenderer.md`.
 | `src/Graphics/TextureStore.h`, `GlfwClientText.h`, `GlfwClientBitmapText.h`, `characterBitmap.cpp` | the process-wide textures with versions; the bitmap font |
 | `src/Main/rendererPythonInterface.cpp` | the queues from the render thread to the Python main thread (dialogs, executable strings, key press user function) |
 | `src/Main/MainSystemContainer.cpp` | `MainRenderer`, the Python side `SC.renderer`: start, stop, the state functions, `RedrawAndGetImage`, `GetGraphicsData`, the zooms without a window |
-| `src/Main/Experimental.h` | `exudyn.special.renderer`: the counts `numberOfMeshes` and `numberOfMeshDisplayLists` that tests read |
+| `src/Main/Experimental.h` | `exudyn.special.renderer`: the counts `numberOfMeshes` and `numberOfMeshDisplayLists` that tests read; `hasModernRenderer`, `ModernRendererSelfTest` |
+| `src/Graphics/ModernGL.h/.cpp`, `SokolImpl.cpp`, `ModernSelfTest.cpp`, `include/sokol/` | the modern renderer in construction (section 12), compiled only with `EXUDYN_MODERN_RENDERER` |
 
 ## 2. The structure
 
@@ -276,3 +277,34 @@ that the Windows timer rounded to 15.6 ms).
 - The small shapes become instances only in a `GraphicsData` that `acceptsInstances`; every other data is read as
   triangles only.
 - The settings snapshot is a member of the service, not of the container; the setters of Python take no lock.
+- The modern renderer loads its own few GL entry points through `glfwGetProcAddress` instead of the vendored `glad`
+  of `include/glfw/deps`, which is generated for GL 3.2 and lacks the sampler binding of GL 3.3.
+
+## 12. The modern renderer, in construction
+
+The modern renderer draws with [sokol_gfx](https://github.com/floooh/sokol) (`include/sokol/sokol_gfx.h`, one header
+at a pinned commit, zlib license, see `include/sokol/README.md`) and is built next to the legacy renderer only with
+the compile switch `EXUDYN_MODERN_RENDERER` (`exudev build --modern-renderer`, `EXUDYN_MODERN_RENDERER=1` for
+`setup.py`, `modernRenderer` in `[tool.exudyn]`; in Visual Studio a define of the configuration). Without the switch
+nothing of it is compiled and `exudyn.special.renderer.hasModernRenderer` is False. The design and the steps are
+`docs/dev/design/modernRenderer.md`; this section says what is built.
+
+- `SokolImpl.cpp` is the one translation unit of the sokol_gfx implementation (`SOKOL_IMPL`, `SOKOL_GLCORE`,
+  `SOKOL_DEBUG` in a debug build); its `SOKOL_ASSERT` raises the Exudyn error through `ModernGL::SokolAssertFailed`
+  instead of ending the process. No GL header is included before it: on Windows sokol loads its entry points itself.
+- `ModernGL` (ModernGL.h/.cpp) is the GL side of Exudyn's own code: the few entry points beyond GL 1.1 it calls,
+  loaded through `glfwGetProcAddress` (`Load`, `GL()`); what the context is (`Info`: version, profile, samples);
+  the hand-over between the legacy drawing and a sokol pass in one frame and one compatibility context
+  (`BeginSokolPass` pushes the legacy state and resets sokol's state cache, `EndSokolPass` pops it and unbinds
+  sokol's program, vertex array, buffers, framebuffer, samplers and active texture); the one context for all views
+  (`AttachWindowToContext`, `MakeContextCurrent`, `SwapBuffers`: a window of the views 1-3 is created with
+  `GLFW_NO_API` and drawn with the context of the main window - WGL on Windows with the pixel format copied from the
+  main window, GLX on X11 if the visual of the window is that of the context; not on macOS); the logger of sokol with
+  counters and the last messages.
+- `ModernSelfTest.cpp` is `ModernGL::SelfTest`, bound as `exudyn.special.renderer.ModernRendererSelfTest()`: a
+  hidden window with the context as the renderer creates it, `sg_setup` in it, one frame with the legacy drawing
+  before and after a sokol pass (a display list made before `sg_setup`, `glBegin` and a client vertex array after
+  the pass, the pixels of every part read back), the second window drawn with the same context, the cost of the
+  hand-over. `python/testing/test_modernRendererM0.py` runs it in a child process and is skipped in a build without
+  the switch. Measured on NVIDIA (GL 4.6 compatibility): the reset of sokol's state cache 8 µs, the push and pop of
+  the legacy state 4 µs per frame.

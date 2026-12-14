@@ -11518,3 +11518,37 @@ tessellation itself and are the same triangles to round-off.
 - Not found: dead code of the group beyond the debug lines; duplicated code - the two `MovedTriangle` overloads
   serve the body instances (no scale, no color) and the general case. revisions.md: the sentence on the switch in the
   entry of #4179 removed, an entry of #4186.
+
+<a id="rg28-1"></a>
+### RG28.1 — Modern renderer M0: sokol_gfx vendored and pinned, the switch EXUDYN_MODERN_RENDERER, a GL loader, one GL context for all views (2026-12-14, #4187, main session)
+
+- **sokol_gfx vendored**: `include/sokol/sokol_gfx.h` (commit c5c5f3b3, 2026-12-13, the one of the prototype) with its
+  zlib license (`include/sokol/LICENSE`, a block in LICENSE.txt) and a README that pins the commit; only this header,
+  an update is a plan step. `SokolImpl.cpp` is the one implementation unit (`SOKOL_IMPL`, `SOKOL_GLCORE`,
+  `SOKOL_DEBUG` in debug builds, `SOKOL_ASSERT` raising the Exudyn error); no GL header before it, as sokol's Win32
+  loader must not see one.
+- **The switch** `EXUDYN_MODERN_RENDERER`: `config['modernRenderer']` of setup.py (`--modern-renderer`,
+  `EXUDYN_MODERN_RENDERER=1`, `[tool.exudyn] modernRenderer`), `exudev build --modern-renderer`; needs USEGLFW, not
+  in the minimal set; `include/sokol` on the include path only then. The three new sources are in cppsrc.vcxproj
+  (`include/sokol` in its include directories) and sources.json; without the switch they compile to nothing.
+  `EXUstd::compiledWithModernRenderer`; `exudyn.special.renderer.hasModernRenderer`.
+- **The GL side** `ModernGL` (ModernGL.h/.cpp): the entry points Exudyn's own code needs (framebuffers, program,
+  vertex array, buffers, samplers, active texture) loaded through `glfwGetProcAddress` - **not the vendored glad**, as
+  the issue and the design note said: `include/glfw/deps/glad` is generated for GL 3.2 and lacks `glBindSampler` of
+  GL 3.3, which the hand-over unbinds; sokol loads its own entry points. `Info` (version, profile, samples);
+  `BeginSokolPass`/`EndSokolPass`, the hand-over sequence of the prototype; the one-context glue
+  (`AttachWindowToContext`, `MakeContextCurrent`, `SwapBuffers`) for Windows (WGL, the pixel format copied) and X11
+  (GLX, the visual of the window checked against that of the context); the sokol logger with counters.
+- **The self-test** `ModernGL::SelfTest` (ModernSelfTest.cpp), `exudyn.special.renderer.ModernRendererSelfTest()`:
+  the prototype's test t1 as a hidden window - legacy glBegin, a sokol pass with LOAD actions, a display list made
+  before sg_setup, glBegin and a client vertex array after the pass, six pixels and the depth of the sokol quad read
+  back; a second GLFW_NO_API window drawn with the same context; the cost of the hand-over.
+  `python/testing/test_modernRendererM0.py` runs it in a child process, skipped without the switch.
+- **Results on this machine** (NVIDIA RTX 5090, GL 4.6 compatibility, 4 samples): sequence ok, depth 0.5, no GL
+  error, no sokol message, second window ok; sg_setup 0.7-2.6 ms; `sg_reset_state_cache` 8 µs, push/pop of the legacy
+  state 4 µs. Linux: ModernGL.cpp, ModernSelfTest.cpp and SokolImpl.cpp pass `g++ -fsyntax-only` under WSL
+  (Ubuntu 24.04, GLX and X11 headers); the X11 glue and Wayland are **not run** here - the issue asked for both
+  tested, which needs a Linux machine with a display (recorded in the design note's status table).
+- Docs: `docs/dev/internals/renderer.md` section 12 and the file table; the design note (section 5 the loader, the
+  status table); WORKFLOW.md on the build option and why the gates stay the default build; revisions.md #4187.
+- Checks: the build with the switch, the self-test and the pytest; the default build with the full gates.

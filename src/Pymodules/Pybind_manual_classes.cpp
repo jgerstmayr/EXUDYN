@@ -55,6 +55,7 @@ using namespace pybind11::literals; //brings in the '_a' literals; e.g. for shor
 #include "Main/SystemContainer.h"
 #include "Main/MainSystemContainer.h"
 #include "Graphics/IconBar.h"
+#include "Graphics/ModernGL.h" //ModernGL::SelfTest, only with EXUDYN_MODERN_RENDERER
 #include "Main/Experimental.h"
 //
 
@@ -943,6 +944,18 @@ void Init_Pybind_manual_classes(py::module& m) {
 			return 0;
 #endif
 			})
+		.def_property_readonly("hasModernRenderer", [](const PySpecialRenderer&) { return EXUstd::compiledWithModernRenderer; })
+		.def("ModernRendererSelfTest", [](const PySpecialRenderer&) {
+#ifdef EXUDYN_MODERN_RENDERER
+			if (PyIsRendererActive(false)) { PyError("ModernRendererSelfTest: the renderer must not run"); }
+			py::dict result;
+			for (const auto& item : ModernGL::SelfTest()) { result[py::str(item.first)] = py::str(item.second); }
+			return result;
+#else
+			PyError("ModernRendererSelfTest: this build has no modern renderer (exudev build --modern-renderer)");
+			return py::dict();
+#endif
+			}, "the self-test of the modern renderer's first step; returns a dict")
 		.def("__repr__", [](const PySpecialRenderer& item) {
 		return STDstring(EXUstd::ToString(item));
 			}, "return the string representation of SpecialRenderer class")

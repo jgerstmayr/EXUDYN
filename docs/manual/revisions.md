@@ -1544,6 +1544,11 @@ of the transition is removed - the bodies are always drawn as instances of their
 keeps the counts `numberOfMeshes` and `numberOfMeshDisplayLists` for tests. How the renderer works inside is
 `docs/dev/internals/renderer.md`.
 
+**The modern renderer, first step** (#4187): a developer build option, `exudev build --modern-renderer`, compiles
+the first part of a new renderer on sokol_gfx next to the OpenGL 1.x renderer; `exudyn.special.renderer.hasModernRenderer`
+says whether a build has it and `exudyn.special.renderer.ModernRendererSelfTest()` tests it. A shipped build is
+unchanged.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14
