@@ -11143,7 +11143,7 @@ Done by a sub-agent in a worktree:
   the Newton iteration alternates between two states with increments of 1e-14 and a residual of 0.14 above the
   tolerance - a friction force that switches its direction (presumably the sliding region of a segment decided by the
   largest relative velocity over the segment, `maxRelFrictionVels`, while a point of the segment sticks). Without
-  friction it works (7e-5 m against RK44). Not fixed (C++, outside the step): #4207, step RG1.9.45.1; the manual states it.
+  friction it works (7e-5 m against RK44). Not fixed (C++, outside the step): #4207, step RG1.9.46; the manual states it.
 - Texts: introductionAdvanced.md says what GeneralContact is, what is limited (friction static, the end of a contact
   in the implicit solvers, the Jacobian of the main terms, ANCFCable2D with friction implicit) and links the test; no
   "only explicit", "partially implicit, needs revision", "under development"; theoryContact.md: the header remark
