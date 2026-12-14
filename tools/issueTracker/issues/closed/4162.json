@@ -2,11 +2,15 @@
   "number": 4162,
   "title": "One check of the parametric stiffening data for the Campbell diagram and AddObjectFFRFreducedOrder",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "LOW",
   "description": "From the cleanup review of RG16.16 (2026-12-13): FEMmodel.ComputeCampbellDiagram checks basisColumns and rotationAxis itself, _ParametricStiffnessParameters (AddObjectFFRFreducedOrder) only basisColumns; one helper with an optional axis check; a new refusal in AddObjectFFRFreducedOrder.",
   "dateRaised": "2026-12-13",
   "deadline": "2027-06-11",
-  "file": "python/exudyn/FEM/CMS.py"
+  "dateResolved": "2026-12-14 01:56",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "`AddObjectFFRFreducedOrder(parametricStiffening=True)` checks the fitted stiffening as `FEMmodel.ComputeCampbellDiagram` does and refuses a `rotationAxis` other than 0, 1 or 2 with a message.",
+  "resolvedInVersion": "1.14.395"
 }

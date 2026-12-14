@@ -10453,3 +10453,44 @@ Done by a sub-agent in a worktree:
   the pages of drawingErrorMainThreadTest.py and raytracerUserFunctionErrorTest.py, whose watchdog change of 6563945b6
   had not been regenerated; suite --parallel 613 and 134 pass; pytest exit 0; checkAll (the known solver.py order).
 - In the main session: the finding "a new stiffnessMatrix does not clear modeBasis and the stiffening" raised as #4198 (RG1.9.40).
+
+<a id="rg1-9-30"></a>
+### RG1.9.30 — One check of the parametric stiffening data for the Campbell diagram and AddObjectFFRFreducedOrder (2026-12-14, #4162)
+
+Done by a sub-agent in a worktree:
+- Found: `FEMmodel.ComputeCampbellDiagram(reduced=True, parametricStiffening=True)` checked `fem.parametricStiffening`
+  in one condition of its own (empty, `basisColumns`, `rotationAxis` equal to its argument) with one message for all
+  three; `_ParametricStiffnessParameters` of `AddObjectFFRFreducedOrder` checked empty and `basisColumns` and took the
+  axis as `np.eye(3)[rotationAxis]` - a stored axis -1 (an edited or loaded dict) became z without a message, 3 an
+  `IndexError`.
+- Done: `stiffening._CheckParametricStiffening(parametricStiffening, numberOfModes, where, rotationAxis=None)` -
+  missing, another basis, an axis not 0, 1 or 2, and with `rotationAxis` given another axis, each with its own message
+  (the axis message names both axes); `_ParametricStiffnessParameters` and the Campbell diagram call it, so
+  `AddObjectFFRFreducedOrder` (and `mbs.CreateFFRFReducedOrderObject`) refuses what the diagram refuses.
+- Test: femParametricStiffeningTest.py (6) - `Refused` checks the message; the diagram of the matrices of another
+  axis names "belong to the rotationAxis 2, not to the rotationAxis 0"; with the stored axis -1 both
+  `AddObjectFFRFreducedOrder` and the diagram refuse with "have the rotationAxis -1, which is not 0, 1 or 2". Result
+  unchanged (26.83401866665956).
+- revisions.md 1.15, *Errors that say more*. The regeneration also brought the generated pages of
+  drawingErrorMainThreadTest.py and raytracerUserFunctionErrorTest.py up to their sources (left from the commit
+  6563945b6).
+
+<a id="rg1-9-31"></a>
+### RG1.9.31 — ComputeMassAndStiffnessMatrices(prestressState) without the linear stiffness it discards (2026-12-14, #4163)
+
+Done by a sub-agent in a worktree:
+- Found: with `prestressState`, `FEMmodel.ComputeMassAndStiffnessMatrices` assembled the mesh in a system of
+  `CreateSolidFEM`, called `ComputeLinearizedSystem` for M, K and D, and replaced K by the tangent of the
+  `MeshEvaluator`; the linear stiffness and the damping Jacobian were computed and thrown away.
+- Done: in that path only the mass matrix of the system, by `MainSolverStatic` (`InitializeSolver`,
+  `ComputeMassMatrix`, `GetSystemMassMatrix(sparse=True)`, with `DeactivateWritingOfSolvers` and the sparse solver
+  type, as `ComputeLinearizedSystem` does it); the path without `prestressState` unchanged.
+- Results identical: M and K bitwise equal to before (scipy CSR, same nnz, max difference 0.0) for a block of Hex8 and
+  of Tet10 with 3075, 19683 and 139587 coordinates at a non-zero prestress state. The test models with
+  `prestressState` (femMeshEvaluatorTest, femPrestressedStiffnessTest, femReducedCampbellTest,
+  femParametricStiffeningTest, ffrfRotorTwoDisksTest) pass with unchanged references.
+- Time (venvP312, the best of three calls): Tet10 block 80 x 8 x 8, 139587 coordinates, 3.12 s -> 1.21 s; Tet10
+  19683 coordinates 0.315 -> 0.165 s; Hex8 19683 coordinates 0.327 -> 0.191 s; the linear path (without
+  `prestressState`) took 3.1 s and 2.2 s for the large Tet10 mesh in the two runs (the machine was not idle), so the
+  numbers carry about 30 percent of noise, but the prestressed path is now faster than the linear one.
+- No entry in revisions.md (same results, only faster).

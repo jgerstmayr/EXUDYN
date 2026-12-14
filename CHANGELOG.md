@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 391 | 1.14.394 |
+| 1.14 | Parker | 393 | 1.14.396 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.396** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeMassAndStiffnessMatrices(prestressState) computes a linear stiffness it discards (#4163)
+  - description: From the cleanup review of RG16.16 (2026-12-13): with prestressState it assembles a system and calls ComputeLinearizedSystem for M and K, then replaces K by the tangent of the MeshEvaluator; only the mass matrix is needed there, which saves time on large meshes.
+  - **notes:** \`FEMmodel.ComputeMassAndStiffnessMatrices(prestressState=...)\` computes only the mass matrix of the system besides the tangent, 2.6 times faster for a Tet10 mesh of 140000 coordinates, with the same matrices.
+  - date resolved: **2026-12-14 01:56**, date raised: 2026-12-13
+- **1.14.395** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One check of the parametric stiffening data for the Campbell diagram and AddObjectFFRFreducedOrder (#4162)
+  - description: From the cleanup review of RG16.16 (2026-12-13): FEMmodel.ComputeCampbellDiagram checks basisColumns and rotationAxis itself, \_ParametricStiffnessParameters (AddObjectFFRFreducedOrder) only basisColumns; one helper with an optional axis check; a new refusal in AddObjectFFRFreducedOrder.
+  - **notes:** \`AddObjectFFRFreducedOrder(parametricStiffening=True)\` checks the fitted stiffening as \`FEMmodel.ComputeCampbellDiagram\` does and refuses a \`rotationAxis\` other than 0, 1 or 2 with a message.
+  - date resolved: **2026-12-14 01:56**, date raised: 2026-12-13
 - **1.14.394** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An internals page for the stiffening of reduced bodies, FEMredesign.md section 5 reduced to what is open (#4165)
   - description: From the cleanup review of RG16.16 (2026-12-13): stiffening.py, the stiffening terms and the Jacobian of ObjectFFRFreducedOrder in C++, the reduced Campbell diagram, the parametric models, inside; the design note has largely served for tier 3, section 5 keeps only the open points (P9 accelerations, R4 test variants).
   - **notes:** The developer documentation has an internals page on the stiffening of rotating reduced bodies: the geometric and the parametric stiffening, from the FEMmodel to the force and Jacobian of ObjectFFRFreducedOrder and the reduced Campbell diagram.

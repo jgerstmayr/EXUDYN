@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.394.dev1
+- Exudyn version = 1.14.396.dev1
 - last change = 2026-12-14
 - Number of issues = 4199
-- Number of resolved issues = 4147 (394 in current version)
+- Number of resolved issues = 4149 (396 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12684,12 +12684,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-13
 - `DOCU` `LOW EFF` `raised by: Claude-JG` FEM texts: the unused verbose of the Ansys node readers, the Args of GetNodesOnCylinder and GetNodesOnCircle, the APDL note of ReadMatrixFromAnsysMMF, the count of spurious Hex20 modes (#4173)
   - description: Found in RG1.9.28 and the cleanup review of RG15 (2026-12-13): the verbose argument of ReadNodalCoordinatesFromAnsysTxt and FEMmodel.ReadNodalCoordinatesFromAnsys has no effect (documented as not used: remove or deprecate it); GetNodesOnCylinder and GetNodesOnCircle have no Args; the APDL note of ReadMatrixFromAnsysMMF is one run-on line on the generated page; the item page of ObjectSolidElement says Hex20 with its default rule keeps three to five spurious modes in a row, internals/solidTetrahedra.md 2 to 5 - settle by the log of RG15.8.15.
-  - date raised: 2026-12-13
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeMassAndStiffnessMatrices(prestressState) computes a linear stiffness it discards (#4163)
-  - description: From the cleanup review of RG16.16 (2026-12-13): with prestressState it assembles a system and calls ComputeLinearizedSystem for M and K, then replaces K by the tangent of the MeshEvaluator; only the mass matrix is needed there, which saves time on large meshes.
-  - date raised: 2026-12-13
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` One check of the parametric stiffening data for the Campbell diagram and AddObjectFFRFreducedOrder (#4162)
-  - description: From the cleanup review of RG16.16 (2026-12-13): FEMmodel.ComputeCampbellDiagram checks basisColumns and rotationAxis itself, \_ParametricStiffnessParameters (AddObjectFFRFreducedOrder) only basisColumns; one helper with an optional axis check; a new refusal in AddObjectFFRFreducedOrder.
   - date raised: 2026-12-13
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ngsolveInterface.py: the duplicated material code, the swallowed kwargs of ImportMeshFromNGsolve, GetNodesOfNGsolveBoundary, SecondOrder called twice (#4158)
   - description: From the cleanup review of RG15.7 (2026-12-13): the materials-to-CoefficientFunction block twice (about lines 133 and 402), the Lame formula four times, Strain2Stress three times; ImportMeshFromNGsolve takes undocumented \*\*kwargs that swallow misspelled arguments (removal needs a deprecation); GetNodesOfNGsolveBoundary is public, unused and duplicates the loop of CreateNGsolveBoundaryNodeSets (deprecate); CreateNonlinearFEMObjectGenericODE2NGsolve calls mesh.ngmesh.SecondOrder() itself and again through ImportMeshFromNGsolve (check whether harmless). Testable only with NGsolve (venvP314).
