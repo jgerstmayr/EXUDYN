@@ -23,7 +23,6 @@ import numpy as np
 from scipy.linalg import block_diag
 from enum import Enum
 from .misc import _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
-from .ngsolveInterface import _KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
 from .stiffening import _GeometricStiffnessMatrices, _ParametricStiffnessParameters, _CheckParametricStiffening
 
@@ -611,19 +610,6 @@ class ObjectFFRFreducedOrderInterface:
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def _SolidMaterialOf(material, functionName):
-    """the material item dict of MeshNodalOutputs: a material item or its dict as it is, a KirchhoffMaterial or a
-    dict of density, youngsModulus and poissonsRatio as MaterialSolidBasic"""
-    if isinstance(material, _KirchhoffMaterial):
-        if material.useMaterials:
-            raise ValueError(functionName + ': a KirchhoffMaterial of NGsolve regions is not supported; store the materials '
-                             'per element set with SetMaterial and give material=None')
-        return dict(eii.MaterialSolidBasic(youngsModulus=material.youngsModulus, poissonsRatio=material.poissonsRatio,
-                                           density=material.density))
-    if isinstance(material, dict) and 'materialType' not in material:
-        return dict(eii.MaterialSolidBasic(**{key: material[key] for key in ['youngsModulus', 'poissonsRatio', 'density'] if key in material}))
-    return material
-
 def _PositivelyOrientedTets(nodes, elements):
     """the Tet4 or Tet10 elements with the corners positively oriented, as MeshNodalOutputs needs them: a negatively
     oriented element (as NETGEN orders them, and the meshes stored from it) with its corners 1 and 2 swapped and its
@@ -2150,6 +2136,7 @@ class _CMSMixin:
             Voigt components xx, yy, zz, yz, xz, xy of mode j in the columns 6j to 6j+5) and 'outputVariableType'
         """
         from .linearAlgebra import _CheckBackend
+        from .nonlinear import _SolidMaterialOf
         where = 'FEMmodel.ComputePostProcessingModes'
         if str(outputVariableType) not in ('OutputVariableType.StressLocal', 'OutputVariableType.StrainLocal'):
             raise ValueError(where + ': outputVariableType must be StressLocal or StrainLocal')

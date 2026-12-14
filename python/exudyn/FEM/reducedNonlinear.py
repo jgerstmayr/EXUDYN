@@ -524,7 +524,7 @@ class _ReducedNonlinearMixin:
             ev = MeshEvaluator(fem)
             fr = ev.ProjectedElementForces(Psi, q, ecsw['elementNumbers']) @ ecsw['weights'] #the hyper-reduced force at q
         """
-        from .CMS import _SolidMaterialOf
+        from .nonlinear import _SolidMaterialOf
         where = 'FEMmodel.TrainECSW'
         Psi = self._ModeBasisMatrix('TrainECSW')
         (n, m) = Psi.shape

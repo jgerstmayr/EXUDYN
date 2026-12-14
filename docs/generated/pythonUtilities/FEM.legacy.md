@@ -60,7 +60,7 @@ functions are those of FEMmodel. The file is removed with the class.
 (sec-fem-feminterface(femmodel)-convertelementslists2numpy)=
 ### Class function: ConvertElementsLists2Numpy
 
-[`ConvertElementsLists2Numpy(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L86)
+[`ConvertElementsLists2Numpy(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L87)
 
 - **class function description**: the element lists of lists as numpy arrays, used internally
 
@@ -68,7 +68,7 @@ functions are those of FEMmodel. The file is removed with the class.
 (sec-fem-feminterface(femmodel)-convertsurfacelists2numpy)=
 ### Class function: ConvertSurfaceLists2Numpy
 
-[`ConvertSurfaceLists2Numpy(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L90)
+[`ConvertSurfaceLists2Numpy(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L91)
 
 - **class function description**: the surface lists of lists as numpy arrays, used internally
 
@@ -76,7 +76,7 @@ functions are those of FEMmodel. The file is removed with the class.
 (sec-fem-feminterface(femmodel)-numpyarray2listoflists)=
 ### Class function: NumpyArray2ListOfLists
 
-[`NumpyArray2ListOfLists(self, matrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L94)
+[`NumpyArray2ListOfLists(self, matrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L95)
 
 - **class function description**: a numpy array as a list of lists, used internally
 
@@ -84,7 +84,7 @@ functions are those of FEMmodel. The file is removed with the class.
 (sec-fem-feminterface(femmodel)-computeeigenmodesngsolve)=
 ### Class function: ComputeEigenmodesNGsolve
 
-[`ComputeEigenmodesNGsolve(self, bfM, bfK, nModes, maxEigensolveIterations = 40, excludeRigidBodyModes = 0, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L98)
+[`ComputeEigenmodesNGsolve(self, bfM, bfK, nModes, maxEigensolveIterations = 40, excludeRigidBodyModes = 0, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L99)
 
 - **class function description**: FEMmodel.ComputeEigenmodes(nModes, excludeRigidBodyModes, backend='ngsolve'); bfM, bfK and maxEigensolveIterations are not used
 
@@ -92,7 +92,7 @@ functions are those of FEMmodel. The file is removed with the class.
 (sec-fem-feminterface(femmodel)-computehurtycraigbamptonmodesngsolve)=
 ### Class function: ComputeHurtyCraigBamptonModesNGsolve
 
-[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, boundaryNodesList, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L104)
+[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, boundaryNodesList, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L105)
 
 - **class function description**: FEMmodel.ComputeHurtyCraigBamptonModes(boundaryNodesList, nEigenModes, backend='ngsolve') with rigid (RBE2) interfaces, the node lists boundaryNodesList; bfM, bfK and maxEigensolveIterations are not used
 
