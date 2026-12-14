@@ -1455,7 +1455,7 @@ const LegacyGLBackend::MeshDisplayLists& LegacyGLBackend::MeshListsOf(const GLIn
 	{
 		for (Index i = 0; i < 3; i++)
 		{
-			SetGLColor(trig.colors[i]);
+			if (!instance.mesh->uniformColor) { SetGLColor(trig.colors[i]); } //a unit mesh: the color of the instance, set by DrawInstances
 			glNormal3fv(trig.normals[i].GetDataPointer());
 			glVertex3fv(trig.points[i].GetDataPointer());
 		}
@@ -1518,6 +1518,8 @@ void LegacyGLBackend::DrawInstances(const GraphicsData* data, bool edges)
 		{
 			glTranslatef(instance.position[0], instance.position[1], instance.position[2]);
 		}
+		if (instance.applyScale) { glScalef(instance.scale[0], instance.scale[1], instance.scale[2]); } //GL_NORMALIZE is on: the normals follow
+		if (instance.applyColor && !edges) { SetGLColor(instance.color); }
 		glCallList(edges ? lists.edges : lists.faces);
 		glPopMatrix();
 	}

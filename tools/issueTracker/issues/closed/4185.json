@@ -2,10 +2,14 @@
   "number": 4185,
   "title": "Unit meshes for the small shapes of nodes, markers, joints and loads, by measurement",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "MEDIUM",
   "description": "Cylinders, cones, spheres and cubes of nodes, markers, joints and loads as instances of shared unit meshes with a scaling transformation instead of a tessellation in every update; done only if the measurement shows a gain. docs/dev/design/rendererRefactoring.md section 6 step 9. Plan step revision1.15 step RG27.9.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 17:39",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The cylinders, cones and cubes of nodes, markers, joints and loads are drawn as scaled instances of shared unit meshes instead of a tessellation per item and update; the shapes are the same to round-off, a frame with many of them draws faster (2000 bodies with all items as solids: 117 to 66 ms)",
+  "resolvedInVersion": "1.14.426"
 }

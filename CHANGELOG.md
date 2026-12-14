@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 422 | 1.14.425 |
+| 1.14 | Parker | 423 | 1.14.426 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.426** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Unit meshes for the small shapes of nodes, markers, joints and loads, by measurement (#4185)
+  - description: Cylinders, cones, spheres and cubes of nodes, markers, joints and loads as instances of shared unit meshes with a scaling transformation instead of a tessellation in every update; done only if the measurement shows a gain. docs/dev/design/rendererRefactoring.md section 6 step 9. Plan step revision1.15 step RG27.9.
+  - **notes:** The cylinders, cones and cubes of nodes, markers, joints and loads are drawn as scaled instances of shared unit meshes instead of a tessellation per item and update; the shapes are the same to round-off, a frame with many of them draws faster (2000 bodies with all items as solids: 117 to 66 ms)
+  - date resolved: **2026-12-14 17:39**, date raised: 2026-12-14
 - **1.14.425** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A graphicsDataUserFunction limits the graphics updates of a real-time simulation to about 3 per second (#4208)
   - description: Measured with tmp/graphicsPerformance/frankaGraphicsPerformance.py (10 Franka robots as kinematic trees, 420000 triangles, realtime.active, graphicsUpdateInterval 1e-4, multi-threaded renderer, hidden window): the ObjectGround with a graphicsDataUserFunction that returns \[\] is called 3 times per second, while the renderer draws 60 frames per second (SC.renderer.GetRenderCount) and, without the user function, 760 frames per second with the mesh instances of \#4179 (10 per second with the copies of before). So every build with a user function costs about 300 ms: VisualizationSystem::UpdateGraphicsData sets postProcessData-\>requestUserFunctionDrawing and waits in 2 ms steps for the main thread to evaluate the function (ProcessUserFunctionDrawing), which the solver serves only at a few points of its loop and not in its realtime wait (CSolverBase.cpp, realtime.active) - the cause is presumed, not verified. Expected: a build per frame, delayed by the cost of the Python function only. Found while measuring revision1.15 step RG27.4; belongs to the thread handshakes of RG27.8.
   - **notes:** A graphics user function is evaluated once per frame of the multi-threaded renderer: the render thread waits on a condition variable that the main thread notifies when it has computed the user function drawings, instead of sleeping in steps of 2 ms, which the Windows timer rounded to 15.6 ms per build (32 builds per second at most; the 3 per second of the benchmark came from its shadows, which draw the flattened meshes). Test test\_rendererUserFunctionHandshake.py.

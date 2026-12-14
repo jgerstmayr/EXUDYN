@@ -191,11 +191,12 @@ public:
 	Index meshID;								//!< process-unique; the renderers key their display lists by it
 	bool transient;								//!< built for one update (a graphics user function): drawn as a copy, never as an instance
 	bool counted;								//!< in numberOfMeshes; not the shared empty mesh
+	bool uniformColor;							//!< the triangles carry no color of their own: every instance gives its color (the unit meshes of the small shapes, #4185)
 
 	static inline std::atomic<Index> nextMeshID{ 1 };
 	static inline std::atomic<Index> numberOfMeshes{ 0 };	//!< the meshes alive, for tests
 
-	explicit GraphicsMesh(bool counted = true) : meshID(nextMeshID++), transient(false), counted(counted) { if (counted) { numberOfMeshes++; } }
+	explicit GraphicsMesh(bool counted = true) : meshID(nextMeshID++), transient(false), counted(counted), uniformColor(false) { if (counted) { numberOfMeshes++; } }
 	GraphicsMesh(const GraphicsMesh&) = delete;
 	GraphicsMesh& operator=(const GraphicsMesh&) = delete;
 	~GraphicsMesh() { if (counted) { numberOfMeshes--; } }
@@ -219,7 +220,8 @@ public:
 };
 
 //! a body drawn by a reference to its mesh (#4179): the plain triangles of the mesh in body coordinates and the
-//! transformation to global coordinates; the other primitives of the mesh are copied into the arrays, as before
+//! transformation to global coordinates; the other primitives of the mesh are copied into the arrays, as before.
+//! A small shape - a cylinder, a cone, a cube - is an instance of a shared unit mesh with a scaling and its color (#4185)
 class GLInstance
 {
 public:
@@ -227,7 +229,11 @@ public:
 	std::shared_ptr<const GraphicsMesh> mesh;	//!< kept alive by the instance while a frame draws it
 	Matrix3DF rotation;							//!< body to global
 	Float3 position;
+	Float3 scale;								//!< applied before the rotation; the normals by its inverse, normalized
+	Float4 color;								//!< the color of all vertices, if applyColor
 	bool applyRotation;							//!< false: rotation is the identity
+	bool applyScale;							//!< false: scale is 1
+	bool applyColor;							//!< true: color replaces the colors of the mesh
 	Index trianglesBefore;						//!< the number of glTriangles when the instance was added: the place of its triangles in the order of the items
 	Index flattenedOffset;						//!< the start of its triangles in instanceTriangles, once flattened
 };
@@ -267,6 +273,7 @@ public:
 	std::vector<GLInstance> glInstances;
 	ResizableArray<GLTriangle> instanceTriangles;	//!< the triangles of glInstances, moved to the bodies, each instance at its flattenedOffset
 	bool instancesFlattened;						//!< instanceTriangles are those of glInstances
+	bool acceptsInstances;							//!< the primitives may draw the small shapes as instances (#4185): true for the build of a system, whose readers know glInstances; false for an overlay or a temporary data, read as triangles only
 
 private:
 	mutable std::atomic_flag lock;			//!< held by the builder while it fills the data, and by a renderer while it re-splits
@@ -293,6 +300,7 @@ public:
 		splitFaceEdges = false;
 		splitMeshEdges = false;
 		instancesFlattened = false;
+		acceptsInstances = false;
 		readers = 0;
 		ClearLock();
 	}
@@ -426,10 +434,26 @@ public:
 		instance.mesh = mesh;
 		instance.position = position;
 		instance.rotation = rotation;
+		instance.scale = Float3({ 1.f, 1.f, 1.f });
+		instance.color = Float4({ 1.f, 1.f, 1.f, 1.f });
 		instance.applyRotation = applyRotation;
+		instance.applyScale = false;
+		instance.applyColor = false;
 		instance.trianglesBefore = glTriangles.NumberOfItems();
 		instance.flattenedOffset = 0;
 		glInstances.push_back(instance);
+	}
+
+	//! a shape as an instance of a unit mesh (#4185): scaled, rotated, moved and colored
+	void AddInstance(const std::shared_ptr<const GraphicsMesh>& mesh, const Float3& position, const Matrix3DF& rotation,
+		bool applyRotation, const Float3& scale, const Float4& color, Index itemID)
+	{
+		AddInstance(mesh, position, rotation, applyRotation, itemID);
+		GLInstance& instance = glInstances.back();
+		instance.scale = scale;
+		instance.color = color;
+		instance.applyScale = true;
+		instance.applyColor = true;
 	}
 
 	//! the number of triangles of the instances
@@ -519,8 +543,10 @@ public:
 			{
 				for (const Float3& point : item.points)
 				{
-					if (instance.applyRotation) { EXUmath::RigidBodyTransformation(instance.rotation, instance.position, point, p); }
-					else { p = point + instance.position; }
+					Float3 q = point;
+					if (instance.applyScale) { for (Index k = 0; k < 3; k++) { q[k] *= instance.scale[k]; } }
+					if (instance.applyRotation) { EXUmath::RigidBodyTransformation(instance.rotation, instance.position, q, p); }
+					else { p = q + instance.position; }
 					box.Add(Transform(p));
 				}
 			}

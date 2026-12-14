@@ -1535,6 +1535,11 @@ renderer that cannot start - no OpenGL context, no window - raises an Exudyn err
 multi-threaded renderer, a graphics user function is evaluated once per frame: the render thread no longer loses a
 timer tick (15.6 ms on Windows) per frame waiting for it (#4208).
 
+**The small shapes are instances of shared unit meshes** (#4185): a cylinder, a cone or a cube drawn for a node, a
+marker, a joint or a load is one scaled instance of a unit cylinder, cone or cube that the renderer keeps for the
+process, instead of a mesh tessellated for every item in every update. The shapes are the same to round-off; a frame
+with many such shapes draws faster.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

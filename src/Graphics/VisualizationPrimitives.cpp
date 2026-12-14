@@ -21,6 +21,8 @@
 #include "Graphics/VisualizationSystemContainer.h"
 #include "Graphics/VisualizationPrimitives.h"
 #include "Main/Experimental.h" //pySpecial.renderer.useMeshInstances (#4179)
+#include <map>
+#include <mutex>
 extern PySpecial pySpecial;
 
 #include <stdio.h>
@@ -987,8 +989,7 @@ namespace EXUvis {
 			for (GLInstance& instance : graphicsData.glInstances)
 			{
 				instance.flattenedOffset = graphicsData.instanceTriangles.NumberOfItems();
-				AppendMovedTriangles(instance.mesh->glTriangles, graphicsData.instanceTriangles, instance.applyRotation,
-					instance.position, instance.rotation, instance.itemID);
+				for (const GLTriangle& trig : instance.mesh->glTriangles) { graphicsData.instanceTriangles.Append(MovedTriangle(trig, instance)); }
 			}
 			graphicsData.instancesFlattened = true;
 		}
@@ -1285,6 +1286,85 @@ namespace EXUvis {
 	//! if lastFace=true, a closing face is drawn in case of limited angle; 
 	//! cutPlain=true: a plain cut through cylinder is made; false: draw the cake shape ...
 	//! innerRadius: if > 0, then this is a cylinder with a hole
+	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//the shared unit meshes of the small shapes (#4185): a cylinder and a cone along z with the radius 1 and the length 1,
+	//the cube of side 1 about the origin, built by the tessellation below the first time a tiling is asked for and kept
+	//for the process (their display lists are keyed by the mesh); a shape is an instance of its unit mesh with the
+	//scaling, the rotation and the color of the shape - nothing is tessellated or copied in an update. The rotation
+	//takes the basis of ComputeOrthogonalBasisVectors(z) to the basis of the axis of the shape, so the triangles are those
+	//of the direct tessellation to round-off
+	static std::mutex unitMeshMutex;
+	static std::map<Index, std::shared_ptr<const GraphicsMesh>> unitCylinders;
+	static std::map<Index, std::shared_ptr<const GraphicsMesh>> unitCones;
+	static std::shared_ptr<const GraphicsMesh> unitCube;
+	static const Vector3D unitAxis({ 0., 0., 1. });
+	static const Float4 unitColor({ 1.f, 1.f, 1.f, 1.f });
+
+	//! the unit meshes are used: the switch, and only for a data whose readers know the instances (the build of a
+	//! system; not an overlay or the temporary data of BuildUnitMesh, read as triangles only)
+	static bool UseUnitMeshes(const GraphicsData& graphicsData) { return pySpecial.renderer.useMeshInstances && graphicsData.acceptsInstances; }
+
+	//! a unit mesh from the tessellation draw(graphicsData), under the mutex
+	static std::shared_ptr<const GraphicsMesh> BuildUnitMesh(const std::function<void(GraphicsData&)>& draw)
+	{
+		GraphicsData data; //accepts no instances: the tessellation itself
+		draw(data);
+		std::shared_ptr<GraphicsMesh> mesh = std::make_shared<GraphicsMesh>(false); //not counted: numberOfMeshes counts the meshes of the items, as for the shared empty mesh
+		mesh->glTriangles = data.glTriangles;
+		mesh->uniformColor = true;
+		return mesh;
+	}
+
+	static std::shared_ptr<const GraphicsMesh> UnitCylinderMesh(Index nTiles)
+	{
+		std::lock_guard<std::mutex> lock(unitMeshMutex);
+		std::shared_ptr<const GraphicsMesh>& mesh = unitCylinders[nTiles];
+		if (!mesh) { mesh = BuildUnitMesh([nTiles](GraphicsData& data) { DrawCylinder(Vector3D(0.), unitAxis, 1., unitColor, data, 0, nTiles); }); }
+		return mesh;
+	}
+
+	static std::shared_ptr<const GraphicsMesh> UnitConeMesh(Index nTiles)
+	{
+		std::lock_guard<std::mutex> lock(unitMeshMutex);
+		std::shared_ptr<const GraphicsMesh>& mesh = unitCones[nTiles];
+		if (!mesh) { mesh = BuildUnitMesh([nTiles](GraphicsData& data) { DrawCone(Vector3D(0.), unitAxis, 1., unitColor, data, 0, nTiles); }); }
+		return mesh;
+	}
+
+	static std::shared_ptr<const GraphicsMesh> UnitCubeMesh()
+	{
+		std::lock_guard<std::mutex> lock(unitMeshMutex);
+		if (!unitCube) { unitCube = BuildUnitMesh([](GraphicsData& data) { DrawOrthoCube(Vector3D(0.), Vector3D(1.), unitColor, data, 0); }); }
+		return unitCube;
+	}
+
+	//! the rotation that takes the unit shape along z, tessellated in the basis of ComputeOrthogonalBasisVectors(z), to
+	//! the axis vAxis and its basis
+	static Matrix3DF UnitShapeRotation(const Vector3D& vAxis)
+	{
+		Vector3D axis = vAxis;
+		axis.Normalize();
+		Vector3D n1, n2, u1, u2;
+		EXUmath::ComputeOrthogonalBasisVectors(vAxis, n1, n2, false);
+		EXUmath::ComputeOrthogonalBasisVectors(unitAxis, u1, u2, true);
+		const Vector3D* shape[3] = { &n1, &n2, &axis }; //the columns of the basis of the shape
+		const Vector3D* unit[3] = { &u1, &u2, &unitAxis }; //of the unit shape
+		Matrix3DF rotation(3, 3); //shape * unit^T
+		for (Index i = 0; i < 3; i++)
+		{
+			for (Index j = 0; j < 3; j++)
+			{
+				Real value = 0.;
+				for (Index k = 0; k < 3; k++) { value += (*shape[k])[i] * (*unit[k])[j]; }
+				rotation(i, j) = (float)value;
+			}
+		}
+		return rotation;
+	}
+
+	inline Float3 ToFloat3(const Vector3D& v) { return Float3({ (float)v[0], (float)v[1], (float)v[2] }); }
+	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
 	void DrawCylinder(const Vector3D& pAxis0, const Vector3D& vAxis, Real radius, const Float4& color, GraphicsData& graphicsData, Index itemID,
 		Index nTiles, Real innerRadius, Vector2D angleRange, bool lastFace, bool cutPlain, bool drawSmooth, Real radiusEnd)
 	{
@@ -1292,6 +1372,14 @@ namespace EXUvis {
 		if (radius <= 0.) { return; } //just a line
 		if (radiusEnd < 0.) { radiusEnd = radius; } //a cylinder; else a truncated cone with radiusEnd at pAxis0+vAxis
 		if (vAxis.GetL2NormSquared() == 0.) { return; } //too short
+
+		//a plain smooth cylinder as an instance of the unit cylinder (#4185)
+		if (UseUnitMeshes(graphicsData) && innerRadius == 0. && radiusEnd == radius && drawSmooth && angleRange[0] == 0. && angleRange[1] == 2. * EXUstd::pi)
+		{
+			graphicsData.AddInstance(UnitCylinderMesh(nTiles), ToFloat3(pAxis0), UnitShapeRotation(vAxis), true,
+				Float3({ (float)radius, (float)radius, (float)vAxis.GetL2Norm() }), color, itemID);
+			return;
+		}
 
 		//create points at left and right face
 		//points0 = copy.deepcopy(pAxis) #[pAxis[0], pAxis[1], pAxis[2]] #avoid change of pAxis
@@ -1589,7 +1677,11 @@ namespace EXUvis {
 			graphicsData.AddLine(pc[3], pc[7], color, color, itemID);
 		}
 
-		if (showFaces)
+		if (showFaces && UseUnitMeshes(graphicsData)) //the faces as an instance of the unit cube (#4185)
+		{
+			graphicsData.AddInstance(UnitCubeMesh(), ToFloat3(midPoint), Matrix3DF(3, 3, 0.f), false, ToFloat3(size), color, itemID);
+		}
+		else if (showFaces)
 		{
 			//sketch of cube: (z goes upwards from node 1 to node 5)
 			// bottom :         top:
@@ -1641,6 +1733,14 @@ namespace EXUvis {
 		if (radius <= 0.) { return; } //just a line
 		Real axisLength = vAxis.GetL2Norm();
 		if (axisLength == 0.) { return; } //too short
+
+		//a smooth cone as an instance of the unit cone (#4185)
+		if (UseUnitMeshes(graphicsData) && drawSmooth)
+		{
+			graphicsData.AddInstance(UnitConeMesh(nTiles), ToFloat3(pAxis0), UnitShapeRotation(vAxis), true,
+				Float3({ (float)radius, (float)radius, (float)axisLength }), color, itemID);
+			return;
+		}
 
 		//create points at left and right face
 		//points0 = copy.deepcopy(pAxis) #[pAxis[0], pAxis[1], pAxis[2]] #avoid change of pAxis

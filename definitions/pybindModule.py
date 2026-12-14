@@ -437,7 +437,7 @@ pb.DefDataAccess('special.userInterface.hiddenRenderWindow','if True, SC.rendere
 
 pb.DefDataAccess('special.renderer','experimental switches of the renderer; not intended for regular users; for available features, see the C++ code class PySpecialRenderer',
                         dataType='SpecialRenderer', isTopLevel = True)
-pb.DefDataAccess('special.renderer.useMeshInstances','if True, rigid bodies, mass points, ground objects and the links of kinematic trees are drawn as instances of their meshes: the triangles of a body are kept in body coordinates and the OpenGL renderer draws them from a display list with the transformation of the body; False copies and transforms every triangle in every update, as before - the same images, for comparison; default=True',
+pb.DefDataAccess('special.renderer.useMeshInstances','if True, rigid bodies, mass points, ground objects and the links of kinematic trees are drawn as instances of their meshes: the triangles of a body are kept in body coordinates and the OpenGL renderer draws them from a display list with the transformation of the body; the cylinders, cones and cubes of nodes, markers, joints, loads and connectors are instances of shared unit meshes with a scaling; False tessellates the shapes and copies and transforms every triangle in every update, as before - the same images, for comparison; default=True',
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.renderer.numberOfMeshes','the meshes of body graphics alive in the process; a new graphicsData of an item is a new mesh, the old one lives until the last frame that drew it is gone; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)

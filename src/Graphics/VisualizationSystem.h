@@ -53,6 +53,7 @@ private:
 	//accessible through mainSytemUF: VisualizationSettings* visualizationSettingsUF; //!< REMOVE: set when setting postProcessData->requestUserFunctionDrawing; this is a temporary access to visualizationSettings for user functions
 
 public:
+	VisualizationSystem() { graphicsData.acceptsInstances = true; graphicsDataShown.acceptsInstances = true; } //the renderers read the instances of the build (#4179, #4185)
 	virtual ~VisualizationSystem() {}	//added for correct deletion of derived classes
 
 	//! systemHasChanged is used to signal GLFWclient to compute new maxSceneSize and center

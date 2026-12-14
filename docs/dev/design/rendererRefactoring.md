@@ -21,6 +21,7 @@ plugs into the interface built here. Sources (2026-12-13):
 | step 6 of section 6 | built: `OverlayGraphics` (`OverlayGraphics.h`: rectangles, lines, texts and images of the `TextureStore` in pixels of the window) replaces `ScopePlot::Graphics` for the scopes and the controls and holds the icon bar, which `IconBarBuild` lays out from the same code as before; one `DrawOverlay` of the service draws the three in the pixel projection; `OverlayBuilder` (`OverlayBuilder.h/.cpp`, a namespace) holds the static overlay (`GetGraphicsDataStatic`, `AddRuler`, `ItemColorBarData`) and `SensorTraceLines`, moved out of `Raytracing.cpp` unchanged - no visible change, the same images, 4.3 says what stayed | RG27.6 closed |
 | step 7 of section 6 | built: the interface `RenderBackend` (`RenderBackend.h`: `Initialize`, `RenderView`, `Shutdown`), `LegacyGLBackend` (`LegacyGLBackend.cpp`: the scene, the static overlay, the fonts, the display lists, the scene textures, the selection buffer and `DrawOverlay`, moved out of `RendererService` with their members and not rewritten), `RaytraceBackend` (`RaytraceBackend.cpp`: the raytracer's frame shown by `ViewWindow::PresentImage`, a texture per view refilled with `glTexSubImage2D`), the raytracer without GL and GLFW calls (`LastImage`, `keepWindowAlive`); `Render` chooses the backend by `camera.useRaytracer` - no visible change, the same images, 4.4 says what stayed | RG27.7 closed |
 | step 8 of section 6 | built: the settings snapshot of the service (`SnapshotSettings` before every pass of the loop, `ChangeSettings` and `ChangeViewSettings` for the writes of the renderer), the builds and the raytracer take the settings they read, `std::recursive_mutex` per view (`GetRenderStateMutex`) held for a frame, a zoom, an input action and by the Python thread for the state functions, the flags of `PostProcessData` atomic, a `Raytracer` per `RaytraceBackend` and the global one for the Python thread, no `exit()`, the user-function handshake by a condition variable (#4208: one build per frame) - no visible change, the same images, 4.5 says what stayed | RG27.8 closed |
+| step 9 of section 6 | built: the plain cylinders, the smooth cones and the cubes of the primitives as instances of shared unit meshes (`EXUvis::UnitCylinderMesh`, `UnitConeMesh`, `UnitCubeMesh` in `VisualizationPrimitives.cpp`, built once per process by the tessellation itself), `GLInstance` with a scale and a color (3.1), `glScalef` and the color of the instance in the legacy drawing (3.6); the measurement in 3.6: a frame of 2000 bodies with nodes, markers, joints and loads 117 → 66 ms, the build unchanged; the images identical | RG27.9 closed |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
@@ -104,6 +105,9 @@ public:
 	Matrix3DF rotation;                 //!< body to global
 	Float3 position;
 	bool applyRotation;                 //!< false for a translation only (mass points)
+	Float3 scale;                       //!< applied before the rotation (step 9: the unit meshes of the small shapes)
+	Float4 color;                       //!< the color of all vertices, if applyColor (step 9)
+	bool applyScale, applyColor;
 	Index trianglesBefore;              //!< the triangles of glTriangles added before this instance: the order of the items
 	Index flattenedOffset;              //!< where its triangles start in instanceTriangles, once flattened
 };
@@ -113,7 +117,19 @@ std::vector<GLInstance> glInstances;     //!< member of GraphicsData
 An instance covers the plain triangles (`glTriangles`) of the mesh, the large part of every body; the lines, spheres,
 circles, texts, 6-node triangles and textured triangles of a body are copied and transformed as before (few, and
 drawn by other code paths). A mesh built by a `graphicsDataUserFunction` is `transient` and is copied, not instanced:
-it changes every update. A color override and flags were not needed: the contour colors take the copying path.
+it changes every update. The contour colors take the copying path. The scale and the color serve the small shapes of step 9: a plain
+cylinder, a smooth cone or a cube of the primitives (`EXUvis::DrawCylinder`, `DrawCone`, `DrawOrthoCube`) is one
+instance of a unit mesh shared by the process - a cylinder or cone of unit radius and length per tile count, the
+unit cube - with the scale (radius, radius, length), the rotation that takes the z axis into the axis of the
+shape, and the color of the shape; the mesh is `uniformColor`, its triangles carry no color of their own. The
+flattening (`MovedTriangle`) scales the points, transforms the normals by the inverse scale and normalizes them,
+and writes the color. The shapes become instances only in a `GraphicsData` that `acceptsInstances` - the two of a
+`VisualizationSystem`, whose readers know `glInstances`; the overlays of the OpenGL client and of the raytracer
+and the temporary data are read as triangles only and get the tessellation (the coordinate-system arrows of the
+raytraced overlay vanished before this flag). The unit meshes are built by the tessellation itself into a temporary
+`GraphicsData`, are not counted in `numberOfMeshes`, and give the same triangles as the direct tessellation to
+round-off. A cylinder with an inner radius, a changing radius
+or a part of the circumference, a flat-shaded cone, and the edges of a cube stay with the tessellation.
 
 Who emits instances, and who stays with primitives:
 
@@ -124,7 +140,7 @@ Who emits instances, and who stays with primitives:
 | `ObjectKinematicTree` | `AddBodyGraphicsData` per link | one instance per link |
 | contour colors on rigid bodies (`contour.rigidBodiesColored`) | `AddBodyGraphicsDataColored` | unchanged: the colors depend on the state |
 | `ObjectUserBody` (`AddBodyGraphicsDataMapped`) and every `graphicsDataUserFunction` | per update from Python | unchanged (a new mesh per update gains nothing) |
-| flexible bodies, beams, shells, solids, FFRF, nodes, markers, loads, sensors, connectors, contact | primitives | unchanged in this group; unit meshes for the tessellated cylinders, cones and spheres of nodes, markers and joints are a later step (section 6, step 9) |
+| flexible bodies, beams, shells, solids, FFRF, nodes, markers, loads, sensors, connectors, contact | primitives | the primitives stay; the plain cylinders, smooth cones and cubes they draw are instances of unit meshes (step 9) |
 
 ### 3.2 Meshes: `GraphicsMesh` and the `MeshStore`
 
@@ -188,6 +204,13 @@ would be larger and move the view).
   frame deletes the lists of the meshes that died, `DeleteGLlists` all of them when the renderer stops.
 - Per instance (`DrawInstances`): `glPushMatrix`, `glMultMatrixf` with the rotation and position (or `glTranslatef`),
   `glCallList`, `glPopMatrix`. Normals: the transformation is a rotation, so `GL_NORMALIZE` (already on) is enough.
+- The small shapes of step 9: `glScalef` with the scale of the instance before the list is called (`GL_NORMALIZE`
+  takes care of the normals), the color of the instance set once before the list, and the list of a `uniformColor`
+  mesh sets no color per vertex. Measured (`tmp/rg279/smallShapes.py`, 2000 rigid bodies with revolute joints and
+  forces, nodes, markers, joints and loads drawn as solids, 960 000 triangles): a frame 117 → 66 ms with the
+  instances (the flattened path varies between 117 and 183 ms from run to run), `GetGraphicsData` 84 → 89 ms: the
+  build gains nothing, as the tessellation of a shape was already cheap next to the conversion. The joints alone
+  (384 000 triangles) stay at the 50 ms of the immediate-mode drawing, the loads alone at the floor of the window.
 - The selection highlight, transparency (`facesTransparent` of the view), depth sorting, shadows, clipping, the drawn
   normals and `GL_SELECT` take the flattened path of section 3.3 for all instances of the system - exactly the drawing
   of today. The fast path covers the common case: opaque bodies without shadows.

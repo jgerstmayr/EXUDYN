@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.425.dev1
+- Exudyn version = 1.14.426.dev1
 - last change = 2026-12-14
 - Number of issues = 4209
-- Number of resolved issues = 4178 (425 in current version)
+- Number of resolved issues = 4179 (426 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12645,9 +12645,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `DOCU` `LOW EFF` `raised by: Claude-JG` Cleanup review of the renderer refactoring, useMeshInstances removed, an internals page of the renderer (#4186)
   - description: The cleanup review of the group, exudyn.special.renderer.useMeshInstances removed, docs/dev/internals/renderer.md from sections 2-4 of docs/dev/design/rendererRefactoring.md. Plan step revision1.15 step RG27.10.
-  - date raised: 2026-12-14
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` Unit meshes for the small shapes of nodes, markers, joints and loads, by measurement (#4185)
-  - description: Cylinders, cones, spheres and cubes of nodes, markers, joints and loads as instances of shared unit meshes with a scaling transformation instead of a tessellation in every update; done only if the measurement shows a gain. docs/dev/design/rendererRefactoring.md section 6 step 9. Plan step revision1.15 step RG27.9.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

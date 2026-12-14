@@ -215,6 +215,34 @@ namespace EXUvis {
 		return item;
 	}
 
+	//! a triangle of a mesh as its instance draws it: scaled (the normals by the inverse of the scaling, normalized),
+	//! rotated and moved, with the color of the instance if it has one (#4185)
+	template<class TTriangle>
+	inline TTriangle MovedTriangle(const TTriangle& source, const GLInstance& instance)
+	{
+		TTriangle item = source;
+		item.itemID = instance.itemID;
+		for (Index i = 0; i < 3; i++)
+		{
+			Float3 p = item.points[i];
+			if (instance.applyScale)
+			{
+				Float3 n = item.normals[i];
+				for (Index k = 0; k < 3; k++) { p[k] *= instance.scale[k]; n[k] /= instance.scale[k]; }
+				n.NormalizeSafe();
+				item.normals[i] = n;
+			}
+			if (instance.applyRotation)
+			{
+				EXUmath::RigidBodyTransformation(instance.rotation, instance.position, p, item.points[i]);
+				item.normals[i] = instance.rotation * item.normals[i];
+			}
+			else { item.points[i] = p + instance.position; }
+			if (instance.applyColor) { item.colors[i] = instance.color; }
+		}
+		return item;
+	}
+
 	//! f(const GLTriangle&) for the plain triangles of graphicsData and those of its instances, moved on the fly, in
 	//! the order of the items - as they were before the instances; the output of GetGraphicsData (#4179)
 	template<class TFunction>
@@ -226,7 +254,7 @@ namespace EXUvis {
 			for (; next < instance.trianglesBefore; next++) { f(graphicsData.glTriangles[next]); }
 			for (const GLTriangle& trig : instance.mesh->glTriangles)
 			{
-				f(MovedTriangle(trig, instance.applyRotation, instance.position, instance.rotation, instance.itemID));
+				f(MovedTriangle(trig, instance));
 			}
 		}
 		for (; next < graphicsData.glTriangles.NumberOfItems(); next++) { f(graphicsData.glTriangles[next]); }

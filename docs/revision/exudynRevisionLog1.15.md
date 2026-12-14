@@ -11441,3 +11441,47 @@ Main session, step 8 of the design note `docs/dev/design/rendererRefactoring.md`
   window with the state lock held for the frame.
 - Documentation: design note status row and the paragraph "Built in step 8" in 4.5, section 5 row of the base;
   `docs/dev/internals/raytracer.md` section 6 (two raytracers); revisions.md.
+
+<a id="rg27-9"></a>
+### RG27.9 — Unit meshes for the small shapes of nodes, markers, joints and loads (2026-12-14, #4185, main session)
+
+Main session, step 9 of the design note `docs/dev/design/rendererRefactoring.md` (sections 3.1 and 3.6). The
+maintainer allowed the shapes to deviate slightly for the gain; they do not: the unit meshes are built by the
+tessellation itself and are the same triangles to round-off.
+
+- **Measured first** (`tmp/rg279/smallShapes.py`: 2000 rigid bodies, each with a revolute joint to ground and a
+  force, the nodes, markers, joints and loads drawn as solids; a hidden window, `RedrawAndGetImage`): the loads are
+  144 000 triangles and a frame 33 ms (the floor of the window), the joints 384 000 and 50 ms, everything 960 000
+  and 117 ms; `GetGraphicsData` 13, 32 and 84 ms. The nodes are `GLSphere` primitives (no triangles), the markers
+  and the bases of the loads draw lines by default. So the tessellation itself was cheap and the gain is in the
+  drawing of the flattened triangles: the step is worth it for the frame, not for the build.
+- **`GLInstance`** has `scale`, `color`, `applyScale` and `applyColor`; `GraphicsData::AddInstance` has an overload
+  that sets them; `GraphicsMesh::uniformColor` says that the triangles of a mesh carry no color of their own.
+  `EXUvis::MovedTriangle(triangle, instance)` (the flattening for `GetGraphicsData`, the raytracer and the special
+  cases of the legacy drawing) scales the points, transforms the normals by the inverse scale and normalizes them
+  (`NormalizeSafe`), and writes the color; `ComputeMaxScene` applies the scale.
+- **The unit meshes** in `VisualizationPrimitives.cpp`: `UnitCylinderMesh(nTiles)` and `UnitConeMesh(nTiles)` (a map
+  per tile count), `UnitCubeMesh()`, under a mutex, built once per process by `DrawCylinder`, `DrawCone` and
+  `DrawOrthoCube` into a temporary `GraphicsData`, not counted in `numberOfMeshes` (as the shared empty mesh;
+  `test_rendererImages.py` counts the meshes before and after a change). `UnitShapeRotation(vAxis)` takes the z
+  axis into the axis of the shape. The intercepts, behind `special.renderer.useMeshInstances` and only into a
+  `GraphicsData` that `acceptsInstances`: a plain cylinder (no inner radius, one radius, the full circumference,
+  smooth), a smooth cone, the faces of a cube (its edges stay lines). The arrows, the revolute, generic and spherical
+  joints, the loads and the markers draw through these.
+- **`GraphicsData::acceptsInstances`**: false by default, true for the two data of a `VisualizationSystem`, whose
+  readers know the instances. The first gates failed on raytracerNOGLFWtest.py: the coordinate-system arrows of the
+  overlay were instanced into the raytracer's static data, which is read as triangles only, and vanished; the
+  OpenGL overlay would have lost them the same way. With the flag the overlays and the temporary data of the unit
+  meshes get the tessellation, and the flag replaced the thread-local guard of the build.
+- **Legacy drawing**: `MeshListsOf` sets no vertex colors for a `uniformColor` mesh; `DrawInstances` calls `glScalef`
+  (`GL_NORMALIZE` is on) and sets the color of the instance before the list.
+- **After**: everything 960 000 triangles, a frame 117 → 66 ms with the instances, the flattened path (the switch off)
+  117 to 183 ms between runs; the joints alone 50 → 50 ms, the loads alone at the floor; `GetGraphicsData` 84 → 89 ms.
+- **Checks**: build; `tmp/rg276/overlayImages.py` after RG27.8 and after this step: all four images identical;
+  raytracerNOGLFWtest.py at its reference; the
+  graphics pytests (test_rendererImages.py, test_graphicsRegression.py, test_graphicsMiniExamples.py,
+  test_graphicsData.py, test_rendererState.py: the fingerprints unchanged at their tolerance); the full gates. Found
+  on the way: a default-constructed `Matrix3DF` has no size, and an exception in the render thread showed as "closing
+  the window stopped the renderer" - `Matrix3DF(3, 3)`.
+- Documentation: the docstring of `special.renderer.useMeshInstances` (definitions/pybindModule.py), the design note
+  (status row, 3.1, 3.6), revisions.md.
