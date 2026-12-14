@@ -11108,3 +11108,46 @@ Done by a sub-agent in a worktree (branch rg271, venvP313):
 - Gates: build OK; regeneration: `Exudyn.md`, the stubs; runTestSuite --parallel and pytest as below; checkAll OK
   (known: solver.py `__all__` order). No reference value changed; one reference image and three performance
   references added.
+
+<a id="rg1-9-45"></a>
+### RG1.9.45 — The GeneralContact remarks under development: evaluated, tested, the limitations stated (2026-12-14, #4206)
+
+Done by a sub-agent in a worktree:
+
+- Read: the contact Jacobian `GeneralContact::JacobianODE2LHS` (CContact.cpp) has analytic parts for all three
+  pairings - sphere-sphere and sphere-triangle through `AddJacobianTerms` (with friction, with the torque of the normal
+  force of #2849), ANCFCable2D-circle in `ComputeContactJacobianANCFcableCircleContact` by integration over the active
+  segment; the markers enter by their position and rotation Jacobians, also on flexible bodies. They contain the main
+  terms only (theoryContact.md says so): the Newton method of generalized-alpha needs 9000 instead of 6100 iterations
+  (spheres), 15900 instead of 6000 (triangles, frictionProportionalZone 1e-3; 75000 instead of 6200 with 1e-4) and
+  6000 instead of 3000 (ANCF, without friction) as with doSystemWideDifferentiation - the same solutions.
+- Tested before: triangles on rigid bodies, implicit, with friction (generalContactImplicit2, contactComparisonTest
+  against the rigid ball, generalContactTriangleMomentumTest, sensorBodyForceRigidBodyTest); ANCFCable2D-circle,
+  implicit, with friction only with frictionProportionalZone = 1 (ANCFbeltDrive, ANCFgeneralContactCircle, regression
+  values). Untested before: sphere-sphere with friction implicit (generalContactSpheresTest and generalContactFrictionTests
+  run ExplicitEuler), no implicit-explicit comparison for any pairing, and spheres on flexible bodies implicitly.
+- generalContactImplicitFrictionTest (24 checks, 1.7 s): four models with friction 0.3, generalized-alpha and
+  TrapezoidalIndex2 (1e-4 s) against RK44 (2e-5 s), positions, velocities and angular velocities at 0.2 s:
+  (A) a ball sliding on a large ground sphere and two free balls colliding off center: 1.5e-4 m, 1.9e-3 m/s,
+  1.7e-3 rad/s, from the collision, converging with the step (4e-5 m with 1e-5 s); (B) a cube of triangles sliding on
+  four ground spheres and a ball rolling on top of it: 1.1e-6 m, 5.2e-5 m/s, 3.5e-3 rad/s; (C) a free cable sliding over
+  two ground rollers with a disc sliding on it until it rolls, frictionProportionalZone 0.1: 7.8e-6 m, 2.3e-4 m/s,
+  1.9e-3 rad/s; (D) a cable with a sphere on a MarkerBodyRigid of each element sliding on a ground sphere: 2.4e-5 m,
+  2.3e-3 m/s, converging (1.2e-6 m with 1e-5 s). Tolerances 3 times these. Raytraced at the start and the end.
+- Found: (B) and (C) do not converge to RK44 with smaller steps (3e-3 and 1.3e-3 rad/s with 1e-5 s): the implicit
+  solvers end a contact where its force stops pressing, the explicit ones at the end of the penetration
+  (contactComparisonTest, #2848); with keepContactWhilePenetrating = True (B) converges (6e-5 rad/s with 1e-5 s); the
+  flag does not act on ANCFCable2D.
+- Found: ANCFCable2D-circle with friction stops the implicit solvers with frictionProportionalZone 0.03 m/s and below
+  (also 1e-2, 1e-3) when the disc starts to roll, with the analytic and with the system-wide numerical Jacobian alike:
+  the Newton iteration alternates between two states with increments of 1e-14 and a residual of 0.14 above the
+  tolerance - a friction force that switches its direction (presumably the sliding region of a segment decided by the
+  largest relative velocity over the segment, `maxRelFrictionVels`, while a point of the segment sticks). Without
+  friction it works (7e-5 m against RK44). Not fixed (C++, outside the step): #4207, step RG1.9.45.1; the manual states it.
+- Texts: introductionAdvanced.md says what GeneralContact is, what is limited (friction static, the end of a contact
+  in the implicit solvers, the Jacobian of the main terms, ANCFCable2D with friction implicit) and links the test; no
+  "only explicit", "partially implicit, needs revision", "under development"; theoryContact.md: the header remark
+  removed, the linear law of GeneralContact with the Hertzian law and the impact models of the contact primitives
+  (contactStiffnessExponent) instead of "will be implemented in near future", "flexible bodies not fully implemented"
+  replaced (works implicitly, (D); a sphere on a marker without orientation does not rotate, Assemble warns with
+  friction), the ANCF limitation at the active-set paragraph. definitions/ and python/exudyn have no such remark.

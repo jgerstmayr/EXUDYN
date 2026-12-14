@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.416.dev1
+- Exudyn version = 1.14.417.dev1
 - last change = 2026-12-14
-- Number of issues = 4207
-- Number of resolved issues = 4169 (416 in current version)
+- Number of issues = 4208
+- Number of resolved issues = 4170 (417 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` The GeneralContact remarks under development in introductionAdvanced.md and theoryContact.md: evaluated as the other remarks, removed where tested, replaced by the limitation, a test added where missing (#4206)
-  - description: The three remarks 'still under development, consider with care' of GeneralContact (the module, the implicit solver with friction in introductionAdvanced.md, the header of theoryContact.md) and the bracketed notes 'only explicit' and 'partially implicit, needs revision' of the contact list are evaluated as revision1.15 step RG1.9.2 did for the other remarks: what is complete and tested loses the remark, what is limited gets its limitation stated, and where the test is missing (implicit integration with friction: sphere-sphere, triangles, ANCFCable2D) a test is added first.
-  - date raised: 2026-12-14
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M10: the legacy renderer removed, cleanup review (#4197)
   - description: The legacy OpenGL 1.x code and EXUDYN\_MODERN\_RENDERER removed at the time decided in RG28.8, exudyn.special.renderer.useModern deprecated, the cleanup review of the group. docs/dev/design/modernRenderer.md sections 2, 7. Plan step revision1.15 step RG28.11.
   - date raised: 2026-12-14
@@ -12733,3 +12730,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` GeneralContact ANCFCable2D-circle with friction: the implicit solvers do not converge with a small frictionProportionalZone when the circle starts to roll (#4207)
+  - description: With friction and frictionProportionalZone 0.03 m/s and below (also 1e-2, 1e-3), generalized-alpha and TrapezoidalIndex2 stop at the minimum step size when a disc sliding on an ANCFCable2D starts to roll; with the analytic and with the system-wide numerical Jacobian alike. The Newton iteration alternates between two states with increments of 1e-14 and a residual of 0.14 above the tolerance 0.13, the solver velocity flipping in the 6th digit: a friction force that keeps reversing its direction. Presumed cause (not verified): in CContactHelpers.h each segment decides between sliding and regularized friction by the largest relative velocity over the segment (maxRelFrictionVels), while a point of the segment already sticks. Reproduce: model (C) of python/TestModels/contact/generalContactImplicitFrictionTest.py with frictionProportionalZone 0.01. Found by \#4206 (RG1.9.45); the manual states the limitation (introductionAdvanced.md, theoryContact.md). Also found there: keepContactWhilePenetrating does not act on ANCFCable2D, so implicit and explicit results differ by design whenever the contact has damping.
+  - date raised: 2026-12-14

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 413 | 1.14.416 |
+| 1.14 | Parker | 414 | 1.14.417 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.417** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The GeneralContact remarks under development in introductionAdvanced.md and theoryContact.md: evaluated as the other remarks, removed where tested, replaced by the limitation, a test added where missing (#4206)
+  - description: The three remarks 'still under development, consider with care' of GeneralContact (the module, the implicit solver with friction in introductionAdvanced.md, the header of theoryContact.md) and the bracketed notes 'only explicit' and 'partially implicit, needs revision' of the contact list are evaluated as revision1.15 step RG1.9.2 did for the other remarks: what is complete and tested loses the remark, what is limited gets its limitation stated, and where the test is missing (implicit integration with friction: sphere-sphere, triangles, ANCFCable2D) a test is added first.
+  - **notes:** GeneralContact with friction and the implicit solvers is tested against RK44 for all its pairings; the manual states the limitations (ANCFCable2D with friction needs a large frictionProportionalZone implicitly) instead of 'under development'.
+  - date resolved: **2026-12-14 12:28**, date raised: 2026-12-14
 - **1.14.416** `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Meshes and instances: rigid bodies drawn as instances of immutable meshes, display lists per mesh in the legacy renderer (#4179)
   - description: GraphicsMesh and MeshStore, the visualization items hold shared\_ptr\<const GraphicsMesh\>, GLInstance emitted by rigid bodies, ground and kinematic trees, Flatten keeps GetGraphicsData identical, display lists per mesh with glMultMatrixf, exudyn.special.renderer.useMeshInstances during the group; a performance model with 1000 rigid bodies. docs/dev/design/rendererRefactoring.md sections 3.1-3.3, 3.6. Plan step revision1.15 step RG27.3.
   - **notes:** Rigid bodies, mass points, ground objects and the links of kinematic trees are drawn as instances of their immutable meshes: an update records the transformation of the body instead of copying its triangles, and the OpenGL renderer draws the body from a display list of its mesh; a frame of 1000 bodies with 1000 triangles each takes a third of the time. The raytracer, GetGraphicsData and frames with shadows, transparency, clipping or a selection flatten the instances and draw as before; exudyn.special.renderer.useMeshInstances=False draws the copies as before, for comparison.
