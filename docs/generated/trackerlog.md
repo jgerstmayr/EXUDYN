@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.392.dev1
+- Exudyn version = 1.14.393.dev1
 - last change = 2026-12-14
 - Number of issues = 4198
-- Number of resolved issues = 4145 (392 in current version)
+- Number of resolved issues = 4146 (393 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12678,9 +12678,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-13
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Overlapping solid tests: loadSurfacePressureTest and solidFEMPressureTest, the names femSolidElementTypesTest and solidFEMElementTypesTest, the four solidFEMMixedMesh tests (#4175)
   - description: Proposed by the cleanup review of RG15 (2026-12-13): loadSurfacePressureTest.py and solidFEMPressureTest.py both check the pressure on an ObjectSolidFEM cube and the follower Jacobian; merge them. fem/femSolidElementTypesTest.py (FEMmodel functions per type) and fem/solidFEMElementTypesTest.py (ObjectSolidFEM per type) are hard to tell apart by name. The four solidFEMMixedMesh\*Test.py rebuild the same mixed bars: a shared builder. Results may move.
-  - date raised: 2026-12-13
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` The design notes solidElements.md and surfacePressure.md have served: their decisions into the internals, solidTetrahedra.md renamed solidElements.md (#4174)
-  - description: Proposed by the cleanup review of RG15 (2026-12-13): docs/dev/design/solidElements.md (RG15.8) and surfacePressure.md (RG15.10) open with the code before their steps; their decisions and migration notes go into internals/solidTetrahedra.md (sections 5, 10) or internals/surfaces.md and the notes are removed; internals/solidTetrahedra.md covers all seven types and is renamed solidElements.md, with the links in CMaterialSolid.h, internals/materials.md, FEMsolids.md and FEMredesign.md updated. Moves and deletes tracked files: needs the maintainer's approval.
   - date raised: 2026-12-13
 - `DOCU` `LOW EFF` `raised by: Claude-JG` FEM texts: the unused verbose of the Ansys node readers, the Args of GetNodesOnCylinder and GetNodesOnCircle, the APDL note of ReadMatrixFromAnsysMMF, the count of spurious Hex20 modes (#4173)
   - description: Found in RG1.9.28 and the cleanup review of RG15 (2026-12-13): the verbose argument of ReadNodalCoordinatesFromAnsysTxt and FEMmodel.ReadNodalCoordinatesFromAnsys has no effect (documented as not used: remove or deprecate it); GetNodesOnCylinder and GetNodesOnCircle have no Args; the APDL note of ReadMatrixFromAnsysMMF is one run-on line on the generated page; the item page of ObjectSolidElement says Hex20 with its default rule keeps three to five spurious modes in a row, internals/solidTetrahedra.md 2 to 5 - settle by the log of RG15.8.15.

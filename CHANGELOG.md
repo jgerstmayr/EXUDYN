@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 389 | 1.14.392 |
+| 1.14 | Parker | 390 | 1.14.393 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.393** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The design notes solidElements.md and surfacePressure.md have served: their decisions into the internals, solidTetrahedra.md renamed solidElements.md (#4174)
+  - description: Proposed by the cleanup review of RG15 (2026-12-13): docs/dev/design/solidElements.md (RG15.8) and surfacePressure.md (RG15.10) open with the code before their steps; their decisions and migration notes go into internals/solidTetrahedra.md (sections 5, 10) or internals/surfaces.md and the notes are removed; internals/solidTetrahedra.md covers all seven types and is renamed solidElements.md, with the links in CMaterialSolid.h, internals/materials.md, FEMsolids.md and FEMredesign.md updated. Moves and deletes tracked files: needs the maintainer's approval.
+  - **notes:** The developer documentation of the solid elements is docs/dev/internals/solidElements.md, of the surface pressure section 7 of docs/dev/internals/surfaces.md; the design notes of the element types and of the surface pressure are taken into them.
+  - date resolved: **2026-12-14 01:10**, date raised: 2026-12-13
 - **1.14.392** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEM: a mesh of hexahedra, wedges and pyramids converted into tetrahedra (#4168)
   - description: History materials (plasticity, viscoelasticity, user laws with history) are implemented for the tetrahedra only. A mesh of other element types is converted into tetrahedra: every hexahedron, wedge and pyramid split into tetrahedra, conforming between neighbours (the face diagonals chosen by the global node numbers), linear elements into Tet4, quadratic ones into Tet10 with the missing mid nodes interpolated. Element sets, node sets and surfaces are kept.
   - **notes:** \`FEMmodel.ConvertToTetrahedra()\` splits the hexahedra, wedges and pyramids of a mesh into conforming Tet4 or Tet10 elements, keeping the element, node and surface sets, so that a material with a history can be used with any mesh.
