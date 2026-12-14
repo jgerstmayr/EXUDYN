@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 414 | 1.14.417 |
+| 1.14 | Parker | 415 | 1.14.418 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.418** `CHANGE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RendererService and ViewWindow: the static GlfwRenderer becomes objects (#4180)
+  - description: The 33 static members and about 140 static functions of GlfwRenderer moved to RendererService, GlfwPlatform and ViewWindow per view, callbacks by the window user pointer, mechanically and without visible change. docs/dev/design/rendererRefactoring.md section 4.1. Plan step revision1.15 step RG27.4.
+  - **notes:** The OpenGL renderer of the C++ is an object (RendererService, GlfwPlatform, ViewWindow per view) instead of a static class; no visible change.
+  - date resolved: **2026-12-14 14:33**, date raised: 2026-12-14
 - **1.14.417** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The GeneralContact remarks under development in introductionAdvanced.md and theoryContact.md: evaluated as the other remarks, removed where tested, replaced by the limitation, a test added where missing (#4206)
   - description: The three remarks 'still under development, consider with care' of GeneralContact (the module, the implicit solver with friction in introductionAdvanced.md, the header of theoryContact.md) and the bracketed notes 'only explicit' and 'partially implicit, needs revision' of the contact list are evaluated as revision1.15 step RG1.9.2 did for the other remarks: what is complete and tested loses the remark, what is limited gets its limitation stated, and where the test is missing (implicit integration with friction: sphere-sphere, triangles, ANCFCable2D) a test is added first.
   - **notes:** GeneralContact with friction and the implicit solvers is tested against RK44 for all its pairings; the manual states the limitations (ANCFCable2D with friction needs a large frictionProportionalZone implicitly) instead of 'under development'.

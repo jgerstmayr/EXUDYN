@@ -56,7 +56,7 @@ extern void PyWriteToSysDictionary(const STDstring& key, py::object item);
 
 
 //! write dictionary for selected item; return true if success; MAY ONLY BE CALLED FROM PYTHON THREAD!!!
-bool GlfwRenderer::PySetRendererSelectionDict(Index itemID)
+bool RendererService::PySetRendererSelectionDict(Index itemID)
 {
 	Index itemIndex;
 	ItemType itemType;
@@ -108,7 +108,7 @@ bool GlfwRenderer::PySetRendererSelectionDict(Index itemID)
 }
 
 //! retrieve basic item information from MainSystemBacklink; return true if success; thread safe (no Python calls)
-bool GlfwRenderer::GetItemInformation(Index itemID, STDstring& itemTypeName, STDstring& itemName)//, STDstring& itemInfo)
+bool RendererService::GetItemInformation(Index itemID, STDstring& itemTypeName, STDstring& itemName)//, STDstring& itemInfo)
 {
 	Index itemIndex;
 	ItemType itemType;
@@ -161,7 +161,7 @@ bool GlfwRenderer::GetItemInformation(Index itemID, STDstring& itemTypeName, STD
 	return false; //nothing found, succuess=false
 }
 
-void GlfwRenderer::SetGLLights(Index viewID)
+void RendererService::SetGLLights(Index viewID)
 {
 	if (visSettings->openGL.advanced.shadeModelSmooth) { glShadeModel(GL_SMOOTH); }
 	else { glShadeModel(GL_FLAT); }
@@ -185,7 +185,7 @@ void GlfwRenderer::SetGLLights(Index viewID)
 		case 1: GL_LIGHT_used = GL_LIGHT1; break;
 		case 2: GL_LIGHT_used = GL_LIGHT2; break;
 		case 3: GL_LIGHT_used = GL_LIGHT3; break;
-		default: CHECKandTHROWstring("GlfwRenderer::SetGLLights: illegal lightID");
+		default: CHECKandTHROWstring("RendererService::SetGLLights: illegal lightID");
 		}
 		const VSettingsLight& settingsLight = GetSettingsLight(lightID, *visSettings);
 
@@ -247,7 +247,7 @@ void GlfwRenderer::SetGLLights(Index viewID)
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //! initialize some GLlists, e.g., for spheres
 
-void GlfwRenderer::InitGLlists()
+void RendererService::InitGLlists()
 {
 	spheresListBase = glGenLists(maxSpheresLists);
 	float radius = 1.f;
@@ -277,7 +277,7 @@ void GlfwRenderer::InitGLlists()
 
 }
 
-void GlfwRenderer::DeleteGLlists()
+void RendererService::DeleteGLlists()
 {
 	glDeleteLists(spheresListBase, maxSpheresLists);
 	spheresListBase = 0;
@@ -285,7 +285,7 @@ void GlfwRenderer::DeleteGLlists()
 	meshDisplayLists.clear();
 }
 
-const GlfwRenderer::MeshDisplayLists& GlfwRenderer::MeshListsOf(const GLInstance& instance)
+const RendererService::MeshDisplayLists& RendererService::MeshListsOf(const GLInstance& instance)
 {
 	auto found = meshDisplayLists.find(instance.mesh->meshID);
 	if (found != meshDisplayLists.end()) { return found->second; }
@@ -323,7 +323,7 @@ const GlfwRenderer::MeshDisplayLists& GlfwRenderer::MeshListsOf(const GLInstance
 	return meshDisplayLists[instance.mesh->meshID] = lists;
 }
 
-void GlfwRenderer::PurgeMeshDisplayLists()
+void RendererService::PurgeMeshDisplayLists()
 {
 	for (auto it = meshDisplayLists.begin(); it != meshDisplayLists.end(); )
 	{
@@ -332,7 +332,7 @@ void GlfwRenderer::PurgeMeshDisplayLists()
 	}
 }
 
-bool GlfwRenderer::AnyLightHasShadow()
+bool RendererService::AnyLightHasShadow()
 {
 	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
 	{
@@ -342,7 +342,7 @@ bool GlfwRenderer::AnyLightHasShadow()
 	return false;
 }
 
-void GlfwRenderer::DrawInstances(const GraphicsData* data, bool edges)
+void RendererService::DrawInstances(const GraphicsData* data, bool edges)
 {
 	if (edges)
 	{
@@ -378,7 +378,7 @@ void GlfwRenderer::DrawInstances(const GraphicsData* data, bool edges)
 //+++++++++++++++++++++++++++++++++                         FONTS                              +++++++++++++++++++++++++++++++++
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //! initialize bitmap for bitmap font (loaded from characterBitmap.h; switch between pure bitmap or textured based (faster!) fonts
-void GlfwRenderer::InitFontBitmap(guint fontSize)
+void RendererService::InitFontBitmap(guint fontSize)
 {
 	//create textures for fonts
 	CreateFontTextures();
@@ -390,7 +390,7 @@ void GlfwRenderer::InitFontBitmap(guint fontSize)
 }
 
 //! draw a 0-terminated text string with fontSize, including monitor scaling factor; (for line-characters: size=1: height=1; width=0.5 for one character; distance = 0.25)
-void GlfwRenderer::DrawString(Index viewID, const char* text, float fontSizeScaled, const Float3& p, const Float3& offset, 
+void RendererService::DrawString(Index viewID, const char* text, float fontSizeScaled, const Float3& p, const Float3& offset, 
 	Float4 color, bool transparent)
 {
 	RenderState* state = renderViews.State(viewID);
@@ -429,7 +429,7 @@ void GlfwRenderer::DrawString(Index viewID, const char* text, float fontSizeScal
 }
 
 //! now draw a string with internal (close to) unicode string, with length stringLen
-void GlfwRenderer::DrawStringWithGLlistTextures(const Float3& p, float fontSizeScaled, GLuint listBase,
+void RendererService::DrawStringWithGLlistTextures(const Float3& p, float fontSizeScaled, GLuint listBase,
 	GLubyte *string, guint stringLen, GLuint listOffset)
 {
 	glPushMatrix();
@@ -442,7 +442,7 @@ void GlfwRenderer::DrawStringWithGLlistTextures(const Float3& p, float fontSizeS
 }
 
 
-void GlfwRenderer::DrawStringWithTextures(const char* text, float fontSizeScaled, const Float3& p, const Float4& color,
+void RendererService::DrawStringWithTextures(const char* text, float fontSizeScaled, const Float3& p, const Float4& color,
 	BitmapFont& font, ResizableArray<GLubyte>& charBuffer, GLuint listBase, bool transparent)
 {
 	GLsizei h = font.characterHeight;
@@ -506,7 +506,7 @@ void GlfwRenderer::DrawStringWithTextures(const char* text, float fontSizeScaled
 }
 
 //! create glLists for texture with textureNumber
-void GlfwRenderer::CreateTexturedQuadsLists(GLuint& listBase, GLuint* textureNumber,
+void RendererService::CreateTexturedQuadsLists(GLuint& listBase, GLuint* textureNumber,
 	guint nCharacters, guint wCharacter8, guint wCharacter, guint hCharacter, bool itemTags)
 {
 	listBase = glGenLists(nCharacters*NUMBER_OF_TEXTUREFONT_LISTS);
@@ -535,7 +535,7 @@ void GlfwRenderer::CreateTexturedQuadsLists(GLuint& listBase, GLuint* textureNum
 }
 
 //! create glTexImage2D objects for font characters, stored in textureNumberRGBbitmap
-void GlfwRenderer::CreateFontTextures()
+void RendererService::CreateFontTextures()
 {
 	bitmapFont = BitmapFont(charBitmap64::fontSize, charBitmap64::nCharacters, charBitmap64::characterOffset,
 		charBitmap64::characterWidth, charBitmap64::characterHeight,
@@ -574,11 +574,9 @@ void GlfwRenderer::CreateFontTextures()
 //does what a key does - the key is sent to key_callback, so that a key and its icon do the same - or switches a setting
 //of the scene; drawn after the frame is saved, so not part of saved images
 
-GlfwRenderer::IconBarState GlfwRenderer::iconBarStates[MAX_VIEWS_GLFW];
-float GlfwRenderer::iconBarStandardUpdateInterval = -1.f;
 
 //! icon size, gap and the width of the bar, in pixels of the frame buffer
-void GlfwRenderer::IconBarGeometry(Index viewID, int height, float& iconSize, float& gap, float& barWidth)
+void RendererService::IconBarGeometry(Index viewID, int height, float& iconSize, float& gap, float& barWidth)
 {
 	RenderState* state = renderViews.State(viewID);
 	float scaling = EXUstd::Maximum(0.1f, visSettings->general.iconBar.scaling)*(state->displayScaling > 0.f ? state->displayScaling : 1.f);
@@ -593,9 +591,9 @@ void GlfwRenderer::IconBarGeometry(Index viewID, int height, float& iconSize, fl
 }
 
 //! the icon at a mouse position in pixels of the frame buffer from the top left, or -1
-Index GlfwRenderer::IconBarIconAt(Index viewID, int width, int height, double x, double y)
+Index RendererService::IconBarIconAt(Index viewID, int width, int height, double x, double y)
 {
-	const IconBarState& bar = iconBarStates[viewID];
+	const IconBarState& bar = renderViews.View(viewID).iconBarState;
 	if (bar.visible <= 0.f) { return -1; }
 	float iconSize, gap, barWidth;
 	IconBarGeometry(viewID, height, iconSize, gap, barWidth);
@@ -607,7 +605,7 @@ Index GlfwRenderer::IconBarIconAt(Index viewID, int width, int height, double x,
 }
 
 //! the mouse position in pixels of the frame buffer, which is larger than the window on a retina display
-void GlfwRenderer::IconBarMouse(GLFWwindow* window, int width, int height, double& x, double& y)
+void RendererService::IconBarMouse(GLFWwindow* window, int width, int height, double& x, double& y)
 {
 	int windowWidth = 1, windowHeight = 1;
 	glfwGetWindowSize(window, &windowWidth, &windowHeight);
@@ -618,12 +616,11 @@ void GlfwRenderer::IconBarMouse(GLFWwindow* window, int width, int height, doubl
 
 //! the scopes as one list of primitives in pixels, drawn in modelview coordinates of the overlay without depth test;
 //! the raytracer draws the same list into its image (#3237)
-void GlfwRenderer::RenderScopes(Index viewID, int width, int height)
+void RendererService::RenderScopes(Index viewID, int width, int height)
 {
 	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
 	if (!settingsView.window.showScopes) { return; }
 	RenderState* state = renderViews.State(viewID);
-	static ScopePlot::Graphics scopeGraphics;
 	float fontSize = settingsView.window.globalFontSize * state->displayScaling; //scaled by sensors.scopes.fontSizeFactor
 	ScopePlot::BuildScopes(*basicVisualizationSystemContainer, viewID, width, height, fontSize, scopeGraphics);
 	if (ScopePlot::MessageIsNew(scopeGraphics.message))
@@ -697,7 +694,7 @@ void GlfwRenderer::RenderScopes(Index viewID, int width, int height)
 }
 
 //! true, if an icon is pressed (shown as pressed in the bar)
-bool GlfwRenderer::IconBarIconIsOn(Index viewID, Index icon)
+bool RendererService::IconBarIconIsOn(Index viewID, Index icon)
 {
 	const VSettingsView& view = GetSettingsView(viewID, *visSettings);
 	switch ((IconBar::Icon)icon)
@@ -717,7 +714,7 @@ bool GlfwRenderer::IconBarIconIsOn(Index viewID, Index icon)
 }
 
 //! true if a light that is on casts a shadow
-bool GlfwRenderer::IconBarShadowIsOn()
+bool RendererService::IconBarShadowIsOn()
 {
 	const VSettingsOpenGL& gl = visSettings->openGL;
 	return (gl.light0.enable && gl.light0.shadow > 0.f) || (gl.light1.enable && gl.light1.shadow > 0.f) ||
@@ -726,7 +723,7 @@ bool GlfwRenderer::IconBarShadowIsOn()
 
 //! the graphics update intervals the icon cycles through: those of the keys 1 to 5 and, sorted in, the interval the
 //! model set when the bar was first drawn
-std::vector<float> GlfwRenderer::IconBarUpdateIntervals()
+std::vector<float> RendererService::IconBarUpdateIntervals()
 {
 	std::vector<float> intervals = { 0.02f, 0.1f, 0.5f, 2.f, 100.f };
 	float standard = iconBarStandardUpdateInterval;
@@ -739,7 +736,7 @@ std::vector<float> GlfwRenderer::IconBarUpdateIntervals()
 }
 
 //! the index in IconBarUpdateIntervals() of the graphics update interval that is set; -1 for another value
-Index GlfwRenderer::IconBarUpdateInterval()
+Index RendererService::IconBarUpdateInterval()
 {
 	std::vector<float> intervals = IconBarUpdateIntervals();
 	for (Index k = 0; k < (Index)intervals.size(); k++)
@@ -750,7 +747,7 @@ Index GlfwRenderer::IconBarUpdateInterval()
 }
 
 //! the tooltip of an icon; the one of the update interval lists the intervals
-STDstring GlfwRenderer::IconBarTooltip(Index icon)
+STDstring RendererService::IconBarTooltip(Index icon)
 {
 	STDstring text = IconBar::Tooltip(icon);
 	if ((IconBar::Icon)icon == IconBar::Icon::UpdateSpeed)
@@ -764,7 +761,7 @@ STDstring GlfwRenderer::IconBarTooltip(Index icon)
 
 //! the text written over an icon: the number of the update interval, # for shown item numbers; the contour icons
 //! write their choice in DrawIconBar
-STDstring GlfwRenderer::IconBarIconText(Index viewID, Index icon, bool control)
+STDstring RendererService::IconBarIconText(Index viewID, Index icon, bool control)
 {
 	switch ((IconBar::Icon)icon)
 	{
@@ -783,7 +780,7 @@ STDstring GlfwRenderer::IconBarIconText(Index viewID, Index icon, bool control)
 
 //! open the dialog of the visualization settings in the Python thread; groups: -1 all, 0 the contour group, 1 + viewID
 //! the camera, scene and window of that view, the others closed
-void GlfwRenderer::OpenVisualizationSettingsDialog(GLFWwindow* window, Index groups)
+void RendererService::OpenVisualizationSettingsDialog(GLFWwindow* window, Index groups)
 {
 	if (PyGetRendererPythonCommandLock())
 	{
@@ -800,7 +797,7 @@ void GlfwRenderer::OpenVisualizationSettingsDialog(GLFWwindow* window, Index gro
 }
 
 //! the action of an icon; SHIFT and CTRL as described in its tooltip
-void GlfwRenderer::IconBarExecute(GLFWwindow* window, Index viewID, Index icon, int mods)
+void RendererService::IconBarExecute(GLFWwindow* window, Index viewID, Index icon, int mods)
 {
 	VSettingsView& view = GetSettingsView(viewID, *visSettings);
 	bool shift = (mods & GLFW_MOD_SHIFT) != 0;
@@ -812,8 +809,8 @@ void GlfwRenderer::IconBarExecute(GLFWwindow* window, Index viewID, Index icon, 
 	case IconBar::Icon::Settings: Key(GLFW_KEY_V, 0); break;
 	case IconBar::Icon::ZoomAll: Key(GLFW_KEY_A, 0); break;
 	case IconBar::Icon::ZoomRegion: //the next two clicks are the corners of the region
-		iconBarStates[viewID].regionStep = (iconBarStates[viewID].regionStep == 0) ? 1 : 0;
-		ShowMessage(iconBarStates[viewID].regionStep ? "zoom to a region: click two of its corners (right mouse button: cancel; or SHIFT+drag)" : "", 5);
+		renderViews.View(viewID).iconBarState.regionStep = (renderViews.View(viewID).iconBarState.regionStep == 0) ? 1 : 0;
+		ShowMessage(renderViews.View(viewID).iconBarState.regionStep ? "zoom to a region: click two of its corners (right mouse button: cancel; or SHIFT+drag)" : "", 5);
 		break;
 	case IconBar::Icon::View: break; //its choices are in the second layer
 	case IconBar::Icon::Display: OpenVisualizationSettingsDialog(window, 1 + viewID); break; //the settings behind its choices
@@ -899,7 +896,7 @@ namespace
 }
 
 //! the choices of the second layer of an icon; none for an icon without one
-std::vector<GlfwRenderer::IconBarChoice> GlfwRenderer::IconBarChoices(Index icon)
+std::vector<RendererService::IconBarChoice> RendererService::IconBarChoices(Index icon)
 {
 	using IconBar::Icon;
 	std::vector<IconBarChoice> choices;
@@ -950,7 +947,7 @@ std::vector<GlfwRenderer::IconBarChoice> GlfwRenderer::IconBarChoices(Index icon
 }
 
 //! true, if a choice is set: a switch of Display that is on, the output variable or the component of the contour plot
-bool GlfwRenderer::IconBarChoiceIsOn(Index viewID, Index icon, const IconBarChoice& choice)
+bool RendererService::IconBarChoiceIsOn(Index viewID, Index icon, const IconBarChoice& choice)
 {
 	const VSettingsView& view = GetSettingsView(viewID, *visSettings);
 	switch ((IconBar::Icon)icon)
@@ -972,7 +969,7 @@ bool GlfwRenderer::IconBarChoiceIsOn(Index viewID, Index icon, const IconBarChoi
 }
 
 //! the action of a choice of the second layer of an icon; SHIFT for a view from behind
-void GlfwRenderer::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index icon, const IconBarChoice& choice, int mods)
+void RendererService::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index icon, const IconBarChoice& choice, int mods)
 {
 	VSettingsView& view = GetSettingsView(viewID, *visSettings);
 	bool shift = (mods & GLFW_MOD_SHIFT) != 0;
@@ -1046,11 +1043,11 @@ void GlfwRenderer::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index 
 
 //! the second layer of an icon: a row left of the bar at the height of the icon, in pixels of the frame buffer from
 //! the top left; false if it has no choices or the window is too narrow for it
-bool GlfwRenderer::IconBarRow(Index viewID, int width, int height, Index icon, Index numberOfChoices, float& x0, float& y0, float& x1, float& y1)
+bool RendererService::IconBarRow(Index viewID, int width, int height, Index icon, Index numberOfChoices, float& x0, float& y0, float& x1, float& y1)
 {
 	float iconSize, gap, barWidth;
 	IconBarGeometry(viewID, height, iconSize, gap, barWidth);
-	x1 = (float)width - barWidth*iconBarStates[viewID].visible;
+	x1 = (float)width - barWidth*renderViews.View(viewID).iconBarState.visible;
 	x0 = x1 - (float)numberOfChoices*(iconSize + gap) - gap;
 	y0 = (float)icon*(iconSize + gap) + 0.5f*gap;
 	y1 = y0 + iconSize + gap;
@@ -1058,9 +1055,9 @@ bool GlfwRenderer::IconBarRow(Index viewID, int width, int height, Index icon, I
 }
 
 //! the choice of the open second layer at a mouse position in pixels of the frame buffer from the top left, or -1
-Index GlfwRenderer::IconBarChoiceAt(Index viewID, int width, int height, double x, double y)
+Index RendererService::IconBarChoiceAt(Index viewID, int width, int height, double x, double y)
 {
-	const IconBarState& bar = iconBarStates[viewID];
+	const IconBarState& bar = renderViews.View(viewID).iconBarState;
 	if (bar.openGroup < 0 || bar.visible < 1.f) { return -1; }
 	Index n = (Index)IconBarChoices(bar.openGroup).size();
 	float x0, y0, x1, y1, iconSize, gap, barWidth;
@@ -1073,9 +1070,9 @@ Index GlfwRenderer::IconBarChoiceAt(Index viewID, int width, int height, double 
 //! a click on the bar: the action of the icon on press; the press and its release do not reach the selection and the
 //! rotation of the model; the corners of the region of the icon zoomRegion, or SHIFT+drag with the left button for
 //! the same zoom, also with the bar off; true if the bar took the event
-bool GlfwRenderer::IconBarMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods)
+bool RendererService::IconBarMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods)
 {
-	IconBarState& bar = iconBarStates[viewID];
+	IconBarState& bar = renderViews.View(viewID).iconBarState;
 	int width, height;
 	GetWindowSize(window, width, height);
 	double x, y;
@@ -1137,7 +1134,7 @@ bool GlfwRenderer::IconBarMouseButton(GLFWwindow* window, Index viewID, int butt
 
 //! the region between two corners, in pixels of the frame buffer, fills the window: its center becomes the center of
 //! the view, the zoom shrinks by the larger of its relative width and height
-void GlfwRenderer::IconBarZoomToRegion(Index viewID, double x0, double y0, double x1, double y1)
+void RendererService::IconBarZoomToRegion(Index viewID, double x0, double y0, double x1, double y1)
 {
 	RenderState* state = renderViews.State(viewID);
 	double width = (double)EXUstd::Maximum((Index)1, state->currentWindowSize[0]);
@@ -1153,9 +1150,9 @@ void GlfwRenderer::IconBarZoomToRegion(Index viewID, double x0, double y0, doubl
 }
 
 //! draw the bar in pixels of the frame buffer; it slides in and out over iconBarFoldTime seconds
-void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int height)
+void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, int height)
 {
-	IconBarState& bar = iconBarStates[viewID];
+	IconBarState& bar = renderViews.View(viewID).iconBarState;
 	if (iconBarStandardUpdateInterval < 0.f) { iconBarStandardUpdateInterval = visSettings->general.graphicsUpdateInterval; }
 	bool showBar = GetSettingsView(viewID, *visSettings).window.showIconBar;
 	if (!showBar) { bar.visible = 0.f; bar.openGroup = -1; }
@@ -1491,7 +1488,7 @@ namespace
 
 //! the index of the element at a mouse position in pixels of the frame buffer, the last added on top; -1 for none; a
 //! label takes the mouse only withLabels; the caller holds the lock of the list
-Index GlfwRenderer::ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y, bool withLabels)
+Index RendererService::ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y, bool withLabels)
 {
 	const Float2 offset = visSettings->interactive.controls.offset;
 	for (Index i = (Index)controls.items.size() - 1; i >= 0; i--)
@@ -1508,7 +1505,7 @@ Index GlfwRenderer::ControlIndexAt(const RendererControls::ControlList& controls
 //! a press on an element starts it, the release ends it: a button sends its state when released over it, a slider its
 //! value while it is dragged; CTRL + left mouse button over any element drags all elements instead; true if the mouse
 //! acted on an element
-bool GlfwRenderer::ControlsMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods)
+bool RendererService::ControlsMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods)
 {
 	if (basicVisualizationSystemContainer == nullptr) { return false; }
 	RendererControls::ControlList& controls = basicVisualizationSystemContainer->GetRendererControls();
@@ -1593,7 +1590,7 @@ bool GlfwRenderer::ControlsMouseButton(GLFWwindow* window, Index viewID, int but
 
 //! a slider follows the mouse while it is dragged, all elements while they are dragged with CTRL; true while an element
 //! is active or the elements are dragged, so that the view does not move
-bool GlfwRenderer::ControlsCursor(GLFWwindow* window, Index viewID)
+bool RendererService::ControlsCursor(GLFWwindow* window, Index viewID)
 {
 	if (basicVisualizationSystemContainer == nullptr) { return false; }
 	RendererControls::ControlList& controls = basicVisualizationSystemContainer->GetRendererControls();
@@ -1632,7 +1629,7 @@ bool GlfwRenderer::ControlsCursor(GLFWwindow* window, Index viewID)
 }
 
 //! the mouse wheel over a slider moves it by 1/100 of its track per step, with CTRL by 1/1000; true if it did
-bool GlfwRenderer::ControlsScroll(GLFWwindow* window, Index viewID, double yoffset)
+bool RendererService::ControlsScroll(GLFWwindow* window, Index viewID, double yoffset)
 {
 	if (basicVisualizationSystemContainer == nullptr) { return false; }
 	RendererControls::ControlList& controls = basicVisualizationSystemContainer->GetRendererControls();
@@ -1660,10 +1657,9 @@ bool GlfwRenderer::ControlsScroll(GLFWwindow* window, Index viewID, double yoffs
 
 //! draw the elements of the view: the primitives of RendererControls::BuildControls, which the raytracer draws as well
 //! (#4127), in pixels of the frame buffer from the bottom left
-void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int height)
+void RendererService::DrawControls(GLFWwindow* window, Index viewID, int width, int height)
 {
 	if (basicVisualizationSystemContainer == nullptr || width <= 0 || height <= 0) { return; }
-	static ScopePlot::Graphics controlGraphics;
 	RendererControls::BuildControls(basicVisualizationSystemContainer->GetRendererControls(), viewID, width, height,
 		visSettings->interactive.controls.offset, GetFontScaling(viewID), bitmapFont, controlGraphics);
 	if (controlGraphics.items.empty()) { return; }
@@ -1721,13 +1717,12 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 //the override of its ranges in the render state (RenderState::scopeViews), which BuildScopes draws; after the buttons
 //and sliders and before the view
 
-GlfwRenderer::ScopeMouseState GlfwRenderer::scopeMouseStates[MAX_VIEWS_GLFW];
 
 //! the simulation is idle: paused, or no new state for scopeIdleTime seconds; a new state resets the zoom of the scopes
-bool GlfwRenderer::ScopesIdle(Index viewID)
+bool RendererService::ScopesIdle(Index viewID)
 {
 	if (basicVisualizationSystemContainer == nullptr) { return false; }
-	ScopeMouseState& mouse = scopeMouseStates[viewID];
+	ScopeMouseState& mouse = renderViews.View(viewID).scopeMouseState;
 	uint64_t counter = basicVisualizationSystemContainer->StateUpdateCounter();
 	double now = EXUstd::GetTimeInSeconds();
 	if (counter != mouse.lastCounter) //the simulation continues
@@ -1742,7 +1737,7 @@ bool GlfwRenderer::ScopesIdle(Index viewID)
 }
 
 //! the scope whose plot area contains the mouse at (x, y), in pixels of the frame buffer from the top left, or -1
-Index GlfwRenderer::ScopeAt(Index viewID, int height, double x, double y)
+Index RendererService::ScopeAt(Index viewID, int height, double x, double y)
 {
 	if (!GetSettingsView(viewID, *visSettings).window.showScopes) { return -1; }
 	RenderState* state = renderViews.State(viewID);
@@ -1762,9 +1757,9 @@ static const VSettingsScope& ScopeSettings(const VSettingsWindow& window, Index 
 }
 
 //! a left click on a scope while idle starts to drag its lines, a double click resets its ranges; true if it acted
-bool GlfwRenderer::ScopesMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods)
+bool RendererService::ScopesMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods)
 {
-	ScopeMouseState& mouse = scopeMouseStates[viewID];
+	ScopeMouseState& mouse = renderViews.View(viewID).scopeMouseState;
 	if (action == GLFW_RELEASE)
 	{
 		bool dragging = mouse.dragScope >= 0;
@@ -1799,9 +1794,9 @@ bool GlfwRenderer::ScopesMouseButton(GLFWwindow* window, Index viewID, int butto
 }
 
 //! the lines of the dragged scope follow the mouse; true while a scope is dragged
-bool GlfwRenderer::ScopesCursor(GLFWwindow* window, Index viewID)
+bool RendererService::ScopesCursor(GLFWwindow* window, Index viewID)
 {
-	ScopeMouseState& mouse = scopeMouseStates[viewID];
+	ScopeMouseState& mouse = renderViews.View(viewID).scopeMouseState;
 	if (mouse.dragScope < 0) { return false; }
 	int width, height;
 	GetWindowSize(window, width, height);
@@ -1823,7 +1818,7 @@ bool GlfwRenderer::ScopesCursor(GLFWwindow* window, Index viewID)
 
 //! the wheel over a scope while idle zooms about the mouse, with SHIFT only the horizontal axis, with CTRL only the
 //! vertical one; true if it acted
-bool GlfwRenderer::ScopesScroll(GLFWwindow* window, Index viewID, double yoffset)
+bool RendererService::ScopesScroll(GLFWwindow* window, Index viewID, double yoffset)
 {
 	if (!ScopesIdle(viewID)) { return false; }
 	int width, height;
@@ -1851,7 +1846,7 @@ bool GlfwRenderer::ScopesScroll(GLFWwindow* window, Index viewID, double yoffset
 }
 
 
-void GlfwRenderer::DeleteFonts()
+void RendererService::DeleteFonts()
 {
 	glDeleteTextures(bitmapFont.nCharacters*NUMBER_OF_TEXTUREFONT_LISTS, &textureNumberRGBbitmap[0]);
 	glDeleteLists(bitmapFontListBase, bitmapFont.nCharacters*NUMBER_OF_TEXTUREFONT_LISTS);

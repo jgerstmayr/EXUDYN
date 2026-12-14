@@ -16,6 +16,7 @@ plugs into the interface built here. Sources (2026-12-13):
 | step 1 of section 6 | built: the image test `python/testing/test_rendererImages.py` in a hidden window (`exudyn.special.userInterface.hiddenRenderWindow`), the bugs #4169-#4171, the dead code | RG27.1 closed |
 | step 2 of section 6 | built: `GLTextArena`, the split cache in `GraphicsData` (made by the first renderer that draws a build, with the edges it asks for - not at the end of the build, so that `GetGraphicsData` does not pay for a split it does not use), `graphicsData` (building) and `graphicsDataShown` of `VisualizationSystem` with `GraphicsData::Swap` and the lock-free read guard `GraphicsDataListReadGuard` (a counter of readers, -1 while swapping; nested guards allowed) | RG27.2 closed |
 | step 3 of section 6 | built: `GraphicsMesh` (immutable, a process-unique `meshID`, counted), `BodyGraphicsData` as the handle `shared_ptr<const GraphicsMesh>` of the item (the generated member type unchanged, so no change in `definitions/`), `GLInstance` for the plain triangles of the bodies of the table in 3.1, the flattening and the ordered visitor of 3.3, display lists per mesh in the legacy renderer (3.6), `exudyn.special.renderer.useMeshInstances` with the counts `numberOfMeshes` and `numberOfMeshDisplayLists`, the performance model `perfGraphicsRigidBodies.py`; no `MeshStore` - the meshes are owned by their handles and instances, the display-list cache expires by `weak_ptr` | RG27.3 closed |
+| step 4 of section 6 | built: `RendererService` (the former static `GlfwRenderer` as one object, `rendererService`), `GlfwPlatform` (glfwInit/Terminate with the activation policy of macOS, the event pump with the X error handler, the render thread, the single-thread rule of macOS), `ViewWindow` per view (window, RenderState link, content scaling, icon bar state, scope mouse state) in a `ViewWindowList`, the GLFW callbacks find their view by the window user pointer and call the `On*` members of its renderer; the per-frame scratch arrays and the window geometry helpers are members; `rendererActive` and `stopRenderer` atomic - no visible change, the same images, 4.1 says what stayed for the later steps | RG27.4 closed |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
@@ -215,6 +216,24 @@ The static members of `GlfwRenderer` (inventory section 2) move as follows:
 `glfwRenderer` remains the one instance, now a normal object (`RendererService rendererService`); the free functions
 that Python calls (`PyStartOpenGLRenderer`, ...) call its member functions. `RenderViewList::GetViewID` (linear search
 per callback) is replaced by `glfwSetWindowUserPointer(window, &viewWindow)`.
+
+**Built in step 4 (RG27.4), and what it left to the later steps.** The move was mechanical: every member of
+`GlfwRenderer` lost its `static`, the class is `RendererService`, the instance `rendererService`, the ~150 member
+functions keep their names and their `viewID` arguments. `ViewWindow` (the former `RenderView`) knows its `viewID`
+and its renderer, sets itself as the user pointer of its window in `SetWindow`, and holds the content scaling, the
+icon bar state and the scope mouse state of the view; `ViewWindowList` (the former `RenderViewList`) stays as the
+checked array of the four views - the "array in `RendererService`" of section 5 with its guards. The GLFW callbacks
+are static trampolines of one line each (`key_callback` -> `ViewWindow::Of(window).Service().OnKey(...)`), the bodies
+are the members `OnKey`, `OnScroll`, `OnMouseButton`, `OnCursorPosition`, `OnWindowClose`, `OnContentScale`,
+`window_refresh_callback` -> `Render`. `GlfwPlatform` holds `multiThreaded` (the macOS rule in `SetMultiThreaded`),
+`error`, the `RendererThread`, `Init` (error callback, `glfwInit`, the activation policy), `Terminate` (the Cocoa
+event pass of #2906, `glfwTerminate`, the policy back), `PollEvents` and `WaitEventsTimeout` with the X error handler
+kept. The window geometry helpers of #2689 and #3774 are members (they read the settings of the renderer), the
+function-local scratch arrays (`traceLines`, `sphereShadowTriangles`, `scopeGraphics`, `controlGraphics`) are members
+of the service, as the views are drawn one after the other. Not moved, by the plan of section 6: `stateMachine` (step
+5), the fonts, display lists, scene textures and `depthMask` (step 7, `LegacyGLBackend`), the function-local texture
+of `DrawImageRGBA` (step 7, `PresentImage`), the settings snapshot and the remaining `exit()` calls (step 8); the
+Python queues of `rendererPythonInterface.cpp` are untouched. The auto rotation stays "main view only".
 
 ### 4.2 Input
 

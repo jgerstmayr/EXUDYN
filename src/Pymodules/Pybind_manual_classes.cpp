@@ -298,7 +298,7 @@ bool PyStartOpenGLRenderer(Index verbose = true, bool deprecationWarning = false
 	py::exec(str.c_str(), scope);
 
 #endif
-	return glfwRenderer.StartRenderer(verbose, pySpecial.userInterface.hiddenRenderWindow);
+	return rendererService.StartRenderer(verbose, pySpecial.userInterface.hiddenRenderWindow);
 #else
 	PyWarning("renderer.noGraphicsModule", "SC.renderer.Start(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 	return false;
@@ -316,19 +316,19 @@ void PyStopOpenGLRenderer(bool deprecationWarning = false)
 		//the views to save, taken BEFORE the stop, which closes the windows; also the view of a window that the user
 		//closed already, whose state stays valid, so that the solution viewer reopens with it (#3774)
 		std::vector<bool> saveView;
-		for (Index viewID = 0; viewID < glfwRenderer.GetRenderViews()->NumberOfViews(); viewID++)
+		for (Index viewID = 0; viewID < rendererService.GetRenderViews()->NumberOfViews(); viewID++)
 		{
-			const RenderState* state = glfwRenderer.GetRenderViews()->State(viewID, false);
-			saveView.push_back(state != nullptr && (glfwRenderer.GetRenderViews()->IsWindowOpen(viewID) ||
+			const RenderState* state = rendererService.GetRenderViews()->State(viewID, false);
+			saveView.push_back(state != nullptr && (rendererService.GetRenderViews()->IsWindowOpen(viewID) ||
 				(state->validInitialization && state->viewEnabled)));
 		}
-		glfwRenderer.StopRenderer();
+		rendererService.StopRenderer();
 		py::module exudynModule = py::module::import("exudyn");
 		for (Index viewID = 0; viewID < (Index)saveView.size(); viewID++)
 		{
 			if (saveView[viewID])
 			{
-				py::dict d = MainSystemContainer::RenderState2PyDict(*glfwRenderer.GetRenderViews()->State(viewID));
+				py::dict d = MainSystemContainer::RenderState2PyDict(*rendererService.GetRenderViews()->State(viewID));
 				if (viewID == 0) { exudynModule.attr("sys")["renderState"] = d; }
 				else { exudynModule.attr("sys")[(STDstring("renderState")+EXUstd::ToString(viewID)).c_str()] = d; }
 			}
@@ -351,8 +351,8 @@ void PyStopOpenGLRenderer(bool deprecationWarning = false)
 void PyOpenViewWindow(Index viewID)
 {
 #ifdef USE_GLFW_GRAPHICS
-	glfwRenderer.GetRenderViews()->SetWindowShouldBeCreated(viewID, true);
-	//glfwRenderer.CreateViewWindow(viewID); //this can only be called from GLFWClient thread
+	rendererService.GetRenderViews()->SetWindowShouldBeCreated(viewID, true);
+	//rendererService.CreateViewWindow(viewID); //this can only be called from GLFWClient thread
 #endif //no alternative, as already checked in caller if renderer is active!
 }
 
@@ -360,7 +360,7 @@ void PyOpenViewWindow(Index viewID)
 void PyCloseViewWindow(Index viewID)
 {
 #ifdef USE_GLFW_GRAPHICS
-	glfwRenderer.CloseViewWindow(viewID);
+	rendererService.CloseViewWindow(viewID);
 #endif //no alternative, as already checked in caller if renderer is active!
 }
 
@@ -370,7 +370,7 @@ bool PyIsRendererActive(bool deprecationWarning = false)
 {
 	if (deprecationWarning) { PyDeprecated("functions", "exudyn.IsRendererActive", "exudyn.IsRendererActive(): function is deprecated; for SystemContainer SC use set SC.renderer.IsActive() instead"); }
 #ifdef USE_GLFW_GRAPHICS
-	return glfwRenderer.IsGlfwInitAndRendererActive();
+	return rendererService.IsGlfwInitAndRendererActive();
 #else
 	return false;
 #endif
@@ -380,7 +380,7 @@ bool PyIsRendererActive(bool deprecationWarning = false)
 Index PyGetRendererUpdateCount()
 {
 #ifdef USE_GLFW_GRAPHICS
-	return GlfwRenderer::GetRendererTasksCount();
+	return rendererService.GetRendererTasksCount();
 #else
 	return 0;
 #endif
@@ -393,7 +393,7 @@ void PyDoRendererIdleTasks(Real waitSeconds, bool deprecationWarning = false)
 {
 	if (deprecationWarning) { PyDeprecated("functions", "exudyn.DoRendererIdleTasks", "exudyn.DoRendererIdleTasks(): function is deprecated; for SystemContainer SC use set SC.renderer.DoIdleTasks() instead"); }
 #ifdef USE_GLFW_GRAPHICS
-	glfwRenderer.DoRendererIdleTasks(waitSeconds);
+	rendererService.DoRendererIdleTasks(waitSeconds);
 #else
 	PyWarning("renderer.noGraphicsModule", "DoRendererIdleTasks(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 #endif
@@ -939,7 +939,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_property_readonly("numberOfMeshes", [](const PySpecialRenderer&) { return (Index)GraphicsMesh::numberOfMeshes; })
 		.def_property_readonly("numberOfMeshDisplayLists", [](const PySpecialRenderer&) -> Index {
 #ifdef USE_GLFW_GRAPHICS
-			return GlfwRenderer::NumberOfMeshDisplayLists();
+			return rendererService.NumberOfMeshDisplayLists();
 #else
 			return 0;
 #endif

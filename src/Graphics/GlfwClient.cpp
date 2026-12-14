@@ -74,77 +74,66 @@ namespace
 #endif
 //output of the renderer thread goes through PrintDelayed(...) or ShowMessage(...): pout is not thread safe and std::cout does not work in Spyder
 
-
-GlfwRenderer glfwRenderer;
-
 //++++++++++++++++++++++++++++++++++++++++++
-//define static variables:
-bool GlfwRenderer::rendererActive = false;
-bool GlfwRenderer::stopRenderer = false;
-bool GlfwRenderer::useMultiThreadedRendering = false;
-Index GlfwRenderer::idleOperationDepth = 0;
-bool GlfwRenderer::pollEventsInIdleTasks = true;
-Real GlfwRenderer::lastGraphicsUpdate = 0.;
-Real GlfwRenderer::lastEventUpdate = 0.;	
-Real GlfwRenderer::rendererStartTime = 0.;
-Real GlfwRenderer::lastTryCloseWindow = 0.;
-bool GlfwRenderer::callBackRefreshSignal = false;
-Index GlfwRenderer::rendererTasksCount = 0;
-
-Real GlfwRenderer::lastTimeAutoRotate = 0;
-bool GlfwRenderer::doAutoRotate = false;
-
-Index GlfwRenderer::rendererError = 0;
-
-RenderViewList GlfwRenderer::renderViews; //!< link to GLFWwindow, RenderState and more
-
-
-RenderStateMachine GlfwRenderer::stateMachine;
-RendererThread GlfwRenderer::rendererThread;
-Index GlfwRenderer::verboseRenderer = 0;         //0=False, 1=True (main output), 2=more info, 3=debug
-bool GlfwRenderer::hiddenWindows = false;
-std::atomic_flag GlfwRenderer::renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice); initialized with clear state
-std::atomic_flag GlfwRenderer::showMessageSemaphore = ATOMIC_FLAG_INIT;   //!< semaphore for ShowMessage
-
-std::array<float, MAX_VIEWS_GLFW> GlfwRenderer::contentScaling = {}; //!< the display scaling the system reports per view; 0 until a window reports it (#2893)
-BitmapFont GlfwRenderer::bitmapFont;				//!< bitmap font for regular texts, initialized upon start of renderer
-
-GLuint GlfwRenderer::textureNumberRGBbitmap[256*NUMBER_OF_TEXTUREFONT_LISTS];	//!< store texture number for our bitmap font; in ultimate case, there are 2*nCharacter lists
-GLuint GlfwRenderer::bitmapFontListBase;			//!< starting index for GLlists for font bitmap textured quads
-std::vector<GlfwRenderer::SceneTexture> GlfwRenderer::sceneTextures;	//!< the textures of the TextureStore in OpenGL (#3032)
-ResizableArray<GLubyte> GlfwRenderer::charBuffer;	//!< buffer for converstion of UTF8 into internal unicode-like format
-
-bool GlfwRenderer::depthMask;                   //!< state of glDepthMask (except for fonts)
-GLuint GlfwRenderer::spheresListBase;			//!< starting index for GLlists for spheres
-
-GraphicsData GlfwRenderer::graphicsDataStatic;	//!< static GraphicsData objects (info, Exudyn, etc.)
-std::unordered_map<Index, GlfwRenderer::MeshDisplayLists> GlfwRenderer::meshDisplayLists;
-
-ResizableArray<GraphicsData*>* GlfwRenderer::graphicsDataList = nullptr;
-VisualizationSettings* GlfwRenderer::visSettings = nullptr;
-VisualizationSystemContainerBase* GlfwRenderer::basicVisualizationSystemContainer = nullptr;
-//++++++++++++++++++++++++++++++++++++++++++
-//++++++++++++++++++++++++++++++++++++++++++
-
-
-GlfwRenderer::GlfwRenderer()
+//GlfwPlatform
+void GlfwPlatform::SetMultiThreaded(bool flag)
 {
-	//take care, this may not be initialized:
-	rendererActive = false;
-	graphicsDataList = nullptr;
-    depthMask = true; //as OpenGL starts (#3543)
+	multiThreaded = flag;
+#if defined(__EXUDYN__APPLE__)
+	multiThreaded = false;
+#endif
+}
 
+bool GlfwPlatform::Init()
+{
+	glfwSetErrorCallback(error_callback);
+	if (!glfwInit()) { return false; }
+#if defined(__EXUDYN__APPLE__)
+	SetActivationPolicy(activationPolicyRegular); //Dock icon while the renderer is open
+#endif
+	return true;
+}
+
+void GlfwPlatform::Terminate()
+{
+#if defined(__EXUDYN__APPLE__)
+	glfwPollEvents(); //Cocoa removes the destroyed windows from the screen only when it processes its events (#2906)
+#endif
+	glfwTerminate(); //should be called from main thread, but also works from the render thread
+#if defined(__EXUDYN__APPLE__)
+	SetActivationPolicy(activationPolicyAccessory); //gives the activation back to the previous app (Spyder)
+#endif
+}
+
+void GlfwPlatform::PollEvents()
+{
+	KeepXErrorHandler keepXErrorHandler; //(#3778)
+	glfwPollEvents();
+}
+
+void GlfwPlatform::WaitEventsTimeout(double seconds)
+{
+	KeepXErrorHandler keepXErrorHandler; //(#3778)
+	glfwWaitEventsTimeout(seconds);
+}
+//++++++++++++++++++++++++++++++++++++++++++
+
+RendererService rendererService;
+
+RendererService::RendererService()
+{
+	renderViews.SetService(this); //the views find their renderer by it, the callbacks their view
 	ResetStateMachine();
 };
 
 
-void GlfwRenderer::ResetStateMachine()
+void RendererService::ResetStateMachine()
 {
 	stateMachine.Reset();
 }
 
 //! add status message, e.g., if button is pressed
-void GlfwRenderer::ShowMessage(const STDstring& str, Real timeout)
+void RendererService::ShowMessage(const STDstring& str, Real timeout)
 {
 	EXUstd::WaitAndLockSemaphore(showMessageSemaphore); 
 	stateMachine.rendererMessage = str;
@@ -160,7 +149,7 @@ void GlfwRenderer::ShowMessage(const STDstring& str, Real timeout)
 }
 
 //! the quit of Q (stop the simulation) or ESCAPE (also close the renderer) (#3772)
-void GlfwRenderer::QuitFromKey(bool escape)
+void RendererService::QuitFromKey(bool escape)
 {
 	basicVisualizationSystemContainer->StopSimulation();		//stop solver if running
 	if (escape) //escape does more than Q
@@ -171,9 +160,9 @@ void GlfwRenderer::QuitFromKey(bool escape)
 }
 
 //! called when according key has been pressed to close window, etc.
-void GlfwRenderer::window_close_callback(GLFWwindow* window)
+void RendererService::OnWindowClose(GLFWwindow* window)
 {
-	Index viewID = renderViews.GetViewID(window);
+	Index viewID = ViewWindow::Of(window).ViewID();
 	if (viewID == mainViewID) //no action on other windows, as they will be closed in DoRendererTasks()
 	{
 		if (PyGetRendererCallbackLock()) {
@@ -207,16 +196,16 @@ void GlfwRenderer::window_close_callback(GLFWwindow* window)
 	}
 }
 
-void GlfwRenderer::window_content_scale_callback(GLFWwindow* window, float xscale, float yscale) 
+void RendererService::OnContentScale(GLFWwindow* window, float xscale, float yscale) 
 { 
-	Index viewID = renderViews.GetViewID(window);
+	Index viewID = ViewWindow::Of(window).ViewID();
 	SetContentScaling(viewID, xscale, yscale); 
 }
 
 
-void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
+void RendererService::OnKey(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
-	Index viewID = renderViews.GetViewID(window);
+	Index viewID = ViewWindow::Of(window).ViewID();
 	RenderState* state = renderViews.State(viewID);
 	VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
 
@@ -795,7 +784,7 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 }
 
 //! Zoom all for OpenGL renderer
-void GlfwRenderer::ZoomAll(Index viewID, bool updateGraphicsData, bool computeMaxScene, bool render)
+void RendererService::ZoomAll(Index viewID, bool updateGraphicsData, bool computeMaxScene, bool render)
 {
 	RenderState* state = renderViews.State(viewID);
 
@@ -811,7 +800,7 @@ void GlfwRenderer::ZoomAll(Index viewID, bool updateGraphicsData, bool computeMa
 	if (render && renderViews.IsValidWindow(viewID)) { Render(renderViews.GetWindow(viewID)); }
 }
 
-void GlfwRenderer::ZoomToItem(Index viewID, Index itemID)
+void RendererService::ZoomToItem(Index viewID, Index itemID)
 {
 	RenderState* state = renderViews.State(viewID);
 	stateMachine.hasLastMousePressed = 0;
@@ -821,9 +810,9 @@ void GlfwRenderer::ZoomToItem(Index viewID, Index itemID)
 	}
 }
 
-void GlfwRenderer::scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
+void RendererService::OnScroll(GLFWwindow* window, double xoffset, double yoffset)
 {
-	Index viewID = renderViews.GetViewID(window);
+	Index viewID = ViewWindow::Of(window).ViewID();
 	RenderState* state = renderViews.State(viewID);
 
 	if (PyGetRendererCallbackLock()) { return; }
@@ -843,9 +832,9 @@ void GlfwRenderer::scroll_callback(GLFWwindow* window, double xoffset, double yo
 	if (yoffset*(double)zoomStep < 0) { state->zoom *= pow(fabs(zoomStep), fabs((float)yoffset)); }
 }
 
-void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
+void RendererService::OnMouseButton(GLFWwindow* window, int button, int action, int mods)
 {
-	Index viewID = renderViews.GetViewID(window);
+	Index viewID = ViewWindow::Of(window).ViewID();
 	RenderState* state = renderViews.State(viewID);
 
 	if (PyGetRendererCallbackLock()) { return; }
@@ -969,9 +958,9 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 	}
 }
 
-void GlfwRenderer::cursor_position_callback(GLFWwindow* window, double xpos, double ypos)
+void RendererService::OnCursorPosition(GLFWwindow* window, double xpos, double ypos)
 {
-	Index viewID = renderViews.GetViewID(window);
+	Index viewID = ViewWindow::Of(window).ViewID();
 	RenderState* state = renderViews.State(viewID);
 
 	if (PyGetRendererCallbackLock()) { return; }
@@ -1061,7 +1050,7 @@ void GlfwRenderer::cursor_position_callback(GLFWwindow* window, double xpos, dou
 
 //! return true, if joystick available and updated values are available; if joystickNumber==EXUstd::InvalidIndex, chose a joystick; 
 //! if joystickNumber!=EXUstd::InvalidIndex, it uses the fixed joystick until end of Renderer
-bool GlfwRenderer::GetJoystickValues(Vector3D& position, Vector3D& rotation, Index& joystickNumber)
+bool RendererService::GetJoystickValues(Vector3D& position, Vector3D& rotation, Index& joystickNumber)
 {
 	bool initFirst = false; //if initialized first, also reset stateMachine
 	if (joystickNumber == EXUstd::InvalidIndex)
@@ -1106,7 +1095,7 @@ bool GlfwRenderer::GetJoystickValues(Vector3D& position, Vector3D& rotation, Ind
 	return false;
 }
 
-void GlfwRenderer::DoAutoRotation(Index viewID)
+void RendererService::DoAutoRotation(Index viewID)
 {
 	RenderState* state = renderViews.State(viewID);
 
@@ -1130,7 +1119,7 @@ void GlfwRenderer::DoAutoRotation(Index viewID)
 }
 
 //! read joystick values; if changed, send refresh signal for graphics
-void GlfwRenderer::ProcessJoystick()
+void RendererService::ProcessJoystick()
 {
 	//joysticks only affect opened windows which have focus
 	ForEachWindowOpen([&](Index viewID)
@@ -1189,7 +1178,7 @@ void GlfwRenderer::ProcessJoystick()
 
 
 //! zoom in to mouse position (x,y), used to render that area lateron (replacement for gluPickMatrix(...)
-void GlfwRenderer::SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble delX, GLdouble delY, GLint viewport[4])
+void RendererService::SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble delX, GLdouble delY, GLint viewport[4])
 {
 	if (delX <= 0 || delY <= 0) 
 	{ 
@@ -1205,7 +1194,7 @@ void GlfwRenderer::SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble delX, G
 }
 
 //! select the item at the pixel (mouseX, mouseY) of the window, show a message and highlight it; true if an item was selected
-bool GlfwRenderer::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& itemID)
+bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& itemID)
 {
 	RenderState* state = renderViews.State(viewID);
 
@@ -1247,7 +1236,7 @@ bool GlfwRenderer::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& 
 }
 
 //! function to evaluate selection of items
-void GlfwRenderer::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth)
+void RendererService::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth)
 {
 	RenderState* state = renderViews.State(viewID);
 	GLFWwindow* window = renderViews.GetWindow(viewID);
@@ -1353,7 +1342,7 @@ void GlfwRenderer::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, I
 
 //! start renderer
 //! called from main Python thread
-bool GlfwRenderer::StartRenderer(Index verbose, bool hidden)
+bool RendererService::StartRenderer(Index verbose, bool hidden)
 {
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//initializat and detect running renderer
@@ -1365,7 +1354,7 @@ bool GlfwRenderer::StartRenderer(Index verbose, bool hidden)
     rendererStartTime = EXUstd::GetTimeInSeconds();
     lastTryCloseWindow = rendererStartTime - 1000; //
     iconBarStandardUpdateInterval = -1.f; //taken when the icon bar is drawn first (#3026)
-	for (IconBarState& bar : iconBarStates) { bar.startShownUntil = -1.; } //shown again when the window opens (#3396)
+	for (Index viewID = 0; viewID < renderViews.NumberOfViews(); viewID++) { renderViews.View(viewID).iconBarState.startShownUntil = -1.; } //shown again when the window opens (#3396)
 
 	globalPyRuntimeErrorFlag = false; //if previous renderer crashed, this allows to relase this error even if the old renderer is still running
 
@@ -1395,35 +1384,32 @@ bool GlfwRenderer::StartRenderer(Index verbose, bool hidden)
 		basicVisualizationSystemContainer->ForceQuitSimulation(false);	//reset flag if set from earlier simulations
 		basicVisualizationSystemContainer->StopSimulation(false);		//reset flag if set from earlier simulations; the SC and all mbs stop flags are set true only at exit of renderer, therefore must be reset when restarting!
 
-		rendererError = 0; 
+		platform.error = 0; 
 		hiddenWindows = hidden; //read by the render thread when it creates a window
 
-		if (rendererThread.joinable()) //thread is still running from previous call ...
+		if (platform.ThreadJoinable()) //thread is still running from previous call ...
 		{
-			rendererThread.join();
+			platform.JoinThread();
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		//now we startup new thread
 		if (verboseRenderer) { pout << "Setup OpenGL renderer ...\n"; } //still thread-safe
 
-		useMultiThreadedRendering = visSettings->general.useMultiThreadedRendering;
-#if defined(__EXUDYN__APPLE__)
-		useMultiThreadedRendering = false;
-		visSettings->general.useMultiThreadedRendering = false; //make sure that this is also set in visualization settings
-#endif
+		platform.SetMultiThreaded(visSettings->general.useMultiThreadedRendering);
+		visSettings->general.useMultiThreadedRendering = platform.multiThreaded; //macOS renders single-threaded: also in the settings
 
 		if (visSettings->general.showHelpOnStartup > 0) {
 			ShowMessage("press H for help on keyboard and mouse functionality", visSettings->general.showHelpOnStartup);
 		}
 
-		if (useMultiThreadedRendering)
+		if (platform.multiThreaded)
 		{
-			rendererThread = std::thread(GlfwRenderer::InitCreateWindow);
+			platform.StartThread([this]() { InitCreateWindow(); });
 			Index timeOut = visSettings->general.rendererStartupTimeout / 10;
 
 			Index i = 0;
-			while (i++ < timeOut && !(rendererActive || rendererError > 0)) //wait 5 seconds for thread to answer; usually 150ms in Release and 500ms in debug mode
+			while (i++ < timeOut && !(rendererActive || platform.error > 0)) //wait 5 seconds for thread to answer; usually 150ms in Release and 500ms in debug mode
 			{
 				std::this_thread::sleep_for(std::chrono::milliseconds(10));
 			}
@@ -1437,12 +1423,12 @@ bool GlfwRenderer::StartRenderer(Index verbose, bool hidden)
 			}
 			else
 			{
-				if (rendererError == 1)
+				if (platform.error == 1)
 				{
 					//here we are still in the main Python thread, so we can call SysError
 					SysError("Start of OpenGL renderer failed: glfwInit() failed");
 				}
-				else if (rendererError == 2)
+				else if (platform.error == 2)
 				{
 					SysError("Start of OpenGL renderer failed: glfwCreateWindow() failed");
 				}
@@ -1457,7 +1443,7 @@ bool GlfwRenderer::StartRenderer(Index verbose, bool hidden)
 		else
 		{
 			//do all initialization for start of renderer
-			GlfwRenderer::InitCreateWindow();
+			InitCreateWindow();
 			if (rendererActive)
 			{
 				if (verboseRenderer) { pout << "Single-threaded OpenGL renderer started!\n"; }
@@ -1466,11 +1452,11 @@ bool GlfwRenderer::StartRenderer(Index verbose, bool hidden)
 			}
 			else
 			{
-				if (rendererError == 1)
+				if (platform.error == 1)
 				{
 					SysError("Start of Single-threaded OpenGL renderer failed: glfwInit() failed");
 				}
-				else if (rendererError == 2)
+				else if (platform.error == 2)
 				{
 					SysError("Start of Single-threaded OpenGL renderer failed: glfwCreateWindow() failed");
 				}
@@ -1489,14 +1475,14 @@ bool GlfwRenderer::StartRenderer(Index verbose, bool hidden)
 
 //! stop the renderer engine and its thread
 //! called from main Python thread
-void GlfwRenderer::StopRenderer()
+void RendererService::StopRenderer()
 {
 	if (renderViews.GetWindow(0, false)) //only first window needed
 	{
 		stopRenderer = true;
 		glfwSetWindowShouldClose(renderViews.GetWindow(mainViewID, false), GL_TRUE); //only main window is ok
 
-		if (useMultiThreadedRendering)
+		if (platform.multiThreaded)
 		{
 			Index timeOut = 100; //1 second (can also hang longer ...)
 			bool raytracerEnabled = false;
@@ -1518,11 +1504,11 @@ void GlfwRenderer::StopRenderer()
 			renderViews.SetWindow(0, nullptr); //this is used to identify if window has already been generated
 
 			//after this command, this thread is terminated! ==> nothing will be done any more
-			if (rendererThread.joinable()) //thread is still running from previous call ...
+			if (platform.ThreadJoinable()) //thread is still running from previous call ...
 			{
 				if (verboseRenderer) { outputBuffer.WriteVisualization("renderer.Stop(): second thread join main thread ...\n"); }
 
-				rendererThread.join();
+				platform.JoinThread();
 				if (verboseRenderer) { outputBuffer.WriteVisualization("  ... joined\n"); }
 			}
 		}
@@ -1533,71 +1519,68 @@ void GlfwRenderer::StopRenderer()
 	}
 	else
 	{
-		if (useMultiThreadedRendering)
+		if (platform.multiThreaded)
 		{
-			if (rendererThread.joinable()) //thread is still running from previous call ...
+			if (platform.ThreadJoinable()) //thread is still running from previous call ...
 			{
 				if (verboseRenderer) { outputBuffer.WriteVisualization("renderer.Stop(): window already closed; now second thread join main thread ...\n"); }
-				rendererThread.join();
+				platform.JoinThread();
 				if (verboseRenderer) { outputBuffer.WriteVisualization("  ... joined\n"); }
 			}
 		}
 	}
 }
 
-//! Initializes and starts viewID=0, 1, 2, ...; HAS TO BE CALLED FROM GLFWClient THREAD
-namespace
+//! WHERE THE WINDOW WAS, written back into the settings of its view (#2689), so that
+//! "store settings" in the visualization settings dialog - or
+//! overrideSettings.Store(SC) - keeps a render window where the user left it.
+//!
+//! Nothing happens unless view*.window.storeRenderWindowGeometry is True, and it is False by
+//! default: a settings structure that changed by itself would make the dialog's "diff to
+//! default" report a window size and position after every run, and a user storing settings for
+//! an unrelated reason would pin their window without meaning to. That is the same reason
+//! visualizationSettings.dialogs.storeDialogPositions exists for the dialogs.
+//!
+//! glfwGetWindowPos and glfwSetWindowPos are both about the CONTENT area, so what is written
+//! here is what CreateViewWindow reads back - unlike a tkinter geometry string, which carries
+//! the frame.
+void RendererService::RecordWindowGeometry(Index viewID)
 {
-	//! WHERE THE WINDOW WAS, written back into the settings of its view (#2689), so that
-	//! "store settings" in the visualization settings dialog - or
-	//! overrideSettings.Store(SC) - keeps a render window where the user left it.
-	//!
-	//! Nothing happens unless view*.window.storeRenderWindowGeometry is True, and it is False by
-	//! default: a settings structure that changed by itself would make the dialog's "diff to
-	//! default" report a window size and position after every run, and a user storing settings for
-	//! an unrelated reason would pin their window without meaning to. That is the same reason
-	//! visualizationSettings.dialogs.storeDialogPositions exists for the dialogs.
-	//!
-	//! glfwGetWindowPos and glfwSetWindowPos are both about the CONTENT area, so what is written
-	//! here is what CreateViewWindow reads back - unlike a tkinter geometry string, which carries
-	//! the frame.
-	void RecordWindowGeometry(Index viewID)
+	VisualizationSettings* settings = visSettings;
+	ViewWindowList* views = &renderViews;
+	if (settings == nullptr || !views->IsValidWindow(viewID)) { return; }
+	if (!GetSettingsView(viewID, *settings).window.storeRenderWindowGeometry) { return; }
+
+	//WHAT THE RENDER STATE SAYS, which is refreshed on every Render: one place knows
+	//where the window is, and this reads it
+	const RenderState* state = views->State(viewID);
+	if (state == nullptr || state->currentWindowSize[0] <= 0 || state->currentWindowSize[1] <= 0)
 	{
-		VisualizationSettings* settings = GlfwRenderer::GetVisualizationSettings();
-		RenderViewList* views = GlfwRenderer::GetRenderViews();
-		if (settings == nullptr || views == nullptr || !views->IsValidWindow(viewID)) { return; }
-		if (!GetSettingsView(viewID, *settings).window.storeRenderWindowGeometry) { return; }
-
-		//WHAT THE RENDER STATE SAYS, which is refreshed on every Render: one place knows
-		//where the window is, and this reads it
-		const RenderState* state = views->State(viewID);
-		if (state == nullptr || state->currentWindowSize[0] <= 0 || state->currentWindowSize[1] <= 0)
-		{
-			return;                                  //an iconified window reports nothing usable
-		}
-
-		VSettingsWindow& windowSettings = GetSettingsViewWritable(viewID, *settings).window;
-		windowSettings.renderWindowSize = state->currentWindowSize;
-		windowSettings.renderWindowPosition = state->currentWindowPosition;
+		return;                                  //an iconified window reports nothing usable
 	}
 
-	//! THE OPEN WINDOW TAKES THE SIZE AND POSITION of the settings of its view (#3774), which
-	//! renderer.SetState - and so RestoreSavedState - has just written; the same values and the same
-	//! sentinel as when CreateViewWindow places a new window
-	void ApplyWindowGeometry(Index viewID, GLFWwindow* window)
-	{
-		VisualizationSettings* settings = GlfwRenderer::GetVisualizationSettings();
-		if (settings == nullptr || window == nullptr) { return; }
-		const VSettingsWindow& windowSettings = GetSettingsView(viewID, *settings).window;
-
-		const Index2& size = windowSettings.renderWindowSize;
-		if (size[0] >= 2 && size[1] >= 2) { glfwSetWindowSize(window, (int)size[0], (int)size[1]); }
-		const Index2& position = windowSettings.renderWindowPosition;
-		if (position[0] >= 0 && position[1] >= 0) { glfwSetWindowPos(window, (int)position[0], (int)position[1]); }
-	}
+	VSettingsWindow& windowSettings = GetSettingsViewWritable(viewID, *settings).window;
+	windowSettings.renderWindowSize = state->currentWindowSize;
+	windowSettings.renderWindowPosition = state->currentWindowPosition;
 }
 
-bool GlfwRenderer::CreateViewWindow(Index viewID)
+//! THE OPEN WINDOW TAKES THE SIZE AND POSITION of the settings of its view (#3774), which
+//! renderer.SetState - and so RestoreSavedState - has just written; the same values and the same
+//! sentinel as when CreateViewWindow places a new window
+void RendererService::ApplyWindowGeometry(Index viewID, GLFWwindow* window)
+{
+	VisualizationSettings* settings = visSettings;
+	if (settings == nullptr || window == nullptr) { return; }
+	const VSettingsWindow& windowSettings = GetSettingsView(viewID, *settings).window;
+
+	const Index2& size = windowSettings.renderWindowSize;
+	if (size[0] >= 2 && size[1] >= 2) { glfwSetWindowSize(window, (int)size[0], (int)size[1]); }
+	const Index2& position = windowSettings.renderWindowPosition;
+	if (position[0] >= 0 && position[1] >= 0) { glfwSetWindowPos(window, (int)position[0], (int)position[1]); }
+}
+
+//! Initializes and starts viewID=0, 1, 2, ...; HAS TO BE CALLED FROM GLFWClient THREAD
+bool RendererService::CreateViewWindow(Index viewID)
 {
 	KeepXErrorHandler keepXErrorHandler; //(#3772)
 	//NOTE: view 0 may only be called from InitCreateWindow!!!
@@ -1700,7 +1683,7 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 	if (verboseRenderer) { PrintDelayed("mouse and key callbacks successful"); }
 
 	glfwSetWindowCloseCallback(window, window_close_callback);
-	glfwSetWindowRefreshCallback(window, Render);
+	glfwSetWindowRefreshCallback(window, window_refresh_callback);
 #if GLFW_CONTENT_SCALE_AVAILABLE
 	glfwSetWindowContentScaleCallback(window, window_content_scale_callback);
 #endif
@@ -1738,7 +1721,7 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 }
 
 //! Stops and removes a viewID=1,2, ...; MAY BE CALLED FROM ANY THREAD
-void GlfwRenderer::CloseViewWindow(Index viewID)
+void RendererService::CloseViewWindow(Index viewID)
 {
 	if (renderViews.GetWindow(viewID, false))
 	{
@@ -1753,21 +1736,21 @@ void GlfwRenderer::CloseViewWindow(Index viewID)
 
 
 
-void GlfwRenderer::SetContentScaling(Index viewID, float xScale, float yScale, bool showMessage)
+void RendererService::SetContentScaling(Index viewID, float xScale, float yScale, bool showMessage)
 {
-	if (viewID < MAX_VIEWS_GLFW) { contentScaling[viewID] = 0.5f*(xScale + yScale); } //simplified for now!
+	if (viewID < MAX_VIEWS_GLFW) { renderViews.View(viewID).contentScaling = 0.5f*(xScale + yScale); } //simplified for now!
 	ApplyDisplayScaling(viewID, showMessage);
 }
 
-void GlfwRenderer::ApplyDisplayScaling(Index viewID, bool showMessage)
+void RendererService::ApplyDisplayScaling(Index viewID, bool showMessage)
 {
 	//called by every Render(), so that general.displayScaleFactor acts while the renderer runs (#2893);
 	//the display scaling of the system times displayScaleFactor (#2898)
 	float fontScaleOld = GetFontScaling(viewID);
 	float scaling = 1.f;
-	if (viewID < MAX_VIEWS_GLFW && contentScaling[viewID] > 0.f)
+	if (viewID < MAX_VIEWS_GLFW && renderViews.View(viewID).contentScaling > 0.f)
 	{
-		scaling = contentScaling[viewID];
+		scaling = renderViews.View(viewID).contentScaling;
 	}
 	if (visSettings->general.displayScaleFactor > 0.f)
 	{
@@ -1781,7 +1764,7 @@ void GlfwRenderer::ApplyDisplayScaling(Index viewID, bool showMessage)
 	}
 }
 
-float GlfwRenderer::GetFontScaling(Index viewID)
+float RendererService::GetFontScaling(Index viewID)
 {
 	if (renderViews.State(viewID, false) != nullptr)
 	{
@@ -1790,7 +1773,7 @@ float GlfwRenderer::GetFontScaling(Index viewID)
 	else { return 1; }
 }
 
-void GlfwRenderer::SetFontScaling(Index viewID, float scaling)
+void RendererService::SetFontScaling(Index viewID, float scaling)
 {
     if (renderViews.State(viewID,false) != nullptr)
     {
@@ -1799,7 +1782,7 @@ void GlfwRenderer::SetFontScaling(Index viewID, float scaling)
 }
 
 //! this is the create function for window0/view0
-void GlfwRenderer::InitCreateWindow()
+void RendererService::InitCreateWindow()
 {
 	try
 	{
@@ -1814,27 +1797,22 @@ void GlfwRenderer::InitCreateWindow()
 
 		//this is now running in separate thread, can only output to rendererOut.
 		if (verboseRenderer) { PrintDelayed("InitCreateWindow"); }
-		glfwSetErrorCallback(error_callback);
-
-		if (!glfwInit())
+		if (!platform.Init())
 		{
 			if (verboseRenderer) { PrintDelayed("glfwInit failed"); }
 
-			rendererError = 1;
+			platform.error = 1;
 			exit(EXIT_FAILURE);
 		}
-#if defined(__EXUDYN__APPLE__)
-		SetActivationPolicy(activationPolicyRegular); //Dock icon while the renderer is open
-#endif
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 		//special behavior for main view:
 		if (!CreateViewWindow(viewID))
 		{
-			rendererError = 2;
-			glfwTerminate();
-			if (useMultiThreadedRendering)
+			platform.error = 2;
+			platform.Terminate();
+			if (platform.multiThreaded)
 			{
 				exit(EXIT_FAILURE); //stop task
 			}
@@ -1890,7 +1868,7 @@ void GlfwRenderer::InitCreateWindow()
 	}
 
 	//exceptions starting from here are catched in RunLoop before FinishRunLoop (which stops thread...)
-	if (useMultiThreadedRendering)
+	if (platform.multiThreaded)
 	{
 		if (verboseRenderer) { PrintDelayed("InitCreateWindow finished: Starting renderer loop"); }
 		RunLoop();
@@ -1901,7 +1879,7 @@ void GlfwRenderer::InitCreateWindow()
 	}
 }
 
-void GlfwRenderer::RunLoop()
+void RendererService::RunLoop()
 {
 	try
 	{
@@ -1931,12 +1909,12 @@ void GlfwRenderer::RunLoop()
 	FinishRunLoop();
 }
 
-void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
+void RendererService::DoRendererTasks(bool graphicsUpdateAndRender)
 {
 	Real updateInterval = (Real)(visSettings->general.graphicsUpdateInterval);
 	Real time = EXUstd::GetTimeInSeconds();
 
-	if (!useMultiThreadedRendering) //do this before rendering ...
+	if (!platform.multiThreaded) //do this before rendering ...
 	{
 		//ONLY THE OUTERMOST IDLE OPERATION PUMPS (#2643): a nested one would run a second
 		//event loop inside the first - fatal on macOS - and would start the next queued Python
@@ -1944,7 +1922,7 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 		//settings dialog wants from it when dialogs.multiThreadedDialogs is set.
 		if (idleOperationDepth <= 1 && time >= lastEventUpdate + 0.01) //should be very responsive - 100Hz is ok
 		{
-			if (pollEventsInIdleTasks) { KeepXErrorHandler keepXErrorHandler; glfwPollEvents(); } //do not wait, just do tasks if they are there; the X error handler kept (#3778)
+			if (pollEventsInIdleTasks) { platform.PollEvents(); } //do not wait, just do tasks if they are there
 			lastEventUpdate = time;
 			PyProcessExecuteQueue(); //if still some elements open in queue; MAY ONLY BE DONE IN SINGLE-THREADED MODE
 			ProcessJoystick(); //done per view
@@ -1972,7 +1950,7 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 			else
 			{
 				bool success = CreateViewWindow(viewID); //CreateViewWindow already does the error-message
-				glfwRenderer.GetRenderViews()->SetWindowShouldBeCreated(viewID, false);
+				renderViews.SetWindowShouldBeCreated(viewID, false);
 				if (verboseRenderer && success) { PrintDelayed(STDstring("Created window for view ") + EXUstd::ToString(viewID)); }
 			}
 		}
@@ -1985,7 +1963,7 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 		}
 		});
 
-	if (useMultiThreadedRendering ||
+	if (platform.multiThreaded ||
 		(time >= lastGraphicsUpdate + updateInterval) ||
 		GetCallBackRefreshSignal() ||
 		graphicsUpdateAndRender)
@@ -2024,18 +2002,15 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 		SetCallBackRefreshSignal(false);
 	}
 
-	if (useMultiThreadedRendering)
+	if (platform.multiThreaded)
 	{
-		{
-			KeepXErrorHandler keepXErrorHandler; //(#3778)
-			glfwWaitEventsTimeout((double)updateInterval); //wait x seconds for next event
-		}
+		platform.WaitEventsTimeout((double)updateInterval); //wait x seconds for next event
 		ProcessJoystick();
     }
 	rendererTasksCount++;
 }
 
-void GlfwRenderer::FinishRunLoop()
+void RendererService::FinishRunLoop()
 {
 	KeepXErrorHandler keepXErrorHandler; //the windows destroyed (#3772)
 	if (verboseRenderer) { outputBuffer.WriteVisualization("Finish renderer loop ...\n"); }
@@ -2074,23 +2049,17 @@ void GlfwRenderer::FinishRunLoop()
 		RecordWindowGeometry(mainViewID);
 		glfwDestroyWindow(renderViews.GetWindow(mainViewID)); //HAS TO BE CALLED FROM GLFWClient THREAD
 		renderViews.SetWindow(mainViewID, nullptr);
-#if defined(__EXUDYN__APPLE__)
-		glfwPollEvents(); //Cocoa removes the destroyed windows from the screen only when it processes its events (#2906)
-#endif
 	}
 	rendererActive = false; //for new startup of renderer
 	stopRenderer = false;	//if stopped by user
-	glfwTerminate();		//should be called from main thread, but also works this way!
-#if defined(__EXUDYN__APPLE__)
-	SetActivationPolicy(activationPolicyAccessory); //gives the activation back to the previous app (Spyder)
-#endif
+	platform.Terminate();
 
 	sceneTextures.clear(); //uploaded again by the next renderer, also where no context was left to delete them in
 	if (verboseRenderer) { outputBuffer.WriteVisualization("  ... renderer loop finished\n"); }
 }
 
 //! run renderer idle for certain amount of time; use this for single-threaded, interactive animations; waitSeconds==-1 waits forever
-void GlfwRenderer::DoRendererIdleTasks(Real waitSeconds, bool graphicsUpdateAndRender)
+void RendererService::DoRendererIdleTasks(Real waitSeconds, bool graphicsUpdateAndRender)
 {
 	Real time = EXUstd::GetTimeInSeconds();
 	bool continueTask = true;
@@ -2102,7 +2071,7 @@ void GlfwRenderer::DoRendererIdleTasks(Real waitSeconds, bool graphicsUpdateAndR
 			!globalPyRuntimeErrorFlag &&
 			continueTask)
 		{
-			if (!useMultiThreadedRendering)
+			if (!platform.multiThreaded)
 			{
 				DoRendererTasks(graphicsUpdateAndRender);
 			}
@@ -2133,7 +2102,7 @@ void GlfwRenderer::DoRendererIdleTasks(Real waitSeconds, bool graphicsUpdateAndR
 }
 
 //load GL_PROJECTION and set according to zoom, perspective, etc.
-void GlfwRenderer::SetProjection(Index viewID, int width, int height, float ratio, float zoom)
+void RendererService::SetProjection(Index viewID, int width, int height, float ratio, float zoom)
 {
 	RenderState* state = renderViews.State(viewID);
 	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
@@ -2192,7 +2161,7 @@ void GlfwRenderer::SetProjection(Index viewID, int width, int height, float rati
 }
 
 //! set model view rotation and translation, unified for Render and mouse select
-void GlfwRenderer::SetModelRotationTranslation(Index viewID)
+void RendererService::SetModelRotationTranslation(Index viewID)
 {
 	RenderState* state = renderViews.State(viewID);
 	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
@@ -2216,9 +2185,9 @@ void GlfwRenderer::SetModelRotationTranslation(Index viewID)
 	glMultMatrixf(A.GetDataPointer());
 }
 
-void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, because of glfwSetWindowRefreshCallback
+void RendererService::Render(GLFWwindow* window)
 {
-	Index viewID = renderViews.GetViewID(window);
+	Index viewID = ViewWindow::Of(window).ViewID();
 	RenderState* state = renderViews.State(viewID);
 
 	if (PyGetRendererCallbackLock()) { return; }
@@ -2246,7 +2215,7 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 		glfwSetWindowRefreshCallback(window, NULL); //resolve problems with timeouts
 		raytracer.SoftwareRenderer(viewID, basicVisualizationSystemContainer, stateMachine);
 
-		glfwSetWindowRefreshCallback(window, Render); //put it back
+		glfwSetWindowRefreshCallback(window, window_refresh_callback); //put it back
 
 		//this is needed for drawing texts; 
 		glEnable(GL_BLEND);
@@ -2423,7 +2392,7 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 
 }
 
-void GlfwRenderer::SetRenderStateScreenSize(Index viewID, int screenWidth, int screenHeight)
+void RendererService::SetRenderStateScreenSize(Index viewID, int screenWidth, int screenHeight)
 {
 	RenderState* state = renderViews.State(viewID);
 	state->currentWindowSize[0] = screenWidth;
@@ -2434,7 +2403,7 @@ void GlfwRenderer::SetRenderStateScreenSize(Index viewID, int screenWidth, int s
 //! It is asked of GLFW wherever the size is - every Render - rather than through a window-move
 //! callback: the size is refreshed that way already, one glfwGetWindowPos costs nothing next to a
 //! redraw, and there is then one place where the state learns about the window instead of two.
-void GlfwRenderer::SetRenderStateWindowPosition(Index viewID, GLFWwindow* window)
+void RendererService::SetRenderStateWindowPosition(Index viewID, GLFWwindow* window)
 {
 	if (window == nullptr) { return; }
 	int positionX = 0, positionY = 0;
@@ -2444,7 +2413,7 @@ void GlfwRenderer::SetRenderStateWindowPosition(Index viewID, GLFWwindow* window
 	state->currentWindowPosition[1] = positionY;
 }
 
-void GlfwRenderer::Render3Dobjects(Index viewID, int screenWidth, int screenHeight, float screenRatio, float zoom)
+void RendererService::Render3Dobjects(Index viewID, int screenWidth, int screenHeight, float screenRatio, float zoom)
 {
 	RenderState* state = renderViews.State(viewID);
 
@@ -2482,7 +2451,7 @@ void GlfwRenderer::Render3Dobjects(Index viewID, int screenWidth, int screenHeig
     RenderGraphicsData(viewID);
 }
 
-void GlfwRenderer::AddGradientBackground(float zoom , float ratio)
+void RendererService::AddGradientBackground(float zoom , float ratio)
 {
 	//create special gradient background
 	if (visSettings->general.useGradientBackground)
@@ -2510,7 +2479,7 @@ void GlfwRenderer::AddGradientBackground(float zoom , float ratio)
 
 
 
-void GlfwRenderer::SaveImage(Index viewID)
+void RendererService::SaveImage(Index viewID)
 {
 	//at this time, the scene must have been rendered (called directly from render loop after Render() )
 	if (basicVisualizationSystemContainer->SaveImageRequest(viewID))
@@ -2568,7 +2537,7 @@ void GlfwRenderer::SaveImage(Index viewID)
 	}
 }
 
-void GlfwRenderer::ReportImageWriteFailure(const STDstring& filename)
+void RendererService::ReportImageWriteFailure(const STDstring& filename)
 {
 	//in the console and in the render window, which a user recording frames is looking at (#2881)
 	STDstring message = "SaveImage: failed to write image file <" + AbsoluteFileName(filename) + ">";
@@ -2576,7 +2545,7 @@ void GlfwRenderer::ReportImageWriteFailure(const STDstring& filename)
 	ShowMessage(message, 5.);
 }
 
-void GlfwRenderer::SaveSceneToFile(Index viewID, const STDstring& filename)
+void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 {
 	RenderState* state = renderViews.State(viewID);
 
@@ -2705,7 +2674,7 @@ void GlfwRenderer::SaveSceneToFile(Index viewID, const STDstring& filename)
 }
 
 //! Render particulary the text of multibody system; selectionMode==true adds names
-void GlfwRenderer::RenderGraphicsDataText(Index viewID, GraphicsData* data, Index lastItemID, 
+void RendererService::RenderGraphicsDataText(Index viewID, GraphicsData* data, Index lastItemID, 
 	bool highlight, Index highlightID, Float4 highlightColor2, Float4 otherColor2, bool selectionMode)
 {
 	RenderState* state = renderViews.State(viewID);
@@ -2758,7 +2727,7 @@ void GlfwRenderer::RenderGraphicsDataText(Index viewID, GraphicsData* data, Inde
 
 //draw sensor traces
 //NOTE: this function could be moved to VisualizationSystem to create this data only once (but what happens for animations?)?
-void GlfwRenderer::RenderSensorTraces(Index viewID)
+void RendererService::RenderSensorTraces(Index viewID)
 {
 	RenderState* state = renderViews.State(viewID);
 	
@@ -2780,7 +2749,6 @@ void GlfwRenderer::RenderSensorTraces(Index viewID)
         glLineWidth(visSettings->sensors.traces.lineWidth);
 
         //the lines are built where the raytracer builds them too (#2877)
-        static ResizableArray<GLLine> traceLines;
         Raytracer::SensorTraceLines(basicVisualizationSystemContainer, *visSettings, traceLines, viewID);
         glBegin(GL_LINES);
         for (const GLLine& line : traceLines)
@@ -2798,7 +2766,7 @@ void GlfwRenderer::RenderSensorTraces(Index viewID)
 
 
 
-void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
+void RendererService::RenderGraphicsData(Index viewID, bool selectionMode)
 {
 	RenderState* state = renderViews.State(viewID);
 	GLFWwindow* window = renderViews.GetWindow(viewID);
@@ -2927,25 +2895,25 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 
 				if (highlight) {
 					DrawTriangles<true, false, false>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<true, false, false>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<true, false, false>(data->triangles6Split,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<true, false, false>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 				}
 				else if (!settingsView.scene.facesTransparent)
 				{
 					DrawTriangles<false, false, false>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<false, false, false>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					if (instancesDirect && settingsView.scene.showFaces) { DrawInstances(data, false); }
 					DrawTriangles<false, false, false>(data->triangles6Split,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<false, false, false>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					if (!selectionMode)// DrawTrianglesWithShadow will do nothing if lights have no shadow; //&& visSettings->openGL.shadow != 0)
 					{
 						DrawTrianglesWithShadow(viewID, data, *instanceTriangles);
@@ -2953,13 +2921,13 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				}
 				else {
 					DrawTriangles<false, true, false>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<false, true, false>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<false, true, false>(data->triangles6Split,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<false, true, false>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 				}
 
 				if (visSettings->openGL.advanced.enableLighting) { glDisable(GL_LIGHTING); }
@@ -3111,21 +3079,21 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				if (highlight)
 				{
 					DrawTriangles<true, false, true>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<true, false, true>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<true, false, true>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 				}
 				else
 				{
 					DrawTriangles<false, false, true>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					DrawTriangles<false, false, true>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 					if (instancesDirect && settingsView.scene.showFaceEdges) { DrawInstances(data, true); }
 					DrawTriangles<false, false, true>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
 				}
 				//the 6-node triangles: their curved edges, not the edges of their split (#2709)
 				glBegin(GL_LINES);
@@ -3176,7 +3144,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 
 
 
-void GlfwRenderer::DrawSphere(const GLSphere& item, bool highlight, Index highlightID, const Float4& otherColor2, const Float4& highlightColor2, bool showFaces)
+void RendererService::DrawSphere(const GLSphere& item, bool highlight, Index highlightID, const Float4& otherColor2, const Float4& highlightColor2, bool showFaces)
 {
 	Index resolution = EXUvis::SphereResolution(item, *visSettings);
 	if (!showFaces || resolution < 1 || item.radius <= 0.f)
@@ -3348,19 +3316,19 @@ void SphereShadowTriangles(const ResizableArray<GLSphere>& spheres, const Float3
 #define GL_CLAMP_TO_EDGE 0x812F //OpenGL 1.2; not in every gl.h
 #endif
 
-Float4 GlfwRenderer::DecodedColor(const Float4& color)
+Float4 RendererService::DecodedColor(const Float4& color)
 {
 	return EXUvis::DecodeContourColor(color, *visSettings);
 }
 
-void GlfwRenderer::SetGLColor(const Float4& color)
+void RendererService::SetGLColor(const Float4& color)
 {
 	if (!EXUvis::IsContourColor(color)) { glColor4fv(color.GetDataPointer()); return; }
 	Float4 decoded = EXUvis::DecodeContourColor(color, *visSettings);
 	glColor4fv(decoded.GetDataPointer());
 }
 
-void GlfwRenderer::UpdateSceneTextures()
+void RendererService::UpdateSceneTextures()
 {
 	textureStore.LockData();
 	Index n = textureStore.NumberOfEntries();
@@ -3396,7 +3364,7 @@ void GlfwRenderer::UpdateSceneTextures()
 	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-void GlfwRenderer::DeleteSceneTextures()
+void RendererService::DeleteSceneTextures()
 {
 	for (SceneTexture& sceneTexture : sceneTextures)
 	{
@@ -3405,7 +3373,7 @@ void GlfwRenderer::DeleteSceneTextures()
 	sceneTextures.clear(); //uploaded again by the next renderer
 }
 
-void GlfwRenderer::BindSceneTexture(Index textureID, Index& boundTexture)
+void RendererService::BindSceneTexture(Index textureID, Index& boundTexture)
 {
 	if (textureID == boundTexture) { return; }
 	bool exists = textureID >= 0 && textureID < (Index)sceneTextures.size() && sceneTextures[textureID].name != 0;
@@ -3428,7 +3396,7 @@ void GlfwRenderer::BindSceneTexture(Index textureID, Index& boundTexture)
 	boundTexture = textureID;
 }
 
-void GlfwRenderer::UnbindSceneTexture(Index& boundTexture)
+void RendererService::UnbindSceneTexture(Index& boundTexture)
 {
 	if (boundTexture >= 0)
 	{
@@ -3440,7 +3408,7 @@ void GlfwRenderer::UnbindSceneTexture(Index& boundTexture)
 	boundTexture = -1;
 }
 
-void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data, const ResizableArray<GLTriangle>& instanceTriangles)
+void RendererService::DrawTrianglesWithShadow(Index viewID, GraphicsData* data, const ResizableArray<GLTriangle>& instanceTriangles)
 {
 	RenderState* state = renderViews.State(viewID);
 	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
@@ -3499,7 +3467,6 @@ void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data, con
 			visSettings->openGL.advanced.polygonOffset * factOffset + 
 			visSettings->openGL.advanced.shadowPolygonOffset * state->maxSceneSize);
 
-		static ResizableArray<GLTriangle> sphereShadowTriangles; //the GLSpheres cast shadows too (#2879)
 		if (settingsView.scene.showFaces) { SphereShadowTriangles(data->glSpheres, lightPos, *visSettings, sphereShadowTriangles); }
 		else { sphereShadowTriangles.SetNumberOfItems(0); }
 

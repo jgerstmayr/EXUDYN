@@ -30,7 +30,7 @@
 
 
 class GLTriangle;
-class GlfwRenderer;
+class RendererService;
 class VisualizationSettings;
 
 typedef float RTfloat; //for raytracing

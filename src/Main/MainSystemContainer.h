@@ -144,7 +144,7 @@ public:
 	}
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//these functions are directly mapped to GlfwRenderer:
+	//these functions are directly mapped to RendererService:
 	//! start render engine
 	bool Start(Index verbose = true);
 	//! stop render engine

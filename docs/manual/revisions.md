@@ -1501,6 +1501,10 @@ body from a display list of its mesh, compiled once, with the transformation of 
 transparency, clipping or a selection flatten the instances and draw as before. `exudyn.special.renderer.useMeshInstances
 = False` draws the copies as before, for comparison during the refactoring of the renderer.
 
+**The OpenGL renderer is an object** (#4180): the static GLFW client of the C++ is one renderer object with the views
+as objects of their own, GLFW and the render thread behind a small platform class, and the window callbacks find their
+view through the window; nothing visible changes, the Python interface and the images are the same.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

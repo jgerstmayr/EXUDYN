@@ -67,7 +67,7 @@ size and color (`ScopePlot::Graphics`). `BuildScopes` is called by both renderer
   out of range, rows of a wrong length) gives one message per start of the renderer, as a renderer message for 30 s
   and in the console (`MessageIsNew`, `ResetMessage`).
 
-**OpenGL** (`GlfwRenderer::RenderScopes`) converts the primitives to the modelview coordinates of the overlay and
+**OpenGL** (`RendererService::RenderScopes`) converts the primitives to the modelview coordinates of the overlay and
 draws them after it, without depth test and, with `interactive.controls.showInImages`, before the image is saved - in saved
 images and animations, under the icon bar -, else after it, in the projection of the overlay that is still set.
 **The raytracer** (`Raytracer::DrawPixelGraphics`) draws them into its image after the texts, before the image is
@@ -77,7 +77,7 @@ line shorter than a pixel is drawn one pixel long.
 
 **The buttons, sliders and labels** of the render window use the same list: `RendererControls::BuildControls`
 (`RendererControls.cpp`, #4127) gives per element the background, a frame of one pixel and of a slider the track and
-the knob as rectangles, and the text centered on its capitals. `GlfwRenderer::DrawControls` draws them over every frame
+the knob as rectangles, and the text centered on its capitals. `RendererService::DrawControls` draws them over every frame
 of the window; with `interactive.controls.showInImages` before the frame is saved, else after. The raytracer draws them
 with `DrawPixelGraphics` after the scopes, with the flag and only into the images made without the window
 (`RedrawAndGetImage(useRaytracer=True)`, `isCalledFromMainThread`), since in the window OpenGL draws them over the

@@ -32,7 +32,7 @@ namespace ScopePlot
 	//! at most this many lines in one scope: 16 colors, solid, dotted and dashed
 	const Index maxLines = 48;
 
-	//! a character cell of the bitmap font, relative to the font size, as GlfwRenderer::DrawString and the raytracer draw it
+	//! a character cell of the bitmap font, relative to the font size, as RendererService::DrawString and the raytracer draw it
 	const float characterWidthFactor = 47.f / 64.f;
 	const float characterHeightFactor = 100.f / 64.f;
 

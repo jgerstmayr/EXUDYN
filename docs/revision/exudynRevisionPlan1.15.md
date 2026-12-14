@@ -80,8 +80,8 @@ that they are cleaned up.
 
 1. **The ANCFCable2D friction Newton failure** (RG1.9.46): the implicit solvers stop with a small
    `frictionProportionalZone` where a circle starts to roll on a cable - found by the contact review, a C++ bug.
-2. **The renderer refactoring** (RG27.4): `RendererService` and `ViewWindow` - the static GLFW client becomes objects, the
-   first step of the client after the graphics data.
+2. **The renderer refactoring** (RG27.5): the input per view - an `InputController` with the key table, `ViewInput` per
+   view and the `SelectionState`, now that the client is an object with a `ViewWindow` per view.
 
 Not suggested as next steps until the maintainer starts them: RG8 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -124,11 +124,10 @@ when there is more time; RG14 is done by someone else.
 - **RG18** MultiContact: the future contact module
   - RG18.3 The design of the contact module decided: the open questions of docs/dev/design/futureContactModule.md
 - **RG27** The renderer refactoring: graphics data, GLFW client and a renderer interface
-  - RG27.4 RendererService and ViewWindow: the static GlfwRenderer becomes objects
   - RG27.5 Input per view: an InputController with a key table, ViewInput per view, SelectionState
   - RG27.6 Overlays: OverlayBuilder and OverlayGraphics for the static overlay, scopes, controls and the icon bar
   - RG27.7 RenderBackend: the legacy OpenGL renderer and the raytracer behind one interface
-  - RG27.8 Renderer threads: a settings snapshot per frame, change requests, a lock per RenderState, atomics, a raytracer per backend, no exit()
+  - RG27.8 Renderer threads: a settings snapshot per frame, change requests, a lock per RenderState, atomics, a raytracer per backend, no exit() (1 open sub-step)
   - RG27.9 Unit meshes for the small shapes of nodes, markers, joints and loads, by measurement
   - RG27.10 Cleanup review of the renderer refactoring, useMeshInstances removed, an internals page of the renderer
 - **RG28** The modern renderer: sokol_gfx on OpenGL first, then Direct3D 11 and Metal
@@ -2787,9 +2786,11 @@ Done 2026-12-14 (main session): GLTextArena, the split cache made by the first r
 
 Done 2026-12-14 (#4179): GraphicsMesh and BodyGraphicsData as its handle, GLInstance, lazy flattening, the ordered visitor of GetGraphicsData, display lists per mesh, special.renderer.useMeshInstances and the counts, the image test extended, perfGraphicsRigidBodies.py; a frame of 1000 bodies 94 -> 32 ms.
 
-### **OPEN_RG27.4** RendererService and ViewWindow: the static GlfwRenderer becomes objects
+### **CLOSED_RG27.4** RendererService and ViewWindow: the static GlfwRenderer becomes objects
 
 #4180. L.
+
+Done 2026-12-14: RendererService (one object), GlfwPlatform, ViewWindow per view with the window user pointer for the callbacks, ViewWindowList; the per-frame scratch arrays and the window geometry helpers as members; no visible change, the images and fingerprints unchanged. Found #4208 (RG27.8.1).
 
 ### **OPEN_RG27.5** Input per view: an InputController with a key table, ViewInput per view, SelectionState
 
@@ -2806,6 +2807,10 @@ Done 2026-12-14 (#4179): GraphicsMesh and BodyGraphicsData as its handle, GLInst
 ### **OPEN_RG27.8** Renderer threads: a settings snapshot per frame, change requests, a lock per RenderState, atomics, a raytracer per backend, no exit()
 
 #4184. M.
+
+#### **OPEN_RG27.8.1** A graphicsDataUserFunction limits the graphics updates of a real-time simulation to about 3 per second
+
+#4208. Measured by RG27.4 with the Franka benchmark of the maintainer: 3 builds per second with the user function, 760 frames per second without; the render thread waits for the main thread to evaluate the function, which the solver serves rarely. Part of the thread handshakes of RG27.8.
 
 ### **OPEN_RG27.9** Unit meshes for the small shapes of nodes, markers, joints and loads, by measurement
 

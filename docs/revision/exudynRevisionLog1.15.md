@@ -11171,3 +11171,34 @@ Done by a sub-agent in a worktree:
   single fixes; the many FEM, rotordynamics and renderer entries are folded into one line each.
 - `tools/checkLandingPages.py --check` OK (docutils 0.22.4, in venvExuP313; venvP315 has no docutils), rendered to
   HTML and read; every anchor exists as a label in docs/manual or docs/generated. The version line is unchanged.
+
+<a id="rg27-4"></a>
+### RG27.4 — RendererService and ViewWindow: the static GlfwRenderer becomes objects (2026-12-14, #4180, main session)
+
+- **The move.** `GlfwRenderer` is `RendererService`: the 33 static data members became members with in-class
+  initializers (the definitions in GlfwClient.cpp and GlfwClientExtended.cpp are gone), the ~150 static functions
+  members, the instance is `rendererService`; the Python-facing callers (`rendererPythonInterface.cpp`,
+  `Pybind_manual_classes.cpp`, `VisualizationSystemContainer.cpp`, `ScopedIdleOperation`) call the object. `RenderView`
+  is `ViewWindow` with its `viewID`, its renderer, the content scaling, the icon bar state and the scope mouse state of
+  the view (the three per-view arrays of the class are gone); `SetWindow` sets the window user pointer, and
+  `ViewWindow::Of(window)` replaces the linear search `RenderViewList::GetViewID`. `RenderViewList` is
+  `ViewWindowList`, the checked array of the four views. The six GLFW callbacks and the refresh callback are one-line
+  static trampolines that call the members `OnKey`, `OnScroll`, `OnMouseButton`, `OnCursorPosition`,
+  `OnWindowClose`, `OnContentScale` and `Render` of the view's renderer; `DrawTriangles` takes the `viewID` instead
+  of the window.
+- **GlfwPlatform.** `multiThreaded` with the macOS rule, `error`, the `RendererThread`, `Init` (error callback,
+  `glfwInit`, activation policy), `Terminate` (the Cocoa event pass of #2906, `glfwTerminate`, policy back),
+  `PollEvents` and `WaitEventsTimeout` with the X error handler of #3778 kept; `StartRenderer` starts the thread with
+  a lambda on the object. `rendererActive` and `stopRenderer` are `std::atomic<bool>`.
+- **Members instead of statics elsewhere.** The window geometry helpers of #2689 and #3774 (they were free functions
+  reading the statics), the scratch arrays `traceLines`, `sphereShadowTriangles`, `scopeGraphics`, `controlGraphics`.
+  Left for the later steps as the design note says: `stateMachine` (RG27.5), fonts, display lists, textures and
+  `depthMask` (RG27.7), the texture of `DrawImageRGBA` (RG27.7), the settings snapshot and `exit()` (RG27.8). The
+  design note section 4.1 records what was built; `docs/dev/internals/scope.md` names the new class.
+- **Checks.** No visible change: `test_rendererImages.py` with its stored images and the graphics fingerprints pass
+  unchanged; the four gates pass. The maintainer's benchmark `tmp/graphicsPerformance/frankaGraphicsPerformance.py`
+  (10 Franka robots, 420000 triangles, real time, hidden window) gives the same 3 calls per second of its graphics
+  user function before and after - and showed that this rate is not the frame rate: the renderer draws 60 frames per
+  second with the user function present and 760 per second without it (10 per second with the copies of before the
+  instances of #4179); the handshake with the main thread for the user function costs about 300 ms per build, raised
+  as #4208 (step RG27.8.1).

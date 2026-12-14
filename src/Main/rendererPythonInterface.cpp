@@ -33,7 +33,7 @@ namespace py = pybind11;
 extern PySpecial pySpecial;			//! special features; affects exudyn globally; treat with care
 
 #ifdef USE_GLFW_GRAPHICS
-GlfwRenderer& GetGlfwRenderer() { return glfwRenderer; }
+RendererService& GetRendererService() { return rendererService; }
 extern Real PyReadRealFromSysDictionary(const STDstring& key);
 extern void PyWriteToSysDictionary(const STDstring& key, py::object item);
 #endif // USE_GLFW_GRAPHICS
@@ -215,10 +215,10 @@ void PyProcessRendererControlQueue()
 
 	std::function<void(Index, std::vector<Real>)> userFunction;
 #ifdef USE_GLFW_GRAPHICS
-	if (GetGlfwRenderer().IsGlfwInitAndRendererActive())
+	if (GetRendererService().IsGlfwInitAndRendererActive())
 	{
-		for (Index label : GetGlfwRenderer().GetLabelsToUpdate()) { events.push_back(std::pair<Index, Real>(label, 0.)); }
-		if (events.size()) { userFunction = GetGlfwRenderer().GetControlUserFunction(); }
+		for (Index label : GetRendererService().GetLabelsToUpdate()) { events.push_back(std::pair<Index, Real>(label, 0.)); }
+		if (events.size()) { userFunction = GetRendererService().GetControlUserFunction(); }
 	}
 #endif //USE_GLFW_GRAPHICS
 	PyCallControlUserFunction(userFunction, events);
@@ -368,12 +368,12 @@ void PyProcessRendererKeyQueue()
 		ResizableArray<SlimArray<int, 3>> keyList = queuedRendererKeyList; //immediately copy list for small interaction with graphics part
 		bool glfwInitialized = false;
 #ifdef USE_GLFW_GRAPHICS
-		glfwInitialized = GetGlfwRenderer().IsGlfwInitAndRendererActive();
+		glfwInitialized = GetRendererService().IsGlfwInitAndRendererActive();
 #endif //USE_GLFW_GRAPHICS
 		if (glfwInitialized) //otherwise makes no sense ...! ==> ignore
 		{
 #ifdef USE_GLFW_GRAPHICS
-			std::function<int(int, int, int)> localKeyPressUserFunction = GetGlfwRenderer().GetKeyPressUserFunction();
+			std::function<int(int, int, int)> localKeyPressUserFunction = GetRendererService().GetKeyPressUserFunction();
 			queuedRendererKeyList.SetNumberOfItems(0); //clear list
 
 			EXUstd::ReleaseSemaphore(queuedRendererKeyListAtomicFlag); //clear queuedPythonExecutableCodeStr
@@ -502,7 +502,7 @@ except ImportError:
 void PyProcessShowRightMouseSelectionDialog(Index itemID)
 {
 #ifdef USE_GLFW_GRAPHICS //only works with renderer active
-    GetGlfwRenderer().PySetRendererSelectionDict(itemID);
+    GetRendererService().PySetRendererSelectionDict(itemID);
     STDstring str = R"PY(
 try:
     import exudyn.misc.GUI   #this may fail if tkinter is missing
@@ -551,7 +551,7 @@ except Exception:
     }
 
     if (PyProcessGetResult() == 1) { PyProcessSetResult(-2); } //this indicates that an exception occurred (tkinter not available, ...)
-    if (PyProcessGetResult() == 3) { GlfwRenderer::QuitFromKey(escape != 0); }
+    if (PyProcessGetResult() == 3) { rendererService.QuitFromKey(escape != 0); }
     PyProcessSetResult(0); //default
 #endif // USE_GLFW_GRAPHICS
 }
@@ -572,7 +572,7 @@ void PyProcessExecuteStringAsPython(const STDstring& str, bool lockRendererCallb
 bool RendererIsSingleThreadedOrNotRunning()
 {
 #ifdef USE_GLFW_GRAPHICS //only works with renderer active
-    if (!GetGlfwRenderer().UseMultiThreadedRendering() || !GetGlfwRenderer().IsGlfwInitAndRendererActive())
+    if (!GetRendererService().UseMultiThreadedRendering() || !GetRendererService().IsGlfwInitAndRendererActive())
     {
 		return true;
 	}
@@ -588,9 +588,9 @@ void RendererDoSingleThreadedIdleTasks(Real waitSeconds)
 	//this may only be done from main thread; used for PrintDelayed:
 	outputBuffer.overflowFlush(0, false, true); //clear buffer, in particular visualization buffer!
 #ifdef USE_GLFW_GRAPHICS //only works with renderer active
-	if (GetGlfwRenderer().IsGlfwInitAndRendererActive() && !GetGlfwRenderer().UseMultiThreadedRendering())
+	if (GetRendererService().IsGlfwInitAndRendererActive() && !GetRendererService().UseMultiThreadedRendering())
 	{
-		GetGlfwRenderer().DoRendererIdleTasks(waitSeconds);
+		GetRendererService().DoRendererIdleTasks(waitSeconds);
 	}
 #endif // USE_GLFW_GRAPHICS
 }

@@ -19,6 +19,7 @@
 
 #include "Main/rendererPythonInterface.h"
 #include "Graphics/RendererControls.h"
+#include "Graphics/ScopePlot.h" //ScopePlot::Graphics, the scopes and controls of a frame
 
 #ifdef USE_GLFW_GRAPHICS
 
@@ -68,181 +69,8 @@ struct KeepXErrorHandler {};
 #include "Graphics/GlfwClientText.h" //link to external library; include only if copyright is appropriate
 #include "Graphics/GlfwClientBitmapText.h"
 
-//#if !defined(__EXUDYN__APPLE__) && !defined(__EXUDYN__LINUX__ARM__) //would not work with APPLE
 class Raytracer;
-
-//! a class that contains all information on window, RenderState, etc. used for a single window/view in GLFWClient
-class RenderView
-{
-private:
-	GLFWwindow* window;			//!< the window pointer after creation; otherwise nullptr
-	RenderState* renderState;   //!< the link to the renderState in VSC; otherwise nullptr
-	bool windowShouldBeCreated;	//!< true, if window should be opened at next possible event
-
-public:
-	void Reset() { window = nullptr; renderState = nullptr; windowShouldBeCreated = false; }
-	//! check if window is active; note: in this case, state is also active!
-	bool IsValidWindow() const { return window != nullptr; }
-	//! checkif state is active; window might not be active
-	bool IsValidState() const { return renderState != nullptr; }
-	//! checkif state is active; window might not be active
-	bool GetWindowShouldBeCreated() const { return windowShouldBeCreated; }
-	void SetWindowShouldBeCreated(bool flag) { windowShouldBeCreated = flag; }
-
-	const GLFWwindow* GetWindow(bool raiseError = true) const
-	{
-		if (raiseError && window == nullptr) { CHECKandTHROWstring("RenderView::GetWindow const: not yet set; initialize renderer first (renderer.Start())", ExudynModelError); }
-		return window;
-	}
-	GLFWwindow* GetWindow(bool raiseError = true)
-	{
-		if (raiseError && window == nullptr) { CHECKandTHROWstring("RenderView::GetWindow: not yet set; initialize renderer first (renderer.Start())", ExudynModelError); }
-		return window;
-	}
-	void SetWindow(GLFWwindow* windowInit)
-	{ 
-		window = windowInit;
-	}
-
-	const RenderState* GetRenderState(bool raiseError = true) const
-	{
-		if (raiseError && renderState == nullptr) { CHECKandTHROWstring("RenderView::RenderState const: not yet set; initialize renderer first (renderer.Start())", ExudynModelError); }
-		return renderState;
-	}
-	RenderState* GetRenderState(bool raiseError = true)
-	{
-		if (raiseError && renderState == nullptr) { CHECKandTHROWstring("RenderView::RenderState: not yet set; initialize renderer first (renderer.Start())", ExudynModelError); }
-		return renderState;
-	}
-	void SetRenderState(RenderState* renderStateInit)
-	{ 
-		renderState = renderStateInit;
-	}
-};
-
-class RenderViewList
-{
-private:
-	std::array<RenderView, MAX_VIEWS_GLFW> renderViewArray; //!< link to GLFWwindow, RenderState and more
-public:
-	RenderViewList()
-	{
-		for (RenderView& rv : renderViewArray) { rv.Reset(); }
-	}
-
-	Index NumberOfViews() const { return (Index)renderViewArray.size(); }
-
-	void Reset() { for (RenderView& rv : renderViewArray) { rv.Reset(); } }
-
-	const RenderView& GetRenderView(Index viewID) const { return renderViewArray[viewID]; }
-	RenderView& GetRenderView(Index viewID) { return renderViewArray[viewID]; }
-
-	//! check if window is active; note: in this case, state is also active!
-	bool IsValidWindow(Index viewID) const { return renderViewArray[viewID].IsValidWindow(); }
-	//! check for any valid window (e.g. to be closed)
-	bool HasValidWindows() const
-	{
-		for (const RenderView& rv : renderViewArray) { if (rv.IsValidWindow()) { return true; }; }
-		return false;
-	}
-
-	//! checkif state is active; window might not be active
-	bool IsValidState(Index viewID) const { return renderViewArray[viewID].IsValidState(); }
-
-	//! check if view is enabled by user => additional operations to be done for view (max scene size, etc.)
-	bool IsEnabledView(Index viewID) const 
-	{ 
-		return renderViewArray[viewID].IsValidState() && renderViewArray[viewID].GetRenderState()->viewEnabled;
-	}
-
-	//! check if view is enabled by user => additional operations to be done for view (max scene size, etc.)
-	void SetEnabledView(Index viewID, bool enable)
-	{
-		CHECKandTHROW(renderViewArray[viewID].IsValidState(), "RenderViewList::SetEnabledView: renderstate invalid!");
-		renderViewArray[viewID].GetRenderState()->viewEnabled = enable;
-	}
-
-	//! check if view is currenly opened and enabled by user 
-	//! => additional operations to be done for view (max scene size, etc.)
-	//! may be different from IsValidWindow in future?
-	bool IsWindowOpen(Index viewID) const
-	{
-		return (renderViewArray[viewID].IsValidWindow() //this is synchronized with RenderState viewEnabled & windowOpen
-			//renderViewArray[viewID].GetRenderState()->viewEnabled &&
-			//renderViewArray[viewID].GetRenderState()->windowOpen
-			);
-	}
-
-	bool GetWindowShouldBeCreated(Index viewID) const 
-	{ 
-		bool flag = renderViewArray[viewID].GetWindowShouldBeCreated();
-		CHECKandTHROW(!(flag && IsWindowOpen(viewID)), "RenderViewList::GetWindowShouldBeCreated: inconsistent flags");
-		CHECKandTHROW(viewID != 0, "RenderViewList::GetWindowShouldBeCreated: not possible for main view 0", ExudynValueError);
-		return flag;
-	}
-
-	void SetWindowShouldBeCreated(Index viewID, bool flag) 
-	{ 
-		CHECKandTHROW(viewID != 0, "RenderViewList::SetWindowShouldBeCreated: not possible for main view 0", ExudynValueError);
-		renderViewArray[viewID].SetWindowShouldBeCreated(flag);
-	}
-
-	const RenderState* State(Index viewID, bool raiseError = true) const
-	{
-		CHECKandTHROW(viewID < MAX_VIEWS_GLFW, "GetRenderState const: illegal viewID");
-		return renderViewArray[viewID].GetRenderState(raiseError);
-	}
-
-	RenderState* State(Index viewID, bool raiseError = true)
-	{
-		CHECKandTHROW(viewID < MAX_VIEWS_GLFW, "GetRenderState: illegal viewID");
-		return renderViewArray[viewID].GetRenderState(raiseError);
-	}
-
-	void SetRenderState(Index viewID, RenderState* renderState)
-	{
-		CHECKandTHROW(viewID < MAX_VIEWS_GLFW, "SetRenderState: illegal viewID");
-		renderViewArray[viewID].SetRenderState(renderState);
-	}
-
-	//get viewID from window; this is not very efficient, but we have only 1-4 (future maybe 8) windows ...
-	Index GetViewID(GLFWwindow* window)
-	{
-		for (Index i=0; i < (Index)renderViewArray.size(); i++)
-		{ 
-			if (renderViewArray[i].GetWindow() == window)
-			{
-				return i;
-			}
-		}
-		//at this point, we cannot do more! Python (PyError) would crash at this point:
-		CHECKandTHROWstring("RenderViewList::GetViewID: received unknown window");
-		return 0;
-	}
-
-	const GLFWwindow* GetWindow(Index viewID, bool raiseError = true) const 
-	{ 
-		return renderViewArray[viewID].GetWindow(raiseError); 
-	}
-	GLFWwindow* GetWindow(Index viewID, bool raiseError = true) 
-	{ 
-		return renderViewArray[viewID].GetWindow(raiseError); 
-	}
-	//! set window
-	void SetWindow(Index viewID, GLFWwindow* window) 
-	{ 
-		renderViewArray[viewID].SetWindow(window); 
-	}
-	bool WindowHasFocus(Index viewID) //has to be checked for joystick!!!
-	{
-		if (IsValidWindow(viewID))
-		{
-			return glfwGetWindowAttrib(GetWindow(viewID), GLFW_FOCUSED);
-		}
-		return false;
-	}
-
-};
+class RendererService;
 
 //! the render thread: a script that ends without SC.renderer.Stop() leaves it joinable, and the destructor of a joinable
 //! std::thread at the exit of the process calls std::terminate, which ends the process with an abort instead of the exit
@@ -255,46 +83,292 @@ struct RendererThread : public std::thread
 	~RendererThread() { if (joinable()) { detach(); } }
 };
 
+//! GLFW itself: its initialization and termination, the event pump with the X error handler kept (#3778), the render
+//! thread, and the rules of macOS: single-threaded, the activation policy of the process (#2906 and the Dock icon)
+class GlfwPlatform
+{
+public:
+	bool multiThreaded = false;		//!< the render loop runs in its own thread; from general.useMultiThreadedRendering, always false on macOS
+	Index error = 0;				//!< 0 no error, 1 glfwInit() failed, 2 glfwCreateWindow() failed, 3 other error
+	RendererThread thread;			//!< the thread of the render loop, if multiThreaded
 
-//! this is the rendering module for displaying 3D model data
-class GlfwRenderer
+	//! macOS renders single-threaded whatever the settings say
+	void SetMultiThreaded(bool flag);
+	//! the error callback, glfwInit() and the activation policy; false if glfwInit() failed
+	bool Init();
+	//! glfwTerminate() and the activation policy; on macOS the events are processed first, as Cocoa removes the
+	//! destroyed windows from the screen only then (#2906)
+	void Terminate();
+	//! glfwPollEvents() with the X error handler kept
+	void PollEvents();
+	//! glfwWaitEventsTimeout() with the X error handler kept
+	void WaitEventsTimeout(double seconds);
+
+	//! true while the thread of the call before still runs
+	bool ThreadJoinable() const { return thread.joinable(); }
+	void JoinThread() { if (thread.joinable()) { thread.join(); } }
+	template<typename Func>
+	void StartThread(Func&& func) { thread = std::thread(std::forward<Func>(func)); }
+
+private:
+	static void error_callback(int error, const char* description)
+	{
+		std::cout << description << "\n";
+	}
+};
+
+//! the state of the icon bar of a view (#3026)
+struct IconBarState
+{
+	float visible = 0.f;			//!< 0: folded out, 1: in
+	double lastTime = 0.;			//!< time of the last frame, for the animation
+	bool pressed = false;			//!< a mouse button was pressed on the bar: its release is the bar's as well
+	double lastShownTime = 0.;		//!< the last time the mouse was at the bar: it stays general.iconBar.timeout longer
+	double startShownUntil = -1.;	//!< the bar is shown until this time after the window opened; -1: not yet drawn (#3396)
+	Index regionStep = 0;			//!< zoom to a region: 0 off, 1 waiting for the first corner, 2 for the second, 3 SHIFT+drag
+	double regionX = 0., regionY = 0.;	//!< the first corner, in pixels of the frame buffer
+	std::vector<Index> textureIDs;	//!< the numbers of the images of the icons in the TextureStore
+	Index openGroup = -1;			//!< the icon whose second layer is open; -1: none (#3592)
+	Index hoverIcon = -1;			//!< the icon of the bar under the mouse, since hoverStart
+	double hoverStart = 0.;			//!< the time the mouse came onto hoverIcon: a second layer opens iconBarOpenDelay later
+	double groupLastInside = 0.;	//!< the last time the mouse was on the open group: it stays iconBarCloseDelay longer
+};
+
+//! the zoom and drag of the scopes of a view while the simulation is idle (#3401), see GlfwClientExtended.cpp
+struct ScopeMouseState
+{
+	Index dragScope = -1;			//!< the scope whose lines are dragged, -1 for none
+	std::array<Real, 4> dragRange = { 0., 1., 0., 1. };	//!< its ranges when the drag began
+	std::array<float, 4> dragBox = {};	//!< its plot area when the drag began
+	Index lastClickScope = -1;		//!< the scope of the last click, for a double click
+	double lastClickTime = -1.;
+	double lastClickX = 0.;
+	double lastClickY = 0.;
+	uint64_t lastCounter = 0;		//!< the update counter of the states at the last check
+	double lastCounterChange = 0.;	//!< the time it changed
+};
+
+//! the window of one view: its GLFWwindow, the link to its RenderState in the VisualizationSystemContainer, and the
+//! state that belongs to the view alone; the user pointer of the GLFWwindow points at it, so that a callback finds
+//! its view without a search
+class ViewWindow
 {
 private:
-	//static RenderState state;
-	static bool rendererActive;			//!< signal that shows that renderer is active
-	static bool stopRenderer;			//!< signal that shows that renderer should quit
-	static bool useMultiThreadedRendering;		//!< according to visualizationSettings.general; always false for MACOS (__EXUDYN__APPLE__)
-    static Real lastGraphicsUpdate;		//!< time of last graphics update
-    static Real lastTryCloseWindow;		//!< time of last trial to close window (for security closing)
-    static Real lastEventUpdate;		//!< time of last event polling
-    static Real rendererStartTime;      //!< time when renderer was started; used to check if quit requires security question
-	static bool callBackRefreshSignal;			//!< for single threaded applications, react if callback is sent=> update graphics immediately
-	static Index rendererTasksCount;		//!< this counts is increased as soon as DoRendererTasks() has finished, and is reset on startup; can be used to check if first frame has been drawn
+	GLFWwindow* window;			//!< the window pointer after creation; otherwise nullptr
+	RenderState* renderState;   //!< the link to the renderState in VSC; otherwise nullptr
+	bool windowShouldBeCreated;	//!< true, if window should be opened at next possible event
+	Index viewID;				//!< the view this window shows, set once by the list
+	RendererService* service;	//!< the renderer the view belongs to, set once by the list
 
-	static Real lastTimeAutoRotate;     //!< time when last autorotation was applied (EXUstd::GetTimeInSeconds)
-	static bool doAutoRotate;			//!< internal flag, knowing if autorotation was already activated or not
+public:
+	float contentScaling = 0.f;	//!< the display scaling the system reports; 0 until the window reports it (#2893)
+	IconBarState iconBarState;
+	ScopeMouseState scopeMouseState;
+
+	ViewWindow() : window(nullptr), renderState(nullptr), windowShouldBeCreated(false), viewID(0), service(nullptr) {}
+	//! the window, the state link and the flag; the view number, the renderer and the per-view states stay
+	void Reset() { window = nullptr; renderState = nullptr; windowShouldBeCreated = false; }
+	void SetViewAndService(Index viewIDInit, RendererService* serviceInit) { viewID = viewIDInit; service = serviceInit; }
+	Index ViewID() const { return viewID; }
+	RendererService& Service() const { return *service; }
+	//! the view of a window, from the user pointer the window got at its creation; for the GLFW callbacks
+	static ViewWindow& Of(GLFWwindow* window)
+	{
+		ViewWindow* view = (ViewWindow*)glfwGetWindowUserPointer(window);
+		//at this point, we cannot do more! Python (PyError) would crash at this point:
+		CHECKandTHROW(view != nullptr, "ViewWindow::Of: received unknown window");
+		return *view;
+	}
+
+	//! check if window is active; note: in this case, state is also active!
+	bool IsValidWindow() const { return window != nullptr; }
+	//! checkif state is active; window might not be active
+	bool IsValidState() const { return renderState != nullptr; }
+	//! checkif state is active; window might not be active
+	bool GetWindowShouldBeCreated() const { return windowShouldBeCreated; }
+	void SetWindowShouldBeCreated(bool flag) { windowShouldBeCreated = flag; }
+
+	const GLFWwindow* GetWindow(bool raiseError = true) const
+	{
+		if (raiseError && window == nullptr) { CHECKandTHROWstring("ViewWindow::GetWindow const: not yet set; initialize renderer first (renderer.Start())", ExudynModelError); }
+		return window;
+	}
+	GLFWwindow* GetWindow(bool raiseError = true)
+	{
+		if (raiseError && window == nullptr) { CHECKandTHROWstring("ViewWindow::GetWindow: not yet set; initialize renderer first (renderer.Start())", ExudynModelError); }
+		return window;
+	}
+	//! the window after its creation, with its user pointer set to this view; nullptr when it is destroyed
+	void SetWindow(GLFWwindow* windowInit)
+	{
+		window = windowInit;
+		if (window != nullptr) { glfwSetWindowUserPointer(window, this); }
+	}
+
+	const RenderState* GetRenderState(bool raiseError = true) const
+	{
+		if (raiseError && renderState == nullptr) { CHECKandTHROWstring("ViewWindow::RenderState const: not yet set; initialize renderer first (renderer.Start())", ExudynModelError); }
+		return renderState;
+	}
+	RenderState* GetRenderState(bool raiseError = true)
+	{
+		if (raiseError && renderState == nullptr) { CHECKandTHROWstring("ViewWindow::RenderState: not yet set; initialize renderer first (renderer.Start())", ExudynModelError); }
+		return renderState;
+	}
+	void SetRenderState(RenderState* renderStateInit)
+	{
+		renderState = renderStateInit;
+	}
+};
+
+//! the views of the renderer, by viewID
+class ViewWindowList
+{
+private:
+	std::array<ViewWindow, MAX_VIEWS_GLFW> viewArray; //!< link to GLFWwindow, RenderState and more
+public:
+	ViewWindowList()
+	{
+		for (ViewWindow& view : viewArray) { view.Reset(); }
+	}
+	//! the views learn their number and their renderer once
+	void SetService(RendererService* service)
+	{
+		for (Index i = 0; i < (Index)viewArray.size(); i++) { viewArray[i].SetViewAndService(i, service); }
+	}
+
+	Index NumberOfViews() const { return (Index)viewArray.size(); }
+
+	void Reset() { for (ViewWindow& view : viewArray) { view.Reset(); } }
+
+	const ViewWindow& View(Index viewID) const { return viewArray[viewID]; }
+	ViewWindow& View(Index viewID) { return viewArray[viewID]; }
+
+	//! check if window is active; note: in this case, state is also active!
+	bool IsValidWindow(Index viewID) const { return viewArray[viewID].IsValidWindow(); }
+	//! check for any valid window (e.g. to be closed)
+	bool HasValidWindows() const
+	{
+		for (const ViewWindow& view : viewArray) { if (view.IsValidWindow()) { return true; }; }
+		return false;
+	}
+
+	//! checkif state is active; window might not be active
+	bool IsValidState(Index viewID) const { return viewArray[viewID].IsValidState(); }
+
+	//! check if view is enabled by user => additional operations to be done for view (max scene size, etc.)
+	bool IsEnabledView(Index viewID) const
+	{
+		return viewArray[viewID].IsValidState() && viewArray[viewID].GetRenderState()->viewEnabled;
+	}
+
+	//! check if view is enabled by user => additional operations to be done for view (max scene size, etc.)
+	void SetEnabledView(Index viewID, bool enable)
+	{
+		CHECKandTHROW(viewArray[viewID].IsValidState(), "ViewWindowList::SetEnabledView: renderstate invalid!");
+		viewArray[viewID].GetRenderState()->viewEnabled = enable;
+	}
+
+	//! check if view is currenly opened and enabled by user
+	//! => additional operations to be done for view (max scene size, etc.)
+	//! may be different from IsValidWindow in future?
+	bool IsWindowOpen(Index viewID) const
+	{
+		return viewArray[viewID].IsValidWindow(); //this is synchronized with RenderState viewEnabled & windowOpen
+	}
+
+	bool GetWindowShouldBeCreated(Index viewID) const
+	{
+		bool flag = viewArray[viewID].GetWindowShouldBeCreated();
+		CHECKandTHROW(!(flag && IsWindowOpen(viewID)), "ViewWindowList::GetWindowShouldBeCreated: inconsistent flags");
+		CHECKandTHROW(viewID != 0, "ViewWindowList::GetWindowShouldBeCreated: not possible for main view 0", ExudynValueError);
+		return flag;
+	}
+
+	void SetWindowShouldBeCreated(Index viewID, bool flag)
+	{
+		CHECKandTHROW(viewID != 0, "ViewWindowList::SetWindowShouldBeCreated: not possible for main view 0", ExudynValueError);
+		viewArray[viewID].SetWindowShouldBeCreated(flag);
+	}
+
+	const RenderState* State(Index viewID, bool raiseError = true) const
+	{
+		CHECKandTHROW(viewID < MAX_VIEWS_GLFW, "GetRenderState const: illegal viewID");
+		return viewArray[viewID].GetRenderState(raiseError);
+	}
+
+	RenderState* State(Index viewID, bool raiseError = true)
+	{
+		CHECKandTHROW(viewID < MAX_VIEWS_GLFW, "GetRenderState: illegal viewID");
+		return viewArray[viewID].GetRenderState(raiseError);
+	}
+
+	void SetRenderState(Index viewID, RenderState* renderState)
+	{
+		CHECKandTHROW(viewID < MAX_VIEWS_GLFW, "SetRenderState: illegal viewID");
+		viewArray[viewID].SetRenderState(renderState);
+	}
+
+	const GLFWwindow* GetWindow(Index viewID, bool raiseError = true) const
+	{
+		return viewArray[viewID].GetWindow(raiseError);
+	}
+	GLFWwindow* GetWindow(Index viewID, bool raiseError = true)
+	{
+		return viewArray[viewID].GetWindow(raiseError);
+	}
+	//! set window
+	void SetWindow(Index viewID, GLFWwindow* window)
+	{
+		viewArray[viewID].SetWindow(window);
+	}
+	bool WindowHasFocus(Index viewID) //has to be checked for joystick!!!
+	{
+		if (IsValidWindow(viewID))
+		{
+			return glfwGetWindowAttrib(GetWindow(viewID), GLFW_FOCUSED);
+		}
+		return false;
+	}
+
+};
+
+//! the renderer: the views and their windows, the render loop, the links to the settings and the graphics data of the
+//! attached SystemContainer, and the OpenGL drawing; one instance, rendererService, which GlfwPlatform serves
+class RendererService
+{
+private:
+	std::atomic<bool> rendererActive{ false };	//!< signal that shows that renderer is active
+	std::atomic<bool> stopRenderer{ false };	//!< signal that shows that renderer should quit
+	GlfwPlatform platform;			//!< GLFW, the render thread and the rules of the platform
+    Real lastGraphicsUpdate = 0.;		//!< time of last graphics update
+    Real lastTryCloseWindow = 0.;		//!< time of last trial to close window (for security closing)
+    Real lastEventUpdate = 0.;		//!< time of last event polling
+    Real rendererStartTime = 0.;      //!< time when renderer was started; used to check if quit requires security question
+	bool callBackRefreshSignal = false;			//!< for single threaded applications, react if callback is sent=> update graphics immediately
+	Index rendererTasksCount = 0;		//!< this counts is increased as soon as DoRendererTasks() has finished, and is reset on startup; can be used to check if first frame has been drawn
+
+	Real lastTimeAutoRotate = 0.;     //!< time when last autorotation was applied (EXUstd::GetTimeInSeconds)
+	bool doAutoRotate = false;			//!< internal flag, knowing if autorotation was already activated or not
 
 	static constexpr Index mainViewID = 0;		//!< main view ID, used for special operations only applicable to main view (or during initialization)
-	static RenderViewList renderViews; //!< link to GLFWwindow, RenderState and more
+	ViewWindowList renderViews; //!< the views: GLFWwindow, RenderState and the state per view
 
-	static RenderStateMachine stateMachine; //!< all variables (mouse, keyboard, ...) used for state machine (zoom, zoom-view, move, ...)
-	static RendererThread rendererThread;	//!< the render thread of the multi-threaded renderer
-	static Index rendererError;			//!< 0 ... no error, 1 ... glfwInit() failed, 2 ... glfwCreateWindow failed, 3 ... other error
-	static Index verboseRenderer;        //!< initialized in StartRenderer(bool verbose): output helpful information
-	static bool hiddenWindows;           //!< set by StartRenderer: the windows of all views are created hidden and never shown, e.g. for image tests
-	//static Index firstRun; //zoom all in first run
-	static std::atomic_flag renderFunctionRunning;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
-	static std::atomic_flag showMessageSemaphore;   //!< semaphore to prevent calling ShowMessage twice
+	RenderStateMachine stateMachine; //!< all variables (mouse, keyboard, ...) used for state machine (zoom, zoom-view, move, ...)
+	Index verboseRenderer = 0;        //!< initialized in StartRenderer(bool verbose): output helpful information; 0=False, 1=True (main output), 2=more info, 3=debug
+	bool hiddenWindows = false;           //!< set by StartRenderer: the windows of all views are created hidden and never shown, e.g. for image tests
+	std::atomic_flag renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
+	std::atomic_flag showMessageSemaphore = ATOMIC_FLAG_INIT;   //!< semaphore to prevent calling ShowMessage twice
 
 
 	//+++++++++++++++++++++++++++++++++++++++++
-	static BitmapFont bitmapFont;				//!< bitmap font for regular texts and for textured fonts, initialized upon start of renderer
+	BitmapFont bitmapFont;				//!< bitmap font for regular texts and for textured fonts, initialized upon start of renderer
 
 	//+++ for textures with glLists +++:
-    static bool depthMask;                      //!< used for font drawing; current state of depth mask
+    bool depthMask = true;                      //!< used for font drawing; current state of depth mask; as OpenGL starts (#3543)
 
 public:
-	static GLuint textureNumberRGBbitmap[256*NUMBER_OF_TEXTUREFONT_LISTS];	//!< store texture numbers for every character of bitmap font
+	GLuint textureNumberRGBbitmap[256*NUMBER_OF_TEXTUREFONT_LISTS];	//!< store texture numbers for every character of bitmap font
 private:
 	//! a texture of the TextureStore in OpenGL (#3032)
 	struct SceneTexture
@@ -304,24 +378,8 @@ private:
 		bool replace = false;		//!< TextureFlags::Replace
 		bool mask = false;			//!< TextureInterpretation::RGBAMask
 	};
-	static std::vector<SceneTexture> sceneTextures;	//!< by the number of the TextureStore
+	std::vector<SceneTexture> sceneTextures;	//!< by the number of the TextureStore
 
-	//! the state of the icon bar of a view (#3026)
-	struct IconBarState
-	{
-		float visible = 0.f;			//!< 0: folded out, 1: in
-		double lastTime = 0.;			//!< time of the last frame, for the animation
-		bool pressed = false;			//!< a mouse button was pressed on the bar: its release is the bar's as well
-		double lastShownTime = 0.;		//!< the last time the mouse was at the bar: it stays general.iconBar.timeout longer
-		double startShownUntil = -1.;	//!< the bar is shown until this time after the window opened; -1: not yet drawn (#3396)
-		Index regionStep = 0;			//!< zoom to a region: 0 off, 1 waiting for the first corner, 2 for the second, 3 SHIFT+drag
-		double regionX = 0., regionY = 0.;	//!< the first corner, in pixels of the frame buffer
-		std::vector<Index> textureIDs;	//!< the numbers of the images of the icons in the TextureStore
-		Index openGroup = -1;			//!< the icon whose second layer is open; -1: none (#3592)
-		Index hoverIcon = -1;			//!< the icon of the bar under the mouse, since hoverStart
-		double hoverStart = 0.;			//!< the time the mouse came onto hoverIcon: a second layer opens iconBarOpenDelay later
-		double groupLastInside = 0.;	//!< the last time the mouse was on the open group: it stays iconBarCloseDelay longer
-	};
 	//! a choice of the second layer of an icon (#3592, #3593)
 	struct IconBarChoice
 	{
@@ -333,15 +391,19 @@ private:
 	};
 	static constexpr double iconBarOpenDelay = 0.3;		//!< seconds the mouse stays on an icon before its second layer opens
 	static constexpr double iconBarCloseDelay = 0.3;	//!< seconds a second layer stays after the mouse left it, not onto the bar
-	static IconBarState iconBarStates[MAX_VIEWS_GLFW];
 	static constexpr double iconBarFoldTime = 0.15; //!< seconds to fold in or out
-	static float iconBarStandardUpdateInterval;	//!< general.graphicsUpdateInterval when the bar was first drawn; -1 before
-    static GLuint bitmapFontListBase;			//!< starting index for GLlists for font bitmap textured quads
-	static ResizableArray<GLubyte> charBuffer;	//!< buffer for converstion of UTF8 into internal unicode-like format
+	float iconBarStandardUpdateInterval = -1.f;	//!< general.graphicsUpdateInterval when the bar was first drawn; -1 before
+    GLuint bitmapFontListBase = 0;			//!< starting index for GLlists for font bitmap textured quads
+	ResizableArray<GLubyte> charBuffer;	//!< buffer for converstion of UTF8 into internal unicode-like format
 
-	static GLuint spheresListBase;				//!< starting index for GLlists for spheres
+	GLuint spheresListBase = 0;				//!< starting index for GLlists for spheres
 	static constexpr Index maxSpheresLists = 8; //!< max. number of GLlists for spheres (with resolution 2,4,8,16, etc.
-	static GraphicsData graphicsDataStatic;		//!< static GraphicsData objects (info, Exudyn, etc.)
+	GraphicsData graphicsDataStatic;		//!< the overlay of the view being drawn (info, Exudyn, etc.)
+	//scratch arrays of the frame being drawn, kept to save their allocation:
+	ResizableArray<GLLine> traceLines;				//!< the sensor traces (#2877)
+	ResizableArray<GLTriangle> sphereShadowTriangles;	//!< the GLSpheres cast shadows too (#2879)
+	ScopePlot::Graphics scopeGraphics;				//!< the scopes of the view
+	ScopePlot::Graphics controlGraphics;			//!< the buttons, sliders and labels of the view
 	//! the display lists of a mesh drawn as instances (#4179): faces with colors and normals, edges with edge flags
 	struct MeshDisplayLists
 	{
@@ -349,21 +411,17 @@ private:
 		GLuint edges;
 		std::weak_ptr<const GraphicsMesh> mesh;	//!< expired: the mesh died, the lists are deleted at the next frame
 	};
-	static std::unordered_map<Index, MeshDisplayLists> meshDisplayLists;	//!< by meshID; the lists belong to the context the views share
+	std::unordered_map<Index, MeshDisplayLists> meshDisplayLists;	//!< by meshID; the lists belong to the context the views share
 	//+++++++++++++++++++++++++++++++++++++++++
 	//link to GraphicsData and Settings:
-	static ResizableArray<GraphicsData*>* graphicsDataList;					//!< link to graphics data; only works for one MainSystem, but could also be realized for several systems
-	static VisualizationSettings* visSettings;  //!< link to visualization settings
-	static VisualizationSystemContainerBase* basicVisualizationSystemContainer;
+	ResizableArray<GraphicsData*>* graphicsDataList = nullptr;					//!< link to graphics data; only works for one MainSystem, but could also be realized for several systems
+	VisualizationSettings* visSettings = nullptr;  //!< link to visualization settings
+	VisualizationSystemContainerBase* basicVisualizationSystemContainer = nullptr;
     //+++++++++++++++++++++++++++++++++++++++++
-    //for sensor traces:
-    //+++++++++++++++++++++++++++++++++++++++++
-
-	//static Raytracer raytracer;
 public:
 	//! the quit of Q (stop the simulation) or ESCAPE (also close the renderer); called by the key and by the answer of
 	//! the question in a long running simulation (#3772)
-	static void QuitFromKey(bool escape);
+	void QuitFromKey(bool escape);
 	//! HOW MANY IDLE OPERATIONS ARE ON THE STACK (#2643). The
 	//! single-threaded renderer - which is what macOS always is - polls events and runs the
 	//! queued Python from inside DoIdleTasks(). A dialog opened by that queue can call
@@ -371,55 +429,54 @@ public:
 	//! glfwPollEvents() runs the shared Cocoa run loop, which redraws the tkinter dialog and
 	//! calls back into Python where the GIL bookkeeping of _tkinter no longer holds. Only
 	//! depth 1 pumps; a nested operation renders and returns.
-	static Index idleOperationDepth;
+	Index idleOperationDepth = 0;
 	//! false while DoIdleTasks(pollEvents=False) runs: the idle operation renders and processes the queue, but leaves the
 	//! events to the event loop that called it - a tkinter mainloop on macOS, where glfwPollEvents() would dispatch the
 	//! dialog's own events inside its callback (#2878)
-	static bool pollEventsInIdleTasks;
+	bool pollEventsInIdleTasks = true;
 
-	GlfwRenderer();
-	~GlfwRenderer() 
-	{	
-		//glfwTerminate(); //move to destructor
-	};
+	RendererService();
+	~RendererService() {};
+	RendererService(const RendererService&) = delete;
+	RendererService& operator=(const RendererService&) = delete;
 
 	//! Initializes and starts the Renderer in a separate thread;
 	//  Returns false, if problems with glfw library or windows creation, otherwise true; 
 	//  @todo test with apple and linux
 	//  hidden: the windows are created hidden and never shown; they draw, and their images are read back
-	static bool StartRenderer(Index verbose = 0, bool hidden = false);
+	bool StartRenderer(Index verbose = 0, bool hidden = false);
 
 	//! stop the renderer engine and its thread; @todo StopRenderer currently also stops also main thread (python)
-	static void StopRenderer();
+	void StopRenderer();
 
 	//! Opens window for additional viewID=1,2, ...; write window into renderViews[viewID]; return false in case of error
-	static bool CreateViewWindow(Index viewID);
+	bool CreateViewWindow(Index viewID);
 
 	//! Close the window of viewID; only closing the window of the main view stops the renderer
-	static void CloseViewWindow(Index viewID);
+	void CloseViewWindow(Index viewID);
 
 
     //! return copy of renderState object
-    static RenderState State(Index viewID) { return *renderViews.State(viewID); }
+    RenderState State(Index viewID) { return *renderViews.State(viewID); }
 
 	//static const RenderState* GetRenderStatePtr() { return state; }
 
-	//! return copy of renderState object
-	static RenderViewList* GetRenderViews() { return &renderViews; }
+	//! the views, for the Python interface
+	ViewWindowList* GetRenderViews() { return &renderViews; }
 
 	//! get index
-	static Index GetRendererTasksCount() { return rendererTasksCount; }
+	Index GetRendererTasksCount() { return rendererTasksCount; }
 
     //! return renderState object
-    static VisualizationSettings* GetVisualizationSettings() { return visSettings; }
+    VisualizationSettings* GetVisualizationSettings() { return visSettings; }
     //static const VisualizationSettings& GetVisualizationSettings() const { return *visSettings; }
 
-	static VisualizationSystemContainerBase* GetVisualizationSystemContainer() { return basicVisualizationSystemContainer; }
+	VisualizationSystemContainerBase* GetVisualizationSystemContainer() { return basicVisualizationSystemContainer; }
 
 	//! reset some state machines, e.g., left mouse click, item select, etc.
-	static void ResetStateMachine();
+	void ResetStateMachine();
 
-	static bool IsGlfwInitAndRendererActive()
+	bool IsGlfwInitAndRendererActive()
 	{
 		//only check for main window 0
 		if (renderViews.GetWindow(mainViewID, false) && rendererActive) { return true; }
@@ -427,12 +484,12 @@ public:
 	}
 
 	//! return verbose flag for outside; can be 0, 1 or larger
-	static Index Verbose() { return verboseRenderer; }
+	Index Verbose() { return verboseRenderer; }
 
 	//! Links the Renderer to a specific GraphicsData/settings; 
 	//! Only one data linked at one time
 	//! Returns true on success and false, if data is already linked (==> call DetachVisualizationSystem first)
-	static bool LinkVisualizationSystem(VisualizationSystemContainerBase* basicVisualizationSystemContainerInit)
+	bool LinkVisualizationSystem(VisualizationSystemContainerBase* basicVisualizationSystemContainerInit)
 	{
 		if (basicVisualizationSystemContainer == nullptr)
 		{
@@ -454,7 +511,7 @@ public:
 	}
 
 	//! Detach the GraphicsData/settings; enables the visualization of different MainSystems; return true on success
-	static bool DetachVisualizationSystem(VisualizationSystemContainerBase* detachingVisualizationSystemContainer)
+	bool DetachVisualizationSystem(VisualizationSystemContainerBase* detachingVisualizationSystemContainer)
 	{
 		//only detach, if detachingVisualizationSystemContainer is still linked to GLFWrenderer
 		if (detachingVisualizationSystemContainer == nullptr || basicVisualizationSystemContainer == detachingVisualizationSystemContainer)
@@ -477,7 +534,7 @@ public:
 		return false;
 	}
 
-	static void UpdateGraphicsDataNow()
+	void UpdateGraphicsDataNow()
 	{
 		if (basicVisualizationSystemContainer)
 		{
@@ -486,15 +543,15 @@ public:
 	}
 
 	//! write dictionary for selected item; return true if success; MAY ONLY BE CALLED FROM PYTHON THREAD!!!
-	static bool PySetRendererSelectionDict(Index itemID);
+	bool PySetRendererSelectionDict(Index itemID);
 
 	//! retrieve basic item information from MainSystemBacklink; return true if success; renderer thread safe (no Python calls)
-	static bool GetItemInformation(Index itemID, STDstring& itemTypeName, STDstring& itemName);// , STDstring& itemInfo);
+	bool GetItemInformation(Index itemID, STDstring& itemTypeName, STDstring& itemName);// , STDstring& itemInfo);
 
 	//! print delayed via safe communication with main thread
-	static void PrintDelayed(const STDstring& str, bool lineFeed = true, bool flush = false) 
+	void PrintDelayed(const STDstring& str, bool lineFeed = true, bool flush = false) 
 	{
-		if (useMultiThreadedRendering)
+		if (platform.multiThreaded)
 		{
 			if (lineFeed)
 			{
@@ -517,16 +574,16 @@ public:
 	static STDstring OnOffFromBool(bool flag) { if (flag) { return "on"; } else { return "off"; } }
 
 	//! add status message, e.g., if button is pressed
-	static void ShowMessage(const STDstring& str, Real timeout = 0);
+	void ShowMessage(const STDstring& str, Real timeout = 0);
 
 	//! run renderer idle for certain amount of time; use this for single-threaded, interactive animations; waitSeconds==-1 waits forever
-	static void DoRendererIdleTasks(Real waitSeconds, bool graphicsUpdateAndRender=false);
+	void DoRendererIdleTasks(Real waitSeconds, bool graphicsUpdateAndRender=false);
 
 	//! check if separate thread used:
-	static bool UseMultiThreadedRendering() { return useMultiThreadedRendering; }
+	bool UseMultiThreadedRendering() const { return platform.multiThreaded; }
 
 	//! the user function of the buttons, sliders and labels of the attached SystemContainer (#3400); empty if there is none
-	static std::function<void(Index, std::vector<Real>)> GetControlUserFunction()
+	std::function<void(Index, std::vector<Real>)> GetControlUserFunction()
 	{
 		std::function<void(Index, std::vector<Real>)> function;
 		if (basicVisualizationSystemContainer == nullptr) { return function; }
@@ -538,7 +595,7 @@ public:
 	}
 
 	//! the IDs of the labels, if a label was drawn since the last call; empty otherwise (#4101)
-	static std::vector<Index> GetLabelsToUpdate()
+	std::vector<Index> GetLabelsToUpdate()
 	{
 		std::vector<Index> labels;
 		if (basicVisualizationSystemContainer == nullptr) { return labels; }
@@ -557,7 +614,7 @@ public:
 	}
 
 	//! access keypress user function from current SC; only available if SC linked:
-	static std::function<bool(int, int, int)> GetKeyPressUserFunction() 
+	std::function<bool(int, int, int)> GetKeyPressUserFunction() 
 	{ 
 		if (IsGlfwInitAndRendererActive() && visSettings != nullptr)
 		{
@@ -576,32 +633,26 @@ public:
 	}
 
 	//! unified function to get screen ratio and zoom
-	static void SetRenderStateScreenSize(Index viewID, int screenWidth, int screenHeight);
+	void SetRenderStateScreenSize(Index viewID, int screenWidth, int screenHeight);
 	//! the position of the window of a view into its render state; asked of GLFW where the size is
-	static void SetRenderStateWindowPosition(Index viewID, GLFWwindow* window);
+	void SetRenderStateWindowPosition(Index viewID, GLFWwindow* window);
 
 	//! Render 3D scence function called from Render(), containing 3D model without additional text, etc.; projection is supplied
-	static void Render3Dobjects(Index viewID, int screenWidth, int screenHeight, float screenRatio, float zoom);
+	void Render3Dobjects(Index viewID, int screenWidth, int screenHeight, float screenRatio, float zoom);
 
 	//! draw sphere or simple representation for sphere
-	static void DrawSphere(const GLSphere& item, bool highlight, Index highlightID, const Float4& otherColor2, const Float4& highlightColor2, bool showFaces);
+	void DrawSphere(const GLSphere& item, bool highlight, Index highlightID, const Float4& otherColor2, const Float4& highlightColor2, bool showFaces);
 
-	static const ResizableArray<GraphicsData*>* GetGraphicsDataList() { return graphicsDataList; }
+	const ResizableArray<GraphicsData*>* GetGraphicsDataList() { return graphicsDataList; }
 
 	//DELETE: static GLFWwindow* GetGlfwWindow() { return window; }
 
 private: //to be called internally only!
-	static void error_callback(int error, const char* description)
-	{
-		std::cout << description << "\n";
-	}
-
 	//! lambda function to call something for all active windows
 	//! ForEachOpenWindow([&](Index viewID) {this->UpdateCamera(viewID);});
 	template<typename Func>
-	static void ForEachWindowOpen(Func&& func) 
+	void ForEachWindowOpen(Func&& func) 
 	{
-		// Assuming renderViews is a static member of GlfwRenderer
 		for (Index i = 0; i < renderViews.NumberOfViews(); ++i) 
 		{
 			if (renderViews.IsWindowOpen(i)) 
@@ -614,9 +665,8 @@ private: //to be called internally only!
 	//! lambda function to call something for all active windows
 	//! ForEachEnabledView([&](Index viewID) {this->UpdateCamera(viewID);});
 	template<typename Func>
-	static void ForEachEnabledView(Func&& func)
+	void ForEachEnabledView(Func&& func)
 	{
-		// Assuming renderViews is a static member of GlfwRenderer
 		for (Index i = 0; i < renderViews.NumberOfViews(); ++i)
 		{
 			if (renderViews.IsEnabledView(i))
@@ -626,37 +676,44 @@ private: //to be called internally only!
 		}
 	}
 
-	//! GLFW callback functions:
-	static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods);
-	static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
-	static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
-	static void cursor_position_callback(GLFWwindow* window, double xpos, double ypos);
-	static void window_close_callback(GLFWwindow* window);
-	static void window_content_scale_callback(GLFWwindow* window, float xscale, float yscale);
+	//! the GLFW callbacks: each finds its view by the user pointer of the window and calls the member function of the
+	//! view's renderer
+	static void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) { ViewWindow::Of(window).Service().OnKey(window, key, scancode, action, mods); }
+	static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) { ViewWindow::Of(window).Service().OnScroll(window, xoffset, yoffset); }
+	static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods) { ViewWindow::Of(window).Service().OnMouseButton(window, button, action, mods); }
+	static void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) { ViewWindow::Of(window).Service().OnCursorPosition(window, xpos, ypos); }
+	static void window_close_callback(GLFWwindow* window) { ViewWindow::Of(window).Service().OnWindowClose(window); }
+	static void window_content_scale_callback(GLFWwindow* window, float xscale, float yscale) { ViewWindow::Of(window).Service().OnContentScale(window, xscale, yscale); }
+	static void window_refresh_callback(GLFWwindow* window) { ViewWindow::Of(window).Service().Render(window); }
+	void OnKey(GLFWwindow* window, int key, int scancode, int action, int mods);
+	void OnScroll(GLFWwindow* window, double xoffset, double yoffset);
+	void OnMouseButton(GLFWwindow* window, int button, int action, int mods);
+	void OnCursorPosition(GLFWwindow* window, double xpos, double ypos);
+	void OnWindowClose(GLFWwindow* window);
+	void OnContentScale(GLFWwindow* window, float xscale, float yscale);
 
 	//! compute unified content scaling based on values provided by GLFW
-	static void SetContentScaling(Index viewID, float xScale, float yScale, bool showMessage = true);
+	void SetContentScaling(Index viewID, float xScale, float yScale, bool showMessage = true);
 	//! the font scaling of a view from the display scaling the system reported and the settings (#2893)
-	static void ApplyDisplayScaling(Index viewID, bool showMessage = true);
-	static std::array<float, MAX_VIEWS_GLFW> contentScaling; //!< the display scaling the system reports, per view
-	static float GetFontScaling(Index viewID);
-    static void SetFontScaling(Index viewID, float scaling);
+	void ApplyDisplayScaling(Index viewID, bool showMessage = true);
+	float GetFontScaling(Index viewID);
+    void SetFontScaling(Index viewID, float scaling);
 
 	//! return true, if joystick available and updated values are available; if joystickNumber==invalidIndex, chose a joystick; 
 	//! if joystickNumber!=invalidIndex, it uses the fixed joystick until end of Renderer
-	static bool GetJoystickValues(Vector3D& position, Vector3D& rotation, Index& joystickNumber);
+	bool GetJoystickValues(Vector3D& position, Vector3D& rotation, Index& joystickNumber);
 	
 	//! read joystick values; apply only to window which has focus; if changed, send refresh signal for graphics
-	static void ProcessJoystick();
+	void ProcessJoystick();
 	//! perform autorotation if enabled
-	static void DoAutoRotation(Index viewID);
+	void DoAutoRotation(Index viewID);
 
 	//! if callback function like mousemove is called, immediately refresh graphics independently of graphicsUpdateInterval
-	static void SetCallBackRefreshSignal(bool flag = true) { callBackRefreshSignal = flag; }
-	static bool GetCallBackRefreshSignal() { return callBackRefreshSignal; }
+	void SetCallBackRefreshSignal(bool flag = true) { callBackRefreshSignal = flag; }
+	bool GetCallBackRefreshSignal() { return callBackRefreshSignal; }
 	
 	//! zoom in to mouse position, used to render that area lateron (replacement for gluPickMatrix(...)
-	static void SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble deltax, GLdouble deltay, GLint viewport[4]);
+	void SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble deltax, GLdouble deltay, GLint viewport[4]);
 	
 	//! a click within doubleClickTime seconds and doubleClickDistance pixels of the click before is a double click, in
 	//! the render window and on the scopes
@@ -668,77 +725,82 @@ private: //to be called internally only!
 	}
 
 	//! function to evaluate selection of items
-	static void MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth);
+	void MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth);
 
 	//! select the item at the pixel (mouseX, mouseY) of the window (pixel coordinates from the top left, as state->mouseCoordinates); return true, if an item was selected
-	static bool MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& itemID);
+	bool MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& itemID);
 
 	//! GlfwInit and glfw->CreateWindow() calls; returns false, if functions fail
-	static void InitCreateWindow();
+	void InitCreateWindow();
 
 	//! loop which checks for keyboard/mouse input; check for visualization updates (new data, window size changed, zoom, mouse move, etc.) and calls Render()
-	static void RunLoop();
+	void RunLoop();
 
 	//! tasks which are regularly called by RunLoop(), used if no separate thread used in GLFW; use wait in seconds to do this 
 	//! for single-threaded renderer, an immediate rendering can be requested
-	static void DoRendererTasks(bool graphicsUpdateAndRender = false);
+	void DoRendererTasks(bool graphicsUpdateAndRender = false);
 
 	//! tasks which are done if renderer is shut down
-	static void FinishRunLoop();
+	void FinishRunLoop();
 
 	//! Render function called for every update of OpenGl window
-	static void Render(GLFWwindow* window); //GLFWwindow* needed in argument, because of glfwSetWindowRefreshCallback
+	void Render(GLFWwindow* window);
+
+	//! where the window was, written back into the settings of its view when it closes (#2689), see GlfwClient.cpp
+	void RecordWindowGeometry(Index viewID);
+	//! the open window takes the size and position of the settings of its view (#3774)
+	void ApplyWindowGeometry(Index viewID, GLFWwindow* window);
 
 	//! set background for scene (gradient background)
-	static void AddGradientBackground(float zoom, float ratio);
+	void AddGradientBackground(float zoom, float ratio);
 	
 	//! load GL_PROJECTION and set according to zoom, perspective, etc.; one function for render and mouse select
-	static void SetProjection(Index viewID, int width, int height, float ratio, float zoom);
+	void SetProjection(Index viewID, int width, int height, float ratio, float zoom);
 
 	//! set model view rotation and translation, unified for Render and mouse select
-	static void SetModelRotationTranslation(Index viewID);
+	void SetModelRotationTranslation(Index viewID);
 	
 	//! check if frame shall be grabed and saved to file using visualization options
-	static void SaveImage(Index viewID);
+	void SaveImage(Index viewID);
 
 	//! a failed image write, in the console and as a message in the render window (#2881)
-	static void ReportImageWriteFailure(const STDstring& filename);
+	void ReportImageWriteFailure(const STDstring& filename);
 
 	//! save scene to a file with filename
-	static void SaveSceneToFile(Index viewID, const STDstring& filename);
+	void SaveSceneToFile(Index viewID, const STDstring& filename);
 	
     //! Render particulary the graphics data of multibody system; selectionMode==true adds names
-    static void RenderGraphicsData(Index viewID, bool selectionMode = false);
+    void RenderGraphicsData(Index viewID, bool selectionMode = false);
 
        //! render sensor traces if activated and available
-    static void RenderSensorTraces(Index viewID);
+    void RenderSensorTraces(Index viewID);
 
 	//! the scopes of the view over the overlay, before the image is saved (#3237)
-	static void RenderScopes(Index viewID, int width, int height);
+	void RenderScopes(Index viewID, int width, int height);
 
     //! Render particulary the text of multibody system; selectionMode==true adds names
-    static void RenderGraphicsDataText(Index viewID, GraphicsData* data, Index lastItemID, bool highlight, Index highlightID, Float4 highlightColor2, Float4 otherColor2, bool selectionMode=false);
+    void RenderGraphicsDataText(Index viewID, GraphicsData* data, Index lastItemID, bool highlight, Index highlightID, Float4 highlightColor2, Float4 otherColor2, bool selectionMode=false);
 
 	//! Render triangles with stencil shadow method (slow, but accurate and should be sufficient for some animations)
-	static void DrawTrianglesWithShadow(Index viewID, GraphicsData* data, const ResizableArray<GLTriangle>& instanceTriangles);
+	void DrawTrianglesWithShadow(Index viewID, GraphicsData* data, const ResizableArray<GLTriangle>& instanceTriangles);
 	
 	//! Zoom all graphics objects (for current configuration)
-	static void ZoomAll(Index viewID, bool updateGraphicsData=true, bool computeMaxScene=true, bool render=true);
+	void ZoomAll(Index viewID, bool updateGraphicsData=true, bool computeMaxScene=true, bool render=true);
 	//! zoom to the graphics of one item, itemID as Index2ItemID gives it; a message if it draws nothing (#3027)
-	static void ZoomToItem(Index viewID, Index itemID);
+	void ZoomToItem(Index viewID, Index itemID);
 
     //! Set all light functions for openGL
-    static void SetGLLights(Index viewID);
+    void SetGLLights(Index viewID);
 
     //! Set depth mask and track its state; used to track current state for font drawing
-    static void SetGLdepthMask(bool flag) { depthMask = flag; glDepthMask(flag); };
+    void SetGLdepthMask(bool flag) { depthMask = flag; glDepthMask(flag); };
 
     //! get internally stored state of depth mask
-    static bool GetGLdepthMask() { return depthMask; };
+    bool GetGLdepthMask() { return depthMask; };
 
 	//! check whether a point is clipped (not visible due to clipping plane
 	//! function assumes that valid index is already checked before!
-	static bool IsClipped(Index viewID, const Float3& p)
+	bool IsClipped(Index viewID, const Float3& p)
 	{
 		return (p * GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal) > GetSettingsView(viewID, *visSettings).camera.clippingPlaneDistance;
 	}
@@ -747,42 +809,42 @@ private: //to be called internally only!
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//FONTS
 	//! initialize bitmap for bitmap font (loaded from characterBitmap.h
-	static void InitFontBitmap(guint fontSize);// , guint fontSizeSmall, guint fontSizeLarge, guint fontSizeHuge);
+	void InitFontBitmap(guint fontSize);// , guint fontSizeSmall, guint fontSizeLarge, guint fontSizeHuge);
 
 	//! initialize some GLlists, e.g., for spheres
-	static void InitGLlists();
+	void InitGLlists();
 	//! delete the GLlists of InitGLlists and the display lists of the meshes; the context of the views must be current
-	static void DeleteGLlists();
+	void DeleteGLlists();
 	//! the display lists of the mesh of an instance, compiled at the first use (#4179); a context must be current
-	static const MeshDisplayLists& MeshListsOf(const GLInstance& instance);
+	const MeshDisplayLists& MeshListsOf(const GLInstance& instance);
 	//! delete the display lists of the meshes that died; a context must be current
-	static void PurgeMeshDisplayLists();
+	void PurgeMeshDisplayLists();
 	//! draw the instances of data from their display lists: the faces, or with edges the edges in GL_LINE polygon mode
-	static void DrawInstances(const GraphicsData* data, bool edges);
+	void DrawInstances(const GraphicsData* data, bool edges);
 	//! true if a light casts a shadow, which needs the triangles of the instances
-	static bool AnyLightHasShadow();
+	bool AnyLightHasShadow();
 
 	//! draw a 0-terminated text string with fontSize, including monitor scaling factor; (for line-characters: size=1: height=1; width=0.5 for one character; distance = 0.25)
 	//! switches to strings drawn by textures (default) or lines
 	//! offset is given relative to character width, height and scene max size; offset is not rotated
-	static void DrawString(Index viewID, const char* text, float fontSizeScaled, const Float3& p, const Float3& offset, Float4 color, bool transparent = true);
+	void DrawString(Index viewID, const char* text, float fontSizeScaled, const Float3& p, const Float3& offset, Float4 color, bool transparent = true);
 
 	//! draw string with scalable bitmap fonts, using textures
-	static void DrawStringWithTextures(const char* text, float fontSizeScaled, const Float3& p, const Float4& color,
+	void DrawStringWithTextures(const char* text, float fontSizeScaled, const Float3& p, const Float4& color,
 		BitmapFont& font, ResizableArray<GLubyte>& charBuffer, GLuint listBase, bool transparent = true);
 
 	//! create glTexImage2D objects for font characters, stored in textureNumberRGBbitmap
-	static void CreateFontTextures();
+	void CreateFontTextures();
 
 	//! create glLists for texture with textureNumber
-	static void CreateTexturedQuadsLists(GLuint& listBase, GLuint* textureNumber,
+	void CreateTexturedQuadsLists(GLuint& listBase, GLuint* textureNumber,
 		guint nCharacters, guint wCharacter8, guint wCharacter, guint hCharacter, bool itemTags = false);
 
 	//draw string with GLlists, previously created by CreateTexturedQuadsLists
-	static void DrawStringWithGLlistTextures(const Float3& p, float fontSizeScaled, GLuint listBase, GLubyte *string, guint stringLen, GLuint listOffset);
+	void DrawStringWithGLlistTextures(const Float3& p, float fontSizeScaled, GLuint listBase, GLubyte *string, guint stringLen, GLuint listOffset);
 
 	//! delete the textures and GLlists of the fonts; the context of the views must be current
-	static void DeleteFonts();
+	void DeleteFonts();
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -821,7 +883,7 @@ private: //to be called internally only!
 
 public:	
 	//! the meshes with display lists, for tests (#4179)
-	static Index NumberOfMeshDisplayLists() { return (Index)meshDisplayLists.size(); }
+	Index NumberOfMeshDisplayLists() { return (Index)meshDisplayLists.size(); }
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//! transform vertex 'in' with modelViewMatrix
@@ -837,82 +899,68 @@ public:
 		out[2] = modelview[2] * x + modelview[6] * y + modelview[10] * z + modelview[14];
 	}
 	//! the icon bar (#3026), see GlfwClientExtended.cpp
-	static void IconBarGeometry(Index viewID, int height, float& iconSize, float& gap, float& barWidth);
-	static Index IconBarIconAt(Index viewID, int width, int height, double x, double y);
-	static void IconBarMouse(GLFWwindow* window, int width, int height, double& x, double& y);
-	static bool IconBarIconIsOn(Index viewID, Index icon);
-	static bool IconBarShadowIsOn();
-	static std::vector<float> IconBarUpdateIntervals();
-	static Index IconBarUpdateInterval();
-	static STDstring IconBarTooltip(Index icon);
-	static STDstring IconBarIconText(Index viewID, Index icon, bool control);
-	static void IconBarExecute(GLFWwindow* window, Index viewID, Index icon, int mods);
+	void IconBarGeometry(Index viewID, int height, float& iconSize, float& gap, float& barWidth);
+	Index IconBarIconAt(Index viewID, int width, int height, double x, double y);
+	void IconBarMouse(GLFWwindow* window, int width, int height, double& x, double& y);
+	bool IconBarIconIsOn(Index viewID, Index icon);
+	bool IconBarShadowIsOn();
+	std::vector<float> IconBarUpdateIntervals();
+	Index IconBarUpdateInterval();
+	STDstring IconBarTooltip(Index icon);
+	STDstring IconBarIconText(Index viewID, Index icon, bool control);
+	void IconBarExecute(GLFWwindow* window, Index viewID, Index icon, int mods);
 	//! open the dialog of the visualization settings, as the key V; groups as the info of
 	//! PyProcessShowVisualizationSettingsDialog: -1 all, 0 the contour group, 1 + viewID the camera, scene and window of the view
-	static void OpenVisualizationSettingsDialog(GLFWwindow* window, Index groups);
-	static std::vector<IconBarChoice> IconBarChoices(Index icon);
-	static bool IconBarChoiceIsOn(Index viewID, Index icon, const IconBarChoice& choice);
-	static void IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index icon, const IconBarChoice& choice, int mods);
-	static bool IconBarRow(Index viewID, int width, int height, Index icon, Index numberOfChoices, float& x0, float& y0, float& x1, float& y1);
-	static Index IconBarChoiceAt(Index viewID, int width, int height, double x, double y);
-	static bool IconBarMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
-	static void IconBarZoomToRegion(Index viewID, double x0, double y0, double x1, double y1);
-	static void DrawIconBar(GLFWwindow* window, Index viewID, int width, int height);
+	void OpenVisualizationSettingsDialog(GLFWwindow* window, Index groups);
+	std::vector<IconBarChoice> IconBarChoices(Index icon);
+	bool IconBarChoiceIsOn(Index viewID, Index icon, const IconBarChoice& choice);
+	void IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index icon, const IconBarChoice& choice, int mods);
+	bool IconBarRow(Index viewID, int width, int height, Index icon, Index numberOfChoices, float& x0, float& y0, float& x1, float& y1);
+	Index IconBarChoiceAt(Index viewID, int width, int height, double x, double y);
+	bool IconBarMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
+	void IconBarZoomToRegion(Index viewID, double x0, double y0, double x1, double y1);
+	void DrawIconBar(GLFWwindow* window, Index viewID, int width, int height);
 	//! the buttons, sliders and labels of the render window (#3400), see GlfwClientExtended.cpp
-	static Index ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y, bool withLabels = false);
-	static bool ControlsMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
-	static bool ControlsCursor(GLFWwindow* window, Index viewID);
-	static bool ControlsScroll(GLFWwindow* window, Index viewID, double yoffset);
-	static void DrawControls(GLFWwindow* window, Index viewID, int width, int height);
+	Index ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y, bool withLabels = false);
+	bool ControlsMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
+	bool ControlsCursor(GLFWwindow* window, Index viewID);
+	bool ControlsScroll(GLFWwindow* window, Index viewID, double yoffset);
+	void DrawControls(GLFWwindow* window, Index viewID, int width, int height);
 
 	//! the zoom and drag of the scopes while the simulation is idle (#3401), see GlfwClientExtended.cpp
-	struct ScopeMouseState
-	{
-		Index dragScope = -1;			//!< the scope whose lines are dragged, -1 for none
-		std::array<Real, 4> dragRange = { 0., 1., 0., 1. };	//!< its ranges when the drag began
-		std::array<float, 4> dragBox = {};	//!< its plot area when the drag began
-		Index lastClickScope = -1;		//!< the scope of the last click, for a double click
-		double lastClickTime = -1.;
-		double lastClickX = 0.;
-		double lastClickY = 0.;
-		uint64_t lastCounter = 0;		//!< the update counter of the states at the last check
-		double lastCounterChange = 0.;	//!< the time it changed
-	};
-	static ScopeMouseState scopeMouseStates[MAX_VIEWS_GLFW];
 	static constexpr double scopeIdleTime = 0.3; //!< seconds without a new state after which the simulation is idle
-	static bool ScopesIdle(Index viewID);
-	static Index ScopeAt(Index viewID, int height, double x, double y);
-	static bool ScopesMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
-	static bool ScopesCursor(GLFWwindow* window, Index viewID);
-	static bool ScopesScroll(GLFWwindow* window, Index viewID, double yoffset);
+	bool ScopesIdle(Index viewID);
+	Index ScopeAt(Index viewID, int height, double x, double y);
+	bool ScopesMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
+	bool ScopesCursor(GLFWwindow* window, Index viewID);
+	bool ScopesScroll(GLFWwindow* window, Index viewID, double yoffset);
 
 	//! upload the textures of the TextureStore that changed since the last frame; in the render thread (#3032)
-	static void UpdateSceneTextures();
+	void UpdateSceneTextures();
 	//! delete the OpenGL textures of the TextureStore, when the renderer stops
-	static void DeleteSceneTextures();
+	void DeleteSceneTextures();
 	//! bind a texture for the following triangles, if it changed; boundTexture is the number bound, -1 for none
-	static void BindSceneTexture(Index textureID, Index& boundTexture);
+	void BindSceneTexture(Index textureID, Index& boundTexture);
 	//! unbind the texture of BindSceneTexture
-	static void UnbindSceneTexture(Index& boundTexture);
+	void UnbindSceneTexture(Index& boundTexture);
 
 	//! the RGBA color of a color of the graphics data: an encoded contour color decoded with the color bar (#3539)
-	static Float4 DecodedColor(const Float4& color);
+	Float4 DecodedColor(const Float4& color);
 	//! glColor4fv of DecodedColor(color)
-	static void SetGLColor(const Float4& color);
+	void SetGLColor(const Float4& color);
 
 	//! template function for drawing triangles and triangle outlines; GLTexturedTriangle draws with their texture, unless
 	//! highlighted, in selection or edge mode, or with openGL.showTextures=False (#3032)
 	template<bool highlight, bool transparent, bool edgeMode, class TTriangle = GLTriangle>
-	static void DrawTriangles(const ResizableArray<TTriangle>& triangles,
+	void DrawTriangles(const ResizableArray<TTriangle>& triangles,
 		const Float4& highlightColor,
 		const Float4& otherColor,
 		bool selectionMode,
 		Index& lastItemID,
 		Index highlightID,
 		bool useClipping,
-		GLFWwindow* window)
+		Index viewID)
 	{
-		Index viewID = renderViews.GetViewID(window);
 		const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
 
 		if (edgeMode) {
@@ -990,15 +1038,15 @@ public:
 
 };
 
-extern GlfwRenderer glfwRenderer; //this is the (static) location of the renderer class; could also be made dynamic
+extern RendererService rendererService; //!< the one renderer of the process
 
 //! count one idle operation for the length of a scope; a counter that is decremented by hand
 //! would stay up when the queued Python throws, and the renderer would stop polling (#2643)
 class ScopedIdleOperation
 {
 public:
-	ScopedIdleOperation() { GlfwRenderer::idleOperationDepth++; }
-	~ScopedIdleOperation() { GlfwRenderer::idleOperationDepth--; }
+	ScopedIdleOperation() { rendererService.idleOperationDepth++; }
+	~ScopedIdleOperation() { rendererService.idleOperationDepth--; }
 };
 
 

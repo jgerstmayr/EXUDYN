@@ -1,0 +1,12 @@
+{
+  "number": 4208,
+  "title": "A graphicsDataUserFunction limits the graphics updates of a real-time simulation to about 3 per second",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Measured with tmp/graphicsPerformance/frankaGraphicsPerformance.py (10 Franka robots as kinematic trees, 420000 triangles, realtime.active, graphicsUpdateInterval 1e-4, multi-threaded renderer, hidden window): the ObjectGround with a graphicsDataUserFunction that returns [] is called 3 times per second, while the renderer draws 60 frames per second (SC.renderer.GetRenderCount) and, without the user function, 760 frames per second with the mesh instances of #4179 (10 per second with the copies of before). So every build with a user function costs about 300 ms: VisualizationSystem::UpdateGraphicsData sets postProcessData->requestUserFunctionDrawing and waits in 2 ms steps for the main thread to evaluate the function (ProcessUserFunctionDrawing), which the solver serves only at a few points of its loop and not in its realtime wait (CSolverBase.cpp, realtime.active) - the cause is presumed, not verified. Expected: a build per frame, delayed by the cost of the Python function only. Found while measuring revision1.15 step RG27.4; belongs to the thread handshakes of RG27.8.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12",
+  "file": "src/Graphics/VisualizationSystem.cpp"
+}

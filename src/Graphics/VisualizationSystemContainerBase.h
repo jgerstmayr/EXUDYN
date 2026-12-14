@@ -337,7 +337,7 @@ public:
 
 
 		maxSceneSize = 2.f * box.Radius();
-		if (false) //=> moved to GlfwRenderer::ZoomAll; removed as it translates scene just with computation of max scene
+		if (false) //=> moved to RendererService::ZoomAll; removed as it translates scene just with computation of max scene
 		{
 			centerPoint = box.Center(); //why done?
 			centerPoint[2] = 0; //do not shift Z-coordinate, as this causes many problems and it is not needed for ZoomAll() !

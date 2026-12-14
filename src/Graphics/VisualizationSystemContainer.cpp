@@ -35,9 +35,9 @@ bool VisualizationSystemContainer::AttachToRenderEngine(bool warnNoRenderer)
 {
 #ifdef USE_GLFW_GRAPHICS
 
-	glfwRenderer.DetachVisualizationSystem(nullptr); //nullptr means, that every new systemcontainer links to the render engine and the old container is lost; necessary if an old systemcontainer is still linked
+	rendererService.DetachVisualizationSystem(nullptr); //nullptr means, that every new systemcontainer links to the render engine and the old container is lost; necessary if an old systemcontainer is still linked
 
-	if (!glfwRenderer.LinkVisualizationSystem(this))
+	if (!rendererService.LinkVisualizationSystem(this))
 	{
 		//should never happen:
 		SysError("VisualizationSystemContainer::AttachToRenderEngine: Renderer cannot be linked to several SystemContainers at the same time; detach other SystemContainer first!");
@@ -56,7 +56,7 @@ bool VisualizationSystemContainer::AttachToRenderEngine(bool warnNoRenderer)
 bool VisualizationSystemContainer::DetachFromRenderEngine(VisualizationSystemContainer* detachingVisualizationSystemContainer, bool warnNoRenderer)
 {
 #ifdef USE_GLFW_GRAPHICS
-	return glfwRenderer.DetachVisualizationSystem(detachingVisualizationSystemContainer);
+	return rendererService.DetachVisualizationSystem(detachingVisualizationSystemContainer);
 #else
 	if (warnNoRenderer)
 	{
@@ -104,7 +104,7 @@ void VisualizationSystemContainer::RedrawAndSaveImage(Index viewID)
 	if (timerMilliseconds == 0) { timerMilliseconds = 1; } //min wait time per iteration
 
 #ifdef USE_GLFW_GRAPHICS
-	bool useMultiThreadedRendering = glfwRenderer.UseMultiThreadedRendering();
+	bool useMultiThreadedRendering = rendererService.UseMultiThreadedRendering();
 #if defined(__EXUDYN__APPLE__)
 	useMultiThreadedRendering = false;
 #endif
@@ -113,7 +113,7 @@ void VisualizationSystemContainer::RedrawAndSaveImage(Index viewID)
 	{
 		//in this case, we need to update graphics, otherwise it is not saved
 
-		glfwRenderer.DoRendererIdleTasks(0., true); //request immediate redraw
+		rendererService.DoRendererIdleTasks(0., true); //request immediate redraw
 		//now image should be saved ...
 	}
 #endif
@@ -210,7 +210,7 @@ void VisualizationSystemContainer::SwitchPauseSimulation()
 bool VisualizationSystemContainer::RendererIsRunning() const
 {
 #ifdef USE_GLFW_GRAPHICS
-	return glfwRenderer.IsGlfwInitAndRendererActive();
+	return rendererService.IsGlfwInitAndRendererActive();
 #else
 	return false;
 #endif
@@ -245,7 +245,7 @@ bool VisualizationSystemContainer::DoSingleIdleOperation()
 		//the dialogs this queue opens can call DoIdleTasks() again, and the queue may not be
 		//entered from inside itself (#2643)
 		ScopedIdleOperation idleOperation;
-		if (GlfwRenderer::idleOperationDepth <= 1)
+		if (rendererService.idleOperationDepth <= 1)
 		{
 			PyProcessExecuteQueue(); //use time to execute incoming python tasks
 		}
@@ -274,8 +274,8 @@ bool VisualizationSystemContainer::DoIdleTasks(Real waitSeconds, bool printPause
 	struct ScopedPollEvents
 	{
 		bool previous;
-		ScopedPollEvents(bool poll) : previous(GlfwRenderer::pollEventsInIdleTasks) { GlfwRenderer::pollEventsInIdleTasks = poll && previous; }
-		~ScopedPollEvents() { GlfwRenderer::pollEventsInIdleTasks = previous; }
+		ScopedPollEvents(bool poll) : previous(rendererService.pollEventsInIdleTasks) { rendererService.pollEventsInIdleTasks = poll && previous; }
+		~ScopedPollEvents() { rendererService.pollEventsInIdleTasks = previous; }
 	} scopedPollEvents(pollEvents);
 	Real time = EXUstd::GetTimeInSeconds();
 	STDstring strSolver;
