@@ -15,14 +15,14 @@ You can view and download this file on Github: [femEnrichedBasisTest.py](https:/
 #           clamped at x = 0, reduced by six eigenmodes with the root clamped; static large deflections under a tip
 #           load of 100 (linear deflection 0.4, nonlinear 0.345 with a shortening of 0.075) at 30 degrees in the y-z
 #           plane and along z with an axial load, by the full mesh and by the full nonlinear force projected on the
-#           basis (Galerkin); the error of the tip displacement of the linear basis (85 percent, it lacks the
-#           shortening), with the modal derivatives of the lowest four modes appended (0.5 percent), and with the
-#           nonlinear snapshots of tip loads along y, z and at 45 degrees as well (0.05 percent); the existing columns unchanged, the
-#           new ones mass-orthonormal; the modal derivatives symmetric and against the second-order part of static
-#           solutions; the warning for snapshots by inertia relief, which move the clamped root; the snapshots of a
-#           turned interface with the second-order rigid motion; the modal derivatives
-#           of a free body by inertia relief, the mean-axis conditions kept. The result is the number of failed
-#           checks plus the three errors.
+#           basis (Galerkin); the error of the tip displacement of the linear basis (84 percent, it lacks the
+#           shortening), with the modal derivatives of the lowest four modes appended (0.55 percent), and with the
+#           nonlinear snapshots of tip loads along y, z and at 45 degrees as well (0.05 percent); the existing columns
+#           unchanged, the new ones mass-orthonormal; the modal derivatives symmetric and against the second-order part
+#           of static solutions; the warning for snapshots by inertia relief, which move the clamped root; the
+#           snapshots of a turned interface with the second-order rigid motion; the modal derivatives of a free body by
+#           inertia relief, the mean-axis conditions kept. The result is the number of failed checks plus the three
+#           errors.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code

@@ -1021,10 +1021,10 @@ serves every elastic material of the solid elements, and the whole elastic force
 - `FEMmodel.TrainECSW` selects the elements and their weights by non-negative least squares on training states, the
   projected element forces of each state scaled by their sum over the mesh, stopped when the residual falls below a
   tolerance; elements of equal benefit, the mirror images of a symmetric mesh, are taken in a fixed order, so that the
-  sampling is the same on every platform; with `linearStiffness=True` the entries of the reduced linear stiffness are trained as well, each relative
-  to its diagonal, so that the linear frequencies of the sampled model follow those of the basis; a mesh larger than
-  `memoryLimit` allows is trained in blocks of elements; the result is stored in `fem.hyperReduction`, saved with the
-  `FEMmodel` and cleared by a new basis;
+  sampling is the same on every platform; with `linearStiffness=True` the entries of the reduced linear stiffness are
+  trained as well, each relative to its diagonal, so that the linear frequencies of the sampled model follow those of
+  the basis; a mesh larger than `memoryLimit` allows is trained in blocks of elements; the result is stored in
+  `fem.hyperReduction`, saved with the `FEMmodel` and cleared by a new basis;
 - `MeshEvaluator.ProjectedElementForces(Psi, Q, elementNumbers)` gives the projected forces of the sampled elements, and
   with their weights the sampled force;
 - `ComputeReducedSVKTensors` gives the reduced force of St. Venant-Kirchhoff material as the exact cubic polynomial
@@ -1045,14 +1045,12 @@ In a system, `CreateFFRFReducedOrderObject(..., hyperReduction=True)` adds the r
 item `ObjectReducedSolidForces` acts on the modal coordinates (the `NodeGenericODE2`) of `ObjectFFRFreducedOrder`,
 whose `stiffnessMatrixReduced` is then zero, and evaluates the sampled elements of `fem.hyperReduction` in C++ with the
 materials of the training, St. Venant-Kirchhoff or hyperelastic; its Jacobian is the analytic, symmetric tangent
-$\sum_e \xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$ - 12 to 150 microseconds per sampled element and the main
-cost of a step, so that a cheaper tangent would make it faster - and its output `PotentialEnergy` the
-sampled strain energy. The interface markers of `CreateFFRFReducedOrderObject` take the rotation of the best fit of
-the interface nodes (`MarkerRotationMode.BestFit`), as the deformation of a large deflection is no longer small. The
-damping is still computed from the linear stiffness. Geometric and parametric stiffening are not combined with it: the
-sampled force contains them. The coordinates of modal derivatives and snapshots are stiff, so that the default
-`newton.absoluteTolerance` of $10^{-10}$ lies at the round-off of their residual; $10^{-6}$ avoids the repeated Newton
-iterations. In [femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py) the item
+$\sum_e \xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$ - 12 to 150 microseconds per sampled
+element and the main cost of a step - and its output `PotentialEnergy` the sampled strain energy. The interface markers
+of `CreateFFRFReducedOrderObject` take the rotation of the best fit of the interface nodes
+(`MarkerRotationMode.BestFit`), as the deformation of a large deflection is no longer small. The damping is computed
+from the linear reduced stiffness. Geometric and parametric stiffening are not combined with it: the sampled force
+contains them. In [femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py) the item
 gives the force of the Python evaluation to round-off and the free vibration of the cantilever within 2.5 percent of
 `ObjectSolidFEM` at a tenth of its CPU time; in
 [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py) the spin-up beam with 55 of 60 elements
@@ -1061,11 +1059,11 @@ sampled follows the full mesh within 0.5 percent, as the reduced body with geome
 its basis enriched by the snapshots of its second interface moved in pairs of directions, is bent by 1 rad and twisted
 by 0.5 rad while its frame turns by 90 degrees: the end follows the full mesh within 0.7 percent of the length and the
 joint torque within 6 percent; with the markers in `MarkerRotationMode.Alternative` the errors are 14 percent and
-three times the torque. Bent further with the same basis, trained at 1 rad, the error of the end stays below 2.5 percent up to
-3 rad and is 5 percent at 3.5 rad, the error of the torque grows to 23 percent; the markers in
-`MarkerRotationMode.Alternative` are within one percent only up to about 0.25 rad and are far off beyond 2 rad. All elements
-instead of the sampled ones give the same errors: they are those of the basis, and snapshots at larger amplitudes do
-not reduce them.
+three times the torque. Bent further with the same basis, trained at 1 rad, the error of the end stays below 2.5
+percent up to 3 rad and is 5 percent at 3.5 rad, the error of the torque grows to 23 percent; the markers in
+`MarkerRotationMode.Alternative` are within one percent only up to about 0.25 rad and are far off beyond 2 rad. All
+elements instead of the sampled ones give the same errors: they are those of the basis, and snapshots at larger
+amplitudes do not reduce them.
 
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes

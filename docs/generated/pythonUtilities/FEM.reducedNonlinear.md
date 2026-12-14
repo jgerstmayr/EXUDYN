@@ -6,7 +6,7 @@
 The geometrically nonlinear reduced body (the mixin _ReducedNonlinearMixin of FEMmodel): the basis enriched
 by the modal derivatives of its modes and by the nonlinear static snapshots of its interfaces and loads,
 appended to the mode basis mass-orthonormal; the hyper-reduction of its elastic force by sampled and weighted
-elements (ECSW), and the exact cubic force of a Saint Venant-Kirchhoff material as its reference; the forces and
+elements (ECSW), and the exact cubic force of a St. Venant-Kirchhoff material as its reference; the forces and
 tangents of the mesh from the MeshEvaluator, for all element types.
 
 - **Author**: Johannes Gerstmayr (Maintainer / Prompting)

@@ -9,9 +9,10 @@
 #           of its length. The link as ObjectFFRFreducedOrder of Hurty-Craig-Bampton modes of both interfaces,
 #           enriched by modal derivatives and the nonlinear snapshots of the second interface moved, with the
 #           hyper-reduced force of ObjectReducedSolidForces and the interface markers in BestFit mode
-#           (CreateFFRFReducedOrderObject(hyperReduction=True)), against ObjectSolidFEM with the same joints; the
-#           markers in Alternative mode give errors ten times larger. The result is the number of failed checks plus
-#           the errors of the end position and of the joint torque against the full mesh.
+#           (CreateFFRFReducedOrderObject(hyperReduction=True)), against ObjectSolidFEM with the same joints: the end
+#           within 0.7 percent of the length, the joint torque within 6 percent; the markers in Alternative mode give
+#           14 percent and three times the torque. The result is the number of failed checks plus the errors of the
+#           end position and of the joint torque against the full mesh.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
