@@ -324,11 +324,29 @@ nothing of it is compiled and `exudyn.special.renderer.hasModernRenderer` is Fal
   ModernBackend.cpp: the four lights of `SetGLLights` per pixel (Blinn-Phong, two-side, local viewer, attenuation),
   the contour colors decoded as `EXUvis::DecodeContourColor`, the texture modes modulate, replace and mask,
   `facesTransparent` as the alpha cap of the legacy renderer; the faces have the depth bias of `glPolygonOffset`.
-  After the pass the hand-over gives the context back and `LegacyGLBackend::RenderStaticOverlay` draws the texts,
-  the coordinate system and the color bar, the service the pixel overlays: the modern renderer draws **no texts in
-  3D, no highlight, no clipping, no shadows, no depth sorting, no normals** yet, and picking stays the legacy
-  `GL_SELECT` (the steps M3-M5). Lines are `SG_PRIMITIVETYPE_LINES` with the width of `glLineWidth`, set before the
-  pass; the stream buffers are written several times per frame between draws, which the GL backend of sokol
-  allows and D3D11 (M8) will not. `python/testing/test_modernRenderer.py` draws the scene of the legacy image test
-  with both renderers in a child process and compares the images by a loose fraction of differing pixels;
-  `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes.
+  The **texts** of a system come after its edges: the bitmap font of the legacy backend (`charBitmap64`) is an
+  atlas texture (`MakeFontAtlas`, 16 cells per row, white with the glyph in the alpha), a text is a quad per
+  character whose corners are the anchor moved in eye coordinates (`TextVertex`), scaled as the legacy renderer
+  scales it (`general.textOffsetFactor`, `textAlwaysInFront`, `textHasBackground` as a cell in the color with the
+  glyph in black); the line text of `general.useBitmapText = False` is not drawn. The **static overlay**
+  (`OverlayBuilder::GetGraphicsDataStatic`: the computation info, the coordinate system, the color bar, the
+  message) is drawn at the end of the same pass in the orthographic frame, its arrows lit by the one light of the
+  legacy overlay, the rest unlit; the **pixel overlays** (scopes, controls, icon bar) come through
+  `RenderBackend::DrawOverlay` in a second pass that keeps the frame, from one stream of `OverlayVertex` in batches
+  by texture and line width (the images of the `TextureStore`, the texts from the atlas). The **highlight**
+  (`interactive.highlightItem*` or the selection, with the timeout of the legacy renderer) is applied on the CPU to
+  the instance colors and the vertex colors, with the same colors for faces, lines and texts as the legacy renderer;
+  the **clipping plane** of the view is cut in the fragment shaders (`Clip`: a world point beyond the plane is
+  discarded), exactly instead of by whole triangles. **Picking** (`SelectItem`, called by `RendererService::MouseSelect`
+  through the backend) draws the scene once more into an RGBA32UI target (`EnsureIdTarget`: the itemID of every
+  vertex or instance in two halves of 16 bits, the depth of the fragment as the bits of a float) with the pipelines
+  of the ID pass, reads the 5x5 pixels around the mouse back through a framebuffer object of the context (sokol has
+  no read-back) and takes the nearest pixel with an item of `interactive.advanced.selectionLeftMouseItemTypes`, as
+  the `GL_SELECT` area of the legacy renderer; `exudyn.special.renderer.SelectAt(x, y)` asks the next frame for the
+  selection of a pixel, for tests. The modern renderer draws **no shadows, no depth sorting, no normals** yet and has
+  no image export of its own (the steps M5, M6). Lines are `SG_PRIMITIVETYPE_LINES` with the width of
+  `glLineWidth`, set before the pass; the stream buffers are written several times per frame between draws, which
+  the GL backend of sokol allows and D3D11 (M8) will not. `python/testing/test_modernRenderer.py` draws the scene
+  of the legacy image test with both renderers in a child process and compares the images - the scene, the texts,
+  the controls, the static overlay, the highlight and the selection - by a loose fraction of differing pixels, and
+  checks the cut of the clipping plane; `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes.

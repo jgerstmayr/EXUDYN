@@ -186,6 +186,12 @@ void RendererService::SwapBuffers(Index viewID)
 	glfwSwapBuffers(window);
 }
 
+RenderBackend& RendererService::OverlayBackend(Index viewID)
+{
+	if (visSettings != nullptr && GetSettingsView(viewID, *visSettings).camera.useRaytracer) { return glBackend; }
+	return RealtimeBackend();
+}
+
 
 //! show an RGBA image of imageWidth x imageHeight pixels, its bottom row first, filling the window (#4183)
 void ViewWindow::PresentImage(const ResizableArray<unsigned char>& pixelsRGBA, Index imageWidth, Index imageHeight, Index windowWidth, Index windowHeight)
@@ -403,7 +409,7 @@ bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Inde
 	selection.highlightTimeout = 0.;
 
 	float zDepth;
-	glBackend.MouseSelectOpenGL(viewID, mouseX, mouseY, itemID, zDepth);
+	RealtimeBackend().SelectItem(viewID, mouseX, mouseY, itemID, zDepth);
 
 	const Real timeOutHighlightItem = 2.; //long enough to see which item it is (#2877)
 	ItemID2IndexType(itemID, selection.highlightIndex, selection.highlightType, selection.highlightMbsNumber);
@@ -1132,6 +1138,13 @@ void RendererService::DoRendererTasks(bool graphicsUpdateAndRender)
 			GraphicsDataListReadGuard readGuard(graphicsDataList); //every view of this frame draws the same build
 			ForEachWindowOpen([&](Index viewID) {
 				GLFWwindow* window = renderViews.GetWindow(viewID);
+				Index selectX, selectY;
+				if (basicVisualizationSystemContainer->GetAndResetSelectRequest(viewID, selectX, selectY)) //a selection asked for by Python, as a click
+				{
+					Index itemID;
+					MakeContextCurrent(viewID);
+					MouseSelect(viewID, selectX, selectY, itemID);
+				}
 				Render(window); //saves the frame to an image file, in case of the flag
 				});
 		}
@@ -1266,8 +1279,7 @@ void RendererService::Render(GLFWwindow* window)
 	const bool controlsInImages = visSettings->interactive.controls.showInImages; //the controls and the scopes (#4144)
 	//the scene and the static overlay by the backend of the view (#4183); no second Render from the events a long
 	//frame polls (the raytracer with keepWindowActive)
-	RenderBackend& realtimeBackend = modernRendererActive ? *modernBackend : static_cast<RenderBackend&>(glBackend);
-	RenderBackend& backend = useRaytracer ? static_cast<RenderBackend&>(raytraceBackend) : realtimeBackend;
+	RenderBackend& backend = useRaytracer ? static_cast<RenderBackend&>(raytraceBackend) : RealtimeBackend();
 	glfwSetWindowRefreshCallback(window, NULL);
 	backend.RenderView(viewID, width, height);
 	glfwSetWindowRefreshCallback(window, window_refresh_callback);

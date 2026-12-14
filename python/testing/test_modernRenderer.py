@@ -9,7 +9,11 @@
 #           background. The modern renderer also draws a second view (a window without a context of
 #           its own, drawn with the context of the main window), a restart in the same process, a
 #           modified body (its GPU buffers replaced, the count of meshes unchanged), a textured
-#           scene and the variants faces off and contour colors.
+#           scene and the variants faces off and contour colors; the texts, the controls (the
+#           pixel overlay), the static overlay (coordinate system, computation info), the
+#           highlight of an item and the selection by the mouse (exudyn.special.renderer.SelectAt:
+#           the same item at the same depth as the OpenGL renderer finds) are compared with the
+#           OpenGL renderer, the clipping plane is checked to cut the scene exactly.
 #
 #           Skipped when the module is built without the modern renderer (exudev build
 #           --modern-renderer), where no OpenGL context can be created, and where the context is below
@@ -59,6 +63,8 @@ mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.6, 0.6, 0.6]), referencePosit
 oMass = mbs.CreateMassPoint(referencePosition=[1.2, 0.8, 0], mass=1, drawSize=0.3)
 mbs.CreateSpringDamper(itemNumbers=[oGround, oMass], localPosition0=[0, 1.5, 0], stiffness=100, damping=1)
 mbs.Assemble()
+SC.renderer.AddButton('push', location=[[0.02, 0.02], [0.25, 0.1]]) #the controls are drawn into the images
+SC.renderer.AddLabel('label', location=[[0.6, 0.02], [0.98, 0.1]])
 
 vs = SC.visualizationSettings
 vs.view0.window.renderWindowSize = [320, 240]
@@ -69,6 +75,7 @@ vs.openGL.multiSampling = 1
 
 images = {}
 counts = {}
+selections = {}
 def Image(name, modern):
     exu.special.renderer.useModern = modern
     if not SC.renderer.Start():
@@ -78,12 +85,42 @@ def Image(name, modern):
     images[name] = SC.renderer.RedrawAndGetImage()
     counts[name] = exu.special.renderer.numberOfModernMeshes
 
+def Variants(prefix):
+    """the static overlay, the highlight, the clipping plane and the selection with the running renderer"""
+    vs.view0.window.showComputationInfo = True
+    vs.view0.scene.drawCoordinateSystem = True
+    images[prefix + '_overlay'] = SC.renderer.RedrawAndGetImage()
+    vs.view0.window.showComputationInfo = False
+    vs.view0.scene.drawCoordinateSystem = False
+    vs.interactive.highlightItemIndex = int(oBrick)
+    vs.interactive.highlightItemType = exu.ItemType.Object
+    images[prefix + '_highlight'] = SC.renderer.RedrawAndGetImage()
+    vs.interactive.highlightItemIndex = -1
+    vs.view0.camera.clippingPlaneNormal = [1, 0, 0]
+    vs.view0.camera.clippingPlaneDistance = 0.
+    images[prefix + '_clipped'] = SC.renderer.RedrawAndGetImage()
+    vs.view0.camera.clippingPlaneNormal = [0, 0, 0]
+    #the selection at the center of the red brick in the image (row 0 at the top), then at a pixel of the background
+    image = images[prefix]
+    (rows, columns) = np.where((image[:, :, 0] > 150) & (image[:, :, 1] < 90) & (image[:, :, 2] < 90))
+    exu.special.renderer.SelectAt(int(columns.mean()), int(rows.mean()))
+    SC.renderer.DoIdleTasks(waitSeconds=0.3)
+    state = SC.renderer.GetState()
+    images[prefix + '_selected'] = SC.renderer.RedrawAndGetImage() #the highlight of the selection
+    exu.special.renderer.SelectAt(2, 2)
+    SC.renderer.DoIdleTasks(waitSeconds=0.3)
+    stateNone = SC.renderer.GetState()
+    selections[prefix] = [int(state['mouseSelectionItemType']), state['mouseSelectionItemID'], state['mouseSelectionMbsNumber'],
+                          state['mouseSelectionZdepth'], int(stateNone['mouseSelectionItemType'])]
+
 Image('legacy', False)
+Variants('legacy')
 SC.renderer.Stop()
 Image('modern', True)
 if counts['modern'] == 0: #the OpenGL renderer draws: the context is below 4.1 or core
     print('NO_MODERN_CONTEXT')
     sys.exit(0)
+Variants('modern')
 
 variants = {'noFaces': ('scene', 'showFaces', False), 'facesTransparent': ('scene', 'facesTransparent', True)}
 for (name, (group, setting, value)) in variants.items():
@@ -135,7 +172,8 @@ SC.renderer.Stop()
 Image('modernTextured', True)
 SC.renderer.Stop()
 
-np.savez(sys.argv[1], **images, counts=np.array([counts['legacy'], counts['modern'], counts['modified'], counts['modern_restarted']]))
+np.savez(sys.argv[1], **images, counts=np.array([counts['legacy'], counts['modern'], counts['modified'], counts['modern_restarted']]),
+         selections=np.array([selections['legacy'], selections['modern']]))
 print('IMAGES_WRITTEN')
 '''
 
@@ -180,16 +218,29 @@ def testModernRendererImages(tmp_path):
     if images is None:
         pytest.skip('the modern renderer could not draw:\n' + output[-2000:])
     counts = images.pop('counts')
+    selections = images.pop('selections')
     assert counts[0] == 0, 'the legacy renderer holds modern meshes: ' + str(counts)
     assert counts[1] > 0 and counts[1] == counts[2] == counts[3], 'the counts of modern meshes: ' + str(counts)
 
     #the modern image shows the scene of the legacy image: the same shapes at the same pixels; the lighting
-    #and the width of lines differ in details, so a loose fraction of differing pixels is allowed
-    for (legacy, modern) in [('legacy', 'modern'), ('legacyTextured', 'modernTextured')]:
+    #and the width of lines differ in details, so a loose fraction of differing pixels is allowed. The texts, the
+    #controls (the pixel overlay), the static overlay, the highlight of an item and of the selection are compared
+    #the same way
+    for (legacy, modern) in [('legacy', 'modern'), ('legacyTextured', 'modernTextured'), ('legacy_overlay', 'modern_overlay'),
+                             ('legacy_highlight', 'modern_highlight'), ('legacy_selected', 'modern_selected')]:
         assert not IsBackgroundOnly(images[modern]), modern + ' shows nothing'
         assert images[legacy].shape == images[modern].shape
         fraction = FractionOfDifferingPixels(images[legacy], images[modern])
         assert fraction < 0.08, modern + ' differs from ' + legacy + ' in a fraction ' + str(fraction) + ' of the pixels'
+    #the selection at the brick finds the brick (object 1 of system 0) at the same depth by both renderers, and
+    #nothing at the background (ItemType._None is 0)
+    assert list(selections[0][:3]) == [int(exudyn.ItemType.Object), 1, 0] and selections[0][4] == 0, 'legacy selection: ' + str(selections[0])
+    assert list(selections[1][:3]) == [int(exudyn.ItemType.Object), 1, 0] and selections[1][4] == 0, 'modern selection: ' + str(selections[1])
+    assert abs(selections[0][3] - selections[1][3]) < 1e-3, 'the depth of the selection: ' + str(selections[:, 3])
+    #the clipping plane x = 0 cuts the scene exactly: the half x > 0 (the right part of the image) is background,
+    #where the unclipped image shows the checkerboard; the OpenGL renderer drops whole triangles only, so its image is not compared
+    assert IsBackgroundOnly(images['modern_clipped'][40:200, 200:300]), 'the clipping plane does not cut the right half'
+    assert not IsBackgroundOnly(images['modern'][40:200, 200:300])
     #view 0 draws as before after view 1 was closed, and the modified brick as before the restart
     assert graphicsRegression.ImageDifferences('afterView1Closed', images['modern'], images['modern_afterView1Closed']) == []
     assert graphicsRegression.ImageDifferences('restarted', images['modern_modified'], images['modern_restarted']) == []

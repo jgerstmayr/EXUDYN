@@ -1555,6 +1555,13 @@ primitive arrays, textures, contour colors, edges and lines, the four lights per
 picking are still drawn by the OpenGL renderer, and highlight, clipping and shadows are not drawn yet. Below OpenGL
 4.1 the OpenGL renderer draws, with a warning.
 
+**The modern renderer draws texts, overlays, highlight and clipping and picks** (#4190, #4191): the texts from an
+atlas of the bitmap font, the static overlay (computation info, coordinate system, color bar) and the scopes,
+controls and icon bar; the highlight of an item and of a selection as the OpenGL renderer colors it; the clipping
+plane cuts every face exactly where the OpenGL renderer drops whole triangles; a click selects the item from an ID
+image of the scene. `exudyn.special.renderer.SelectAt(x, y)` selects the item at a pixel for tests. Shadows and the
+image export of the modern renderer are still to come.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

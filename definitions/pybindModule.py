@@ -443,7 +443,7 @@ pb.DefDataAccess('special.renderer.numberOfMeshDisplayLists','the meshes the Ope
                         dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.hasModernRenderer','True if the module is built with the modern renderer (sokol_gfx, in construction; a developer build: exudev build --modern-renderer)',
                         dataType='bool', isTopLevel = True, readOnly = True)
-pb.DefDataAccess('special.renderer.useModern','True: the modern renderer draws the views, read at renderer.Start(); the OpenGL renderer draws with a warning where the build has no modern renderer or the context is below OpenGL 4.1; experimental, the modern renderer is in construction and draws no texts yet; default: False',
+pb.DefDataAccess('special.renderer.useModern','True: the modern renderer draws the views, read at renderer.Start(); the OpenGL renderer draws with a warning where the build has no modern renderer or the context is below OpenGL 4.1; experimental, the modern renderer is in construction: no shadows, no depth sorting of transparent faces, no image export of its own; default: False',
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.renderer.numberOfModernMeshes','the meshes the modern renderer holds GPU buffers of; the buffers of a dead mesh are released at the next frame; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)
@@ -455,6 +455,13 @@ pb.DefPyFunctionAccess(cClass='', pyName='special.renderer.ModernRendererSelfTes
                         defaultArgs=[],
                         argTypes=[],
                         returnType='dict',
+                        )
+pb.DefPyFunctionAccess(cClass='', pyName='special.renderer.SelectAt', cName='unused',
+                        description='select the item drawn at the pixel (x, y) of the window of a view, counted from its top left, at the next frame, as a click of the mouse does: the item is highlighted and named in the window, and renderer.GetState() carries it as mouseSelectionItemType, mouseSelectionItemID, mouseSelectionMbsNumber and mouseSelectionZdepth after the frame (renderer.DoIdleTasks); raises if the renderer does not run; for tests of the selection',
+                        argList=['x', 'y', 'viewID'],
+                        defaultArgs=['', '', '0'],
+                        argTypes=['int', 'int', 'int'],
+                        returnType='None',
                         )
 pb.DefPyFunctionAccess(cClass='', pyName='special.userInterface.SuppressAll', cName='unused',
                         description='set all four suppress flags at once; a run either wants windows or does not',

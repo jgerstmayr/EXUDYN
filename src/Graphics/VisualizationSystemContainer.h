@@ -98,6 +98,7 @@ public:
 	std::recursive_mutex stateMutex;				//!< the lock of renderState (#4184); recursive, as a frame may be drawn from inside an input action
 	bool zoomAllRequest = false;			//!< used to perform zoom all()
 	Index zoomToItemRequest = itemIDinvalidValue;	//!< the item to zoom to at the next update, as Index2ItemID gives it (#3027)
+	SlimVectorBase<Index, 2> selectRequest = { -1, -1 };	//!< the pixel at which the next frame selects the item, from the top left of the window; -1: none
 	bool windowGeometryRequest = false;		//!< the open window takes renderWindowSize and renderWindowPosition of its view at the next update (#3774)
 bool saveImage = false;					//!< set true: signal to save the current state shall be rendered and saved to a given image (with consecutive number); will be set false, as soon as frame is saved
 	bool saveImageOpenGL = false;			//!< set true, as soon as graphics is updated (prevents that a frame is saved prior to updating to current visualization state); set false, as soon as frame is saved
@@ -303,6 +304,23 @@ public:
 		Index itemID = renderViewDataArray[viewID].zoomToItemRequest;
 		renderViewDataArray[viewID].zoomToItemRequest = itemIDinvalidValue;
 		return itemID;
+	}
+
+	virtual void SetSelectRequest(Index viewID, Index x, Index y) override
+	{
+		CHECKandTHROW(viewID < MAX_VIEWS_GLFW, "SetSelectRequest: illegal viewID");
+		renderViewDataArray[viewID].selectRequest = SlimVectorBase<Index, 2>({ x, y });
+	}
+
+	virtual bool GetAndResetSelectRequest(Index viewID, Index& x, Index& y) override
+	{
+		CHECKandTHROW(viewID < MAX_VIEWS_GLFW, "GetAndResetSelectRequest: illegal viewID");
+		SlimVectorBase<Index, 2>& request = renderViewDataArray[viewID].selectRequest;
+		if (request[0] < 0) { return false; }
+		x = request[0];
+		y = request[1];
+		request = SlimVectorBase<Index, 2>({ -1, -1 });
+		return true;
 	}
 
 	virtual bool GetAndResetWindowGeometryRequest(Index viewID) override

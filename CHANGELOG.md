@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 427 | 1.14.430 |
+| 1.14 | Parker | 429 | 1.14.432 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.432** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M4: picking by an ID target, the highlight, the clipping plane cut exactly in the shaders (#4191)
+  - description: Picking by an R32UI target read back at one pixel, the highlight of the selected item, the clipping plane in the shaders (exact cut, wanted by the maintainer 2026-12-14). docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.5.
+  - **notes:** The modern renderer picks the item under the mouse from an ID image of the scene, highlights an item or the selection as the OpenGL renderer colors it, and cuts every face exactly at the clipping plane; exudyn.special.renderer.SelectAt(x, y) selects at a pixel for tests
+  - date resolved: **2026-12-14 23:48**, date raised: 2026-12-14
+- **1.14.431** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M3: texts, overlays and sensor traces (#4190)
+  - description: The bitmap font as an atlas texture, OverlayGraphics (static overlay, scopes, controls, icon bar) in pixel coordinates, the sensor traces. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.4.
+  - **notes:** The modern renderer draws the texts from an atlas of the bitmap font, the static overlay (computation info, coordinate system, color bar) and the pixel overlays (scopes, controls, icon bar) itself; the line text of general.useBitmapText=False is not drawn by it
+  - date resolved: **2026-12-14 23:48**, date raised: 2026-12-14
 - **1.14.430** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M2: the primitive arrays - triangles, split triangles6, textured triangles, lines, spheres, circles, contour colors, edges (#4189)
   - description: The per-frame primitives of flexible bodies and items in stream buffers, contour colors decoded in the shader, the edges of faces and meshes. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.3.
   - **notes:** The modern renderer draws the primitive arrays: triangles, split 6-node triangles, textured triangles with the modes modulate, replace and mask, lines and split quadratic lines, spheres, circles, contour colors, face and mesh edges, facesTransparent; python/testing/test\_modernRenderer.py compares its images with those of the OpenGL renderer; highlight, clipping, shadows, depth sorting and normals are not drawn yet

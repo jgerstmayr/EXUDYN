@@ -344,6 +344,7 @@ void VisualizationSystemContainer::InitializeRenderState(bool validInitializatio
 
 		renderViewData.zoomAllRequest = false;
 		renderViewData.zoomToItemRequest = itemIDinvalidValue;
+		renderViewData.selectRequest = SlimVectorBase<Index, 2>({ -1, -1 });
 		renderViewData.windowGeometryRequest = false;
 		renderViewData.saveImage = false;
 		renderViewData.saveImageOpenGL = false;

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.430.dev1
+- Exudyn version = 1.14.432.dev1
 - last change = 2026-12-14
 - Number of issues = 4209
-- Number of resolved issues = 4183 (430 in current version)
+- Number of resolved issues = 4185 (432 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12627,12 +12627,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M5: shadow maps and transparency (#4192)
   - description: Shadow maps with PCF for the lights with shadow, the shadow strength kept; transparency with the per-item sort as today. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.6.
-  - date raised: 2026-12-14
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M4: picking by an ID target, the highlight, the clipping plane cut exactly in the shaders (#4191)
-  - description: Picking by an R32UI target read back at one pixel, the highlight of the selected item, the clipping plane in the shaders (exact cut, wanted by the maintainer 2026-12-14). docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.5.
-  - date raised: 2026-12-14
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M3: texts, overlays and sensor traces (#4190)
-  - description: The bitmap font as an atlas texture, OverlayGraphics (static overlay, scopes, controls, icon bar) in pixel coordinates, the sensor traces. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.4.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

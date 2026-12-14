@@ -11637,3 +11637,91 @@ tessellation itself and are the same triangles to round-off.
 - Docs: `docs/dev/internals/renderer.md` section 12 (what `ModernBackend` draws, the pass, what stays legacy, the
   limits) and the file table; the design note's status table (M1, M2 built, with the deviations); WORKFLOW.md on the
   tests; revisions.md #4188, #4189.
+
+<a id="rg28-4"></a>
+### RG28.4 - Modern renderer M3: texts from an atlas of the bitmap font, the static overlay in the pass, the pixel overlays through RenderBackend::DrawOverlay (2026-12-14, #4190, main session)
+
+- **The font atlas** (`MakeFontAtlas`, after `LegacyGLBackend::Initialize` made its `BitmapFont`): the 224
+  characters of `charBitmap64` in a grid of 16 columns, a cell of `characterByteWidth * 8` x `characterHeight`
+  pixels from `GetRGBAFontCharacter` (white, the glyph in the alpha), sampled linear and clamped; the glyph
+  coordinates keep the 0.001 of the cell the legacy renderer trims at both sides. `LayoutText` walks a UTF-8 text
+  as `DrawString` does (`GetUnicodeCharacterFromUTF8`, a character outside the font as a space, a newline one
+  cell down) and emits a cell per character; the scene texts and the overlay texts share it.
+- **Texts in 3D** (`DrawSystemTexts`, after the edges of a system): a `TextVertex` holds the anchor in the model
+  and the corner's offset in eye coordinates, so the text faces the viewer at the size of the font pixels
+  (`scale = 2 * fontSize * zoom / (windowHeight * font.fontSize)`), moved by `offsetX/Y` in characters and
+  `general.textOffsetFactor` (or `openGL.zMaxSceneFactor` with `textAlwaysInFront` in an orthographic view) of the
+  scene size in z, as `RenderGraphicsDataText`; a text with background (`general.textHasBackground`) is the cell in
+  the color (a very dark color brightened as the legacy renderer does) with the glyph in black; the texts of the
+  frame write no depth. The line text of `general.useBitmapText = False` (`OpenGLText`) is not drawn by the modern
+  renderer - a documented deviation, the bitmap text has been the default since 1.1.
+- **The static overlay** (`DrawStaticOverlay`) replaces the call of `LegacyGLBackend::RenderStaticOverlay` after the
+  pass: the condition of the legacy overlay, `OverlayBuilder::GetGraphicsDataStatic` into a `GraphicsData` of the
+  backend, the orthographic projection of the view with the identity model view; the texts at
+  `0.95 * zMaxSceneFactor * 2` of the scene size in front, the lines and the triangles moved by the same offset except
+  the world basis and the bounding box (`itemIDstaticObjectWithoutZoff`); the triangles in three draws - unshaded
+  in front, the shaded arrows (`itemIDstaticObjectShaded` and below) in front, the shaded ones at their depth - with
+  the one light of the legacy overlay (from the viewer, diffuse 0.9, specular 0.5, the material 0.7 with shininess
+  32, two-sided, local viewer) set into the uniforms for the draws; the warning of the color bar with more than one
+  system through `ShowMessage` as before.
+- **The pixel overlays**: `RenderBackend` gains `DrawOverlay(width, height, overlay, smoothLines)` (empty by
+  default, `LegacyGLBackend::DrawOverlay` overrides); `RendererService::OverlayBackend(viewID)` is the legacy
+  backend for a raytraced view (its image is on the screen, the legacy overlay draws over it) and
+  `RealtimeBackend()` else; `RenderScopes`, `DrawIconBar` and `DrawControls` call it. `ModernBackend::DrawOverlay`
+  builds one stream of `OverlayVertex` (position in pixels, u < 0 for no texture, the color) in the order of the
+  items - the lines in runs of one width, the rectangles, the images of the `TextureStore` by their view and
+  sampler, the texts from the atlas (a vertical text turned by 90 degrees about `p0`) - and draws the batches in a
+  second sokol pass with `SG_LOADACTION_LOAD` (the frame kept), the orthographic projection 0..width, 0..height,
+  depth test off, `glLineWidth` per batch; the legacy state of the context is prepared as for the frame.
+- **Sensor traces** were drawn since M1 (`SensorTraceLines` before the systems) and stay.
+- `exudyn.special.renderer.useModern` no longer says "draws no texts yet", it names what is still missing.
+
+<a id="rg28-5"></a>
+### RG28.5 - Modern renderer M4: picking by an ID target read back at the mouse, the highlight, the clipping plane cut in the shaders (2026-12-14, #4191, main session)
+
+- **Item IDs on the GPU**: every vertex of the frame (`MeshVertex`, `TexturedVertex`, `LineVertex`, `TextVertex`)
+  and every instance (`InstanceData.params.yz`, `params.w` says the instance's ID counts) carries the itemID in two
+  halves of 16 bits, exact in floats (`SetItemID`; a negative ID of a static object is 0); the vertex shaders pass
+  it flat to the fragment shaders.
+- **The ID pass** (`SelectItem`, `RenderBackend::SelectItem` with a default that finds nothing;
+  `LegacyGLBackend::SelectItem` is `MouseSelectOpenGL`; `RendererService::MouseSelect` calls
+  `RealtimeBackend().SelectItem`): the scene - the traces, the systems with their texts, no background and no
+  overlay - drawn once more with the pipelines of the ID pass (`MakePipelines(set, forIdPass)`: RGBA32UI color
+  target, no blending, sample count 1, the ID fragment shaders writing the itemID and `floatBitsToUint(gl_FragCoord.z)`,
+  the text ID shader discarding the transparent part of a glyph) into an offscreen target of the window size
+  (`EnsureIdTarget`, made anew on a size change). sokol has no read-back: the pixels of the 5x5 area around the mouse
+  (the 3-pixel pick area of `GL_SELECT` plus one) are read with `glReadPixels(GL_RGBA_INTEGER)` through a framebuffer
+  object made in the context with `ModernGL::GL()` and the texture of `sg_gl_query_image_info`, inside
+  `BeginSokolPass`/`EndSokolPass`. The pixel nearest to the mouse with a non-zero item of
+  `interactive.advanced.selectionLeftMouseItemTypes` wins (the type filter of the legacy selection), its depth is
+  `zDepth`; both renderers find the brick of the test at the same depth (0.4956, 1e-7 apart).
+- **The highlight** (`SetHighlight` per frame, the rule of `RenderGraphicsData`: `interactive.highlightItem*`,
+  overridden by the selection while `selection.highlightTimeout` lasts and `selectionHighlights` is set; the colors
+  `highlightColor`, `highlightOtherColor`, and for lines, spheres and texts the brighter and dimmer `*2` colors)
+  is applied on the CPU: `FillInstance` and `FillSphereInstance` replace the instance color (the edges of an
+  instance drawn with the line colors instead of the `faceEdgesColor` override), `AppendTriangles`, the lines, the
+  circles, the crosses and the texts through `FaceColor`/`LineColor`, the edges of the frame triangles in the
+  highlight color for the item (the `faceEdgesColor` else); the images of both renderers agree to 0.01 % of the
+  pixels with a highlighted item and with a selected one.
+- **The clipping plane** (`SetClipping`): `camera.clippingPlaneNormal` normalized (the setting itself is not changed;
+  the legacy renderer normalizes it with a message) and `clippingPlaneDistance` as the `clipPlane` uniform,
+  `options.z` switches it; the fragment shaders of faces, textured faces and lines discard a world point beyond
+  the plane (`Clip`), so every face is cut exactly where the legacy renderer drops a triangle only when all three
+  points are beyond (the test scene's checkerboard stays whole there); the static overlay is not clipped, the texts
+  neither (as the legacy renderer).
+- **`exudyn.special.renderer.SelectAt(x, y, viewID=0)`**: a selection request of the view (`RenderViewDataVSC::selectRequest`,
+  `SetSelectRequest`/`GetAndResetSelectRequest` as the zoom requests), consumed by `DoRendererTasks` before the frame
+  as a click (`MouseSelect`: the highlight, the message, the render state); the result in `renderer.GetState()`
+  (`mouseSelectionItemType`, `mouseSelectionItemID`, `mouseSelectionMbsNumber`, `mouseSelectionZdepth`). The pixel
+  is in window coordinates, as the mouse.
+- **Test** (`test_modernRenderer.py`): the scene with a button and a label of the controls, the images of the
+  overlay (computation info, coordinate system), the highlight of the brick, the selection at the center of the red
+  brick in the image (the selected item, its system and depth equal for both renderers, nothing at a background
+  pixel) and the clipped scene; the modern images differ from the legacy ones in 0.3 % (scene with text and
+  controls), 0.6 % (overlay) and 0.01 % (highlight, selection) of the pixels; the clipping plane x = 0 leaves the right
+  half of the modern image background (the legacy image is not compared: 14 % differ, the whole checkerboard
+  stays). Also run: `test_modernRendererM0.py`, `test_rendererImages.py`, `test_iconBar.py`; the GCC syntax check of
+  the modern sources in WSL.
+- Docs: `docs/dev/internals/renderer.md` section 12 (texts, static and pixel overlays, highlight, clipping,
+  picking, what is still missing); the design note's status table (M3, M4 built, the deviations); WORKFLOW.md;
+  revisions.md #4190, #4191; `pybindModule.py` for `SelectAt` and `useModern`.

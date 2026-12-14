@@ -22,6 +22,17 @@
 #include "Graphics/TextureStore.h"
 #include "Graphics/OverlayBuilder.h"
 
+//the GL enums of the read-back of the ID target (GL 3.0), where the GL header of the platform lacks them
+#ifndef GL_READ_FRAMEBUFFER
+#define GL_READ_FRAMEBUFFER 0x8CA8
+#endif
+#ifndef GL_COLOR_ATTACHMENT0
+#define GL_COLOR_ATTACHMENT0 0x8CE0
+#endif
+#ifndef GL_RGBA_INTEGER
+#define GL_RGBA_INTEGER 0x8D99
+#endif
+
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //the shaders: GLSL 410, hand-written for the GL backend (design note, decision 5); the uniform blocks are reflected
 //by hand in MakeShaders and must agree with VertexUniforms and FragmentUniforms
@@ -35,7 +46,7 @@ namespace
 
 	//! the fragment uniforms and the functions of every fragment shader: the contour colors decoded as the legacy
 	//! renderer decodes them (EXUvis::DecodeContourColor), the lighting as the fixed function pipeline lights with
-	//! GL_COLOR_MATERIAL = GL_AMBIENT_AND_DIFFUSE, per pixel
+	//! GL_COLOR_MATERIAL = GL_AMBIENT_AND_DIFFUSE, per pixel, the clipping plane as an exact cut
 	const char* fragmentCommonGLSL =
 		"uniform vec4 lightPosition[4];\n"
 		"uniform vec4 lightParams[4];\n"
@@ -45,7 +56,11 @@ namespace
 		"uniform vec4 flags;\n"
 		"uniform vec4 colorOverride;\n"
 		"uniform vec4 options;\n"
+		"uniform vec4 clipPlane;\n"
 		"uniform vec4 contourColors[7];\n"
+		"void Clip(vec3 world) {\n"
+		"  if (options.z > 0.5 && dot(world, clipPlane.xyz) > clipPlane.w) { discard; }\n"
+		"}\n"
 		"vec4 Decode(vec4 c) {\n"
 		"  if (c.a > -3.0) { return c; }\n"
 		"  float s = c.r; float alpha = -3.0 - c.a;\n"
@@ -85,26 +100,28 @@ namespace
 		"  return vec4(clamp(result, 0.0, 1.0), color.a);\n"
 		"}\n";
 
-	//! the instances: the rows of the transformation and of the normal matrix, the color and the flags
-	const char* instanceAttributesGLSL =
-		"layout(location=4) in vec4 r0;\n"
-		"layout(location=5) in vec4 r1;\n"
-		"layout(location=6) in vec4 r2;\n"
-		"layout(location=7) in vec4 n0;\n"
-		"layout(location=8) in vec4 n1;\n"
-		"layout(location=9) in vec4 n2;\n"
-		"layout(location=10) in vec4 instanceColor;\n"
-		"layout(location=11) in vec4 instanceParams;\n";
+	//! the instances: the rows of the transformation and of the normal matrix, the color and the flags, at the
+	//! locations from base on (sokol binds the vertex attributes up to the first unset one: no gap)
+	STDstring InstanceAttributesGLSL(int base)
+	{
+		const char* names[8] = { "r0", "r1", "r2", "n0", "n1", "n2", "instanceColor", "instanceParams" };
+		STDstring s;
+		for (int i = 0; i < 8; i++) { s += "layout(location=" + EXUstd::ToString(base + i) + ") in vec4 " + names[i] + ";\n"; }
+		return s;
+	}
 
 	const char* meshVertexGLSL =
 		"layout(location=0) in vec3 position;\n"
 		"layout(location=1) in vec3 normal;\n"
 		"layout(location=2) in vec4 color;\n"
 		"layout(location=3) in vec2 uv;\n"
+		"layout(location=4) in vec2 id;\n"
 		"out vec3 vPosition;\n"
 		"out vec3 vNormal;\n"
 		"out vec4 vColor;\n"
 		"out vec2 vUv;\n"
+		"out vec3 vWorld;\n"
+		"flat out vec2 vItemID;\n"
 		"void main() {\n"
 		"  vec4 p = vec4(position, 1.0);\n"
 		"  vec3 world = vec3(dot(r0, p), dot(r1, p), dot(r2, p));\n"
@@ -114,6 +131,8 @@ namespace
 		"  vNormal = mat3(modelView) * n;\n"
 		"  vColor = instanceParams.x != 0.0 ? instanceColor : color;\n"
 		"  vUv = uv;\n"
+		"  vWorld = world;\n"
+		"  vItemID = instanceParams.w != 0.0 ? instanceParams.yz : id;\n"
 		"  gl_Position = projection * eye;\n"
 		"}\n";
 
@@ -122,20 +141,25 @@ namespace
 		"in vec3 vNormal;\n"
 		"in vec4 vColor;\n"
 		"in vec2 vUv;\n"
+		"in vec3 vWorld;\n"
 		"layout(location=0) out vec4 fragColor;\n"
 		"void main() {\n"
+		"  Clip(vWorld);\n"
 		"  fragColor = Lighting(DecodeColor(vColor), vPosition, vNormal);\n"
 		"}\n";
 
-	//! the textured triangles: the modes of the legacy renderer, GL_MODULATE or GL_REPLACE, and the alpha test of a mask
+	//! the textured triangles: the modes of the legacy renderer, GL_MODULATE (the lit color times the texel) or
+	//! GL_REPLACE, and the alpha test of a mask
 	const char* texturedFragmentGLSL =
 		"in vec3 vPosition;\n"
 		"in vec3 vNormal;\n"
 		"in vec4 vColor;\n"
 		"in vec2 vUv;\n"
+		"in vec3 vWorld;\n"
 		"uniform sampler2D sceneTexture;\n"
 		"layout(location=0) out vec4 fragColor;\n"
 		"void main() {\n"
+		"  Clip(vWorld);\n"
 		"  vec4 t = texture(sceneTexture, vUv);\n"
 		"  float mode = flags.w;\n"
 		"  if (mode >= 4.0) { mode -= 4.0; if (t.a <= 0.5) { discard; } }\n"
@@ -144,29 +168,76 @@ namespace
 		"  else { fragColor = Lighting(c, vPosition, vNormal) * t; }\n"
 		"}\n";
 
-	const char* lineVertexGLSL = //its instance attributes at the locations 2-9: sokol binds the attributes up to the first unset one
-		"layout(location=2) in vec4 r0;\n"
-		"layout(location=3) in vec4 r1;\n"
-		"layout(location=4) in vec4 r2;\n"
-		"layout(location=5) in vec4 n0;\n"
-		"layout(location=6) in vec4 n1;\n"
-		"layout(location=7) in vec4 n2;\n"
-		"layout(location=8) in vec4 instanceColor;\n"
-		"layout(location=9) in vec4 instanceParams;\n"
+	const char* lineVertexGLSL =
 		"layout(location=0) in vec3 position;\n"
 		"layout(location=1) in vec4 color;\n"
+		"layout(location=2) in vec2 id;\n"
 		"out vec4 vColor;\n"
+		"out vec3 vWorld;\n"
+		"flat out vec2 vItemID;\n"
 		"void main() {\n"
 		"  vec4 p = vec4(position, 1.0);\n"
 		"  vec3 world = vec3(dot(r0, p), dot(r1, p), dot(r2, p));\n"
 		"  vColor = instanceParams.x != 0.0 ? instanceColor : color;\n"
+		"  vWorld = world;\n"
+		"  vItemID = instanceParams.w != 0.0 ? instanceParams.yz : id;\n"
 		"  gl_Position = projection * (modelView * vec4(world, 1.0));\n"
 		"}\n";
 
 	const char* lineFragmentGLSL =
 		"in vec4 vColor;\n"
+		"in vec3 vWorld;\n"
 		"layout(location=0) out vec4 fragColor;\n"
-		"void main() { fragColor = DecodeColor(vColor); }\n";
+		"void main() { Clip(vWorld); fragColor = DecodeColor(vColor); }\n";
+
+	//! the texts: the cell corners at the anchor moved in eye coordinates, so that the text faces the viewer in the
+	//! size of the font pixels; u < 0 marks the background cell in the color (a text with background)
+	const char* textVertexGLSL =
+		"layout(location=0) in vec3 anchor;\n"
+		"layout(location=1) in vec3 offset;\n"
+		"layout(location=2) in vec2 uv;\n"
+		"layout(location=3) in vec4 color;\n"
+		"layout(location=4) in vec2 id;\n"
+		"out vec2 vUv;\n"
+		"out vec4 vColor;\n"
+		"flat out vec2 vItemID;\n"
+		"void main() {\n"
+		"  vec4 eye = modelView * vec4(anchor, 1.0);\n"
+		"  eye.xyz += offset;\n"
+		"  vUv = uv;\n"
+		"  vColor = color;\n"
+		"  vItemID = id;\n"
+		"  gl_Position = projection * eye;\n"
+		"}\n";
+
+	const char* textFragmentGLSL =
+		"in vec2 vUv;\n"
+		"in vec4 vColor;\n"
+		"uniform sampler2D fontAtlas;\n"
+		"layout(location=0) out vec4 fragColor;\n"
+		"void main() { fragColor = vUv.x < 0.0 ? vColor : vColor * texture(fontAtlas, vUv); }\n";
+
+	//! the ID pass: the itemID of the primitive and the depth of the fragment, into an RGBA32UI target
+	const char* idFragmentGLSL =
+		"flat in vec2 vItemID;\n"
+		"in vec3 vWorld;\n"
+		"layout(location=0) out uvec4 fragID;\n"
+		"void main() {\n"
+		"  Clip(vWorld);\n"
+		"  uint id = uint(vItemID.x + 0.5) + (uint(vItemID.y + 0.5) << 16u);\n"
+		"  fragID = uvec4(id, floatBitsToUint(gl_FragCoord.z), 0u, 1u);\n"
+		"}\n";
+
+	const char* textIdFragmentGLSL =
+		"flat in vec2 vItemID;\n"
+		"in vec2 vUv;\n"
+		"uniform sampler2D fontAtlas;\n"
+		"layout(location=0) out uvec4 fragID;\n"
+		"void main() {\n"
+		"  if (vUv.x >= 0.0 && texture(fontAtlas, vUv).a < 0.5) { discard; }\n"
+		"  uint id = uint(vItemID.x + 0.5) + (uint(vItemID.y + 0.5) << 16u);\n"
+		"  fragID = uvec4(id, floatBitsToUint(gl_FragCoord.z), 0u, 1u);\n"
+		"}\n";
 
 	const char* backgroundVertexGLSL =
 		"#version 410\n"
@@ -180,6 +251,24 @@ namespace
 		"in vec4 vColor;\n"
 		"layout(location=0) out vec4 fragColor;\n"
 		"void main() { fragColor = vColor; }\n";
+
+	//! the pixel overlay: positions in pixels through the orthographic projection; u < 0: the color alone, else the
+	//! color times the texel (an image of the TextureStore, or the font atlas with white glyphs)
+	const char* overlayVertexGLSL =
+		"layout(location=0) in vec2 position;\n"
+		"layout(location=1) in vec2 uv;\n"
+		"layout(location=2) in vec4 color;\n"
+		"out vec2 vUv;\n"
+		"out vec4 vColor;\n"
+		"void main() { gl_Position = projection * vec4(position, 0.0, 1.0); vUv = uv; vColor = color; }\n";
+
+	const char* overlayFragmentGLSL =
+		"#version 410\n"
+		"in vec2 vUv;\n"
+		"in vec4 vColor;\n"
+		"uniform sampler2D overlayTexture;\n"
+		"layout(location=0) out vec4 fragColor;\n"
+		"void main() { fragColor = vUv.x < 0.0 ? vColor : vColor * texture(overlayTexture, vUv); }\n";
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//matrices as OpenGL holds them: column-major, m[column*4 + row]
@@ -226,6 +315,7 @@ namespace
 	}
 
 	void SetFloat4(float* target, const Float4& color) { for (Index i = 0; i < 4; i++) { target[i] = color[i]; } }
+	const Float4 blackColor({ 0.f, 0.f, 0.f, 1.f });
 }
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -293,8 +383,10 @@ void ModernBackend::Initialize(Index)
 	sg_setup(&desc);
 	if (!sg_isvalid()) { SysError("ModernBackend::Initialize: sg_setup failed; " + ModernGL::SokolLogSummary()); }
 	MakeShaders();
-	MakePipelines();
+	MakePipelines(framePipelines, false);
+	MakePipelines(idPipelines, true);
 	MakeSphereMeshes();
+	MakeFontAtlas();
 	InstanceData identity{};
 	identity.r0[0] = identity.r1[1] = identity.r2[2] = 1.f;
 	identity.n0[0] = identity.n1[1] = identity.n2[2] = 1.f;
@@ -314,10 +406,23 @@ void ModernBackend::Shutdown()
 	gpuMeshes.clear();
 	for (Index i = 0; i < maxSphereResolutions; i++) { sg_destroy_buffer(sphereMeshes[i]); sphereMeshes[i] = sg_buffer{}; }
 	ReleaseTextures();
-	instanceStream.Release(); triangleStream.Release(); texturedStream.Release(); lineStream.Release(); backgroundStream.Release();
+	ReleaseIdTarget();
+	sg_destroy_view(fontView); sg_destroy_image(fontImage); sg_destroy_sampler(fontSampler);
+	fontView = sg_view{}; fontImage = sg_image{}; fontSampler = sg_sampler{};
+	instanceStream.Release(); triangleStream.Release(); texturedStream.Release(); lineStream.Release();
+	textStream.Release(); backgroundStream.Release(); overlayStream.Release();
 	sg_destroy_buffer(identityInstance);
-	sg_destroy_pipeline(meshPipeline); sg_destroy_pipeline(texturedPipeline); sg_destroy_pipeline(linePipeline); sg_destroy_pipeline(backgroundPipeline);
-	sg_destroy_shader(meshShader); sg_destroy_shader(texturedShader); sg_destroy_shader(lineShader); sg_destroy_shader(backgroundShader);
+	for (PipelineSet* set : { &framePipelines, &idPipelines })
+	{
+		sg_destroy_pipeline(set->mesh); sg_destroy_pipeline(set->textured); sg_destroy_pipeline(set->line); sg_destroy_pipeline(set->text);
+		*set = PipelineSet{};
+	}
+	sg_destroy_pipeline(backgroundPipeline); sg_destroy_pipeline(overlayPipeline); sg_destroy_pipeline(overlayLinePipeline);
+	for (sg_shader* shader : { &meshShader, &texturedShader, &lineShader, &textShader, &backgroundShader, &overlayShader, &meshIdShader, &lineIdShader, &textIdShader })
+	{
+		sg_destroy_shader(*shader);
+		*shader = sg_shader{};
+	}
 	sg_shutdown();
 	initialized = false;
 	ModernGL::LogCounters counters = ModernGL::SokolLogCounters();
@@ -327,24 +432,35 @@ void ModernBackend::Shutdown()
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 void ModernBackend::MakeShaders()
 {
-	STDstring meshVertex = STDstring("#version 410\n") + vertexUniformsGLSL + instanceAttributesGLSL + meshVertexGLSL;
-	STDstring meshFragment = STDstring("#version 410\n") + fragmentCommonGLSL + meshFragmentGLSL;
-	STDstring texturedFragment = STDstring("#version 410\n") + fragmentCommonGLSL + texturedFragmentGLSL;
-	STDstring lineVertex = STDstring("#version 410\n") + vertexUniformsGLSL + lineVertexGLSL;
-	STDstring lineFragment = STDstring("#version 410\n") + fragmentCommonGLSL + lineFragmentGLSL;
+	const STDstring version = "#version 410\n";
+	STDstring meshVertex = version + vertexUniformsGLSL + InstanceAttributesGLSL(5) + meshVertexGLSL;
+	STDstring meshFragment = version + fragmentCommonGLSL + meshFragmentGLSL;
+	STDstring texturedFragment = version + fragmentCommonGLSL + texturedFragmentGLSL;
+	STDstring lineVertex = version + vertexUniformsGLSL + InstanceAttributesGLSL(3) + lineVertexGLSL;
+	STDstring lineFragment = version + fragmentCommonGLSL + lineFragmentGLSL;
+	STDstring textVertex = version + vertexUniformsGLSL + textVertexGLSL;
+	STDstring textFragment = version + fragmentCommonGLSL + textFragmentGLSL;
+	STDstring idFragment = version + fragmentCommonGLSL + idFragmentGLSL;
+	STDstring textIdFragment = version + fragmentCommonGLSL + textIdFragmentGLSL;
+	STDstring overlayVertex = version + vertexUniformsGLSL + overlayVertexGLSL;
 
-	auto SceneShaderDesc = [](const STDstring& vertex, const STDstring& fragment, int attributes, const char* label)
+	//the vertex block of every shader; the fragment block of the scene shaders
+	auto VertexBlock = [](sg_shader_desc& desc)
 	{
-		sg_shader_desc desc{};
-		desc.vertex_func.source = vertex.c_str();
-		desc.fragment_func.source = fragment.c_str();
-		for (int i = 0; i < attributes; i++) { desc.attrs[i].base_type = SG_SHADERATTRBASETYPE_FLOAT; }
 		desc.uniform_blocks[0].stage = SG_SHADERSTAGE_VERTEX;
 		desc.uniform_blocks[0].size = sizeof(VertexUniforms);
 		desc.uniform_blocks[0].layout = SG_UNIFORMLAYOUT_STD140;
 		desc.uniform_blocks[0].glsl_uniforms[0] = { SG_UNIFORMTYPE_MAT4, 0, "projection" };
 		desc.uniform_blocks[0].glsl_uniforms[1] = { SG_UNIFORMTYPE_MAT4, 0, "modelView" };
 		desc.uniform_blocks[0].glsl_uniforms[2] = { SG_UNIFORMTYPE_FLOAT4, 0, "viewportInfo" };
+	};
+	auto SceneShaderDesc = [&VertexBlock](const STDstring& vertex, const STDstring& fragment, int attributes, const char* label)
+	{
+		sg_shader_desc desc{};
+		desc.vertex_func.source = vertex.c_str();
+		desc.fragment_func.source = fragment.c_str();
+		for (int i = 0; i < attributes; i++) { desc.attrs[i].base_type = SG_SHADERATTRBASETYPE_FLOAT; }
+		VertexBlock(desc);
 		desc.uniform_blocks[1].stage = SG_SHADERSTAGE_FRAGMENT;
 		desc.uniform_blocks[1].size = sizeof(FragmentUniforms);
 		desc.uniform_blocks[1].layout = SG_UNIFORMLAYOUT_STD140;
@@ -356,16 +472,13 @@ void ModernBackend::MakeShaders()
 		desc.uniform_blocks[1].glsl_uniforms[5] = { SG_UNIFORMTYPE_FLOAT4, 0, "flags" };
 		desc.uniform_blocks[1].glsl_uniforms[6] = { SG_UNIFORMTYPE_FLOAT4, 0, "colorOverride" };
 		desc.uniform_blocks[1].glsl_uniforms[7] = { SG_UNIFORMTYPE_FLOAT4, 0, "options" };
-		desc.uniform_blocks[1].glsl_uniforms[8] = { SG_UNIFORMTYPE_FLOAT4, 7, "contourColors" };
+		desc.uniform_blocks[1].glsl_uniforms[8] = { SG_UNIFORMTYPE_FLOAT4, 0, "clipPlane" };
+		desc.uniform_blocks[1].glsl_uniforms[9] = { SG_UNIFORMTYPE_FLOAT4, 7, "contourColors" };
 		desc.label = label;
 		return desc;
 	};
+	auto WithTexture = [](sg_shader_desc& desc, const char* glslName)
 	{
-		sg_shader_desc desc = SceneShaderDesc(meshVertex, meshFragment, 12, "mesh-shader");
-		meshShader = sg_make_shader(&desc);
-	}
-	{
-		sg_shader_desc desc = SceneShaderDesc(meshVertex, texturedFragment, 12, "textured-shader");
 		desc.views[0].texture.stage = SG_SHADERSTAGE_FRAGMENT;
 		desc.views[0].texture.image_type = SG_IMAGETYPE_2D;
 		desc.views[0].texture.sample_type = SG_IMAGESAMPLETYPE_FLOAT;
@@ -374,12 +487,38 @@ void ModernBackend::MakeShaders()
 		desc.texture_sampler_pairs[0].stage = SG_SHADERSTAGE_FRAGMENT;
 		desc.texture_sampler_pairs[0].view_slot = 0;
 		desc.texture_sampler_pairs[0].sampler_slot = 0;
-		desc.texture_sampler_pairs[0].glsl_name = "sceneTexture";
+		desc.texture_sampler_pairs[0].glsl_name = glslName;
+	};
+	{
+		sg_shader_desc desc = SceneShaderDesc(meshVertex, meshFragment, 13, "mesh-shader");
+		meshShader = sg_make_shader(&desc);
+	}
+	{
+		sg_shader_desc desc = SceneShaderDesc(meshVertex, texturedFragment, 13, "textured-shader");
+		WithTexture(desc, "sceneTexture");
 		texturedShader = sg_make_shader(&desc);
 	}
 	{
-		sg_shader_desc desc = SceneShaderDesc(lineVertex, lineFragment, 10, "line-shader");
+		sg_shader_desc desc = SceneShaderDesc(lineVertex, lineFragment, 11, "line-shader");
 		lineShader = sg_make_shader(&desc);
+	}
+	{
+		sg_shader_desc desc = SceneShaderDesc(textVertex, textFragment, 5, "text-shader");
+		WithTexture(desc, "fontAtlas");
+		textShader = sg_make_shader(&desc);
+	}
+	{
+		sg_shader_desc desc = SceneShaderDesc(meshVertex, idFragment, 13, "mesh-id-shader");
+		meshIdShader = sg_make_shader(&desc);
+	}
+	{
+		sg_shader_desc desc = SceneShaderDesc(lineVertex, idFragment, 11, "line-id-shader");
+		lineIdShader = sg_make_shader(&desc);
+	}
+	{
+		sg_shader_desc desc = SceneShaderDesc(textVertex, textIdFragment, 5, "text-id-shader");
+		WithTexture(desc, "fontAtlas");
+		textIdShader = sg_make_shader(&desc);
 	}
 	{
 		sg_shader_desc desc{};
@@ -390,66 +529,104 @@ void ModernBackend::MakeShaders()
 		desc.label = "background-shader";
 		backgroundShader = sg_make_shader(&desc);
 	}
+	{
+		sg_shader_desc desc{};
+		desc.vertex_func.source = overlayVertex.c_str();
+		desc.fragment_func.source = overlayFragmentGLSL;
+		for (int i = 0; i < 3; i++) { desc.attrs[i].base_type = SG_SHADERATTRBASETYPE_FLOAT; }
+		VertexBlock(desc);
+		WithTexture(desc, "overlayTexture");
+		desc.label = "overlay-shader";
+		overlayShader = sg_make_shader(&desc);
+	}
 }
 
-void ModernBackend::MakePipelines()
+void ModernBackend::MakePipelines(PipelineSet& set, bool forIdPass)
 {
-	auto Common = [this](sg_shader shader, const char* label)
+	//the target: the swapchain with blending, or the ID target without
+	auto Target = [this, forIdPass](sg_pipeline_desc& desc)
 	{
-		sg_pipeline_desc desc{};
-		desc.shader = shader;
 		desc.depth.compare = SG_COMPAREFUNC_LESS_EQUAL;
 		desc.depth.write_enabled = true;
 		desc.depth.pixel_format = SG_PIXELFORMAT_DEPTH_STENCIL;
 		desc.color_count = 1;
-		desc.colors[0].pixel_format = SG_PIXELFORMAT_RGBA8;
-		desc.colors[0].blend.enabled = true;
+		desc.colors[0].pixel_format = forIdPass ? SG_PIXELFORMAT_RGBA32UI : SG_PIXELFORMAT_RGBA8;
+		desc.colors[0].blend.enabled = !forIdPass;
 		desc.colors[0].blend.src_factor_rgb = SG_BLENDFACTOR_SRC_ALPHA;
 		desc.colors[0].blend.dst_factor_rgb = SG_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
 		desc.colors[0].blend.src_factor_alpha = SG_BLENDFACTOR_ONE;
 		desc.colors[0].blend.dst_factor_alpha = SG_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
-		desc.sample_count = sampleCount;
+		desc.sample_count = forIdPass ? 1 : sampleCount;
 		desc.cull_mode = SG_CULLMODE_NONE;
 		desc.face_winding = SG_FACEWINDING_CCW;
-		desc.label = label;
-		//the instance attributes, buffer 1
+	};
+	//the instance attributes in buffer 1, from attribute instanceBase on
+	auto Instanced = [](sg_pipeline_desc& desc, int instanceBase)
+	{
 		desc.layout.buffers[1].stride = sizeof(InstanceData);
 		desc.layout.buffers[1].step_func = SG_VERTEXSTEP_PER_INSTANCE;
-		for (int i = 0; i < 8; i++) { desc.layout.attrs[4 + i] = { 1, i * 16, SG_VERTEXFORMAT_FLOAT4 }; }
-		return desc;
+		for (int i = 0; i < 8; i++) { desc.layout.attrs[instanceBase + i] = { 1, i * 16, SG_VERTEXFORMAT_FLOAT4 }; }
 	};
 	{
-		sg_pipeline_desc desc = Common(meshShader, "mesh-pipeline");
+		sg_pipeline_desc desc{};
+		desc.shader = forIdPass ? meshIdShader : meshShader;
+		desc.label = forIdPass ? "mesh-id-pipeline" : "mesh-pipeline";
+		Target(desc);
 		desc.layout.buffers[0].stride = sizeof(MeshVertex);
 		desc.layout.attrs[0] = { 0, 0, SG_VERTEXFORMAT_FLOAT3 };
 		desc.layout.attrs[1] = { 0, 12, SG_VERTEXFORMAT_FLOAT3 };
 		desc.layout.attrs[2] = { 0, 24, SG_VERTEXFORMAT_FLOAT4 };
 		desc.layout.attrs[3] = { 0, 0, SG_VERTEXFORMAT_FLOAT2 }; //unused by the shader, bound to the position
+		desc.layout.attrs[4] = { 0, 40, SG_VERTEXFORMAT_FLOAT2 };
+		Instanced(desc, 5);
 		desc.depth.bias = 1.f; //the faces behind their edges and lines, as glPolygonOffset of the legacy renderer
 		desc.depth.bias_slope_scale = 1.f;
-		meshPipeline = sg_make_pipeline(&desc);
+		set.mesh = sg_make_pipeline(&desc);
 	}
 	{
-		sg_pipeline_desc desc = Common(texturedShader, "textured-pipeline");
+		sg_pipeline_desc desc{};
+		desc.shader = forIdPass ? meshIdShader : texturedShader;
+		desc.label = forIdPass ? "textured-id-pipeline" : "textured-pipeline";
+		Target(desc);
 		desc.layout.buffers[0].stride = sizeof(TexturedVertex);
 		desc.layout.attrs[0] = { 0, 0, SG_VERTEXFORMAT_FLOAT3 };
 		desc.layout.attrs[1] = { 0, 12, SG_VERTEXFORMAT_FLOAT3 };
 		desc.layout.attrs[2] = { 0, 24, SG_VERTEXFORMAT_FLOAT4 };
 		desc.layout.attrs[3] = { 0, 40, SG_VERTEXFORMAT_FLOAT2 };
+		desc.layout.attrs[4] = { 0, 48, SG_VERTEXFORMAT_FLOAT2 };
+		Instanced(desc, 5);
 		desc.depth.bias = 1.f;
 		desc.depth.bias_slope_scale = 1.f;
-		texturedPipeline = sg_make_pipeline(&desc);
+		set.textured = sg_make_pipeline(&desc);
 	}
 	{
-		sg_pipeline_desc desc = Common(lineShader, "line-pipeline");
+		sg_pipeline_desc desc{};
+		desc.shader = forIdPass ? lineIdShader : lineShader;
+		desc.label = forIdPass ? "line-id-pipeline" : "line-pipeline";
+		Target(desc);
 		desc.primitive_type = SG_PRIMITIVETYPE_LINES;
 		desc.layout.buffers[0].stride = sizeof(LineVertex);
 		desc.layout.attrs[0] = { 0, 0, SG_VERTEXFORMAT_FLOAT3 };
 		desc.layout.attrs[1] = { 0, 12, SG_VERTEXFORMAT_FLOAT4 };
-		for (int i = 0; i < 8; i++) { desc.layout.attrs[2 + i] = { 1, i * 16, SG_VERTEXFORMAT_FLOAT4 }; } //the instance attributes follow without a gap
-		for (int i = 10; i < 12; i++) { desc.layout.attrs[i] = {}; }
-		linePipeline = sg_make_pipeline(&desc);
+		desc.layout.attrs[2] = { 0, 28, SG_VERTEXFORMAT_FLOAT2 };
+		Instanced(desc, 3);
+		set.line = sg_make_pipeline(&desc);
 	}
+	{
+		sg_pipeline_desc desc{};
+		desc.shader = forIdPass ? textIdShader : textShader;
+		desc.label = forIdPass ? "text-id-pipeline" : "text-pipeline";
+		Target(desc);
+		desc.depth.write_enabled = forIdPass; //the texts of the frame do not hide each other
+		desc.layout.buffers[0].stride = sizeof(TextVertex);
+		desc.layout.attrs[0] = { 0, 0, SG_VERTEXFORMAT_FLOAT3 };
+		desc.layout.attrs[1] = { 0, 12, SG_VERTEXFORMAT_FLOAT3 };
+		desc.layout.attrs[2] = { 0, 24, SG_VERTEXFORMAT_FLOAT2 };
+		desc.layout.attrs[3] = { 0, 32, SG_VERTEXFORMAT_FLOAT4 };
+		desc.layout.attrs[4] = { 0, 48, SG_VERTEXFORMAT_FLOAT2 };
+		set.text = sg_make_pipeline(&desc);
+	}
+	if (forIdPass) { return; }
 	{
 		sg_pipeline_desc desc{};
 		desc.shader = backgroundShader;
@@ -465,6 +642,21 @@ void ModernBackend::MakePipelines()
 		desc.layout.attrs[1] = { 0, 8, SG_VERTEXFORMAT_FLOAT4 };
 		desc.label = "background-pipeline";
 		backgroundPipeline = sg_make_pipeline(&desc);
+	}
+	for (int lines = 0; lines < 2; lines++) //the pixel overlay: over everything, blended
+	{
+		sg_pipeline_desc desc{};
+		desc.shader = overlayShader;
+		Target(desc);
+		desc.depth.compare = SG_COMPAREFUNC_ALWAYS;
+		desc.depth.write_enabled = false;
+		desc.primitive_type = lines ? SG_PRIMITIVETYPE_LINES : SG_PRIMITIVETYPE_TRIANGLES;
+		desc.layout.buffers[0].stride = sizeof(OverlayVertex);
+		desc.layout.attrs[0] = { 0, 0, SG_VERTEXFORMAT_FLOAT2 };
+		desc.layout.attrs[1] = { 0, 8, SG_VERTEXFORMAT_FLOAT2 };
+		desc.layout.attrs[2] = { 0, 16, SG_VERTEXFORMAT_FLOAT4 };
+		desc.label = lines ? "overlay-line-pipeline" : "overlay-pipeline";
+		(lines ? overlayLinePipeline : overlayPipeline) = sg_make_pipeline(&desc);
 	}
 }
 
@@ -485,6 +677,7 @@ void ModernBackend::MakeSphereMeshes()
 				MeshVertex v;
 				for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
 				SetFloat4(v.color, EXUvis::grey2);
+				v.itemID[0] = v.itemID[1] = 0.f;
 				vertices.push_back(v);
 			}
 		}
@@ -495,6 +688,87 @@ void ModernBackend::MakeSphereMeshes()
 		sphereMeshes[resolution] = sg_make_buffer(&desc);
 		sphereVertices[resolution] = (int)vertices.size();
 	}
+}
+
+//! the atlas of the bitmap font of the legacy backend (made before this backend): the characters in a grid, each in
+//! its cell of characterByteWidth * 8 pixels, white with the glyph in the alpha
+void ModernBackend::MakeFontAtlas()
+{
+	BitmapFont& font = service.glBackend.bitmapFont;
+	fontCellWidth = (int)font.characterByteWidth * 8;
+	fontCellHeight = (int)font.characterHeight;
+	const int rows = ((int)font.nCharacters + fontColumns - 1) / fontColumns;
+	fontAtlasWidth = fontColumns * fontCellWidth;
+	fontAtlasHeight = rows * fontCellHeight;
+	std::vector<unsigned char> rgba((size_t)fontAtlasWidth * fontAtlasHeight * 4, 0);
+	for (guint iChar = 0; iChar < font.nCharacters; iChar++)
+	{
+		gchar* character = font.GetRGBAFontCharacter(iChar, true);
+		const int col = (int)iChar % fontColumns;
+		const int row = (int)iChar / fontColumns;
+		for (int y = 0; y < fontCellHeight; y++)
+		{
+			memcpy(&rgba[(((size_t)row * fontCellHeight + y) * fontAtlasWidth + (size_t)col * fontCellWidth) * 4],
+				character + (size_t)y * fontCellWidth * 4, (size_t)fontCellWidth * 4);
+		}
+		delete[] character;
+	}
+	sg_image_desc imageDesc{};
+	imageDesc.width = fontAtlasWidth;
+	imageDesc.height = fontAtlasHeight;
+	imageDesc.pixel_format = SG_PIXELFORMAT_RGBA8;
+	imageDesc.data.ptr = rgba.data();
+	imageDesc.data.size = rgba.size();
+	imageDesc.label = "font-atlas";
+	fontImage = sg_make_image(&imageDesc);
+	sg_view_desc viewDesc{};
+	viewDesc.texture.image = fontImage;
+	fontView = sg_make_view(&viewDesc);
+	sg_sampler_desc samplerDesc{};
+	samplerDesc.min_filter = SG_FILTER_LINEAR; //linear gives nicer results than nearest, as the legacy renderer found
+	samplerDesc.mag_filter = SG_FILTER_LINEAR;
+	samplerDesc.wrap_u = SG_WRAP_CLAMP_TO_EDGE;
+	samplerDesc.wrap_v = SG_WRAP_CLAMP_TO_EDGE;
+	fontSampler = sg_make_sampler(&samplerDesc);
+}
+
+void ModernBackend::EnsureIdTarget(int width, int height)
+{
+	if (idTarget.width == width && idTarget.height == height && idTarget.color.id != 0) { return; }
+	ReleaseIdTarget();
+	sg_image_desc colorDesc{};
+	colorDesc.usage.color_attachment = true;
+	colorDesc.width = width;
+	colorDesc.height = height;
+	colorDesc.pixel_format = SG_PIXELFORMAT_RGBA32UI;
+	colorDesc.sample_count = 1;
+	colorDesc.label = "id-target";
+	idTarget.color = sg_make_image(&colorDesc);
+	sg_image_desc depthDesc{};
+	depthDesc.usage.depth_stencil_attachment = true;
+	depthDesc.width = width;
+	depthDesc.height = height;
+	depthDesc.pixel_format = SG_PIXELFORMAT_DEPTH_STENCIL;
+	depthDesc.sample_count = 1;
+	depthDesc.label = "id-depth";
+	idTarget.depth = sg_make_image(&depthDesc);
+	sg_view_desc colorView{};
+	colorView.color_attachment.image = idTarget.color;
+	idTarget.colorView = sg_make_view(&colorView);
+	sg_view_desc depthView{};
+	depthView.depth_stencil_attachment.image = idTarget.depth;
+	idTarget.depthView = sg_make_view(&depthView);
+	idTarget.width = width;
+	idTarget.height = height;
+}
+
+void ModernBackend::ReleaseIdTarget()
+{
+	if (idTarget.colorView.id) { sg_destroy_view(idTarget.colorView); }
+	if (idTarget.depthView.id) { sg_destroy_view(idTarget.depthView); }
+	if (idTarget.color.id) { sg_destroy_image(idTarget.color); }
+	if (idTarget.depth.id) { sg_destroy_image(idTarget.depth); }
+	idTarget = IdTarget{};
 }
 
 const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instance)
@@ -513,6 +787,7 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 			MeshVertex v;
 			for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
 			SetFloat4(v.color, trig.colors[i]);
+			v.itemID[0] = v.itemID[1] = 0.f; //the itemID is the instance's
 			triangleScratch.push_back(v);
 			if (!(trig.hiddenEdges & (1 << i))) //the edge from point i
 			{
@@ -520,6 +795,7 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 				for (Index k = 0; k < 3; k++) { l0.position[k] = trig.points[i][k]; l1.position[k] = trig.points[(i + 1) % 3][k]; }
 				SetFloat4(l0.color, EXUvis::white);
 				SetFloat4(l1.color, EXUvis::white);
+				l0.itemID[0] = l0.itemID[1] = l1.itemID[0] = l1.itemID[1] = 0.f;
 				lineScratch.push_back(l0);
 				lineScratch.push_back(l1);
 			}
@@ -630,7 +906,7 @@ void ModernBackend::ReleaseTextures()
 }
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//the camera and the lights
+//the camera, the lights, the highlight and the clipping
 void ModernBackend::ComputeProjection(Index viewID, float ratio, float zoom, float* projection)
 {
 	RenderState* state = renderViews.State(viewID);
@@ -716,7 +992,8 @@ void ModernBackend::SetLights(Index viewID, const float* modelView)
 	u.flags[2] = visSettings->openGL.advanced.lightModelLocalViewer ? 1.f : 0.f;
 	u.flags[3] = 0.f;
 	u.colorOverride[3] = -1.f;
-	for (Index k = 0; k < 4; k++) { u.options[k] = -1.f; }
+	for (Index k = 0; k < 4; k++) { u.options[k] = -1.f; u.clipPlane[k] = 0.f; }
+	u.options[2] = 0.f;
 	const VSettingsContourAdvanced& contour = visSettings->contour.advanced;
 	SetFloat4(u.contourColors[0], contour.contourColor0);
 	SetFloat4(u.contourColors[1], contour.contourColor1);
@@ -725,6 +1002,55 @@ void ModernBackend::SetLights(Index viewID, const float* modelView)
 	SetFloat4(u.contourColors[4], contour.contourColor4);
 	SetFloat4(u.contourColors[5], contour.contourColorMin);
 	SetFloat4(u.contourColors[6], contour.contourColorMax);
+}
+
+//! as LegacyGLBackend::RenderGraphicsData takes the highlight: the item of interactive.highlightItem*, or the item
+//! selected with the mouse while its highlight lasts; the colors for faces, and brighter and dimmer ones for lines
+//! and texts
+void ModernBackend::SetHighlight()
+{
+	const VSettingsInteractive& interactive = visSettings->interactive;
+	highlightColor = interactive.advanced.highlightColor;
+	otherColor = interactive.advanced.highlightOtherColor;
+	highlightColor2 = highlightColor;
+	otherColor2 = otherColor;
+	Index highlightIndex = interactive.highlightItemIndex;
+	ItemType highlightType = interactive.highlightItemType;
+	Index highlightMbsNumber = interactive.highlightMbsNumber;
+	SelectionState& selection = service.selection;
+	if (interactive.advanced.selectionHighlights && selection.highlightIndex != EXUstd::InvalidIndex)
+	{
+		if (selection.highlightTimeout != 0. && selection.highlightTimeout < EXUstd::GetTimeInSeconds())
+		{
+			selection.highlightIndex = EXUstd::InvalidIndex; //from now on, no further highlighting
+		}
+		else
+		{
+			highlightIndex = selection.highlightIndex;
+			highlightType = selection.highlightType;
+			highlightMbsNumber = selection.highlightMbsNumber;
+		}
+	}
+	highlightID = Index2ItemID(highlightIndex, highlightType, highlightMbsNumber);
+	highlight = (highlightIndex >= 0 && highlightType != ItemType::_None);
+	if (highlight)
+	{
+		highlightColor2 = Float4({ EXUstd::Minimum(1.f, highlightColor[0] * 1.2f), EXUstd::Minimum(1.f, highlightColor[1] * 1.2f),
+			EXUstd::Minimum(1.f, highlightColor[2] * 1.2f), highlightColor[3] });
+		otherColor2 = Float4({ otherColor[0] * 0.5f, otherColor[1] * 0.5f, otherColor[2] * 0.5f, EXUstd::Minimum(0.8f, otherColor[3] * 1.5f) });
+	}
+}
+
+void ModernBackend::SetClipping(Index viewID)
+{
+	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
+	Float3 normal = settingsView.camera.clippingPlaneNormal;
+	const bool useClipping = !(normal == 0);
+	fragmentUniforms.options[2] = useClipping ? 1.f : 0.f;
+	if (!useClipping) { return; }
+	normal.NormalizeSafe(); //the legacy renderer normalizes the setting with a message; the cut is the same
+	for (Index k = 0; k < 3; k++) { fragmentUniforms.clipPlane[k] = normal[k]; }
+	fragmentUniforms.clipPlane[3] = settingsView.camera.clippingPlaneDistance;
 }
 
 void ModernBackend::ApplyUniforms()
@@ -737,7 +1063,14 @@ void ModernBackend::ApplyUniforms()
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //the data of the frame
-void ModernBackend::FillInstance(const GLInstance& instance, InstanceData& data)
+void ModernBackend::SetItemID(float* target, Index itemID)
+{
+	const unsigned int id = itemID < 0 ? 0u : (unsigned int)itemID;
+	target[0] = (float)(id & 0xFFFFu);
+	target[1] = (float)((id >> 16) & 0xFFFFu);
+}
+
+void ModernBackend::FillInstance(const GLInstance& instance, InstanceData& data) const
 {
 	float* rows[3] = { data.r0, data.r1, data.r2 };
 	float* normalRows[3] = { data.n0, data.n1, data.n2 };
@@ -753,12 +1086,21 @@ void ModernBackend::FillInstance(const GLInstance& instance, InstanceData& data)
 		rows[i][3] = instance.position[i];
 		normalRows[i][3] = 0.f;
 	}
-	SetFloat4(data.color, instance.color);
-	data.params[0] = instance.applyColor ? 1.f : 0.f;
-	data.params[1] = data.params[2] = data.params[3] = 0.f;
+	if (highlight)
+	{
+		SetFloat4(data.color, fillEdges ? LineColor(instance.itemID, instance.color) : FaceColor(instance.itemID, instance.color));
+		data.params[0] = 1.f;
+	}
+	else
+	{
+		SetFloat4(data.color, instance.color);
+		data.params[0] = instance.applyColor ? 1.f : 0.f;
+	}
+	SetItemID(&data.params[1], instance.itemID);
+	data.params[3] = 1.f;
 }
 
-void ModernBackend::FillSphereInstance(const GLSphere& sphere, InstanceData& data)
+void ModernBackend::FillSphereInstance(const GLSphere& sphere, InstanceData& data) const
 {
 	float* rows[3] = { data.r0, data.r1, data.r2 };
 	float* normalRows[3] = { data.n0, data.n1, data.n2 };
@@ -769,9 +1111,10 @@ void ModernBackend::FillSphereInstance(const GLSphere& sphere, InstanceData& dat
 		normalRows[i][i] = 1.f;
 		rows[i][3] = sphere.point[i];
 	}
-	SetFloat4(data.color, sphere.color);
+	SetFloat4(data.color, LineColor(sphere.itemID, sphere.color)); //the legacy renderer colors a highlighted sphere as a line
 	data.params[0] = 1.f;
-	data.params[1] = data.params[2] = data.params[3] = 0.f;
+	SetItemID(&data.params[1], sphere.itemID);
+	data.params[3] = 1.f;
 }
 
 void ModernBackend::GroupInstances(const GraphicsData& data)
@@ -807,42 +1150,117 @@ void ModernBackend::AppendTriangles(const ResizableArray<TTriangle>& triangles, 
 		{
 			MeshVertex v;
 			for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
-			SetFloat4(v.color, trig.colors[i]);
+			SetFloat4(v.color, FaceColor(trig.itemID, trig.colors[i]));
+			SetItemID(v.itemID, trig.itemID);
 			triangleScratch.push_back(v);
 		}
 	}
 }
 
 template<class TTriangle>
-void ModernBackend::AppendEdges(const ResizableArray<TTriangle>& triangles, bool faceEdges, bool meshEdges)
+void ModernBackend::AppendEdges(const ResizableArray<TTriangle>& triangles, bool faceEdges, bool meshEdges, const Float4& edgeColor)
 {
 	for (const TTriangle& trig : triangles)
 	{
 		if (!(trig.isFiniteElement ? meshEdges : faceEdges)) { continue; }
+		const Float4 color = (highlight && trig.itemID == highlightID) ? highlightColor : edgeColor;
 		for (Index i = 0; i < 3; i++)
 		{
 			if (trig.hiddenEdges & (1 << i)) { continue; }
 			LineVertex l0, l1;
 			for (Index k = 0; k < 3; k++) { l0.position[k] = trig.points[i][k]; l1.position[k] = trig.points[(i + 1) % 3][k]; }
-			SetFloat4(l0.color, EXUvis::white);
-			SetFloat4(l1.color, EXUvis::white);
+			SetFloat4(l0.color, color);
+			SetFloat4(l1.color, color);
+			SetItemID(l0.itemID, trig.itemID);
+			SetItemID(l1.itemID, trig.itemID);
 			lineScratch.push_back(l0);
 			lineScratch.push_back(l1);
 		}
 	}
 }
 
-void ModernBackend::AppendLines(const ResizableArray<GLLine>& lines)
+void ModernBackend::AppendLines(const ResizableArray<GLLine>& lines, float offsetZ)
 {
 	for (const GLLine& line : lines)
 	{
 		LineVertex l0, l1;
 		for (Index k = 0; k < 3; k++) { l0.position[k] = line.point1[k]; l1.position[k] = line.point2[k]; }
-		SetFloat4(l0.color, line.color1);
-		SetFloat4(l1.color, line.color2);
+		l0.position[2] += offsetZ;
+		l1.position[2] += offsetZ;
+		SetFloat4(l0.color, LineColor(line.itemID, line.color1));
+		SetFloat4(l1.color, LineColor(line.itemID, line.color2));
+		SetItemID(l0.itemID, line.itemID);
+		SetItemID(l1.itemID, line.itemID);
 		lineScratch.push_back(l0);
 		lineScratch.push_back(l1);
 	}
+}
+
+template<class TEmit>
+void ModernBackend::LayoutText(const char* text, float scale, TEmit&& emit)
+{
+	BitmapFont& font = service.glBackend.bitmapFont;
+	const float w = (float)font.characterWidth * scale;
+	const float h = (float)font.characterHeight * scale;
+	guint index = 0;
+	int column = 0;
+	float lineOffset = 0.f;
+	gchar c = font.GetUnicodeCharacterFromUTF8(text, index);
+	while (c != 0)
+	{
+		if (c == (gchar)'\n') { column = 0; lineOffset -= h; }
+		else
+		{
+			const guint iChar = ((guint)c >= font.characterOffset && (guint)c < font.nCharacters + font.characterOffset) ? (guint)c - font.characterOffset : 0;
+			const int col = (int)iChar % fontColumns;
+			const int row = (int)iChar / fontColumns;
+			//0.001 of the cell at both sides against the artifacts of the interpolation, as the legacy renderer does
+			const float u0 = ((float)col * fontCellWidth + 0.001f * fontCellWidth) / (float)fontAtlasWidth;
+			const float u1 = ((float)col * fontCellWidth + (float)font.characterWidth - 0.001f * fontCellWidth) / (float)fontAtlasWidth;
+			const float v0 = ((float)row * fontCellHeight) / (float)fontAtlasHeight;
+			const float v1 = ((float)(row + 1) * fontCellHeight) / (float)fontAtlasHeight;
+			emit((float)column * w, lineOffset, (float)column * w + w, lineOffset + h, u0, v0, u1, v1);
+			column++;
+		}
+		c = font.GetUnicodeCharacterFromUTF8(text, index);
+	}
+}
+
+void ModernBackend::AppendText(const char* text, const Float3& anchor, const Float3& offset, float scale, Float4 color, bool transparent, Index itemID)
+{
+	if (!transparent) //very dark colors are not visible on the background cell, as the legacy renderer brightens them
+	{
+		float avColor = 3.f * (color[0] + color[1] + color[2]);
+		if (avColor < 0.5f)
+		{
+			for (Index k = 0; k < 3; k++) { color[k] = EXUstd::Minimum(1.f, color[k] + 1.f - avColor); }
+		}
+	}
+	auto Quad = [&](float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, const Float4& c)
+	{
+		const float corners[6][4] = { {x0, y0, u0, v0}, {x1, y0, u1, v0}, {x1, y1, u1, v1}, {x0, y0, u0, v0}, {x1, y1, u1, v1}, {x0, y1, u0, v1} };
+		for (int i = 0; i < 6; i++)
+		{
+			TextVertex v;
+			for (Index k = 0; k < 3; k++) { v.anchor[k] = anchor[k]; v.offset[k] = offset[k]; }
+			v.offset[0] += corners[i][0];
+			v.offset[1] += corners[i][1];
+			v.uv[0] = corners[i][2];
+			v.uv[1] = corners[i][3];
+			SetFloat4(v.color, c);
+			SetItemID(v.itemID, itemID);
+			textScratch.push_back(v);
+		}
+	};
+	LayoutText(text, scale, [&](float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1)
+	{
+		if (transparent) { Quad(x0, y0, x1, y1, u0, v0, u1, v1, color); }
+		else
+		{
+			Quad(x0, y0, x1, y1, -1.f, -1.f, -1.f, -1.f, color); //the cell in the color, the glyph black on it
+			Quad(x0, y0, x1, y1, u0, v0, u1, v1, blackColor);
+		}
+	});
 }
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -869,7 +1287,7 @@ void ModernBackend::DrawTriangleScratch()
 	const size_t bytes = triangleScratch.size() * sizeof(MeshVertex);
 	triangleStream.Reserve(triangleStream.written + bytes, "triangles");
 	int offset = triangleStream.Write(triangleScratch.data(), bytes);
-	sg_apply_pipeline(meshPipeline);
+	sg_apply_pipeline(pipelines->mesh);
 	ApplyUniforms();
 	sg_bindings bindings{};
 	bindings.vertex_buffers[0] = triangleStream.buffer;
@@ -886,7 +1304,7 @@ void ModernBackend::DrawTexturedScratch()
 	const size_t bytes = texturedScratch.size() * sizeof(TexturedVertex);
 	texturedStream.Reserve(texturedStream.written + bytes, "textured-triangles");
 	int offset = texturedStream.Write(texturedScratch.data(), bytes);
-	sg_apply_pipeline(texturedPipeline);
+	sg_apply_pipeline(pipelines->textured);
 	for (const TexturedRange& range : texturedRanges)
 	{
 		const GpuTexture& gpuTexture = textures[range.textureID];
@@ -896,8 +1314,11 @@ void ModernBackend::DrawTexturedScratch()
 		bindings.vertex_buffers[0] = texturedStream.buffer;
 		bindings.vertex_buffer_offsets[0] = offset;
 		bindings.vertex_buffers[1] = identityInstance;
-		bindings.views[0] = gpuTexture.view;
-		bindings.samplers[0] = gpuTexture.sampler;
+		if (!idPass) //the ID shader has no texture
+		{
+			bindings.views[0] = gpuTexture.view;
+			bindings.samplers[0] = gpuTexture.sampler;
+		}
 		sg_apply_bindings(&bindings);
 		sg_draw(range.firstVertex, range.vertices, 1);
 	}
@@ -912,7 +1333,7 @@ void ModernBackend::DrawLineScratch(const Float4* colorOverride)
 	const size_t bytes = lineScratch.size() * sizeof(LineVertex);
 	lineStream.Reserve(lineStream.written + bytes, "lines");
 	int offset = lineStream.Write(lineScratch.data(), bytes);
-	sg_apply_pipeline(linePipeline);
+	sg_apply_pipeline(pipelines->line);
 	if (colorOverride != nullptr) { SetFloat4(fragmentUniforms.colorOverride, *colorOverride); }
 	ApplyUniforms();
 	fragmentUniforms.colorOverride[3] = -1.f;
@@ -923,6 +1344,24 @@ void ModernBackend::DrawLineScratch(const Float4* colorOverride)
 	sg_apply_bindings(&bindings);
 	sg_draw(0, (int)lineScratch.size(), 1);
 	lineScratch.clear();
+}
+
+void ModernBackend::DrawTextScratch()
+{
+	if (textScratch.empty()) { return; }
+	const size_t bytes = textScratch.size() * sizeof(TextVertex);
+	textStream.Reserve(textStream.written + bytes, "texts");
+	int offset = textStream.Write(textScratch.data(), bytes);
+	sg_apply_pipeline(pipelines->text);
+	ApplyUniforms();
+	sg_bindings bindings{};
+	bindings.vertex_buffers[0] = textStream.buffer;
+	bindings.vertex_buffer_offsets[0] = offset;
+	bindings.views[0] = fontView;
+	bindings.samplers[0] = fontSampler;
+	sg_apply_bindings(&bindings);
+	sg_draw(0, (int)textScratch.size(), 1);
+	textScratch.clear();
 }
 
 void ModernBackend::DrawBackground()
@@ -957,18 +1396,19 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 	const bool showMeshFaces = settingsView.scene.showMeshFaces;
 	const bool showFaceEdges = settingsView.scene.showFaceEdges;
 	const bool showMeshEdges = settingsView.scene.showMeshEdges;
-	//the 6-node triangles and quadratic lines as their split, made with the build or again if the settings changed
+	//the 6-node triangles and quadratic lines are drawn as their split, made with the build or again if the settings changed
 	EXUvis::SplitCurvedIfChanged(*data, *visSettings, showFaceEdges, showMeshEdges);
 
 	//the faces: the instances of every mesh, the spheres as instances of the sphere meshes, the triangles of the frame
 	if (showFaces || showMeshFaces)
 	{
 		fragmentUniforms.options[0] = settingsView.scene.facesTransparent ? visSettings->openGL.faceTransparencyGlobal : -1.f;
-		sg_apply_pipeline(meshPipeline);
+		sg_apply_pipeline(pipelines->mesh);
 		ApplyUniforms();
 		if (showFaces)
 		{
 			//the instances grouped by mesh, in the order of the first instance of each mesh: one draw per mesh
+			fillEdges = false;
 			GroupInstances(*data);
 			for (const InstanceGroup& group : instanceGroups)
 			{
@@ -1008,7 +1448,8 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 				{
 					MeshVertex v;
 					for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
-					SetFloat4(v.color, trig.colors[i]);
+					SetFloat4(v.color, FaceColor(trig.itemID, trig.colors[i]));
+					SetItemID(v.itemID, trig.itemID);
 					triangleScratch.push_back(v);
 				}
 				continue;
@@ -1021,9 +1462,10 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 			{
 				TexturedVertex v;
 				for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
-				SetFloat4(v.color, trig.colors[i]);
+				SetFloat4(v.color, FaceColor(trig.itemID, trig.colors[i]));
 				v.uv[0] = trig.textureCoordinates[i][0];
 				v.uv[1] = trig.textureCoordinates[i][1];
+				SetItemID(v.itemID, trig.itemID);
 				texturedScratch.push_back(v);
 			}
 			texturedRanges.back().vertices += 3;
@@ -1039,14 +1481,17 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 		Index r = EXUvis::SphereResolution(sphere, *visSettings);
 		if (showFaces && r >= 1 && sphere.radius > 0.f) { continue; }
 		const float d = visSettings->general.pointSize;
+		const Float4 color = LineColor(sphere.itemID, sphere.color);
 		for (Index axis = 0; axis < 3; axis++)
 		{
 			LineVertex l0, l1;
 			for (Index k = 0; k < 3; k++) { l0.position[k] = sphere.point[k]; l1.position[k] = sphere.point[k]; }
 			l0.position[axis] += d;
 			l1.position[axis] -= d;
-			SetFloat4(l0.color, sphere.color);
-			SetFloat4(l1.color, sphere.color);
+			SetFloat4(l0.color, color);
+			SetFloat4(l1.color, color);
+			SetItemID(l0.itemID, sphere.itemID);
+			SetItemID(l1.itemID, sphere.itemID);
 			lineScratch.push_back(l0);
 			lineScratch.push_back(l1);
 		}
@@ -1055,6 +1500,7 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 	{
 		float nSeg = (float)circle.numberOfSegments;
 		if (nSeg == 0.f) { nSeg = (float)visSettings->general.circleTiling; }
+		const Float4 color = LineColor(circle.itemID, circle.color);
 		LineVertex last{};
 		bool hasLast = false;
 		for (float phi = 0; phi <= 2.f * EXUstd::pi_f + 1e-5; phi += 2.f * EXUstd::pi_f / nSeg)
@@ -1063,7 +1509,8 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 			v.position[0] = circle.point[0] + circle.radius * sinf(phi);
 			v.position[1] = circle.point[1] + circle.radius * cosf(phi);
 			v.position[2] = circle.point[2];
-			SetFloat4(v.color, circle.color);
+			SetFloat4(v.color, color);
+			SetItemID(v.itemID, circle.itemID);
 			if (hasLast) { lineScratch.push_back(last); lineScratch.push_back(v); }
 			last = v;
 			hasLast = true;
@@ -1082,28 +1529,176 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 		const Float4& edgeColor = visSettings->openGL.faceEdgesColor;
 		if (showFaceEdges && !data->glInstances.empty())
 		{
-			sg_apply_pipeline(linePipeline);
-			SetFloat4(fragmentUniforms.colorOverride, edgeColor);
+			sg_apply_pipeline(pipelines->line);
+			if (!highlight) { SetFloat4(fragmentUniforms.colorOverride, edgeColor); } //else the colors of the instances
 			ApplyUniforms();
 			fragmentUniforms.colorOverride[3] = -1.f;
+			fillEdges = true;
 			GroupInstances(*data);
+			fillEdges = false;
 			for (const InstanceGroup& group : instanceGroups)
 			{
 				const GpuMesh& gpuMesh = GpuMeshOf(*group.first);
 				DrawInstances(gpuMesh, true, group.instances);
 			}
 		}
-		AppendEdges(data->glTriangles, showFaceEdges, showMeshEdges);
-		AppendEdges(data->glTexturedTriangles, showFaceEdges, showMeshEdges);
+		AppendEdges(data->glTriangles, showFaceEdges, showMeshEdges, edgeColor);
+		AppendEdges(data->glTexturedTriangles, showFaceEdges, showMeshEdges, edgeColor);
 		if (showFaceEdges) { AppendLines(data->triangles6FaceEdges); }
 		if (showMeshEdges) { AppendLines(data->triangles6MeshEdges); }
-		DrawLineScratch(&edgeColor);
+		DrawLineScratch(nullptr);
+	}
+
+	DrawSystemTexts(viewID, data);
+}
+
+//! the texts of a system as LegacyGLBackend::RenderGraphicsDataText draws them: facing the viewer at the point of
+//! the item, in the size of the font pixels at the zoom of the view, moved by the offsets in characters and, in front
+//! of everything in an orthographic view, by general.textOffsetFactor or openGL.zMaxSceneFactor of the scene size
+void ModernBackend::DrawSystemTexts(Index viewID, GraphicsData* data)
+{
+	if (data->glTexts.NumberOfItems() == 0) { return; }
+	RenderState* state = renderViews.State(viewID);
+	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
+	const BitmapFont& font = service.glBackend.bitmapFont;
+	const float textHeight = settingsView.window.globalFontSize;
+	const float displayScaling = state->displayScaling;
+	const float windowHeight = (float)EXUstd::Maximum(1, state->currentWindowSize[1]);
+	float offsetZ = visSettings->general.textOffsetFactor;
+	if (visSettings->general.textAlwaysInFront && settingsView.camera.perspective == 0) { offsetZ = visSettings->openGL.zMaxSceneFactor; }
+	const bool transparent = !visSettings->general.textHasBackground;
+	for (const GLText& text : data->glTexts)
+	{
+		const float fontSize = text.fontSize ? text.fontSize * displayScaling : textHeight * displayScaling;
+		const float scale = 2.f * fontSize * state->zoom / (windowHeight * (float)font.fontSize);
+		Float3 offset({ scale * (float)font.characterWidth * text.offsetX, scale * (float)font.characterHeight * text.offsetY, state->maxSceneSize * offsetZ });
+		AppendText(data->TextOf(text), text.point, offset, scale, LineColor(text.itemID, text.color), transparent, text.itemID);
+	}
+	DrawTextScratch();
+}
+
+//! the systems of the view with the sensor traces, in the pass begun by the caller; the uniforms of the camera and
+//! the lights are set, the highlight and the clipping are taken here
+void ModernBackend::DrawScene(Index viewID)
+{
+	if (graphicsDataList == nullptr) { return; }
+	SetHighlight();
+	SetClipping(viewID);
+	GraphicsDataListReadGuard readGuard(graphicsDataList);
+	//the sensor traces, as the legacy renderer draws them before the scene
+	if (visSettings->sensors.traces.showPositionTrace || visSettings->sensors.traces.showVectors || visSettings->sensors.traces.showTriads)
+	{
+		OverlayBuilder::SensorTraceLines(basicVisualizationSystemContainer, *visSettings, traceLines, viewID);
+		AppendLines(traceLines);
+		DrawLineScratch(nullptr);
+	}
+	for (Index system = 0; system < graphicsDataList->NumberOfItems(); system++)
+	{
+		if (SystemHiddenInView(viewID, system, *visSettings)) { continue; }
+		DrawSystem(viewID, (*graphicsDataList)[system]);
+	}
+	fragmentUniforms.options[2] = 0.f; //the static overlay is not clipped
+}
+
+//! as LegacyGLBackend::RenderStaticOverlay draws it: in the orthographic frame of the view, the texts in front of
+//! everything, the lines and the triangles moved to the front by offsetZ except the world basis and the bounding box
+//! (itemIDstaticObjectWithoutZoff), the triangles of the arrows (itemIDstaticObjectShaded and below) lit by the one
+//! light of the legacy overlay, the others unlit
+void ModernBackend::DrawStaticOverlay(Index viewID, int width, int height, float ratio, float zoom)
+{
+	RenderState* state = renderViews.State(viewID);
+	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
+	const bool colorBar = visSettings->contour.advanced.showColorBar && (visSettings->contour.outputVariable != OutputVariableType::_None
+		|| OverlayBuilder::ItemColorBarData(basicVisualizationSystemContainer, *visSettings));
+	if (!(settingsView.window.showComputationInfo || settingsView.window.showMouseCoordinates || settingsView.window.showRenderStateInfo
+		|| colorBar || settingsView.scene.drawCoordinateSystem)) { return; }
+	OverlayBuilder::GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, *visSettings, graphicsDataStatic,
+		renderViews.View(viewID).input, service.selection, true);
+	if (graphicsDataList && graphicsDataList->NumberOfItems() > 1 && visSettings->contour.advanced.showColorBar
+		&& visSettings->contour.outputVariable != OutputVariableType::_None)
+	{
+		service.ShowMessage("WARNING: contour plot color bar only works for one single MainSystem (mbs)");
+	}
+
+	const float zFactor = visSettings->openGL.zMaxSceneFactor;
+	const float maxSize = state->maxSceneSize;
+	Ortho(-ratio * zoom, ratio * zoom, -zoom, zoom, -zFactor * 2.f * maxSize, zFactor * 2.f * maxSize, vertexUniforms.projection);
+	Identity(vertexUniforms.modelView);
+	const float offsetZ = 0.95f * zFactor * 2.f * maxSize; //the lines and triangles in front of the scene
+	const float offsetZrelative = 0.95f * zFactor * 2.f;   //the texts, relative to the scene size
+
+	//the texts
+	const BitmapFont& font = service.glBackend.bitmapFont;
+	const float windowHeight = (float)EXUstd::Maximum(1, height);
+	for (const GLText& text : graphicsDataStatic.glTexts)
+	{
+		const float fontSize = text.fontSize ? text.fontSize * state->displayScaling : settingsView.window.globalFontSize * state->displayScaling;
+		const float scale = 2.f * fontSize * zoom / (windowHeight * (float)font.fontSize);
+		Float3 offset({ scale * (float)font.characterWidth * text.offsetX, scale * (float)font.characterHeight * text.offsetY, maxSize * offsetZrelative });
+		AppendText(graphicsDataStatic.TextOf(text), text.point, offset, scale, text.color, true, 0);
+	}
+	DrawTextScratch();
+
+	//the lines
+	for (const GLLine& line : graphicsDataStatic.glLines)
+	{
+		LineVertex l0, l1;
+		for (Index k = 0; k < 3; k++) { l0.position[k] = line.point1[k]; l1.position[k] = line.point2[k]; }
+		l0.position[2] += offsetZ;
+		l1.position[2] += offsetZ;
+		SetFloat4(l0.color, line.color1);
+		SetFloat4(l1.color, line.color2);
+		l0.itemID[0] = l0.itemID[1] = l1.itemID[0] = l1.itemID[1] = 0.f;
+		lineScratch.push_back(l0);
+		lineScratch.push_back(l1);
+	}
+	DrawLineScratch(nullptr);
+
+	//the triangles: the light of the legacy overlay, from the viewer, with the material of the legacy overlay
+	FragmentUniforms& u = fragmentUniforms;
+	const float lightPosition[4] = { 0.f, 0.f, -10.f, 0.f };
+	for (Index k = 0; k < 4; k++) { u.lightPosition[0][k] = lightPosition[k]; }
+	u.lightParams[0][0] = 0.9f; u.lightParams[0][1] = 0.5f; u.lightParams[0][2] = 1.f;
+	u.lightAttenuation[0][0] = 1.f; u.lightAttenuation[0][1] = 0.f; u.lightAttenuation[0][2] = 0.f;
+	for (Index lightID = 1; lightID < MAX_LIGHTS_GLFW; lightID++) { u.lightParams[lightID][2] = 0.f; }
+	u.materialSpecular[0] = u.materialSpecular[1] = u.materialSpecular[2] = 0.7f;
+	u.materialSpecular[3] = 32.f;
+	u.flags[1] = 1.f; //two-sided
+	u.flags[2] = 1.f; //local viewer
+	const bool lighting = visSettings->openGL.advanced.enableLighting;
+	for (int group = 0; group < 3; group++) //the unshaded ones in front, the shaded arrows in front, the shaded ones at their depth
+	{
+		for (const GLTriangle& trig : graphicsDataStatic.glTriangles)
+		{
+			const bool shaded = trig.itemID <= itemIDstaticObjectShaded;
+			const bool withOffset = trig.itemID != itemIDstaticObjectWithoutZoff;
+			const int trigGroup = !shaded ? 0 : (withOffset ? 1 : 2);
+			if (trigGroup != group) { continue; }
+			for (Index i = 0; i < 3; i++)
+			{
+				MeshVertex v;
+				for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
+				if (withOffset) { v.position[2] += offsetZ; }
+				SetFloat4(v.color, trig.colors[i]);
+				v.itemID[0] = v.itemID[1] = 0.f;
+				triangleScratch.push_back(v);
+			}
+		}
+		u.flags[0] = (lighting && group > 0) ? 1.f : 0.f;
+		DrawTriangleScratch();
 	}
 }
 
-//! the frame of a view: the sokol pass with the scene, then the legacy drawing of the static overlay - the texts,
-//! the coordinate system, the color bar - after the hand-over; the pixel overlays are drawn by the service after
-//! this call, as for the legacy backend
+void ModernBackend::PrepareContextState(bool smoothLines)
+{
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL); //the legacy state the pass needs (ModernGL.h)
+	glDisable(GL_ALPHA_TEST);
+	glDisable(GL_COLOR_LOGIC_OP);
+	if (smoothLines) { glEnable(GL_LINE_SMOOTH); } else { glDisable(GL_LINE_SMOOTH); }
+}
+
+//! the frame of a view: one sokol pass with the scene and the static overlay; the pixel overlays are drawn by the
+//! service through DrawOverlay after this call
 void ModernBackend::RenderView(Index viewID, int width, int height)
 {
 	RenderState* state = renderViews.State(viewID);
@@ -1120,18 +1715,17 @@ void ModernBackend::RenderView(Index viewID, int width, int height)
 	vertexUniforms.viewportInfo[1] = (float)height;
 	vertexUniforms.viewportInfo[2] = vertexUniforms.viewportInfo[3] = 0.f;
 	SetLights(viewID, vertexUniforms.modelView);
+	pipelines = &framePipelines;
+	idPass = false;
 
 	//the state of the legacy renderer before the pass; the line width of the GL backend is that of the context, which
 	//sokol does not set (a width in pixels needs lines drawn as quads, for the D3D11 and Metal backends)
 	glViewport(0, 0, width, height);
 	glLineWidth(visSettings->openGL.lineWidth);
-	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL); //the legacy state the pass needs (ModernGL.h)
-	glDisable(GL_ALPHA_TEST);
-	glDisable(GL_COLOR_LOGIC_OP);
-	if (visSettings->openGL.advanced.lineSmooth) { glEnable(GL_LINE_SMOOTH); } else { glDisable(GL_LINE_SMOOTH); }
+	PrepareContextState(visSettings->openGL.advanced.lineSmooth);
 
 	ModernGL::BeginSokolPass();
-	instanceStream.written = triangleStream.written = texturedStream.written = lineStream.written = backgroundStream.written = 0;
+	instanceStream.written = triangleStream.written = texturedStream.written = lineStream.written = textStream.written = backgroundStream.written = 0;
 	sg_pass pass{};
 	const Float4& bg = visSettings->general.backgroundColor;
 	pass.action.colors[0].load_action = SG_LOADACTION_CLEAR;
@@ -1147,34 +1741,235 @@ void ModernBackend::RenderView(Index viewID, int width, int height)
 	pass.swapchain.gl.framebuffer = 0;
 	sg_begin_pass(&pass);
 	DrawBackground();
-
-	if (graphicsDataList)
-	{
-		GraphicsDataListReadGuard readGuard(graphicsDataList);
-		//the sensor traces, as the legacy renderer draws them before the scene
-		if (visSettings->sensors.traces.showPositionTrace || visSettings->sensors.traces.showVectors || visSettings->sensors.traces.showTriads)
-		{
-			OverlayBuilder::SensorTraceLines(basicVisualizationSystemContainer, *visSettings, traceLines, viewID);
-			AppendLines(traceLines);
-			DrawLineScratch(nullptr);
-		}
-		for (Index system = 0; system < graphicsDataList->NumberOfItems(); system++)
-		{
-			if (SystemHiddenInView(viewID, system, *visSettings)) { continue; }
-			DrawSystem(viewID, (*graphicsDataList)[system]);
-		}
-	}
+	DrawScene(viewID);
+	DrawStaticOverlay(viewID, width, height, ratio, zoom);
 	sg_end_pass();
 	sg_commit();
 	ModernGL::EndSokolPass();
 
-	//the static overlay by the legacy drawing, in the state it expects after Render3Dobjects
+	//the legacy state the service expects after a frame
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glDepthMask(GL_TRUE);
 	glFrontFace(GL_CCW);
-	service.glBackend.RenderStaticOverlay(viewID, width, height);
+}
+
+//! the pixel overlay as LegacyGLBackend::DrawOverlay draws it: the items in their order over the frame, without
+//! depth test, in pixels from the bottom left; the lines in runs of one width, the texts from the font atlas
+void ModernBackend::DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines)
+{
+	if (!initialized || overlay.items.empty() || width <= 0 || height <= 0) { return; }
+	overlayScratch.clear();
+	overlayBatches.clear();
+	auto Batch = [this](bool lines, sg_view view, sg_sampler sampler, float lineWidth) -> OverlayBatch&
+	{
+		if (!overlayBatches.empty())
+		{
+			OverlayBatch& last = overlayBatches.back();
+			if (last.lines == lines && last.view.id == view.id && last.sampler.id == sampler.id && last.width == lineWidth) { return last; }
+		}
+		overlayBatches.push_back({ lines, view, sampler, lineWidth, (int)overlayScratch.size(), 0 });
+		return overlayBatches.back();
+	};
+	auto Push = [this](OverlayBatch& batch, float x, float y, float u, float v, const Float4& c)
+	{
+		OverlayVertex o;
+		o.position[0] = x; o.position[1] = y; o.uv[0] = u; o.uv[1] = v;
+		SetFloat4(o.color, c);
+		overlayScratch.push_back(o);
+		batch.count++;
+	};
+	//a quad from its four corners counter-clockwise, with the texture coordinates of the corners
+	auto Quad = [&Push](OverlayBatch& batch, const float corners[4][2], const float uv[4][2], const Float4& c)
+	{
+		const int order[6] = { 0, 1, 2, 0, 2, 3 };
+		for (int i = 0; i < 6; i++) { Push(batch, corners[order[i]][0], corners[order[i]][1], uv[order[i]][0], uv[order[i]][1], c); }
+	};
+	const float noUV[4][2] = { {-1.f, -1.f}, {-1.f, -1.f}, {-1.f, -1.f}, {-1.f, -1.f} };
+	const BitmapFont& font = service.glBackend.bitmapFont;
+	for (const OverlayItem& item : overlay.items)
+	{
+		const Float4& c = item.color;
+		if (item.type == OverlayItemType::Line)
+		{
+			OverlayBatch& batch = Batch(true, fontView, fontSampler, item.width);
+			Push(batch, item.p0[0], item.p0[1], -1.f, -1.f, c);
+			Push(batch, item.p1[0], item.p1[1], -1.f, -1.f, c);
+		}
+		else if (item.type == OverlayItemType::Rectangle)
+		{
+			const float corners[4][2] = { {item.p0[0], item.p0[1]}, {item.p1[0], item.p0[1]}, {item.p1[0], item.p1[1]}, {item.p0[0], item.p1[1]} };
+			Quad(Batch(false, fontView, fontSampler, 0.f), corners, noUV, c);
+		}
+		else if (item.type == OverlayItemType::Image) //of the TextureStore, with its bottom row at p0
+		{
+			const Index id = item.textureID;
+			if (id < 0 || id >= (Index)textures.size() || !textures[id].valid) { continue; }
+			const float corners[4][2] = { {item.p0[0], item.p0[1]}, {item.p1[0], item.p0[1]}, {item.p1[0], item.p1[1]}, {item.p0[0], item.p1[1]} };
+			const float uv[4][2] = { {0.f, 0.f}, {1.f, 0.f}, {1.f, 1.f}, {0.f, 1.f} };
+			Quad(Batch(false, textures[id].view, textures[id].sampler, 0.f), corners, uv, c);
+		}
+		else //a text from the bottom left of its first character cell; a vertical one turned by 90 degrees about p0, reading upwards
+		{
+			OverlayBatch& batch = Batch(false, fontView, fontSampler, 0.f);
+			const float scale = item.width / (float)font.fontSize;
+			const bool vertical = item.vertical;
+			LayoutText(item.text.c_str(), scale, [&](float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1)
+			{
+				const float local[4][2] = { {x0, y0}, {x1, y0}, {x1, y1}, {x0, y1} };
+				float corners[4][2];
+				for (int i = 0; i < 4; i++)
+				{
+					corners[i][0] = item.p0[0] + (vertical ? -local[i][1] : local[i][0]);
+					corners[i][1] = item.p0[1] + (vertical ? local[i][0] : local[i][1]);
+				}
+				const float uv[4][2] = { {u0, v0}, {u1, v0}, {u1, v1}, {u0, v1} };
+				Quad(batch, corners, uv, c);
+			});
+		}
+	}
+	if (overlayScratch.empty()) { return; }
+
+	PrepareContextState(smoothLines);
+	ModernGL::BeginSokolPass();
+	overlayStream.written = 0;
+	const size_t bytes = overlayScratch.size() * sizeof(OverlayVertex);
+	overlayStream.Reserve(bytes, "overlay");
+	int offset = overlayStream.Write(overlayScratch.data(), bytes);
+	sg_pass pass{};
+	pass.action.colors[0].load_action = SG_LOADACTION_LOAD; //over the frame
+	pass.action.depth.load_action = SG_LOADACTION_LOAD;
+	pass.action.stencil.load_action = SG_LOADACTION_LOAD;
+	pass.swapchain.width = width;
+	pass.swapchain.height = height;
+	pass.swapchain.sample_count = sampleCount;
+	pass.swapchain.color_format = SG_PIXELFORMAT_RGBA8;
+	pass.swapchain.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
+	pass.swapchain.gl.framebuffer = 0;
+	sg_begin_pass(&pass);
+	Ortho(0.f, (float)width, 0.f, (float)height, -1.f, 1.f, vertexUniforms.projection); //y up, as the primitives
+	Identity(vertexUniforms.modelView);
+	sg_range vertexRange = SG_RANGE(vertexUniforms);
+	for (const OverlayBatch& batch : overlayBatches)
+	{
+		if (batch.count == 0) { continue; }
+		sg_apply_pipeline(batch.lines ? overlayLinePipeline : overlayPipeline);
+		sg_apply_uniforms(0, &vertexRange);
+		if (batch.lines) { glLineWidth(batch.width); }
+		sg_bindings bindings{};
+		bindings.vertex_buffers[0] = overlayStream.buffer;
+		bindings.vertex_buffer_offsets[0] = offset;
+		bindings.views[0] = batch.view;
+		bindings.samplers[0] = batch.sampler;
+		sg_apply_bindings(&bindings);
+		sg_draw(batch.first, batch.count, 1);
+	}
+	sg_end_pass();
+	sg_commit();
+	ModernGL::EndSokolPass();
+}
+
+//! the selection by the ID target: the scene drawn once more into an offscreen target that holds per pixel the
+//! itemID and the depth of the nearest primitive, then the pixels around the mouse read back through a framebuffer
+//! object of the context (sokol has no read-back); the pixel nearest to the mouse with an item of the types asked
+//! for wins, as the legacy GL_SELECT in its area of 3 pixels
+void ModernBackend::SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth)
+{
+	itemID = 0;
+	zDepth = 0.f;
+	if (!initialized || !renderViews.IsValidWindow(viewID)) { return; }
+	service.MakeContextCurrent(viewID);
+	GLFWwindow* window = renderViews.GetWindow(viewID);
+	RenderState* state = renderViews.State(viewID);
+	int width, height;
+	glfwGetFramebufferSize(window, &width, &height);
+	if (width <= 0 || height <= 0) { return; }
+	state->currentWindowSize[0] = width;
+	state->currentWindowSize[1] = height;
+	service.SetRenderStateScreenSize(viewID, width, height);
+	const float ratio = width / (float)height;
+
+	EnsureIdTarget(width, height);
+	ComputeProjection(viewID, ratio, state->zoom, vertexUniforms.projection);
+	ComputeModelView(viewID, vertexUniforms.modelView);
+	vertexUniforms.viewportInfo[0] = (float)width;
+	vertexUniforms.viewportInfo[1] = (float)height;
+	SetLights(viewID, vertexUniforms.modelView);
+	pipelines = &idPipelines;
+	idPass = true;
+
+	glLineWidth(1.f);
+	PrepareContextState(false);
+	ModernGL::BeginSokolPass();
+	instanceStream.written = triangleStream.written = texturedStream.written = lineStream.written = textStream.written = 0;
+	sg_pass pass{};
+	pass.action.colors[0].load_action = SG_LOADACTION_CLEAR;
+	pass.action.colors[0].clear_value = { 0.f, 0.f, 0.f, 0.f };
+	pass.action.depth.load_action = SG_LOADACTION_CLEAR;
+	pass.action.depth.clear_value = 1.f;
+	pass.action.stencil.load_action = SG_LOADACTION_CLEAR;
+	pass.attachments.colors[0] = idTarget.colorView;
+	pass.attachments.depth_stencil = idTarget.depthView;
+	pass.label = "id-pass";
+	sg_begin_pass(&pass);
+	DrawScene(viewID);
+	sg_end_pass();
+	sg_commit();
+	pipelines = &framePipelines;
+	idPass = false;
+
+	//the pixels around the mouse: the area of the legacy selection
+	const int radius = 2;
+	const int x0 = EXUstd::Maximum(0, (int)mouseX - radius);
+	const int y0 = EXUstd::Maximum(0, height - (int)mouseY - radius);
+	const int x1 = EXUstd::Minimum(width - 1, (int)mouseX + radius);
+	const int y1 = EXUstd::Minimum(height - 1, height - (int)mouseY + radius);
+	const int nx = x1 - x0 + 1, ny = y1 - y0 + 1;
+	std::vector<unsigned int> pixels;
+	if (nx > 0 && ny > 0)
+	{
+		pixels.resize((size_t)nx * ny * 4, 0u);
+		sg_gl_image_info info = sg_gl_query_image_info(idTarget.color);
+		ModernGL::Functions& gl = ModernGL::GL();
+		GLuint framebuffer = 0;
+		gl.GenFramebuffers(1, &framebuffer);
+		gl.BindFramebuffer(GL_READ_FRAMEBUFFER, framebuffer);
+		gl.FramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, info.tex[info.active_slot], 0);
+		glPixelStorei(GL_PACK_ALIGNMENT, 4);
+		glReadPixels(x0, y0, nx, ny, GL_RGBA_INTEGER, GL_UNSIGNED_INT, pixels.data());
+		gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+		gl.DeleteFramebuffers(1, &framebuffer);
+	}
+	ModernGL::EndSokolPass();
+	ModernGL::DrainErrors();
+
+	//the nearest pixel to the mouse with an item of the types asked for
+	const int centerX = (int)mouseX - x0, centerY = (height - (int)mouseY) - y0;
+	int bestDistance = -1;
+	for (int iy = 0; iy < ny; iy++)
+	{
+		for (int ix = 0; ix < nx; ix++)
+		{
+			const unsigned int* pixel = &pixels[((size_t)iy * nx + ix) * 4];
+			if (pixel[0] == 0u) { continue; }
+			const int distance = (ix - centerX) * (ix - centerX) + (iy - centerY) * (iy - centerY);
+			if (bestDistance >= 0 && distance >= bestDistance) { continue; }
+			const Index candidate = (Index)pixel[0];
+			Index index, mbsNumber;
+			ItemType type;
+			ItemID2IndexType(candidate, index, type, mbsNumber);
+			Index typeIndex = (Index)type;
+			typeIndex = typeIndex == 0 ? 0 : 1 << (typeIndex - 1); //the binary flags of the setting
+			if (!EXUstd::IsOfTypeAndNotNone(visSettings->interactive.advanced.selectionLeftMouseItemTypes, typeIndex)) { continue; }
+			bestDistance = distance;
+			itemID = candidate;
+			unsigned int depthBits = pixel[1];
+			float depth;
+			memcpy(&depth, &depthBits, sizeof(float));
+			zDepth = depth;
+		}
+	}
 }
 
 #endif //USE_GLFW_GRAPHICS && EXUDYN_MODERN_RENDERER

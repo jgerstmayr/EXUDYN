@@ -221,7 +221,7 @@ void RendererService::RenderScopes(Index viewID, int width, int height)
 		ShowMessage(overlayGraphics.message, 30.);
 		PrintDelayed(overlayGraphics.message);
 	}
-	glBackend.DrawOverlay(width, height, overlayGraphics, visSettings->openGL.advanced.lineSmooth);
+	OverlayBackend(viewID).DrawOverlay(width, height, overlayGraphics, visSettings->openGL.advanced.lineSmooth);
 }
 
 //! true, if an icon is pressed (shown as pressed in the bar)
@@ -765,7 +765,7 @@ void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, i
 	if (bar.visible <= 0.f && !drawRegion) { return; }
 	bool control = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
 	IconBarBuild(viewID, width, height, (float)x, (float)y, hover, choiceAt, control, overlayGraphics);
-	glBackend.DrawOverlay(width, height, overlayGraphics, false);
+	OverlayBackend(viewID).DrawOverlay(width, height, overlayGraphics, false);
 }
 
 //! the icon bar as pixel primitives, y up from the bottom left (#4182): the bar at the right border with its icons
@@ -1166,7 +1166,7 @@ void RendererService::DrawControls(GLFWwindow* window, Index viewID, int width, 
 	if (basicVisualizationSystemContainer == nullptr || width <= 0 || height <= 0) { return; }
 	RendererControls::BuildControls(basicVisualizationSystemContainer->GetRendererControls(), viewID, width, height,
 		visSettings->interactive.controls.offset, GetFontScaling(viewID), glBackend.bitmapFont, overlayGraphics);
-	glBackend.DrawOverlay(width, height, overlayGraphics, false);
+	OverlayBackend(viewID).DrawOverlay(width, height, overlayGraphics, false);
 }
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

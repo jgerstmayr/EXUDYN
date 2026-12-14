@@ -469,6 +469,7 @@ public:
 	
 	//! function to evaluate selection of items
 	void MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth);
+	void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth) override { MouseSelectOpenGL(viewID, mouseX, mouseY, itemID, zDepth); }
 
 	//! set background for scene (gradient background)
 	void AddGradientBackground(float zoom, float ratio);
@@ -596,7 +597,7 @@ public:
 	}
 	//! draw an overlay over everything in pixels of the window, y up from its bottom left corner (#4182): the rectangles,
 	//! the lines (smoothed if smoothLines), the texts of the bitmap font and the images of the TextureStore
-	void DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines);
+	void DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines) override;
 	//! upload the textures of the TextureStore that changed since the last frame; in the render thread (#3032)
 	void UpdateSceneTextures();
 	//! delete the OpenGL textures of the TextureStore, when the renderer stops
@@ -806,6 +807,18 @@ public:
 
 	//! true while the modern renderer draws the views of this run
 	bool ModernRendererActive() const { return modernRendererActive; }
+	//! the backend of the real-time views of this run: the modern renderer while it is active, else the legacy renderer
+	RenderBackend& RealtimeBackend() { return modernRendererActive ? *modernBackend : static_cast<RenderBackend&>(glBackend); }
+	//! the backend that draws the pixel overlays of a view: the legacy renderer for a raytraced view, else RealtimeBackend
+	RenderBackend& OverlayBackend(Index viewID);
+	//! ask the next frame of a view to select the item at the pixel (x, y) from the top left of the window, as a click
+	//! does (MouseSelect; the result in the render state); false if the renderer does not run
+	bool RequestSelection(Index viewID, Index x, Index y)
+	{
+		if (!IsGlfwInitAndRendererActive() || basicVisualizationSystemContainer == nullptr) { return false; }
+		basicVisualizationSystemContainer->SetSelectRequest(viewID, x, y);
+		return true;
+	}
 	//! the meshes the modern renderer holds buffers of, for tests; 0 without it
 	Index NumberOfModernMeshes();
 	//! make the context of a view current: its own, or with the modern renderer the one of the main window on the

@@ -19,7 +19,9 @@ were weighed are in the sources (2026-12-13):
 | section 10 | decisions of the maintainer | - |
 | M0 | built (RG28.1, 2026-12-14): what is built is `docs/dev/internals/renderer.md` section 12; the X11 glue is compiled, not run; Wayland is untested | - |
 | M1 | built (RG28.2, 2026-12-14): `ModernBackend`, `useModern` with the fallback below GL 4.1, the views 1-3 without a context of their own; the static overlay and the pixel overlays stay legacy until M3 | - |
-| M2 | built (RG28.3, 2026-12-14): the primitive arrays, textures, contour colors, edges, `facesTransparent` as the alpha cap; lines 1 px wide through `glLineWidth` (quads come with M8); no highlight, clipping, shadows, depth sorting or normals (M4, M5) | - |
+| M2 | built (RG28.3, 2026-12-14): the primitive arrays, textures, contour colors, edges, `facesTransparent` as the alpha cap; lines 1 px wide through `glLineWidth` (quads come with M8); no shadows, depth sorting or normals (M5) | - |
+| M3 | built (RG28.4, 2026-12-14): the texts from an atlas of the bitmap font, the static overlay in the pass of the frame, the pixel overlays through `RenderBackend::DrawOverlay`; the line text (`general.useBitmapText = False`) is not drawn | - |
+| M4 | built (RG28.5, 2026-12-14): the ID target (RGBA32UI, the depth as float bits) read back around the mouse through a framebuffer object, `RenderBackend::SelectItem`; the highlight on the CPU; the clipping plane in the fragment shaders; `exudyn.special.renderer.SelectAt` for tests | - |
 
 **Priority.** A sustainable, stable renderer at parity with today's comes first; the quality features of the first
 evaluation (section 8) come after parity and never at the cost of stability.

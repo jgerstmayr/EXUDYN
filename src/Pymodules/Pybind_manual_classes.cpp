@@ -964,6 +964,14 @@ void Init_Pybind_manual_classes(py::module& m) {
 			return py::dict();
 #endif
 			}, "the self-test of the modern renderer's first step; returns a dict")
+		.def("SelectAt", [](const PySpecialRenderer&, Index x, Index y, Index viewID) {
+#ifdef USE_GLFW_GRAPHICS
+			if (!rendererService.RequestSelection(viewID, x, y)) { PyError("SelectAt: the renderer must run"); }
+#else
+			PyError("SelectAt: this build has no renderer");
+#endif
+			}, "select the item at the pixel of the window at the next frame, as a click does; the result in renderer.GetState()",
+			py::arg("x"), py::arg("y"), py::arg("viewID") = 0)
 		.def("__repr__", [](const PySpecialRenderer& item) {
 		return STDstring(EXUstd::ToString(item));
 			}, "return the string representation of SpecialRenderer class")

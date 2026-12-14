@@ -1,0 +1,15 @@
+{
+  "number": 4190,
+  "title": "Modern renderer M3: texts, overlays and sensor traces",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The bitmap font as an atlas texture, OverlayGraphics (static overlay, scopes, controls, icon bar) in pixel coordinates, the sensor traces. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.4.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 23:48",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The modern renderer draws the texts from an atlas of the bitmap font, the static overlay (computation info, coordinate system, color bar) and the pixel overlays (scopes, controls, icon bar) itself; the line text of general.useBitmapText=False is not drawn by it",
+  "resolvedInVersion": "1.14.431"
+}
