@@ -78,9 +78,9 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         self.metaData = {'source':'unknown', 'units':'SI'} # a dictionary with metaData that is used in load/save and can be used by the user for adding additional information (textual description, mesh, geometry, etc.); source contains information on where the mesh has been generated; materials those of SetMaterial
         self.nodes = {}                 # {'Position':np.array([[x0,y0,z0],...]), 'RigidBodyRxyz':np.array([[x0,y0,z0,alpha0,beta0,gamma0],...]),  },...]                     #dictionary of different node lists
         self.elements = []              # [{'Name':'identifier', 'Tet4':np.array([[n0,n1,n2,n3],...]), 'Hex8':np.array([[n0,...,n7],...]),  },...]        #there may be several element sets
-        self.massMatrix = None          # scipy csr_matrix
-        self.stiffnessMatrix = None     # scipy csr_matrix
-        self.surface = []               # [{'Name':'identifier', 'Trigs':np.array([[n0,n1,n2],...]), 'Quads':np.array([[n0,...,n3],...]),  },...]           #surface with faces
+        self.massMatrix = None          # scipy csr_matrix; a new one clears modeBasis, eigenValues and postProcessingModes
+        self.stiffnessMatrix = None     # scipy csr_matrix; a new one clears modeBasis, eigenValues and postProcessingModes
+        self.surface = []             # [{'Name':'identifier', 'Trigs':np.array([[n0,n1,n2],...]), 'Quads':np.array([[n0,...,n3],...]),  },...]           #surface with faces
         self.nodeSets = []              # [{'Name':'identifier', 'NodeNumbers':np.array([n_0,...,n_ns]), 'NodeWeights':np.array([w_0,...,w_ns]) [, 'type':'boundary'] },...]     #for boundary conditions, etc.; type is optional and 'boundary' indicates that node set is used for e.g. HCB modes
         self.elementSets = []           # [{'Name':'identifier', 'ElementNumbers':np.array([n_0,...,n_ns])},...]                                #for different volumes, etc.
         self.surfaceSets = []           # [{'Name':'identifier', 'Faces':np.array([[element, face],...])},...]                                  #faces for pressures, ties, interfaces
@@ -158,6 +158,36 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         self.parametricStiffening = {}
         self.hyperReduction = {}
 
+    @property
+    def massMatrix(self):
+        """the mass matrix, a SciPy CSR matrix or None; a new one clears the results of the former matrices:
+        modeBasis (and with it geometricStiffening, parametricStiffening and hyperReduction), eigenValues and
+        postProcessingModes"""
+        return self._massMatrix
+
+    @massMatrix.setter
+    def massMatrix(self, value):
+        self._massMatrix = value
+        self._ClearMatrixResults()
+
+    @property
+    def stiffnessMatrix(self):
+        """the stiffness matrix, a SciPy CSR matrix or None; a new one clears the results of the former matrices:
+        modeBasis (and with it geometricStiffening, parametricStiffening and hyperReduction), eigenValues and
+        postProcessingModes"""
+        return self._stiffnessMatrix
+
+    @stiffnessMatrix.setter
+    def stiffnessMatrix(self, value):
+        self._stiffnessMatrix = value
+        self._ClearMatrixResults()
+
+    def _ClearMatrixResults(self):
+        """delete what was computed from the mass and stiffness matrices, which no longer belongs to them"""
+        self.modeBasis = {} #clears the stiffening and the hyper-reduction
+        self.eigenValues = []
+        self.postProcessingModes = {}
+
     def SetWithDictionary(self, dictData, warn=True, fromNPZ=False):
         """set dictionary containing current data for FEMmodel; used internally
         """
@@ -167,7 +197,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
 
         attrlist = ['metaData', 'nodes', 'elements', 'massMatrix', 'stiffnessMatrix',
                     'surface', 'nodeSets', 'elementSets', 'surfaceSets', 'modeBasis',
-                    'eigenValues', 'postProcessingModes', 'interfaces', 'ties', 'geometricStiffening', 'parametricStiffening', 'hyperReduction'] #after modeBasis, which clears them
+                    'eigenValues', 'postProcessingModes', 'interfaces', 'ties', 'geometricStiffening', 'parametricStiffening', 'hyperReduction'] #each before the data it clears: the matrices before the modes, modeBasis before the stiffening
         optionalItems = ['metaData', 'interfaces', 'surfaceSets', 'ties', 'geometricStiffening', 'parametricStiffening', 'hyperReduction'] #not in the files of older versions
         listTypes = ['elements', 'surface', 'nodeSets', 'elementSets', 'surfaceSets', 'interfaces', 'ties']
         itemTypes = ['metaData', 'nodes', 'massMatrix', 'stiffnessMatrix', 'modeBasis', 'postProcessingModes',

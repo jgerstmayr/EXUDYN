@@ -1331,7 +1331,9 @@ class _CMSMixin:
         the tangent stiffness of the nonlinear kinematics at a deformed state, which contains the geometric stiffness of its stress, e.g. of a membrane tension
         or of a centrifugal load; stored in massMatrix and stiffnessMatrix, so that the eigenmodes, the
         Hurty-Craig-Bampton modes, the reduced bodies and the other computations of the FEMmodel follow; the rows are the
-        coordinates x, y, z of the nodes in the order of nodes['Position']
+        coordinates x, y, z of the nodes in the order of nodes['Position']; the new matrices clear what was computed
+        from the former ones - modeBasis, eigenValues, postProcessingModes, the stiffening matrices and the
+        hyper-reduction -, as an assigned massMatrix or stiffnessMatrix does
 
         Args:
             material: a material item, e.g. MaterialSolidBasic(...), or its dict; or a dict {elementSet: material} with the

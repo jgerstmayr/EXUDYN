@@ -84,7 +84,9 @@ def Rotor(rotor, R0=np.eye(3), R1=np.eye(3), stiffening=None, userFunction=False
     returns mbs and the object number"""
     R = R0 @ R1
     model = Rotate(rotor['fem'], R1)
-    model.AddNodeMass(rotor['unbalanceNode'], rotor['unbalance'])
+    modes = model.modeBasis
+    model.AddNodeMass(rotor['unbalanceNode'], rotor['unbalance']) #a new mass matrix clears the modes
+    model.modeBasis = modes #the modes of the mesh without the unbalance
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     speed = rotor['speed']

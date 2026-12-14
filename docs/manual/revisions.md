@@ -324,6 +324,12 @@ The development versions after 1.14.6, which lead to 1.15.
   before, every file was mirrored, which added to every off-diagonal entry of a general file its transposed one. The array (dense) format
   is refused with a `ValueError` that names `FEMmodel.ReadMassMatrixFromMatrixMarket`, which reads it
   ([ansysMatrixMarketTest.py](../../python/TestModels/fem/ansysMatrixMarketTest.py)).
+- **New mass or stiffness matrices of a `FEMmodel` clear what was computed from the former ones** (#4198):
+  `ComputeMassAndStiffnessMatrices`, the readers of matrices and an assigned `fem.massMatrix` or `fem.stiffnessMatrix`
+  (also `ScaleMassMatrix`, `ScaleStiffnessMatrix`, `AddElasticSupportAtNode`, `AddNodeMass`) clear `modeBasis`,
+  `eigenValues`, `postProcessingModes`, the geometric and parametric stiffening and the hyper-reduction, which no
+  longer belonged to the matrices; compute the modes after the matrices are final
+  ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
 - **The settings of the icon bar are `visualizationSettings.general.iconBar`, and the buttons, sliders and labels are
   in the images by default** (#4143, #4147): `general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout` and
   `iconBarStartTime` are `general.iconBar.scaling`, `foldDistance`, `timeout` and `startTime`, for all views; whether
