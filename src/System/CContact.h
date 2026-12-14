@@ -186,7 +186,7 @@ public:
 
 	bool sphereSphereContact;						//!< if false, contact between spheres is deactivated
 	bool sphereSphereFrictionRecycle;				//!< if true, static friction force is recycled from previous PostNewton step, which greatly improves convergence but may behave unphysically
-	bool keepContactWhilePenetrating;				//!< if true, a sphere-sphere or sphere-triangle contact acts while the bodies penetrate (gap < 0), as the contact objects do; otherwise only while its force presses (#2848)
+	bool keepContactWhilePenetrating;				//!< if true, a sphere-sphere, sphere-triangle or ANCFCable2D-circle contact acts while the bodies penetrate (gap < 0), as the contact objects do; otherwise only while its force presses (#2848)
 	Real frictionProportionalZone;					//!< regularization for friction (m/s); global for all contacts
 	Real minRelDistanceSpheresTriangles;			//!< minimum relative distance between spheres and triangles, below that there is no contact computation
 	bool excludeOverlappingTrigSphereContacts;		//!< for consistent, closed meshes, we can exclude duplicate contacts
@@ -529,7 +529,7 @@ public:
 		Real factorODE2, Real factorODE2_t, const CObject* cObject,
 		const ConstSizeVector<DANCFmaxCoordinates>& q, const ConstSizeVector<DANCFmaxCoordinates>& q_t,
 		Real L, Real halfHeight, const Vector2D& circlePos, const ContactSpheresMarkerBased& sphere,
-		Vector2D& segment, Real stiffness, Real damping, Real dryFriction, bool frictionRegularizedRegion);
+		Vector2D& segment, Real stiffness, Real damping, Real dryFriction, Real slidingPoints);
 
 
 	//! PostNewtonStep: update active sets for contact

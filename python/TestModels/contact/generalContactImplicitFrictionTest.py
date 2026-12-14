@@ -10,24 +10,22 @@
 #               ground spheres until it sticks, and a ball sliding and spinning on its top face until it rolls;
 #           (C) ANCFCable2D against circles: a free cable sliding over two ground rollers until it sticks, and a free
 #               disc sliding on the cable between them until it rolls; frictionProportionalZone = 0.1 m/s;
+#           (C') the model (C) with frictionProportionalZone = 0.01 m/s and keepContactWhilePenetrating = True;
 #           (D) spheres on a flexible body: a free ANCFCable2D with a sphere on a MarkerBodyRigid in the middle of each
 #               element falls onto a large ground sphere and slides on it.
 #           All bodies have friction 0.3 against each other. Measured, the largest difference of a position, a
 #           velocity and an angular velocity against RK44: (A) 1.5e-4 m, 1.9e-3 m/s, 1.7e-3 rad/s, from the collision,
 #           which the implicit solvers resolve with their step (4e-5 m with a step of 1e-5 s); (B) 1.1e-6 m,
-#           5.2e-5 m/s, 3.5e-3 rad/s (the ball, rolling at 17 rad/s); (C) 7.8e-6 m, 2.3e-4 m/s, 1.9e-3 rad/s (the
-#           disc, rolling at 6.5 rad/s); (D) 2.4e-5 m, 2.3e-3 m/s, converging with the step (1.2e-6 m, 2.4e-4 m/s with
+#           5.2e-5 m/s, 3.5e-3 rad/s (the ball, rolling at 17 rad/s); (C) 8.6e-6 m, 2.3e-4 m/s, 1.9e-3 rad/s (the
+#           disc, rolling at 6.5 rad/s); (C') 2.1e-6 m, 8.9e-5 m/s, 4.3e-4 rad/s; (D) 2.4e-5 m, 2.3e-3 m/s, converging with the step (1.2e-6 m, 2.4e-4 m/s with
 #           a step of 1e-5 s; RK44 with 1e-5 s differs from 2e-5 s by 1e-4 m/s, as the cable vibrates). The
 #           tolerances are about 3 times these; the two implicit solvers give the same differences to 2 digits.
 #           (B) and (C) do not converge to RK44 with smaller steps (3e-3 rad/s and 1.3e-3 rad/s with a step of 1e-5 s):
 #           the implicit solvers end a contact where its force stops pressing, the explicit ones where the penetration
-#           ends, while the damping pulls (contactComparisonTest.py); with keepContactWhilePenetrating = True (B)
-#           converges, to 6e-5 rad/s with a step of 1e-5 s - this flag does not act on ANCFCable2D.
-#           (C) needs the large frictionProportionalZone: with 0.03 m/s and below, the Newton iteration of the implicit
-#           solvers does not converge when the disc starts to roll, also with a numerical Jacobian; the explicit
-#           solvers have no such limit.
+#           ends, while the damping pulls (contactComparisonTest.py); with keepContactWhilePenetrating = True they
+#           converge, (B) to 6e-5 rad/s and (C') to 2.1e-7 m, 8.5e-6 m/s, 4.3e-5 rad/s with a step of 1e-5 s.
 #           The result is the number of passed checks plus the final velocities of the sliding ball of (A), the cube of
-#           (B), the disc of (C) and the first node of the cable of (D) of generalized-alpha.
+#           (B), the disc of (C) and (C') and the first node of the cable of (D) of generalized-alpha.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -115,8 +113,9 @@ def Build(SC, case):
         mbs.SetObjectParameter(oGround, 'VgraphicsData', graphicsGround)
         SC.visualizationSettings.contact.show.spheres = True #the spheres on the cable
         bodies = beamInfo['elements']
-    else:
-        gContact.frictionProportionalZone = 0.1
+    else: #'ANCF', and 'ANCFsmallZone' with a small frictionProportionalZone, the contact kept while penetrating
+        gContact.frictionProportionalZone = 0.1 if case == 'ANCF' else 0.01
+        gContact.keepContactWhilePenetrating = (case == 'ANCFsmallZone')
         gContact.SetSearchTreeCellSize(numberOfCells=[8, 2, 1])
         gContact.ancfCableUseExactMethod = False
         gContact.ancfCableNumberOfContactSegments = 8
@@ -143,7 +142,7 @@ def Build(SC, case):
         gContact.AddSphereWithMarker(mDisc, radius=r, contactStiffness=k, contactDamping=d, frictionMaterialIndex=0)
         bodies = [disc, beamInfo['elements'][0], beamInfo['elements'][-1]]
     mbs.Assemble()
-    nRigid = {'ANCF': 1, 'flexible': 0}.get(case, len(bodies))
+    nRigid = {'ANCF': 1, 'ANCFsmallZone': 1, 'flexible': 0}.get(case, len(bodies))
     return (mbs, bodies, nRigid)
 
 def Solve(case, solverType, stepSize, show=False):
@@ -167,7 +166,8 @@ def Solve(case, solverType, stepSize, show=False):
             np.concatenate([mbs.GetObjectOutputBody(body, O.AngularVelocity, [0, 0, 0]) for body in bodies[0:nRigid]] + [[0.]])]
 
 #tolerances of the position, the velocity and the angular velocity; (D) has no rigid body
-tolerances = {'spheres': [5e-4, 6e-3, 5e-3], 'triangles': [5e-6, 2e-4, 1e-2], 'ANCF': [2.5e-5, 7e-4, 6e-3], 'flexible': [6e-5, 6e-3, 1]}
+tolerances = {'spheres': [5e-4, 6e-3, 5e-3], 'triangles': [5e-6, 2e-4, 1e-2], 'ANCF': [2.5e-5, 7e-4, 6e-3],
+              'ANCFsmallZone': [6e-6, 2.7e-4, 1.3e-3], 'flexible': [6e-5, 6e-3, 1]}
 checks = []
 u = 0
 for (case, tol) in tolerances.items():

@@ -101,7 +101,7 @@ pb.DefDataAccess('sphereSphereFrictionRecycle','False: compute static friction f
                        )
 
 pb.CppCode('        .def_property("keepContactWhilePenetrating", &PyGeneralContact::GetKeepContactWhilePenetrating, &PyGeneralContact::SetKeepContactWhilePenetrating)\n')
-pb.DefDataAccess('keepContactWhilePenetrating','True: a sphere-sphere or sphere-triangle contact acts while the bodies penetrate (their gap is negative), and the damping may pull at the end of a contact - as ObjectContactSphereSphere and ObjectContactSphereTriangle do, and as the restitution models assume; False: it acts only while its contact force presses (stiffness times gap plus damping times normal velocity is negative), so the damping never pulls - except a sphere-triangle contact with an explicit solver, which acts while the bodies penetrate in both cases',
+pb.DefDataAccess('keepContactWhilePenetrating','True: a sphere-sphere, sphere-triangle or ANCFCable2D-circle contact acts while the bodies penetrate (their gap is negative), and the damping may pull at the end of a contact - as ObjectContactSphereSphere and ObjectContactSphereTriangle do, and as the restitution models assume; False: it acts only while its contact force presses (stiffness times gap plus damping times normal velocity is negative), so the damping never pulls - except a sphere-triangle or ANCFCable2D-circle contact with an explicit solver, which acts while the bodies penetrate in both cases',
                        dataType='bool',
                        )
 

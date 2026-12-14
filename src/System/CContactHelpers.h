@@ -100,6 +100,13 @@ namespace ContactHelper
 		return false;
 	}
 
+	//! ANCFCable2D-circle contact: slidingPoints is the sum of 2^i over the integration points i of a segment that slide
+	//! (the others are in the frictionProportionalZone), stored with the segment in the active set
+	inline bool ANCFcablePointIsSliding(Real slidingPoints, Index i)
+	{
+		return (((Index)slidingPoints >> i) & 1) != 0;
+	}
+
 	//! compute approximate contact segments for ANCF cable element
 	void ComputeContactSegmentsANCFcableCircleContactApprox(const ConstSizeVector<DANCFmaxCoordinates>& q, Real L, Real halfHeight,
 		const Vector2D& circlePos, Real r, 
@@ -377,23 +384,24 @@ namespace ContactHelper
 
 	//! helper function to compute contact forces for given segments on ANCF cable, using numerical integration
 	//! computes gereralized forces fANCF acting on ANCF, force fCircle acting on circle and torque tCircle acting on circle
-	//! if forceFrictionMode=true, the switching between static friction force and regularized is selected by frictionRegularizedRegion
+	//! if forceFrictionMode=true, the switching between static friction force and regularized is given per integration point by slidingPoints
+	//! (see ANCFcablePointIsSliding); otherwise it is decided by the relative velocity and returned in slidingPoints
 	void ComputeContactForcesANCFcableCircleContact(const ConstSizeVector<DANCFmaxCoordinates>& q, const ConstSizeVector<DANCFmaxCoordinates>& q_t,
 		Real L, Real halfHeight, const Vector2D& circlePos, const ContactSpheresMarkerBased& sphere, 
 		const ConstSizeVectorBase<Vector2D, DANCFselectedSegmentsLength>& selectedSegments,
 		Real stiffness, Real damping, Real dryFriction, 
 		ConstSizeVector<DANCFmaxCoordinates>& fANCF, Vector2D& fCircle, Real& tCircle, 
 		ConstSizeVectorBase<Real, DANCFselectedSegmentsLength>& contactForces,
-		ConstSizeVectorBase<Real, DANCFselectedSegmentsLength>& maxRelFrictionVels,
+		ConstSizeVectorBase<Real, DANCFselectedSegmentsLength>& slidingPoints,
 		const GeneralContactSettings& settings, bool forceFrictionMode=false)
 	{
 		//size must be set from function caller: could be 8 or 9! fANCF.SetNumberOfItems(8 or 9);
 		fANCF.SetAll(0.);
 		fCircle.SetAll(0.);
 		tCircle = 0.;
-		if (!forceFrictionMode) { 
-			maxRelFrictionVels.SetNumberOfItems(selectedSegments.NumberOfItems());
-			maxRelFrictionVels.SetAll(0.);
+		if (!forceFrictionMode) {
+			slidingPoints.SetNumberOfItems(selectedSegments.NumberOfItems());
+			slidingPoints.SetAll(0.);
 		}
 		contactForces.SetNumberOfItems(0);
 
@@ -507,17 +515,15 @@ namespace ContactHelper
 					if (forceFrictionMode)
 					{
 						ComputeFrictionForce<Vector2D, Real, true>(frictionAdd, deltaVtangent, -contactForce, dryFriction,
-						settings.frictionProportionalZone, relVel, maxRelFrictionVels[segCnt] < 1.);
+							settings.frictionProportionalZone, relVel, !ANCFcablePointIsSliding(slidingPoints[segCnt], i));
 					}
 					else //compute friction from relative velocity
 					{
-						ComputeFrictionForce<Vector2D, Real, false>(frictionAdd, deltaVtangent, -contactForce, dryFriction,
-							settings.frictionProportionalZone, relVel, maxRelFrictionVels[segCnt] < 1.);
-
-						//store maximum; if it exceeds the dry friction, this is the way to go
-						Real relativeFrictionVel = 0;
-						if (settings.frictionProportionalZone != 0.) { relativeFrictionVel = relVel / settings.frictionProportionalZone; }
-						if (fabs(relativeFrictionVel) > fabs(maxRelFrictionVels[segCnt])) { maxRelFrictionVels[segCnt] = relativeFrictionVel; }
+						//the mode is decided per integration point: in a rolling contact the relative velocity passes zero inside the
+						//segment, where a sliding force for the whole segment reverses in every Newton iteration (#4207)
+						bool regularized = ComputeFrictionForce<Vector2D, Real, false>(frictionAdd, deltaVtangent, -contactForce, dryFriction,
+							settings.frictionProportionalZone, relVel);
+						if (!regularized) { slidingPoints[segCnt] += (Real)(1 << i); }
 					}
 					fContact += frictionAdd;
 

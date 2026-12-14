@@ -124,7 +124,7 @@ def TestExamplesReferenceSolution():
         'generalContactFrictionTests.py':12.017266889040814, #2026-11-06: the composition of rotation vectors without the quantization of small angles (#3288); before 12.025130873085953; changed 2025-05-06 (seems to now be closer to linux; differences with object8); new 2024-03-17: 12.027740342293988 (doubled damping; fixed sphere-sphere and trig-sphere contact); old: 12.464092000879125,        #new 2022-07-11 (CState Parallel); #before 2022-01-25 (changed some velocity computation in GeneralContact): 10.133183086232139, #changed GeneralContact and implicit solver; before 2022-01-18: 10.132106712933348 , 
         'generalContactImplicit1.py':0.7758155654812291, #2026-11-06: the composition of rotation vectors without the quantization of small angles (#3288); before 0.7758155406175806; new 2026-09-11
         'generalContactImplicit2.py':0.5000000383827361,             #2026-10-04: forced friction mode, #1947 (exact 0.5; was 0.5000000537869635)
-        'generalContactImplicitFrictionTest.py':24.840457766238558, #new 2026-12-14: GeneralContact with friction, generalized-alpha and TrapezoidalIndex2 against RK44 for sphere-sphere, sphere-triangle, ANCFCable2D-circle contact and spheres on a cable (#4206)
+        'generalContactImplicitFrictionTest.py':31.265037387678355, #2026-12-14: ANCFCable2D-circle friction decided per integration point, model (C') with a small frictionProportionalZone and keepContactWhilePenetrating added (#4207), before 24.840457766238558; new 2026-12-14: GeneralContact with friction, generalized-alpha and TrapezoidalIndex2 against RK44 for sphere-sphere, sphere-triangle, ANCFCable2D-circle contact and spheres on a cable (#4206)
         'generalContactSpheresTest.py':-1.113854772025744,         #new 2022-07-22 (parallel Lie group updates); new 2022-07-11 (CState Parallel); #before 2022-01-25(minor diff, due to round off errors in multithreading; now changed to 1 thread):-1.113854772026123, #changed GeneralContact and implicit solver; before 2022-01-18: -1.0947542400425323, #before 2021-12-02: -1.0947542400427703,
         'genericJointOffsetIndex2Test.py':3.85125801, #new 2026-12-03: ObjectJointGeneric with offsetUserFunction_t at velocity level, the check of the levels of the constraints at the start of the solvers (#3861)
         'genericJointUserFunctionTest.py':1.192238398056057, #2026-12-04: the constraints scaled by the stiffness of the coordinates in the implicit solvers (#3867), before 1.192238398055981; 2026-11-06: the initial accelerations with the terms by the time of the offset user function (#303), before 1.192238398080757; 2026-11-02: the rigid body's own Jacobian by automatic differentiation (#3209), before 1.1922383980810023; 2026-11-02: the local Jacobians along the Euler parameters, the reaction forces of the system-wide one by lambda (#3201), before 1.1922383967562484; 2026-10-11: initial values from exudyn.cMath and cUtilities (#2962, #2963); before 1.192238396756316;
@@ -691,7 +691,7 @@ def SlowTests():
         'contactSoftSolidSphereTest.py': 1.2,
         'symbolicScalarExportTest.py': 1.2,
         'contactPrimitivesTableTest.py': 1.2,
-        'generalContactImplicitFrictionTest.py': 1.7, #four models, each with RK44 and two implicit solvers (2026-12-14)
+        'generalContactImplicitFrictionTest.py': 2.7, #five models, each with RK44 and two implicit solvers (2026-12-14)
         }
 
 

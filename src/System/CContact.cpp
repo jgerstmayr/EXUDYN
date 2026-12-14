@@ -1477,7 +1477,7 @@ void GeneralContact::ComputeContactANCFCable2D(const CSystem& cSystem, Temporary
 		ConstSizeVectorBase<RealC, ContactANCFCable2DData::ANCFcirclePolynomialDegree> complexRoots;
 		ConstSizeVectorBase<Vector2D, DANCFselectedSegmentsLength> selectedSegments;
 		ConstSizeVectorBase<Real, DANCFselectedSegmentsLength> contactForces; //returned by ComputeContactForcesANCFcableCircleContact, helps to determine if contact or not
-		ConstSizeVectorBase<Real, DANCFselectedSegmentsLength> maxRelFrictionVels; //prescribed or returned by ComputeContactForcesANCFcableCircleContact
+		ConstSizeVectorBase<Real, DANCFselectedSegmentsLength> slidingPoints; //the sliding integration points per segment, prescribed or returned by ComputeContactForcesANCFcableCircleContact
 		//ConstSizeVector<DANCFselectedSegmentsLength> selectedSegmentsRelFrictionVel; //not needed, because there is only one segment in activeSet
 
 		Index nDOFancf = cSystem.GetSystemData().GetCObjects()[ancfI.objectIndex]->GetODE2Size();
@@ -1511,18 +1511,16 @@ void GeneralContact::ComputeContactANCFCable2D(const CSystem& cSystem, Temporary
 			//pout << "spheres C=" << spheresMarkerBased.NumberOfItems() << "\n";
 
 			Vector2D circlePos({ sphereJ.position[0], sphereJ.position[1] });
-			//Real maxRelFrictionVel=0.; //value to be stored in activeContactsVector
 
 			if (opMode == CCode2rhsFromActiveSets)
 			{
 				//segment is stored in allActiveContactsVector
 				selectedSegments.SetNumberOfItems(0);
-				maxRelFrictionVels.SetNumberOfItems(0);
+				slidingPoints.SetNumberOfItems(0);
 				CHECKandTHROW(contactCnt < allActiveContactsVector[gi]->NumberOfItems(), "allActiveContactsVector[gi] has not enough items");
 				Vector3D data = allActiveContactsVector[gi]->GetItem(contactCnt); //contains 1 segment
 				selectedSegments.AppendItem(Vector2D({ data[0],data[1] }));
-				//maxRelFrictionVel = data[2];
-				maxRelFrictionVels.AppendItem(data[2]);
+				slidingPoints.AppendItem(data[2]);
 			}
 			else
 			{
@@ -1574,11 +1572,11 @@ void GeneralContact::ComputeContactANCFCable2D(const CSystem& cSystem, Temporary
 
 				//depends on type of ANCF element:
 				
-				bool forceFrictionMode = (opMode == CCode2rhsFromActiveSets); //in this case, maxRelFrictionVel prescribes if frictionProportional zone or static friction
+				bool forceFrictionMode = (opMode == CCode2rhsFromActiveSets); //in this case, slidingPoints prescribes per integration point if frictionProportionalZone or sliding friction
 				fANCF.SetNumberOfItems(nDOFancf);
 				ContactHelper::ComputeContactForcesANCFcableCircleContact(qANCF, qANCF_t, ancfI.L, ancfI.halfHeight, 
 					circlePos, sphereJ, selectedSegments, kContact, dContact, dryFriction, 
-					fANCF, fCircle, tCircle, contactForces, maxRelFrictionVels, settings, forceFrictionMode);
+					fANCF, fCircle, tCircle, contactForces, slidingPoints, settings, forceFrictionMode);
 
 				if (opMode != CCactiveSets)
 				{
@@ -1622,7 +1620,7 @@ void GeneralContact::ComputeContactANCFCable2D(const CSystem& cSystem, Temporary
 					Index cnt = 0;
 					for (const Vector2D& seg : selectedSegments)
 					{
-						if (contactForces[cnt] < 0)
+						if (settings.keepContactWhilePenetrating || contactForces[cnt] < 0) //a segment exists only where the cable and the circle penetrate
 						{
 							//add every segment separately:
 							if (verboseMode >= 2) pout << "  ** add active contact circle "
@@ -1630,7 +1628,7 @@ void GeneralContact::ComputeContactANCFCable2D(const CSystem& cSystem, Temporary
 								<< " to ancfCable2D " << i
 								<< " with segment=" << seg << "\n";
 							allActiveContacts[gi]->AppendPure(gj);
-							allActiveContactsVector[gi]->AppendPure(Vector3D({ seg[0],seg[1],maxRelFrictionVels[cnt] }));
+							allActiveContactsVector[gi]->AppendPure(Vector3D({ seg[0],seg[1],slidingPoints[cnt] }));
 							//allActiveContactsVector[gi]->AppendPure(Vector3D({ seg[0],seg[1],1.1 }));
 						}
 						cnt++;
@@ -2219,7 +2217,6 @@ void GeneralContact::JacobianODE2LHS(const CSystem& cSystem, TemporaryComputatio
 			selectedSegments.SetNumberOfItems(0);
 			const Vector3D& data = allActiveContactsVector[gi]->GetItem(contactCnt); //contains 1 segment
 			Vector2D selectedSegment({ data[0],data[1] });
-			bool frictionRegularizedRegion = (data[2] < 1.);
 
 			ConstSizeVector<ContactANCFCable2DData::ANCFmaxCoordinates> fANCF; //generalized forces on ANCF
 			//Vector2D fCircle;	//force on circle
@@ -2234,7 +2231,7 @@ void GeneralContact::JacobianODE2LHS(const CSystem& cSystem, TemporaryComputatio
 				tempArray[threadID], factorODE2, factorODE2_t, 
 				cSystem.GetSystemData().GetCObjects()[ancfI.objectIndex],
 				qANCF, qANCF_t, ancfI.L, ancfI.halfHeight,
-				circlePos, sphereJ, selectedSegment, kContact, dContact, dryFriction, frictionRegularizedRegion);
+				circlePos, sphereJ, selectedSegment, kContact, dContact, dryFriction, data[2]);
 
 
 
@@ -2412,7 +2409,7 @@ void GeneralContact::ComputeContactJacobianANCFcableCircleContact(Index gi, Inde
 	TemporaryComputationData& tempData, Real factorODE2, Real factorODE2_t, const CObject* cObject,
 	const ConstSizeVector<DANCFmaxCoordinates>& q, const ConstSizeVector<DANCFmaxCoordinates>& q_t,
 	Real L, Real halfHeight, const Vector2D& circlePos, const ContactSpheresMarkerBased& sphere,
-	Vector2D& segment, Real stiffness, Real damping, Real dryFriction, bool frictionRegularizedRegion)
+	Vector2D& segment, Real stiffness, Real damping, Real dryFriction, Real slidingPoints)
 {
 	Real r = sphere.radius;
 
@@ -2529,7 +2526,7 @@ void GeneralContact::ComputeContactJacobianANCFcableCircleContact(Index gi, Inde
 
 			if (settings.frictionProportionalZone != 0) 
 			{
-				computeFrictionTerms = frictionRegularizedRegion;
+				computeFrictionTerms = !ContactHelper::ANCFcablePointIsSliding(slidingPoints, i);
 			}
 
 			//if (!frictionRegularizedRegion) { pout << "dry friction: vt=" << deltaVtangent << "\n"; }

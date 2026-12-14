@@ -26,8 +26,9 @@ bodies, with the same dissipation, and does not jump at the change of sign. A co
 force is based on the coefficient of restitution: the impact models `ContactImpactModel.HuntCrossley` and
 `GonthierCarvalhoMartins` (parameter `impactModel`) have a damping that vanishes with the penetration, see
 [ContactImpactModel](#sec-contactimpactmodel). `ObjectContactCurveCircles` switches its contact regions by the
-geometry as well, after each Newton iteration; GeneralContact switches its sphere-sphere and sphere-triangle contacts
-by a pressing force instead, unless `keepContactWhilePenetrating` is True.
+geometry as well, after each Newton iteration; GeneralContact switches its contacts by a pressing force instead (with
+the explicit solvers, its sphere-triangle and ANCFCable2D-circle contacts by the gap), unless
+`keepContactWhilePenetrating` is True.
 
 ## The data node and the active set
 
