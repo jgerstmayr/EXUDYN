@@ -299,7 +299,7 @@ bool PyStartOpenGLRenderer(Index verbose = true, bool deprecationWarning = false
 	py::exec(str.c_str(), scope);
 
 #endif
-	return rendererService.StartRenderer(verbose, pySpecial.userInterface.hiddenRenderWindow);
+	return rendererService.StartRenderer(verbose, pySpecial.userInterface.hiddenRenderWindow, pySpecial.renderer.useModern);
 #else
 	PyWarning("renderer.noGraphicsModule", "SC.renderer.Start(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 	return false;
@@ -945,6 +945,14 @@ void Init_Pybind_manual_classes(py::module& m) {
 #endif
 			})
 		.def_property_readonly("hasModernRenderer", [](const PySpecialRenderer&) { return EXUstd::compiledWithModernRenderer; })
+		.def_readwrite("useModern", &PySpecialRenderer::useModern)
+		.def_property_readonly("numberOfModernMeshes", [](const PySpecialRenderer&) -> Index {
+#ifdef USE_GLFW_GRAPHICS
+			return rendererService.NumberOfModernMeshes();
+#else
+			return 0;
+#endif
+			})
 		.def("ModernRendererSelfTest", [](const PySpecialRenderer&) {
 #ifdef EXUDYN_MODERN_RENDERER
 			if (PyIsRendererActive(false)) { PyError("ModernRendererSelfTest: the renderer must not run"); }

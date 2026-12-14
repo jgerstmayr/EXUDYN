@@ -415,8 +415,12 @@ public:
 	LegacyGLBackend(RendererService& serviceInit);
 	//! the bitmap font in the size of the view and the display lists of the spheres
 	void Initialize(Index viewID) override;
-	//! the scene (Render3Dobjects) and the static overlay (OverlayBuilder::GetGraphicsDataStatic) in the orthographic frame
+	//! the scene (Render3Dobjects) and the static overlay (RenderStaticOverlay)
 	void RenderView(Index viewID, int width, int height) override;
+	//! the static overlay (OverlayBuilder::GetGraphicsDataStatic) - the texts, the lines and the triangles of the
+	//! coordinate system, the color bar - in the orthographic frame, in front of the scene by offsetZ; also called by the
+	//! modern renderer after its pass, until it draws texts itself
+	void RenderStaticOverlay(Index viewID, int width, int height);
 	//! the fonts, the display lists and the textures
 	void Shutdown() override;
 
@@ -716,6 +720,7 @@ class RendererService
 	friend class InputController; //its key table calls the key actions and reads the settings
 	friend class LegacyGLBackend; //the backends read the views, the settings and the container
 	friend class RaytraceBackend;
+	friend class ModernBackend;
 private:
 	std::atomic<bool> rendererActive{ false };	//!< signal that shows that renderer is active
 	std::atomic<bool> stopRenderer{ false };	//!< signal that shows that renderer should quit
@@ -737,6 +742,13 @@ private:
 	InputController inputController;	//!< the key table
 	LegacyGLBackend glBackend;			//!< the OpenGL renderer: the scene of a view, the pixel overlays, the selection (#4183)
 	RaytraceBackend raytraceBackend;	//!< the raytracer, for the views with camera.useRaytracer
+	//! the modern renderer (ModernBackend, in construction): exists in a build with EXUDYN_MODERN_RENDERER, else nullptr;
+	//! requested by exudyn.special.renderer.useModern at Start, active from the first window on if the context is GL 4.1 or
+	//! higher - else the legacy renderer draws, with a warning. The windows of the views 1-3 are then created without a
+	//! context of their own and drawn with the context of the main window (ModernGL)
+	std::unique_ptr<RenderBackend> modernBackend;
+	bool modernRendererRequested = false;
+	bool modernRendererActive = false;
 	Index verboseRenderer = 0;        //!< initialized in StartRenderer(bool verbose): output helpful information; 0=False, 1=True (main output), 2=more info, 3=debug
 	bool hiddenWindows = false;           //!< set by StartRenderer: the windows of all views are created hidden and never shown, e.g. for image tests
 	std::atomic_flag renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
@@ -789,8 +801,18 @@ public:
 
 	//! initialize and start the renderer, in its own thread unless single-threaded; raises the Exudyn error if the
 	//! GLFW library or the window fails; hidden: the windows are created hidden and never shown, they draw and their
-	//! images are read back
-	bool StartRenderer(Index verbose = 0, bool hidden = false);
+	//! images are read back; useModern: the modern renderer for the views of this run (exudyn.special.renderer.useModern)
+	bool StartRenderer(Index verbose = 0, bool hidden = false, bool useModern = false);
+
+	//! true while the modern renderer draws the views of this run
+	bool ModernRendererActive() const { return modernRendererActive; }
+	//! the meshes the modern renderer holds buffers of, for tests; 0 without it
+	Index NumberOfModernMeshes();
+	//! make the context of a view current: its own, or with the modern renderer the one of the main window on the
+	//! window of the view
+	void MakeContextCurrent(Index viewID);
+	//! swap the buffers of the window of a view
+	void SwapBuffers(Index viewID);
 
 	//! stop the renderer and its thread
 	void StopRenderer();

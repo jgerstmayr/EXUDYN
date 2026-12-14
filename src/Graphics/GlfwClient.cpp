@@ -20,6 +20,9 @@
 #include "Graphics/Raytracing.h"
 #include "Graphics/TextureStore.h"
 #include "Graphics/ScopePlot.h"
+#ifdef EXUDYN_MODERN_RENDERER
+#include "Graphics/ModernBackend.h" //the modern renderer, chosen by exudyn.special.renderer.useModern (RG28)
+#endif
 
 
 #ifdef USE_GLFW_GRAPHICS
@@ -143,7 +146,45 @@ RendererService::RendererService() : glBackend(*this), raytraceBackend(*this)
 {
 	renderViews.SetService(this); //the views find their renderer by it, the callbacks their view
 	ResetInput();
+#ifdef EXUDYN_MODERN_RENDERER
+	modernBackend.reset(new ModernBackend(*this));
+#endif
 };
+
+Index RendererService::NumberOfModernMeshes()
+{
+#ifdef EXUDYN_MODERN_RENDERER
+	return static_cast<ModernBackend*>(modernBackend.get())->NumberOfGpuMeshes();
+#else
+	return 0;
+#endif
+}
+
+void RendererService::MakeContextCurrent(Index viewID)
+{
+	GLFWwindow* window = renderViews.GetWindow(viewID);
+#ifdef EXUDYN_MODERN_RENDERER
+	if (modernRendererActive && viewID != mainViewID && glfwGetWindowAttrib(window, GLFW_CLIENT_API) == GLFW_NO_API)
+	{
+		ModernGL::MakeContextCurrent(renderViews.GetWindow(mainViewID), window);
+		return;
+	}
+#endif
+	glfwMakeContextCurrent(window);
+}
+
+void RendererService::SwapBuffers(Index viewID)
+{
+	GLFWwindow* window = renderViews.GetWindow(viewID);
+#ifdef EXUDYN_MODERN_RENDERER
+	if (modernRendererActive && viewID != mainViewID && glfwGetWindowAttrib(window, GLFW_CLIENT_API) == GLFW_NO_API)
+	{
+		ModernGL::SwapBuffers(window);
+		return;
+	}
+#endif
+	glfwSwapBuffers(window);
+}
 
 
 //! show an RGBA image of imageWidth x imageHeight pixels, its bottom row first, filling the window (#4183)
@@ -396,12 +437,17 @@ bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Inde
 
 //! start renderer
 //! called from main Python thread
-bool RendererService::StartRenderer(Index verbose, bool hidden)
+bool RendererService::StartRenderer(Index verbose, bool hidden, bool useModern)
 {
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//initializat and detect running renderer
 	verboseRenderer = verbose;
 	rendererTasksCount = 0;
+	modernRendererRequested = useModern && modernBackend != nullptr; //read by the render thread at the first window
+	if (useModern && modernBackend == nullptr && !rendererActive)
+	{
+		PyWarning("renderer.noModernRenderer", "exudyn.special.renderer.useModern: this build has no modern renderer (exudev build --modern-renderer); the OpenGL renderer draws");
+	}
 
 	lastGraphicsUpdate = EXUstd::GetTimeInSeconds() - 1000.; //do some update at beginning
 	lastEventUpdate = lastGraphicsUpdate;
@@ -671,7 +717,27 @@ bool RendererService::CreateViewWindow(Index viewID)
 	STDstring title = (viewID == mainViewID) ? "Exudyn OpenGL Main View 0" : STDstring("Exudyn View ") + EXUstd::ToString(viewID);
 
 	GLFWwindow* parentWindow = (viewID == mainViewID) ? NULL : renderViews.GetWindow(mainViewID);
-	GLFWwindow* window = glfwCreateWindow(sizex, sizey, title.c_str(), NULL, parentWindow);
+	//the modern renderer draws the views 1-3 with the context of the main window (ModernGL): their windows get no
+	//context of their own, where the platform allows it
+	bool withoutContext = false;
+#ifdef EXUDYN_MODERN_RENDERER
+	withoutContext = modernRendererActive && viewID != mainViewID && ModernGL::SharedContextAvailable();
+	glfwWindowHint(GLFW_CLIENT_API, withoutContext ? GLFW_NO_API : GLFW_OPENGL_API);
+#endif
+	GLFWwindow* window = glfwCreateWindow(sizex, sizey, title.c_str(), NULL, withoutContext ? NULL : parentWindow); //GLFW refuses a share for a window without context
+#ifdef EXUDYN_MODERN_RENDERER
+	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
+	if (window != nullptr && withoutContext)
+	{
+		STDstring error;
+		if (!ModernGL::AttachWindowToContext(renderViews.GetWindow(mainViewID), window, error))
+		{
+			PrintDelayed("WARNING: the window of view " + EXUstd::ToString(viewID) + " cannot be drawn with the context of the main window: " + error);
+			glfwDestroyWindow(window);
+			window = nullptr;
+		}
+	}
+#endif
 
 	if (!window)
 	{
@@ -748,7 +814,7 @@ bool RendererService::CreateViewWindow(Index viewID)
 
 
 	//Needed here (otherwise no overlay text ...):
-	glfwMakeContextCurrent(window); //seems to be required to activate content upon window creation ...?
+	MakeContextCurrent(viewID); //seems to be required to activate content upon window creation ...?
 	if (verboseRenderer) { PrintDelayed("glfwMakeContextCurrent(...) successful"); }
 	if (multiSamples != 0)
 	{
@@ -865,6 +931,7 @@ void RendererService::InitCreateWindow()
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 		//special behavior for main view:
+		modernRendererActive = false; //decided below with the context of the main window
 		if (!CreateViewWindow(viewID))
 		{
 			platform.error = 2; //StartRenderer raises the error in the Python thread, in both modes (#4184)
@@ -873,13 +940,32 @@ void RendererService::InitCreateWindow()
 		}
 		GLFWwindow* window = renderViews.GetWindow(viewID, false);
 
-
-
-
 		Real timeFont = EXUstd::GetTimeInSeconds();
 		glBackend.Initialize(viewID); //the fonts and the display lists, in the context the views share
 		timeFont = EXUstd::GetTimeInSeconds() - timeFont;
 		if (verboseRenderer) { PrintDelayed("LegacyGLBackend::Initialize successful (took "+EXUstd::ToString(std::round(timeFont*1000.)/1000.)+" seconds)"); }
+
+#ifdef EXUDYN_MODERN_RENDERER
+		//the modern renderer needs GL 4.1 in a compatibility context (the legacy drawing stays beside it); else the
+		//legacy renderer draws, with a warning (design note, section 9)
+		if (modernRendererRequested)
+		{
+			const bool loaded = ModernGL::Load();
+			ModernGL::ContextInfo info = ModernGL::Info();
+			const bool sufficient = loaded && !info.core && (info.major > 4 || (info.major == 4 && info.minor >= 1));
+			if (sufficient)
+			{
+				modernBackend->Initialize(viewID);
+				modernRendererActive = true;
+				if (verboseRenderer) { PrintDelayed("modern renderer active: " + info.version + " / " + info.renderer); }
+			}
+			else
+			{
+				PrintDelayed("WARNING: the modern renderer needs OpenGL 4.1 in a compatibility context, this context is '" + info.version
+					+ (info.core ? "' (core profile)" : "'") + "; the OpenGL renderer draws");
+			}
+		}
+#endif
 
 		//+++++++++++++++++++++++++++++++++
 		//depending on flags, do some changes to window
@@ -985,6 +1071,7 @@ void RendererService::DoRendererTasks(bool graphicsUpdateAndRender)
 		if (renderViews.IsValidWindow(viewID) && glfwWindowShouldClose(renderViews.GetWindow(viewID)))
 		{
 			RecordWindowGeometry(viewID); //before it is gone, see above
+			if (modernRendererActive) { MakeContextCurrent(mainViewID); } //the one context leaves the window before it goes
 			glfwDestroyWindow(renderViews.GetWindow(viewID)); //should be called from main thread, but also works this way!
 			renderViews.SetWindow(viewID, nullptr);
 			renderViews.State(viewID)->windowOpen = false;
@@ -1084,6 +1171,7 @@ void RendererService::FinishRunLoop()
 		{
 			glfwMakeContextCurrent(mainWindow);
 			glBackend.Shutdown();
+			if (modernRendererActive) { modernBackend->Shutdown(); }
 			for (Index viewID = 0; viewID < renderViews.NumberOfViews(); viewID++) { renderViews.View(viewID).DeleteImageTexture(); }
 		}
 		//! first close sub-views
@@ -1102,6 +1190,7 @@ void RendererService::FinishRunLoop()
 	}
 	rendererActive = false; //for new startup of renderer
 	stopRenderer = false;	//if stopped by user
+	modernRendererActive = false;
 	platform.Terminate();
 
 	glBackend.sceneTextures.clear(); //uploaded again by the next renderer, also where no context was left to delete them in
@@ -1163,7 +1252,7 @@ void RendererService::Render(GLFWwindow* window)
 
 	//+++++++++++++++++
 	//activate openGL context
-	glfwMakeContextCurrent(window);
+	MakeContextCurrent(viewID);
 	glBackend.UpdateSceneTextures(); //the contexts of the views share their textures
 
 	int width, height;
@@ -1177,7 +1266,8 @@ void RendererService::Render(GLFWwindow* window)
 	const bool controlsInImages = visSettings->interactive.controls.showInImages; //the controls and the scopes (#4144)
 	//the scene and the static overlay by the backend of the view (#4183); no second Render from the events a long
 	//frame polls (the raytracer with keepWindowActive)
-	RenderBackend& backend = useRaytracer ? static_cast<RenderBackend&>(raytraceBackend) : static_cast<RenderBackend&>(glBackend);
+	RenderBackend& realtimeBackend = modernRendererActive ? *modernBackend : static_cast<RenderBackend&>(glBackend);
+	RenderBackend& backend = useRaytracer ? static_cast<RenderBackend&>(raytraceBackend) : realtimeBackend;
 	glfwSetWindowRefreshCallback(window, NULL);
 	backend.RenderView(viewID, width, height);
 	glfwSetWindowRefreshCallback(window, window_refresh_callback);
@@ -1203,7 +1293,7 @@ void RendererService::Render(GLFWwindow* window)
 	if (!controlsInImages && !useRaytracer) { RenderScopes(viewID, width, height); } //the raytracer draws them into its frame
 	if (!controlsInImages) { DrawControls(window, viewID, width, height); }
 	if (!iconBarInImages) { DrawIconBar(window, viewID, width, height); }
-	glfwSwapBuffers(window);
+	SwapBuffers(viewID);
 
 	//++++++++++++++++++++++++++++++++++++++++++
 	EXUstd::ReleaseSemaphore(renderFunctionRunning);
@@ -1301,8 +1391,7 @@ void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 {
 	RenderState* state = renderViews.State(viewID);
 
-	GLFWwindow* window = renderViews.GetWindow(viewID);
-	glfwMakeContextCurrent(window); //in order to read from correct openGL data
+	MakeContextCurrent(viewID); //in order to read from correct openGL data
 
 #ifdef GlfwRendererUsePNG
 	bool pngAvailable = true;

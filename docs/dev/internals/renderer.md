@@ -29,7 +29,7 @@ place of the OpenGL 1.x code is designed in `docs/dev/design/modernRenderer.md`.
 | `src/Main/rendererPythonInterface.cpp` | the queues from the render thread to the Python main thread (dialogs, executable strings, key press user function) |
 | `src/Main/MainSystemContainer.cpp` | `MainRenderer`, the Python side `SC.renderer`: start, stop, the state functions, `RedrawAndGetImage`, `GetGraphicsData`, the zooms without a window |
 | `src/Main/Experimental.h` | `exudyn.special.renderer`: the counts `numberOfMeshes` and `numberOfMeshDisplayLists` that tests read; `hasModernRenderer`, `ModernRendererSelfTest` |
-| `src/Graphics/ModernGL.h/.cpp`, `SokolImpl.cpp`, `ModernSelfTest.cpp`, `include/sokol/` | the modern renderer in construction (section 12), compiled only with `EXUDYN_MODERN_RENDERER` |
+| `src/Graphics/ModernGL.h/.cpp`, `ModernBackend.h/.cpp`, `SokolImpl.cpp`, `ModernSelfTest.cpp`, `include/sokol/` | the modern renderer in construction (section 12), compiled only with `EXUDYN_MODERN_RENDERER`; `useModern` chooses it at `Start()` |
 
 ## 2. The structure
 
@@ -308,3 +308,27 @@ nothing of it is compiled and `exudyn.special.renderer.hasModernRenderer` is Fal
   hand-over. `python/testing/test_modernRendererM0.py` runs it in a child process and is skipped in a build without
   the switch. Measured on NVIDIA (GL 4.6 compatibility): the reset of sokol's state cache 8 µs, the push and pop of
   the legacy state 4 µs per frame.
+- `ModernBackend` (ModernBackend.h/.cpp) is the backend behind `RenderBackend`, chosen by
+  `exudyn.special.renderer.useModern` at `Start()`: `RendererService::InitCreateWindow` loads `ModernGL` after the
+  main window and takes the backend if the context is GL 4.1 or newer and not a core profile, else the legacy
+  renderer draws with a warning (`modernRendererActive`); without the compile switch `useModern` warns at `Start()`.
+  The windows of the views 1-3 are then created with `GLFW_NO_API` and drawn with the context of the main window
+  (`RendererService::MakeContextCurrent`, `SwapBuffers`) where `ModernGL::SharedContextAvailable()`. The frame of a
+  view is one sokol pass on the default framebuffer, cleared to the background color: the gradient background, the
+  sensor traces, then every system not hidden in the view in the order of the legacy renderer - the faces (the
+  instances grouped by mesh, one instanced draw per mesh from a GPU buffer per `GraphicsMesh`, keyed by `meshID` and
+  released when the mesh dies; the spheres as instances of a sphere mesh per resolution; the triangles, split
+  6-node triangles and textured triangles of the frame through stream buffers), the lines (the spheres below the
+  resolution as crosses, the circles, the lines and split quadratic lines), the edges (from the edge part of the
+  mesh buffers and the triangles of the frame, in `openGL.faceEdgesColor`). The shaders are GLSL 4.10 strings in
+  ModernBackend.cpp: the four lights of `SetGLLights` per pixel (Blinn-Phong, two-side, local viewer, attenuation),
+  the contour colors decoded as `EXUvis::DecodeContourColor`, the texture modes modulate, replace and mask,
+  `facesTransparent` as the alpha cap of the legacy renderer; the faces have the depth bias of `glPolygonOffset`.
+  After the pass the hand-over gives the context back and `LegacyGLBackend::RenderStaticOverlay` draws the texts,
+  the coordinate system and the color bar, the service the pixel overlays: the modern renderer draws **no texts in
+  3D, no highlight, no clipping, no shadows, no depth sorting, no normals** yet, and picking stays the legacy
+  `GL_SELECT` (the steps M3-M5). Lines are `SG_PRIMITIVETYPE_LINES` with the width of `glLineWidth`, set before the
+  pass; the stream buffers are written several times per frame between draws, which the GL backend of sokol
+  allows and D3D11 (M8) will not. `python/testing/test_modernRenderer.py` draws the scene of the legacy image test
+  with both renderers in a child process and compares the images by a loose fraction of differing pixels;
+  `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes.

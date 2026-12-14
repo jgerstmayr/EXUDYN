@@ -5461,6 +5461,12 @@ class SpecialRenderer:
     def hasModernRenderer(self) -> bool:
         """True if the module is built with the modern renderer (sokol_gfx, in construction; a developer build: exudev build --modern-renderer)."""
         ...
+    useModern:bool
+    """True: the modern renderer draws the views, read at renderer.Start(); the OpenGL renderer draws with a warning where the build has no modern renderer or the context is below OpenGL 4.1; experimental, the modern renderer is in construction and draws no texts yet; default: False."""
+    @property
+    def numberOfModernMeshes(self) -> int:
+        """the meshes the modern renderer holds GPU buffers of; the buffers of a dead mesh are released at the next frame; for tests."""
+        ...
     @overload
     def ModernRendererSelfTest(self) -> dict: 
         """The self-test of the first step of the modern renderer: a hidden window, sokol_gfx set up in the context of the legacy renderer, the hand-over between the legacy drawing and a sokol pass in one frame, a second window drawn with the same context; returns a dict with the keys context, sgSetup, sequence (ok or what is wrong), depthB, glErrors, sokolLog, secondWindow and cost; raises if the module has no modern renderer or the renderer runs."""

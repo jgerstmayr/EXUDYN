@@ -18,6 +18,8 @@ were weighed are in the sources (2026-12-13):
 | section 9 | where the renderer can fail during the transition | the safeguards are parts of M0, M1, M7 |
 | section 10 | decisions of the maintainer | - |
 | M0 | built (RG28.1, 2026-12-14): what is built is `docs/dev/internals/renderer.md` section 12; the X11 glue is compiled, not run; Wayland is untested | - |
+| M1 | built (RG28.2, 2026-12-14): `ModernBackend`, `useModern` with the fallback below GL 4.1, the views 1-3 without a context of their own; the static overlay and the pixel overlays stay legacy until M3 | - |
+| M2 | built (RG28.3, 2026-12-14): the primitive arrays, textures, contour colors, edges, `facesTransparent` as the alpha cap; lines 1 px wide through `glLineWidth` (quads come with M8); no highlight, clipping, shadows, depth sorting or normals (M4, M5) | - |
 
 **Priority.** A sustainable, stable renderer at parity with today's comes first; the quality features of the first
 evaluation (section 8) come after parity and never at the cost of stability.

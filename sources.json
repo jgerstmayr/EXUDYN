@@ -11,6 +11,7 @@
         "src/Graphics/GlfwClientInput.cpp",
         "src/Graphics/IconBar.cpp",
         "src/Graphics/LegacyGLBackend.cpp",
+        "src/Graphics/ModernBackend.cpp",
         "src/Graphics/ModernGL.cpp",
         "src/Graphics/ModernSelfTest.cpp",
         "src/Graphics/OverlayBuilder.cpp",

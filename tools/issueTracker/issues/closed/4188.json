@@ -2,10 +2,14 @@
   "number": 4188,
   "title": "Modern renderer M1: ModernBackend with meshes, instances, lights, camera and views; useModern with an automatic fallback below GL 4.1",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "The skeleton of ModernBackend behind RenderBackend: the instances and meshes, the four lights per pixel, the background, the camera, several views; exudyn.special.renderer.useModern read at Start(); without a GL 4.1 context the legacy renderer is taken with a warning (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 2, 3, 9. Plan step revision1.15 step RG28.2.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 23:00",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The modern renderer draws the views in a build with it: exudyn.special.renderer.useModern = True before SC.renderer.Start() takes ModernBackend (sokol_gfx) - the bodies as instances of their meshes, the four lights per pixel, the camera, the gradient background, several views; below OpenGL 4.1 or in a core profile the OpenGL renderer draws with a warning; texts, overlays and picking still come from the OpenGL renderer",
+  "resolvedInVersion": "1.14.429"
 }

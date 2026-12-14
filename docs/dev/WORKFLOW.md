@@ -806,7 +806,8 @@ run with `EXUDYN_MODULE=fastmath` set (log suffix `_fastmath`) only shows that n
 (`EXUDYN_MODERN_RENDERER=1`, `setup.py --modern-renderer`, `modernRenderer` in `[tool.exudyn]`; in Visual Studio the
 define `EXUDYN_MODERN_RENDERER` of the configuration); the default build has nothing of it and
 `exudyn.special.renderer.hasModernRenderer` is False. Its tests (`python/testing/test_modernRendererM0.py`, the
-self-test `exudyn.special.renderer.ModernRendererSelfTest()`) are skipped in a build without it, so the gates stay
+self-test `exudyn.special.renderer.ModernRendererSelfTest()`; `test_modernRenderer.py`, the images of both
+renderers compared) are skipped in a build without it, so the gates stay
 the default build; a step of RG28 builds with the switch and runs them in addition. What is built is
 `docs/dev/internals/renderer.md` section 12.
 

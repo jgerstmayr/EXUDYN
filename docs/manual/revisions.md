@@ -1549,6 +1549,12 @@ the first part of a new renderer on sokol_gfx next to the OpenGL 1.x renderer; `
 says whether a build has it and `exudyn.special.renderer.ModernRendererSelfTest()` tests it. A shipped build is
 unchanged.
 
+**The modern renderer draws** (#4188, #4189): in a build with it, `exudyn.special.renderer.useModern = True` before
+`SC.renderer.Start()` draws the views with the modern renderer - the bodies as instances of their meshes, the
+primitive arrays, textures, contour colors, edges and lines, the four lights per pixel; texts, the overlays and
+picking are still drawn by the OpenGL renderer, and highlight, clipping and shadows are not drawn yet. Below OpenGL
+4.1 the OpenGL renderer draws, with a warning.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

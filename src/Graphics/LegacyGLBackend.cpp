@@ -44,15 +44,21 @@ void LegacyGLBackend::Shutdown()
 	DeleteSceneTextures();
 }
 
-//! the scene in the projection of the view, then the static overlay - the texts, the lines and the triangles of
-//! OverlayBuilder::GetGraphicsDataStatic - in the orthographic frame, in front of the scene by offsetZ
+//! the scene in the projection of the view, then the static overlay
 void LegacyGLBackend::RenderView(Index viewID, int width, int height)
 {
 	RenderState* state = renderViews.State(viewID);
 	float ratio = width / (float)height;
 	float zoom = state->zoom;
 	Render3Dobjects(viewID, width, height, ratio, zoom);
+	RenderStaticOverlay(viewID, width, height);
+}
 
+void LegacyGLBackend::RenderStaticOverlay(Index viewID, int width, int height)
+{
+	RenderState* state = renderViews.State(viewID);
+	float ratio = width / (float)height;
+	float zoom = state->zoom;
 
 	//do this always, e.g. if the projection is modified:
 	//for texts, axes, etc.: draw without perspective

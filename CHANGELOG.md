@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 425 | 1.14.428 |
+| 1.14 | Parker | 427 | 1.14.430 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.430** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M2: the primitive arrays - triangles, split triangles6, textured triangles, lines, spheres, circles, contour colors, edges (#4189)
+  - description: The per-frame primitives of flexible bodies and items in stream buffers, contour colors decoded in the shader, the edges of faces and meshes. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.3.
+  - **notes:** The modern renderer draws the primitive arrays: triangles, split 6-node triangles, textured triangles with the modes modulate, replace and mask, lines and split quadratic lines, spheres, circles, contour colors, face and mesh edges, facesTransparent; python/testing/test\_modernRenderer.py compares its images with those of the OpenGL renderer; highlight, clipping, shadows, depth sorting and normals are not drawn yet
+  - date resolved: **2026-12-14 23:00**, date raised: 2026-12-14
+- **1.14.429** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M1: ModernBackend with meshes, instances, lights, camera and views; useModern with an automatic fallback below GL 4.1 (#4188)
+  - description: The skeleton of ModernBackend behind RenderBackend: the instances and meshes, the four lights per pixel, the background, the camera, several views; exudyn.special.renderer.useModern read at Start(); without a GL 4.1 context the legacy renderer is taken with a warning (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 2, 3, 9. Plan step revision1.15 step RG28.2.
+  - **notes:** The modern renderer draws the views in a build with it: exudyn.special.renderer.useModern = True before SC.renderer.Start() takes ModernBackend (sokol\_gfx) - the bodies as instances of their meshes, the four lights per pixel, the camera, the gradient background, several views; below OpenGL 4.1 or in a core profile the OpenGL renderer draws with a warning; texts, overlays and picking still come from the OpenGL renderer
+  - date resolved: **2026-12-14 23:00**, date raised: 2026-12-14
 - **1.14.428** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M0: sokol\_gfx vendored and pinned, the switch EXUDYN\_MODERN\_RENDERER, a GL loader, one GL context for all views (#4187)
   - description: sokol\_gfx.h in include/sokol at a pinned commit with its license, the compile switch and exudev build --modern-renderer, the vendored glad loader, the one-context glue of the views for Windows and Linux (X11 and Wayland tested), the sequence of legacy and sokol drawing in one context kept as a test. docs/dev/design/modernRenderer.md sections 1, 5, 7. Plan step revision1.15 step RG28.1.
   - **notes:** The first step of the modern renderer: a developer build option exudev build --modern-renderer compiles sokol\_gfx (vendored at a pinned commit) next to the OpenGL 1.x renderer, with the GL entry points, the hand-over between the legacy drawing and a sokol pass in one context, one GL context for all views (Windows, X11) and a self-test exudyn.special.renderer.ModernRendererSelfTest(); exudyn.special.renderer.hasModernRenderer says whether a build has it; a shipped build is unchanged.

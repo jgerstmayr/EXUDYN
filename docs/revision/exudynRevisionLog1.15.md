@@ -11552,3 +11552,88 @@ tessellation itself and are the same triangles to round-off.
 - Docs: `docs/dev/internals/renderer.md` section 12 and the file table; the design note (section 5 the loader, the
   status table); WORKFLOW.md on the build option and why the gates stay the default build; revisions.md #4187.
 - Checks: the build with the switch, the self-test and the pytest; the default build with the full gates.
+
+<a id="rg28-2"></a>
+### RG28.2 - Modern renderer M1: ModernBackend with meshes, instances, lights, camera and views; useModern with an automatic fallback below GL 4.1 (2026-12-14, #4188, main session)
+
+- **`ModernBackend`** (ModernBackend.h/.cpp, compiled only with `EXUDYN_MODERN_RENDERER`) behind `RenderBackend`:
+  one sokol pass per view on the default framebuffer, cleared to the background color, between
+  `ModernGL::BeginSokolPass` and `EndSokolPass`; the camera of `RenderState` replicated (`ComputeProjection`,
+  `ComputeModelView` give the matrices of `SetProjection` and `SetModelRotationTranslation` of the legacy renderer,
+  perspective and model-centric view included); the four lights of `SetGLLights` as uniforms, lit per pixel in the
+  fragment shader (`GL_COLOR_MATERIAL` as ambient and diffuse, Blinn-Phong specular with `materialSpecular` and
+  `materialShininess`, two-side, local viewer, attenuation; a light not in the camera frame transformed by the
+  modelview as the legacy renderer does); the gradient background as a quad without depth.
+- **Meshes and instances**: a GPU buffer per `GraphicsMesh` (`GpuMeshOf`, keyed by `meshID`, the faces as
+  `MeshVertex` followed by the edges as `LineVertex`; released at the next frame when the mesh dies, as the display
+  lists of the legacy renderer), the instances of a frame grouped by mesh and drawn with one instanced draw per mesh
+  from a stream buffer (`InstanceData`: the rows of the transformation, the rows of the normal matrix, the color and
+  its flag; 128 bytes). The scratch of the mesh build is cleared after it - the first version drew the new mesh a
+  second time at the origin in the frame of its build.
+- **`useModern`**: `exudyn.special.renderer.useModern` is read at `Start()` (`StartRenderer(verbose, hidden,
+  useModern)`); the render thread decides at the main window: `ModernGL::Load`, the context GL 4.1 or newer and not
+  a core profile, else the legacy renderer draws with a `PrintDelayed` warning naming the context; without the
+  compile switch `Start()` warns through `PyWarning` and draws legacy. `modernRendererActive` chooses the backend in
+  `Render` (the raytracer stays in front of both).
+- **Views 1-3**: with the modern renderer active and `ModernGL::SharedContextAvailable()`, `CreateViewWindow`
+  creates the window with `GLFW_NO_API` and without a share (GLFW refuses a share for a window without context),
+  attaches it to the main context (`AttachWindowToContext`; a failure warns and the view is not created), and
+  `RendererService::MakeContextCurrent` and `SwapBuffers` route through `ModernGL` for such windows (checked by
+  `glfwGetWindowAttrib(GLFW_CLIENT_API)`); before a sub window is destroyed the context returns to the main window.
+- **The legacy static overlay** (texts, coordinate system, color bar) is drawn after the pass by
+  `LegacyGLBackend::RenderStaticOverlay`, split out of `RenderView` (which now is `Render3Dobjects` plus the
+  overlay; no change for the legacy renderer); the pixel overlays of the service follow as before. Picking stays
+  `GL_SELECT` of the legacy backend, which still works beside the modern frame.
+- **Python**: `useModern` (read-write) and `numberOfModernMeshes` (the GPU meshes, for tests) in
+  `exudyn.special.renderer`; `PySpecialRenderer` holds the flag.
+- **sokol pools**: the pools of sokol do not grow and default to 128 buffers; a scene with more than 60 bodies hit
+  the assert of an invalid buffer id in `sg_apply_bindings` (an Exudyn error thrown in the render thread, which
+  ended the process). Now one buffer per mesh, `buffer_pool_size` 16384 (the images and views 1024, the samplers
+  256), an invalid buffer skips the draw, and the first exhausted buffer warns once. A mesh arena for more bodies is
+  for M7.
+- Checks: the build with the switch; `test_modernRenderer.py`, `test_modernRendererM0.py`, `test_rendererImages.py`
+  (the legacy images unchanged); the images of both renderers looked at; 2000 bodies and a 64x64 checkerboard drawn;
+  `g++ -fsyntax-only` of the modern sources under WSL; the default build with the full gates.
+
+<a id="rg28-3"></a>
+### RG28.3 - Modern renderer M2: the primitive arrays - triangles, split triangles6, textured triangles, lines, spheres, circles, contour colors, edges (2026-12-14, #4189, main session)
+
+- **The primitive arrays of the frame** go through stream buffers (`StreamBuffer`: `usage.write_transient`, grown
+  on demand, written at increasing offsets within a frame): `glTriangles` and `triangles6Split` as `MeshVertex` with
+  the identity instance, `glTexturedTriangles` grouped by texture into ranges with one draw per range (an untextured
+  one, or with `openGL.showTextures` off, as plain triangles), the lines (`glLines`, `lines3Split`, the circles as
+  segments of `general.circleTiling`, the spheres below `EXUvis::SphereResolution` as crosses of `general.pointSize`
+  in scene units as the legacy points), the edges. The spheres with faces are instances of a sphere mesh per
+  resolution (`DrawSphereTriangles` for 2^r tiles, r = 1..7, made at `Initialize`).
+- **The shaders** (GLSL 4.10 strings, hand-written, the uniform blocks reflected by hand - decision 5 of the design
+  note): `Decode` is `EXUvis::DecodeContourColor` (alpha <= -3 holds the normalized value in R, the alpha in -3 - a;
+  the five colors of the color bar and the colors below and above the range as uniforms); `colorOverride` for the
+  edges (`openGL.faceEdgesColor`); `options.x` caps the alpha of the faces for `facesTransparent`
+  (`openGL.faceTransparencyGlobal`, the legacy rule); the textured fragment shader with the modes modulate (the lit
+  color times the texel, the specular included - the first version lit the product and shaded the checkerboard
+  differently), replace and the mask (discard below alpha 0.5, `GL_ALPHA_TEST` of the legacy renderer). The line
+  shader has its instance attributes at the locations 2-9 without a gap: **sokol binds the vertex attributes up to
+  the first unset one**, so the first version, with the line attributes at 0-1 and the instance attributes at 4-11,
+  drew no lines at all.
+- **Textures**: `UpdateTextures` makes an RGBA8 `sg_image`, a view and a sampler (nearest or linear, clamp or
+  repeat) per `TextureStore` entry and version, grey and RGB expanded to RGBA; the lock of the store held during the
+  update as the legacy renderer holds it.
+- **Edges**: the edge part of the mesh buffers drawn as instances with the edge color, the edges of the frame
+  triangles honoring `hiddenEdges`, the split curved edges `triangles6FaceEdges` and `triangles6MeshEdges`; the
+  faces have the depth bias 1/1 of `glPolygonOffset`, so the edges and lines lie on top as before. Lines are
+  `SG_PRIMITIVETYPE_LINES` with `glLineWidth(openGL.lineWidth)` set before the pass; `openGL.advanced.lineSmooth`
+  as `GL_LINE_SMOOTH` of the context (quads for a width in pixels come with the D3D11 backend, M8).
+- **Not drawn by the modern renderer** (the steps M3-M5): texts in 3D and the overlays (legacy after the pass),
+  highlight, clipping, shadows, depth sorting, face and vertex normals; a limit of the frame: the stream buffers are
+  written between draws, which sokol's GL backend allows and D3D11 does not (M8 fills them before the pass).
+- **Test**: `python/testing/test_modernRenderer.py` draws the scene of `test_rendererImages.py` (checkerboard,
+  brick with edges, sphere, spring as lines, mass point, text) and a textured, contour-colored scene with both
+  renderers in a child process; the modern image must not be the empty background and differs from the legacy one in
+  less than 8 % of the pixels by more than 40 levels (measured 0.5 % and 0.6 %: the text is the same, the edges and
+  lines a pixel apart in places); `showFaces` off, `facesTransparent` and a modified body change the image; view 1 is
+  drawn and closed; a restart draws the same; the count of GPU meshes is that of before the modification.
+  `RedrawAndGetImage` is dominated by its synchronization (112 ms per call for 2000 bodies with either renderer, at
+  any window size), so the frame times of the performance models are compared in M7.
+- Docs: `docs/dev/internals/renderer.md` section 12 (what `ModernBackend` draws, the pass, what stays legacy, the
+  limits) and the file table; the design note's status table (M1, M2 built, with the deviations); WORKFLOW.md on the
+  tests; revisions.md #4188, #4189.

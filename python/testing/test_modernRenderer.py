@@ -1,0 +1,212 @@
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# This is an EXUDYN test file
+#
+# Details:  The modern renderer (sokol_gfx, exudyn.special.renderer.useModern) draws the scene of
+#           test_rendererImages.py - a checkerboard, a brick with edges, a sphere, a spring as lines,
+#           a mass point as a sphere, a text - into a hidden render window, and the image is compared
+#           with the image of the OpenGL renderer of the same process: the same shapes at the same
+#           pixels, with a loose tolerance for the lighting and the edges, and never the empty
+#           background. The modern renderer also draws a second view (a window without a context of
+#           its own, drawn with the context of the main window), a restart in the same process, a
+#           modified body (its GPU buffers replaced, the count of meshes unchanged), a textured
+#           scene and the variants faces off and contour colors.
+#
+#           Skipped when the module is built without the modern renderer (exudev build
+#           --modern-renderer), where no OpenGL context can be created, and where the context is below
+#           OpenGL 4.1 (the OpenGL renderer draws with a warning; the images are then equal).
+#
+# Usage:    pytest python/testing/test_modernRenderer.py
+#           python python/testing/test_modernRenderer.py <folder>    (writes the images as PNGs)
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
+# Date:     2026-12-14
+# Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
+#
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+import os
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+import exudyn
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import graphicsRegression                                                   # noqa: E402
+
+#the script of the child process: argv[1] is the file the images are written to (numpy .npz)
+script = r'''
+import sys
+import numpy as np
+import exudyn as exu
+import exudyn.graphics as graphics
+from exudyn.utilities import InertiaCuboid
+
+exu.special.userInterface.hiddenRenderWindow = True
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.5], size=4, nTiles=4),
+                                             graphics.Text(point=[-1.6, 1.4, 0], text='Exudyn', color=[0, 0, 0, 1]),
+                                             graphics.Spheres(points=[[1.2, 0.8, 0], [1.4, -1.4, 0.2]], radii=[0.2, 0.3],
+                                                              colors=graphics.color.blue)])
+oBrick = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [1, 0.4, 0.4]), referencePosition=[0, -0.6, 0],
+                    graphicsDataList=[graphics.Brick(size=[1.6, 0.4, 0.4], color=graphics.color.red, addEdges=True)])
+mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.6, 0.6, 0.6]), referencePosition=[-1, 0.4, 0],
+                    graphicsDataList=[graphics.Sphere(radius=0.35, color=graphics.color.green, nTiles=16)])
+oMass = mbs.CreateMassPoint(referencePosition=[1.2, 0.8, 0], mass=1, drawSize=0.3)
+mbs.CreateSpringDamper(itemNumbers=[oGround, oMass], localPosition0=[0, 1.5, 0], stiffness=100, damping=1)
+mbs.Assemble()
+
+vs = SC.visualizationSettings
+vs.view0.window.renderWindowSize = [320, 240]
+vs.view0.window.showComputationInfo = False
+vs.view0.scene.drawCoordinateSystem = 0
+vs.general.showHelpOnStartup = 0
+vs.openGL.multiSampling = 1
+
+images = {}
+counts = {}
+def Image(name, modern):
+    exu.special.renderer.useModern = modern
+    if not SC.renderer.Start():
+        print('NO_OPENGL_CONTEXT')
+        sys.exit(0)
+    SC.renderer.DoIdleTasks(waitSeconds=0.2)
+    images[name] = SC.renderer.RedrawAndGetImage()
+    counts[name] = exu.special.renderer.numberOfModernMeshes
+
+Image('legacy', False)
+SC.renderer.Stop()
+Image('modern', True)
+if counts['modern'] == 0: #the OpenGL renderer draws: the context is below 4.1 or core
+    print('NO_MODERN_CONTEXT')
+    sys.exit(0)
+
+variants = {'noFaces': ('scene', 'showFaces', False), 'facesTransparent': ('scene', 'facesTransparent', True)}
+for (name, (group, setting, value)) in variants.items():
+    default = getattr(vs.view0.scene, setting)
+    setattr(vs.view0.scene, setting, value)
+    images['modern_' + name] = SC.renderer.RedrawAndGetImage()
+    setattr(vs.view0.scene, setting, default)
+
+#a second view drawn with the context of the main window, closed again; view 0 draws on
+SC.renderer.EnableView(1)
+SC.renderer.DoIdleTasks(waitSeconds=0.3)
+images['modern_view1'] = SC.renderer.RedrawAndGetImage(viewID=1)
+SC.renderer.DisableView(1)
+SC.renderer.DoIdleTasks(waitSeconds=0.3)
+assert SC.renderer.IsActive(), 'closing the window of view 1 stopped the renderer'
+images['modern_afterView1Closed'] = SC.renderer.RedrawAndGetImage()
+
+#the graphics of the brick modified: the GPU buffers of the old mesh are released
+mbs.SetObjectParameter(oBrick, 'VgraphicsData', [graphics.Brick(size=[0.8, 0.8, 0.4], color=graphics.color.orange, addEdges=True)])
+images['modern_modified'] = SC.renderer.RedrawAndGetImage()
+counts['modified'] = exu.special.renderer.numberOfModernMeshes
+SC.renderer.Stop()
+
+#restarted in the same process: the sokol resources are set up anew
+Image('modern_restarted', True)
+SC.renderer.Stop()
+
+#a textured and a contour-colored scene, by both renderers
+SC.Reset()
+mbs = SC.AddSystem()
+texture = np.zeros((8, 8, 3), dtype=np.uint8)
+texture[::2, ::2] = [255, 0, 0]
+texture[1::2, 1::2] = [0, 0, 255]
+texture[::2, 1::2] = [255, 255, 255]
+texture[1::2, ::2] = [255, 255, 0]
+SC.renderer.AddTexture('checker', texture, interpretation=exu.TextureInterpretation.RGB,
+                       flags=exu.TextureFlags.Nearest | exu.TextureFlags.Replace)
+mbs.CreateGround(graphicsDataList=[graphics.Quad([[-1.5, -1, -0.5], [1.5, -1, -0.5], [1.5, 1, -0.5], [-1.5, 1, -0.5]],
+                                                 texture='checker')])
+mbs.CreateMassPoint(referencePosition=[0, 0, 0.5], mass=1, drawSize=0.5)
+mbs.Assemble()
+vs.view0.window.renderWindowSize = [320, 240]
+vs.view0.window.showComputationInfo = False
+vs.view0.scene.drawCoordinateSystem = 0
+vs.contour.outputVariable = exu.OutputVariableType.Position
+vs.contour.outputVariableComponent = 2
+Image('legacyTextured', False)
+SC.renderer.Stop()
+Image('modernTextured', True)
+SC.renderer.Stop()
+
+np.savez(sys.argv[1], **images, counts=np.array([counts['legacy'], counts['modern'], counts['modified'], counts['modern_restarted']]))
+print('IMAGES_WRITTEN')
+'''
+
+
+def RenderImages(fileName):
+    """the images of the child process as {name: array}, or None with the reason if the modern renderer could not draw"""
+    environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1',
+                       EXUDYN_OUTPUTDIRECTORY=os.path.dirname(os.path.abspath(fileName)))
+    environment.pop('PYTHONPATH', None)
+    result = subprocess.run([sys.executable, '-c', script, fileName], env=environment, capture_output=True,
+                            text=True, timeout=180)
+    output = result.stdout + result.stderr
+    if ('NO_OPENGL_CONTEXT' in output or 'NO_MODERN_CONTEXT' in output
+            or (result.returncode != 0 and ('glfw' in output.lower() or 'OpenGL renderer failed' in output))):
+        return None, output
+    assert result.returncode == 0 and 'IMAGES_WRITTEN' in output, output
+    with np.load(fileName) as data:
+        return {name: data[name] for name in data.files}, output
+
+
+def NoDisplay():
+    """True where GLFW cannot open a window at all; glfwInit would end the process"""
+    return sys.platform.startswith('linux') and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
+
+
+def FractionOfDifferingPixels(a, b, threshold=40):
+    """the fraction of the pixels whose color differs by more than threshold in one channel"""
+    difference = np.abs(a.astype(int) - b.astype(int)).max(axis=2)
+    return float(np.mean(difference > threshold))
+
+
+def IsBackgroundOnly(image):
+    """True if the image has one color"""
+    return bool(np.all(image.reshape(-1, image.shape[-1]) == image.reshape(-1, image.shape[-1])[0]))
+
+
+@pytest.mark.skipif(NoDisplay(), reason='no display for an OpenGL context')
+def testModernRendererImages(tmp_path):
+    if not exudyn.special.renderer.hasModernRenderer:
+        pytest.skip('this build has no modern renderer (exudev build --modern-renderer)')
+    (images, output) = RenderImages(str(tmp_path / 'images.npz'))
+    if images is None:
+        pytest.skip('the modern renderer could not draw:\n' + output[-2000:])
+    counts = images.pop('counts')
+    assert counts[0] == 0, 'the legacy renderer holds modern meshes: ' + str(counts)
+    assert counts[1] > 0 and counts[1] == counts[2] == counts[3], 'the counts of modern meshes: ' + str(counts)
+
+    #the modern image shows the scene of the legacy image: the same shapes at the same pixels; the lighting
+    #and the width of lines differ in details, so a loose fraction of differing pixels is allowed
+    for (legacy, modern) in [('legacy', 'modern'), ('legacyTextured', 'modernTextured')]:
+        assert not IsBackgroundOnly(images[modern]), modern + ' shows nothing'
+        assert images[legacy].shape == images[modern].shape
+        fraction = FractionOfDifferingPixels(images[legacy], images[modern])
+        assert fraction < 0.08, modern + ' differs from ' + legacy + ' in a fraction ' + str(fraction) + ' of the pixels'
+    #view 0 draws as before after view 1 was closed, and the modified brick as before the restart
+    assert graphicsRegression.ImageDifferences('afterView1Closed', images['modern'], images['modern_afterView1Closed']) == []
+    assert graphicsRegression.ImageDifferences('restarted', images['modern_modified'], images['modern_restarted']) == []
+    #view 1 is drawn by the modern renderer: it has the same window size and shows the scene
+    assert not IsBackgroundOnly(images['modern_view1']), 'view 1 shows nothing'
+    #what changes the drawing must change the image
+    for name in ['modern_noFaces', 'modern_facesTransparent', 'modern_modified']:
+        assert graphicsRegression.ImageDifferences(name, images['modern'], images[name]) != [], \
+            name + ' does not change the image'
+
+
+if __name__ == '__main__': #the images as PNG files into a folder, to look at them
+    folder = sys.argv[1] if len(sys.argv) > 1 else '.'
+    (images, output) = RenderImages(os.path.join(folder, 'images.npz'))
+    print(output)
+    counts = (images or {}).pop('counts', None)
+    print('counts', counts)
+    for (name, image) in (images or {}).items():
+        graphicsRegression.WritePNG(os.path.join(folder, name + '.png'), image)
+        print(name, image.shape)

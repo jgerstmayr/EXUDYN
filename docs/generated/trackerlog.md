@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.428.dev1
+- Exudyn version = 1.14.430.dev1
 - last change = 2026-12-14
 - Number of issues = 4209
-- Number of resolved issues = 4181 (428 in current version)
+- Number of resolved issues = 4183 (430 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12633,12 +12633,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M3: texts, overlays and sensor traces (#4190)
   - description: The bitmap font as an atlas texture, OverlayGraphics (static overlay, scopes, controls, icon bar) in pixel coordinates, the sensor traces. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.4.
-  - date raised: 2026-12-14
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M2: the primitive arrays - triangles, split triangles6, textured triangles, lines, spheres, circles, contour colors, edges (#4189)
-  - description: The per-frame primitives of flexible bodies and items in stream buffers, contour colors decoded in the shader, the edges of faces and meshes. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.3.
-  - date raised: 2026-12-14
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M1: ModernBackend with meshes, instances, lights, camera and views; useModern with an automatic fallback below GL 4.1 (#4188)
-  - description: The skeleton of ModernBackend behind RenderBackend: the instances and meshes, the four lights per pixel, the background, the camera, several views; exudyn.special.renderer.useModern read at Start(); without a GL 4.1 context the legacy renderer is taken with a warning (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 2, 3, 9. Plan step revision1.15 step RG28.2.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

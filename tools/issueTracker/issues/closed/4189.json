@@ -1,0 +1,15 @@
+{
+  "number": 4189,
+  "title": "Modern renderer M2: the primitive arrays - triangles, split triangles6, textured triangles, lines, spheres, circles, contour colors, edges",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The per-frame primitives of flexible bodies and items in stream buffers, contour colors decoded in the shader, the edges of faces and meshes. docs/dev/design/modernRenderer.md sections 3, 4. Plan step revision1.15 step RG28.3.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 23:00",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The modern renderer draws the primitive arrays: triangles, split 6-node triangles, textured triangles with the modes modulate, replace and mask, lines and split quadratic lines, spheres, circles, contour colors, face and mesh edges, facesTransparent; python/testing/test_modernRenderer.py compares its images with those of the OpenGL renderer; highlight, clipping, shadows, depth sorting and normals are not drawn yet",
+  "resolvedInVersion": "1.14.430"
+}

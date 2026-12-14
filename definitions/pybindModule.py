@@ -443,6 +443,10 @@ pb.DefDataAccess('special.renderer.numberOfMeshDisplayLists','the meshes the Ope
                         dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.hasModernRenderer','True if the module is built with the modern renderer (sokol_gfx, in construction; a developer build: exudev build --modern-renderer)',
                         dataType='bool', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('special.renderer.useModern','True: the modern renderer draws the views, read at renderer.Start(); the OpenGL renderer draws with a warning where the build has no modern renderer or the context is below OpenGL 4.1; experimental, the modern renderer is in construction and draws no texts yet; default: False',
+                        dataType='bool', isTopLevel = True)
+pb.DefDataAccess('special.renderer.numberOfModernMeshes','the meshes the modern renderer holds GPU buffers of; the buffers of a dead mesh are released at the next frame; for tests',
+                        dataType='int', isTopLevel = True, readOnly = True)
 
 pb.BeginCppWrittenByHand() #bound in Pybind_manual_classes.cpp
 pb.DefPyFunctionAccess(cClass='', pyName='special.renderer.ModernRendererSelfTest', cName='unused',

@@ -339,6 +339,9 @@
     <ClCompile Include="..\src\Graphics\GlfwClient.cpp">
       <Filter>CPPvisualization</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\Graphics\ModernBackend.cpp">
+      <Filter>CPPvisualization</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\Graphics\ModernGL.cpp">
       <Filter>CPPvisualization</Filter>
     </ClCompile>
@@ -735,6 +738,9 @@
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Graphics\GraphicsData.h">
+      <Filter>Headerdateien</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Graphics\ModernBackend.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Graphics\ModernGL.h">

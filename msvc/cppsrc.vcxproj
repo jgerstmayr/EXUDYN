@@ -113,6 +113,7 @@
     <ClCompile Include="..\src\Graphics\GlfwClientExtended.cpp" />
     <ClCompile Include="..\src\Graphics\GlfwClientInput.cpp" />
     <ClCompile Include="..\src\Graphics\LegacyGLBackend.cpp" />
+    <ClCompile Include="..\src\Graphics\ModernBackend.cpp" />
     <ClCompile Include="..\src\Graphics\ModernGL.cpp" />
     <ClCompile Include="..\src\Graphics\ModernSelfTest.cpp" />
     <ClCompile Include="..\src\Graphics\SokolImpl.cpp" />
@@ -680,6 +681,7 @@
     <ClInclude Include="..\src\Graphics\GlfwClientBitmapText.h" />
     <ClInclude Include="..\src\Graphics\GlfwClientText.h" />
     <ClInclude Include="..\src\Graphics\GraphicsData.h" />
+    <ClInclude Include="..\src\Graphics\ModernBackend.h" />
     <ClInclude Include="..\src\Graphics\ModernGL.h" />
     <ClInclude Include="..\src\Graphics\PostProcessData.h" />
     <ClInclude Include="..\src\Graphics\Raytracing.h" />

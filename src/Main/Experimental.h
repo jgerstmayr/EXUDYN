@@ -287,17 +287,23 @@ public:
 
 };
 
-//!the counts of the renderer that tests read (numberOfMeshes, numberOfMeshDisplayLists, bound as properties); no switches
+//!the counts of the renderer that tests read (numberOfMeshes, numberOfMeshDisplayLists, numberOfModernMeshes, bound as
+//!properties) and the switch of the modern renderer during its construction (RG28)
 class PySpecialRenderer
 {
 public:
+    bool useModern;             //!< the modern renderer (sokol_gfx) for the views, read at renderer.Start(); only in a build with EXUDYN_MODERN_RENDERER
+
     PySpecialRenderer() { Initialize(); }
 
-    void Initialize() {}
+    void Initialize()
+    {
+        useModern = false;
+    }
 
     virtual void Print(std::ostream& os) const
     {
-        os << "\n";
+        os << "  useModern = " << useModern << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialRenderer& item)
