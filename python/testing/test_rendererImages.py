@@ -14,7 +14,10 @@
 #           The images come from a process of its own: a renderer that cannot start ends the process
 #           where no OpenGL context can be created (glfwInit, a machine without a display), and the
 #           test is then skipped. The same process stops and starts the renderer again, closes the
-#           window of a second view while the renderer runs, and starts with multisampling.
+#           window of a second view while the renderer runs, and starts with multisampling. The bodies
+#           are drawn as instances of their meshes (exudyn.special.renderer.useMeshInstances) and, as a
+#           variant, as copies of their triangles; the graphics of a body is modified after the first
+#           image, the mesh and its display lists then replaced.
 #
 #           The references are images of the maintainer's graphics driver; another driver may draw
 #           edges and lines a pixel apart, which the metric tolerates up to a fraction of the pixels
@@ -41,7 +44,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import graphicsRegression                                                   # noqa: E402
 
-referenceImages = ['default', 'noFaces', 'facesTransparent', 'shadow', 'multiSampling4']
+referenceImages = ['default', 'noFaces', 'facesTransparent', 'shadow', 'multiSampling4', 'modified']
 
 #the script of the child process: argv[1] is the file the images are written to (numpy .npz)
 script = r'''
@@ -78,7 +81,7 @@ oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, 
                                              graphics.Text(point=[-1.6, 1.4, 0], text='Exudyn', color=[0, 0, 0, 1]),
                                              graphics.Spheres(points=[[1.2, 0.8, 0], [1.4, -1.4, 0.2]], radii=[0.2, 0.3],
                                                               colors=graphics.color.blue)])
-mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [1, 0.4, 0.4]), referencePosition=[0, -0.6, 0],
+oBrick = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [1, 0.4, 0.4]), referencePosition=[0, -0.6, 0],
                     graphicsDataList=[graphics.Brick(size=[1.6, 0.4, 0.4], color=graphics.color.red, addEdges=True)])
 mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.6, 0.6, 0.6]), referencePosition=[-1, 0.4, 0],
                     graphicsDataList=[graphics.Sphere(radius=0.35, color=graphics.color.green, nTiles=16)])
@@ -100,6 +103,12 @@ if not SC.renderer.Start():
 assert VisibleRenderWindows() in [None, 0], 'a render window is visible'
 SC.renderer.DoIdleTasks(waitSeconds=0.2)
 images['default'] = SC.renderer.RedrawAndGetImage()
+counts = {'default': (exu.special.renderer.numberOfMeshes, exu.special.renderer.numberOfMeshDisplayLists)} #(#4179)
+
+#the bodies drawn as copies of their triangles instead of instances of their meshes (#4179)
+exu.special.renderer.useMeshInstances = False
+images['copies'] = SC.renderer.RedrawAndGetImage()
+exu.special.renderer.useMeshInstances = True
 
 variants = {'noFaces': ('scene', 'showFaces', False), 'facesTransparent': ('scene', 'facesTransparent', True),
             'shadow': ('light0', 'shadow', 0.8)}
@@ -128,9 +137,13 @@ for (name, multiSampling) in [('restarted', 1), ('multiSampling4', 4)]:
     assert SC.renderer.Start()
     assert VisibleRenderWindows() in [None, 0], 'a render window is visible after the restart'
     images[name] = SC.renderer.RedrawAndGetImage()
+#the graphics of the brick modified: its mesh and the display lists of the old one are replaced (#4179)
+mbs.SetObjectParameter(oBrick, 'VgraphicsData', [graphics.Brick(size=[0.8, 0.8, 0.4], color=graphics.color.orange, addEdges=True)])
+images['modified'] = SC.renderer.RedrawAndGetImage()
+counts['modified'] = (exu.special.renderer.numberOfMeshes, exu.special.renderer.numberOfMeshDisplayLists)
 SC.renderer.Stop()
 
-np.savez(sys.argv[1], **images)
+np.savez(sys.argv[1], **images, counts=np.array([counts['default'], counts['modified']]))
 print('IMAGES_WRITTEN')
 '''
 
@@ -168,9 +181,15 @@ def testOpenGLImages(tmp_path):
         assert graphicsRegression.ImageDifferences(name, images['default'], images[name]) != [], \
             name + ' no longer changes the image'
     assert not np.array_equal(images['default'], images['multiSampling4']), 'multisampling has no effect' #the edges only
-    #view 0 draws as before after the window of view 1 was closed, and after a restart
-    for name in ['afterView1Closed', 'restarted']:
+    #view 0 draws as before after the window of view 1 was closed, after a restart, and with the bodies as copies
+    for name in ['afterView1Closed', 'restarted', 'copies']:
         assert graphicsRegression.ImageDifferences(name, images['default'], images[name]) == [], name
+    #the modified brick replaced its mesh and the display lists of the old one: the counts are those of before
+    counts = images.pop('counts')
+    assert counts[0][0] > 0 and counts[0][1] > 0, 'no meshes or display lists: ' + str(counts)
+    assert np.array_equal(counts[0], counts[1]), 'meshes and display lists before and after the modification: ' + str(counts)
+    assert graphicsRegression.ImageDifferences('modified', images['default'], images['modified']) != [], \
+        'the modified brick does not change the image'
     differences = []
     for name in referenceImages:
         differences += graphicsRegression.CheckImageAgainstReference('openGL_' + name, images[name])

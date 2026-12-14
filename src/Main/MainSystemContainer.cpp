@@ -753,13 +753,14 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 	ResizableArray<GLLine> traceLines;
 	Raytracer::SensorTraceLines(&VSC, VSC.GetVisualizationSettings(), traceLines, 0);
 	nLines += traceLines.NumberOfItems();
-	for (auto data : list)
+	for (Index i = 0; i < list.NumberOfItems(); i++)
 	{
+		const GraphicsData* data = list[i];
 		nLines += data->glLines.NumberOfItems();
 		nSpheres += data->glSpheres.NumberOfItems();
 		nCircles += data->glCirclesXY.NumberOfItems();
 		nTexts += data->glTexts.NumberOfItems();
-		nTriangles += data->glTriangles.NumberOfItems();
+		nTriangles += data->glTriangles.NumberOfItems() + data->NumberOfInstanceTriangles(); //the instances in the order of the items (#4179)
 	}
 
 	py::array_t<int> lineItems({ nLines, (py::ssize_t)3 });
@@ -858,8 +859,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 			textStrings.append(py::str(data->TextOf(text)));
 			iText++;
 		}
-		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &trianglesRefined[iData] })
-		for (const GLTriangle& trig : *triangleList)
+		auto writeTriangle = [&](const GLTriangle& trig)
 		{
 			GraphicsDataItem(trig.itemID, item);
 			for (Index k = 0; k < 3; k++) { gi(iTriangle, k) = item[k]; }
@@ -870,7 +870,9 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 			}
 			gh(iTriangle) = (int)trig.hiddenEdges;
 			iTriangle++;
-		}
+		};
+		EXUvis::ForEachTriangleInOrder(*data, writeTriangle); //with the instances, in the order of the items (#4179)
+		for (const GLTriangle& trig : trianglesRefined[iData]) { writeTriangle(trig); }
 		if (!flatShapes)
 		{
 			for (const GLTriangle6& trig : data->glTriangles6)

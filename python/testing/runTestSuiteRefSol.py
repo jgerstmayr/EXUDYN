@@ -1069,6 +1069,7 @@ def PerformanceTestsReferenceSolution():
         'perfAccessFunctionsAD.py':439.41627874357835, #new 2026-10-02 (#2744)
         'perfLargeMassSpringChain.py':0.01426191722384829, #2026-09-16: rigid body chain, last run n=20000; before (mass points): 0.03136079550415616
         'perfSolidFEM.py':0.00010510777711939568, #2026-11-26: meshes of 3087 coordinates, 40 steps (#3752); before 4.906261501164709e-06; new 2026-11-16: ObjectSolidFEM, TET4 and TET10 on 1 and 8 threads (#3531)
+        'perfGraphicsRigidBodies.py':10.20000000225, #new 2026-12-14: the graphics data of 1000 rigid bodies, built and drawn as instances of their meshes (#4179)
         'perfSymbolicSparseMatrix.py':18.257075598086132, #new 2026-11-29: the times of the symbolic sparse matrix products of symbolicSparseMatrixProductTest (#3798)
         'perfUserFunctions.py':0.6945286696349366, #new 2026-10-16: typical user functions, Python and symbolic (#2996); 2026-10-18: rigid6, ode1x6, mass6, preStep (#2982)
 
@@ -1113,6 +1114,11 @@ def PerformanceTestsReferenceSolution():
         'perfUserFunctions:mass6-symbolic':               0.016573990749079354,
         'perfUserFunctions:preStep-python':               0.047740963780680185,
         'perfUserFunctions:preStep-symbolic':             0.047740963780680185,
+        #the graphics data of 1000 rigid bodies (#4179): the checksum of the triangles of GetGraphicsData, the same
+        #for every run - measured 2026-12-14 on Windows cp313
+        'perfGraphicsRigidBodies:getGraphicsData-n1000':         10.20000000225,
+        'perfGraphicsRigidBodies:openGLframe-instances-n1000':   10.20000000225,
+        'perfGraphicsRigidBodies:openGLframe-copies-n1000':      10.20000000225,
         #the access functions of the bodies (#2744): hand-written, and for the cable the derivative of J^T f by automatic
         #differentiation - measured 2026-10-02 on Windows cp313
         'perfAccessFunctionsAD:rigidEP-n100-implicit':           1.552725084801644, #2026-10-08: modified Newton is the default of timeIntegration.newton since 2026-10-03 (#2815, #2900); before: 1.552725088397863

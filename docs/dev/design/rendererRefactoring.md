@@ -15,6 +15,7 @@ plugs into the interface built here. Sources (2026-12-13):
 | sections 1-7 | design, agreed by the maintainer (2026-12-14) | group RG27 of the plan 1.15: the steps of section 6 are RG27.1-RG27.10 |
 | step 1 of section 6 | built: the image test `python/testing/test_rendererImages.py` in a hidden window (`exudyn.special.userInterface.hiddenRenderWindow`), the bugs #4169-#4171, the dead code | RG27.1 closed |
 | step 2 of section 6 | built: `GLTextArena`, the split cache in `GraphicsData` (made by the first renderer that draws a build, with the edges it asks for - not at the end of the build, so that `GetGraphicsData` does not pay for a split it does not use), `graphicsData` (building) and `graphicsDataShown` of `VisualizationSystem` with `GraphicsData::Swap` and the lock-free read guard `GraphicsDataListReadGuard` (a counter of readers, -1 while swapping; nested guards allowed) | RG27.2 closed |
+| step 3 of section 6 | built: `GraphicsMesh` (immutable, a process-unique `meshID`, counted), `BodyGraphicsData` as the handle `shared_ptr<const GraphicsMesh>` of the item (the generated member type unchanged, so no change in `definitions/`), `GLInstance` for the plain triangles of the bodies of the table in 3.1, the flattening and the ordered visitor of 3.3, display lists per mesh in the legacy renderer (3.6), `exudyn.special.renderer.useMeshInstances` with the counts `numberOfMeshes` and `numberOfMeshDisplayLists`, the performance model `perfGraphicsRigidBodies.py`; no `MeshStore` - the meshes are owned by their handles and instances, the display-list cache expires by `weak_ptr` | RG27.3 closed |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
@@ -97,11 +98,17 @@ public:
 	std::shared_ptr<const GraphicsMesh> mesh;   //!< immutable; kept alive by the instance while a frame draws it
 	Matrix3DF rotation;                 //!< body to global
 	Float3 position;
-	Float4 colorOverride;               //!< [-1,...]: the colors of the mesh
-	uint8_t flags;                      //!< e.g. drawn with contour colors: never an instance (see below)
+	bool applyRotation;                 //!< false for a translation only (mass points)
+	Index trianglesBefore;              //!< the triangles of glTriangles added before this instance: the order of the items
+	Index flattenedOffset;              //!< where its triangles start in instanceTriangles, once flattened
 };
-ResizableArray<GLInstance> glInstances;   //!< member of GraphicsData
+std::vector<GLInstance> glInstances;     //!< member of GraphicsData
 ```
+
+An instance covers the plain triangles (`glTriangles`) of the mesh, the large part of every body; the lines, spheres,
+circles, texts, 6-node triangles and textured triangles of a body are copied and transformed as before (few, and
+drawn by other code paths). A mesh built by a `graphicsDataUserFunction` is `transient` and is copied, not instanced:
+it changes every update. A color override and flags were not needed: the contour colors take the copying path.
 
 Who emits instances, and who stays with primitives:
 
@@ -120,26 +127,31 @@ Who emits instances, and who stays with primitives:
   bounding box, made **immutable**: it is built once when Python writes `graphicsData` (`PyWriteBodyGraphicsDataList`,
   `VisualizationSystemContainer.cpp:625`) and never changed afterwards. A new `graphicsData` from Python builds a new
   mesh.
-- The visualization item holds `std::shared_ptr<const GraphicsMesh>` (generated member, `definitions/`), the instance
-  holds another. So a `ModifyObject` from Python while the render thread draws the old frame is safe: the old mesh lives
-  until the last instance that refers to it is dropped. Today the same situation relies on `SystemAccessGuard` during the
-  build and on the copy into `GraphicsData`.
-- `BodyGraphicsData` (the class) stays as the builder and as the Python-facing conversion (`PyGetBodyGraphicsDataList`
-  reads the mesh back unchanged).
-- Each mesh carries a process-unique `meshID` (a counter): the backends key their GPU or display-list caches by it and
-  drop entries whose mesh has died (a `weak_ptr` per cache entry, or an expiry list filled by the mesh destructor).
+- The visualization item holds `BodyGraphicsData`, which is now the handle `std::shared_ptr<const GraphicsMesh>` (never
+  null: the bodies without graphics share one empty mesh) with `BeginBuild`/`FinishBuild` for the Python writer and
+  `Mesh()` for the readers; the generated member type is unchanged, so `definitions/` is untouched. The instance holds
+  another pointer. So a `ModifyObject` from Python while the render thread draws the old frame is safe: the old mesh
+  lives until the last instance that refers to it is dropped - the build releases the instances of the frame before
+  right after the swap, so a replaced mesh dies with the next build, not one later.
+- `PyGetBodyGraphicsDataList` reads the mesh back unchanged.
+- Each mesh carries a process-unique `meshID` (a counter): the backends key their display-list caches by it and drop
+  entries whose mesh has died (a `weak_ptr` per cache entry, checked at the start of every frame). There is no
+  `MeshStore`: the handles and instances own the meshes; `GraphicsMesh::numberOfMeshes` counts them for the tests.
 
 ### 3.3 Flattening: one function for everything that needs global triangles
 
-`GraphicsData::Flatten(ResizableArray<...>& ...)` writes the instances as global primitives, in the order of the items,
-exactly as `AddBodyGraphicsData` writes them today. It is used by:
-- `renderer.GetGraphicsData()` - **the output stays identical** (the graphics fingerprints of
-  `python/testing/graphicsReferences` and their 136 MiniExample references do not change);
+`EXUvis::FlattenInstancesIfNeeded(graphicsData)` writes the instances as global triangles into
+`graphicsData.instanceTriangles`, once per build and only when a reader needs them (under the data lock, like the
+split cache), so that a frame drawn from display lists never pays for it. It is used by:
 - the CPU raytracer (until it gets a two-level search tree, modernRenderer.md section 6);
-- the legacy renderer where a display list does not fit: shadow volumes (`openGL.shadow > 0`), transparency with depth
-  sorting (`openGL.advanced.depthSorting`), `GL_SELECT` picking, a highlighted item, clipping planes (whole-triangle
-  culling on the CPU today);
-- `ComputeMaxScene` uses the transformed bounding box of the mesh instead (8 points per instance).
+- the legacy renderer where a display list does not fit: shadow volumes (a light with `shadow > 0`), transparency
+  (`facesTransparent`) and depth sorting, `GL_SELECT` picking, a highlighted item, clipping planes, the drawn normals.
+
+`renderer.GetGraphicsData()` does not flatten: `EXUvis::ForEachTriangleInOrder` visits the plain triangles and the
+instances, moved on the fly, in the order of the items (`trianglesBefore`), so that **the output stays identical** (the
+graphics fingerprints of `python/testing/graphicsReferences` and the MiniExample references did not change).
+`ComputeMaxScene` transforms every point of the instanced meshes: the same box as before (a transformed bounding box
+would be larger and move the view).
 
 ### 3.4 Double buffer and the lock
 
@@ -165,16 +177,19 @@ exactly as `AddBodyGraphicsData` writes them today. It is used by:
 
 ### 3.6 Legacy drawing of instances
 
-- `LegacyGLBackend` compiles a display list per mesh and draw mode (faces; edges) the first time it draws the mesh, in
-  the GL context shared by the views, and keeps it in a cache keyed by `meshID`.
-- Per instance: `glPushMatrix`, `glMultMatrixf(rotation, position)`, `glCallList`, `glPopMatrix`. Normals: the
-  transformation is a rotation, so `GL_NORMALIZE` (already on) is enough.
-- `colorOverride`, the selection highlight, transparency (`faceTransparencyGlobal`, `facesTransparent` of the view),
-  shadows, clipping and `GL_SELECT` take the flattened path of section 3.3 for the instances concerned - exactly the
-  drawing of today. The fast path covers the common case: opaque bodies without shadows.
-- Expected gain (to be measured in the step, with a performance model of 1000 rigid bodies x 10,000 triangles): the
-  CPU work of the build falls from all vertices to one matrix per body; the drawing from one `glBegin` per triangle to
-  one display list per body (prototype: display lists 1.08 ms against 285 ms immediate mode for 10 M triangles).
+- `GlfwRenderer::MeshListsOf` compiles two display lists per mesh (the faces with their colors and normals; the
+  edges with the edge flags) the first time it draws the mesh, in the GL context shared by the views, and keeps them in
+  `meshDisplayLists`, keyed by `meshID` with a `weak_ptr` to the mesh; `PurgeMeshDisplayLists` at the start of every
+  frame deletes the lists of the meshes that died, `DeleteGLlists` all of them when the renderer stops.
+- Per instance (`DrawInstances`): `glPushMatrix`, `glMultMatrixf` with the rotation and position (or `glTranslatef`),
+  `glCallList`, `glPopMatrix`. Normals: the transformation is a rotation, so `GL_NORMALIZE` (already on) is enough.
+- The selection highlight, transparency (`facesTransparent` of the view), depth sorting, shadows, clipping, the drawn
+  normals and `GL_SELECT` take the flattened path of section 3.3 for all instances of the system - exactly the drawing
+  of today. The fast path covers the common case: opaque bodies without shadows.
+- Measured (`perfGraphicsRigidBodies.py`, 1000 rigid bodies x 1024 triangles, a hidden window of 640 x 480, the
+  renderer polled every millisecond): a frame 94 → 32 ms, which is the floor of `RedrawAndGetImage` (4000 bodies: 567
+  → 31 ms); `GetGraphicsData` (build and conversion) 87 → 53 ms while the renderer runs, 48 → 55 ms without a
+  renderer: the transformation moved from the build into the conversion. The raytracer flattens and is as before.
 
 ---
 
@@ -325,8 +340,10 @@ Steps 1-3 do not depend on the decision for the modern renderer.
   `test_graphicsMiniExamples.py`) are the contract of `GetGraphicsData`; they must not change. `CheckBrickTransformations`
   checks the rigid-body transformation through the flattened output, so it also checks `Flatten`.
 - New in step 1: legacy OpenGL images (hidden window), so that steps 3-8 can show that the drawing is unchanged.
-- New in step 3: a test that a `ModifyObject` of `graphicsData` during a running renderer draws the new mesh and keeps
-  no dead cache entries (count of meshes in the store and in the backend cache).
+- New in step 3 (in `test_rendererImages.py`): the image with `useMeshInstances = False` equals the default; a
+  `SetObjectParameter` of the brick's `graphicsData` during the running renderer draws the new mesh (the reference
+  `openGL_modified.png`) and keeps no dead mesh or cache entry (`exudyn.special.renderer.numberOfMeshes` and
+  `numberOfMeshDisplayLists` as before the change).
 - Performance models: the build time and the frame time for many rigid bodies, recorded like the solver timings.
 
 ---

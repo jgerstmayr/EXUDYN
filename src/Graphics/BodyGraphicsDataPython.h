@@ -47,8 +47,9 @@ private:
 //! python function to read BodyGraphicsData from dictionary, e.g. for body or ground graphics
 bool PyWriteBodyGraphicsDataList(const py::dict& d, const char* item, BodyGraphicsData& data);
 
-//! python function to read BodyGraphicsData from py::object, which must be a list of graphicsData dictionaries
-bool PyWriteBodyGraphicsDataList(const py::object object, BodyGraphicsData& data, bool eraseData=true);
+//! python function to read BodyGraphicsData from py::object, which must be a list of graphicsData dictionaries; the
+//! mesh is built anew (eraseData is kept for the callers); transient: a mesh of one update (a graphics user function)
+bool PyWriteBodyGraphicsDataList(const py::object object, BodyGraphicsData& data, bool eraseData=true, bool transient=false);
 
 //! python function to write BodyGraphicsData to dictionary, e.g. for testing;
 py::list PyGetBodyGraphicsDataList(const BodyGraphicsData& data, bool addGraphicsData);

@@ -634,6 +634,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 			graphicsData.ClearLock();
 			building = false;
 			graphicsDataShown.Swap(graphicsData); //shown from the next frame on; waits for the frame that reads the old one
+			graphicsData.glInstances.clear(); //the meshes of the frame before are released now, not at the next build (#4179)
 		}
 	}
 	catch (const std::exception& e) // reference to the base of a polymorphic object
@@ -642,7 +643,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 		if (rethrowUpdateErrors) { throw; } //the shown data stays as it was
 		//works from visualization thread:
 		outputBuffer.WriteVisualization(STDstring("Exception in VisualizationSystem::UpdateGraphicsData(...):\n  ") + e.what() + "\n");
-		if (building) { graphicsDataShown.Swap(graphicsData); } //what was built up to the error is shown
+		if (building) { graphicsDataShown.Swap(graphicsData); graphicsData.glInstances.clear(); } //what was built up to the error is shown
 	}
 	catch (...)
 	{
@@ -650,7 +651,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 		graphicsData.FlushData(); //otherwise is in an undefined state
 		if (rethrowUpdateErrors) { throw; }
 		outputBuffer.WriteVisualization(STDstring("********************\n")+"unknown exception in VisualizationSystem::UpdateGraphicsData(...)\n********************\n");
-		if (building) { graphicsDataShown.Swap(graphicsData); }
+		if (building) { graphicsDataShown.Swap(graphicsData); graphicsData.glInstances.clear(); }
 	}
 }
 

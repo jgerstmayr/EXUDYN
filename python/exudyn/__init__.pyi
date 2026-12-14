@@ -5447,6 +5447,19 @@ class SpecialUserInterface:
         """Set all four suppress flags at once; a run either wants windows or does not."""
         ...
 
+class SpecialRenderer:
+    """experimental switches of the renderer; not intended for regular users; for available features, see the C++ code class PySpecialRenderer"""
+    useMeshInstances:bool
+    """if True, rigid bodies, mass points, ground objects and the links of kinematic trees are drawn as instances of their meshes: the triangles of a body are kept in body coordinates and the OpenGL renderer draws them from a display list with the transformation of the body; False copies and transforms every triangle in every update, as before - the same images, for comparison; default=True."""
+    @property
+    def numberOfMeshes(self) -> int:
+        """the meshes of body graphics alive in the process; a new graphicsData of an item is a new mesh, the old one lives until the last frame that drew it is gone; for tests."""
+        ...
+    @property
+    def numberOfMeshDisplayLists(self) -> int:
+        """the meshes the OpenGL renderer holds display lists of; the lists of a dead mesh are deleted at the next frame; for tests."""
+        ...
+
 class SpecialDeprecations:
     """how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use; every use is counted in exudyn.diagnostics.deprecation; see the C++ code class PySpecialDeprecations"""
     warnOnce:bool
@@ -5547,6 +5560,8 @@ class Special:
     """switches of the beam elements, for tests and comparisons; a model keeps the defaults; for available features, see the C++ code class PySpecialBeams."""
     userInterface:SpecialUserInterface
     """flags that stop Exudyn from opening windows; meant for automated runs (test runners, CI, AI-assisted development), where a window that waits for a human stops everything; not intended for regular users; for available features, see the C++ code class PySpecialUserInterface."""
+    renderer:SpecialRenderer
+    """experimental switches of the renderer; not intended for regular users; for available features, see the C++ code class PySpecialRenderer."""
     deprecations:SpecialDeprecations
     """how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use; every use is counted in exudyn.diagnostics.deprecation; see the C++ code class PySpecialDeprecations."""
     userTypes:SpecialUserTypes

@@ -25,6 +25,7 @@
 #define GLFW_INCLUDE_GLEXT
 //#define GL_GLEXT_PROTOTYPES OpenGL3.2
 #include <GLFW/glfw3.h>
+#include <unordered_map>
 
 //glfwGetWindowContentScale: on Linux only from GLFW 3.3.6 on - with older versions (Ubuntu 18.04 and 20.04) it crashed (#2277, #2893)
 #if !defined(__EXUDYN__LINUX__) || (GLFW_VERSION_MAJOR*10000 + GLFW_VERSION_MINOR*100 + GLFW_VERSION_REVISION >= 30306)
@@ -341,6 +342,14 @@ private:
 	static GLuint spheresListBase;				//!< starting index for GLlists for spheres
 	static constexpr Index maxSpheresLists = 8; //!< max. number of GLlists for spheres (with resolution 2,4,8,16, etc.
 	static GraphicsData graphicsDataStatic;		//!< static GraphicsData objects (info, Exudyn, etc.)
+	//! the display lists of a mesh drawn as instances (#4179): faces with colors and normals, edges with edge flags
+	struct MeshDisplayLists
+	{
+		GLuint faces;
+		GLuint edges;
+		std::weak_ptr<const GraphicsMesh> mesh;	//!< expired: the mesh died, the lists are deleted at the next frame
+	};
+	static std::unordered_map<Index, MeshDisplayLists> meshDisplayLists;	//!< by meshID; the lists belong to the context the views share
 	//+++++++++++++++++++++++++++++++++++++++++
 	//link to GraphicsData and Settings:
 	static ResizableArray<GraphicsData*>* graphicsDataList;					//!< link to graphics data; only works for one MainSystem, but could also be realized for several systems
@@ -711,7 +720,7 @@ private: //to be called internally only!
     static void RenderGraphicsDataText(Index viewID, GraphicsData* data, Index lastItemID, bool highlight, Index highlightID, Float4 highlightColor2, Float4 otherColor2, bool selectionMode=false);
 
 	//! Render triangles with stencil shadow method (slow, but accurate and should be sufficient for some animations)
-	static void DrawTrianglesWithShadow(Index viewID, GraphicsData* data);
+	static void DrawTrianglesWithShadow(Index viewID, GraphicsData* data, const ResizableArray<GLTriangle>& instanceTriangles);
 	
 	//! Zoom all graphics objects (for current configuration)
 	static void ZoomAll(Index viewID, bool updateGraphicsData=true, bool computeMaxScene=true, bool render=true);
@@ -742,8 +751,16 @@ private: //to be called internally only!
 
 	//! initialize some GLlists, e.g., for spheres
 	static void InitGLlists();
-	//! delete the GLlists of InitGLlists; the context of the views must be current
+	//! delete the GLlists of InitGLlists and the display lists of the meshes; the context of the views must be current
 	static void DeleteGLlists();
+	//! the display lists of the mesh of an instance, compiled at the first use (#4179); a context must be current
+	static const MeshDisplayLists& MeshListsOf(const GLInstance& instance);
+	//! delete the display lists of the meshes that died; a context must be current
+	static void PurgeMeshDisplayLists();
+	//! draw the instances of data from their display lists: the faces, or with edges the edges in GL_LINE polygon mode
+	static void DrawInstances(const GraphicsData* data, bool edges);
+	//! true if a light casts a shadow, which needs the triangles of the instances
+	static bool AnyLightHasShadow();
 
 	//! draw a 0-terminated text string with fontSize, including monitor scaling factor; (for line-characters: size=1: height=1; width=0.5 for one character; distance = 0.25)
 	//! switches to strings drawn by textures (default) or lines
@@ -803,6 +820,8 @@ private: //to be called internally only!
 	}
 
 public:	
+	//! the meshes with display lists, for tests (#4179)
+	static Index NumberOfMeshDisplayLists() { return (Index)meshDisplayLists.size(); }
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//! transform vertex 'in' with modelViewMatrix

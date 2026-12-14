@@ -213,6 +213,7 @@ testGroups = {
                 'perfAccessFunctionsAD.py',
                 'perfSolidFEM.py',
                 'perfSymbolicSparseMatrix.py',
+                'perfGraphicsRigidBodies.py',
              ],
     }
 

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 412 | 1.14.415 |
+| 1.14 | Parker | 413 | 1.14.416 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.416** `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Meshes and instances: rigid bodies drawn as instances of immutable meshes, display lists per mesh in the legacy renderer (#4179)
+  - description: GraphicsMesh and MeshStore, the visualization items hold shared\_ptr\<const GraphicsMesh\>, GLInstance emitted by rigid bodies, ground and kinematic trees, Flatten keeps GetGraphicsData identical, display lists per mesh with glMultMatrixf, exudyn.special.renderer.useMeshInstances during the group; a performance model with 1000 rigid bodies. docs/dev/design/rendererRefactoring.md sections 3.1-3.3, 3.6. Plan step revision1.15 step RG27.3.
+  - **notes:** Rigid bodies, mass points, ground objects and the links of kinematic trees are drawn as instances of their immutable meshes: an update records the transformation of the body instead of copying its triangles, and the OpenGL renderer draws the body from a display list of its mesh; a frame of 1000 bodies with 1000 triangles each takes a third of the time. The raytracer, GetGraphicsData and frames with shadows, transparency, clipping or a selection flatten the instances and draw as before; exudyn.special.renderer.useMeshInstances=False draws the copies as before, for comparison.
+  - date resolved: **2026-12-14 12:20**, date raised: 2026-12-14
 - **1.14.415** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Graphics data: a character arena for texts, the split of triangles6 and lines3 once per build, a double buffer with a read guard (#4178)
   - description: GLText without an allocation per text, SplitTriangles6/SplitLines3 stored in the GraphicsData instead of per frame and view, two GraphicsData (shown and building) swapped under the lock, readers hold a read guard per frame; the build time of the performance models measured before and after. docs/dev/design/rendererRefactoring.md sections 3.4, 3.5. Plan step revision1.15 step RG27.2.
   - **notes:** The graphics data of a system is double buffered: the renderer builds an update into a second buffer and shows it only when complete, so a frame, GetGraphicsData and RedrawAndGetImage from Python while a window runs never see a half-built scene; the texts of a build live in one character array, and the 6-node triangles and quadratic lines are split once per build instead of once per view and frame. No visible change.

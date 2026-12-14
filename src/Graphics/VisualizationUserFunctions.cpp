@@ -63,7 +63,7 @@ void VisualizationObjectGround::CallUserFunction(const VisualizationSettings& vi
 
 	BodyGraphicsData bodyGraphicsData;
 	GraphicsDataContext context("graphicsDataUserFunction of object " + EXUstd::ToString(itemNumber)); //names it in errors of the graphics data (#2304)
-	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData);
+	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData, true, true); //a transient mesh: drawn as a copy
 	EXUvis::AddBodyGraphicsData(bodyGraphicsData, vSystem->graphicsData, refPos3DF, EXUmath::unitMatrix3DF, Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID()));
 
 }
@@ -86,7 +86,7 @@ void VisualizationObjectRigidBody::CallUserFunction(const VisualizationSettings&
 
 	BodyGraphicsData bodyGraphicsData;
 	GraphicsDataContext context("graphicsDataUserFunction of object " + EXUstd::ToString(itemNumber)); //names it in errors of the graphics data (#2304)
-	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData);
+	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData, true, true); //a transient mesh: drawn as a copy
 	EXUvis::AddBodyGraphicsData(bodyGraphicsData, vSystem->graphicsData, refPos3DF, A, Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID()));
 
 }
@@ -109,7 +109,7 @@ void VisualizationObjectRigidBody2D::CallUserFunction(const VisualizationSetting
 
 	BodyGraphicsData bodyGraphicsData;
 	GraphicsDataContext context("graphicsDataUserFunction of object " + EXUstd::ToString(itemNumber)); //names it in errors of the graphics data (#2304)
-	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData);
+	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData, true, true); //a transient mesh: drawn as a copy
 	EXUvis::AddBodyGraphicsData(bodyGraphicsData, vSystem->graphicsData, refPos3DF, A, Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID()));
 
 }
@@ -129,7 +129,7 @@ void VisualizationObjectGenericODE2::CallUserFunction(const VisualizationSetting
 
 	BodyGraphicsData bodyGraphicsData;
 	GraphicsDataContext context("graphicsDataUserFunction of object " + EXUstd::ToString(itemNumber)); //names it in errors of the graphics data (#2304)
-	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData);
+	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData, true, true); //a transient mesh: drawn as a copy
 	EXUvis::AddBodyGraphicsData(bodyGraphicsData, vSystem->graphicsData, refPos3DF, EXUmath::unitMatrix3DF, Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID()));
 
 }
@@ -145,7 +145,7 @@ void VisualizationObjectConnectorUser::CallUserFunction(const VisualizationSetti
 
 	BodyGraphicsData bodyGraphicsData;
 	GraphicsDataContext context("graphicsDataUserFunction of object " + EXUstd::ToString(itemNumber)); //names it in errors of the graphics data (#2304)
-	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData);
+	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData, true, true); //a transient mesh: drawn as a copy
 	EXUvis::AddBodyGraphicsData(bodyGraphicsData, vSystem->graphicsData, Float3(0), EXUmath::unitMatrix3DF, Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID()));
 }
 
@@ -160,7 +160,7 @@ void VisualizationObjectJointUser::CallUserFunction(const VisualizationSettings&
 
 	BodyGraphicsData bodyGraphicsData;
 	GraphicsDataContext context("graphicsDataUserFunction of object " + EXUstd::ToString(itemNumber)); //names it in errors of the graphics data (#2304)
-	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData);
+	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData, true, true); //a transient mesh: drawn as a copy
 	EXUvis::AddBodyGraphicsData(bodyGraphicsData, vSystem->graphicsData, Float3(0), EXUmath::unitMatrix3DF, Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID()));
 }
 
@@ -183,7 +183,7 @@ void VisualizationObjectUserBody::CallUserFunction(const VisualizationSettings& 
 
 	BodyGraphicsData bodyGraphicsData;
 	GraphicsDataContext context("graphicsDataUserFunction of object " + EXUstd::ToString(itemNumber)); //names it in errors of the graphics data (#2304)
-	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData);
+	PyWriteBodyGraphicsDataList(pyBodyGraphicsData, bodyGraphicsData, true, true); //a transient mesh: drawn as a copy
 	EXUvis::AddBodyGraphicsData(bodyGraphicsData, vSystem->graphicsData, Float3(0), EXUmath::unitMatrix3DF, Index2ItemID(itemNumber, ItemType::Object, vSystem->GetSystemID()));
 }
 

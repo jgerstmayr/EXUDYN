@@ -932,6 +932,23 @@ void Init_Pybind_manual_classes(py::module& m) {
 			})
 		;
 
+	//the experimental switches of the renderer (#4179)
+	py::class_<PySpecialRenderer>(m, "SpecialRenderer", "SpecialRenderer flags, to be handled with care")
+		.def(py::init<>())
+		.def_readwrite("useMeshInstances", &PySpecialRenderer::useMeshInstances)
+		.def_property_readonly("numberOfMeshes", [](const PySpecialRenderer&) { return (Index)GraphicsMesh::numberOfMeshes; })
+		.def_property_readonly("numberOfMeshDisplayLists", [](const PySpecialRenderer&) -> Index {
+#ifdef USE_GLFW_GRAPHICS
+			return GlfwRenderer::NumberOfMeshDisplayLists();
+#else
+			return 0;
+#endif
+			})
+		.def("__repr__", [](const PySpecialRenderer& item) {
+		return STDstring(EXUstd::ToString(item));
+			}, "return the string representation of SpecialRenderer class")
+		;
+
 	//Python version of Special class
 	py::class_<PySpecial>(m, "Special", "Special features, to be handled with care")
 		.def(py::init<>())
@@ -939,6 +956,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_readwrite("solver", &PySpecial::solver)
 		.def_readwrite("exceptions", &PySpecial::exceptions)
 		.def_readwrite("userInterface", &PySpecial::userInterface)
+		.def_readwrite("renderer", &PySpecial::renderer)
 		.def_readwrite("beams", &PySpecial::beams)
 		.def_readwrite("deprecations", &PySpecial::deprecations)
 		.def_readwrite("userTypes", &PySpecial::userTypes)

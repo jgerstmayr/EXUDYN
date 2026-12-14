@@ -118,6 +118,7 @@ bool GlfwRenderer::depthMask;                   //!< state of glDepthMask (excep
 GLuint GlfwRenderer::spheresListBase;			//!< starting index for GLlists for spheres
 
 GraphicsData GlfwRenderer::graphicsDataStatic;	//!< static GraphicsData objects (info, Exudyn, etc.)
+std::unordered_map<Index, GlfwRenderer::MeshDisplayLists> GlfwRenderer::meshDisplayLists;
 
 ResizableArray<GraphicsData*>* GlfwRenderer::graphicsDataList = nullptr;
 VisualizationSettings* GlfwRenderer::visSettings = nullptr;
@@ -2806,6 +2807,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 	if (graphicsDataList)
 	{
 		GraphicsDataListReadGuard readGuard(graphicsDataList); //also for the selection, outside a frame
+		PurgeMeshDisplayLists(); //(#4179)
 		bool useClipping = !(GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal == 0);
 		if (useClipping && fabs(GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal.GetL2Norm() - 1.f) > 1e-5)
 		{   //add some warning to show user that this normal vector does not work
@@ -2869,6 +2871,19 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 			GraphicsData* data = (*graphicsDataList)[system];
 			//the 6-node triangles and quadratic lines are drawn as their split, made with the build or again if the settings changed (#2709)
 			EXUvis::SplitCurvedIfChanged(*data, *visSettings, settingsView.scene.showFaceEdges, settingsView.scene.showMeshEdges);
+			//the bodies drawn as instances of their meshes (#4179): from display lists where the drawing is plain - no
+			//selection, highlight, clipping, transparency, depth sorting, normals or shadow, which all need the
+			//triangles - else as their triangles moved to the bodies, as before
+			static const ResizableArray<GLTriangle> noTriangles;
+			const bool instancesDirect = !data->glInstances.empty() && !selectionMode && !highlight && !useClipping
+				&& !settingsView.scene.facesTransparent && !visSettings->openGL.advanced.depthSorting
+				&& !visSettings->openGL.drawFaceNormals && !visSettings->openGL.drawVertexNormals && !AnyLightHasShadow();
+			const ResizableArray<GLTriangle>* instanceTriangles = &noTriangles;
+			if (!instancesDirect && !data->glInstances.empty())
+			{
+				EXUvis::FlattenInstancesIfNeeded(*data);
+				instanceTriangles = &data->instanceTriangles;
+			}
 
             //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
             //DRAW TEXT (before triangles, in order to make texts visible in case of transparency
@@ -2913,6 +2928,8 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				if (highlight) {
 					DrawTriangles<true, false, false>(data->glTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+					DrawTriangles<true, false, false>(*instanceTriangles,
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 					DrawTriangles<true, false, false>(data->triangles6Split,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 					DrawTriangles<true, false, false>(data->glTexturedTriangles,
@@ -2922,17 +2939,22 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				{
 					DrawTriangles<false, false, false>(data->glTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+					DrawTriangles<false, false, false>(*instanceTriangles,
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+					if (instancesDirect && settingsView.scene.showFaces) { DrawInstances(data, false); }
 					DrawTriangles<false, false, false>(data->triangles6Split,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 					DrawTriangles<false, false, false>(data->glTexturedTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 					if (!selectionMode)// DrawTrianglesWithShadow will do nothing if lights have no shadow; //&& visSettings->openGL.shadow != 0)
 					{
-						DrawTrianglesWithShadow(viewID, data);
+						DrawTrianglesWithShadow(viewID, data, *instanceTriangles);
 					}
 				}
 				else {
 					DrawTriangles<false, true, false>(data->glTriangles,
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+					DrawTriangles<false, true, false>(*instanceTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 					DrawTriangles<false, true, false>(data->triangles6Split,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
@@ -2990,7 +3012,8 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				float len = visSettings->openGL.drawNormalsLength;
 				Float4 edgeColor = visSettings->openGL.advanced.faceNormalsColor;
 				glColor4f(edgeColor[0] + 0.5f, edgeColor[1], edgeColor[2], edgeColor[3]);
-				for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split })
+				const ResizableArray<GLTriangle>* triangleLists[] = { &data->glTriangles, instanceTriangles, &data->triangles6Split };
+				for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
 				for (const GLTriangle& trig : *triangleList)
 				{
 					if (useClipping)
@@ -3018,7 +3041,8 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				float len = visSettings->openGL.drawNormalsLength;
 				Float4 edgeColor = visSettings->openGL.advanced.vertexNormalsColor;
 				glColor4f(edgeColor[0], edgeColor[1], edgeColor[2]+0.5f, edgeColor[3]);
-				for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split })
+				const ResizableArray<GLTriangle>* triangleLists[] = { &data->glTriangles, instanceTriangles, &data->triangles6Split };
+				for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
 				for (const GLTriangle& trig : *triangleList)
 				{
 					if (selectionMode) { if (trig.itemID != lastItemID) { glLoadName(trig.itemID); lastItemID = trig.itemID; } }
@@ -3088,6 +3112,8 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				{
 					DrawTriangles<true, false, true>(data->glTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+					DrawTriangles<true, false, true>(*instanceTriangles,
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 					DrawTriangles<true, false, true>(data->glTexturedTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 				}
@@ -3095,6 +3121,9 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				{
 					DrawTriangles<false, false, true>(data->glTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+					DrawTriangles<false, false, true>(*instanceTriangles,
+						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
+					if (instancesDirect && settingsView.scene.showFaceEdges) { DrawInstances(data, true); }
 					DrawTriangles<false, false, true>(data->glTexturedTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 				}
@@ -3411,7 +3440,7 @@ void GlfwRenderer::UnbindSceneTexture(Index& boundTexture)
 	boundTexture = -1;
 }
 
-void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data)
+void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data, const ResizableArray<GLTriangle>& instanceTriangles)
 {
 	RenderState* state = renderViews.State(viewID);
 	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
@@ -3480,7 +3509,8 @@ void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data)
 
 		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); }
 		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); } }
-		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split }) //with the split 6-node triangles (#2709)
+		const ResizableArray<GLTriangle>* triangleLists[] = { &data->glTriangles, &instanceTriangles, &data->triangles6Split }; //with the split 6-node triangles (#2709) and the instances (#4179)
+		for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
 		for (const GLTriangle& trig : *triangleList)
 		{ //draw faces
 			if ((settingsView.scene.showFaces && !trig.isFiniteElement)
@@ -3494,7 +3524,8 @@ void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data)
 		glStencilOp(GL_KEEP, GL_DECR_WRAP, GL_KEEP);
 		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); }
 		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); } }
-		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split }) //with the split 6-node triangles (#2709)
+		//the same lists as above
+		for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
 		for (const GLTriangle& trig : *triangleList)
 		{ //draw faces
 			if ((settingsView.scene.showFaces && !trig.isFiniteElement)

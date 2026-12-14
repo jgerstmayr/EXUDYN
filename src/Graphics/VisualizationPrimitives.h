@@ -191,6 +191,46 @@ namespace EXUvis {
 	//! the radii of spheres and circles are kept (#3064)
 	void AddBodyGraphicsDataMapped(const BodyGraphicsData& bodyGraphicsData, GraphicsData& graphicsData,
 		const std::function<Float3(const Float3&)>& map, Index itemID);
+
+	//! the triangles of the instances of graphicsData moved to their bodies, into graphicsData.instanceTriangles (#4179),
+	//! once per build: for the raytracer, GetGraphicsData and the OpenGL renderer where a display list does not do;
+	//! takes the data lock meanwhile; called by a reader holding a read guard
+	void FlattenInstancesIfNeeded(GraphicsData& graphicsData);
+
+	//! a triangle of a mesh moved to the position and rotation of its body
+	template<class TTriangle>
+	inline TTriangle MovedTriangle(const TTriangle& source, bool applyRotation, const Float3& position, const Matrix3DF& rotation, Index itemID)
+	{
+		TTriangle item = source;
+		item.itemID = itemID;
+		for (Index i = 0; i < 3; i++)
+		{
+			if (applyRotation)
+			{
+				EXUmath::RigidBodyTransformation(rotation, position, item.points[i], item.points[i]);
+				item.normals[i] = rotation * item.normals[i];
+			}
+			else { item.points[i] += position; }
+		}
+		return item;
+	}
+
+	//! f(const GLTriangle&) for the plain triangles of graphicsData and those of its instances, moved on the fly, in
+	//! the order of the items - as they were before the instances; the output of GetGraphicsData (#4179)
+	template<class TFunction>
+	void ForEachTriangleInOrder(const GraphicsData& graphicsData, TFunction f)
+	{
+		Index next = 0; //the next triangle of glTriangles
+		for (const GLInstance& instance : graphicsData.glInstances) //in the order added: trianglesBefore ascending
+		{
+			for (; next < instance.trianglesBefore; next++) { f(graphicsData.glTriangles[next]); }
+			for (const GLTriangle& trig : instance.mesh->glTriangles)
+			{
+				f(MovedTriangle(trig, instance.applyRotation, instance.position, instance.rotation, instance.itemID));
+			}
+		}
+		for (; next < graphicsData.glTriangles.NumberOfItems(); next++) { f(graphicsData.glTriangles[next]); }
+	}
 	//{
 	//	AddBodyGraphicsDataColored(bodyGraphicsData, graphicsData, position, rotation, Float3(), Matrix3DF(), Float3(), Float3(), itemID, visualizationSettings, false);
 	//}

@@ -34,38 +34,44 @@
 #include "Graphics/RendererControls.h"
 
 
-//! object graphics data for ground objects, rigid bodies and mass points
+//! the graphics data of a ground object, rigid body, mass point or a link of a kinematic tree: a handle to its
+//! GraphicsMesh (#4179), which is built by BeginBuild/FinishBuild (PyWriteBodyGraphicsDataList) and immutable
+//! afterwards; a copy of the handle shares the mesh
 class BodyGraphicsData
 {
-public:
-	ResizableArray<GLLine> glLines;				//!< lines to be displayed
-	ResizableArray<GLCircleXY> glCirclesXY;		//!< circles to be displayed
-	ResizableArray<GLText> glTexts;				//!< texts to be displayed
-	ResizableArray<GLTriangle> glTriangles;	//!< triangles to be displayed
-	ResizableArray<GLSphere> glSpheres;		//!< spheres of the type 'Spheres' (#2709)
-	ResizableArray<GLTriangle6> glTriangles6;	//!< 6-node triangles of the key 'triangles6' of a TriangleList (#2709)
-	ResizableArray<GLLine3> glLines3;			//!< quadratic lines: Lines with shape 'quadratic', the key 'edges3' of a TriangleList (#2709)
-	ResizableArray<GLTexturedTriangle> glTexturedTriangles;	//!< triangles of a TriangleList with the key 'texture' (#3030)
-	GLTextArena textArena;						//!< the characters of glTexts
+	std::shared_ptr<const GraphicsMesh> mesh;	//!< the mesh, never null
+	std::shared_ptr<GraphicsMesh> building;		//!< the mesh being built, between BeginBuild and FinishBuild
 
-	//! the text of a GLText of this data
-	const char* TextOf(const GLText& text) const { return textArena.Get(text.textOffset); }
-
-	//! clear lists (keep allocated data) and the texts
-	void FlushData()
+	//! the one empty mesh of all bodies without graphics
+	static const std::shared_ptr<const GraphicsMesh>& EmptyMesh()
 	{
-		glLines.SetNumberOfItems(0);
-		glSpheres.SetNumberOfItems(0);
-		glTriangles6.SetNumberOfItems(0);
-		glLines3.SetNumberOfItems(0);
-		glCirclesXY.SetNumberOfItems(0);
-		glTexts.SetNumberOfItems(0);
-		glTriangles.SetNumberOfItems(0);
-		glTexturedTriangles.SetNumberOfItems(0);
-		textArena.Clear();
+		static std::shared_ptr<const GraphicsMesh> empty = std::make_shared<const GraphicsMesh>(false); //not counted
+		return empty;
+	}
+public:
+	BodyGraphicsData() : mesh(EmptyMesh()) {}
+
+	//! the mesh
+	const GraphicsMesh& Mesh() const { return *mesh; }
+	const std::shared_ptr<const GraphicsMesh>& MeshPointer() const { return mesh; }
+
+	//! a new mesh to fill, which replaces the current one at FinishBuild(); transient: built for one update, drawn as a copy
+	GraphicsMesh& BeginBuild(bool transient = false)
+	{
+		building = std::make_shared<GraphicsMesh>();
+		building->transient = transient;
+		return *building;
+	}
+	//! the mesh of BeginBuild becomes the mesh of this body; without BeginBuild nothing changes
+	void FinishBuild()
+	{
+		if (building) { mesh = std::move(building); building.reset(); }
 	}
 
-	//! clone for BodyGraphicsDataList : ObjectContainer
+	//! the empty mesh
+	void FlushData() { building.reset(); mesh = EmptyMesh(); }
+
+	//! clone for BodyGraphicsDataList : ObjectContainer; shares the mesh
 	BodyGraphicsData* GetClone() const { return new BodyGraphicsData(*this); }
 
 };

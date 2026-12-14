@@ -20,6 +20,8 @@
 #include "Linalg/RigidBodyMath.h"
 #include "Graphics/VisualizationSystemContainer.h"
 #include "Graphics/VisualizationPrimitives.h"
+#include "Main/Experimental.h" //pySpecial.renderer.useMeshInstances (#4179)
+extern PySpecial pySpecial;
 
 #include <stdio.h>
 
@@ -595,20 +597,7 @@ namespace EXUvis {
 	void AppendMovedTriangles(const ResizableArray<TTriangle>& source, ResizableArray<TTriangle>& target, bool applyRotation,
 		const Float3& position, const Matrix3DF& rotation, Index itemID)
 	{
-		for (TTriangle item : source) //copy objects
-		{
-			item.itemID = itemID;
-			for (Index i = 0; i < 3; i++)
-			{
-				if (applyRotation)
-				{
-					EXUmath::RigidBodyTransformation(rotation, position, item.points[i], item.points[i]);
-					item.normals[i] = rotation * item.normals[i];
-				}
-				else { item.points[i] += position; }
-			}
-			target.Append(item);
-		}
+		for (const TTriangle& item : source) { target.Append(MovedTriangle(item, applyRotation, position, rotation, itemID)); }
 	}
 
 	void AddMeshFace(Index nFaceNodes, const Vector3D* points, const Float4* colors, GraphicsData& graphicsData, Index itemID,
@@ -670,8 +659,9 @@ namespace EXUvis {
 		Index itemID, const VisualizationSettings& visualizationSettings, bool contourColor)
 	{
 		bool applyRotation = !IsIdentityRotation(rotation);
+		const GraphicsMesh& mesh = bodyGraphicsData.Mesh();
 
-		for (GLLine item : bodyGraphicsData.glLines) //copy objects, because we also need the transformed objects
+		for (GLLine item : mesh.glLines) //copy objects, because we also need the transformed objects
 		{
 			item.itemID = itemID;
 			if (applyRotation)
@@ -687,7 +677,7 @@ namespace EXUvis {
 			graphicsData.glLines.Append(item);
 		}
 
-		for (GLCircleXY item : bodyGraphicsData.glCirclesXY) //copy objects
+		for (GLCircleXY item : mesh.glCirclesXY) //copy objects
 		{
 			item.itemID = itemID;
 			if (applyRotation)
@@ -701,7 +691,7 @@ namespace EXUvis {
 			graphicsData.glCirclesXY.Append(item);
 		}
 
-		for (GLSphere item : bodyGraphicsData.glSpheres) //copy objects; the radius does not change (#2709)
+		for (GLSphere item : mesh.glSpheres) //copy objects; the radius does not change (#2709)
 		{
 			item.itemID = itemID;
 			Float3 locPoint = item.point;
@@ -718,7 +708,7 @@ namespace EXUvis {
 			graphicsData.glSpheres.Append(item);
 		}
 
-		for (GLTriangle6 item : bodyGraphicsData.glTriangles6) //copy objects (#2709)
+		for (GLTriangle6 item : mesh.glTriangles6) //copy objects (#2709)
 		{
 			item.itemID = itemID;
 			for (Index i = 0; i < 6; i++)
@@ -735,7 +725,7 @@ namespace EXUvis {
 			graphicsData.glTriangles6.Append(item);
 		}
 
-		for (GLLine3 item : bodyGraphicsData.glLines3) //copy objects (#2709)
+		for (GLLine3 item : mesh.glLines3) //copy objects (#2709)
 		{
 			item.itemID = itemID;
 			for (Float3& point : item.points)
@@ -746,7 +736,7 @@ namespace EXUvis {
 			graphicsData.glLines3.Append(item);
 		}
 
-		for (GLText item : bodyGraphicsData.glTexts) //copy objects, the text into the arena of graphicsData
+		for (GLText item : mesh.glTexts) //copy objects, the text into the arena of graphicsData
 		{
 			item.itemID = itemID;
 			if (applyRotation)
@@ -758,14 +748,14 @@ namespace EXUvis {
 				item.point += position;
 			}
 
-			item.textOffset = graphicsData.textArena.Add(bodyGraphicsData.TextOf(item));
+			item.textOffset = graphicsData.textArena.Add(mesh.TextOf(item));
 			graphicsData.glTexts.Append(item);
 		}
 
 		if (!contourColor)
 		{
-			AppendMovedTriangles(bodyGraphicsData.glTriangles, graphicsData.glTriangles, applyRotation, position, rotation, itemID);
-			AppendMovedTriangles(bodyGraphicsData.glTexturedTriangles, graphicsData.glTexturedTriangles, applyRotation, position, rotation, itemID);
+			AppendMovedTriangles(mesh.glTriangles, graphicsData.glTriangles, applyRotation, position, rotation, itemID);
+			AppendMovedTriangles(mesh.glTexturedTriangles, graphicsData.glTexturedTriangles, applyRotation, position, rotation, itemID);
 		}
 		else
 		{
@@ -776,11 +766,11 @@ namespace EXUvis {
 			Float3 pRef;
 
 			//the textured triangles with the contour colors instead of their texture (#3030)
-			Index nTriangles = bodyGraphicsData.glTriangles.NumberOfItems();
-			for (Index iItem = 0; iItem < nTriangles + bodyGraphicsData.glTexturedTriangles.NumberOfItems(); iItem++)
+			Index nTriangles = mesh.glTriangles.NumberOfItems();
+			for (Index iItem = 0; iItem < nTriangles + mesh.glTexturedTriangles.NumberOfItems(); iItem++)
 			{
-				GLTriangle item = iItem < nTriangles ? bodyGraphicsData.glTriangles[iItem]
-					: (const GLTriangle&)bodyGraphicsData.glTexturedTriangles[iItem - nTriangles]; //copy objects, then modify some data
+				GLTriangle item = iItem < nTriangles ? mesh.glTriangles[iItem]
+					: (const GLTriangle&)mesh.glTexturedTriangles[iItem - nTriangles]; //copy objects, then modify some data
 				item.itemID = itemID;
 				if (applyRotation)
 				{
@@ -888,8 +878,9 @@ namespace EXUvis {
 		const Matrix3DF& rotation, Index itemID)
 	{
 		bool applyRotation = !IsIdentityRotation(rotation);
+		const GraphicsMesh& mesh = bodyGraphicsData.Mesh();
 
-		for (GLLine item : bodyGraphicsData.glLines) //copy objects, because we also need the transformed objects
+		for (GLLine item : mesh.glLines) //copy objects, because we also need the transformed objects
 		{
 			item.itemID = itemID;
 			if (applyRotation)
@@ -905,7 +896,7 @@ namespace EXUvis {
 			graphicsData.glLines.Append(item);
 		}
 
-		for (GLCircleXY item : bodyGraphicsData.glCirclesXY) //copy objects
+		for (GLCircleXY item : mesh.glCirclesXY) //copy objects
 		{
 			item.itemID = itemID;
 			if (applyRotation)
@@ -919,7 +910,7 @@ namespace EXUvis {
 			graphicsData.glCirclesXY.Append(item);
 		}
 
-		for (GLSphere item : bodyGraphicsData.glSpheres) //copy objects; the radius does not change (#2709)
+		for (GLSphere item : mesh.glSpheres) //copy objects; the radius does not change (#2709)
 		{
 			item.itemID = itemID;
 			if (applyRotation)
@@ -933,7 +924,7 @@ namespace EXUvis {
 			graphicsData.glSpheres.Append(item);
 		}
 
-		for (GLTriangle6 item : bodyGraphicsData.glTriangles6) //copy objects (#2709)
+		for (GLTriangle6 item : mesh.glTriangles6) //copy objects (#2709)
 		{
 			item.itemID = itemID;
 			for (Index i = 0; i < 6; i++)
@@ -948,7 +939,7 @@ namespace EXUvis {
 			graphicsData.glTriangles6.Append(item);
 		}
 
-		for (GLLine3 item : bodyGraphicsData.glLines3) //copy objects (#2709)
+		for (GLLine3 item : mesh.glLines3) //copy objects (#2709)
 		{
 			item.itemID = itemID;
 			for (Float3& point : item.points)
@@ -959,7 +950,7 @@ namespace EXUvis {
 			graphicsData.glLines3.Append(item);
 		}
 
-		for (GLText item : bodyGraphicsData.glTexts) //copy objects, the text into the arena of graphicsData
+		for (GLText item : mesh.glTexts) //copy objects, the text into the arena of graphicsData
 		{
 			item.itemID = itemID;
 			if (applyRotation)
@@ -971,12 +962,37 @@ namespace EXUvis {
 				item.point += position;
 			}
 
-			item.textOffset = graphicsData.textArena.Add(bodyGraphicsData.TextOf(item));
+			item.textOffset = graphicsData.textArena.Add(mesh.TextOf(item));
 			graphicsData.glTexts.Append(item);
 		}
 
-		AppendMovedTriangles(bodyGraphicsData.glTriangles, graphicsData.glTriangles, applyRotation, position, rotation, itemID);
-		AppendMovedTriangles(bodyGraphicsData.glTexturedTriangles, graphicsData.glTexturedTriangles, applyRotation, position, rotation, itemID);
+		if (pySpecial.renderer.useMeshInstances && !mesh.transient && mesh.glTriangles.NumberOfItems() != 0)
+		{	//the triangles as an instance of the mesh (#4179): nothing copied, the legacy renderer draws a display list
+			graphicsData.AddInstance(bodyGraphicsData.MeshPointer(), position, rotation, applyRotation, itemID);
+		}
+		else
+		{
+			AppendMovedTriangles(mesh.glTriangles, graphicsData.glTriangles, applyRotation, position, rotation, itemID);
+		}
+		AppendMovedTriangles(mesh.glTexturedTriangles, graphicsData.glTexturedTriangles, applyRotation, position, rotation, itemID);
+	}
+
+	void FlattenInstancesIfNeeded(GraphicsData& graphicsData)
+	{
+		if (graphicsData.instancesFlattened) { return; }
+		graphicsData.LockData(); //against another reader that flattens the same data
+		if (!graphicsData.instancesFlattened)
+		{
+			graphicsData.instanceTriangles.SetNumberOfItems(0);
+			for (GLInstance& instance : graphicsData.glInstances)
+			{
+				instance.flattenedOffset = graphicsData.instanceTriangles.NumberOfItems();
+				AppendMovedTriangles(instance.mesh->glTriangles, graphicsData.instanceTriangles, instance.applyRotation,
+					instance.position, instance.rotation, instance.itemID);
+			}
+			graphicsData.instancesFlattened = true;
+		}
+		graphicsData.ClearLock();
 	}
 
 	//! the triangles of body graphics, every point mapped, the normals from the mapped points (#3064)
@@ -996,26 +1012,27 @@ namespace EXUvis {
 	void AddBodyGraphicsDataMapped(const BodyGraphicsData& bodyGraphicsData, GraphicsData& graphicsData,
 		const std::function<Float3(const Float3&)>& map, Index itemID)
 	{
-		for (GLLine item : bodyGraphicsData.glLines)
+		const GraphicsMesh& mesh = bodyGraphicsData.Mesh();
+		for (GLLine item : mesh.glLines)
 		{
 			item.itemID = itemID;
 			item.point1 = map(item.point1);
 			item.point2 = map(item.point2);
 			graphicsData.glLines.Append(item);
 		}
-		for (GLCircleXY item : bodyGraphicsData.glCirclesXY)
+		for (GLCircleXY item : mesh.glCirclesXY)
 		{
 			item.itemID = itemID;
 			item.point = map(item.point);
 			graphicsData.glCirclesXY.Append(item);
 		}
-		for (GLSphere item : bodyGraphicsData.glSpheres)
+		for (GLSphere item : mesh.glSpheres)
 		{
 			item.itemID = itemID;
 			item.point = map(item.point);
 			graphicsData.glSpheres.Append(item);
 		}
-		for (GLTriangle6 item : bodyGraphicsData.glTriangles6) //the normals of the mapped geometry, computed by the split
+		for (GLTriangle6 item : mesh.glTriangles6) //the normals of the mapped geometry, computed by the split
 		{
 			item.itemID = itemID;
 			for (Float3& point : item.points) { point = map(point); }
@@ -1023,21 +1040,21 @@ namespace EXUvis {
 			item.hasNormals = false;
 			graphicsData.glTriangles6.Append(item);
 		}
-		for (GLLine3 item : bodyGraphicsData.glLines3)
+		for (GLLine3 item : mesh.glLines3)
 		{
 			item.itemID = itemID;
 			for (Float3& point : item.points) { point = map(point); }
 			graphicsData.glLines3.Append(item);
 		}
-		for (GLText item : bodyGraphicsData.glTexts) //copy objects, the text into the arena of graphicsData
+		for (GLText item : mesh.glTexts) //copy objects, the text into the arena of graphicsData
 		{
 			item.itemID = itemID;
 			item.point = map(item.point);
-			item.textOffset = graphicsData.textArena.Add(bodyGraphicsData.TextOf(item));
+			item.textOffset = graphicsData.textArena.Add(mesh.TextOf(item));
 			graphicsData.glTexts.Append(item);
 		}
-		AppendMappedTriangles(bodyGraphicsData.glTriangles, graphicsData.glTriangles, map, itemID);
-		AppendMappedTriangles(bodyGraphicsData.glTexturedTriangles, graphicsData.glTexturedTriangles, map, itemID);
+		AppendMappedTriangles(mesh.glTriangles, graphicsData.glTriangles, map, itemID);
+		AppendMappedTriangles(mesh.glTexturedTriangles, graphicsData.glTexturedTriangles, map, itemID);
 	}
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

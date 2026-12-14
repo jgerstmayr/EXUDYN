@@ -326,7 +326,7 @@ void CObjectUserBody::GetOutputVariableBody(OutputVariableType variableType, con
 //! coordinates, is drawn by CallUserFunction
 void VisualizationObjectUserBody::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
-	const BodyGraphicsData& data = graphicsData;
+	const GraphicsMesh& data = graphicsData.Mesh();
 	if (data.glLines.NumberOfItems() + data.glCirclesXY.NumberOfItems() + data.glTexts.NumberOfItems() + data.glTriangles.NumberOfItems()
 		+ data.glSpheres.NumberOfItems() + data.glTriangles6.NumberOfItems() + data.glLines3.NumberOfItems()
 		+ data.glTexturedTriangles.NumberOfItems() == 0) { return; }

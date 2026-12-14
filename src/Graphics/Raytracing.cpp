@@ -1561,10 +1561,11 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 		if (SystemHiddenInView(viewID, system, *visSettings)) { continue; } //view[viewID].scene.hideMbs (#3442)
 		GraphicsData* data = systemsGraphicsData[system];
 		EXUvis::SplitCurvedIfChanged(*data, *visSettings, settingsView.scene.showFaceEdges, settingsView.scene.showMeshEdges); //the split of the build, or again if the settings changed (#2709)
+		EXUvis::FlattenInstancesIfNeeded(*data); //the bodies drawn as instances, as triangles (#4179)
 		texturedAsPlain.SetNumberOfItems(0); //the textured triangles as plain ones, with their texture in triangleTextures (#3034)
 		for (const GLTriangle& trig : data->glTexturedTriangles) { texturedAsPlain.Append(trig); }
 		Index iTextured = 0;
-		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split, &texturedAsPlain })
+		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->instanceTriangles, &data->triangles6Split, &texturedAsPlain })
 		for (const GLTriangle& trig : *triangleList)
 		{
 			Index textureIndex = -1;

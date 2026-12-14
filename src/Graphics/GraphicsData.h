@@ -26,6 +26,7 @@
 #include <array>						//std::array
 #include <atomic>
 #include <cstring>						//strlen
+#include <memory>						//std::shared_ptr
 #include <vector>
 
 typedef bool GLisFiniteElement; //may be changed in future to enum, if needed
@@ -172,6 +173,65 @@ public:
 	GLhiddenEdges hiddenEdges = 0;		//!< bit k set: the edge k (corners k, k+1 and mid node k+3) is not drawn as an edge (#4014)
 };
 
+//! the primitives of a body in its own coordinates: built once from Python (PyWriteBodyGraphicsDataList), immutable
+//! afterwards and shared by the item that holds it and the instances that draw it (#4179); a new graphicsData from
+//! Python is a new mesh, the old one lives until the last instance that refers to it is dropped
+class GraphicsMesh
+{
+public:
+	ResizableArray<GLLine> glLines;				//!< lines to be displayed
+	ResizableArray<GLCircleXY> glCirclesXY;		//!< circles to be displayed
+	ResizableArray<GLText> glTexts;				//!< texts to be displayed; the characters in textArena
+	ResizableArray<GLTriangle> glTriangles;		//!< triangles to be displayed; drawn as an instance of the mesh
+	ResizableArray<GLSphere> glSpheres;			//!< spheres of the type 'Spheres' (#2709)
+	ResizableArray<GLTriangle6> glTriangles6;	//!< 6-node triangles of the key 'triangles6' of a TriangleList (#2709)
+	ResizableArray<GLLine3> glLines3;			//!< quadratic lines: Lines with shape 'quadratic', the key 'edges3' of a TriangleList (#2709)
+	ResizableArray<GLTexturedTriangle> glTexturedTriangles;	//!< triangles of a TriangleList with the key 'texture' (#3030)
+	GLTextArena textArena;						//!< the characters of glTexts
+	Index meshID;								//!< process-unique; the renderers key their display lists by it
+	bool transient;								//!< built for one update (a graphics user function): drawn as a copy, never as an instance
+	bool counted;								//!< in numberOfMeshes; not the shared empty mesh
+
+	static inline std::atomic<Index> nextMeshID{ 1 };
+	static inline std::atomic<Index> numberOfMeshes{ 0 };	//!< the meshes alive, for tests
+
+	explicit GraphicsMesh(bool counted = true) : meshID(nextMeshID++), transient(false), counted(counted) { if (counted) { numberOfMeshes++; } }
+	GraphicsMesh(const GraphicsMesh&) = delete;
+	GraphicsMesh& operator=(const GraphicsMesh&) = delete;
+	~GraphicsMesh() { if (counted) { numberOfMeshes--; } }
+
+	//! the text of a GLText of this mesh
+	const char* TextOf(const GLText& text) const { return textArena.Get(text.textOffset); }
+
+	//! clear lists (keep allocated data) and the texts
+	void FlushData()
+	{
+		glLines.SetNumberOfItems(0);
+		glSpheres.SetNumberOfItems(0);
+		glTriangles6.SetNumberOfItems(0);
+		glLines3.SetNumberOfItems(0);
+		glCirclesXY.SetNumberOfItems(0);
+		glTexts.SetNumberOfItems(0);
+		glTriangles.SetNumberOfItems(0);
+		glTexturedTriangles.SetNumberOfItems(0);
+		textArena.Clear();
+	}
+};
+
+//! a body drawn by a reference to its mesh (#4179): the plain triangles of the mesh in body coordinates and the
+//! transformation to global coordinates; the other primitives of the mesh are copied into the arrays, as before
+class GLInstance
+{
+public:
+	Index itemID;								//!< as for every primitive
+	std::shared_ptr<const GraphicsMesh> mesh;	//!< kept alive by the instance while a frame draws it
+	Matrix3DF rotation;							//!< body to global
+	Float3 position;
+	bool applyRotation;							//!< false: rotation is the identity
+	Index trianglesBefore;						//!< the number of glTriangles when the instance was added: the place of its triangles in the order of the items
+	Index flattenedOffset;						//!< the start of its triangles in instanceTriangles, once flattened
+};
+
 //! the primitives of one system, as the renderers draw them. A VisualizationSystem holds two: the one being built by
 //! UpdateGraphicsData and the one shown, which the renderers, GetGraphicsData and ComputeMaxScene read; the builder
 //! fills its own under LockData() and exchanges the two with Swap() at the end, which waits until no reader holds a
@@ -201,6 +261,13 @@ public:
 	bool splitValid;								//!< false after FlushData, true after a split
 	bool splitFaceEdges, splitMeshEdges;			//!< the edges computed with the split: only those a renderer asked for
 
+	//! the bodies drawn as instances of their meshes (#4179), in the order of the items; their triangles in global
+	//! coordinates are made by the first reader that needs them as such (EXUvis::FlattenInstancesIfNeeded: the
+	//! raytracer, GetGraphicsData, the OpenGL renderer where a display list does not do) and kept for the build
+	std::vector<GLInstance> glInstances;
+	ResizableArray<GLTriangle> instanceTriangles;	//!< the triangles of glInstances, moved to the bodies, each instance at its flattenedOffset
+	bool instancesFlattened;						//!< instanceTriangles are those of glInstances
+
 private:
 	mutable std::atomic_flag lock;			//!< held by the builder while it fills the data, and by a renderer while it re-splits
 	mutable std::atomic<Index> readers;		//!< the holders of a read guard; -1 while Swap exchanges the data
@@ -225,6 +292,7 @@ public:
 		splitValid = false;
 		splitFaceEdges = false;
 		splitMeshEdges = false;
+		instancesFlattened = false;
 		readers = 0;
 		ClearLock();
 	}
@@ -276,6 +344,9 @@ public:
 		std::swap(splitValid, other.splitValid);
 		std::swap(splitFaceEdges, other.splitFaceEdges);
 		std::swap(splitMeshEdges, other.splitMeshEdges);
+		glInstances.swap(other.glInstances);
+		instanceTriangles.Swap(other.instanceTriangles);
+		std::swap(instancesFlattened, other.instancesFlattened);
 		std::swap(contourCurrentMinValue, other.contourCurrentMinValue);
 		std::swap(contourCurrentMaxValue, other.contourCurrentMaxValue);
 		std::swap(itemColorBarTitle, other.itemColorBarTitle);
@@ -339,8 +410,34 @@ public:
 		triangles6MeshEdges.SetNumberOfItems(0);
 		lines3Split.SetNumberOfItems(0);
 		splitValid = false;
+		glInstances.clear();
+		instanceTriangles.SetNumberOfItems(0);
+		instancesFlattened = false;
 
 		ClearLock();
+	}
+
+	//! a body as an instance of its mesh: its triangles are drawn from the mesh with the transformation
+	void AddInstance(const std::shared_ptr<const GraphicsMesh>& mesh, const Float3& position, const Matrix3DF& rotation,
+		bool applyRotation, Index itemID)
+	{
+		GLInstance instance;
+		instance.itemID = itemID;
+		instance.mesh = mesh;
+		instance.position = position;
+		instance.rotation = rotation;
+		instance.applyRotation = applyRotation;
+		instance.trianglesBefore = glTriangles.NumberOfItems();
+		instance.flattenedOffset = 0;
+		glInstances.push_back(instance);
+	}
+
+	//! the number of triangles of the instances
+	Index NumberOfInstanceTriangles() const
+	{
+		Index n = 0;
+		for (const GLInstance& instance : glInstances) { n += instance.mesh->glTriangles.NumberOfItems(); }
+		return n;
 	}
 
 	//! the box of the graphics data in the view; with onlyItemID, only the elements that this item drew (#3027)
@@ -412,6 +509,20 @@ public:
 			for (const Float3& point : item.points)
 			{
 				box.Add(Transform(point));
+			}
+		}
+		for (const GLInstance& instance : glInstances) //every point, as for the copied triangles: the same box
+		{
+			if (onlyItemID != itemIDinvalidValue && instance.itemID != onlyItemID) { continue; }
+			Float3 p;
+			for (const GLTriangle& item : instance.mesh->glTriangles)
+			{
+				for (const Float3& point : item.points)
+				{
+					if (instance.applyRotation) { EXUmath::RigidBodyTransformation(instance.rotation, instance.position, point, p); }
+					else { p = point + instance.position; }
+					box.Add(Transform(p));
+				}
 			}
 		}
 

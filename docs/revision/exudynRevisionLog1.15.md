@@ -11061,3 +11061,50 @@ Done by a sub-agent in a worktree (branch rg271, venvP313):
 - No visible change: the OpenGL image test, the graphics fingerprints and the mini example fingerprints pass as they
   are; the design note's status table has the row of step 2, sections 3.4 and 3.5 say what was built.
 - Gates: build OK; regeneration a no-op; runTestSuite --parallel: 612 test models and 134 mini examples pass; pytest exit 0; checkAll OK (known: solver.py `__all__` order). No reference value changed.
+
+### RG27.3 — Meshes and instances: rigid bodies as instances of immutable meshes, display lists per mesh (2026-12-14, #4179, main session)
+
+- **The mesh.** `GraphicsMesh` is the content of the former `BodyGraphicsData` (the eight primitive arrays and the
+  text arena, in body coordinates), immutable after the Python writer built it, non-copyable, with a process-unique
+  `meshID`, a `transient` flag (a mesh of a `graphicsDataUserFunction`, built every update) and a counter of the live
+  meshes. `BodyGraphicsData` is the handle: a `shared_ptr<const GraphicsMesh>` that is never null (the bodies without
+  graphics share one empty, uncounted mesh), `BeginBuild`/`FinishBuild` for `PyWriteBodyGraphicsDataList`, `Mesh()`
+  for every reader. The generated member type of the items is unchanged, so `definitions/` is untouched - a
+  deviation from the design note, which had the item member as the pointer itself; `GetClone` shares the mesh.
+- **The instance.** `GLInstance` (item, mesh pointer, rotation, position, `applyRotation`, `trianglesBefore`,
+  `flattenedOffset`) in `GraphicsData::glInstances`; `AddBodyGraphicsData` emits one for the plain triangles of a
+  non-transient mesh with triangles and copies the rest of the body (lines, spheres, circles, texts, 6-node triangles,
+  textured triangles) as before - so every caller of `AddBodyGraphicsData` is covered: the rigid bodies and mass
+  points, the ground, the links of the kinematic tree. The contour-colored and the mapped paths are unchanged.
+  `GraphicsData::Swap` exchanges the instances, `FlushData` clears them; after the swap of a build the instances of
+  the frame before are released at once, so a mesh replaced by `ModifyObject` dies with the next build.
+  `ComputeMaxScene` transforms every point of the instanced meshes: the same box as before.
+- **Flattening and the order.** `EXUvis::FlattenInstancesIfNeeded` moves the instances into
+  `GraphicsData::instanceTriangles` once per build, lazily under the data lock, for the raytracer and for the OpenGL
+  frames that cannot draw from a display list. `GetGraphicsData` does not flatten: `EXUvis::ForEachTriangleInOrder`
+  visits the plain triangles and the instances, moved on the fly, in the order of the items, so the output and the
+  graphics fingerprints are identical. `MovedTriangle` is the one transformation, used by `AppendMovedTriangles`.
+- **The OpenGL renderer.** `meshDisplayLists` (by `meshID`, a `weak_ptr` to the mesh) holds two display lists per
+  mesh, faces and edges, compiled by `MeshListsOf` at the first use; `PurgeMeshDisplayLists` at the start of every
+  `RenderGraphicsData` deletes the lists of dead meshes, `DeleteGLlists` all of them. A system draws its instances
+  directly (`DrawInstances`: push, multiply, call list, pop) when no selection, highlight, clipping, transparency,
+  depth sorting, drawn normals or shadow of a light asks for the triangles; otherwise it flattens and the instance
+  triangles join the plain ones in every branch, including the shadow volumes.
+- **The switch and the counts.** `exudyn.special.renderer.useMeshInstances` (default True; False copies as before),
+  `numberOfMeshes` and `numberOfMeshDisplayLists` (read-only) in `PySpecialRenderer`, documented through
+  `pybindModule.py`.
+- **Tests.** `test_rendererImages.py`: the image with `useMeshInstances = False` equals the default; after the restarts
+  the brick's `graphicsData` is replaced through `SetObjectParameter` while the renderer runs - the new reference
+  `openGL_modified.png` (an orange cube, looked at), and the counts of meshes and display lists are those before the
+  change. The performance model `perfGraphicsRigidBodies.py` (1000 bodies x 1024 triangles): `GetGraphicsData`, and
+  where a hidden window can be opened the OpenGL frame with instances and with copies, the result an exact checksum of
+  the triangles; registered in both runners.
+- **Measured** (hidden window 640 x 480, `saveImageTimeOut` 500 ms so that the renderer is polled every millisecond,
+  medians of 5-7): a frame 94 → 32 ms, which is the floor of `RedrawAndGetImage` - with 4000 bodies 567 → 31 ms;
+  `GetGraphicsData` 87 → 53 ms while the renderer runs, 48 → 55 ms without one (the transformation moved from the
+  build into the conversion; a first version that merged a flattened copy cost 85 ms). The raytracer is as before.
+- Found on the way: the default `saveImageTimeOut` of 5 s makes `RedrawAndGetImage` sleep in steps of 10 ms and the
+  renderer thread idles between frames, so a frame measured the default way is 125 ms whatever the scene.
+- Gates: build OK; regeneration: `Exudyn.md`, the stubs; runTestSuite --parallel and pytest as below; checkAll OK
+  (known: solver.py `__all__` order). No reference value changed; one reference image and three performance
+  references added.

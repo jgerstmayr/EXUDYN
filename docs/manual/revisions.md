@@ -1487,6 +1487,14 @@ second buffer and exchanges the two at the end, after the frame that reads the o
 build live in one character array instead of an allocation per text, and the 6-node triangles and quadratic lines are
 split into flat ones once per build and kept for every view and frame of it, instead of once per view and frame.
 
+**Rigid bodies are drawn as instances of their meshes** (#4179): the triangles of the graphics of a rigid body, a mass
+point, a ground object or a link of a kinematic tree are kept in body coordinates and immutable; an update records the
+position and rotation of the body instead of copying and transforming every triangle, and the OpenGL renderer draws the
+body from a display list of its mesh, compiled once, with the transformation of the body. A frame of 1000 bodies with
+1000 triangles each takes a third of the time; the raytracer, `GetGraphicsData` and the frames with shadows,
+transparency, clipping or a selection flatten the instances and draw as before. `exudyn.special.renderer.useMeshInstances
+= False` draws the copies as before, for comparison during the refactoring of the renderer.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

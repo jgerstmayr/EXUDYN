@@ -281,6 +281,97 @@ void GlfwRenderer::DeleteGLlists()
 {
 	glDeleteLists(spheresListBase, maxSpheresLists);
 	spheresListBase = 0;
+	for (auto& entry : meshDisplayLists) { glDeleteLists(entry.second.faces, 2); }
+	meshDisplayLists.clear();
+}
+
+const GlfwRenderer::MeshDisplayLists& GlfwRenderer::MeshListsOf(const GLInstance& instance)
+{
+	auto found = meshDisplayLists.find(instance.mesh->meshID);
+	if (found != meshDisplayLists.end()) { return found->second; }
+
+	//compiled as DrawTriangles draws the faces and the edges of plain triangles, in body coordinates
+	MeshDisplayLists lists;
+	lists.mesh = instance.mesh;
+	lists.faces = glGenLists(2);
+	lists.edges = lists.faces + 1;
+	glNewList(lists.faces, GL_COMPILE);
+	glBegin(GL_TRIANGLES);
+	for (const GLTriangle& trig : instance.mesh->glTriangles)
+	{
+		for (Index i = 0; i < 3; i++)
+		{
+			SetGLColor(trig.colors[i]);
+			glNormal3fv(trig.normals[i].GetDataPointer());
+			glVertex3fv(trig.points[i].GetDataPointer());
+		}
+	}
+	glEnd();
+	glEndList();
+	glNewList(lists.edges, GL_COMPILE); //the color is set by the caller
+	glBegin(GL_TRIANGLES);
+	for (const GLTriangle& trig : instance.mesh->glTriangles)
+	{
+		for (Index i = 0; i < 3; i++)
+		{
+			glEdgeFlag((trig.hiddenEdges & (1 << i)) ? GL_FALSE : GL_TRUE); //the edge from point i
+			glVertex3fv(trig.points[i].GetDataPointer());
+		}
+	}
+	glEnd();
+	glEndList();
+	return meshDisplayLists[instance.mesh->meshID] = lists;
+}
+
+void GlfwRenderer::PurgeMeshDisplayLists()
+{
+	for (auto it = meshDisplayLists.begin(); it != meshDisplayLists.end(); )
+	{
+		if (it->second.mesh.expired()) { glDeleteLists(it->second.faces, 2); it = meshDisplayLists.erase(it); }
+		else { ++it; }
+	}
+}
+
+bool GlfwRenderer::AnyLightHasShadow()
+{
+	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
+	{
+		const VSettingsLight& settingsLight = GetSettingsLight(lightID, *visSettings);
+		if (settingsLight.enable && settingsLight.shadow > 0.f) { return true; }
+	}
+	return false;
+}
+
+void GlfwRenderer::DrawInstances(const GraphicsData* data, bool edges)
+{
+	if (edges)
+	{
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		glColor4fv(visSettings->openGL.faceEdgesColor.GetDataPointer());
+	}
+	for (const GLInstance& instance : data->glInstances)
+	{
+		const MeshDisplayLists& lists = MeshListsOf(instance);
+		glPushMatrix();
+		if (instance.applyRotation)
+		{
+			const Matrix3DF& R = instance.rotation;
+			const Float3& p = instance.position;
+			GLfloat m[16] = { R(0,0), R(1,0), R(2,0), 0.f,  R(0,1), R(1,1), R(2,1), 0.f,  R(0,2), R(1,2), R(2,2), 0.f,  p[0], p[1], p[2], 1.f }; //column-major
+			glMultMatrixf(m);
+		}
+		else
+		{
+			glTranslatef(instance.position[0], instance.position[1], instance.position[2]);
+		}
+		glCallList(edges ? lists.edges : lists.faces);
+		glPopMatrix();
+	}
+	if (edges)
+	{
+		glEdgeFlag(GL_TRUE);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+	}
 }
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

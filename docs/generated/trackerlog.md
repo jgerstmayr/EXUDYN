@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.415.dev1
+- Exudyn version = 1.14.416.dev1
 - last change = 2026-12-14
 - Number of issues = 4207
-- Number of resolved issues = 4168 (415 in current version)
+- Number of resolved issues = 4169 (416 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12666,9 +12666,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `CHANGE` `HIGH EFF` `raised by: Claude-JG` RendererService and ViewWindow: the static GlfwRenderer becomes objects (#4180)
   - description: The 33 static members and about 140 static functions of GlfwRenderer moved to RendererService, GlfwPlatform and ViewWindow per view, callbacks by the window user pointer, mechanically and without visible change. docs/dev/design/rendererRefactoring.md section 4.1. Plan step revision1.15 step RG27.4.
-  - date raised: 2026-12-14
-- `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` Meshes and instances: rigid bodies drawn as instances of immutable meshes, display lists per mesh in the legacy renderer (#4179)
-  - description: GraphicsMesh and MeshStore, the visualization items hold shared\_ptr\<const GraphicsMesh\>, GLInstance emitted by rigid bodies, ground and kinematic trees, Flatten keeps GetGraphicsData identical, display lists per mesh with glMultMatrixf, exudyn.special.renderer.useMeshInstances during the group; a performance model with 1000 rigid bodies. docs/dev/design/rendererRefactoring.md sections 3.1-3.3, 3.6. Plan step revision1.15 step RG27.3.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

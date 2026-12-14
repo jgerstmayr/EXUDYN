@@ -625,7 +625,7 @@ static bool IsGraphicsDataPlaceholder(const py::object& object)
 bool PyWriteBodyGraphicsDataList(const py::dict& d, const char* item, BodyGraphicsData& data)
 {
 	if (d.contains(item) && IsGraphicsDataPlaceholder(d[item])) { return true; } //keeps the graphics data
-	data.FlushData(); //this is the body data, which cannot be filled incrementally
+	data.FlushData(); //this is the body data, which cannot be filled incrementally; a new mesh if the item has one
 	if (d.contains(item))
 	{
 		GenericExceptionHandling([&]
@@ -638,11 +638,12 @@ bool PyWriteBodyGraphicsDataList(const py::dict& d, const char* item, BodyGraphi
 	return true;
 }
 //! python function to read BodyGraphicsData from py::object, which must be a list of graphicsData dictionaries
-bool PyWriteBodyGraphicsDataList(const py::object object, BodyGraphicsData& data, bool eraseData)
+bool PyWriteBodyGraphicsDataList(const py::object object, BodyGraphicsData& bodyData, bool eraseData, bool transient)
 {
 	graphicsDataEntry = -1;
 	if (IsGraphicsDataPlaceholder(object)) { return true; } //keeps the graphics data
-	if (eraseData) { data.FlushData(); }
+	GraphicsMesh& data = bodyData.BeginBuild(transient); //always anew: the mesh of a body is immutable (#4179)
+	struct FinishBuild { BodyGraphicsData& bodyData; ~FinishBuild() { bodyData.FinishBuild(); } } finishBuild{ bodyData }; //on every return
 
 	if (EPyUtils::IsPyTypeListOrArray(object)) //must be a list of graphicsData dictionaries
 	{
@@ -1364,9 +1365,10 @@ py::array_t<T> Rows2NumPy(const ResizableArray<T>& v, Index columns)
 };
 
 //! python function to write BodyGraphicsData to dictionary, e.g. for testing; 
-py::list PyGetBodyGraphicsDataList(const BodyGraphicsData& data, bool addGraphicsData)
+py::list PyGetBodyGraphicsDataList(const BodyGraphicsData& bodyData, bool addGraphicsData)
 {
 	auto list = py::list();
+	const GraphicsMesh& data = bodyData.Mesh();
 
 	if (!addGraphicsData)
 	{

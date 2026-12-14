@@ -287,6 +287,32 @@ public:
 
 };
 
+//!experimental switches of the renderer (#4179)
+class PySpecialRenderer
+{
+public:
+    bool useMeshInstances;                  //!< rigid bodies, mass points, ground objects and the links of kinematic trees are drawn as instances of their meshes; False copies and transforms every triangle in every update, as before
+
+    PySpecialRenderer() { Initialize(); }
+
+    void Initialize()
+    {
+        useMeshInstances = true;
+    }
+
+    virtual void Print(std::ostream& os) const
+    {
+        os << "  useMeshInstances = " << useMeshInstances << "\n";
+        os << "\n";
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const PySpecialRenderer& item)
+    {
+        item.Print(os);
+        return os;
+    }
+};
+
 //!switches of the beam elements that tests and comparisons use; a model keeps the defaults
 class PySpecialBeams
 {
@@ -405,6 +431,7 @@ public:
     PySpecialSolver solver;
     PySpecialExceptions exceptions;
     PySpecialUserInterface userInterface;
+    PySpecialRenderer renderer;
     PySpecialBeams beams;
     PySpecialDeprecations deprecations;
     PySpecialUserTypes userTypes;
@@ -419,6 +446,7 @@ public:
         solver.Initialize();
         exceptions.Initialize();
         userInterface.Initialize();
+        renderer.Initialize();
         beams.Initialize();
         deprecations.Initialize();
         userTypes.Initialize();
@@ -443,6 +471,7 @@ public:
         os << "solver:\n" << solver;
         os << "exceptions:\n" << exceptions;
         os << "userInterface:\n" << userInterface;
+        os << "renderer:\n" << renderer;
         os << "beams:\n" << beams;
         os << "deprecations:\n" << deprecations;
         os << "userTypes:\n" << userTypes;
