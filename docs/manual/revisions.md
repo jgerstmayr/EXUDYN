@@ -1479,6 +1479,14 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The exception of a failing user function keeps its traceback on Python 3.11** (#4038): the `__cause__` of the
   `ModelError` shows the line of the user function that failed, as on Python 3.12 and later.
 
+### What changed behind the scenes
+
+**The graphics data of a system is double buffered** (#4178): the renderer builds the primitives of an update into a
+second buffer and exchanges the two at the end, after the frame that reads the old one; a frame, `GetGraphicsData` and
+`RedrawAndGetImage(useRaytracer=True)` from Python while a window runs never see a half-built scene. The texts of a
+build live in one character array instead of an allocation per text, and the 6-node triangles and quadratic lines are
+split into flat ones once per build and kept for every view and frame of it, instead of once per view and frame.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

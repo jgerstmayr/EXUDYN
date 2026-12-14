@@ -2,10 +2,14 @@
   "number": 4178,
   "title": "Graphics data: a character arena for texts, the split of triangles6 and lines3 once per build, a double buffer with a read guard",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "GLText without an allocation per text, SplitTriangles6/SplitLines3 stored in the GraphicsData instead of per frame and view, two GraphicsData (shown and building) swapped under the lock, readers hold a read guard per frame; the build time of the performance models measured before and after. docs/dev/design/rendererRefactoring.md sections 3.4, 3.5. Plan step revision1.15 step RG27.2.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 11:46",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The graphics data of a system is double buffered: the renderer builds an update into a second buffer and shows it only when complete, so a frame, GetGraphicsData and RedrawAndGetImage from Python while a window runs never see a half-built scene; the texts of a build live in one character array, and the 6-node triangles and quadratic lines are split once per build instead of once per view and frame. No visible change.",
+  "resolvedInVersion": "1.14.415"
 }

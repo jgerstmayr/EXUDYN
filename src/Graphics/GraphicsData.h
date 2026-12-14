@@ -24,6 +24,9 @@
 #include "Main/OutputVariable.h"		//for ItemType conversion, used in GlfwClient and others
 
 #include <array>						//std::array
+#include <atomic>
+#include <cstring>						//strlen
+#include <vector>
 
 typedef bool GLisFiniteElement; //may be changed in future to enum, if needed
 typedef unsigned char GLhiddenEdges; //the bits 0, 1, 2 of the edges of a triangle that are not drawn as edges
@@ -90,6 +93,27 @@ public:
 	Index numberOfSegments; //!< set to 0 to use default number of segments
 };
 
+//! the characters of the texts of a GraphicsData or BodyGraphicsData, 0-terminated one after the other; a GLText holds
+//! the offset of its text, so that the texts are plain data, copied with the arrays and cleared with them, with no
+//! allocation per text
+class GLTextArena
+{
+	std::vector<char> chars;
+public:
+	//! append a 0-terminated text and return its offset
+	Index Add(const char* text)
+	{
+		Index offset = (Index)chars.size();
+		chars.insert(chars.end(), text, text + strlen(text) + 1);
+		return offset;
+	}
+	Index Add(const STDstring& text) { return Add(text.c_str()); }
+	//! the text at an offset returned by Add
+	const char* Get(Index offset) const { return chars.data() + offset; }
+	void Clear() { chars.clear(); }	//!< keeps the capacity
+	void Swap(GLTextArena& other) { chars.swap(other.chars); }
+};
+
 //! structure for colored text at position
 class GLText
 {
@@ -100,7 +124,7 @@ public:
 	float fontSize;			//!< size of text; if size==0 --> use default text size
 	float offsetX;			//!< offset of text in x-direction relative to textsize; not corotated with model
 	float offsetY;			//!< offset of text in y-direction relative to textsize; not corotated with model
-	char* text;				//!< pointer to 0-terminated string
+	Index textOffset;		//!< the text in the GLTextArena of the data that holds this GLText: TextOf(...) of the data
 };
 
 //! structure for colored triangle: points, normals and colors per triangle node point
@@ -148,24 +172,38 @@ public:
 	GLhiddenEdges hiddenEdges = 0;		//!< bit k set: the edge k (corners k, k+1 and mid node k+3) is not drawn as an edge (#4014)
 };
 
-//!interface for system graphics data
-// data is read by glfwClient (other thread) and Visualization
+//! the primitives of one system, as the renderers draw them. A VisualizationSystem holds two: the one being built by
+//! UpdateGraphicsData and the one shown, which the renderers, GetGraphicsData and ComputeMaxScene read; the builder
+//! fills its own under LockData() and exchanges the two with Swap() at the end, which waits until no reader holds a
+//! read guard (BeginRead/EndRead, GraphicsDataReadGuard) - so a frame never sees a half-built scene, also when the
+//! Python thread rebuilds while a render window runs
 class GraphicsData
 {
 public:
 	ResizableArray<GLLine> glLines;				//!< lines to be displayed
-	ResizableArray<GLLine3> glLines3;			//!< quadratic lines, split by the renderers when they draw (#2709)
+	ResizableArray<GLLine3> glLines3;			//!< quadratic lines, drawn as lines3Split (#2709)
 	ResizableArray<GLSphere> glSpheres;			//!< points to be displayed
 	ResizableArray<GLCircleXY> glCirclesXY;		//!< circles to be displayed
-	ResizableArray<GLText> glTexts;				//!< texts to be displayed
+	ResizableArray<GLText> glTexts;				//!< texts to be displayed; the characters in textArena
 	ResizableArray<GLTriangle> glTriangles;		//!< triangles to be displayed
-	ResizableArray<GLTriangle6> glTriangles6;	//!< 6-node triangles, split by the renderers when they draw (#2709)
+	ResizableArray<GLTriangle6> glTriangles6;	//!< 6-node triangles, drawn as triangles6Split (#2709)
 	ResizableArray<GLTexturedTriangle> glTexturedTriangles;	//!< triangles with a texture (#3030)
+	GLTextArena textArena;						//!< the characters of glTexts
+
+	//! the split of the 6-node triangles and the quadratic lines into flat ones, made by the first renderer that draws
+	//! a build (EXUvis::SplitCurvedIfChanged, with visualizationSettings.openGL.advanced, which stores the settings it
+	//! used in splitKey) and kept for every further view and frame of the build, until these settings change
+	ResizableArray<GLTriangle> triangles6Split;		//!< the flat triangles of glTriangles6
+	ResizableArray<GLLine> triangles6FaceEdges;		//!< the curved edges of the 6-node triangles that are not finite elements, for showFaceEdges
+	ResizableArray<GLLine> triangles6MeshEdges;		//!< the curved edges of the 6-node triangles of finite elements, for showMeshEdges
+	ResizableArray<GLLine> lines3Split;				//!< the straight lines of glLines3
+	std::array<float, 3> splitKey;					//!< curvedTriangleTilingAngle, curvedTriangleMaxTiling, curvedTriangleContourMinTiling of the split
+	bool splitValid;								//!< false after FlushData, true after a split
+	bool splitFaceEdges, splitMeshEdges;			//!< the edges computed with the split: only those a renderer asked for
 
 private:
-	mutable std::atomic_flag lock;
-	uint64_t visualizationCounter;
-	//bool updateGraphicsDataNow;		//! flag set by Renderer to recompute graphics data (e.g. when settings changed)
+	mutable std::atomic_flag lock;			//!< held by the builder while it fills the data, and by a renderer while it re-splits
+	mutable std::atomic<Index> readers;		//!< the holders of a read guard; -1 while Swap exchanges the data
 	float contourCurrentMinValue;	//! current minimum value for contour plot
 	float contourCurrentMaxValue;	//! current maximum value for contour plot
 	//! the color bar of an item that colors its own quantity with the contour colors (the pressure of a journal bearing,
@@ -183,7 +221,11 @@ public:
 		itemColorBarTitle = nullptr;
 		itemColorBarMinValue = 0.f;
 		itemColorBarMaxValue = 0.f;
-		visualizationCounter = 0;
+		splitKey = { 0.f, 0.f, 0.f };
+		splitValid = false;
+		splitFaceEdges = false;
+		splitMeshEdges = false;
+		readers = 0;
 		ClearLock();
 	}
 	//! Aquire lock for data, such that computation / visualization thread does not access data at the same time
@@ -199,16 +241,60 @@ public:
 		EXUstd::ReleaseSemaphore(lock);
 	}
 
-	virtual ~GraphicsData()
+	//! hold the data for reading until EndRead(); may be nested; waits only while a Swap is in progress
+	void BeginRead() const
 	{
-		FlushData();
+		Index r = readers.load(std::memory_order_acquire);
+		while (true)
+		{
+			if (r < 0) { r = readers.load(std::memory_order_acquire); continue; }
+			if (readers.compare_exchange_weak(r, r + 1, std::memory_order_acq_rel)) { break; }
+		}
+	}
+	void EndRead() const { readers.fetch_sub(1, std::memory_order_acq_rel); }
+
+	//! exchange the content with other, without copying: the built data becomes the shown one; waits until no reader
+	//! holds this data, and holds off new readers meanwhile; the locks and the readers of both stay as they are
+	void Swap(GraphicsData& other)
+	{
+		Index expected = 0;
+		while (!readers.compare_exchange_weak(expected, -1, std::memory_order_acq_rel)) { expected = 0; }
+		glLines.Swap(other.glLines);
+		glLines3.Swap(other.glLines3);
+		glSpheres.Swap(other.glSpheres);
+		glCirclesXY.Swap(other.glCirclesXY);
+		glTexts.Swap(other.glTexts);
+		glTriangles.Swap(other.glTriangles);
+		glTriangles6.Swap(other.glTriangles6);
+		glTexturedTriangles.Swap(other.glTexturedTriangles);
+		textArena.Swap(other.textArena);
+		triangles6Split.Swap(other.triangles6Split);
+		triangles6FaceEdges.Swap(other.triangles6FaceEdges);
+		triangles6MeshEdges.Swap(other.triangles6MeshEdges);
+		lines3Split.Swap(other.lines3Split);
+		std::swap(splitKey, other.splitKey);
+		std::swap(splitValid, other.splitValid);
+		std::swap(splitFaceEdges, other.splitFaceEdges);
+		std::swap(splitMeshEdges, other.splitMeshEdges);
+		std::swap(contourCurrentMinValue, other.contourCurrentMinValue);
+		std::swap(contourCurrentMaxValue, other.contourCurrentMaxValue);
+		std::swap(itemColorBarTitle, other.itemColorBarTitle);
+		std::swap(itemColorBarMinValue, other.itemColorBarMinValue);
+		std::swap(itemColorBarMaxValue, other.itemColorBarMaxValue);
+		readers.store(0, std::memory_order_release);
 	}
 
-	const uint64_t& GetVisualizationCounter() const { return visualizationCounter; };
-	uint64_t& GetVisualizationCounter() { return visualizationCounter; };
+	virtual ~GraphicsData() {}
 
-	//const bool& GetUpdateGraphicsDataNow() const { return updateGraphicsDataNow; };
-	//bool& GetUpdateGraphicsDataNow() { return updateGraphicsDataNow; };
+	//! the text of a GLText of this data
+	const char* TextOf(const GLText& text) const { return textArena.Get(text.textOffset); }
+
+	//! take the contour range of other, from which the next build starts (the range of the previous frame, for contour.reduceRange)
+	void SetContourRange(const GraphicsData& other)
+	{
+		contourCurrentMinValue = other.contourCurrentMinValue;
+		contourCurrentMaxValue = other.contourCurrentMaxValue;
+	}
 
 	const float& GetContourCurrentMinValue() const { return contourCurrentMinValue; };
 	float& GetContourCurrentMinValue() { return contourCurrentMinValue; };
@@ -234,15 +320,11 @@ public:
 		itemColorBarTitle = title;
 	}
 
-	//! clear lists (keep allocated data) and deallocate data of texts, allocated with new
+	//! clear lists (keep allocated data), the texts and the split
 	void FlushData()
 	{
 		LockData();
 		itemColorBarTitle = nullptr;
-		for (auto item : glTexts)
-		{
-			delete[] item.text;
-		}
 		glLines.SetNumberOfItems(0);
 		glLines3.SetNumberOfItems(0);
 		glSpheres.SetNumberOfItems(0);
@@ -251,6 +333,12 @@ public:
 		glTriangles.SetNumberOfItems(0);
 		glTriangles6.SetNumberOfItems(0);
 		glTexturedTriangles.SetNumberOfItems(0);
+		textArena.Clear();
+		triangles6Split.SetNumberOfItems(0);
+		triangles6FaceEdges.SetNumberOfItems(0);
+		triangles6MeshEdges.SetNumberOfItems(0);
+		lines3Split.SetNumberOfItems(0);
+		splitValid = false;
 
 		ClearLock();
 	}
@@ -259,7 +347,7 @@ public:
 	Box3DF ComputeMaxScene(const Matrix3DF& rotationMV, const Float3& translationMV, bool transform = true,
 		Index onlyItemID = itemIDinvalidValue) const
 	{
-		LockData();
+		BeginRead();
 
 		//max scene size from current line data:
 		Box3DF box;
@@ -327,7 +415,7 @@ public:
 			}
 		}
 
-		ClearLock();
+		EndRead();
 		return box;
 	}
 
@@ -544,11 +632,7 @@ public:
 		glText.fontSize = fontSize;
 		glText.offsetX = offsetX;
 		glText.offsetY = offsetY;
-
-		int len = (int)text.size();
-		glText.text = new char[len + 1]; //will be deleted in destructor of GraphicsData
-		//strcpy_s(glText.text, len + 1, text.c_str()); //not working with gcc
-		strcpy(glText.text, text.c_str());
+		glText.textOffset = textArena.Add(text);
 
 		return glTexts.Append(glText);
 	}
@@ -573,6 +657,27 @@ public:
 	}
 
 
+};
+
+//! holds the graphics data of all systems of a list for reading while it lives (a frame, a selection, GetGraphicsData);
+//! may be nested; a Swap of the builder waits until the guards are gone
+class GraphicsDataListReadGuard
+{
+	const ResizableArray<GraphicsData*>* list;
+	Index count;	//!< the systems held, in case the list grows meanwhile
+public:
+	GraphicsDataListReadGuard(const ResizableArray<GraphicsData*>* listInit) : list(listInit), count(0)
+	{
+		if (list == nullptr) { return; }
+		count = list->NumberOfItems();
+		for (Index i = 0; i < count; i++) { (*list)[i]->BeginRead(); }
+	}
+	~GraphicsDataListReadGuard()
+	{
+		for (Index i = 0; i < count; i++) { (*list)[i]->EndRead(); }
+	}
+	GraphicsDataListReadGuard(const GraphicsDataListReadGuard&) = delete;
+	GraphicsDataListReadGuard& operator=(const GraphicsDataListReadGuard&) = delete;
 };
 
 #endif

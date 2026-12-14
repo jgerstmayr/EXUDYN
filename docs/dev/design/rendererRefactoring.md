@@ -14,6 +14,7 @@ plugs into the interface built here. Sources (2026-12-13):
 |---|---|---|
 | sections 1-7 | design, agreed by the maintainer (2026-12-14) | group RG27 of the plan 1.15: the steps of section 6 are RG27.1-RG27.10 |
 | step 1 of section 6 | built: the image test `python/testing/test_rendererImages.py` in a hidden window (`exudyn.special.userInterface.hiddenRenderWindow`), the bugs #4169-#4171, the dead code | RG27.1 closed |
+| step 2 of section 6 | built: `GLTextArena`, the split cache in `GraphicsData` (made by the first renderer that draws a build, with the edges it asks for - not at the end of the build, so that `GetGraphicsData` does not pay for a split it does not use), `graphicsData` (building) and `graphicsDataShown` of `VisualizationSystem` with `GraphicsData::Swap` and the lock-free read guard `GraphicsDataListReadGuard` (a counter of readers, -1 while swapping; nested guards allowed) | RG27.2 closed |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
@@ -145,7 +146,8 @@ exactly as `AddBodyGraphicsData` writes them today. It is used by:
 - `VisualizationSystem` holds two `GraphicsData`: `building` (written by `UpdateGraphicsData`) and `shown` (read by the
   renderers, `GetGraphicsData`, `ComputeMaxScene`). The builder fills `building` without holding the reading side up and
   swaps the two under the lock at the end.
-- Readers hold a **read guard** for the whole frame (a counter of readers plus the lock for the swap), so the swap waits
+- Readers hold a **read guard** for the whole frame (a lock-free counter of readers, -1 while the swap runs, so that a
+  nested guard never deadlocks against a waiting swap), so the swap waits
   for a frame to end, and a frame never sees a half-built graphics data - also when Python rebuilds through
   `RedrawAndGetImage(useRaytracer=True)` or `GetGraphicsData` while a window runs (inventory section 1.2).
 - Memory: two copies of the primitive arrays; with instances the large part (body meshes) is no longer in them.
@@ -155,9 +157,11 @@ exactly as `AddBodyGraphicsData` writes them today. It is used by:
 - `GLText::text` is a `char*` allocated with `new[]` per text and update. It becomes an offset into a character arena
   of the `GraphicsData` (`std::vector<char>`, cleared with the arrays): no allocation per text, no `delete[]` loop in
   `FlushData`, and `ResizableArray` keeps its plain copies.
-- `SplitTriangles6` and `SplitLines3` run per frame and per view in both renderers (`GlfwClient.cpp:2848-2850`,
-  `Raytracing.cpp:1571, 1656`). The split is stored in the `GraphicsData` at the end of the build, together with the
-  `curvedTriangleTilingAngle` it used; a renderer re-splits only if the setting changed since.
+- `SplitTriangles6` and `SplitLines3` ran per frame and per view in both renderers. The split is stored in the
+  `GraphicsData` by the first renderer that draws a build (`EXUvis::SplitCurvedIfChanged`, under the data lock), with
+  the `openGL.advanced` tiling settings it used and the curved edges asked for; a renderer re-splits only if these
+  changed since. Not at the end of the build: `GetGraphicsData` refines uniformly and would pay for a split it does
+  not use (measured: 13 against 79 ms for 128,000 6-node triangles).
 
 ### 3.6 Legacy drawing of instances
 

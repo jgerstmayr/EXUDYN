@@ -11019,3 +11019,45 @@ Done by a sub-agent in a worktree (branch rg271, venvP313):
 - Gates on the merged v2-dev (venvExuP313): build; regenerate (the merged pages); suite --parallel 612 test models
   (one fewer: loadSurfacePressureTest.py merged) and 134 mini examples pass; pytest exit 0; checkAll (the known
   solver.py `__all__` order).
+
+<a id="rg27-2"></a>
+### RG27.2 — Graphics data: a character arena for texts, the split cache, a double buffer with a read guard (2026-12-14, #4178, main session)
+
+- **Texts.** `GLText::text` (a `char*` with `new[]` per text and update, `delete[]` in every `FlushData`) is an offset
+  `textOffset` into a `GLTextArena` (`std::vector<char>`, the texts 0-terminated one after the other) of the
+  `GraphicsData` or `BodyGraphicsData` that holds the text; `TextOf(text)` of that data gives the string. The three
+  copies of body texts into the system data (`AddBodyGraphicsData`, `...Colored`, `...Mapped`), the Python writer and
+  reader of `Text` graphics and the five readers (OpenGL, raytracer, `GetGraphicsData`) go through it; `GLText` is
+  plain data, so `BodyGraphicsData::GetClone` no longer copies a pointer that both destructors deleted.
+- **The split cache.** `triangles6Split`, `triangles6FaceEdges`, `triangles6MeshEdges` and `lines3Split` are members of
+  `GraphicsData`, with the `openGL.advanced` tiling settings used (`splitKey`) and which edges were computed.
+  `EXUvis::SplitCurvedIfChanged(data, settings, faceEdges, meshEdges)` splits only if no split was made since the
+  build, the tiling settings changed or edges are asked for that were not computed (then with the union of the edges,
+  so two views with different edge settings share one split); under the data lock, against a second renderer. The
+  three statics of `GlfwRenderer` and the locals of the raytracer are gone; `SplitTriangles6` takes the two edge
+  arrays instead of the flags. Not at the end of the build, as the design note said: `GetGraphicsData` refines
+  uniformly and would pay for a split it does not use (13 against 79 ms for 128,000 6-node triangles, measured).
+- **The double buffer.** `VisualizationSystem` holds `graphicsData` (the one the items draw into; the 297 accesses
+  `vSystem->graphicsData` of the items are unchanged) and `graphicsDataShown`, which the container's list links and
+  the renderers, `GetGraphicsData` and `ComputeMaxScene` read. The build locks `graphicsData` as before (a second
+  builder waits there), copies the contour range of the shown data (the start of `contour.reduceRange`), draws, and
+  `graphicsDataShown.Swap(graphicsData)` exchanges the arrays, the arena, the split, the contour range and the item
+  color bar without copying; `visualizationCounter` moved to `VisualizationSystem::graphicsDataCounter`, as the
+  counter of the last build. An exception of the build swaps what was built (the partial scene was shown before too),
+  except with `rethrowUpdateErrors`, where the shown data stays; `Reset` swaps an empty one in.
+- **The read guard.** `GraphicsData::BeginRead/EndRead` count the readers in a lock-free atomic; `Swap` sets it to -1
+  when no reader holds the data and holds off new readers meanwhile. A reader never takes the data lock, so a guard
+  nested in a guard cannot deadlock against a waiting swap. `GraphicsDataListReadGuard` holds every system of the
+  list: in `DoRendererTasks` around the rendering of all windows of a frame (every view draws the same build),
+  in `RenderGraphicsData` (the selection outside a frame), in `Raytracer::SoftwareRenderer` (also called from Python),
+  in `MainRenderer::GetGraphicsData` (which locked the data before and released the GIL for it), and
+  `ComputeMaxScene` holds its own. The data lock of the shown data is taken only by a renderer that re-splits.
+- **Measured** (`GetGraphicsData` = build + conversion, `RedrawAndGetImage(useRaytracer=True)` at 64 x 64, medians of
+  5, with a sub-agent's suite running on the machine): 1000 rigid bodies x 1024 triangles 46 → 48 ms and 314 → 320 ms;
+  10,000 mass points with node and body numbers (10,000 texts) 1.4 → 1.2 ms and 4.7 → 4.4 ms; 500 bodies with a
+  partial sphere of 256 6-node triangles 13 → 14 ms and 250-270 → 270-350 ms (noise of the machine; the split is the
+  same work as before for one image). The gain is per view and frame, not per build: the bodies step (RG27.3) is the
+  one that cuts the build.
+- No visible change: the OpenGL image test, the graphics fingerprints and the mini example fingerprints pass as they
+  are; the design note's status table has the row of step 2, sections 3.4 and 3.5 say what was built.
+- Gates: build OK; regeneration a no-op; runTestSuite --parallel: 612 test models and 134 mini examples pass; pytest exit 0; checkAll OK (known: solver.py `__all__` order). No reference value changed.

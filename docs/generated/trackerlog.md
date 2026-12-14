@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.414.dev1
+- Exudyn version = 1.14.415.dev1
 - last change = 2026-12-14
-- Number of issues = 4206
-- Number of resolved issues = 4167 (414 in current version)
+- Number of issues = 4207
+- Number of resolved issues = 4168 (415 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` The GeneralContact remarks under development in introductionAdvanced.md and theoryContact.md: evaluated as the other remarks, removed where tested, replaced by the limitation, a test added where missing (#4206)
+  - description: The three remarks 'still under development, consider with care' of GeneralContact (the module, the implicit solver with friction in introductionAdvanced.md, the header of theoryContact.md) and the bracketed notes 'only explicit' and 'partially implicit, needs revision' of the contact list are evaluated as revision1.15 step RG1.9.2 did for the other remarks: what is complete and tested loses the remark, what is limited gets its limitation stated, and where the test is missing (implicit integration with friction: sphere-sphere, triangles, ANCFCable2D) a test is added first.
+  - date raised: 2026-12-14
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M10: the legacy renderer removed, cleanup review (#4197)
   - description: The legacy OpenGL 1.x code and EXUDYN\_MODERN\_RENDERER removed at the time decided in RG28.8, exudyn.special.renderer.useModern deprecated, the cleanup review of the group. docs/dev/design/modernRenderer.md sections 2, 7. Plan step revision1.15 step RG28.11.
   - date raised: 2026-12-14
@@ -12666,9 +12669,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` Meshes and instances: rigid bodies drawn as instances of immutable meshes, display lists per mesh in the legacy renderer (#4179)
   - description: GraphicsMesh and MeshStore, the visualization items hold shared\_ptr\<const GraphicsMesh\>, GLInstance emitted by rigid bodies, ground and kinematic trees, Flatten keeps GetGraphicsData identical, display lists per mesh with glMultMatrixf, exudyn.special.renderer.useMeshInstances during the group; a performance model with 1000 rigid bodies. docs/dev/design/rendererRefactoring.md sections 3.1-3.3, 3.6. Plan step revision1.15 step RG27.3.
-  - date raised: 2026-12-14
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Graphics data: a character arena for texts, the split of triangles6 and lines3 once per build, a double buffer with a read guard (#4178)
-  - description: GLText without an allocation per text, SplitTriangles6/SplitLines3 stored in the GraphicsData instead of per frame and view, two GraphicsData (shown and building) swapped under the lock, readers hold a read guard per frame; the build time of the performance models measured before and after. docs/dev/design/rendererRefactoring.md sections 3.4, 3.5. Plan step revision1.15 step RG27.2.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

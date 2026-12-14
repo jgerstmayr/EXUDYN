@@ -1549,25 +1549,22 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 	Box3DBase<RTfloat> box3D;
 	Index cntWrongNormals = 0;
 	static bool warnedWrongNormals = false;
-	ResizableArray<GLTriangle> triangles6Split;	//the 6-node triangles of a GraphicsData, split with the settings of now (#2709)
 	ResizableArray<GLTriangle> texturedAsPlain;
 	triangleTextures.SetNumberOfItems(0);
 	texturedTriangles.SetNumberOfItems(0);
 	textures.clear();
 	const bool showTextures = visSettings->openGL.showTextures;
-ResizableArray<GLLine> triangles6Edges;
-	ResizableArray<GLLine> lines3Split;			//the quadratic lines, split likewise
 	const ResizableArray<GraphicsData*>& systemsGraphicsData = basicVisualizationSystemContainer->GetGraphicsDataList();
+	GraphicsDataListReadGuard readGuard(&systemsGraphicsData); //the build is not exchanged while it is copied here
 	for (Index system = 0; system < systemsGraphicsData.NumberOfItems(); system++)
 	{
 		if (SystemHiddenInView(viewID, system, *visSettings)) { continue; } //view[viewID].scene.hideMbs (#3442)
 		GraphicsData* data = systemsGraphicsData[system];
-		EXUvis::SplitTriangles6(data->glTriangles6, *visSettings, triangles6Split, &triangles6Edges,
-			settingsView.scene.showFaceEdges, settingsView.scene.showMeshEdges);
+		EXUvis::SplitCurvedIfChanged(*data, *visSettings, settingsView.scene.showFaceEdges, settingsView.scene.showMeshEdges); //the split of the build, or again if the settings changed (#2709)
 		texturedAsPlain.SetNumberOfItems(0); //the textured triangles as plain ones, with their texture in triangleTextures (#3034)
 		for (const GLTriangle& trig : data->glTexturedTriangles) { texturedAsPlain.Append(trig); }
 		Index iTextured = 0;
-		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &triangles6Split, &texturedAsPlain })
+		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split, &texturedAsPlain })
 		for (const GLTriangle& trig : *triangleList)
 		{
 			Index textureIndex = -1;
@@ -1582,7 +1579,7 @@ ResizableArray<GLLine> triangles6Edges;
 					if (textures[id].version == 0) { textures[id] = textureStore.GetCopy(id); } //copied once per image
 				}
 			}
-			bool isSplit = (triangleList == &triangles6Split); //its edges are the curved ones below
+			bool isSplit = (triangleList == &data->triangles6Split); //its edges are the curved ones below
 			GLTriangle trigNew(trig);
 
 			for (Index i = 0; i < 3; i++)
@@ -1623,14 +1620,19 @@ ResizableArray<GLLine> triangles6Edges;
 				}
 			}
 		}
-		for (const GLLine& line : triangles6Edges) //only those of the triangles whose edges are shown
+		for (const ResizableArray<GLLine>* edgeList : { settingsView.scene.showFaceEdges ? &data->triangles6FaceEdges : nullptr,
+			settingsView.scene.showMeshEdges ? &data->triangles6MeshEdges : nullptr }) //only the edges that are shown
 		{
-			GLLine lineNew(line);
-			lineNew.color1 = visSettings->openGL.faceEdgesColor;
-			lineNew.color2 = visSettings->openGL.faceEdgesColor;
-			TransformVertexRM(line.point1, RTS.modelViewRM, lineNew.point1);
-			TransformVertexRM(line.point2, RTS.modelViewRM, lineNew.point2);
-			graphicsData.glLines.Append(lineNew);
+			if (edgeList == nullptr) { continue; }
+			for (const GLLine& line : *edgeList)
+			{
+				GLLine lineNew(line);
+				lineNew.color1 = visSettings->openGL.faceEdgesColor;
+				lineNew.color2 = visSettings->openGL.faceEdgesColor;
+				TransformVertexRM(line.point1, RTS.modelViewRM, lineNew.point1);
+				TransformVertexRM(line.point2, RTS.modelViewRM, lineNew.point2);
+				graphicsData.glLines.Append(lineNew);
+			}
 		}
 		for (const GLSphere& sphere : data->glSpheres) //drawn as spheres, not as points (#2709)
 		{
@@ -1647,8 +1649,7 @@ ResizableArray<GLLine> triangles6Edges;
 		}
 		if (RTS.showLines)
 		{
-			EXUvis::SplitLines3(data->glLines3, *visSettings, lines3Split);
-			for (const ResizableArray<GLLine>* lineList : { &data->glLines, &lines3Split })
+			for (const ResizableArray<GLLine>* lineList : { &data->glLines, &data->lines3Split })
 			for (const GLLine& line : *lineList)
 			{
 				GLLine lineNew(line);
@@ -2070,7 +2071,7 @@ ResizableArray<GLLine> triangles6Edges;
 					TransformVertexRM(text.point, RTS.modelViewRM, pos);
 					float fontSizeScaled = text.fontSize ? text.fontSize * RTS.displayScaling : globalFontSize * RTS.displayScaling;
 
-					DrawString(text.text, fontSizeScaled,
+					DrawString(data->TextOf(text), fontSizeScaled,
 						pos, RTVector3D({ text.offsetX , text.offsetY, zOffset }), text.color,
 						!visSettings->general.textHasBackground, visSettings->general.textAlwaysInFront);
 				}
@@ -2085,7 +2086,7 @@ ResizableArray<GLLine> triangles6Edges;
 				}
 				float fontSizeScaled = text.fontSize ? text.fontSize * RTS.displayScaling : globalFontSize * RTS.displayScaling;
 
-				DrawString(text.text, fontSizeScaled,
+				DrawString(graphicsData.TextOf(text), fontSizeScaled,
 					pos, RTVector3D({ text.offsetX , text.offsetY, zOffset }), text.color,
 					!visSettings->general.textHasBackground, alwaysInFront, text.itemID == itemIDstaticObject);
 			}

@@ -927,10 +927,7 @@ bool PyWriteBodyGraphicsDataList(const py::object object, BodyGraphicsData& data
 								if (py::isinstance<py::str>(gData)) //must be a scalar value
 								{
 									std::string gText = (py::str)(gData);
-									int len = (int)gText.size();
-									text.text = new char[len + 1]; //will be deleted in destructor of GraphicsData
-									//strcpy_s(text.text, len + 1, gText.c_str()); //not working with gcc
-									strcpy(text.text, gText.c_str());
+									text.textOffset = data.textArena.Add(gText);
 
 									data.glTexts.Append(text);
 								}
@@ -1392,7 +1389,7 @@ py::list PyGetBodyGraphicsDataList(const BodyGraphicsData& data, bool addGraphic
 		{
 			auto d = py::dict();
 			d["type"] = std::string("Text");
-			d["text"] = std::string(item.text);
+			d["text"] = std::string(data.TextOf(item));
 			d["color"] = FloatVector2NumPy(item.color);
 			d["position"] = FloatVector2NumPy(item.point);
 			list.append(d);

@@ -727,11 +727,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 	UpdateGraphicsDataWithoutWindow();
 
 	const ResizableArray<GraphicsData*>& list = VSC.GetGraphicsDataList();
-	{
-		//a running renderer may hold a lock while it waits for the GIL in a graphics user function
-		py::gil_scoped_release release;
-		for (auto data : list) { data->LockData(); }
-	}
+	GraphicsDataListReadGuard readGuard(&list); //the build is not exchanged while it is read here
 
 	//flat: each 6-node triangle into the 4 triangles on its nodes, each quadratic line into 2 lines - independent of the
 	//tiling settings, which only the renderers apply (#2709)
@@ -859,7 +855,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 			tf(iText) = text.fontSize;
 			to(iText, 0) = text.offsetX;
 			to(iText, 1) = text.offsetY;
-			textStrings.append(py::str(text.text != nullptr ? text.text : ""));
+			textStrings.append(py::str(data->TextOf(text)));
 			iText++;
 		}
 		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &trianglesRefined[iData] })
@@ -937,7 +933,6 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 			}
 		}
 	}
-	for (auto data : list) { data->ClearLock(); }
 
 	py::dict lines, spheres, circles, texts, triangles;
 	lines["items"] = lineItems; lines["points"] = linePoints; lines["colors"] = lineColors;

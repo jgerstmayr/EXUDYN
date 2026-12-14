@@ -114,19 +114,56 @@ namespace EXUvis {
 	}
 
 	void SplitTriangles6(const ResizableArray<GLTriangle6>& triangles6, const VisualizationSettings& visualizationSettings,
-		ResizableArray<GLTriangle>& triangles, ResizableArray<GLLine>* edges, bool faceEdges, bool meshEdges)
+		ResizableArray<GLTriangle>& triangles, ResizableArray<GLLine>* faceEdges, ResizableArray<GLLine>* meshEdges)
 	{
 		triangles.SetNumberOfItems(0);
-		if (edges) { edges->SetNumberOfItems(0); }
+		if (faceEdges) { faceEdges->SetNumberOfItems(0); }
+		if (meshEdges) { meshEdges->SetNumberOfItems(0); }
 		const float tilingAngle = visualizationSettings.openGL.advanced.curvedTriangleTilingAngle;
 		const Index maxTiling = visualizationSettings.openGL.advanced.curvedTriangleMaxTiling;
 		const Index contourTiling = ContourMinTiling(visualizationSettings);
 		for (const GLTriangle6& triangle : triangles6)
 		{
-			bool showEdges = triangle.isFiniteElement ? meshEdges : faceEdges;
-			SplitTriangle6(triangle, tilingAngle, maxTiling, triangles, showEdges ? edges : nullptr,
+			SplitTriangle6(triangle, tilingAngle, maxTiling, triangles, triangle.isFiniteElement ? meshEdges : faceEdges,
 				IsContourColor(triangle.colors[0]) ? contourTiling : 1);
 		}
+	}
+
+	//! the settings of the split, as GraphicsData::splitKey stores them
+	inline std::array<float, 3> SplitKey(const VisualizationSettings& visualizationSettings)
+	{
+		return { visualizationSettings.openGL.advanced.curvedTriangleTilingAngle,
+			(float)visualizationSettings.openGL.advanced.curvedTriangleMaxTiling,
+			(float)visualizationSettings.openGL.advanced.curvedTriangleContourMinTiling };
+	}
+
+	//! true if the split of graphicsData was made with the settings of now and has the edges asked for
+	inline bool SplitIsCurrent(const GraphicsData& graphicsData, const VisualizationSettings& visualizationSettings, bool faceEdges, bool meshEdges)
+	{
+		return graphicsData.splitValid && graphicsData.splitKey == SplitKey(visualizationSettings)
+			&& (!faceEdges || graphicsData.splitFaceEdges) && (!meshEdges || graphicsData.splitMeshEdges);
+	}
+
+	void SplitCurvedIfChanged(GraphicsData& graphicsData, const VisualizationSettings& visualizationSettings, bool faceEdges, bool meshEdges)
+	{
+		if (SplitIsCurrent(graphicsData, visualizationSettings, faceEdges, meshEdges)) { return; }
+		graphicsData.LockData(); //against another renderer that re-splits the same data
+		if (!SplitIsCurrent(graphicsData, visualizationSettings, faceEdges, meshEdges))
+		{
+			if (graphicsData.splitValid && graphicsData.splitKey == SplitKey(visualizationSettings))
+			{	//the same split, with the edges of the other views kept
+				faceEdges = faceEdges || graphicsData.splitFaceEdges;
+				meshEdges = meshEdges || graphicsData.splitMeshEdges;
+			}
+			SplitTriangles6(graphicsData.glTriangles6, visualizationSettings, graphicsData.triangles6Split,
+				faceEdges ? &graphicsData.triangles6FaceEdges : nullptr, meshEdges ? &graphicsData.triangles6MeshEdges : nullptr);
+			SplitLines3(graphicsData.glLines3, visualizationSettings, graphicsData.lines3Split);
+			graphicsData.splitKey = SplitKey(visualizationSettings);
+			graphicsData.splitValid = true;
+			graphicsData.splitFaceEdges = faceEdges;
+			graphicsData.splitMeshEdges = meshEdges;
+		}
+		graphicsData.ClearLock();
 	}
 
 	//! the angle between two vectors, in degrees; exact and cheap; 0 if one of them is zero
@@ -709,7 +746,7 @@ namespace EXUvis {
 			graphicsData.glLines3.Append(item);
 		}
 
-		for (GLText item : bodyGraphicsData.glTexts) //copy objects, but string pointers are just assigned!
+		for (GLText item : bodyGraphicsData.glTexts) //copy objects, the text into the arena of graphicsData
 		{
 			item.itemID = itemID;
 			if (applyRotation)
@@ -721,12 +758,7 @@ namespace EXUvis {
 				item.point += position;
 			}
 
-			UnsignedIndex len = strlen(item.text);
-			//int i = (int)strlen("x");
-			char* temp = new char[len + 1]; //needs to be copied, because string is destroyed everytime it is updated! ==> SLOW for large number of texts (node numbers ...)
-			//strcpy_s(temp, len + 1, item.text); //not working with gcc
-			strcpy(temp, item.text); //item.text will be destroyed upon deletion of BodyGraphicsData!
-			item.text = temp;
+			item.textOffset = graphicsData.textArena.Add(bodyGraphicsData.TextOf(item));
 			graphicsData.glTexts.Append(item);
 		}
 
@@ -927,7 +959,7 @@ namespace EXUvis {
 			graphicsData.glLines3.Append(item);
 		}
 
-		for (GLText item : bodyGraphicsData.glTexts) //copy objects, but string pointers are just assigned!
+		for (GLText item : bodyGraphicsData.glTexts) //copy objects, the text into the arena of graphicsData
 		{
 			item.itemID = itemID;
 			if (applyRotation)
@@ -939,12 +971,7 @@ namespace EXUvis {
 				item.point += position;
 			}
 
-			UnsignedIndex len = strlen(item.text);
-			//int i = (int)strlen("x");
-			char* temp = new char[len + 1]; //needs to be copied, because string is destroyed everytime it is updated! ==> SLOW for large number of texts (node numbers ...)
-			//strcpy_s(temp, len + 1, item.text); //not working with gcc
-			strcpy(temp, item.text); //item.text will be destroyed upon deletion of BodyGraphicsData!
-			item.text = temp;
+			item.textOffset = graphicsData.textArena.Add(bodyGraphicsData.TextOf(item));
 			graphicsData.glTexts.Append(item);
 		}
 
@@ -1002,13 +1029,11 @@ namespace EXUvis {
 			for (Float3& point : item.points) { point = map(point); }
 			graphicsData.glLines3.Append(item);
 		}
-		for (GLText item : bodyGraphicsData.glTexts) //the string is copied, as graphicsData deletes its own
+		for (GLText item : bodyGraphicsData.glTexts) //copy objects, the text into the arena of graphicsData
 		{
 			item.itemID = itemID;
 			item.point = map(item.point);
-			char* temp = new char[strlen(item.text) + 1];
-			strcpy(temp, item.text);
-			item.text = temp;
+			item.textOffset = graphicsData.textArena.Add(bodyGraphicsData.TextOf(item));
 			graphicsData.glTexts.Append(item);
 		}
 		AppendMappedTriangles(bodyGraphicsData.glTriangles, graphicsData.glTriangles, map, itemID);

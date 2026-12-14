@@ -44,9 +44,10 @@
 
 void VisualizationSystem::Reset()
 {
-	graphicsData.GetVisualizationCounter() = 0;
+	graphicsDataCounter = 0;
 	graphicsData.FlushData();
-	//graphicsData.GetUpdateGraphicsDataNow() = false;
+	graphicsDataShown.Swap(graphicsData); //the empty data shown, after the frame that reads the old one
+	graphicsData.FlushData();
 
 	EXUstd::WaitAndLockSemaphore(postProcessData->requestUserFunctionDrawingAtomicFlag);
 	postProcessData->requestUserFunctionDrawing = false;
@@ -293,6 +294,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 	//the main thread does not change the items meanwhile (#3239); the main thread itself - RedrawAndGetImage(useRaytracer=True)
 	//while a render window runs - draws what the render thread requests while it waits for the lock (#4109)
 	SystemAccessGuard systemAccess(*postProcessData, IsExudynMainThread());
+	bool building = false; //true while graphicsData is locked and filled
 	try
 	{
 
@@ -304,16 +306,19 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 			postProcessData->recordImageCounter--;				 //decrease value such that next update does not lead to image record
 		}
 
-		if (((postProcessData->postProcessDataReady && postProcessData->updateCounter > graphicsData.GetVisualizationCounter())
+		if (((postProcessData->postProcessDataReady && postProcessData->updateCounter > graphicsDataCounter)
 			|| visualizationSystemContainer.UpdateGraphicsDataNowInternal()) && systemData->GetCData().IsSystemConsistent())
 		{
-			graphicsData.GetVisualizationCounter() = postProcessData->updateCounter; //next update will only be done if postProcessData->updateCounter increases
+			graphicsDataCounter = postProcessData->updateCounter; //next update will only be done if postProcessData->updateCounter increases
 
 			//flushdata also locks data ...
 			graphicsData.FlushData(); //currently data is always recomputed; FUTURE: differ between structure update and vertex/rigid body update, etc.
 
-			//put this after FlushData():
-			graphicsData.LockData(); //avoid that data is cleared by computation/Python thread (should never happen, because updateGraphicsData is called usually from Render thread ...)
+			//put this after FlushData(): a second builder (the Python thread, GetGraphicsData or RedrawAndGetImage while a
+			//render window runs) waits here until this build is done
+			graphicsData.LockData();
+			building = true;
+			graphicsData.SetContourRange(graphicsDataShown); //the range of the last frame, from which contour.reduceRange starts
 
 			Index cnt;
 
@@ -627,21 +632,25 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 			}
 
 			graphicsData.ClearLock();
+			building = false;
+			graphicsDataShown.Swap(graphicsData); //shown from the next frame on; waits for the frame that reads the old one
 		}
 	}
 	catch (const std::exception& e) // reference to the base of a polymorphic object
 	{
-		graphicsData.ClearLock(); //MUST BE called before FlushData!!!
-		if (rethrowUpdateErrors) { throw; }
+		if (building) { graphicsData.ClearLock(); }
+		if (rethrowUpdateErrors) { throw; } //the shown data stays as it was
 		//works from visualization thread:
 		outputBuffer.WriteVisualization(STDstring("Exception in VisualizationSystem::UpdateGraphicsData(...):\n  ") + e.what() + "\n");
+		if (building) { graphicsDataShown.Swap(graphicsData); } //what was built up to the error is shown
 	}
 	catch (...)
 	{
-		graphicsData.ClearLock(); //MUST BE called before FlushData!!!
+		if (building) { graphicsData.ClearLock(); }
 		graphicsData.FlushData(); //otherwise is in an undefined state
 		if (rethrowUpdateErrors) { throw; }
 		outputBuffer.WriteVisualization(STDstring("********************\n")+"unknown exception in VisualizationSystem::UpdateGraphicsData(...)\n********************\n");
+		if (building) { graphicsDataShown.Swap(graphicsData); }
 	}
 }
 

@@ -36,7 +36,9 @@ class VisualizationSystem //: public VisualizationSystemBase
 {
 public: //declared as public for direct access via pybind
 	VisualizationSystemData vSystemData;//!< data structure containing the visualization items
-    GraphicsData graphicsData;			//!< data to be processed by OpenGL renderer
+    GraphicsData graphicsData;			//!< the graphics data being built: the items draw into it in UpdateGraphicsData
+	GraphicsData graphicsDataShown;		//!< the graphics data the renderers read, linked into the list of the container; exchanged with graphicsData at the end of every build (GraphicsData::Swap)
+	uint64_t graphicsDataCounter = 0;	//!< the updateCounter of postProcessData at the last build; a new build only for a higher one
 	PostProcessData* postProcessData;	//!< link to postProcessData of CSystem ==> communication between the two threads
 	CSystemData* systemData;			//!< REMOVE: link to CSystemData; this is a temporary access, before visualization objects are introduced
 
@@ -57,8 +59,9 @@ public:
 	void SetSystemHasChanged(bool flag) { postProcessData->systemHasChanged = flag; }
 	bool GetSystemHasChanged() { return postProcessData->systemHasChanged; }
 
-	GraphicsData& GetGraphicsData() { return graphicsData; }
-	const GraphicsData& GetGraphicsData() const { return graphicsData; }
+	//! the graphics data of the last build, read by the renderers
+	GraphicsData& GetGraphicsDataShown() { return graphicsDataShown; }
+	const GraphicsData& GetGraphicsDataShown() const { return graphicsDataShown; }
 
 	VisualizationSystemData& GetVisualizationSystemData() { return vSystemData; }
 	const VisualizationSystemData& GetVisualizationSystemData() const { return vSystemData; }
@@ -128,7 +131,7 @@ public:
 	{
 		os << "VisualizationCSystem:\n";
 		os << "  VisualizationSystemData = \n" << vSystemData << "\n";
-		os << "  graphicsData = \n" << graphicsData << "\n";
+		os << "  graphicsData = \n" << graphicsDataShown << "\n";
 		os << "\n";
 	}
 

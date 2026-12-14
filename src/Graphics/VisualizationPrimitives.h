@@ -155,11 +155,19 @@ namespace EXUvis {
 		ResizableArray<GLLine>& lines);
 
 	//! split all 6-node triangles of a list with visualizationSettings.openGL.advanced (curvedTriangleTilingAngle,
-	//! curvedTriangleMaxTiling); triangles and edges are reset first; what the renderers draw (#2709); edges only of the
-	//! triangles whose edges are shown: faceEdges for the others, meshEdges for those of finite elements; each edge is split
-	//! by what its two triangles share, at the same points on both sides, so the surface has no cracks (#2787)
+	//! curvedTriangleMaxTiling); triangles and edges are reset first; what the renderers draw (#2709); the curved edges
+	//! into faceEdges for the triangles that are not finite elements and into meshEdges for those of finite elements
+	//! (nullptr: not computed); each edge is split by what its two triangles share, at the same points on both sides,
+	//! so the surface has no cracks (#2787)
 	void SplitTriangles6(const ResizableArray<GLTriangle6>& triangles6, const VisualizationSettings& visualizationSettings,
-		ResizableArray<GLTriangle>& triangles, ResizableArray<GLLine>* edges = nullptr, bool faceEdges = true, bool meshEdges = true);
+		ResizableArray<GLTriangle>& triangles, ResizableArray<GLLine>* faceEdges = nullptr, ResizableArray<GLLine>* meshEdges = nullptr);
+
+	//! the split of the 6-node triangles and the quadratic lines of graphicsData into its split arrays, with the
+	//! settings of now, which are stored in its splitKey, and with the curved edges a renderer asks for (faceEdges,
+	//! meshEdges) - once per build: only if no split was made since the build, the settings changed since or edges are
+	//! asked for that were not computed; takes the data lock meanwhile; called by a renderer holding a read guard,
+	//! before it draws the split arrays (GetGraphicsData, which refines uniformly, does not need it)
+	void SplitCurvedIfChanged(GraphicsData& graphicsData, const VisualizationSettings& visualizationSettings, bool faceEdges, bool meshEdges);
 
 	//! a face of a mesh of nFaceNodes = 3, 4, 6 or 8 nodes into graphicsData - the flat triangle, the quadrilateral, the
 	//! 6-node triangle and the 8-node quadrilateral, the corners counterclockwise seen from outside, then the mid nodes of

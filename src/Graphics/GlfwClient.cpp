@@ -116,9 +116,6 @@ ResizableArray<GLubyte> GlfwRenderer::charBuffer;	//!< buffer for converstion of
 
 bool GlfwRenderer::depthMask;                   //!< state of glDepthMask (except for fonts)
 GLuint GlfwRenderer::spheresListBase;			//!< starting index for GLlists for spheres
-ResizableArray<GLLine> GlfwRenderer::lines3Split;
-ResizableArray<GLTriangle> GlfwRenderer::triangles6Split;
-ResizableArray<GLLine> GlfwRenderer::triangles6Edges;
 
 GraphicsData GlfwRenderer::graphicsDataStatic;	//!< static GraphicsData objects (info, Exudyn, etc.)
 
@@ -2014,10 +2011,13 @@ void GlfwRenderer::DoRendererTasks(bool graphicsUpdateAndRender)
 			});
 		DoAutoRotation(mainViewID); //currently available only for main view
 		
-		ForEachWindowOpen([&](Index viewID) {
-			GLFWwindow* window = renderViews.GetWindow(viewID);
-			Render(window); //saves the frame to an image file, in case of the flag
-			});
+		{
+			GraphicsDataListReadGuard readGuard(graphicsDataList); //every view of this frame draws the same build
+			ForEachWindowOpen([&](Index viewID) {
+				GLFWwindow* window = renderViews.GetWindow(viewID);
+				Render(window); //saves the frame to an image file, in case of the flag
+				});
+		}
 
 		lastGraphicsUpdate = time;
 		SetCallBackRefreshSignal(false);
@@ -2287,7 +2287,7 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 			for (const GLText& text : graphicsDataStatic.glTexts)
 			{
 				float textFontSizeScaled = text.fontSize ? text.fontSize * state->displayScaling : GetSettingsView(viewID, *visSettings).window.globalFontSize * state->displayScaling;
-				DrawString(viewID, text.text, textFontSizeScaled, text.point,
+				DrawString(viewID, graphicsDataStatic.TextOf(text), textFontSizeScaled, text.point,
 					Float3({ text.offsetX, text.offsetY, offsetZrelative }),
 					text.color,
 					transparentText);
@@ -2741,14 +2741,14 @@ void GlfwRenderer::RenderGraphicsDataText(Index viewID, GraphicsData* data, Inde
 
         if (!highlight)
         {
-            DrawString(viewID, text.text, textFontSize, pos, Float3({ text.offsetX, text.offsetY, offsetZ }), text.color, transparent);
+            DrawString(viewID, data->TextOf(text), textFontSize, pos, Float3({ text.offsetX, text.offsetY, offsetZ }), text.color, transparent);
         }
         else
         {
             Float4 color = otherColor2;
             if (text.itemID == highlightID) { color = highlightColor2; }
 
-            DrawString(viewID, text.text, textFontSize, pos, Float3({ text.offsetX, text.offsetY, offsetZ }), color, transparent);
+            DrawString(viewID, data->TextOf(text), textFontSize, pos, Float3({ text.offsetX, text.offsetY, offsetZ }), color, transparent);
         }
     }
 	glPopMatrix(); //restore matrix
@@ -2805,6 +2805,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 
 	if (graphicsDataList)
 	{
+		GraphicsDataListReadGuard readGuard(graphicsDataList); //also for the selection, outside a frame
 		bool useClipping = !(GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal == 0);
 		if (useClipping && fabs(GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal.GetL2Norm() - 1.f) > 1e-5)
 		{   //add some warning to show user that this normal vector does not work
@@ -2866,10 +2867,8 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 		{
 			if (SystemHiddenInView(viewID, system, *visSettings)) { continue; } //view[viewID].scene.hideMbs (#3442)
 			GraphicsData* data = (*graphicsDataList)[system];
-			//the 6-node triangles are drawn as their split, with the settings of now (#2709)
-			EXUvis::SplitTriangles6(data->glTriangles6, *visSettings, triangles6Split, &triangles6Edges,
-				settingsView.scene.showFaceEdges, settingsView.scene.showMeshEdges);
-			EXUvis::SplitLines3(data->glLines3, *visSettings, lines3Split);
+			//the 6-node triangles and quadratic lines are drawn as their split, made with the build or again if the settings changed (#2709)
+			EXUvis::SplitCurvedIfChanged(*data, *visSettings, settingsView.scene.showFaceEdges, settingsView.scene.showMeshEdges);
 
             //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
             //DRAW TEXT (before triangles, in order to make texts visible in case of transparency
@@ -2914,7 +2913,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				if (highlight) {
 					DrawTriangles<true, false, false>(data->glTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
-					DrawTriangles<true, false, false>(triangles6Split,
+					DrawTriangles<true, false, false>(data->triangles6Split,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 					DrawTriangles<true, false, false>(data->glTexturedTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
@@ -2923,7 +2922,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				{
 					DrawTriangles<false, false, false>(data->glTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
-					DrawTriangles<false, false, false>(triangles6Split,
+					DrawTriangles<false, false, false>(data->triangles6Split,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 					DrawTriangles<false, false, false>(data->glTexturedTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
@@ -2935,7 +2934,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				else {
 					DrawTriangles<false, true, false>(data->glTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
-					DrawTriangles<false, true, false>(triangles6Split,
+					DrawTriangles<false, true, false>(data->triangles6Split,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
 					DrawTriangles<false, true, false>(data->glTexturedTriangles,
 						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, window);
@@ -2991,7 +2990,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				float len = visSettings->openGL.drawNormalsLength;
 				Float4 edgeColor = visSettings->openGL.advanced.faceNormalsColor;
 				glColor4f(edgeColor[0] + 0.5f, edgeColor[1], edgeColor[2], edgeColor[3]);
-				for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &triangles6Split })
+				for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split })
 				for (const GLTriangle& trig : *triangleList)
 				{
 					if (useClipping)
@@ -3019,7 +3018,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				float len = visSettings->openGL.drawNormalsLength;
 				Float4 edgeColor = visSettings->openGL.advanced.vertexNormalsColor;
 				glColor4f(edgeColor[0], edgeColor[1], edgeColor[2]+0.5f, edgeColor[3]);
-				for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &triangles6Split })
+				for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split })
 				for (const GLTriangle& trig : *triangleList)
 				{
 					if (selectionMode) { if (trig.itemID != lastItemID) { glLoadName(trig.itemID); lastItemID = trig.itemID; } }
@@ -3042,7 +3041,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 			{
 				if (!highlight)
 				{
-					for (const ResizableArray<GLLine>* lineList : { &data->glLines, &lines3Split }) //with the split quadratic lines (#2709)
+					for (const ResizableArray<GLLine>* lineList : { &data->glLines, &data->lines3Split }) //with the split quadratic lines (#2709)
 					for (const GLLine& item : *lineList)
 					{
 						if (useClipping)
@@ -3060,7 +3059,7 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				}
 				else
 				{
-					for (const ResizableArray<GLLine>* lineList : { &data->glLines, &lines3Split })
+					for (const ResizableArray<GLLine>* lineList : { &data->glLines, &data->lines3Split })
 					for (const GLLine& item : *lineList)
 					{
 						if (useClipping)
@@ -3101,12 +3100,17 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				}
 				//the 6-node triangles: their curved edges, not the edges of their split (#2709)
 				glBegin(GL_LINES);
-				for (const GLLine& line : triangles6Edges)
+				for (const ResizableArray<GLLine>* edgeList : { settingsView.scene.showFaceEdges ? &data->triangles6FaceEdges : nullptr,
+					settingsView.scene.showMeshEdges ? &data->triangles6MeshEdges : nullptr })
 				{
-					Float4 edgeColor = (highlight && line.itemID == highlightID) ? highlightColor : visSettings->openGL.faceEdgesColor;
-					glColor4fv(edgeColor.GetDataPointer());
-					glVertex3fv(line.point1.GetDataPointer());
-					glVertex3fv(line.point2.GetDataPointer());
+					if (edgeList == nullptr) { continue; }
+					for (const GLLine& line : *edgeList)
+					{
+						Float4 edgeColor = (highlight && line.itemID == highlightID) ? highlightColor : visSettings->openGL.faceEdgesColor;
+						glColor4fv(edgeColor.GetDataPointer());
+						glVertex3fv(line.point1.GetDataPointer());
+						glVertex3fv(line.point2.GetDataPointer());
+					}
 				}
 				glEnd();
 			}
@@ -3476,7 +3480,7 @@ void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data)
 
 		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); }
 		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); } }
-		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &triangles6Split }) //with the split 6-node triangles (#2709)
+		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split }) //with the split 6-node triangles (#2709)
 		for (const GLTriangle& trig : *triangleList)
 		{ //draw faces
 			if ((settingsView.scene.showFaces && !trig.isFiniteElement)
@@ -3490,7 +3494,7 @@ void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data)
 		glStencilOp(GL_KEEP, GL_DECR_WRAP, GL_KEEP);
 		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); }
 		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); } }
-		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &triangles6Split }) //with the split 6-node triangles (#2709)
+		for (const ResizableArray<GLTriangle>* triangleList : { &data->glTriangles, &data->triangles6Split }) //with the split 6-node triangles (#2709)
 		for (const GLTriangle& trig : *triangleList)
 		{ //draw faces
 			if ((settingsView.scene.showFaces && !trig.isFiniteElement)

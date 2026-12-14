@@ -46,14 +46,14 @@ public:
 	ResizableArray<GLTriangle6> glTriangles6;	//!< 6-node triangles of the key 'triangles6' of a TriangleList (#2709)
 	ResizableArray<GLLine3> glLines3;			//!< quadratic lines: Lines with shape 'quadratic', the key 'edges3' of a TriangleList (#2709)
 	ResizableArray<GLTexturedTriangle> glTexturedTriangles;	//!< triangles of a TriangleList with the key 'texture' (#3030)
+	GLTextArena textArena;						//!< the characters of glTexts
 
-	//! clear lists (keep allocated data) and deallocate data of texts, allocated with new
+	//! the text of a GLText of this data
+	const char* TextOf(const GLText& text) const { return textArena.Get(text.textOffset); }
+
+	//! clear lists (keep allocated data) and the texts
 	void FlushData()
 	{
-		for (auto item : glTexts)
-		{
-			delete[] item.text; //must be allocated by procedure which generates the texts;
-		}
 		glLines.SetNumberOfItems(0);
 		glSpheres.SetNumberOfItems(0);
 		glTriangles6.SetNumberOfItems(0);
@@ -62,12 +62,7 @@ public:
 		glTexts.SetNumberOfItems(0);
 		glTriangles.SetNumberOfItems(0);
 		glTexturedTriangles.SetNumberOfItems(0);
-	}
-
-	//! destructor
-	~BodyGraphicsData()
-	{
-		FlushData(); //delete allocated strings !
+		textArena.Clear();
 	}
 
 	//! clone for BodyGraphicsDataList : ObjectContainer
@@ -174,7 +169,7 @@ public:
 	void Append(VisualizationSystem* vSystem) 
 	{
 		visualizationSystems.Append(vSystem);
-		graphicsDataList.Append(&vSystem->GetGraphicsData());
+		graphicsDataList.Append(&vSystem->GetGraphicsDataShown());
 	}
 
 	//void LinkToSystemData(CSystemData* systemDataInit);

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 411 | 1.14.414 |
+| 1.14 | Parker | 412 | 1.14.415 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.415** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Graphics data: a character arena for texts, the split of triangles6 and lines3 once per build, a double buffer with a read guard (#4178)
+  - description: GLText without an allocation per text, SplitTriangles6/SplitLines3 stored in the GraphicsData instead of per frame and view, two GraphicsData (shown and building) swapped under the lock, readers hold a read guard per frame; the build time of the performance models measured before and after. docs/dev/design/rendererRefactoring.md sections 3.4, 3.5. Plan step revision1.15 step RG27.2.
+  - **notes:** The graphics data of a system is double buffered: the renderer builds an update into a second buffer and shows it only when complete, so a frame, GetGraphicsData and RedrawAndGetImage from Python while a window runs never see a half-built scene; the texts of a build live in one character array, and the 6-node triangles and quadratic lines are split once per build instead of once per view and frame. No visible change.
+  - date resolved: **2026-12-14 11:46**, date raised: 2026-12-14
 - **1.14.414** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ReadMatrixDOFmappingVectorFromAnsysTxt maps node numbers to coordinates as number-1 (#4205)
   - description: Found in RG1.9.35 (2026-12-14): the mapping of the rows of the Ansys matrices takes node number n as the node at index n-1, as ReadElementsFromAnsysTxt did before \#4172; with node numbers that are not exactly 1..n the matrix rows belong to wrong nodes. Map through metaData\['nodeLabels'\] as ReadElementsFromAnsys does, or refuse gaps. Plan step revision1.15 step RG1.9.35.1.
   - **notes:** FEMmodel.ReadMassMatrixFromAnsys and ReadStiffnessMatrixFromAnsys map the matrix rows to the nodes of their Ansys numbers also when the numbers have gaps; ReadMatrixDOFmappingVectorFromAnsysTxt takes nodeNumbers.
