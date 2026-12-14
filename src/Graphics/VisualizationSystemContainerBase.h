@@ -20,6 +20,8 @@
 #ifndef VISUALIZATIONSYSTEMBASE__H
 #define VISUALIZATIONSYSTEMBASE__H
 
+#include <mutex> //the lock of a RenderState (#4184)
+
 class MainSystem;
 namespace ScopePlot { class StaticGraphics; }
 namespace RendererControls { class ControlList; }
@@ -54,27 +56,6 @@ inline bool SystemHiddenInView(Index viewID, Index systemIndex, const Visualizat
 		if (hidden == systemIndex) { return true; }
 	}
 	return false;
-}
-
-//! THE SAME, WRITABLE, and deliberately named differently rather than overloaded: the renderer
-//! writing INTO the settings is unusual - it happens once, when a window closes and the user asked
-//! for where it was to be remembered (#2689) - and a call that does
-//! that should not look like the ordinary read
-inline VSettingsView& GetSettingsViewWritable(Index viewID, VisualizationSettings& visualizationSettings)
-{
-	CHECKandTHROW(MAX_VIEWS_GLFW == 4, "GetSettingsViewWritable: global number of views must be 4");
-
-	switch (viewID)
-	{
-	case 0: return visualizationSettings.view0;
-	case 1: return visualizationSettings.view1;
-	case 2: return visualizationSettings.view2;
-	case 3: return visualizationSettings.view3;
-	default: {
-		CHECKandTHROWstring("GetSettingsViewWritable: Invalid viewID");
-	}
-	}
-	return visualizationSettings.view0;
 }
 
 //! for a given viewID, get respective settings structure
@@ -375,8 +356,9 @@ public:
 
 	//! zoom to one item (#3027): its graphics data, itemID as Index2ItemID gives it, centered and filling the window as
 	//! ZoomAll does for the scene; the size of the scene (clipping planes) stays; false if the item draws nothing
-	bool ComputeZoomToItem(VisualizationSettings& visSettings, ResizableArray<GraphicsData*>* graphicsDataList,
-		VisualizationSystemContainerBase* VSC, Index viewID, Index itemID)
+	//! cameraPosition: see ComputeZoomAll
+	bool ComputeZoomToItem(const VisualizationSettings& visSettings, ResizableArray<GraphicsData*>* graphicsDataList,
+		VisualizationSystemContainerBase* VSC, Index viewID, Index itemID, Float3* cameraPosition = nullptr)
 	{
 		if (graphicsDataList == nullptr || itemID == itemIDinvalidValue) { return false; }
 		Matrix3DF rotationMV = GetRotation3DF();
@@ -396,19 +378,21 @@ public:
 		centerPoint = Float3({ box.Center()[0] - markerTranslationMV[0], box.Center()[1] - markerTranslationMV[1], 0.f });
 		zoom = ZoomForBox(box, visSettings.general.boundingBoxZoomAllFactor, visSettings.general.boundingBoxZoomAllOffset);
 
-		VSettingsView& settingsView = GetSettingsViewWritable(viewID, visSettings);
-		if (!settingsView.camera.modelCentricView && settingsView.camera.perspective > 0.f) //as ZoomAll (#3000)
+		const VSettingsView& settingsView = GetSettingsView(viewID, visSettings);
+		if (cameraPosition != nullptr && !settingsView.camera.modelCentricView && settingsView.camera.perspective > 0.f) //as ZoomAll (#3000)
 		{
 			float distance = box.Radius() / settingsView.camera.perspective;
 			Matrix3DF A = GetRotation3DF().GetTransposed();
-			settingsView.camera.cameraPosition = A * Float3({ 0.f, 0.f, box.Center()[2] + distance }); //x, y by centerPoint, as ZoomAll
+			*cameraPosition = A * Float3({ 0.f, 0.f, box.Center()[2] + distance }); //x, y by centerPoint, as ZoomAll
 		}
 		return true;
 	}
 
 	//! ZoomAll compute actions: optionally update graphics;with VSC, a tracked marker's translation is
 	//! subtracted, so that the scene is centered with the tracking applied, and it stays so while the marker moves (#2309)
-	void ComputeZoomAll(VisualizationSettings& visSettings, VisualizationSystemContainerBase* VSC = nullptr, Index viewID = 0)
+	//! cameraPosition: a camera-centric perspective view moves its camera with the zoom (#3000); the caller gives the
+	//! current camera position of the view and writes the result into the settings, which this function only reads (#4184)
+	void ComputeZoomAll(const VisualizationSettings& visSettings, VisualizationSystemContainerBase* VSC = nullptr, Index viewID = 0, Float3* cameraPosition = nullptr)
 	{
 		float bbFactor = visSettings.general.boundingBoxZoomAllFactor;
 		float bbOffset = visSettings.general.boundingBoxZoomAllOffset;
@@ -442,12 +426,12 @@ public:
 		//a camera-centric perspective view looks from the camera position: ZoomAll puts it in front of the center of the
 		//scene, at the distance from which the zoom just shows the scene - before, the eye stayed where cameraPosition
 		//was, by default in the scene (#3000)
-		VSettingsView& settingsView = GetSettingsViewWritable(viewID, visSettings);
-		if (!settingsView.camera.modelCentricView && settingsView.camera.perspective > 0.f)
+		const VSettingsView& settingsView = GetSettingsView(viewID, visSettings);
+		if (cameraPosition != nullptr && !settingsView.camera.modelCentricView && settingsView.camera.perspective > 0.f)
 		{
 			float distance = 0.5f * this->maxSceneSize / settingsView.camera.perspective;
 			Matrix3DF A = GetRotation3DF().GetTransposed(); //rotation of the view, as the bounding box is computed
-			settingsView.camera.cameraPosition = A * Float3({ 0.f, 0.f, this->boundingBox.Center()[2] + distance });
+			*cameraPosition = A * Float3({ 0.f, 0.f, this->boundingBox.Center()[2] + distance });
 		}
 	}
 
@@ -459,7 +443,7 @@ class VisualizationSystemContainerBase
 {
 public:
 	//! OpenGL renderer sends message that graphics shall be updated
-	virtual void UpdateGraphicsData() = 0;		//!< renderer reports to simulation to update the graphics data
+	virtual void UpdateGraphicsData(const VisualizationSettings& settings) = 0;		//!< renderer reports to simulation to update the graphics data; settings: what the build reads, the snapshot of the render thread (#4184)
 	virtual void InitializeRenderState(bool validInitialization, bool initializeOnlyIfInvalid = false) = 0;	//!< Initialize RenderState (when renderer is started, etc.) using current visualizationSettings; validInitialization shall be false at instantiation where VisualizationSettings contains default values; initializeOnlyIfInvalid: only initialize if no valid previous initialization was done
 
 	virtual void StopSimulation(bool flag = true) = 0;			//!< renderer reports to simulation that simulation shall be interrupted
@@ -499,6 +483,7 @@ public:
 	virtual ResizableArray<GraphicsData*>& GetGraphicsDataList() = 0;
 	virtual VisualizationSettings& GetVisualizationSettings() = 0;
 	virtual RenderState& GetRenderState(Index viewID) = 0;
+	virtual std::recursive_mutex& GetRenderStateMutex(Index viewID) = 0; //!< the lock of the RenderState of a view (#4184): held by the render thread for a frame, a zoom or an input action, by the Python thread while it reads or sets the state
 
 
 	virtual std::string GetComputationMessage(bool solverInformation = true,

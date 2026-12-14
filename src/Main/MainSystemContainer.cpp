@@ -695,7 +695,7 @@ py::array_t<uint8_t> MainRenderer::RedrawAndGetImage(bool useRaytracer, Index vi
 		UpdateGraphicsDataWithoutWindow();
 		if (!IsActive() && VSC.GetVisualizationSettings().interactive.controls.showInImages) { UpdateLabelsWithoutWindow(viewID); }
 
-		raytracer.SoftwareRenderer(viewID, &VSC, input, selection, true, true); //storeImage=true
+		raytracer.SoftwareRenderer(viewID, &VSC, VSC.GetVisualizationSettings(), input, selection, true, true); //storeImage=true
 
 		return py::array_t<uint8_t>({ RVD.imageDataSize[1], RVD.imageDataSize[0], 3 }, //height, width, channels
 			RVD.imageData.GetDataPointer());
@@ -983,6 +983,7 @@ void MainRenderer::EnableView(Index viewID, bool createWindow)
 
 	//the scene size of view 0 sets the clipping planes until the view has its own; with the initial size, a large
 	//scene was clipped in the view until its ZoomAll (#4017)
+	std::lock_guard<std::recursive_mutex> stateLock(VSC.GetRenderStateMutex(viewID)); //the render thread may write it (#4184)
 	if (!RVD.renderState.viewEnabled)
 	{
 		const RenderState& mainState = VSC.GetRenderViewData(VisualizationSystemContainer::mainViewID).renderState;
@@ -1017,6 +1018,7 @@ void MainRenderer::DisableView(Index viewID)
 	}
 	else
 	{
+		std::lock_guard<std::recursive_mutex> stateLock(VSC.GetRenderStateMutex(viewID)); //the render thread may write it (#4184)
 		RVD.renderState.viewEnabled = false; //without renderer
 	}
 
@@ -1047,7 +1049,8 @@ void MainRenderer::ZoomAll(bool computeMaxScene, Index viewID)
 
 		if (computeMaxScene) { ComputeSceneSizeWithoutWindow(viewID); }
 
-		RVD.renderState.ComputeZoomAll(VSC.GetVisualizationSettings(), &VSC, viewID);
+		std::lock_guard<std::recursive_mutex> stateLock(VSC.GetRenderStateMutex(viewID)); //the render thread may write it (#4184)
+		RVD.renderState.ComputeZoomAll(VSC.GetVisualizationSettings(), &VSC, viewID, &GetSettingsView(viewID, VSC.GetVisualizationSettings()).camera.cameraPosition);
 	}
 }
 
@@ -1067,7 +1070,7 @@ void MainRenderer::UpdateGraphicsDataWithoutWindow()
 	}
 	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
 	VSC.UpdateGraphicsDataNow();
-	VSC.UpdateGraphicsData();
+	VSC.UpdateGraphicsData(VSC.GetVisualizationSettings());
 }
 
 //! the texts of the labels of a view for an image without a window: no window frame asks for them, so a label would
@@ -1090,6 +1093,7 @@ void MainRenderer::ComputeSceneSizeWithoutWindow(Index viewID)
 {
 	UpdateGraphicsDataWithoutWindow();
 	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
+	std::lock_guard<std::recursive_mutex> stateLock(VSC.GetRenderStateMutex(viewID)); //the render thread may write it (#4184)
 	VSC.GetRenderViewData(viewID).renderState.ComputeMaxSceneSize(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID);
 }
 
@@ -1125,7 +1129,8 @@ bool MainRenderer::ZoomToItem(const py::object& itemIndex, Index mbsNumber, Inde
 	}
 	VSC.InitializeRenderState(true, true); //if first call to inactive renderer->initialize RenderState
 	ComputeSceneSizeWithoutWindow(viewID); //clipping planes of the scene
-	return RVD.renderState.ComputeZoomToItem(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID, itemID);
+	std::lock_guard<std::recursive_mutex> stateLock(VSC.GetRenderStateMutex(viewID)); //the render thread may write it (#4184)
+	return RVD.renderState.ComputeZoomToItem(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID, itemID, &GetSettingsView(viewID, VSC.GetVisualizationSettings()).camera.cameraPosition);
 }
 
 void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVector, const std::vector<Real>& centerPoint, Index viewID)
@@ -1142,6 +1147,7 @@ void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVec
 	CHECKandTHROW(centerPoint.size() == 3, "renderer.SetModelView: centerPoint must be a list of numpy array with 3 floats", ExudynValueError);
 	CHECKandTHROW(rotationVector.size() == 3, "renderer.SetModelView: rotationVector must be a list of numpy array with 3 floats", ExudynValueError);
 
+	std::lock_guard<std::recursive_mutex> stateLock(VSC.GetRenderStateMutex(viewID)); //the render thread may write it (#4184)
 	RVD.renderState.centerPoint[0] = (float)centerPoint[0];
 	RVD.renderState.centerPoint[1] = (float)centerPoint[1];
 	RVD.renderState.centerPoint[2] = (float)centerPoint[2];
@@ -1196,7 +1202,9 @@ py::dict MainRenderer::GetState(Index viewID) const
 	//VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
 	//if (!IsActive()) { VSC.InitializeRenderState(true, true); } //if first call to inactive renderer->initialize RenderState
 
-	return mainSystemContainer->RenderState2PyDict(mainSystemContainer->GetVisualizationSystemContainer().GetRenderViewData(viewID).renderState);
+	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
+	std::lock_guard<std::recursive_mutex> stateLock(VSC.GetRenderStateMutex(viewID)); //the render thread may write it (#4184)
+	return mainSystemContainer->RenderState2PyDict(VSC.GetRenderViewData(viewID).renderState);
 }
 
 py::dict MainRenderer::GetDictionary() const
@@ -1295,6 +1303,7 @@ void MainRenderer::SetState(py::dict renderState, bool waitForRendererFullStartu
 				PyDoRendererIdleTasks(0.02, false); //shortly wait to complete rendering
 			}
 		}
+	std::lock_guard<std::recursive_mutex> stateLock(VSC.GetRenderStateMutex(viewID)); //the render thread may write it (#4184)
 
 
 		if (renderState.contains("centerPoint"))

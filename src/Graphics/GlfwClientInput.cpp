@@ -22,14 +22,18 @@
 
 //! the items of one kind (numbers=false) or their numbers, which also shows the items
 template<class TSettings>
-void RendererService::KeyToggleShow(KeyEvent& e, TSettings& settings, const char* name, bool numbers)
+void RendererService::KeyToggleShow(KeyEvent& e, TSettings VisualizationSettings::* member, const char* name, bool numbers)
 {
-	if (numbers)
-	{
-		settings.showNumbers = !settings.showNumbers;
-		if (settings.showNumbers) { settings.show = true; }
-	}
-	else { settings.show = !settings.show; }
+	ChangeSettings([&](VisualizationSettings& s) {
+		TSettings& settings = s.*member;
+		if (numbers)
+		{
+			settings.showNumbers = !settings.showNumbers;
+			if (settings.showNumbers) { settings.show = true; }
+		}
+		else { settings.show = !settings.show; }
+		});
+	const TSettings& settings = visSettings->*member;
 	UpdateGraphicsDataNow();
 	ShowMessage(STDstring("show ") + name + (numbers ? " numbers: " : "s: ") + OnOffFromBool(numbers ? settings.showNumbers : settings.show), keyMessageTimeout);
 }
@@ -56,18 +60,18 @@ InputController::InputController()
 		{ GLFW_KEY_R, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyAutoRotate(e); } },
 		{ GLFW_KEY_R, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyRaytracer(e); } },
 		//what is shown:
-		{ GLFW_KEY_N, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->nodes, "node", false); } },
-		{ GLFW_KEY_B, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->bodies, "body", false); } },
-		{ GLFW_KEY_C, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->connectors, "connector", false); } },
-		{ GLFW_KEY_M, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->markers, "marker", false); } },
-		{ GLFW_KEY_L, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->loads, "load", false); } },
-		{ GLFW_KEY_S, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->sensors, "sensor", false); } },
-		{ GLFW_KEY_N, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->nodes, "node", true); } },
-		{ GLFW_KEY_B, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->bodies, "body", true); } },
-		{ GLFW_KEY_C, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->connectors, "connector", true); } },
-		{ GLFW_KEY_M, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->markers, "marker", true); } },
-		{ GLFW_KEY_L, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->loads, "load", true); } },
-		{ GLFW_KEY_S, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, r.visSettings->sensors, "sensor", true); } },
+		{ GLFW_KEY_N, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::nodes, "node", false); } },
+		{ GLFW_KEY_B, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::bodies, "body", false); } },
+		{ GLFW_KEY_C, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::connectors, "connector", false); } },
+		{ GLFW_KEY_M, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::markers, "marker", false); } },
+		{ GLFW_KEY_L, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::loads, "load", false); } },
+		{ GLFW_KEY_S, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::sensors, "sensor", false); } },
+		{ GLFW_KEY_N, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::nodes, "node", true); } },
+		{ GLFW_KEY_B, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::bodies, "body", true); } },
+		{ GLFW_KEY_C, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::connectors, "connector", true); } },
+		{ GLFW_KEY_M, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::markers, "marker", true); } },
+		{ GLFW_KEY_L, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::loads, "load", true); } },
+		{ GLFW_KEY_S, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyToggleShow(e, &VisualizationSettings::sensors, "sensor", true); } },
 		{ GLFW_KEY_T, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyFacesMode(e); } },
 		//the dialogs and the further views:
 		{ GLFW_KEY_X, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyPythonCommand(e); } },
@@ -159,8 +163,9 @@ void RendererService::OnKey(GLFWwindow* window, int key, int scancode, int actio
 {
 	ViewWindow& view = ViewWindow::Of(window);
 	Index viewID = view.ViewID();
+	auto stateLock = LockState(viewID);
 	RenderState* state = renderViews.State(viewID);
-	VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
+	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
 
 	if (PyGetRendererCallbackLock()) { return; }
 	SetCallBackRefreshSignal();
@@ -203,7 +208,7 @@ void RendererService::OnKey(GLFWwindow* window, int key, int scancode, int actio
 	//switch ignore keys functionality
 	if (key == GLFW_KEY_F2 && action == GLFW_PRESS && mods == 0)
 	{
-		visSettings->interactive.ignoreKeys = !visSettings->interactive.ignoreKeys;
+		ChangeSettings([](VisualizationSettings& s) { s.interactive.ignoreKeys = !s.interactive.ignoreKeys; });
 		ShowMessage("ignore keys mode switched " + OnOffFromBool(visSettings->interactive.ignoreKeys), keyMessageTimeout);
 		UpdateGraphicsDataNow(); //a redraw, so that the message is shown (#2877)
 	}
@@ -234,7 +239,7 @@ void RendererService::OnKey(GLFWwindow* window, int key, int scancode, int actio
 		{
 			ShowMessage("show mouse coordinates turned of due to change of view", keyMessageTimeout);
 		}
-		settingsView.window.showMouseCoordinates = false;
+		ChangeViewSettings(viewID, [](VSettingsView& v) { v.window.showMouseCoordinates = false; });
 	}
 }
 
@@ -257,19 +262,19 @@ void RendererService::KeyPause(KeyEvent&)
 
 void RendererService::KeyShowMouseCoordinates(KeyEvent& e)
 {
-	e.settingsView->window.showMouseCoordinates = !e.settingsView->window.showMouseCoordinates;
+	ChangeViewSettings(e.viewID, [](VSettingsView& v) { v.window.showMouseCoordinates = !v.window.showMouseCoordinates; });
 	selection.rendererMessage = "";
 }
 
 //! the ruler (#2244)
 void RendererService::KeyShowRuler(KeyEvent& e)
 {
-	e.settingsView->window.showRuler = !e.settingsView->window.showRuler;
+	ChangeViewSettings(e.viewID, [](VSettingsView& v) { v.window.showRuler = !v.window.showRuler; });
 }
 
 void RendererService::KeyShowRenderStateInfo(KeyEvent& e)
 {
-	e.settingsView->window.showRenderStateInfo = !e.settingsView->window.showRenderStateInfo;
+	ChangeViewSettings(e.viewID, [](VSettingsView& v) { v.window.showRenderStateInfo = !v.window.showRenderStateInfo; });
 
 	if (e.settingsView->window.showRenderStateInfo) //if switched on:
 	{
@@ -286,78 +291,83 @@ void RendererService::KeyShowRenderStateInfo(KeyEvent& e)
 
 void RendererService::KeyRaytracer(KeyEvent& e)
 {
-	e.settingsView->camera.useRaytracer = !e.settingsView->camera.useRaytracer;
+	ChangeViewSettings(e.viewID, [](VSettingsView& v) { v.camera.useRaytracer = !v.camera.useRaytracer; });
 	ShowMessage(STDstring("CTRL-R pressed: switched raytracing ") + OnOffFromBool(e.settingsView->camera.useRaytracer) + " for view " + EXUstd::ToString(e.viewID),
 		keyMessageTimeout);
 }
 
 void RendererService::KeyAutoRotate(KeyEvent&)
 {
-	visSettings->interactive.autoRotateModelView = !visSettings->interactive.autoRotateModelView;
+	ChangeSettings([](VisualizationSettings& s) { s.interactive.autoRotateModelView = !s.interactive.autoRotateModelView; });
 	ShowMessage(STDstring("autorotation ") + OnOffFromBool(visSettings->interactive.autoRotateModelView), keyMessageTimeout);
 }
 
 //! the cycle faces / faces transparent + edges / faces transparent / only face edges / full faces with edges / faces with mesh edges
 void RendererService::KeyFacesMode(KeyEvent& e)
 {
-	VSettingsView& settingsView = *e.settingsView;
-	if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
+	//the cycle, applied to the container's settings and to the snapshot (#4184)
+	auto cycle = [](VSettingsView& settingsView)
 	{
-		settingsView.scene.facesTransparent = false;
-		settingsView.scene.showFaces = true;
-		settingsView.scene.showFaceEdges = false;
-		settingsView.scene.showMeshFaces = true;
-		settingsView.scene.showMeshEdges = false;
-	}
-	else if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && !settingsView.scene.showMeshEdges)
-	{
-		settingsView.scene.facesTransparent = true;
-		settingsView.scene.showFaces = true;
-		settingsView.scene.showFaceEdges = true;
-		settingsView.scene.showMeshFaces = true;
-		settingsView.scene.showMeshEdges = true;
-	}
-	else if (settingsView.scene.facesTransparent && settingsView.scene.showFaces && settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
-	{
-		settingsView.scene.facesTransparent = true;
-		settingsView.scene.showFaces = true;
-		settingsView.scene.showFaceEdges = false;
-		settingsView.scene.showMeshFaces = true;
-		settingsView.scene.showMeshEdges = true;
-	}
-	else if (settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
-	{
-		settingsView.scene.facesTransparent = false;
-		settingsView.scene.showFaces = true;
-		settingsView.scene.showFaceEdges = true;
-		settingsView.scene.showMeshFaces = true;
-		settingsView.scene.showMeshEdges = true;
-	}
-	else if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
-	{
-		settingsView.scene.facesTransparent = false;
-		settingsView.scene.showFaces = false;
-		settingsView.scene.showFaceEdges = true;
-		settingsView.scene.showMeshFaces = false;
-		settingsView.scene.showMeshEdges = true;
-	}
-	else if (!settingsView.scene.facesTransparent && !settingsView.scene.showFaces && settingsView.scene.showFaceEdges && !settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
-	{
-		settingsView.scene.facesTransparent = false;
-		settingsView.scene.showFaces = false;
-		settingsView.scene.showFaceEdges = true;
-		settingsView.scene.showMeshFaces = true;
-		settingsView.scene.showMeshEdges = true;
-	}
-	else
-	{
-		settingsView.scene.facesTransparent = false;
-		settingsView.scene.showFaces = true;
-		settingsView.scene.showFaceEdges = false;
-		settingsView.scene.showMeshFaces = true;
-		settingsView.scene.showMeshEdges = true;
-	}
+		if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
+		{
+			settingsView.scene.facesTransparent = false;
+			settingsView.scene.showFaces = true;
+			settingsView.scene.showFaceEdges = false;
+			settingsView.scene.showMeshFaces = true;
+			settingsView.scene.showMeshEdges = false;
+		}
+		else if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && !settingsView.scene.showMeshEdges)
+		{
+			settingsView.scene.facesTransparent = true;
+			settingsView.scene.showFaces = true;
+			settingsView.scene.showFaceEdges = true;
+			settingsView.scene.showMeshFaces = true;
+			settingsView.scene.showMeshEdges = true;
+		}
+		else if (settingsView.scene.facesTransparent && settingsView.scene.showFaces && settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
+		{
+			settingsView.scene.facesTransparent = true;
+			settingsView.scene.showFaces = true;
+			settingsView.scene.showFaceEdges = false;
+			settingsView.scene.showMeshFaces = true;
+			settingsView.scene.showMeshEdges = true;
+		}
+		else if (settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
+		{
+			settingsView.scene.facesTransparent = false;
+			settingsView.scene.showFaces = true;
+			settingsView.scene.showFaceEdges = true;
+			settingsView.scene.showMeshFaces = true;
+			settingsView.scene.showMeshEdges = true;
+		}
+		else if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
+		{
+			settingsView.scene.facesTransparent = false;
+			settingsView.scene.showFaces = false;
+			settingsView.scene.showFaceEdges = true;
+			settingsView.scene.showMeshFaces = false;
+			settingsView.scene.showMeshEdges = true;
+		}
+		else if (!settingsView.scene.facesTransparent && !settingsView.scene.showFaces && settingsView.scene.showFaceEdges && !settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
+		{
+			settingsView.scene.facesTransparent = false;
+			settingsView.scene.showFaces = false;
+			settingsView.scene.showFaceEdges = true;
+			settingsView.scene.showMeshFaces = true;
+			settingsView.scene.showMeshEdges = true;
+		}
+		else
+		{
+			settingsView.scene.facesTransparent = false;
+			settingsView.scene.showFaces = true;
+			settingsView.scene.showFaceEdges = false;
+			settingsView.scene.showMeshFaces = true;
+			settingsView.scene.showMeshEdges = true;
+		}
 
+	};
+	ChangeViewSettings(e.viewID, cycle);
+	const VSettingsView& settingsView = *e.settingsView;
 	UpdateGraphicsDataNow();
 	ShowMessage("faces transparent=" + OnOffFromBool(settingsView.scene.facesTransparent) +
 		", faces=" + OnOffFromBool(settingsView.scene.showFaces) +
@@ -411,7 +421,7 @@ void RendererService::KeyOpenView(KeyEvent&)
 
 void RendererService::KeyUpdateInterval(KeyEvent&, float interval, const char* text)
 {
-	visSettings->general.graphicsUpdateInterval = interval;
+	ChangeSettings([interval](VisualizationSettings& s) { s.general.graphicsUpdateInterval = interval; });
 	ShowMessage(STDstring("Visualization update: ") + text, keyMessageTimeout);
 }
 
@@ -571,6 +581,7 @@ void RendererService::OnScroll(GLFWwindow* window, double xoffset, double yoffse
 {
 	ViewWindow& view = ViewWindow::Of(window);
 	Index viewID = view.ViewID();
+	auto stateLock = LockState(viewID);
 	RenderState* state = renderViews.State(viewID);
 
 	if (PyGetRendererCallbackLock()) { return; }
@@ -594,6 +605,7 @@ void RendererService::OnMouseButton(GLFWwindow* window, int button, int action, 
 {
 	ViewWindow& view = ViewWindow::Of(window);
 	Index viewID = view.ViewID();
+	auto stateLock = LockState(viewID);
 	ViewInput& input = view.input;
 	RenderState* state = renderViews.State(viewID);
 
@@ -722,6 +734,7 @@ void RendererService::OnCursorPosition(GLFWwindow* window, double xpos, double y
 {
 	ViewWindow& view = ViewWindow::Of(window);
 	Index viewID = view.ViewID();
+	auto stateLock = LockState(viewID);
 	ViewInput& input = view.input;
 	RenderState* state = renderViews.State(viewID);
 
@@ -866,6 +879,7 @@ void RendererService::ProcessJoystick()
 	//joysticks only affect opened windows which have focus
 	ForEachWindowOpen([&](Index viewID)
 		{
+			auto stateLock = LockState(viewID);
 			RenderState* state = renderViews.State(viewID);
 			ViewInput& input = renderViews.View(viewID).input;
 			GLFWwindow* window = renderViews.GetWindow(viewID);

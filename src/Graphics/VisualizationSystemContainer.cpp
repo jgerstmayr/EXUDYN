@@ -69,7 +69,7 @@ bool VisualizationSystemContainer::DetachFromRenderEngine(VisualizationSystemCon
 
 
 //! OpenGL renderer sends message that graphics shall be updated ==> update graphics data
-void VisualizationSystemContainer::UpdateGraphicsData()
+void VisualizationSystemContainer::UpdateGraphicsData(const VisualizationSettings& settings)
 {
 	if (updateGraphicsDataNow) { updateGraphicsDataNowInternal = true; updateGraphicsDataNow = false; } //enables immediate new set of updateGraphicsDataNow
 	
@@ -81,7 +81,7 @@ void VisualizationSystemContainer::UpdateGraphicsData()
 	//Index cnt = 0;
 	for (auto item : visualizationSystems)
 	{
-		item->UpdateGraphicsData(*this);
+		item->UpdateGraphicsData(*this, settings);
 	}
 
 	updateGraphicsDataNowInternal = false; //only valid for one run; may not be earlier, as item->UpdateGraphicsData(...) needs this flag!

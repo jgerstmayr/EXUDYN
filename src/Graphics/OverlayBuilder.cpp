@@ -187,9 +187,9 @@ namespace OverlayBuilder
 		}
 	}
 
-	const GraphicsData* ItemColorBarData(VisualizationSystemContainerBase* basicVisualizationSystemContainer)
+	const GraphicsData* ItemColorBarData(VisualizationSystemContainerBase* basicVisualizationSystemContainer, const VisualizationSettings& settings)
 	{
-		if (basicVisualizationSystemContainer->GetVisualizationSettings().contour.outputVariable != OutputVariableType::_None) { return nullptr; }
+		if (settings.contour.outputVariable != OutputVariableType::_None) { return nullptr; }
 		ResizableArray<GraphicsData*>& graphicsDataList = basicVisualizationSystemContainer->GetGraphicsDataList();
 		if (graphicsDataList.NumberOfItems() == 0 || graphicsDataList[0]->GetItemColorBarTitle() == nullptr) { return nullptr; }
 		return graphicsDataList[0];
@@ -197,9 +197,9 @@ namespace OverlayBuilder
 
 	//! the static overlay of a view, see OverlayBuilder.h
 	void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainer,
-		GraphicsData& graphicsData, const ViewInput& input, const SelectionState& selection, bool flushData)
+		const VisualizationSettings& settings, GraphicsData& graphicsData, const ViewInput& input, const SelectionState& selection, bool flushData)
 	{
-		VisualizationSettings* visSettings = &basicVisualizationSystemContainer->GetVisualizationSettings();
+		const VisualizationSettings* visSettings = &settings;
 		RenderState* state = &basicVisualizationSystemContainer->GetRenderState(viewID);
 		const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
 
@@ -352,7 +352,7 @@ namespace OverlayBuilder
 				coordinates && settingsView.window.showMouseCoordinates && !settingsView.camera.useRaytracer, itemID);
 		}
 
-		const GraphicsData* itemColorBar = ItemColorBarData(basicVisualizationSystemContainer); //the pressure of journal bearings (#4117)
+		const GraphicsData* itemColorBar = ItemColorBarData(basicVisualizationSystemContainer, settings); //the pressure of journal bearings (#4117)
 		if (visSettings->contour.advanced.showColorBar && (visSettings->contour.outputVariable != OutputVariableType::_None || itemColorBar))
 		{
 			Float3 p0 = basicVisualizationSystemContainer->PixelsToModelViewCoordinates((float)textIndentPixels,

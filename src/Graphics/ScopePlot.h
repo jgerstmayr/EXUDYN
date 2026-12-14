@@ -22,6 +22,8 @@
 #include <array>
 #include <atomic>
 
+class VisualizationSettings;
+
 class VisualizationSystemContainerBase;
 class VSettingsScope;
 class VSettingsScopes;
@@ -104,7 +106,7 @@ namespace ScopePlot
 	//! sensors.scopes.fontSizeFactor scales
 	//! a scope with the override of the render state (RenderState::scopeViews, #3401) is drawn in its ranges, and the
 	//! ranges and plot area of each scope are written back there
-	void BuildScopes(VisualizationSystemContainerBase& container, Index viewID, Index width, Index height,
+	void BuildScopes(VisualizationSystemContainerBase& container, const VisualizationSettings& settings, Index viewID, Index width, Index height,
 		float fontSize, OverlayGraphics& graphics);
 
 	//! true the first time a message is given after ResetMessage(): the message of a line that cannot be shown comes

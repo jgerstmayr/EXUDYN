@@ -120,6 +120,25 @@ void GlfwPlatform::WaitEventsTimeout(double seconds)
 
 RendererService rendererService;
 
+void RendererService::SnapshotSettings()
+{
+	if (basicVisualizationSystemContainer == nullptr) { return; }
+	std::lock_guard<std::mutex> lock(settingsMutex);
+	settingsSnapshot = basicVisualizationSystemContainer->GetVisualizationSettings();
+}
+
+void RendererService::ChangeSettings(const std::function<void(VisualizationSettings&)>& change)
+{
+	std::lock_guard<std::mutex> lock(settingsMutex);
+	if (basicVisualizationSystemContainer != nullptr) { change(basicVisualizationSystemContainer->GetVisualizationSettings()); }
+	change(settingsSnapshot);
+}
+
+void RendererService::ChangeViewSettings(Index viewID, const std::function<void(VSettingsView&)>& change)
+{
+	ChangeSettings([&](VisualizationSettings& settings) { change(GetSettingsView(viewID, settings)); });
+}
+
 RendererService::RendererService() : glBackend(*this), raytraceBackend(*this)
 {
 	renderViews.SetService(this); //the views find their renderer by it, the callbacks their view
@@ -274,6 +293,7 @@ void RendererService::OnWindowClose(GLFWwindow* window)
 void RendererService::OnContentScale(GLFWwindow* window, float xscale, float yscale) 
 { 
 	Index viewID = ViewWindow::Of(window).ViewID();
+	auto stateLock = LockState(viewID);
 	SetContentScaling(viewID, xscale, yscale); 
 }
 
@@ -281,6 +301,7 @@ void RendererService::OnContentScale(GLFWwindow* window, float xscale, float ysc
 //! Zoom all for OpenGL renderer
 void RendererService::ZoomAll(Index viewID, bool updateGraphicsData, bool computeMaxScene, bool render)
 {
+	auto stateLock = LockState(viewID);
 	RenderState* state = renderViews.State(viewID);
 
 	if (updateGraphicsData) { UpdateGraphicsDataNow(); }
@@ -289,7 +310,9 @@ void RendererService::ZoomAll(Index viewID, bool updateGraphicsData, bool comput
 		state->ComputeMaxSceneSize(*visSettings, graphicsDataList, basicVisualizationSystemContainer, viewID);
 	}
 	renderViews.View(viewID).input.hasLastMousePressed = 0;
-	state->ComputeZoomAll(*visSettings, basicVisualizationSystemContainer, viewID);
+	Float3 cameraPosition = GetSettingsView(viewID, *visSettings).camera.cameraPosition;
+	state->ComputeZoomAll(*visSettings, basicVisualizationSystemContainer, viewID, &cameraPosition);
+	ChangeViewSettings(viewID, [&](VSettingsView& v) { v.camera.cameraPosition = cameraPosition; }); //moved by a camera-centric perspective view (#3000)
 
 	//a view enabled without a window (the raytracer of renderer.EnableView(viewID, createWindow=False)) is zoomed, not drawn (#4015)
 	if (render && renderViews.IsValidWindow(viewID)) { Render(renderViews.GetWindow(viewID)); }
@@ -297,16 +320,20 @@ void RendererService::ZoomAll(Index viewID, bool updateGraphicsData, bool comput
 
 void RendererService::ZoomToItem(Index viewID, Index itemID)
 {
+	auto stateLock = LockState(viewID);
 	RenderState* state = renderViews.State(viewID);
 	renderViews.View(viewID).input.hasLastMousePressed = 0;
-	if (!state->ComputeZoomToItem(*visSettings, graphicsDataList, basicVisualizationSystemContainer, viewID, itemID))
+	Float3 cameraPosition = GetSettingsView(viewID, *visSettings).camera.cameraPosition;
+	if (!state->ComputeZoomToItem(*visSettings, graphicsDataList, basicVisualizationSystemContainer, viewID, itemID, &cameraPosition))
 	{
 		ShowMessage("zoom to item: the item draws nothing", 3);
 	}
+	ChangeViewSettings(viewID, [&](VSettingsView& v) { v.camera.cameraPosition = cameraPosition; }); //moved by a camera-centric perspective view (#3000)
 }
 
 void RendererService::DoAutoRotation(Index viewID)
 {
+	auto stateLock = LockState(viewID);
 	RenderState* state = renderViews.State(viewID);
 
 	if (visSettings->interactive.autoRotateModelView && !doAutoRotate)
@@ -397,6 +424,7 @@ bool RendererService::StartRenderer(Index verbose, bool hidden)
 	{
 		PySetRendererCallbackLock(false); //reset callback lock if still set from earlier run (for safety ...)
 		PySetRendererPythonCommandLock(false); //reset command callback lock if still set from earlier run (for safety ...)
+		SnapshotSettings(); //the settings as Python set them before Start (#4184)
 
 		// initializes renderState - now with settings already given; 
 		// this is done to make OpenGL zoom and maxSceneCoordinates work; 
@@ -427,7 +455,7 @@ bool RendererService::StartRenderer(Index verbose, bool hidden)
 		if (verboseRenderer) { pout << "Setup OpenGL renderer ...\n"; } //still thread-safe
 
 		platform.SetMultiThreaded(visSettings->general.useMultiThreadedRendering);
-		visSettings->general.useMultiThreadedRendering = platform.multiThreaded; //macOS renders single-threaded: also in the settings
+		ChangeSettings([&](VisualizationSettings& s) { s.general.useMultiThreadedRendering = platform.multiThreaded; }); //macOS renders single-threaded: also in the settings
 
 		if (visSettings->general.showHelpOnStartup > 0) {
 			ShowMessage("press H for help on keyboard and mouse functionality", visSettings->general.showHelpOnStartup);
@@ -576,7 +604,7 @@ void RendererService::StopRenderer()
 //! the frame.
 void RendererService::RecordWindowGeometry(Index viewID)
 {
-	VisualizationSettings* settings = visSettings;
+	const VisualizationSettings* settings = visSettings;
 	ViewWindowList* views = &renderViews;
 	if (settings == nullptr || !views->IsValidWindow(viewID)) { return; }
 	if (!GetSettingsView(viewID, *settings).window.storeRenderWindowGeometry) { return; }
@@ -589,9 +617,10 @@ void RendererService::RecordWindowGeometry(Index viewID)
 		return;                                  //an iconified window reports nothing usable
 	}
 
-	VSettingsWindow& windowSettings = GetSettingsViewWritable(viewID, *settings).window;
-	windowSettings.renderWindowSize = state->currentWindowSize;
-	windowSettings.renderWindowPosition = state->currentWindowPosition;
+	ChangeViewSettings(viewID, [state](VSettingsView& v) {
+		v.window.renderWindowSize = state->currentWindowSize;
+		v.window.renderWindowPosition = state->currentWindowPosition;
+		});
 }
 
 //! THE OPEN WINDOW TAKES THE SIZE AND POSITION of the settings of its view (#3774), which
@@ -599,7 +628,7 @@ void RendererService::RecordWindowGeometry(Index viewID)
 //! sentinel as when CreateViewWindow places a new window
 void RendererService::ApplyWindowGeometry(Index viewID, GLFWwindow* window)
 {
-	VisualizationSettings* settings = visSettings;
+	const VisualizationSettings* settings = visSettings;
 	if (settings == nullptr || window == nullptr) { return; }
 	const VSettingsWindow& windowSettings = GetSettingsView(viewID, *settings).window;
 
@@ -832,8 +861,8 @@ void RendererService::InitCreateWindow()
 		{
 			if (verboseRenderer) { PrintDelayed("glfwInit failed"); }
 
-			platform.error = 1;
-			exit(EXIT_FAILURE);
+			platform.error = 1; //StartRenderer, which waits for this, raises the error in the Python thread (#4184)
+			return;
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -841,13 +870,9 @@ void RendererService::InitCreateWindow()
 		//special behavior for main view:
 		if (!CreateViewWindow(viewID))
 		{
-			platform.error = 2;
+			platform.error = 2; //StartRenderer raises the error in the Python thread, in both modes (#4184)
 			platform.Terminate();
-			if (platform.multiThreaded)
-			{
-				exit(EXIT_FAILURE); //stop task
-			}
-			CHECKandTHROWstring("GLFWRenderer::InitCreateWindow: Render window could not be created"); //SysError requires Python and crashes!
+			return;
 		}
 		GLFWwindow* window = renderViews.GetWindow(viewID, false);
 
@@ -938,6 +963,7 @@ void RendererService::RunLoop()
 
 void RendererService::DoRendererTasks(bool graphicsUpdateAndRender)
 {
+	SnapshotSettings(); //the pass reads one consistent set of settings (#4184)
 	Real updateInterval = (Real)(visSettings->general.graphicsUpdateInterval);
 	Real time = EXUstd::GetTimeInSeconds();
 
@@ -995,11 +1021,12 @@ void RendererService::DoRendererTasks(bool graphicsUpdateAndRender)
 		GetCallBackRefreshSignal() ||
 		graphicsUpdateAndRender)
 	{
-		basicVisualizationSystemContainer->UpdateGraphicsData();
+		basicVisualizationSystemContainer->UpdateGraphicsData(*visSettings); //the build reads the snapshot (#4184)
 		bool maxSceneComputed = false;
 		if (basicVisualizationSystemContainer->GetComputeMaxSceneRequest())
 		{
 			ForEachEnabledView([&](Index viewID) {
+				auto stateLock = LockState(viewID);
 				RenderState* state = renderViews.State(viewID);
 				state->ComputeMaxSceneSize(*visSettings, graphicsDataList, basicVisualizationSystemContainer, viewID);
 				});
@@ -1130,6 +1157,7 @@ void RendererService::DoRendererIdleTasks(Real waitSeconds, bool graphicsUpdateA
 void RendererService::Render(GLFWwindow* window)
 {
 	Index viewID = ViewWindow::Of(window).ViewID();
+	auto stateLock = LockState(viewID); //for the frame; a raytraced frame holds it for its duration
 	RenderState* state = renderViews.State(viewID);
 
 	if (PyGetRendererCallbackLock()) { return; }
@@ -1228,7 +1256,7 @@ void RendererService::SaveImage(Index viewID)
 			sprintf(num, "%05d", (int)visSettings->exportImages.saveImageFileCounter);
 
 			filename += num;
-			visSettings->exportImages.saveImageFileCounter++; //this changes the settings, because it should always contain the current value for consecutive simulations
+			ChangeSettings([](VisualizationSettings& s) { s.exportImages.saveImageFileCounter++; }); //the settings keep the current value for consecutive simulations
 		}
 
 #ifdef GlfwRendererUsePNG

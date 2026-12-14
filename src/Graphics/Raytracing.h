@@ -280,7 +280,7 @@ private:
 	//link to visualization system; this would have to be changed if used elsewhere
 	VisualizationSystemContainerBase* basicVisualizationSystemContainer;
 	//ResizableArray<GraphicsData*>* graphicsDataList;
-	VisualizationSettings* visSettings;
+	const VisualizationSettings* visSettings; //!< the settings of the call: the snapshot of the render thread or the live settings of the main thread (#4184)
 	RenderState* renderState;
 
 	RaytracingSettings RTS;
@@ -430,7 +430,7 @@ public:
 	//! render the view into the image (LastImage) or, with storeImage, into the image data of the VisualizationSystemContainer;
 	//! it draws nothing itself: the backend of a window shows the image (#4183)
 	void SoftwareRenderer(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainerInit, 
-		const ViewInput& input, const SelectionState& selection, bool storeImage=false, bool isCalledFromMainThread=false);
+		const VisualizationSettings& settings, const ViewInput& input, const SelectionState& selection, bool storeImage=false, bool isCalledFromMainThread=false);
 
 	//! called every 0.5 s of a long frame while raytracer.keepWindowActive, set by the backend of a window, which polls
 	//! the events there; the raytracer makes no GLFW call itself (#4183)
@@ -442,7 +442,7 @@ public:
 };
 
 
-extern Raytracer raytracer;	//!< currently, use global raytracer to avoid sharing among BasicVisualizationSystemContainer
+extern Raytracer raytracer;	//!< the raytracer of the Python thread - RedrawAndGetImage, the images without a window; the backend of a window has its own, so each is called from one thread (#4184)
 
 
 #endif //include once

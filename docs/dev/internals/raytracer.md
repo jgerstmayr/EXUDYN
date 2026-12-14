@@ -133,6 +133,12 @@ occluder cache, at most `maxNThreads` = 256. The shadow pass and the final pass 
 of rows; an exception of a thread is passed on after all threads ended. The rasterized overlays and the down-sampling
 run on the calling thread.
 
+Two raytracers exist: the backend of a render window owns one (`RaytraceBackend`), and the global `raytracer` serves
+the Python thread (`RedrawAndGetImage`, the images without a window), so that each is called from one thread only.
+`SoftwareRenderer` is given the settings it reads - the snapshot of the render thread, or the live settings of the
+main thread - and copies the view (`RenderState`) under the lock of the view, which the render thread holds while it
+draws a frame.
+
 ## 7. The settings it reads
 
 - `raytracer`: `maxReflectionDepth` (2), `maxTransparencyDepth` (2), `reflectionSamples` (8), `lightRadiusVariations`

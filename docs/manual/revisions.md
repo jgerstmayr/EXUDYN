@@ -1528,6 +1528,13 @@ overlay and the sensor traces are built in a file of their own. Nothing visible 
 view for its frame - the OpenGL code, moved into a class of its own, or the raytracer, whose image the window shows as
 a texture of the view; the raytracer makes no OpenGL call itself. Nothing visible changes.
 
+**The render thread and the script share their data by rules** (#4184): the renderer draws every frame from a copy
+of the visualization settings taken before it, so a setting the script changes while a frame is drawn takes effect
+with the next one; the state of a view (`SC.renderer.GetState`, `SetState`) is locked while a frame is drawn; a
+renderer that cannot start - no OpenGL context, no window - raises an Exudyn error instead of ending Python. With the
+multi-threaded renderer, a graphics user function is evaluated once per frame: the render thread no longer loses a
+timer tick (15.6 ms on Windows) per frame waiting for it (#4208).
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

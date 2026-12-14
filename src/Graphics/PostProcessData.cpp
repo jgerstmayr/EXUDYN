@@ -198,13 +198,11 @@ void PostProcessData::ProcessUserFunctionDrawing()
 		catch (...)
 		{
 			//an error of a graphics user function: the next drawing, of any thread, must not wait for this one (#4092)
-			inUserFunctionDrawing = false;
-			requestUserFunctionDrawing = false;
+			FinishUserFunctionDrawing();
 			EXUstd::ReleaseSemaphore(requestUserFunctionDrawingAtomicFlag);
 			throw;
 		}
-		inUserFunctionDrawing = false;
-		requestUserFunctionDrawing = false;
+		FinishUserFunctionDrawing();
 		if (UserFunctionCalledOutsideMainThread())
 		{
 			PyWarning("renderer.userFunctionInRenderThread", "a user function was called from the render thread, which may not call Python and may not evaluate a symbolic "
@@ -212,4 +210,14 @@ void PostProcessData::ProcessUserFunctionDrawing()
 		}
 	}
 	EXUstd::ReleaseSemaphore(requestUserFunctionDrawingAtomicFlag);
+}
+
+void PostProcessData::FinishUserFunctionDrawing()
+{
+	inUserFunctionDrawing = false;
+	{
+		std::lock_guard<std::mutex> lock(userFunctionDrawingMutex);
+		requestUserFunctionDrawing = false;
+	}
+	userFunctionDrawingDone.notify_all();
 }

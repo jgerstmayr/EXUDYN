@@ -26,11 +26,11 @@ namespace OverlayBuilder
 	//! itemIDstaticObject (drawn in front, not transformed), the shaded arrows itemIDstaticObjectShaded, the world basis
 	//! and the bounding box itemIDstaticObjectWithoutZoff; flushData=false appends to graphicsData
 	void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainer,
-		GraphicsData& graphicsData, const ViewInput& input, const SelectionState& selection, bool flushData = true);
+		const VisualizationSettings& settings, GraphicsData& graphicsData, const ViewInput& input, const SelectionState& selection, bool flushData = true);
 
 	//! the graphics data (of the first system) whose item color bar is shown, if no contour.outputVariable is selected;
 	//! nullptr if none
-	const GraphicsData* ItemColorBarData(VisualizationSystemContainerBase* basicVisualizationSystemContainer);
+	const GraphicsData* ItemColorBarData(VisualizationSystemContainerBase* basicVisualizationSystemContainer, const VisualizationSettings& settings);
 
 	//! the sensor traces of visualizationSettings.sensors.traces as lines - position trace, vectors and triads -, global,
 	//! each with the itemID of the sensor that drew it; the OpenGL renderer, the raytracer and GetGraphicsData use the same lines (#2877, #4142)

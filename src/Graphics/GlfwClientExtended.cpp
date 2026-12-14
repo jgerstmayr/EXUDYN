@@ -215,7 +215,7 @@ void RendererService::RenderScopes(Index viewID, int width, int height)
 	if (!settingsView.window.showScopes) { return; }
 	RenderState* state = renderViews.State(viewID);
 	float fontSize = settingsView.window.globalFontSize * state->displayScaling; //scaled by sensors.scopes.fontSizeFactor
-	ScopePlot::BuildScopes(*basicVisualizationSystemContainer, viewID, width, height, fontSize, overlayGraphics);
+	ScopePlot::BuildScopes(*basicVisualizationSystemContainer, *visSettings, viewID, width, height, fontSize, overlayGraphics);
 	if (ScopePlot::MessageIsNew(overlayGraphics.message))
 	{
 		ShowMessage(overlayGraphics.message, 30.);
@@ -330,7 +330,7 @@ void RendererService::OpenVisualizationSettingsDialog(GLFWwindow* window, Index 
 //! the action of an icon; SHIFT and CTRL as described in its tooltip
 void RendererService::IconBarExecute(GLFWwindow* window, Index viewID, Index icon, int mods)
 {
-	VSettingsView& view = GetSettingsView(viewID, *visSettings);
+	const VSettingsView& view = GetSettingsView(viewID, *visSettings);
 	bool shift = (mods & GLFW_MOD_SHIFT) != 0;
 	bool control = (mods & GLFW_MOD_CONTROL) != 0;
 	auto Key = [&](int key, int keyMods) { key_callback(window, key, 0, GLFW_PRESS, keyMods); };
@@ -360,7 +360,7 @@ void RendererService::IconBarExecute(GLFWwindow* window, Index viewID, Index ico
 	case IconBar::Icon::UpdateSpeed: { //the next interval; the keys 1 to 5 do not reach the interval of the model
 		std::vector<float> intervals = IconBarUpdateIntervals();
 		float interval = intervals[(size_t)((IconBarUpdateInterval() + 1) % (Index)intervals.size())];
-		visSettings->general.graphicsUpdateInterval = interval;
+		ChangeSettings([interval](VisualizationSettings& s) { s.general.graphicsUpdateInterval = interval; });
 		ShowMessage("Visualization update: " + EXUstd::Num2String(interval, 4) + "s", 2);
 		break;
 	}
@@ -370,7 +370,7 @@ void RendererService::IconBarExecute(GLFWwindow* window, Index viewID, Index ico
 	case IconBar::Icon::Markers: Key(GLFW_KEY_M, shift ? GLFW_MOD_CONTROL : 0); break;
 	case IconBar::Icon::Loads: Key(GLFW_KEY_L, shift ? GLFW_MOD_CONTROL : 0); break;
 	case IconBar::Icon::Sensors: Key(GLFW_KEY_S, shift ? GLFW_MOD_CONTROL : 0); break;
-	case IconBar::Icon::Scope: view.window.showScopes = !view.window.showScopes; break;
+	case IconBar::Icon::Scope: ChangeViewSettings(viewID, [](VSettingsView& v) { v.window.showScopes = !v.window.showScopes; }); break;
 	case IconBar::Icon::Config0: case IconBar::Icon::Config1: case IconBar::Icon::Config2: case IconBar::Icon::Config3:
 	{
 		//in the Python thread, as the dialogs: the configurations are in config.json, which Python reads and writes (#3043)
@@ -502,7 +502,7 @@ bool RendererService::IconBarChoiceIsOn(Index viewID, Index icon, const IconBarC
 //! the action of a choice of the second layer of an icon; SHIFT for a view from behind
 void RendererService::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Index icon, const IconBarChoice& choice, int mods)
 {
-	VSettingsView& view = GetSettingsView(viewID, *visSettings);
+	const VSettingsView& view = GetSettingsView(viewID, *visSettings);
 	bool shift = (mods & GLFW_MOD_SHIFT) != 0;
 	auto Key = [&](int key, int keyMods) { key_callback(window, key, 0, GLFW_PRESS, keyMods); };
 	//a new output variable or component: the range of the contour plot starts anew, also without contour.reduceRange
@@ -526,22 +526,18 @@ void RendererService::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Ind
 	case IconBar::Icon::Display:
 		switch (choice.value)
 		{
-		case 0: view.scene.showLines = !view.scene.showLines; break;
-		case 1:
-			view.scene.showFaceEdges = !view.scene.showFaceEdges;
-			view.scene.showMeshEdges = view.scene.showFaceEdges;
-			break;
-		case 2:
-			view.scene.showFaces = !view.scene.showFaces;
-			view.scene.showMeshFaces = view.scene.showFaces;
-			break;
-		case 3: view.scene.facesTransparent = !view.scene.facesTransparent; break;
+		case 0: ChangeViewSettings(viewID, [](VSettingsView& v) { v.scene.showLines = !v.scene.showLines; }); break;
+		case 1: ChangeViewSettings(viewID, [](VSettingsView& v) { v.scene.showFaceEdges = !v.scene.showFaceEdges; v.scene.showMeshEdges = v.scene.showFaceEdges; }); break;
+		case 2: ChangeViewSettings(viewID, [](VSettingsView& v) { v.scene.showFaces = !v.scene.showFaces; v.scene.showMeshFaces = v.scene.showFaces; }); break;
+		case 3: ChangeViewSettings(viewID, [](VSettingsView& v) { v.scene.facesTransparent = !v.scene.facesTransparent; }); break;
 		case 4: //light0 casts 0.25, or no light casts one (#3044)
 		{
 			bool on = !IconBarShadowIsOn();
-			visSettings->openGL.light0.shadow = on ? 0.25f : 0.f;
-			if (!on) { visSettings->openGL.light1.shadow = visSettings->openGL.light2.shadow = visSettings->openGL.light3.shadow = 0.f; }
-			if (on) { visSettings->openGL.light0.enable = true; }
+			ChangeSettings([on](VisualizationSettings& s) {
+				s.openGL.light0.shadow = on ? 0.25f : 0.f;
+				if (!on) { s.openGL.light1.shadow = s.openGL.light2.shadow = s.openGL.light3.shadow = 0.f; }
+				if (on) { s.openGL.light0.enable = true; }
+				});
 			break;
 		}
 		default: break;
@@ -551,19 +547,19 @@ void RendererService::IconBarExecuteChoice(GLFWwindow* window, Index viewID, Ind
 	case IconBar::Icon::Contour:
 	{
 		OutputVariableType type = iconBarContourVariables[choice.value].type;
-		visSettings->contour.outputVariable = type;
+		ChangeSettings([type](VisualizationSettings& s) { s.contour.outputVariable = type; });
 		std::vector<std::pair<Index, STDstring>> components;
 		STDstring normName;
 		IconBarContourComponents(type, components, normName);
 		bool available = false; //a component the variable does not have becomes -1
 		for (const auto& component : components) { if (component.first == visSettings->contour.outputVariableComponent) { available = true; } }
-		if (!available && components.size()) { visSettings->contour.outputVariableComponent = -1; }
+		if (!available && components.size()) { ChangeSettings([](VisualizationSettings& s) { s.contour.outputVariableComponent = -1; }); }
 		ResetContourRange();
 		UpdateGraphicsDataNow();
 		break;
 	}
 	case IconBar::Icon::ContourComponent:
-		visSettings->contour.outputVariableComponent = choice.value;
+		ChangeSettings([&](VisualizationSettings& s) { s.contour.outputVariableComponent = choice.value; });
 		ResetContourRange();
 		UpdateGraphicsDataNow();
 		break;
@@ -1111,9 +1107,10 @@ bool RendererService::ControlsCursor(GLFWwindow* window, Index viewID)
 	{
 		if (width > 0 && height > 0)
 		{
-			Float2& offset = visSettings->interactive.controls.offset;
+			Float2 offset;
 			offset[0] = EXUstd::Clamp(controlsDrag.offset[0] + (float)((x - controlsDrag.mouseX) / width), controlsDrag.lower[0], controlsDrag.upper[0]);
 			offset[1] = EXUstd::Clamp(controlsDrag.offset[1] + (float)((y - controlsDrag.mouseY) / height), controlsDrag.lower[1], controlsDrag.upper[1]);
+			ChangeSettings([offset](VisualizationSettings& s) { s.interactive.controls.offset = offset; });
 			SetCallBackRefreshSignal();
 		}
 		return true;

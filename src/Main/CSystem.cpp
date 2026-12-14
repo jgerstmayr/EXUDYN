@@ -1827,7 +1827,7 @@ void CSystem::UpdatePostProcessData(bool recordImage, bool visualizationStateUpd
 	EXUstd::WaitAndLockSemaphore(postProcessData.accessState); //lock PostProcessData
 
 	postProcessData.updateCounter++;
-	if (recordImage) { postProcessData.recordImageCounter = postProcessData.updateCounter; } //this is the condition to record an image
+	if (recordImage) { postProcessData.recordImageCounter = postProcessData.updateCounter.load(); } //this is the condition to record an image
 	postProcessData.postProcessDataReady = true;
 
 	if (visualizationStateUpdateAvailable)

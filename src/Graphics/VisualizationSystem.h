@@ -98,7 +98,8 @@ public:
 	//GRAPHICS FUNCTIONS
 
 	//! OpenGL renderer calls UpdateGraphicsData (different thread) to update graphics data; update is only done, if current state has higher counter than already existing state
-	virtual void UpdateGraphicsData(VisualizationSystemContainer& visualizationSystemContainer);
+	//! settings: what the build reads - the snapshot of the render thread, the live settings of the main thread (#4184)
+	virtual void UpdateGraphicsData(VisualizationSystemContainer& visualizationSystemContainer, const VisualizationSettings& settings);
 	//! true in the thread that builds the graphics without a window: an error of UpdateGraphicsData, such as one of a
 	//! graphics user function, goes to its caller instead of to the output of the render window (#4092)
 	static inline thread_local bool rethrowUpdateErrors = false;

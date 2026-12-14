@@ -1,0 +1,15 @@
+{
+  "number": 4184,
+  "title": "Renderer threads: a settings snapshot per frame, change requests, a lock per RenderState, atomics, a raytracer per backend, no exit()",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "MEDIUM",
+  "description": "The render thread reads a snapshot of visualizationSettings and writes through change requests, RenderState copied under a lock per view, the flags atomic, one raytracer per backend and one for Python calls, a failure of glfwInit or of a window returns False from Start() instead of ending Python. docs/dev/design/rendererRefactoring.md section 4.5. Plan step revision1.15 step RG27.8.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 17:18",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The render thread reads a snapshot of the visualization settings copied before every pass of its loop and writes through change requests applied to the settings and to the snapshot; the builds, the overlays and the raytracer are given the settings they read; a recursive mutex per view locks the RenderState for a frame, a zoom, an input action and for the state functions of Python; the flags of PostProcessData are atomic; the raytracer backend owns its raytracer and the global one serves Python; a failed glfwInit or window raises the Exudyn error in the Python thread instead of ending the process. No visible change.",
+  "resolvedInVersion": "1.14.424"
+}

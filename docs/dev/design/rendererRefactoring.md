@@ -20,6 +20,7 @@ plugs into the interface built here. Sources (2026-12-13):
 | step 5 of section 6 | built: `InputController` with the key table of `GlfwClientInput.cpp` (one row per binding: key, required and ignored modifiers, repeat, scope, action; `keyBindingsEmitter.py` compares the rows with the documented bindings), `ViewInput` per `ViewWindow` (mouse mode, drag start, stored rotation, last click, joystick values), `SelectionState` in the service (highlight and status message); the key, mouse and joystick code in `GlfwClientInput.cpp` - no visible change, the same images, 4.2 says what stayed | RG27.5 closed |
 | step 6 of section 6 | built: `OverlayGraphics` (`OverlayGraphics.h`: rectangles, lines, texts and images of the `TextureStore` in pixels of the window) replaces `ScopePlot::Graphics` for the scopes and the controls and holds the icon bar, which `IconBarBuild` lays out from the same code as before; one `DrawOverlay` of the service draws the three in the pixel projection; `OverlayBuilder` (`OverlayBuilder.h/.cpp`, a namespace) holds the static overlay (`GetGraphicsDataStatic`, `AddRuler`, `ItemColorBarData`) and `SensorTraceLines`, moved out of `Raytracing.cpp` unchanged - no visible change, the same images, 4.3 says what stayed | RG27.6 closed |
 | step 7 of section 6 | built: the interface `RenderBackend` (`RenderBackend.h`: `Initialize`, `RenderView`, `Shutdown`), `LegacyGLBackend` (`LegacyGLBackend.cpp`: the scene, the static overlay, the fonts, the display lists, the scene textures, the selection buffer and `DrawOverlay`, moved out of `RendererService` with their members and not rewritten), `RaytraceBackend` (`RaytraceBackend.cpp`: the raytracer's frame shown by `ViewWindow::PresentImage`, a texture per view refilled with `glTexSubImage2D`), the raytracer without GL and GLFW calls (`LastImage`, `keepWindowAlive`); `Render` chooses the backend by `camera.useRaytracer` - no visible change, the same images, 4.4 says what stayed | RG27.7 closed |
+| step 8 of section 6 | built: the settings snapshot of the service (`SnapshotSettings` before every pass of the loop, `ChangeSettings` and `ChangeViewSettings` for the writes of the renderer), the builds and the raytracer take the settings they read, `std::recursive_mutex` per view (`GetRenderStateMutex`) held for a frame, a zoom, an input action and by the Python thread for the state functions, the flags of `PostProcessData` atomic, a `Raytracer` per `RaytraceBackend` and the global one for the Python thread, no `exit()`, the user-function handshake by a condition variable (#4208: one build per frame) - no visible change, the same images, 4.5 says what stayed | RG27.8 closed |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
@@ -354,6 +355,32 @@ The threading model stays (render thread on Windows and Linux, single-threaded o
 Python writes into `visualizationSettings` through the generated property setters, which take no lock; the snapshot
 makes a torn read affect one frame at most. Locking the setters is a generator change and not part of this group.
 
+**Built in step 8 (RG27.8), and what it left.** The snapshot is a member of `RendererService` (`settingsSnapshot`),
+not of the container: `SnapshotSettings` copies the container's settings under `settingsMutex` at `Start` and at the
+start of every pass of the loop (`DoRendererTasks`); `visSettings` of the service is a const pointer to the snapshot,
+and the build of the pass reads it too - `UpdateGraphicsData(settings)` of the container and of each
+`VisualizationSystem` take the settings they read, so that the builds of the Python thread without a window read the
+live settings; `OverlayBuilder`, `ScopePlot::BuildScopes` and `Raytracer::SoftwareRenderer` take them for the same
+reason. The writes of the renderer go through `ChangeSettings` and `ChangeViewSettings` - a function applied to the
+container's settings and to the snapshot under the lock: the key and icon toggles (`KeyToggleShow` by a pointer to the
+member, the faces cycle as one function), the update interval, the image counter, the offset of the controls, the
+window geometry when a window closes, the normalized clipping plane, the multi-threaded flag of macOS, and the camera
+position of a camera-centric perspective view, which `ComputeZoomAll` and `ComputeZoomToItem` give back to their
+caller instead of writing the settings; `KeyEvent::settingsView` is const. The lock per view is a
+`std::recursive_mutex` in `RenderViewDataVSC` (`GetRenderStateMutex` of the base): the render thread holds it for a
+frame (`Render` - a raytraced frame for its duration), a zoom, the auto rotation and each input callback, the Python
+thread in `GetState`, `SetState`, `SetModelView`, `EnableView`, `DisableView` and the zoom functions without a window,
+the main-thread raytracer while it copies the view; `RenderState` itself is unchanged, there is no copy under the lock.
+The flags and counters of `PostProcessData` are `std::atomic`. `RaytraceBackend` owns a `Raytracer`, the global one
+serves the Python thread, the re-entry guard `inSoftwareRenderer` is gone. The render thread no longer calls `exit()`:
+a failed `glfwInit` or window sets `platform.error` and returns, and `StartRenderer` raises the Exudyn error in the
+Python thread in both modes, as it did for the timeout. The user-function handshake (RG27.8.1, #4208): the render
+thread waits on a condition variable of `PostProcessData` (`FinishUserFunctionDrawing` of the main thread clears the
+request under its mutex and notifies) with a timeout of 500 ms, instead of sleeping in steps of 2 ms that the Windows
+timer rounded to 15.6 ms: one build per frame with a user function (60 per second at the vertical sync, 32 before),
+checked by `test_rendererUserFunctionHandshake.py`. Left: `FrameInput` (the backends read the service), the
+setters of Python without a lock (above).
+
 ---
 
 ## 5. What happens to each C++ structure
@@ -369,7 +396,7 @@ makes a torn read affect one frame at most. Locking the setters is a generator c
 | `VisualizationSystemData` | unchanged | - |
 | `PostProcessData` | flags `std::atomic` | 8 |
 | `RenderState` (`VisualizationSystemContainerBase.h`) | camera math stays (shared, GL-free); + per-view lock; mouse fields filled by `ViewInput` | 8 |
-| `VisualizationSystemContainerBase` | stays the renderer's view of the model; + `GetSettingsSnapshot`, `ApplySettingsChange` | 8 |
+| `VisualizationSystemContainerBase` | stays the renderer's view of the model; + `GetRenderStateMutex`; `UpdateGraphicsData` takes the settings it reads (the snapshot lives in the service: `SnapshotSettings`, `ChangeSettings`) | 8 |
 | `VisualizationSystemContainer`, `RenderViewDataVSC` | + `MeshStore` access; image request data unchanged | 3 |
 | `RenderView`, `RenderViewList` (`GlfwClient.h`) | -> `ViewWindow`, array in `RendererService` | 4 |
 | `GlfwRenderer` (static) | -> `RendererService` + `GlfwPlatform` + `InputController` + `LegacyGLBackend` | 4-7 |

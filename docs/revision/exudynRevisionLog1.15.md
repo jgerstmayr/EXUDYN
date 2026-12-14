@@ -11388,3 +11388,56 @@ Main session, step 7 of the design note `docs/dev/design/rendererRefactoring.md`
   callback.
 - GlfwClient.cpp 2601 -> 1407 lines, GlfwClientExtended.cpp 1812 -> 1309; the stale `MY_GL_TEXTURE_2D` define of
   GlfwClientExtended.cpp removed with the code that used it.
+
+<a id="rg27-8"></a>
+### RG27.8 — Renderer threads: the settings snapshot, the state locks, atomics, a raytracer per backend, no exit(), and the user-function handshake (2026-12-14, #4184, #4208, main session)
+
+Main session, step 8 of the design note `docs/dev/design/rendererRefactoring.md` (section 4.5):
+
+- **The settings snapshot**: `RendererService::settingsSnapshot`, copied from the container under `settingsMutex` by
+  `SnapshotSettings` at `Start` and at the start of every pass of the loop (`DoRendererTasks`); the service reads
+  the settings through a const pointer to it. The build of the pass reads the snapshot as well:
+  `UpdateGraphicsData(settings)` of the container base, the container and `VisualizationSystem` take the settings
+  (the Python thread's builds without a window pass the live ones); `OverlayBuilder::GetGraphicsDataStatic`,
+  `ItemColorBarData`, `ScopePlot::BuildScopes` and `Raytracer::SoftwareRenderer` take them as a parameter instead of
+  reading the container. The writes of the renderer go through `ChangeSettings` and `ChangeViewSettings`, a function
+  applied to the container's settings and to the snapshot under the lock - the compiler found them behind the const
+  pointer: the key toggles (`KeyToggleShow` takes a pointer to the member, the faces cycle is one function applied to
+  both), the icon bar toggles and the contour choices, the update interval, the image counter, the offset of the
+  controls while they are dragged, the window geometry recorded when a window closes, the normalized clipping plane,
+  the multi-threaded flag of macOS; `ComputeZoomAll` and `ComputeZoomToItem` take const settings and give the camera
+  position of a camera-centric perspective view back to the caller, who writes it (the Python-thread callers pass a
+  pointer into the live settings); `GetSettingsViewWritable` removed, `KeyEvent::settingsView` const.
+- **The lock per view**: `std::recursive_mutex stateMutex` in `RenderViewDataVSC`, `GetRenderStateMutex(viewID)` of
+  the base, `LockState(viewID)` of the service. The render thread holds it in `Render` (the whole frame; a raytraced
+  frame holds it for its duration), `ZoomAll`, `ZoomToItem`, `DoAutoRotation`, the `ComputeMaxSceneSize` loop, and
+  the callbacks `OnKey`, `OnScroll`, `OnMouseButton`, `OnCursorPosition`, `OnContentScale` and `ProcessJoystick`; the
+  Python thread in `GetState`, `SetState` (after its wait for the renderer), `SetModelView`, `EnableView`,
+  `DisableView` and the zoom functions without a window; the main-thread raytracer while it copies the view into
+  `RTS`. Recursive, as a frame is drawn from inside an action and the Python functions nest.
+- **Atomics**: the flags and counters of `PostProcessData` (`postProcessDataReady`, `updateCounter`,
+  `recordImageCounter`, `simulationFinished`, `simulationRunning`, `stopSimulation`, `forceQuitSimulation`,
+  `simulationPaused`, `visualizationTime`, `systemHasChanged`, `visualizationStateUpdateAvailable`,
+  `requestUserFunctionDrawing`, `inUserFunctionDrawing`) are `std::atomic`; one assignment between two counters
+  needed `.load()`.
+- **A raytracer per backend**: `RaytraceBackend` owns a `Raytracer` (`unique_ptr`, as GlfwClient.h does not include
+  Raytracing.h), the global `raytracer` serves the Python thread; the re-entry guard `inSoftwareRenderer` and its
+  message are gone.
+- **No `exit()`**: `InitCreateWindow` sets `platform.error` (1: `glfwInit`, 2: the window) and returns in both modes;
+  `StartRenderer`, which waits for `rendererActive` or the error, raises the Exudyn error as it did for the timeout.
+  The single-threaded window failure threw from inside the renderer before.
+- **RG27.8.1, the handshake (#4208)**: `PostProcessData` has `userFunctionDrawingMutex` and the condition variable
+  `userFunctionDrawingDone`; `FinishUserFunctionDrawing` of the main thread clears the request under the mutex and
+  notifies (also on an error of the user function), the render thread waits with `wait_for` (500 ms, the former
+  100 steps of 2 ms were 1.5 s on Windows) and the predicate on the request. Probe `tmp/rg274/ufHandshake.py plain`:
+  60.7 builds per second with 60 frames per second (one per frame, at the vertical sync), 32 before.
+- **Test**: `python/testing/test_rendererUserFunctionHandshake.py` - a child process with the hidden multi-threaded
+  renderer and a real-time simulation of 2 s, the calls of the user function at least three quarters of the frames
+  (123 of 123 here, about half before); skipped where no OpenGL context can be created, as test_rendererImages.py.
+- **Checks**: build; the probe `tmp/rg276/overlayImages.py` after RG27.7 and after this step: all four images
+  identical (overlays, no overlays, raytraced window, windowless); the graphics pytests (test_rendererImages.py,
+  test_graphicsRegression.py, test_graphicsMiniExamples.py, test_rendererState.py, test_rendererExitCode.py); the
+  full gates. Not exercised: a failing `glfwInit` or window (no machine without a display here); the raytraced
+  window with the state lock held for the frame.
+- Documentation: design note status row and the paragraph "Built in step 8" in 4.5, section 5 row of the base;
+  `docs/dev/internals/raytracer.md` section 6 (two raytracers); revisions.md.

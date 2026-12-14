@@ -268,9 +268,9 @@ bool visualizationSystemUpdateGraphicsDataTimeoutWarned = false;
 
 //! OpenGL renderer calls UpdateGraphicsData (different thread) to update graphics data
 // ==> do not call Python functions from here!
-void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visualizationSystemContainer)
+void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visualizationSystemContainer, const VisualizationSettings& settings)
 {
-	if (visualizationSystemContainer.GetVisualizationSettings().general.threadSafeGraphicsUpdate) //if not set, graphics will be sometimes distorted due to update of visualization state during rendering
+	if (settings.general.threadSafeGraphicsUpdate) //if not set, graphics will be sometimes distorted due to update of visualization state during rendering
 	{
 		//use semaphores, because the postProcessData.state is also accessed from the visualization thread
 		EXUstd::WaitAndLockSemaphore(postProcessData->accessState); //computation thread must be interrupted before further update
@@ -329,8 +329,8 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 			bool systemHasUserFunction = hasMainThreadItems;
 			for (auto item : vSystemData.GetVisualizationObjects())
 			{
-				if (item->GetShow() && ((!(item->IsConnector()) && visualizationSystemContainer.settings.bodies.show) ||
-					(item->IsConnector() && visualizationSystemContainer.settings.connectors.show)))
+				if (item->GetShow() && ((!(item->IsConnector()) && settings.bodies.show) ||
+					(item->IsConnector() && settings.connectors.show)))
 				{
 					if (item->HasUserFunction()) { systemHasUserFunction = true; break; };
 				}
@@ -343,19 +343,21 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 					postProcessData->requestUserFunctionDrawing = true;
 					EXUstd::ReleaseSemaphore(postProcessData->requestUserFunctionDrawingAtomicFlag);
 
-					//visualizationSettingsUF = &visualizationSystemContainer.GetVisualizationSettings(); //removed because available via MainSystem backlink
-					Index timeout = 100; //avoid complete hang up, if computation stucks ==> graphics data will be inconsistent ...
-					Index cnt = 0;
-					while (postProcessData->requestUserFunctionDrawing && cnt++ < timeout)
+					//the main thread serves the request at the points of its loop and notifies; the timeout avoids a complete hang
+					//up if the computation is stuck, with inconsistent graphics data then; a sleep in steps here cost a timer
+					//tick (15.6 ms on Windows) per build (#4208)
+					bool served;
 					{
-						std::this_thread::sleep_for(std::chrono::milliseconds(2)); //wait for computation thread to complete computation of user function's graphicsData
+						std::unique_lock<std::mutex> lock(postProcessData->userFunctionDrawingMutex);
+						served = postProcessData->userFunctionDrawingDone.wait_for(lock, std::chrono::milliseconds(500),
+							[this]() { return !postProcessData->requestUserFunctionDrawing; });
 					}
 					//this will wait in case to complete the current drawing in python (and could possibly hang up ...)
 					EXUstd::WaitAndLockSemaphore(postProcessData->requestUserFunctionDrawingAtomicFlag);
 					postProcessData->requestUserFunctionDrawing = false;
 					EXUstd::ReleaseSemaphore(postProcessData->requestUserFunctionDrawingAtomicFlag);
 
-					if (cnt >= timeout && !visualizationSystemUpdateGraphicsDataTimeoutWarned)
+					if (!served && !visualizationSystemUpdateGraphicsDataTimeoutWarned)
 					{
 						visualizationSystemUpdateGraphicsDataTimeoutWarned = true;
 						//std::cout << "timeout for user function drawing, reduce complexity of user function drawing. Further warnings suppressed!\n";
@@ -376,12 +378,12 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 			//++++++++++++++++++++++++++++++++++++++++++++++
 			//visualize nodes:
 			//pout << "UpdateGraphicsData nodes1\n";
-			if (visualizationSystemContainer.settings.nodes.show)
+			if (settings.nodes.show)
 			{
 				cnt = 0;
 				for (auto item : vSystemData.GetVisualizationNodes())
 				{
-					if (item->GetShow() && !mainThreadNodes[cnt]) { item->UpdateGraphics(visualizationSystemContainer.GetVisualizationSettings(), this, cnt); }
+					if (item->GetShow() && !mainThreadNodes[cnt]) { item->UpdateGraphics(settings, this, cnt); }
 					cnt++; //synchronize itemNumber with item!!!
 				}
 			}
@@ -389,26 +391,26 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 
 			//++++++++++++++++++++++++++++++++++++++++++++++
 			//visualize connectors: (draw connectors before objects, to make coordinate systems visible inside of bodies
-			if (visualizationSystemContainer.settings.connectors.show)
+			if (settings.connectors.show)
 			{
 				cnt = 0;
 				for (auto item : vSystemData.GetVisualizationObjects())
 				{
-					if (item->GetShow() && item->IsConnector() && !mainThreadObjects[cnt]) { item->UpdateGraphics(visualizationSystemContainer.GetVisualizationSettings(), this, cnt); }
+					if (item->GetShow() && item->IsConnector() && !mainThreadObjects[cnt]) { item->UpdateGraphics(settings, this, cnt); }
 					cnt++; //synchronize itemNumber with item!!!
 				}
 			}
 
 			//++++++++++++++++++++++++++++++++++++++++++++++
 			//visualize objects:
-			if (visualizationSystemContainer.settings.bodies.show)
+			if (settings.bodies.show)
 			{
 				cnt = 0;
 				for (auto item : vSystemData.GetVisualizationObjects())
 				{
 					if (item->GetShow() && !(item->IsConnector()) && !mainThreadObjects[cnt])
 					{
-						item->UpdateGraphics(visualizationSystemContainer.GetVisualizationSettings(), this, cnt);
+						item->UpdateGraphics(settings, this, cnt);
 					}
 					cnt++; //synchronize itemNumber with item!!!
 				}
@@ -416,17 +418,17 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 
 			//++++++++++++++++++++++++++++++++++++++++++++++
 			//recompute colors in contourplot objects (LATERON: add triangles ...!)
-			if (visualizationSystemContainer.settings.contour.outputVariable != OutputVariableType::_None)
+			if (settings.contour.outputVariable != OutputVariableType::_None)
 			{
-				float minVal = visualizationSystemContainer.settings.contour.minValue;
-				float maxVal = visualizationSystemContainer.settings.contour.maxValue;
-				if (visualizationSystemContainer.settings.contour.automaticRange)
+				float minVal = settings.contour.minValue;
+				float maxVal = settings.contour.maxValue;
+				if (settings.contour.automaticRange)
 				{
 					float storedMinVal = graphicsData.GetContourCurrentMinValue(); //store range, for reduceRange option
 					float storedMaxVal = graphicsData.GetContourCurrentMaxValue();
 
 					//std::cout << "compute automatic range\n";
-					if (visualizationSystemContainer.settings.contour.reduceRange)
+					if (settings.contour.reduceRange)
 					{
 						minVal = EXUstd::_MAXFLOAT;
 						maxVal = EXUstd::_MINFLOAT;
@@ -501,14 +503,14 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 					if (minVal == EXUstd::_MAXFLOAT) { minVal = 0; } //introduce standard range if no items found!
 					if (maxVal == EXUstd::_MINFLOAT) { maxVal = 1; }
 
-					if (!visualizationSystemContainer.settings.contour.reduceRange)
+					if (!settings.contour.reduceRange)
 					{
 						if (minVal > storedMinVal) { minVal = storedMinVal; }
 						if (maxVal < storedMaxVal) { maxVal = storedMaxVal; }
 					}
 
 					//a nearly constant field: widen the range symmetrically, as its colors only show round-off (#3591)
-					float relRange = visualizationSystemContainer.settings.contour.advanced.minimumRelativeRange;
+					float relRange = settings.contour.advanced.minimumRelativeRange;
 					float refValue = EXUstd::Maximum(fabs(minVal), fabs(maxVal));
 					if (relRange > 0.f && refValue > relRange * relRange && maxVal - minVal < relRange * refValue)
 					{
@@ -522,7 +524,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 				graphicsData.GetContourCurrentMinValue() = minVal;
 				graphicsData.GetContourCurrentMaxValue() = maxVal;
 
-				float alphaTransparency = visualizationSystemContainer.settings.contour.alphaTransparency;
+				float alphaTransparency = settings.contour.alphaTransparency;
 				//the normalized value replaces the raw one; the renderers interpolate it and look up the color bar (#3539)
 				float range = maxVal - minVal;
 				auto Encode = [minVal, range, alphaTransparency](float value) //as ColorBarColor normalizes
@@ -585,10 +587,9 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 
 			//++++++++++++++++++++++++++++++++++++++++++++++
 			//visualize markers:
-			if (visualizationSystemContainer.settings.markers.show)
+			if (settings.markers.show)
 			{
 				cnt = 0;
-				const VisualizationSettings& settings = visualizationSystemContainer.GetVisualizationSettings();
 				for (auto item : vSystemData.GetVisualizationMarkers())
 				{
 					if (item->GetShow() && !mainThreadMarkers[cnt]) { DrawMarker(settings, cnt); }
@@ -598,12 +599,12 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 
 			//++++++++++++++++++++++++++++++++++++++++++++++
 			//visualize loads:
-			if (visualizationSystemContainer.settings.loads.show)
+			if (settings.loads.show)
 			{
 				cnt = 0;
 				for (auto item : vSystemData.GetVisualizationLoads())
 				{
-					if (item->GetShow() && !mainThreadLoads[cnt]) { item->UpdateGraphics(visualizationSystemContainer.GetVisualizationSettings(), this, cnt); }
+					if (item->GetShow() && !mainThreadLoads[cnt]) { item->UpdateGraphics(settings, this, cnt); }
 					cnt++; //synchronize itemNumber with item!!!
 				}
 			}
@@ -615,18 +616,18 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 				const CSystem& cSystem = GetMainSystemBacklink()->GetCSystem();
 				for (GeneralContact* gc : cSystem.GetGeneralContacts()) //usually only 1
 				{
-					gc->visualization.DrawContacts(*gc, visualizationSystemContainer.GetVisualizationSettings(), this);
+					gc->visualization.DrawContacts(*gc, settings, this);
 				}
 			}
 
 			//++++++++++++++++++++++++++++++++++++++++++++++
 			//visualize sensors:
-			if (visualizationSystemContainer.settings.sensors.show)
+			if (settings.sensors.show)
 			{
 				cnt = 0;
 				for (auto item : vSystemData.GetVisualizationSensors())
 				{
-					if (item->GetShow() && !mainThreadSensors[cnt]) { item->UpdateGraphics(visualizationSystemContainer.GetVisualizationSettings(), this, cnt); }
+					if (item->GetShow() && !mainThreadSensors[cnt]) { item->UpdateGraphics(settings, this, cnt); }
 					cnt++; //synchronize itemNumber with item!!!
 				}
 			}

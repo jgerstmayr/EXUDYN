@@ -807,13 +807,13 @@ namespace ScopePlot
 		source.sensorY->ReleaseInternalStorage();
 	}
 
-	void BuildScopes(VisualizationSystemContainerBase& container, Index viewID, Index width, Index height,
+	void BuildScopes(VisualizationSystemContainerBase& container, const VisualizationSettings& settings, Index viewID, Index width, Index height,
 		float fontSize, OverlayGraphics& graphics)
 	{
 		graphics.Clear();
-		const VSettingsWindow& window = GetSettingsView(viewID, container.GetVisualizationSettings()).window;
+		const VSettingsWindow& window = GetSettingsView(viewID, settings).window;
 		if (!window.showScopes || width <= 0 || height <= 0) { return; }
-		const VSettingsScopes& style = container.GetVisualizationSettings().sensors.scopes;
+		const VSettingsScopes& style = settings.sensors.scopes;
 		fontSize *= style.fontSizeFactor;
 		const VSettingsScope* scopes[numberOfScopes] = { &window.scope0, &window.scope1, &window.scope2 };
 		std::vector<std::unique_ptr<SystemAccessGuard>> systemAccess; //the sensors stay while they are read (#3239)

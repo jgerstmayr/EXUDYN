@@ -18,14 +18,17 @@
 
 #ifdef USE_GLFW_GRAPHICS
 
+RaytraceBackend::RaytraceBackend(RendererService& serviceInit) : service(serviceInit), raytracer(std::make_unique<Raytracer>()) {}
+RaytraceBackend::~RaytraceBackend() {}
+
 void RaytraceBackend::RenderView(Index viewID, int width, int height)
 {
-	raytracer.keepWindowAlive = []() { GlfwPollEvents(); }; //the events of the window during a long frame (raytracer.keepWindowActive)
-	raytracer.SoftwareRenderer(viewID, service.basicVisualizationSystemContainer, service.renderViews.View(viewID).input, service.selection);
-	raytracer.keepWindowAlive = nullptr;
+	raytracer->keepWindowAlive = []() { GlfwPollEvents(); }; //the events of the window during a long frame (raytracer.keepWindowActive)
+	raytracer->SoftwareRenderer(viewID, service.basicVisualizationSystemContainer, *service.visSettings, service.renderViews.View(viewID).input, service.selection);
+	raytracer->keepWindowAlive = nullptr;
 
 	Index imageWidth, imageHeight;
-	const ResizableArray<unsigned char>* image = raytracer.LastImage(imageWidth, imageHeight);
+	const ResizableArray<unsigned char>* image = raytracer->LastImage(imageWidth, imageHeight);
 	if (image != nullptr) { service.renderViews.View(viewID).PresentImage(*image, imageWidth, imageHeight, width, height); }
 }
 

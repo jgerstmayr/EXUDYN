@@ -95,6 +95,7 @@ class RenderViewDataVSC
 {
 public:
 	RenderState renderState;						//!< RenderState per view stored here, linked to GLFWClient, etc.
+	std::recursive_mutex stateMutex;				//!< the lock of renderState (#4184); recursive, as a frame may be drawn from inside an input action
 	bool zoomAllRequest = false;			//!< used to perform zoom all()
 	Index zoomToItemRequest = itemIDinvalidValue;	//!< the item to zoom to at the next update, as Index2ItemID gives it (#3027)
 	bool windowGeometryRequest = false;		//!< the open window takes renderWindowSize and renderWindowPosition of its view at the next update (#3774)
@@ -156,6 +157,7 @@ public:
 	const VisualizationSettings& GetVisualizationSettings() const { return settings; }
 
 	RenderState& GetRenderState(Index viewID) override { return renderViewDataArray[viewID].renderState; }
+	std::recursive_mutex& GetRenderStateMutex(Index viewID) override { return renderViewDataArray[viewID].stateMutex; }
 	const RenderState& GetRenderState(Index viewID) const { return renderViewDataArray[viewID].renderState; }
 
 	RenderViewDataVSC& GetRenderViewData(Index viewID) 
@@ -221,7 +223,7 @@ public:
 
 	//! OpenGL renderer sends message that graphics shall be updated; update is only done, if current state has higher counter than already existing state
 	//  update is sent to all attached visualization systems
-	virtual void UpdateGraphicsData() override;
+	virtual void UpdateGraphicsData(const VisualizationSettings& settings) override;
 	
 	//! renderer reports to CSystem that simulation shall be interrupted
 	virtual void StopSimulation(bool flag=true) override;

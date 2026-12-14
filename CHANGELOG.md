@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 420 | 1.14.423 |
+| 1.14 | Parker | 422 | 1.14.425 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.425** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A graphicsDataUserFunction limits the graphics updates of a real-time simulation to about 3 per second (#4208)
+  - description: Measured with tmp/graphicsPerformance/frankaGraphicsPerformance.py (10 Franka robots as kinematic trees, 420000 triangles, realtime.active, graphicsUpdateInterval 1e-4, multi-threaded renderer, hidden window): the ObjectGround with a graphicsDataUserFunction that returns \[\] is called 3 times per second, while the renderer draws 60 frames per second (SC.renderer.GetRenderCount) and, without the user function, 760 frames per second with the mesh instances of \#4179 (10 per second with the copies of before). So every build with a user function costs about 300 ms: VisualizationSystem::UpdateGraphicsData sets postProcessData-\>requestUserFunctionDrawing and waits in 2 ms steps for the main thread to evaluate the function (ProcessUserFunctionDrawing), which the solver serves only at a few points of its loop and not in its realtime wait (CSolverBase.cpp, realtime.active) - the cause is presumed, not verified. Expected: a build per frame, delayed by the cost of the Python function only. Found while measuring revision1.15 step RG27.4; belongs to the thread handshakes of RG27.8.
+  - **notes:** A graphics user function is evaluated once per frame of the multi-threaded renderer: the render thread waits on a condition variable that the main thread notifies when it has computed the user function drawings, instead of sleeping in steps of 2 ms, which the Windows timer rounded to 15.6 ms per build (32 builds per second at most; the 3 per second of the benchmark came from its shadows, which draw the flattened meshes). Test test\_rendererUserFunctionHandshake.py.
+  - date resolved: **2026-12-14 17:18**, date raised: 2026-12-14
+- **1.14.424** `FIX` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Renderer threads: a settings snapshot per frame, change requests, a lock per RenderState, atomics, a raytracer per backend, no exit() (#4184)
+  - description: The render thread reads a snapshot of visualizationSettings and writes through change requests, RenderState copied under a lock per view, the flags atomic, one raytracer per backend and one for Python calls, a failure of glfwInit or of a window returns False from Start() instead of ending Python. docs/dev/design/rendererRefactoring.md section 4.5. Plan step revision1.15 step RG27.8.
+  - **notes:** The render thread reads a snapshot of the visualization settings copied before every pass of its loop and writes through change requests applied to the settings and to the snapshot; the builds, the overlays and the raytracer are given the settings they read; a recursive mutex per view locks the RenderState for a frame, a zoom, an input action and for the state functions of Python; the flags of PostProcessData are atomic; the raytracer backend owns its raytracer and the global one serves Python; a failed glfwInit or window raises the Exudyn error in the Python thread instead of ending the process. No visible change.
+  - date resolved: **2026-12-14 17:18**, date raised: 2026-12-14
 - **1.14.423** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RenderBackend: the legacy OpenGL renderer and the raytracer behind one interface (#4183)
   - description: LegacyGLBackend (today's drawing code moved, not rewritten) and RaytraceBackend, PresentImage with a texture per view, the raytracer without GL calls and without polling events. docs/dev/design/rendererRefactoring.md section 4.4. Plan step revision1.15 step RG27.7.
   - **notes:** The OpenGL renderer and the raytracer stand behind one RenderBackend interface: LegacyGLBackend holds the OpenGL drawing code moved out of the renderer service, RaytraceBackend shows the raytracer's image as a texture per view; the raytracer makes no OpenGL or GLFW call itself; no visible change

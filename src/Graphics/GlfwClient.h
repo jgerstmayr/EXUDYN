@@ -31,6 +31,8 @@
 #include <GLFW/glfw3.h>
 #include <unordered_map>
 #include <functional> //the actions of the key table
+#include <mutex> //the settings snapshot and the RenderState locks (#4184)
+#include <memory>
 
 //glfwGetWindowContentScale: on Linux only from GLFW 3.3.6 on - with older versions (Ubuntu 18.04 and 20.04) it crashed (#2277, #2893)
 #if !defined(__EXUDYN__LINUX__) || (GLFW_VERSION_MAJOR*10000 + GLFW_VERSION_MINOR*100 + GLFW_VERSION_REVISION >= 30306)
@@ -355,7 +357,7 @@ struct KeyEvent
 	Index viewID = 0;
 	GLFWwindow* window = nullptr;
 	RenderState* state = nullptr;
-	VSettingsView* settingsView = nullptr;
+	const VSettingsView* settingsView = nullptr;	//!< of the snapshot; an action writes through ChangeViewSettings
 	int key = 0;
 	int action = 0;						//!< GLFW_PRESS or GLFW_REPEAT
 	int mods = 0;
@@ -405,7 +407,7 @@ class LegacyGLBackend : public RenderBackend
 public:
 	RendererService& service;
 	ViewWindowList& renderViews;
-	VisualizationSettings*& visSettings;
+	const VisualizationSettings*& visSettings;
 	VisualizationSystemContainerBase*& basicVisualizationSystemContainer;
 	ResizableArray<GraphicsData*>*& graphicsDataList;
 	SelectionState& selection;
@@ -702,8 +704,10 @@ class RaytraceBackend : public RenderBackend
 {
 public:
 	RendererService& service;
+	std::unique_ptr<Raytracer> raytracer;	//!< the raytracer of the render thread; the Python thread has the global one (#4184)
 
-	RaytraceBackend(RendererService& serviceInit) : service(serviceInit) {}
+	RaytraceBackend(RendererService& serviceInit);
+	~RaytraceBackend();
 	void Initialize(Index) override {}
 	void RenderView(Index viewID, int width, int height) override;
 	void Shutdown() override {}
@@ -758,7 +762,9 @@ private:
 	//+++++++++++++++++++++++++++++++++++++++++
 	//link to GraphicsData and Settings:
 	ResizableArray<GraphicsData*>* graphicsDataList = nullptr;					//!< link to graphics data; only works for one MainSystem, but could also be realized for several systems
-	VisualizationSettings* visSettings = nullptr;  //!< link to visualization settings
+	VisualizationSettings settingsSnapshot;			//!< the copy of the container's settings that a pass of the loop reads (#4184), see SnapshotSettings
+	std::mutex settingsMutex;						//!< held while the snapshot is copied or changed
+	const VisualizationSettings* visSettings = nullptr;  //!< the settings the renderer reads: the snapshot while a container is linked, else nullptr; written only through ChangeSettings
 	VisualizationSystemContainerBase* basicVisualizationSystemContainer = nullptr;
     //+++++++++++++++++++++++++++++++++++++++++
 public:
@@ -810,9 +816,21 @@ public:
 	//! get index
 	Index GetRendererTasksCount() { return rendererTasksCount; }
 
-    //! return renderState object
-    VisualizationSettings* GetVisualizationSettings() { return visSettings; }
-    //static const VisualizationSettings& GetVisualizationSettings() const { return *visSettings; }
+    //! the settings the renderer reads (the snapshot)
+    const VisualizationSettings* GetVisualizationSettings() const { return visSettings; }
+
+	//! copy the settings of the container into the snapshot the renderer reads (#4184): at Start and at the start of
+	//! every pass of the loop, so that a pass reads one consistent set while Python writes the container's settings,
+	//! which takes no lock - a torn read affects one pass at most
+	void SnapshotSettings();
+	//! a write of the renderer into the settings - a key or icon toggle, the image counter, the update interval -
+	//! applied to the container's settings and to the snapshot under the settings lock
+	void ChangeSettings(const std::function<void(VisualizationSettings&)>& change);
+	//! ChangeSettings for the settings of one view
+	void ChangeViewSettings(Index viewID, const std::function<void(VSettingsView&)>& change);
+	//! the lock of the RenderState of a view (#4184): held for a frame, a zoom or an input action, while the Python
+	//! thread may read or set the state; recursive, so that a frame drawn from inside an action locks again
+	std::unique_lock<std::recursive_mutex> LockState(Index viewID) { return std::unique_lock<std::recursive_mutex>(basicVisualizationSystemContainer->GetRenderStateMutex(viewID)); }
 
 	VisualizationSystemContainerBase* GetVisualizationSystemContainer() { return basicVisualizationSystemContainer; }
 
@@ -839,7 +857,8 @@ public:
 			basicVisualizationSystemContainer = basicVisualizationSystemContainerInit;
 
 			graphicsDataList = &basicVisualizationSystemContainer->GetGraphicsDataList();
-			visSettings = &basicVisualizationSystemContainer->GetVisualizationSettings();
+			SnapshotSettings();
+			visSettings = &settingsSnapshot;
 			
 			//link renderstates, they are kept as long as VSC is linked!
 			for (Index viewID = 0; viewID < renderViews.NumberOfViews(); viewID++)
@@ -1039,7 +1058,7 @@ private: //to be called internally only!
 	void KeyAutoRotate(KeyEvent&);
 	//! the items of one kind (numbers=false) or their numbers, which also shows the items
 	template<class TSettings>
-	void KeyToggleShow(KeyEvent& e, TSettings& settings, const char* name, bool numbers);
+	void KeyToggleShow(KeyEvent& e, TSettings VisualizationSettings::* member, const char* name, bool numbers);
 	void KeyFacesMode(KeyEvent& e);
 	//! a dialog of the Python thread: the message, a frame that shows it, and the process queued
 	void QueueDialog(GLFWwindow* window, ProcessID::Type processID, const char* name);

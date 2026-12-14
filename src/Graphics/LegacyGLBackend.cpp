@@ -68,7 +68,7 @@ void LegacyGLBackend::RenderView(Index viewID, int width, int height)
 		GetSettingsView(viewID, *visSettings).window.showMouseCoordinates ||
 		GetSettingsView(viewID, *visSettings).window.showRenderStateInfo ||
 		(visSettings->contour.advanced.showColorBar && (visSettings->contour.outputVariable != OutputVariableType::_None ||
-			OverlayBuilder::ItemColorBarData(basicVisualizationSystemContainer))) ||
+			OverlayBuilder::ItemColorBarData(basicVisualizationSystemContainer, *visSettings))) ||
 		GetSettingsView(viewID, *visSettings).scene.drawCoordinateSystem)
 	{
 		glMatrixMode(GL_MODELVIEW);
@@ -77,7 +77,7 @@ void LegacyGLBackend::RenderView(Index viewID, int width, int height)
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		//new approach 2025-12 with static objects that are pre-computed
-		OverlayBuilder::GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, graphicsDataStatic, renderViews.View(viewID).input, selection, true);
+		OverlayBuilder::GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, *visSettings, graphicsDataStatic, renderViews.View(viewID).input, selection, true);
 
 		float offsetZ = 0.95f * visSettings->openGL.zMaxSceneFactor * 2.f * state->maxSceneSize; //absolute offset for lines and triangles
 		bool transparentText = true;
@@ -568,7 +568,7 @@ void LegacyGLBackend::RenderGraphicsData(Index viewID, bool selectionMode)
 		if (useClipping && fabs(GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal.GetL2Norm() - 1.f) > 1e-5)
 		{   //add some warning to show user that this normal vector does not work
 			service.ShowMessage("Warning: clipping plane normal length != 1; normalizing clippingPlaneNormal", 5);
-			GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal.NormalizeSafe();
+			service.ChangeViewSettings(viewID, [](VSettingsView& v) { v.camera.clippingPlaneNormal.NormalizeSafe(); });
 		}
 		//use this to draw coplanar lines in front polygons
 		float factOffset = 1.f*state->maxSceneSize;

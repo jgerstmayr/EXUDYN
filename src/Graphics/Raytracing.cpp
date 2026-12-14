@@ -135,7 +135,7 @@ static void SmoothShadowValues(const ResizableArray<ShadowValue>& source, Resiza
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-Raytracer raytracer;	//!< currently, use global raytracer to avoid sharing among BasicVisualizationSystemContainer
+Raytracer raytracer;	//!< the raytracer of the Python thread, see Raytracing.h (#4184)
 
 #define perspectiveFactorLimit (0.001f)
 
@@ -1376,16 +1376,14 @@ void Raytracer::CopyVisSettings2RTS(Index viewID)
 
 }
 
-bool inSoftwareRenderer = false;
 void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainerInit, 
-	const ViewInput& input, const SelectionState& selection, bool storeImage, bool isCalledFromMainThread)
+	const VisualizationSettings& settings, const ViewInput& input, const SelectionState& selection, bool storeImage, bool isCalledFromMainThread)
 {
-	if (inSoftwareRenderer) { std::cout << "ALREADY IN SoftwareRenderer!!!!!"; return; }
-	inSoftwareRenderer = true;
-
 	basicVisualizationSystemContainer = basicVisualizationSystemContainerInit;
-	visSettings = &basicVisualizationSystemContainer->GetVisualizationSettings();
+	visSettings = &settings;
 
+	//the render thread may write the state meanwhile, when the main thread raytraces while a window runs (#4184)
+	std::unique_lock<std::recursive_mutex> stateLock(basicVisualizationSystemContainer->GetRenderStateMutex(viewID));
 	renderState = &basicVisualizationSystemContainer->GetRenderState(viewID);
 	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings); //requires visSettings!
 
@@ -1433,6 +1431,7 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 	}
 
 	RTfloat translationViewZ = RTS.translationView[2]; //used to correct Z-offset in static objects
+	stateLock.unlock(); //the view is copied into RTS
 
 	//std::cout << "MV=" << RTS.modelViewRM << "\n";
 	//std::cout << "RV=" << RTS.rotationView << "\n";
@@ -1619,7 +1618,7 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//add static overlay (status, Exudyn, coordinate system, contour bar, ...)
 	Index nTrigsDynamic = graphicsData.glTriangles.NumberOfItems();
-	OverlayBuilder::GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, graphicsData, input, selection, false);
+	OverlayBuilder::GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, *visSettings, graphicsData, input, selection, false);
 
 	float offsetZ = EXUstd::Maximum(box3D.PMaxZ(), 0.f);
 	for (Index j = nTrigsDynamic; j < graphicsData.glTriangles.NumberOfItems(); j++)
@@ -2011,7 +2010,7 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 		{
 			OverlayGraphics scopeGraphics;
 			float fontSize = settingsView.window.globalFontSize * RTS.displayScaling; //scaled by sensors.scopes.fontSizeFactor
-			ScopePlot::BuildScopes(*basicVisualizationSystemContainer, viewID, width, height, fontSize, scopeGraphics);
+			ScopePlot::BuildScopes(*basicVisualizationSystemContainer, *visSettings, viewID, width, height, fontSize, scopeGraphics);
 			if (ScopePlot::MessageIsNew(scopeGraphics.message)) { PrintDelayed(scopeGraphics.message); }
 			DrawPixelGraphics(scopeGraphics, width, height, nearPlaneZ);
 		}
@@ -2128,5 +2127,4 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 			}
 		}
 	}
-	inSoftwareRenderer = false;
 }
