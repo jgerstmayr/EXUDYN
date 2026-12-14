@@ -15,7 +15,8 @@ You can view and download this file on Github: [femReducedSolidForcesTest.py](ht
 #           reduced by four eigenmodes with the root clamped and the modal derivatives of the lowest two, its elements
 #           and weights trained by FEMmodel.TrainECSW on the nonlinear static states of four tip loads; the force of the
 #           item against the sampled forces of MeshEvaluator.ProjectedElementForces (the Python prototype) and its
-#           analytic Jacobian against the numerical one; the free vibration released from the static deflection at 30
+#           analytic Jacobian against the numerical one; the interface saved with its hyper-reduction and loaded, the
+#           same item and force (NPZ, PKL, HDF5); the free vibration released from the static deflection at 30
 #           degrees against ObjectSolidFEM and against the prototype in a forceUserFunction; the energy of the undamped
 #           vibration with the trapezoidal rule; the static tip under a load apart from the training with a
 #           Neo-Hookean material against the full mesh; the CPU times of the reduced body and of ObjectSolidFEM
@@ -33,7 +34,8 @@ You can view and download this file on Github: [femReducedSolidForcesTest.py](ht
 import exudyn as exu
 import exudyn.cMath as cMath
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMmodel, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection, ObjectFFRFreducedOrderInterface
+from exudyn.basicUtilities import OutputFilePath
 from exudyn.FEM.nonlinear import MeshEvaluator, CreateSolidFEM
 from exudyn.systemUtilities import NumericalJacobian
 import numpy as np
@@ -162,6 +164,36 @@ exu.Print('femReducedSolidForcesTest:', len(ecsw['weights']), 'of 60 elements sa
           ', the analytic Jacobian against the numerical', jacobianError, ', its asymmetry', symmetryError)
 Check(forceError < 1e-13, 'the force of the item against the prototype: ' + str(forceError))
 Check(jacobianError < 1e-6 and symmetryError < 1e-13, 'the analytic Jacobian of the item: ' + str(jacobianError))
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the interface saved with its hyper-reduction and loaded: the same item and the same force as the interface of fem
+def ItemForce(interface):
+    """the parameters of the ObjectReducedSolidForces of the interface and its force at the last state of the training"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    items = interface.AddObjectFFRFreducedOrder(mbs, hyperReduction=True)
+    mbs.Assemble()
+    coordinates = mbs.systemData.GetODE2Coordinates()
+    coordinates[mbs.systemData.GetNodeLTGODE2(items['nGenericODE2'])] = Q[:, -1]
+    mbs.systemData.SetODE2Coordinates(coordinates)
+    item = mbs.GetObject(items['oReducedSolidForces'])
+    return [np.asarray(item[key], dtype=float) for key in ['referencePositions', 'modeBasis', 'elementNodes', 'elementWeights']] + [
+        mbs.ComputeItem(items['oReducedSolidForces'], exu.ComputeItemType.ODE2LHS)]
+interface = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=exu.NodeType.RotationRxyz)
+original = ItemForce(interface)
+endings = ['.npz', '.pkl']
+try:
+    import h5py #optional
+    endings.append('.hdf5')
+except ImportError:
+    pass
+for ending in endings:
+    fileName = OutputFilePath('solution/testFEM', 'femReducedSolidForcesTest' + ending)
+    interface.SaveToFile(fileName)
+    loaded = ObjectFFRFreducedOrderInterface()
+    loaded.LoadFromFile(fileName)
+    Check(all(np.array_equal(a, b) for (a, b) in zip(original, ItemForce(loaded))) and cMath.norm(original[-1]) > 0,
+          'the hyper-reduction of the interface loaded from ' + ending)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the free vibration released from the static deflection at 30 degrees: ObjectSolidFEM, the prototype in a

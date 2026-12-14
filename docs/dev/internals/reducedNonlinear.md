@@ -108,7 +108,8 @@ the blocks while the residual stays above the tolerance (one sweep lost elements
 1e-4); a warning `FEM.trainingTolerance` if it is not reached. The result, `fem.hyperReduction` = {'elementNumbers'
 (sorted), 'weights', 'tolerance', 'error', 'basisColumns', 'material' (dicts, None for the stored materials),
 'numberOfIntegrationPoints', 'enforceFullIntegration', 'linearStiffness', 'numberOfSnapshots', 'numberOfBlocks'}, is
-saved with the `FEMmodel` file and cleared by a new basis.
+saved with the `FEMmodel` file and cleared by a new basis; the parameters of the item made from it
+(`_ReducedSolidForcesData`) are saved with the file of `ObjectFFRFreducedOrderInterface`.
 
 **`ComputeReducedSVKTensors`**: for St. Venant-Kirchhoff
 $\mathbf{K}_T(\boldsymbol{\Psi}\mathbf{q}) = \mathbf{K}_0 + \mathbf{A}_1(\boldsymbol{\Psi}\mathbf{q}) + \mathbf{A}_2(\boldsymbol{\Psi}\mathbf{q},\boldsymbol{\Psi}\mathbf{q})$;

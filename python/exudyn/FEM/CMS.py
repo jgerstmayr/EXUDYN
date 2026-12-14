@@ -219,7 +219,8 @@ class ObjectFFRFreducedOrderInterface:
                 'mXRefTildePsi': self.mXRefTildePsi,
                 'mXRefTildePsiTilde': self.mXRefTildePsiTilde,
                 'geometricStiffening': getattr(self, 'geometricStiffening', {}),
-                'parametricStiffening': getattr(self, 'parametricStiffening', {})
+                'parametricStiffening': getattr(self, 'parametricStiffening', {}),
+                'hyperReduction': getattr(self, 'hyperReduction', {})
             }
         return data
     
@@ -256,9 +257,10 @@ class ObjectFFRFreducedOrderInterface:
             self.mPhitTPsiTilde = data['mPhitTPsiTilde']
             self.mXRefTildePsi = data['mXRefTildePsi']
             self.mXRefTildePsiTilde = data['mXRefTildePsiTilde']
-            #the files before 1.15 have no stiffening
+            #the files before 1.15 have no stiffening and no hyper-reduction
             self.geometricStiffening = data['geometricStiffening'] if 'geometricStiffening' in data else {}
             self.parametricStiffening = data['parametricStiffening'] if 'parametricStiffening' in data else {}
+            self.hyperReduction = data['hyperReduction'] if 'hyperReduction' in data else {}
 
         else:
             raise ValueError(f"Unsupported fileVersion in ObjectFFRFreducedOrderInterface.LoadFromFile (NPZ): {fileVersion}")
@@ -269,12 +271,16 @@ class ObjectFFRFreducedOrderInterface:
             self.geometricStiffening = self.geometricStiffening.item()
         if not isinstance(self.parametricStiffening, dict): #NPZ
             self.parametricStiffening = self.parametricStiffening.item()
+        if not isinstance(self.hyperReduction, dict): #NPZ
+            self.hyperReduction = self.hyperReduction.item()
 
         if not isinstance(self.trigList,list): #NPZ
             self.trigList = self.trigList.tolist()
 
     def SaveToFile(self, fileName, fileVersion = 1 ):
-        """save all data to a data filename; can be used to avoid loading femInterface and FE data
+        """save all data to a data filename; can be used to avoid loading femInterface and FE data; the data include the
+        geometric and parametric stiffening and the hyper-reduction, so that a loaded interface adds the reduced body
+        with geometricStiffening, parametricStiffening or hyperReduction as the original one
 
         Args:
             fileName: string for path and file name; without ending, ".npz" is added
