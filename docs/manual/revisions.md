@@ -1395,6 +1395,12 @@ The development versions after 1.14.6, which lead to 1.15.
   element of Abaqus, the natural coordinates of the nodes, the faces, the integration points of the default, the full
   and the allowed rules and of the mass, and whether plasticity and a history are allowed, as `ObjectSolidFEM` and
   `ObjectSolidElement` use them ({ref}`sec-exudyn-cfem`).
+- **`GeneralContact` with friction and the implicit solvers, described and tested** (#4206): generalized-alpha and
+  `TrapezoidalIndex2` agree with RK44 for sphere-sphere and sphere-triangle contact, ANCFCable2D against circles and
+  spheres on a cable, within the accuracy of their step; the manual says what is limited instead of "under
+  development": ANCFCable2D with friction needs a large `frictionProportionalZone` with the implicit solvers, and the
+  implicit solvers end a contact where its force stops pressing ({ref}`sec-overview-advanced-contact`,
+  [generalContactImplicitFrictionTest.py](../../python/TestModels/contact/generalContactImplicitFrictionTest.py)).
 
 ### Errors that say more
 
