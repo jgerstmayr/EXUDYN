@@ -12,7 +12,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 from exudyn.misc.docmeta import docmeta
-from exudyn.misc.deprecation import Deprecated
+from exudyn.misc.deprecation import Deprecated, DeprecatedArgument
 import exudyn as exu
 import exudyn.itemInterface as eii
 from exudyn.advancedUtilities import IsValidURealInt
@@ -80,7 +80,28 @@ def _ResortIndicesExudyn2NGvector(vXYZXYZ):
     return vNew
 
 
+def _LameParameters(youngsModulus, poissonsRatio):
+    """[mu, lam], the Lame parameters of youngsModulus and poissonsRatio: numbers or coefficient functions of NGsolve"""
+    mu  = youngsModulus / 2 / (1+poissonsRatio)
+    lam = youngsModulus * poissonsRatio / ((1+poissonsRatio)*(1-2*poissonsRatio))
+    return [mu, lam]
 
+def _Strain2Stress(eps, mu, lam):
+    """the stress of the strain eps of the linear elastic (St. Venant-Kirchhoff) material, an expression of NGsolve"""
+    import ngsolve as ngs
+    return 2*mu*eps + lam*ngs.Trace(eps) * ngs.Id(eps.dims[0])
+
+def _MaterialCoefficientFunctions(materials, mesh, functionName):
+    """[density, youngsModulus, poissonsRatio] of the materials {name: material} of the regions of the NGsolve mesh, as
+    coefficient functions of NGsolve that give the value of each region"""
+    import ngsolve as ngs
+    regionNames = mesh.GetMaterials()
+    for name in regionNames:
+        if name not in materials:
+            raise ValueError(functionName + ': mesh contains material "'+name+'" which could not be found in arg materials')
+    values = {name: _MaterialValues(material, functionName) for (name, material) in materials.items()}
+    return [ngs.CoefficientFunction([values[name][key] for name in regionNames])
+            for key in ['density', 'youngsModulus', 'poissonsRatio']]
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -124,33 +145,15 @@ class _KirchhoffMaterial:
         if self.useMaterials:
             self.materials = materials
             self.fes = fes
-            import ngsolve as ngs
-            #convert materials into single dicts
-            densityDict = {}
-            youngsModulusDict = {}
-            poissonsRatioDict = {}
-            for mat in fes.mesh.GetMaterials():
-                if mat not in materials:
-                    raise ValueError('KirchhoffMaterial: mesh contains material "'+mat+'" which could not be found in arg materials')
-        
-            for key, value in materials.items():
-                value = _MaterialValues(value, 'KirchhoffMaterial')
-                densityDict[key] = value['density']
-                youngsModulusDict[key] = value['youngsModulus']
-                poissonsRatioDict[key] = value['poissonsRatio']
-        
-            #at this point, instead of parameters, we have coefficient functions for the mechanical parameters
-            #they represent the correct parameter in each material region
-            self.density = ngs.CoefficientFunction([densityDict[mat] for mat in fes.mesh.GetMaterials()])
-            self.youngsModulus = ngs.CoefficientFunction([youngsModulusDict[mat] for mat in fes.mesh.GetMaterials()])
-            self.poissonsRatio = ngs.CoefficientFunction([poissonsRatioDict[mat] for mat in fes.mesh.GetMaterials()])
+            #coefficient functions instead of the parameters, the value of each material region
+            [self.density, self.youngsModulus, self.poissonsRatio] = _MaterialCoefficientFunctions(materials, fes.mesh,
+                                                                                                   'KirchhoffMaterial')
 
         Em = self.youngsModulus
         nu = self.poissonsRatio
 
         if not self.useMaterials: #not available in case of materials!
-            lam = nu*Em / ((1 + nu) * (1 - 2*nu))
-            mu = Em / (2*(1 + nu))
+            [mu, lam] = _LameParameters(Em, nu)
             self.elasticityTensor = np.array([[lam + 2*mu, lam, lam, 0, 0, 0],
                                   [lam, lam + 2*mu, lam, 0, 0, 0],
                                   [lam, lam, lam + 2*mu, 0, 0, 0],
@@ -203,11 +206,7 @@ class _KirchhoffMaterial:
         Returns:
             return vector [mu, lam] of Lame parameters
         """
-        E = self.youngsModulus
-        nu = self.poissonsRatio
-        mu  = E / 2 / (1+nu) #Lame parameters
-        lam = E * nu / ((1+nu)*(1-2*nu))
-        return [mu, lam]
+        return _LameParameters(self.youngsModulus, self.poissonsRatio)
 
 
 @Deprecated('1.14.226', 2031, use='MaterialSolidBasic(density=..., youngsModulus=..., poissonsRatio=...), or {name: material} '
@@ -251,23 +250,30 @@ def _MaterialItem(material):
     return eii.MaterialSolidBasic(density=values['density'], youngsModulus=values['youngsModulus'],
                                   poissonsRatio=values['poissonsRatio'])
 
+def _NGsolveBoundaryNodes(mesh, boundaryNamesList):
+    """{name: set of node numbers} of the boundaries named in boundaryNamesList of the NGsolve mesh, the nodes of their
+    surface elements, 0-based"""
+    bcList = mesh.GetBoundaries()
+    boundaryNodes = {name: set() for name in boundaryNamesList}
+    for el in mesh.ngmesh.Elements2D():
+        if 0 < el.index <= len(bcList) and bcList[el.index - 1] in boundaryNodes:
+            for node in el.points:
+                boundaryNodes[bcList[el.index - 1]].add(node.nr - 1) #netgen point numbers are 1-based
+    return boundaryNodes
+
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _NGsolveMixin:
     """the import of meshes and matrices from NGsolve, and the computations with NGsolve; a part of FEMmodel, which holds the data"""
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    @Deprecated('1.14.396', 2031, use='GetNodeSet(boundaryName) after ImportMeshFromNGsolve, or CreateNGsolveBoundaryNodeSets',
+                name='FEMmodel.GetNodesOfNGsolveBoundary')
     def GetNodesOfNGsolveBoundary(self, mesh, boundaryName):
-        """internal function to get ngsolve mesh nodes of boundary with name boundaryName
+        """DEPRECATED: the node numbers of the boundary named boundaryName of the NGsolve mesh, as a list; the node sets of
+        ImportMeshFromNGsolve and CreateNGsolveBoundaryNodeSets hold them
         """
-        ngMesh = mesh.ngmesh
-        bcList = mesh.GetBoundaries()
-        boundaryNodes = set()  #use a set to avoid duplicates
-        for i, el in enumerate(ngMesh.Elements2D()):
-            if bcList[el.index - 1] == boundaryName:
-                for node in el.points:
-                    boundaryNodes.add(node.nr - 1)  #convert netgen point ID (1-based) to int;
-        return list(boundaryNodes)  #convert to list before returning
+        return list(_NGsolveBoundaryNodes(mesh, [boundaryName])[boundaryName])
 
     def CreateNGsolveBoundaryNodeSets(self, mesh, boundaryNamesList=None, warnNodeSets=True):
         """create node sets for given (or all) boundaries in NGsolve; node sets are added to existing node sets
@@ -283,25 +289,10 @@ class _NGsolveMixin:
         """
         nodeSets = []
         try:
-            ngMesh = mesh.ngmesh
-            bcList = mesh.GetBoundaries()
             if boundaryNamesList is None:
-                boundaryNamesList = []
-                for name in bcList:
-                    if name not in boundaryNamesList:
-                        boundaryNamesList.append(name)
-            
-            boundaryNodesDict = {}
-            for name in boundaryNamesList:
-                boundaryNodesDict[name] = set()
-    
-            for i, el in enumerate(ngMesh.Elements2D()):
-                if (el.index > 0 
-                    and (len(bcList) > (el.index-1) )
-                    and bcList[el.index - 1] in boundaryNamesList):
-                    for node in el.points:
-                        boundaryNodesDict[bcList[el.index - 1]].add(node.nr - 1)  #convert netgen point ID (1-based) to int;
-        
+                boundaryNamesList = list(dict.fromkeys(mesh.GetBoundaries()))
+            boundaryNodesDict = _NGsolveBoundaryNodes(mesh, boundaryNamesList)
+
             for name in boundaryNamesList:
                 nodeList = np.array(list(boundaryNodesDict[name]))
                 nNodesBC = len(nodeList)
@@ -364,9 +355,13 @@ class _NGsolveMixin:
         """
         import ngsolve as ngs
 
+        if kwargs: #they were ignored, also misspelled arguments (#4158)
+            DeprecatedArgument('kwargs', '1.14.396', 2031, use='the documented arguments (the others are ignored)',
+                               function='FEMmodel.ImportMeshFromNGsolve')
+
         if meshOrder < 1 or meshOrder > 2:
             raise ValueError('meshOrder must be 1 or 2')
-            
+
         if meshOrder == 2:
             mesh.ngmesh.SecondOrder()
 
@@ -390,40 +385,19 @@ class _NGsolveMixin:
                 raise ValueError('ImportMeshFromNGsolve: if arg "materials" is defined, then density, youngsModulus and poissonsRatio must be None')
         
         if useMaterials:
-            #convert into single dicts
-            densityDict = {}
-            youngsModulusDict = {}
-            poissonsRatioDict = {}
-            for mat in mesh.GetMaterials():
-                if mat not in materials:
-                    raise ValueError('ImportMeshFromNGsolve: mesh contains material "'+mat+'" which could not be found in arg materials')
-        
-            for key, value in materials.items():
-                value = _MaterialValues(value, 'ImportMeshFromNGsolve')
-                densityDict[key] = value['density']
-                youngsModulusDict[key] = value['youngsModulus']
-                poissonsRatioDict[key] = value['poissonsRatio']
-        
-            #at this point, instead of parameters, we have coefficient functions for the mechanical parameters
-            #they represent the correct parameter in each material region
-            density = ngs.CoefficientFunction([densityDict[mat] for mat in mesh.GetMaterials()])
-            youngsModulus = ngs.CoefficientFunction([youngsModulusDict[mat] for mat in mesh.GetMaterials()])
-            poissonsRatio = ngs.CoefficientFunction([poissonsRatioDict[mat] for mat in mesh.GetMaterials()])
-        
-        #create finite element spaces for mass matrix and stiffness matrix    
+            #coefficient functions instead of the parameters, the value of each material region
+            [density, youngsModulus, poissonsRatio] = _MaterialCoefficientFunctions(materials, mesh, 'ImportMeshFromNGsolve')
+
+        #create finite element spaces for mass matrix and stiffness matrix
         u = fes.TrialFunction()
         v = fes.TestFunction()
         bfK = ngs.BilinearForm(fes)
         bfM = ngs.BilinearForm(fes)
 
-        def StressFromStrain(eps, mu, lam):
-            return 2*mu*eps + lam*ngs.Trace(eps) * ngs.Id(eps.dims[0])
-
-        mu  = youngsModulus / 2 / (1+poissonsRatio) #Lame parameters
-        lam = youngsModulus * poissonsRatio / ((1+poissonsRatio)*(1-2*poissonsRatio))
+        [mu, lam] = _LameParameters(youngsModulus, poissonsRatio)
 
         #setup (linear) mechanical FE-space
-        bfK += ngs.InnerProduct(StressFromStrain(ngs.Sym(ngs.Grad(u)),mu,lam), ngs.Sym(ngs.Grad(v)))*ngs.dx
+        bfK += ngs.InnerProduct(_Strain2Stress(ngs.Sym(ngs.Grad(u)),mu,lam), ngs.Sym(ngs.Grad(v)))*ngs.dx
         bfM += density*u*v * ngs.dx
 
         with ngs.TaskManager():
@@ -560,17 +534,12 @@ class _NGsolveMixin:
         """the post processing modes of ComputePostProcessingModes with backend='ngsolve': the strains or stresses of
         each mode set into the nodal space of fes by NGsolve; material None or 0 for strains"""
         import ngsolve as ngs
-        #++++++++++++++++++++++++++++++++++++
-        #special ngsolve functions which are put into expression trees:
-        def Strain2Stress(eps, mu, lam):
-            return 2*mu*eps + lam*ngs.Trace(eps) * ngs.Id(eps.dims[0])
-
         def Strain2Strain(eps, mu, lam):
             return eps
-        #++++++++++++++++++++++++++++++++++++
+
         if str(outputVariableType) == 'OutputVariableType.StressLocal':
             computeStrains = False
-            StressFunction = Strain2Stress
+            StressFunction = _Strain2Stress
         elif str(outputVariableType) == 'OutputVariableType.StrainLocal':
             computeStrains = True
             StressFunction = Strain2Strain
@@ -728,9 +697,6 @@ class _NGsolveMixin:
         
         if meshOrder < 1 or meshOrder > 2:
             raise ValueError('meshOrder must be 1 or 2')
-            
-        if meshOrder == 2:
-            mesh.ngmesh.SecondOrder()
 
         if material is not None:
             if density is not None or youngsModulus is not None or poissonsRatio is not None:
@@ -742,39 +708,34 @@ class _NGsolveMixin:
         elif density is None or youngsModulus is None or poissonsRatio is None:
             raise ValueError('CreateNonlinearFEMObjectGenericODE2NGsolve: give material, or density, youngsModulus and poissonsRatio')
 
-        nu = poissonsRatio
-        mu  = youngsModulus / 2 / (1+nu)
-        lam = youngsModulus * nu / ((1+nu)*(1-2*nu))
-        
+        from .FEMcore import FEMmodel #FEMcore imports this file
+        fem = FEMmodel()
+        #the nodes, the mass matrix and the surface; with meshOrder=2 it makes the mesh second order, once: a second
+        #SecondOrder() adds nodes that no element uses (#4158)
+        fem.ImportMeshFromNGsolve(mesh, density=density,
+                                  youngsModulus=youngsModulus, poissonsRatio=poissonsRatio,
+                                  meshOrder=meshOrder)
+
+        [mu, lam] = _LameParameters(youngsModulus, poissonsRatio)
+
         #compute Green-Lagrange (nonlinear) strain tensor from displacement field
         def GLstrain(u):
             return ngs.Sym(ngs.Grad(u)) + 0.5*(ngs.Grad(u).trans * ngs.Grad(u))
-        
-        #compute 2nd PK-stress from strain
-        def Strain2Stress(eps, mu, lam):
-            return 2*mu*eps + lam*ngs.Trace(eps) * ngs.Id(eps.dims[0])
-        
-        #deformation energy acc. to St. Venant-Kirchhoff material
+
+        #deformation energy acc. to St. Venant-Kirchhoff material, with the 2nd PK-stress of the strain
         def DeformationEnergy (GLstrain, mu, lam):
-            return 0.5*ngs.Trace(Strain2Stress(GLstrain,mu,lam).trans*GLstrain)
-        
+            return 0.5*ngs.Trace(_Strain2Stress(GLstrain,mu,lam).trans*GLstrain)
+
         #do not add boundary conditions here, otherwise stiffness matrix cannot be exported!
         fes = ngs.NodalFESpace(mesh, order=meshOrder)**3
         uu = fes.TrialFunction()
-    
+
         a = ngs.BilinearForm(fes)
         a += ngs.Variation(DeformationEnergy(GLstrain(uu), mu, lam).Compile()*ngs.dx)
-        
+
         #define grid function to work with in nonlinear solver:
         u = ngs.GridFunction(fes)
         u.vec[:] = 0
-            
-        from .FEMcore import FEMmodel #FEMcore imports this file
-        fem = FEMmodel()
-        #this is mainly needed for triangleMesh, but also creates the linearized matrices, but ok:
-        fem.ImportMeshFromNGsolve(mesh, density=density, 
-                                  youngsModulus=youngsModulus, poissonsRatio=poissonsRatio, 
-                                  meshOrder=meshOrder)
 
         #create nodes:
         femNodes = fem.GetNodePositionsAsArray()

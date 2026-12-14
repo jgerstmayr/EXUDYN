@@ -282,6 +282,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `KirchhoffMaterial(materials=..., fes=fes)` of the regions of an NGsolve mesh is `{name: material}` or no material,
   the materials that `ImportMeshFromNGsolve` stores per region. It warns, and each `KirchhoffMaterial()` is counted in
   `exudyn.diagnostics.deprecation`.
+- **`ImportMeshFromNGsolve` warns on keyword arguments it does not know** (#4158, removed in 2031): it ignored them,
+  also a misspelled `meshorder=2`; they are deprecated, warn and are counted as
+  `library.FEMmodel.ImportMeshFromNGsolve.kwargs`. `FEMmodel.GetNodesOfNGsolveBoundary(mesh, name)` is deprecated
+  (removed in 2031): the node sets of the boundaries, `GetNodeSet(name)` after `ImportMeshFromNGsolve` or
+  `CreateNGsolveBoundaryNodeSets`, hold its nodes. `CreateNonlinearFEMObjectGenericODE2NGsolve` with `meshOrder=2`
+  works: it made the mesh second order twice, which added nodes that no element uses, and the force failed at the
+  first evaluation.
 - **`ComputeHurtyCraigBamptonModes` without `computationMode` warns** (#4059): the default `computationMode=None`
   computes RBE2 interfaces as before and warns (`FEM.interfacesDefaultRBE2`, once per call) where an interface has no
   `'type'` of its own, as RBE2 makes each interface rigid and stiffens a free body or a body in soft seats, where RBE3
