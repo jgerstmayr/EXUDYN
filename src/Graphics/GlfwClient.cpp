@@ -39,9 +39,6 @@
 
 using namespace std::string_literals; // enables s-suffix for std::string literals
 
-//if this flag is set, the GLFW thread will be detached (which may be advantageous if stoprenderer is not called); otherwise it is a joinable thread
-#define detachGLFWthread 
-
 #include <ostream>
 #include <array>
 #include <vector>
@@ -105,6 +102,7 @@ RenderViewList GlfwRenderer::renderViews; //!< link to GLFWwindow, RenderState a
 RenderStateMachine GlfwRenderer::stateMachine;
 RendererThread GlfwRenderer::rendererThread;
 Index GlfwRenderer::verboseRenderer = 0;         //0=False, 1=True (main output), 2=more info, 3=debug
+bool GlfwRenderer::hiddenWindows = false;
 std::atomic_flag GlfwRenderer::renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice); initialized with clear state
 std::atomic_flag GlfwRenderer::showMessageSemaphore = ATOMIC_FLAG_INIT;   //!< semaphore for ShowMessage
 
@@ -1357,7 +1355,7 @@ void GlfwRenderer::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, I
 
 //! start renderer
 //! called from main Python thread
-bool GlfwRenderer::StartRenderer(Index verbose)
+bool GlfwRenderer::StartRenderer(Index verbose, bool hidden)
 {
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//initializat and detect running renderer
@@ -1400,6 +1398,7 @@ bool GlfwRenderer::StartRenderer(Index verbose)
 		basicVisualizationSystemContainer->StopSimulation(false);		//reset flag if set from earlier simulations; the SC and all mbs stop flags are set true only at exit of renderer, therefore must be reset when restarting!
 
 		rendererError = 0; 
+		hiddenWindows = hidden; //read by the render thread when it creates a window
 
 		if (rendererThread.joinable()) //thread is still running from previous call ...
 		{
@@ -1605,14 +1604,17 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 	KeepXErrorHandler keepXErrorHandler; //(#3772)
 	//NOTE: view 0 may only be called from InitCreateWindow!!!
 
+	//window hints stay set for the next window, so these are set for every window
+	int multiSamples = 0; //no multisampling
 #ifndef __EXUDYN__APPLE__
-	if (visSettings->openGL.multiSampling >= 2 || visSettings->openGL.multiSampling <= 4 || visSettings->openGL.multiSampling == 8 || visSettings->openGL.multiSampling == 16) //only 4 is possible right now ... otherwise no multisampling
+	const Index multiSampling = visSettings->openGL.multiSampling;
+	if ((multiSampling >= 2 && multiSampling <= 4) || multiSampling == 8 || multiSampling == 16) //the values the setting allows; otherwise no multisampling
 	{
-		glfwWindowHint(GLFW_SAMPLES, (int)visSettings->openGL.multiSampling); //multisampling=4, means 4 times larger buffers! but leads to smoother graphics
-		glEnable(GL_MULTISAMPLE); //usually activated by default, but better to have it anyway
-		if (verboseRenderer) { PrintDelayed("enable GL_MULTISAMPLE"); }
+		multiSamples = (int)multiSampling; //multisampling=4, means 4 times larger buffers! but leads to smoother graphics
 	}
 #endif
+	glfwWindowHint(GLFW_SAMPLES, multiSamples);
+	glfwWindowHint(GLFW_VISIBLE, hiddenWindows ? GLFW_FALSE : GLFW_TRUE);
 
 	if (GetSettingsView(viewID, *visSettings).window.alwaysOnTop)
 	{
@@ -1672,8 +1674,11 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 	float xWindowScale = 1;
 	float yWindowScale = 1;
 #if GLFW_CONTENT_SCALE_AVAILABLE
-	glfwGetWindowContentScale(window, &xWindowScale, &yWindowScale);
-	if (verboseRenderer) { PrintDelayed("display scaling of the system (glfwGetWindowContentScale) = " + EXUstd::ToString(xWindowScale) + ", " + EXUstd::ToString(yWindowScale)); }
+	if (!hiddenWindows) //a hidden window is on no display: its images do not depend on the display scaling of the system
+	{
+		glfwGetWindowContentScale(window, &xWindowScale, &yWindowScale);
+		if (verboseRenderer) { PrintDelayed("display scaling of the system (glfwGetWindowContentScale) = " + EXUstd::ToString(xWindowScale) + ", " + EXUstd::ToString(yWindowScale)); }
+	}
 #endif
 	SetContentScaling(viewID, xWindowScale, yWindowScale, false); //must be done before initialization of fonts; no message, which would hide the help hint (#3771)
 
@@ -1707,6 +1712,11 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 	//Needed here (otherwise no overlay text ...):
 	glfwMakeContextCurrent(window); //seems to be required to activate content upon window creation ...?
 	if (verboseRenderer) { PrintDelayed("glfwMakeContextCurrent(...) successful"); }
+	if (multiSamples != 0)
+	{
+		glEnable(GL_MULTISAMPLE); //usually activated by default, but better to have it anyway; needs the context of the window
+		if (verboseRenderer) { PrintDelayed("enable GL_MULTISAMPLE"); }
+	}
 
 	//+++++++++++++++++
 	//initialization of important global OpenGL parameters once every view:
@@ -1731,10 +1741,9 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 //! Stops and removes a viewID=1,2, ...; MAY BE CALLED FROM ANY THREAD
 void GlfwRenderer::CloseViewWindow(Index viewID)
 {
-	//close only if 
 	if (renderViews.GetWindow(viewID, false))
 	{
-		stopRenderer = true;
+		if (viewID == mainViewID) { stopRenderer = true; } //the window of another view is destroyed by the render loop, which goes on (#4169)
 		glfwSetWindowShouldClose(renderViews.GetWindow(viewID, false), GL_TRUE); //causes window to be closed
 	}
 	if (renderViews.IsEnabledView(viewID))
@@ -1848,17 +1857,20 @@ void GlfwRenderer::InitCreateWindow()
 
 		//+++++++++++++++++++++++++++++++++
 		//depending on flags, do some changes to window
-		if (GetSettingsView(viewID, *visSettings).window.showWindow)
+		if (!hiddenWindows) //iconify and maximize would show a hidden window
 		{
-			glfwShowWindow(window); //show the window when created ... should by anyway done, but did not work in Spyder so far
-		}
-		else
-		{
-			glfwIconifyWindow(window); //iconify window
-		}
-		if (GetSettingsView(viewID, *visSettings).window.maximize)
-		{
-			glfwMaximizeWindow(window);
+			if (GetSettingsView(viewID, *visSettings).window.showWindow)
+			{
+				glfwShowWindow(window); //show the window when created ... should by anyway done, but did not work in Spyder so far
+			}
+			else
+			{
+				glfwIconifyWindow(window); //iconify window
+			}
+			if (GetSettingsView(viewID, *visSettings).window.maximize)
+			{
+				glfwMaximizeWindow(window);
+			}
 		}
 
 		//+++++++++++++++++++++++++++++++++
@@ -2037,6 +2049,16 @@ void GlfwRenderer::FinishRunLoop()
 
 	if (renderViews.HasValidWindows())
 	{
+		//the GL names of the fonts, the sphere lists and the scene textures belong to the context the views share, which
+		//is gone with the windows: deleted while it is current (#4171)
+		GLFWwindow* mainWindow = renderViews.GetWindow(mainViewID, false);
+		if (mainWindow != nullptr)
+		{
+			glfwMakeContextCurrent(mainWindow);
+			DeleteFonts();
+			DeleteGLlists();
+			DeleteSceneTextures();
+		}
 		//! first close sub-views
 		for (Index viewID = 1; viewID < renderViews.NumberOfViews(); viewID++)
 		{
@@ -2061,8 +2083,7 @@ void GlfwRenderer::FinishRunLoop()
 	SetActivationPolicy(activationPolicyAccessory); //gives the activation back to the previous app (Spyder)
 #endif
 
-	DeleteFonts();
-	DeleteSceneTextures();
+	sceneTextures.clear(); //uploaded again by the next renderer, also where no context was left to delete them in
 	if (verboseRenderer) { outputBuffer.WriteVisualization("  ... renderer loop finished\n"); }
 }
 

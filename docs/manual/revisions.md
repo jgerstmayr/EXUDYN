@@ -1042,6 +1042,15 @@ The development versions after 1.14.6, which lead to 1.15.
 - **A script that ends with the render window open ends with the exit code of Python** (#4094): 0 at its end, 1 for an
   uncaught error, the code of `sys.exit`; the render thread, still to be joined without `SC.renderer.Stop()`, aborted
   the process at its exit (exit code 0xC0000409 on Windows, 127 in a bash), so a batch run or a CI job saw a failure.
+- **`renderer.DisableView(viewID)` closes only the window of its view** (#4169): closing the window of a view 1-3
+  stopped the whole renderer, as closing the main window does. `openGL.multiSampling` passes to the window only the
+  values it allows, 2, 3, 4, 8 and 16, and switches multisampling on in the context of the window (#4170); the renderer
+  deletes its fonts and display lists while its windows still exist, so that a renderer started again in the same
+  process begins clean (#4171).
+- **Render windows that are never shown** (#4177): `exudyn.special.userInterface.hiddenRenderWindow = True` starts the
+  OpenGL renderer with hidden windows, which draw as visible ones do; `SC.renderer.RedrawAndGetImage()` reads their
+  images, without the display scaling of the system. Such a renderer also starts under
+  `EXUDYN_SUPPRESS_UI_WINDOW_OPEN`; it is for image tests of the OpenGL renderer, as `test_rendererImages.py` does.
 - **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
   center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene.
 - **The `zoom` of `renderer.SetModelView` is half the visible height** (#4132), as the renderers have always drawn

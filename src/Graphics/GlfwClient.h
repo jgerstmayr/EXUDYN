@@ -280,6 +280,7 @@ private:
 	static RendererThread rendererThread;	//!< the render thread of the multi-threaded renderer
 	static Index rendererError;			//!< 0 ... no error, 1 ... glfwInit() failed, 2 ... glfwCreateWindow failed, 3 ... other error
 	static Index verboseRenderer;        //!< initialized in StartRenderer(bool verbose): output helpful information
+	static bool hiddenWindows;           //!< set by StartRenderer: the windows of all views are created hidden and never shown, e.g. for image tests
 	//static Index firstRun; //zoom all in first run
 	static std::atomic_flag renderFunctionRunning;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
 	static std::atomic_flag showMessageSemaphore;   //!< semaphore to prevent calling ShowMessage twice
@@ -287,7 +288,6 @@ private:
 
 	//+++++++++++++++++++++++++++++++++++++++++
 	static BitmapFont bitmapFont;				//!< bitmap font for regular texts and for textured fonts, initialized upon start of renderer
-	static float fontScale;						//!< monitor scaling factor from windows, to scale fonts
 
 	//+++ for textures with glLists +++:
     static bool depthMask;                      //!< used for font drawing; current state of depth mask
@@ -380,7 +380,8 @@ public:
 	//! Initializes and starts the Renderer in a separate thread;
 	//  Returns false, if problems with glfw library or windows creation, otherwise true; 
 	//  @todo test with apple and linux
-	static bool StartRenderer(Index verbose = 0);
+	//  hidden: the windows are created hidden and never shown; they draw, and their images are read back
+	static bool StartRenderer(Index verbose = 0, bool hidden = false);
 
 	//! stop the renderer engine and its thread; @todo StopRenderer currently also stops also main thread (python)
 	static void StopRenderer();
@@ -388,7 +389,7 @@ public:
 	//! Opens window for additional viewID=1,2, ...; write window into renderViews[viewID]; return false in case of error
 	static bool CreateViewWindow(Index viewID);
 
-	//! Close window for viewID=1,2, ...
+	//! Close the window of viewID; only closing the window of the main view stops the renderer
 	static void CloseViewWindow(Index viewID);
 
 
@@ -744,6 +745,8 @@ private: //to be called internally only!
 
 	//! initialize some GLlists, e.g., for spheres
 	static void InitGLlists();
+	//! delete the GLlists of InitGLlists; the context of the views must be current
+	static void DeleteGLlists();
 
 	//! draw a 0-terminated text string with fontSize, including monitor scaling factor; (for line-characters: size=1: height=1; width=0.5 for one character; distance = 0.25)
 	//! switches to strings drawn by textures (default) or lines
@@ -764,7 +767,7 @@ private: //to be called internally only!
 	//draw string with GLlists, previously created by CreateTexturedQuadsLists
 	static void DrawStringWithGLlistTextures(const Float3& p, float fontSizeScaled, GLuint listBase, GLubyte *string, guint stringLen, GLuint listOffset);
 
-	//! OpenGL testing functions for destructor
+	//! delete the textures and GLlists of the fonts; the context of the views must be current
 	static void DeleteFonts();
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

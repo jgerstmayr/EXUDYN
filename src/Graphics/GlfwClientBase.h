@@ -199,7 +199,6 @@ inline void DrawImageRGBA(const ResizableArray<unsigned char>& pixelsRGBA, Index
 	if (imageWidth != lastWidth || imageHeight != lastHeight ||
 		textureID == 0)
 	{
-		//if (rendererDebug) { std::cout << "create texture" << "\n"; }
 		lastWidth = imageWidth;
 		lastHeight = imageHeight;
 
