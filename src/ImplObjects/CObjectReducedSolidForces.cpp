@@ -106,6 +106,9 @@ void CObjectReducedSolidForces::ReducedForces(const Vector& q, Vector& force, Re
 	ElementVector u, v, forces;
 	ElementMatrix K, unusedV;
 	std::vector<Real> KPsi; //K_e Psi_e, 3 nodes x m
+	//raw pointers in the inner loops: the range checks of the vectors and matrices cost more than the products (#4202)
+	const Real* qData = q.GetDataPointer();
+	Real* forceData = force.GetDataPointer();
 	for (Index e = 0; e < NumberOfElements(); e++)
 	{
 		const ElementLayout& layout = elementLayout[e];
@@ -119,7 +122,7 @@ void CObjectReducedSolidForces::ReducedForces(const Vector& q, Vector& force, Re
 		for (Index r = 0; r < n; r++)
 		{
 			Real value = 0.;
-			for (Index j = 0; j < m; j++) { value += psi[(size_t)r * m + j] * q[j]; }
+			for (Index j = 0; j < m; j++) { value += psi[(size_t)r * m + j] * qData[j]; }
 			u[r] = value;
 		}
 		Solids::ElementForces(material, layout.nodes, layout.points, &gradients[layout.gradient], &weights[layout.point], noMass, false, false,
@@ -127,27 +130,33 @@ void CObjectReducedSolidForces::ReducedForces(const Vector& q, Vector& force, Re
 		for (Index r = 0; r < n; r++)
 		{
 			const Real f = w * forces[r];
-			for (Index j = 0; j < m; j++) { force[j] += psi[(size_t)r * m + j] * f; }
+			for (Index j = 0; j < m; j++) { forceData[j] += psi[(size_t)r * m + j] * f; }
 		}
 		if (jacobian)
 		{
 			KPsi.assign((size_t)n * m, 0.);
+			Real* KPsiData = KPsi.data();
 			for (Index r = 0; r < n; r++)
 			{
+				Real* KPsiRow = &KPsiData[(size_t)r * m];
 				for (Index c = 0; c < n; c++)
 				{
 					const Real k = K(r, c);
 					if (k == 0.) { continue; }
-					for (Index j = 0; j < m; j++) { KPsi[(size_t)r * m + j] += k * psi[(size_t)c * m + j]; }
+					const Real* psiRow = &psi[(size_t)c * m];
+					for (Index j = 0; j < m; j++) { KPsiRow[j] += k * psiRow[j]; }
 				}
 			}
+			Real* J = jacobian->GetDataPointer(); //row-major, m x m
 			for (Index r = 0; r < n; r++)
 			{
+				const Real* KPsiRow = &KPsiData[(size_t)r * m];
 				for (Index i = 0; i < m; i++)
 				{
 					const Real p = w * psi[(size_t)r * m + i];
 					if (p == 0.) { continue; }
-					for (Index j = 0; j < m; j++) { (*jacobian)(i, j) += p * KPsi[(size_t)r * m + j]; }
+					Real* JRow = &J[(size_t)i * m];
+					for (Index j = 0; j < m; j++) { JRow[j] += p * KPsiRow[j]; }
 				}
 			}
 		}

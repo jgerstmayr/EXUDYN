@@ -434,10 +434,12 @@ a geometrically nonlinear body* and *The hyper-reduced elastic force* of the man
 
 **What is open:**
 
-- **A cheaper tangent of the item.** Its Jacobian $\sum_e\xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$
-  costs 12 to 150 µs per sampled element, 10 to 40 times its force, and is the cost of a Newton step: the projection
-  without the dense $\mathbf{K}_e$ (from the gradients of the integration points), a parallel loop over the sampled
-  elements (the item loops serially, the system parallelizes over objects), or fewer Jacobian updates.
+- **A cheaper tangent of the item.** Its Jacobian costs 16 to 32 µs per sampled element ($m$ = 38 to 71), almost all
+  of it the projection $\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$, and 8 to 30 percent of a
+  dynamic run with the modified Newton (measured, [reducedNonlinear.md](../internals/reducedNonlinear.md) section 5).
+  What is left: the upper triangle only (the tangent is symmetric; a third of the products of the projection, results at
+  round-off), a blocked product (summation order per platform). Neither the projection from the integration points
+  (the same $nm^2$) nor a parallel loop (nested in the loop of the system over the objects) pays.
 - **The snapshots of averaging interfaces.** `ComputeNonlinearSnapshots` moves every interface as a rigid surface
   (RBE2); an RBE3 or FlexibleIE interface would be moved by a joint on `MarkerSuperElementRigid` in BestFit with a
   prescribed offset, which is not built.
