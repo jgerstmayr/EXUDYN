@@ -675,8 +675,9 @@ The development versions after 1.14.6, which lead to 1.15.
   application with the entries of the reduced linear stiffness, in blocks of elements under a memory limit, stored in
   `fem.hyperReduction`; `MeshEvaluator.ProjectedElementForces` takes the sampled elements (`elementNumbers`), and
   `ComputeReducedSVKTensors` gives the exact cubic force of St. Venant-Kirchhoff material as the reference. A
-  cantilever at large deflection with 23 of its 60 elements is as accurate as with all, statically and in free vibration
-  against `ObjectSolidFEM` ([femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py)).
+  cantilever at large deflection with 23 of its 60 elements is as accurate as with all, statically
+  ([femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py)) and in free vibration
+  against `ObjectSolidFEM` ([femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py)).
 - **`ObjectReducedSolidForces`, the hyper-reduced elastic force in a system** ({ref}`sec-theory-cms-hyperreduction`,
   #4104): the new item evaluates the sampled elements of `fem.hyperReduction` with their weights in C++ on the modal
   coordinates of `ObjectFFRFreducedOrder`, the whole elastic force with its analytic Jacobian and the strain energy,

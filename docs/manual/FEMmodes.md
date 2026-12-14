@@ -1036,8 +1036,7 @@ on the basis and the tolerance rather than on the mesh. In
 [femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py) the cantilever with four modes
 and three modal derivatives is trained on four tip loads: 23 of its 60 elements are sampled at the tolerance $10^{-3}$;
 the static tip displacement under two loads apart from the training is within 3 percent of the full mesh, as with the
-force of all elements, and the free vibration through a `forceUserFunction` of `ObjectFFRFreducedOrder` (with
-`stiffnessMatrixReduced` zero) within 2.5 percent of `ObjectSolidFEM`. On a mesh of 480 elements with 22 modes, 100
+force of all elements. On a mesh of 480 elements with 22 modes, 100
 elements are sampled at $10^{-3}$ and 158 at $10^{-4}$, the tip within $10^{-3}$ of the mesh, the linear frequencies
 within $8.5\cdot10^{-4}$ and $3\cdot10^{-4}$.
 
@@ -1052,7 +1051,8 @@ of `CreateFFRFReducedOrderObject` take the rotation of the best fit of the inter
 from the linear reduced stiffness. Geometric and parametric stiffening are not combined with it: the sampled force
 contains them. In [femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py) the item
 gives the force of the Python evaluation to round-off and the free vibration of the cantilever within 2.5 percent of
-`ObjectSolidFEM` at a tenth of its CPU time; in
+`ObjectSolidFEM` at a tenth of its CPU time, as the Python evaluation does through a `forceUserFunction` of
+`ObjectFFRFreducedOrder`; in
 [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py) the spin-up beam with 55 of 60 elements
 sampled follows the full mesh within 0.5 percent, as the reduced body with geometric stiffening does. In
 [ffrfHyperReducedLinkTest.py](../../python/TestModels/ffrf/ffrfHyperReducedLinkTest.py) a link between two joints,

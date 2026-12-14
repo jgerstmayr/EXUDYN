@@ -10,10 +10,10 @@
 #           degrees in the y-z plane, and along z with an axial load): the sampled force against the full force
 #           projected on the basis (Galerkin) and the static tip displacement against the full mesh, the sampled elements
 #           fewer with a larger tolerance, the training streamed in blocks against one block, the linear frequencies of
-#           the sampled model, the exact cubic force of the reduced SVK tensors against the Galerkin force; the free
-#           vibration released from the static deflection of 0.35 at 30 degrees, the reduced body as
-#           ObjectFFRFreducedOrder with the sampled force in a forceUserFunction against ObjectSolidFEM. The result is
-#           the number of failed checks plus the errors of the tip and the number of sampled elements divided by 1000.
+#           the sampled model, the exact cubic force of the reduced SVK tensors against the Galerkin force; the
+#           hyper-reduction stored with the FEMmodel and cleared by a new basis. The sampled force in a system, its free
+#           vibration against ObjectSolidFEM, is tested in femReducedSolidForcesTest.py. The result is the number of
+#           failed checks plus the error of the tip and the number of sampled elements divided by 1000.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -27,7 +27,7 @@ import exudyn as exu
 import exudyn.cMath as cMath
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.FEM import FEMmodel, HCBstaticModeSelection
-from exudyn.FEM.nonlinear import MeshEvaluator, CreateSolidFEM
+from exudyn.FEM.nonlinear import MeshEvaluator
 import numpy as np
 from scipy.linalg import eigh
 from scipy.sparse.linalg import splu
@@ -172,63 +172,7 @@ Check(np.array_equal(copy.hyperReduction['elementNumbers'], ecsw['elementNumbers
 copy.modeBasis = dict(copy.modeBasis)
 Check(copy.hyperReduction == {}, 'hyperReduction cleared by a new basis')
 
-#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the free vibration released from the static deflection at 30 degrees: ObjectSolidFEM against the reduced body with
-#the sampled force in a forceUserFunction, its frame held
-def Settings():
-    settings = exu.SimulationSettings()
-    settings.solution.file.write = False
-    settings.timeIntegration.endTime = 0.3 #half a period of the lowest mode
-    settings.timeIntegration.numberOfSteps = 30
-    settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8 #the modal derivatives are stiff
-    settings.timeIntegration.newton.relativeTolerance = 1e-8
-    settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-    return settings
-
-SC = exu.SystemContainer()
-mbs = SC.AddSystem()
-[oSolid, nodes] = CreateSolidFEM(mbs, fem, material)
-mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
-for node in root:
-    for k in range(3):
-        mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[node], coordinate=k))]))
-mbs.Assemble()
-mbs.systemData.SetODE2Coordinates(fullStates[0], configuration=exu.ConfigurationType.Initial) #the mesh nodes are the first nodes
-tipsFull = [] #the tip displacement at each step
-def PostStepFull(mbs, t):
-    tipsFull.append(TipDisplacement(mbs.systemData.GetODE2Coordinates()))
-    return True
-mbs.SetPostStepUserFunction(PostStepFull)
-mbs.SolveDynamic(Settings())
-
-reduced = exu.SystemContainer()
-mbsReduced = reduced.AddSystem()
-body = mbsReduced.CreateFFRFReducedOrderObject(name=None, femInterface=fem, rigidBodyNodeType=exu.NodeType.RotationRxyz)['FFRFReducedOrderObjectDict']
-mbsReduced.SetObjectParameter(body['oFFRFreducedOrder'], 'stiffnessMatrixReduced', np.zeros((m, m))) #the sampled force is the whole elastic force
-def UFforce(mbs, t, itemNumber, q, q_t):
-    f = np.zeros(len(q))
-    f[6:] = -Force(np.array(q[6:]))
-    return f
-mbsReduced.SetObjectParameter(body['oFFRFreducedOrder'], 'forceUserFunction', UFforce)
-mGround = mbsReduced.AddMarker(MarkerNodeCoordinate(nodeNumber=mbsReduced.AddNode(NodePointGround()), coordinate=0))
-for k in range(6):
-    mbsReduced.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbsReduced.AddMarker(MarkerNodeCoordinate(nodeNumber=body['nRigidBody'], coordinate=k))]))
-mbsReduced.SetNodeParameter(body['nGenericODE2'], 'initialCoordinates', StaticReduced(Force, Tangent, validation[0]))
-mbsReduced.Assemble()
-tipsReduced = []
-def PostStepReduced(mbs, t):
-    tipsReduced.append(TipDisplacement(Psi @ mbs.GetNodeOutput(body['nGenericODE2'], exu.OutputVariableType.Coordinates)))
-    return True
-mbsReduced.SetPostStepUserFunction(PostStepReduced)
-mbsReduced.SolveDynamic(Settings())
-(tipsFull, tipsReduced) = (np.array(tipsFull), np.array(tipsReduced))
-vibrationError = np.max(np.abs(tipsReduced - tipsFull))/np.max(np.abs(tipsFull))
-exu.Print('femHyperReducedForceTest: the free vibration, the tip at the end', tipsFull[-1], 'full,', tipsReduced[-1],
-          'reduced; error', vibrationError)
-Check(len(tipsFull) == 31 and len(tipsReduced) == 31 and tipsFull[-1][1] < -0.25 and vibrationError < 5e-2,
-      'the free vibration of the reduced body against ObjectSolidFEM: ' + str(vibrationError))
-
-result = failed + max(errorsSampled) + vibrationError + nElements/1000
+result = failed + max(errorsSampled) + nElements/1000
 exu.Print('solution of femHyperReducedForceTest=', result)
 exu.sys['testResult'] = result
-exu.sys['testTolerance'] = 1e-8 #Newton's method of the static states and of the time integration
+exu.sys['testTolerance'] = 1e-8 #Newton's method of the static states
