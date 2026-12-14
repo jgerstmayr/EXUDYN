@@ -2,10 +2,14 @@
   "number": 4182,
   "title": "Overlays: OverlayBuilder and OverlayGraphics for the static overlay, scopes, controls and the icon bar",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "All overlays built on the CPU in pixel coordinates per view and frame and drawn by every backend; GetGraphicsDataStatic, AddRuler and ItemColorBarData moved out of Raytracing.cpp. docs/dev/design/rendererRefactoring.md section 4.3. Plan step revision1.15 step RG27.6.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-14 16:02",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The overlays of the render window (scopes, controls, icon bar) are one list of pixel primitives, OverlayGraphics, drawn by one DrawOverlay of the renderer; the static overlay and the sensor traces are built by OverlayBuilder, moved out of Raytracing.cpp; no visible change",
+  "resolvedInVersion": "1.14.421"
 }

@@ -21,6 +21,7 @@
 #include "Graphics/VisualizationPrimitives.h"
 #include "Graphics/TextureStore.h"
 #include "Graphics/ScopePlot.h"
+#include "Graphics/OverlayBuilder.h"
 
 #include "Graphics/GlfwClientBitmapText.h"
 #include "Graphics/characterBitmap.h"
@@ -393,8 +394,8 @@ public:
 	void CopyVisSettings2RTS(Index viewID);
 
 	//! the primitives of the scopes (#3237) or of the buttons, sliders and labels (#4127), in pixels of the window, drawn
-	//! into the image
-	void DrawPixelGraphics(const ScopePlot::Graphics& pixelGraphics, Index width, Index height, RTfloat nearPlaneZ);
+	//! into the image; the images of the icon bar are left out
+	void DrawPixelGraphics(const OverlayGraphics& pixelGraphics, Index width, Index height, RTfloat nearPlaneZ);
 
 	//! print delayed via safe communication with main thread
 	void PrintDelayed(const STDstring& str, bool lineFeed = true, bool flush = false)
@@ -425,12 +426,6 @@ public:
 	//! either draw into existing GlfwClient window or store image in VisualizationSystemContainer
 	void SoftwareRenderer(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainerInit, 
 		const ViewInput& input, const SelectionState& selection, bool storeImage=false, bool isCalledFromMainThread=false);
-
-	//! the sensor traces of visualizationSettings.sensors.traces as lines - position trace, vectors and triads -, global,
-	//! each with the itemID of the sensor that drew it; the OpenGL renderer, the raytracer and GetGraphicsData use the same lines (#2877, #4142)
-	//! viewID >= 0: none if the system of the traces is hidden in that view (#3442)
-	static void SensorTraceLines(VisualizationSystemContainerBase* visualizationSystemContainer, const VisualizationSettings& visSettings,
-		ResizableArray<GLLine>& lines, Index viewID = -1);
 
 
 };

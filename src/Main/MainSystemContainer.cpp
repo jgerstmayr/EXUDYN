@@ -751,7 +751,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 	}
 	//the sensor traces, which the renderers add to the lines of the main view (#4142)
 	ResizableArray<GLLine> traceLines;
-	Raytracer::SensorTraceLines(&VSC, VSC.GetVisualizationSettings(), traceLines, 0);
+	OverlayBuilder::SensorTraceLines(&VSC, VSC.GetVisualizationSettings(), traceLines, 0);
 	nLines += traceLines.NumberOfItems();
 	for (Index i = 0; i < list.NumberOfItems(); i++)
 	{

@@ -1520,6 +1520,10 @@ generator of the key bindings pages compares the table with the documented bindi
 shows the nodes when it shows their numbers, as the other five keys of this kind do, and the status messages of the
 item numbers are uniform.
 
+**The overlays of the render window are one kind of drawing** (#4182): the scopes, the buttons, sliders and labels and
+the icon bar are built as the same list of pixel primitives and drawn by one function of the renderer; the static
+overlay and the sensor traces are built in a file of their own. Nothing visible changes.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

@@ -157,16 +157,6 @@ inline float TransformVertexZ_CM(const Float3& in, const Matrix4DF& modelViewMat
 	return modelview[2] * in[0] + modelview[6] * in[1] + modelview[10] * in[2] + modelview[14];
 }
 
-//! write static overlay text and objects for render view
-//! this is used in GlfwClient and in Raytracer and does not need GLFWClient
-//! zOffset is added in GlfwClient such that it is put on top!
-void GetGraphicsDataStatic(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainer,
-	GraphicsData& graphicsData, const ViewInput& input, const SelectionState& selection, bool flushData = true);
-
-//! the graphics data (of the first system) whose item color bar is shown, if no contour.outputVariable is selected;
-//! nullptr if none
-const GraphicsData* ItemColorBarData(VisualizationSystemContainerBase* basicVisualizationSystemContainer);
-
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //replacements for GLFW functions, if GLFW not loaded (and then they are not needed)
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

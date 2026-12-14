@@ -26,7 +26,8 @@ this page is how they are built.
 
 `src/Graphics/ScopePlot.h/.cpp` builds the drawing of the scopes of a view as one list of primitives in **pixels of
 the window** from its bottom left corner - filled rectangles, lines with their own width and color, texts with a
-size and color (`ScopePlot::Graphics`). `BuildScopes` is called by both renderers:
+size and color (`OverlayGraphics`, `src/Graphics/OverlayGraphics.h`, which the controls and the icon bar share).
+`BuildScopes` is called by both renderers:
 
 - **The data of a line** (`LineSources`, `CollectCurve`): the stored rows of the sensor up to the visualization time
   of its system, as the sensor traces with `showPast` take them, within the last `timeHistory` seconds, read under
@@ -67,9 +68,9 @@ size and color (`ScopePlot::Graphics`). `BuildScopes` is called by both renderer
   out of range, rows of a wrong length) gives one message per start of the renderer, as a renderer message for 30 s
   and in the console (`MessageIsNew`, `ResetMessage`).
 
-**OpenGL** (`RendererService::RenderScopes`) converts the primitives to the modelview coordinates of the overlay and
-draws them after it, without depth test and, with `interactive.controls.showInImages`, before the image is saved - in saved
-images and animations, under the icon bar -, else after it, in the projection of the overlay that is still set.
+**OpenGL** (`RendererService::RenderScopes`) draws the primitives with `DrawOverlay` in a projection in pixels of the
+window, without depth test and, with `interactive.controls.showInImages`, before the image is saved - in saved
+images and animations, under the icon bar -, else after it; the lines are smoothed with `openGL.advanced.lineSmooth`.
 **The raytracer** (`Raytracer::DrawPixelGraphics`) draws them into its image after the texts, before the image is
 scaled down, in the window always (OpenGL does not draw them over a raytraced frame), into the images made without it
 with `interactive.controls.showInImages`: rectangles blended per pixel, lines as static lines with their width, texts with `DrawString`; a
@@ -81,7 +82,9 @@ the knob as rectangles, and the text centered on its capitals. `RendererService:
 of the window; with `interactive.controls.showInImages` before the frame is saved, else after. The raytracer draws them
 with `DrawPixelGraphics` after the scopes, with the flag and only into the images made without the window
 (`RedrawAndGetImage(useRaytracer=True)`, `isCalledFromMainThread`), since in the window OpenGL draws them over the
-raytraced frame. The icon bar is drawn by OpenGL only.
+raytraced frame. The icon bar is built as the same primitives, with the images of its icons from the `TextureStore`
+(`RendererService::IconBarBuild`), and drawn by `DrawOverlay`; the raytracer leaves the images out, so the icon bar is
+in no raytraced image.
 
 ## 3. Static graphics in the coordinates of the graph
 

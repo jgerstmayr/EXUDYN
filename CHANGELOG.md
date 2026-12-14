@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 417 | 1.14.420 |
+| 1.14 | Parker | 418 | 1.14.421 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.421** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Overlays: OverlayBuilder and OverlayGraphics for the static overlay, scopes, controls and the icon bar (#4182)
+  - description: All overlays built on the CPU in pixel coordinates per view and frame and drawn by every backend; GetGraphicsDataStatic, AddRuler and ItemColorBarData moved out of Raytracing.cpp. docs/dev/design/rendererRefactoring.md section 4.3. Plan step revision1.15 step RG27.6.
+  - **notes:** The overlays of the render window (scopes, controls, icon bar) are one list of pixel primitives, OverlayGraphics, drawn by one DrawOverlay of the renderer; the static overlay and the sensor traces are built by OverlayBuilder, moved out of Raytracing.cpp; no visible change
+  - date resolved: **2026-12-14 16:02**, date raised: 2026-12-14
 - **1.14.420** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Input per view: an InputController with a key table, ViewInput per view, SelectionState (#4181)
   - description: key\_callback split into a table of key bindings (also the source of keyBindings.md), the mouse state per view so that a drag in one view does not change the mode of another, highlight and status message process-wide. docs/dev/design/rendererRefactoring.md section 4.2. Plan step revision1.15 step RG27.5.
   - **notes:** The keys of the render window are a table of bindings in the C++ (GlfwClientInput.cpp) instead of a chain of key tests, the mouse state is per view window, and the generator of the key bindings pages compares the table with the documented bindings; CTRL+N shows the nodes when it shows their numbers, as the other keys of this kind do.

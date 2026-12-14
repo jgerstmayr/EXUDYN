@@ -26,6 +26,7 @@
 #include "Utilities/BasicDefinitions.h"
 #include "Utilities/BasicFunctions.h"
 #include "Graphics/GraphicsData.h" //Float4
+#include "Graphics/OverlayGraphics.h" //the primitives of the elements
 #include <atomic>
 #include <array>
 #include <functional>
@@ -175,7 +176,7 @@ namespace RendererControls
 	//! display scaling of the font sizes, font the bitmap font of the renderer, offset the shift of all elements relative
 	//! to the window; a drawn label sets labelsDrawn
 	void BuildControls(ControlList& controls, Index viewID, Index width, Index height, const Float2& offset, float fontScaling,
-		const BitmapFont& font, ScopePlot::Graphics& graphics);
+		const BitmapFont& font, OverlayGraphics& graphics);
 }
 
 #endif

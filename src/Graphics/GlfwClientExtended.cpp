@@ -622,75 +622,13 @@ void RendererService::RenderScopes(Index viewID, int width, int height)
 	if (!settingsView.window.showScopes) { return; }
 	RenderState* state = renderViews.State(viewID);
 	float fontSize = settingsView.window.globalFontSize * state->displayScaling; //scaled by sensors.scopes.fontSizeFactor
-	ScopePlot::BuildScopes(*basicVisualizationSystemContainer, viewID, width, height, fontSize, scopeGraphics);
-	if (ScopePlot::MessageIsNew(scopeGraphics.message))
+	ScopePlot::BuildScopes(*basicVisualizationSystemContainer, viewID, width, height, fontSize, overlayGraphics);
+	if (ScopePlot::MessageIsNew(overlayGraphics.message))
 	{
-		ShowMessage(scopeGraphics.message, 30.);
-		PrintDelayed(scopeGraphics.message);
+		ShowMessage(overlayGraphics.message, 30.);
+		PrintDelayed(overlayGraphics.message);
 	}
-	if (scopeGraphics.items.empty()) { return; }
-
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-	glDisable(GL_DEPTH_TEST);
-	SetGLdepthMask(GL_FALSE);
-	glDisable(GL_LIGHTING);
-	glDisable(MY_GL_TEXTURE_2D);
-	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-	if (visSettings->openGL.advanced.lineSmooth) { glEnable(GL_LINE_SMOOTH); }
-	auto P = [&](const Float2& p) { return basicVisualizationSystemContainer->PixelsToModelViewCoordinates2D(p[0], p[1], width, height, state->zoom); };
-	bool inLines = false;
-	float currentWidth = -1.f;
-	for (const ScopePlot::Item& item : scopeGraphics.items)
-	{
-		const Float4& c = item.color;
-		if (item.type == ScopePlot::ItemType::Line)
-		{
-			if (!inLines || item.width != currentWidth) //consecutive lines of one width in one glBegin
-			{
-				if (inLines) { glEnd(); }
-				currentWidth = item.width;
-				glLineWidth(currentWidth);
-				glBegin(GL_LINES);
-				inLines = true;
-			}
-			Float2 p0 = P(item.p0), p1 = P(item.p1);
-			glColor4f(c[0], c[1], c[2], c[3]);
-			glVertex3f(p0[0], p0[1], 0.f);
-			glVertex3f(p1[0], p1[1], 0.f);
-			continue;
-		}
-		if (inLines) { glEnd(); inLines = false; }
-		if (item.type == ScopePlot::ItemType::Rectangle)
-		{
-			Float2 p0 = P(item.p0), p1 = P(item.p1);
-			glColor4f(c[0], c[1], c[2], c[3]);
-			glBegin(GL_QUADS);
-			glVertex3f(p0[0], p0[1], 0.f);
-			glVertex3f(p1[0], p0[1], 0.f);
-			glVertex3f(p1[0], p1[1], 0.f);
-			glVertex3f(p0[0], p1[1], 0.f);
-			glEnd();
-		}
-		else
-		{
-			Float2 p = P(item.p0);
-			if (item.vertical) //turned by 90 degrees about its start (#3682)
-			{
-				glPushMatrix();
-				glTranslatef(p[0], p[1], 0.f);
-				glRotatef(90.f, 0.f, 0.f, 1.f);
-				DrawString(viewID, item.text.c_str(), item.width, Float3({ 0.f, 0.f, 0.f }), Float3({ 0.f, 0.f, 0.f }), c, true);
-				glPopMatrix();
-			}
-			else { DrawString(viewID, item.text.c_str(), item.width, Float3({ p[0], p[1], 0.f }), Float3({ 0.f, 0.f, 0.f }), c, true); }
-		}
-	}
-	if (inLines) { glEnd(); }
-	glLineWidth(visSettings->openGL.lineWidth);
-	if (visSettings->openGL.advanced.lineSmooth) { glDisable(GL_LINE_SMOOTH); }
-	SetGLdepthMask(GL_TRUE);
-	glEnable(GL_DEPTH_TEST);
+	DrawOverlay(width, height, overlayGraphics, visSettings->openGL.advanced.lineSmooth);
 }
 
 //! true, if an icon is pressed (shown as pressed in the bar)
@@ -1236,26 +1174,29 @@ void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, i
 
 	bool drawRegion = (bar.regionStep >= 2);
 	if (bar.visible <= 0.f && !drawRegion) { return; }
+	bool control = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
+	IconBarBuild(viewID, width, height, (float)x, (float)y, hover, choiceAt, control, overlayGraphics);
+	DrawOverlay(width, height, overlayGraphics, false);
+}
 
-	glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_LINE_BIT);
-	glDisable(GL_DEPTH_TEST);
-	glDisable(GL_LIGHTING);
-	glDisable(GL_CULL_FACE);
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	glMatrixMode(GL_PROJECTION);
-	glPushMatrix();
-	glLoadIdentity();
-	glOrtho(0.0, width, height, 0.0, -1.0, 1.0); //y down, as the mouse
-	glMatrixMode(GL_MODELVIEW);
-	glPushMatrix();
-	glLoadIdentity();
-
-	auto Quad = [](float x0, float y0, float x1, float y1)
+//! the icon bar as pixel primitives, y up from the bottom left (#4182): the bar at the right border with its icons
+//! and their texts, the open second layer, the tooltip and the region to zoom to; (x, y) is the mouse in pixels from
+//! the top left, as the layout of IconBarIconAt, hover the icon under the mouse, choiceAt the choice of the open layer
+//! under it, control true while a control key is pressed (the texts of the icons change)
+void RendererService::IconBarBuild(Index viewID, int width, int height, float x, float y, Index hover, Index choiceAt, bool control, OverlayGraphics& overlay)
+{
+	IconBarState& bar = renderViews.View(viewID).iconBarState;
+	overlay.Clear();
+	float iconSize, gap, barWidth;
+	IconBarGeometry(viewID, height, iconSize, gap, barWidth);
+	const float H = (float)height; //the layout is from the top left as the mouse, the primitives from the bottom left
+	auto Quad = [&](float x0, float y0, float x1, float y1, const Float4& color)
 	{
-		glBegin(GL_QUADS);
-		glVertex2f(x0, y0); glVertex2f(x1, y0); glVertex2f(x1, y1); glVertex2f(x0, y1);
-		glEnd();
+		overlay.AddRectangle(Float2({ EXUstd::Minimum(x0, x1), H - EXUstd::Maximum(y0, y1) }), Float2({ EXUstd::Maximum(x0, x1), H - EXUstd::Minimum(y0, y1) }), color);
+	};
+	auto Line = [&](float x0, float y0, float x1, float y1, const Float4& color, float lineWidth)
+	{
+		overlay.AddLine(Float2({ x0, H - y0 }), Float2({ x1, H - y1 }), color, lineWidth);
 	};
 	//the width of a text of the bitmap font in pixels, by its characters, not its UTF-8 bytes
 	auto TextWidth = [&](const STDstring& text, float pixels)
@@ -1264,15 +1205,10 @@ void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, i
 		for (unsigned char c : text) { if ((c & 0xC0) != 0x80) { n++; } }
 		return pixels/(float)bitmapFont.fontSize*(float)bitmapFont.characterWidth*(float)n;
 	};
-	//a text from its left end at its baseline; the font draws upward from its point, so the y axis is turned for it
+	//a text from its left end at its baseline
 	auto Text = [&](const STDstring& text, float textX, float textY, float pixels, const Float4& color)
 	{
-		glPushMatrix();
-		glTranslatef(textX, textY, 0.f);
-		glScalef(1.f, -1.f, 1.f);
-		DrawStringWithTextures(text.c_str(), pixels/(float)bitmapFont.fontSize, Float3({ 0.f, 0.f, 0.f }), color, bitmapFont,
-			charBuffer, bitmapFontListBase, true);
-		glPopMatrix();
+		overlay.AddText(Float2({ textX, H - textY }), text, color, pixels);
 	};
 	//a symbol with a superscript at its top left, e.g. b for a local quantity, centered at (cx, cy) and made smaller to fit maxWidth
 	auto Label = [&](const STDstring& superscript, const STDstring& text, float cx, float cy, float pixels, float maxWidth, const Float4& color)
@@ -1298,27 +1234,15 @@ void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, i
 	auto Image = [&](Index image, float ix, float iy)
 	{
 		Index id = (image >= 0 && image < (Index)bar.textureIDs.size()) ? bar.textureIDs[image] : -1;
-		if (id < 0 || id >= (Index)sceneTextures.size() || sceneTextures[id].name == 0) { return; }
-		glEnable(GL_TEXTURE_2D);
-		glBindTexture(GL_TEXTURE_2D, sceneTextures[id].name);
-		glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-		glColor4f(1.f, 1.f, 1.f, 1.f);
-		glBegin(GL_QUADS); //the image has its bottom row first: v=0 at the bottom of the icon, y grows down
-		glTexCoord2f(0.f, 1.f); glVertex2f(ix, iy);
-		glTexCoord2f(1.f, 1.f); glVertex2f(ix + iconSize, iy);
-		glTexCoord2f(1.f, 0.f); glVertex2f(ix + iconSize, iy + iconSize);
-		glTexCoord2f(0.f, 0.f); glVertex2f(ix, iy + iconSize);
-		glEnd();
-		glBindTexture(GL_TEXTURE_2D, 0);
-		glDisable(GL_TEXTURE_2D);
+		if (id < 0) { return; }
+		overlay.AddImage(Float2({ ix, H - iy - iconSize }), Float2({ ix + iconSize, H - iy }), id);
 	};
 	//the background of an icon that is on, or under the mouse
 	auto Highlight = [&](bool on, bool mouse, float ix, float iy)
 	{
 		if (!on && !mouse) { return; }
-		if (on) { glColor4f(0.68f, 0.8f, 0.97f, 1.f); }
-		else { glColor4f(0.84f, 0.86f, 0.9f, 1.f); }
-		Quad(ix - 0.5f*gap, iy - 0.5f*gap, ix + iconSize + 0.5f*gap, iy + iconSize + 0.5f*gap);
+		Quad(ix - 0.5f*gap, iy - 0.5f*gap, ix + iconSize + 0.5f*gap, iy + iconSize + 0.5f*gap,
+			on ? Float4({ 0.68f, 0.8f, 0.97f, 1.f }) : Float4({ 0.84f, 0.86f, 0.9f, 1.f }));
 	};
 	//a tooltip in the font size of the version string, at the display scaling, ending at tx1 and centered at ty
 	auto Tooltip = [&](const STDstring& text, float tx1, float ty)
@@ -1328,32 +1252,29 @@ void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, i
 		float margin = 0.4f*tipFont;
 		float tx0 = EXUstd::Maximum(0.f, tx1 - textWidth - 2.f*margin);
 		tx1 = tx0 + textWidth + 2.f*margin;
-		glColor4f(1.f, 1.f, 0.88f, 0.95f);
-		Quad(tx0, ty - 1.12f*tipFont, tx1, ty + 0.64f*tipFont);
+		Quad(tx0, ty - 1.12f*tipFont, tx1, ty + 0.64f*tipFont, Float4({ 1.f, 1.f, 0.88f, 0.95f }));
 		Text(text, tx0 + margin, ty + 0.45f*tipFont, tipFont, Float4({ 0.1f, 0.1f, 0.1f, 1.f }));
 	};
 	const Float4 textColor({ 0.7f, 0.1f, 0.1f, 1.f });
 	const Float4 labelColor({ 0.1f, 0.15f, 0.3f, 1.f });
+	const Float4 frameColor({ 0.6f, 0.62f, 0.66f, 1.f });
 
-	if (drawRegion) //the region to zoom to, from its first corner to the mouse (#3026)
+	if (bar.regionStep >= 2) //the region to zoom to, from its first corner to the mouse (#3026)
 	{
-		float rx0 = (float)bar.regionX, ry0 = (float)bar.regionY, rx1 = (float)x, ry1 = (float)y;
-		glColor4f(0.15f, 0.42f, 0.8f, 0.15f);
-		Quad(rx0, ry0, rx1, ry1);
-		glColor4f(0.15f, 0.42f, 0.8f, 1.f);
-		glLineWidth(1.5f);
-		glBegin(GL_LINE_LOOP); glVertex2f(rx0, ry0); glVertex2f(rx1, ry0); glVertex2f(rx1, ry1); glVertex2f(rx0, ry1); glEnd();
+		float rx0 = (float)bar.regionX, ry0 = (float)bar.regionY, rx1 = x, ry1 = y;
+		Quad(rx0, ry0, rx1, ry1, Float4({ 0.15f, 0.42f, 0.8f, 0.15f }));
+		const Float4 regionColor({ 0.15f, 0.42f, 0.8f, 1.f });
+		Line(rx0, ry0, rx1, ry0, regionColor, 1.5f);
+		Line(rx1, ry0, rx1, ry1, regionColor, 1.5f);
+		Line(rx1, ry1, rx0, ry1, regionColor, 1.5f);
+		Line(rx0, ry1, rx0, ry0, regionColor, 1.5f);
 	}
 	if (bar.visible > 0.f)
 	{
 		float x0 = (float)width - barWidth*bar.visible;
-		glColor4f(0.93f, 0.94f, 0.96f, 0.92f);
-		Quad(x0, 0.f, x0 + barWidth, (float)height);
-		glColor4f(0.6f, 0.62f, 0.66f, 1.f);
-		glLineWidth(1.f);
-		glBegin(GL_LINES); glVertex2f(x0 + 0.5f, 0.f); glVertex2f(x0 + 0.5f, (float)height); glEnd();
+		Quad(x0, 0.f, x0 + barWidth, H, Float4({ 0.93f, 0.94f, 0.96f, 0.92f }));
+		Line(x0 + 0.5f, 0.f, x0 + 0.5f, H, frameColor, 1.f);
 
-		bool control = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS;
 		float fontPixels = 0.3f*iconSize;
 		for (Index icon = 0; icon < IconBar::NumberOfIcons(); icon++)
 		{
@@ -1386,7 +1307,7 @@ void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, i
 				float textWidth = TextWidth(text, fontPixels);
 				float textX = config ? ix + 0.5f*(iconSize - textWidth) : ix + iconSize - textWidth - 0.5f*gap; //CFG0 ... centered on the button
 				float textY = config ? iy + 0.42f*iconSize : iy + 1.1f*fontPixels; //CFG0 ... inside the button
-				Text(text, textX, textY, fontPixels, config ? Float4({ 0.1f, 0.15f, 0.3f, 1.f }) : textColor);
+				Text(text, textX, textY, fontPixels, config ? labelColor : textColor);
 			}
 		}
 
@@ -1401,11 +1322,10 @@ void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, i
 		}
 		if (rowShown)
 		{
-			glColor4f(0.93f, 0.94f, 0.96f, 0.95f);
-			Quad(rx0, ry0, rx1, ry1);
-			glColor4f(0.6f, 0.62f, 0.66f, 1.f);
-			glLineWidth(1.f);
-			glBegin(GL_LINE_STRIP); glVertex2f(rx1, ry0 + 0.5f); glVertex2f(rx0 + 0.5f, ry0 + 0.5f); glVertex2f(rx0 + 0.5f, ry1 - 0.5f); glVertex2f(rx1, ry1 - 0.5f); glEnd();
+			Quad(rx0, ry0, rx1, ry1, Float4({ 0.93f, 0.94f, 0.96f, 0.95f }));
+			Line(rx1, ry0 + 0.5f, rx0 + 0.5f, ry0 + 0.5f, frameColor, 1.f);
+			Line(rx0 + 0.5f, ry0 + 0.5f, rx0 + 0.5f, ry1 - 0.5f, frameColor, 1.f);
+			Line(rx0 + 0.5f, ry1 - 0.5f, rx1, ry1 - 0.5f, frameColor, 1.f);
 			for (Index k = 0; k < (Index)choices.size(); k++)
 			{
 				const IconBarChoice& choice = choices[k];
@@ -1429,7 +1349,7 @@ void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, i
 		{
 			float tipFont = GetSettingsView(viewID, *visSettings).window.globalFontSize*fontSmallFactor*GetFontScaling(viewID);
 			float ty = ry1 + 0.5f*gap + 1.12f*tipFont;
-			if (ty + 0.64f*tipFont > (float)height) { ty = ry0 - 0.5f*gap - 0.64f*tipFont; } //above the row at the bottom of the window
+			if (ty + 0.64f*tipFont > H) { ty = ry0 - 0.5f*gap - 0.64f*tipFont; } //above the row at the bottom of the window
 			Tooltip(choices[(size_t)choiceAt].tooltip, rx0 + gap + (float)(choiceAt + 1)*(iconSize + gap) - gap, ty);
 		}
 		else if (rowShown && hover == bar.openGroup) //the mouse on the icon of the open row: its tooltip above the row
@@ -1449,12 +1369,6 @@ void RendererService::DrawIconBar(GLFWwindow* window, Index viewID, int width, i
 			Tooltip(text, x0 - gap, gap + hover*(iconSize + gap) + 0.5f*iconSize);
 		}
 	}
-
-	glMatrixMode(GL_MODELVIEW);
-	glPopMatrix();
-	glMatrixMode(GL_PROJECTION);
-	glPopMatrix();
-	glPopAttrib();
 }
 
 
@@ -1661,9 +1575,13 @@ void RendererService::DrawControls(GLFWwindow* window, Index viewID, int width, 
 {
 	if (basicVisualizationSystemContainer == nullptr || width <= 0 || height <= 0) { return; }
 	RendererControls::BuildControls(basicVisualizationSystemContainer->GetRendererControls(), viewID, width, height,
-		visSettings->interactive.controls.offset, GetFontScaling(viewID), bitmapFont, controlGraphics);
-	if (controlGraphics.items.empty()) { return; }
+		visSettings->interactive.controls.offset, GetFontScaling(viewID), bitmapFont, overlayGraphics);
+	DrawOverlay(width, height, overlayGraphics, false);
+}
 
+void RendererService::DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines)
+{
+	if (overlay.items.empty() || width <= 0 || height <= 0) { return; }
 	glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_LINE_BIT);
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_LIGHTING);
@@ -1677,24 +1595,55 @@ void RendererService::DrawControls(GLFWwindow* window, Index viewID, int width, 
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix();
 	glLoadIdentity();
+	glDisable(GL_TEXTURE_2D);
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+	if (smoothLines) { glEnable(GL_LINE_SMOOTH); }
 
-	for (const ScopePlot::Item& item : controlGraphics.items)
+	bool inLines = false; //consecutive lines of one width in one glBegin
+	float currentWidth = -1.f;
+	for (const OverlayItem& item : overlay.items)
 	{
 		const Float4& c = item.color;
-		if (item.type == ScopePlot::ItemType::Rectangle)
+		if (item.type == OverlayItemType::Line)
+		{
+			if (!inLines || item.width != currentWidth)
+			{
+				if (inLines) { glEnd(); }
+				currentWidth = item.width;
+				glLineWidth(currentWidth);
+				glBegin(GL_LINES);
+				inLines = true;
+			}
+			glColor4f(c[0], c[1], c[2], c[3]);
+			glVertex2f(item.p0[0], item.p0[1]); glVertex2f(item.p1[0], item.p1[1]);
+			continue;
+		}
+		if (inLines) { glEnd(); inLines = false; }
+		if (item.type == OverlayItemType::Rectangle)
 		{
 			glColor4f(c[0], c[1], c[2], c[3]);
 			glBegin(GL_QUADS);
 			glVertex2f(item.p0[0], item.p0[1]); glVertex2f(item.p1[0], item.p0[1]); glVertex2f(item.p1[0], item.p1[1]); glVertex2f(item.p0[0], item.p1[1]);
 			glEnd();
 		}
-		else if (item.type == ScopePlot::ItemType::Line)
+		else if (item.type == OverlayItemType::Image) //of the TextureStore, with its bottom row at p0
 		{
-			glLineWidth(item.width);
+			Index id = item.textureID;
+			if (id < 0 || id >= (Index)sceneTextures.size() || sceneTextures[id].name == 0) { continue; }
+			glEnable(GL_TEXTURE_2D);
+			glBindTexture(GL_TEXTURE_2D, sceneTextures[id].name);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 			glColor4f(c[0], c[1], c[2], c[3]);
-			glBegin(GL_LINES); glVertex2f(item.p0[0], item.p0[1]); glVertex2f(item.p1[0], item.p1[1]); glEnd();
+			glBegin(GL_QUADS);
+			glTexCoord2f(0.f, 0.f); glVertex2f(item.p0[0], item.p0[1]);
+			glTexCoord2f(1.f, 0.f); glVertex2f(item.p1[0], item.p0[1]);
+			glTexCoord2f(1.f, 1.f); glVertex2f(item.p1[0], item.p1[1]);
+			glTexCoord2f(0.f, 1.f); glVertex2f(item.p0[0], item.p1[1]);
+			glEnd();
+			glBindTexture(GL_TEXTURE_2D, 0);
+			glDisable(GL_TEXTURE_2D);
 		}
-		else
+		else //a text from the bottom left of its first character, the font draws upward from its point
 		{
 			glPushMatrix();
 			glTranslatef(item.p0[0], item.p0[1], 0.f);
@@ -1703,6 +1652,7 @@ void RendererService::DrawControls(GLFWwindow* window, Index viewID, int width, 
 			glPopMatrix();
 		}
 	}
+	if (inLines) { glEnd(); }
 
 	glMatrixMode(GL_MODELVIEW);
 	glPopMatrix();

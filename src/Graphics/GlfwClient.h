@@ -19,7 +19,9 @@
 
 #include "Main/rendererPythonInterface.h"
 #include "Graphics/RendererControls.h"
-#include "Graphics/ScopePlot.h" //ScopePlot::Graphics, the scopes and controls of a frame
+#include "Graphics/ScopePlot.h" //the scopes of a frame
+#include "Graphics/OverlayGraphics.h" //the pixel overlays of a frame
+#include "Graphics/OverlayBuilder.h" //the static overlay and the traces
 
 #ifdef USE_GLFW_GRAPHICS
 
@@ -454,8 +456,7 @@ private:
 	//scratch arrays of the frame being drawn, kept to save their allocation:
 	ResizableArray<GLLine> traceLines;				//!< the sensor traces (#2877)
 	ResizableArray<GLTriangle> sphereShadowTriangles;	//!< the GLSpheres cast shadows too (#2879)
-	ScopePlot::Graphics scopeGraphics;				//!< the scopes of the view
-	ScopePlot::Graphics controlGraphics;			//!< the buttons, sliders and labels of the view
+	OverlayGraphics overlayGraphics;				//!< the scopes, the controls or the icon bar of the view, built and drawn in turn (#4182)
 	//! the display lists of a mesh drawn as instances (#4179): faces with colors and normals, edges with edge flags
 	struct MeshDisplayLists
 	{
@@ -998,12 +999,16 @@ public:
 	bool IconBarMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
 	void IconBarZoomToRegion(Index viewID, double x0, double y0, double x1, double y1);
 	void DrawIconBar(GLFWwindow* window, Index viewID, int width, int height);
+	void IconBarBuild(Index viewID, int width, int height, float x, float y, Index hover, Index choiceAt, bool control, OverlayGraphics& overlay);
 	//! the buttons, sliders and labels of the render window (#3400), see GlfwClientExtended.cpp
 	Index ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y, bool withLabels = false);
 	bool ControlsMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
 	bool ControlsCursor(GLFWwindow* window, Index viewID);
 	bool ControlsScroll(GLFWwindow* window, Index viewID, double yoffset);
 	void DrawControls(GLFWwindow* window, Index viewID, int width, int height);
+	//! draw an overlay over everything in pixels of the window, y up from its bottom left corner (#4182): the rectangles,
+	//! the lines (smoothed if smoothLines), the texts of the bitmap font and the images of the TextureStore
+	void DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines);
 
 	//! the zoom and drag of the scopes while the simulation is idle (#3401), see GlfwClientExtended.cpp
 	static constexpr double scopeIdleTime = 0.3; //!< seconds without a new state after which the simulation is idle

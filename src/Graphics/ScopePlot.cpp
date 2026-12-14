@@ -103,7 +103,7 @@ namespace ScopePlot
 	}
 
 	//! a line through points, clipped to box; style 1 dotted and 2 dashed by the length along the line
-	void AddPolyline(const std::vector<Float2>& points, const Float4& box, const Float4& color, float width, Index style, Graphics& graphics)
+	void AddPolyline(const std::vector<Float2>& points, const Float4& box, const Float4& color, float width, Index style, OverlayGraphics& graphics)
 	{
 		const float on = (style == 1) ? width : 6.f * width;
 		const float period = on + ((style == 1) ? 2.f * width : 4.f * width);
@@ -133,7 +133,7 @@ namespace ScopePlot
 		}
 	}
 
-	void AddFrame(const Float2& p0, const Float2& p1, const Float4& color, float width, Graphics& graphics)
+	void AddFrame(const Float2& p0, const Float2& p1, const Float4& color, float width, OverlayGraphics& graphics)
 	{
 		graphics.AddLine(Float2({ p0[0], p0[1] }), Float2({ p1[0], p0[1] }), color, width);
 		graphics.AddLine(Float2({ p1[0], p0[1] }), Float2({ p1[0], p1[1] }), color, width);
@@ -286,7 +286,7 @@ namespace ScopePlot
 	}
 
 	//! the polyline through points, broken at points that are not finite (a value <= 0 on a logarithmic axis)
-	void AddBrokenPolyline(const std::vector<Float2>& points, const Float4& box, const Float4& color, float width, Index style, Graphics& graphics)
+	void AddBrokenPolyline(const std::vector<Float2>& points, const Float4& box, const Float4& color, float width, Index style, OverlayGraphics& graphics)
 	{
 		std::vector<Float2> part;
 		for (const Float2& point : points)
@@ -301,7 +301,7 @@ namespace ScopePlot
 	//! X and Y give NaN for a value left out on a logarithmic axis: a line breaks there, a point or a text is left out
 	template<class TX, class TY>
 	void AddStaticItems(const std::vector<StaticItem>& statics, bool front, const Float4& box, float lineWidth,
-		float fontSize, TX X, TY Y, Graphics& graphics)
+		float fontSize, TX X, TY Y, OverlayGraphics& graphics)
 	{
 		const Index circleSegments = 16;
 		std::vector<Float2> points;
@@ -339,7 +339,7 @@ namespace ScopePlot
 	}
 
 	void AddScope(const VSettingsScope& scope, const VSettingsScopes& style, const std::vector<Curve>& curves, const Vector2D& xRange,
-		const Float4& regionPixels, float fontSize, Graphics& graphics, const std::vector<StaticItem>& statics,
+		const Float4& regionPixels, float fontSize, OverlayGraphics& graphics, const std::vector<StaticItem>& statics,
 		const Vector2D* yRange, std::array<Real, 4>* drawnRange, std::array<float, 4>* boxOut, const STDstring& automaticYLabel)
 	{
 		const float lineWidth = style.lineWidth;
@@ -808,7 +808,7 @@ namespace ScopePlot
 	}
 
 	void BuildScopes(VisualizationSystemContainerBase& container, Index viewID, Index width, Index height,
-		float fontSize, Graphics& graphics)
+		float fontSize, OverlayGraphics& graphics)
 	{
 		graphics.Clear();
 		const VSettingsWindow& window = GetSettingsView(viewID, container.GetVisualizationSettings()).window;

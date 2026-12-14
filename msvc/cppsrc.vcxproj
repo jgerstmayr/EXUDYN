@@ -115,6 +115,7 @@
     <ClCompile Include="..\src\Graphics\PostProcessData.cpp" />
     <ClCompile Include="..\src\Graphics\Raytracing.cpp" />
     <ClCompile Include="..\src\Graphics\IconBar.cpp" />
+    <ClCompile Include="..\src\Graphics\OverlayBuilder.cpp" />
     <ClCompile Include="..\src\Graphics\RendererControls.cpp" />
     <ClCompile Include="..\src\Graphics\ScopePlot.cpp" />
     <ClCompile Include="..\src\Graphics\VisualizationPrimitives.cpp" />
@@ -680,6 +681,8 @@
     <ClInclude Include="..\src\Graphics\IconBar.h" />
     <ClInclude Include="..\src\Graphics\RendererControls.h" />
     <ClInclude Include="..\src\Graphics\ScopePlot.h" />
+    <ClInclude Include="..\src\Graphics\OverlayGraphics.h" />
+    <ClInclude Include="..\src\Graphics\OverlayBuilder.h" />
     <ClInclude Include="..\src\Graphics\VisualizationBasics.h" />
     <ClInclude Include="..\src\Graphics\VisualizationPrimitives.h" />
     <ClInclude Include="..\src\Graphics\VisualizationSystem.h" />

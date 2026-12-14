@@ -11280,3 +11280,39 @@ Main session, step 5 of the design note `docs/dev/design/rendererRefactoring.md`
   difference; the full gates. No test presses keys: the key paths were checked by reading the table against the
   former `if` chain, row by row, and the icon bar (which sends its keys through `key_callback`) in use only.
 - GlfwClient.cpp shrinks from 3534 to 2601 lines; GlfwClientInput.cpp has 921.
+
+<a id="rg27-6"></a>
+### RG27.6 — Overlays: OverlayGraphics for the scopes, the controls and the icon bar, OverlayBuilder for the static overlay and the traces (2026-12-14, #4182, main session)
+
+Main session, step 6 of the design note `docs/dev/design/rendererRefactoring.md` (section 4.3):
+
+- **`OverlayGraphics`** (new `src/Graphics/OverlayGraphics.h`): the former `ScopePlot::Graphics`, `Item` and
+  `ItemType` under their own names - rectangles, lines, texts in pixels of the window from its bottom left corner -
+  with one more item, the image of a texture of the `TextureStore` filling a rectangle. `ScopePlot::BuildScopes` and
+  `RendererControls::BuildControls` build into it unchanged.
+- **The icon bar** is built into it too: `RendererService::IconBarBuild` is the drawing half of `DrawIconBar` with
+  its lambdas (Quad, Line, Text, Label, Image, Highlight, Tooltip) writing primitives instead of GL calls, the y axis
+  turned from the layout (y down, as the mouse) to the primitives (y up); `DrawIconBar` keeps the state and the
+  animation of the bar from GLFW (mouse, hovered, buttons, the control key) and then builds and draws.
+- **One `RendererService::DrawOverlay`** draws an `OverlayGraphics` in the pixel projection (`glOrtho(0, width, 0,
+  height)`), without depth test, blended: the lines of one width in one `glBegin` as `RenderScopes` did, the images
+  as textured quads, the texts with `DrawStringWithTextures`; the lines are smoothed for the scopes only
+  (`openGL.advanced.lineSmooth`, as before - the one-pixel frames of the controls and the bar stay crisp). The scopes
+  no longer need the projection of the scene and `PixelsToModelViewCoordinates2D`. `Raytracer::DrawPixelGraphics`
+  takes an `OverlayGraphics` and leaves the images out: the raytracer still does not draw the icon bar (design 4.3:
+  not unless asked).
+- **`OverlayBuilder`** (new `src/Graphics/OverlayBuilder.h/.cpp`, a namespace): `GetGraphicsDataStatic` with
+  `AddRuler`, `RulerTickSpacing` and `ItemColorBarData`, and `SensorTraceLines`, moved out of `Raytracing.cpp` and
+  `GlfwClientBase.h`/`Raytracing.h` without a change (the two helpers of the ruler are file-static now). The static
+  overlay stays `GraphicsData` in the modelview coordinates of the orthographic frame and the traces stay scene lines
+  - both have 3D content (the shaded arrows of the coordinate system, the world basis, the bounding box, the traces in
+  the scene) that pixel primitives cannot carry; the design note says so in 4.3. No `OverlayBuilder` class and no
+  one call per frame for the whole overlay: the three pixel overlays are built and drawn in turn into the one scratch
+  `overlayGraphics` of the service at the places of the frame where they were drawn before (`Render`: before or after
+  `SaveImage` by `controls.showInImages` and `iconBar.showInImages`).
+- **Checks**: build; the probe `tmp/rg276/overlayImages.py` (a hidden window of 480x360 with two scopes, the ruler,
+  the mouse coordinates, the icon bar and the controls shown in the images; the OpenGL image with and without the
+  overlays in the images, the raytraced image and the windowless image) before and after: three images identical,
+  the OpenGL image with the overlays differs in 2 pixels by at most 6 of 255 (the texts of the scopes, now placed in
+  pixels instead of modelview coordinates), the images looked at; the full gates.
+- GlfwClientExtended.cpp 1862 -> 1812 lines, Raytracing.cpp 2646 -> 2134, OverlayBuilder.cpp 522.

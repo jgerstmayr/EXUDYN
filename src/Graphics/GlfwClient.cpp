@@ -1307,7 +1307,7 @@ void RendererService::Render(GLFWwindow* window)
 			GetSettingsView(viewID, *visSettings).window.showMouseCoordinates ||
 			GetSettingsView(viewID, *visSettings).window.showRenderStateInfo ||
 			(visSettings->contour.advanced.showColorBar && (visSettings->contour.outputVariable != OutputVariableType::_None ||
-				ItemColorBarData(basicVisualizationSystemContainer))) ||
+				OverlayBuilder::ItemColorBarData(basicVisualizationSystemContainer))) ||
 			GetSettingsView(viewID, *visSettings).scene.drawCoordinateSystem)
 		{
 			glMatrixMode(GL_MODELVIEW);
@@ -1316,7 +1316,7 @@ void RendererService::Render(GLFWwindow* window)
 
 			//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 			//new approach 2025-12 with static objects that are pre-computed
-			GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, graphicsDataStatic, renderViews.View(viewID).input, selection, true);
+			OverlayBuilder::GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, graphicsDataStatic, renderViews.View(viewID).input, selection, true);
 
 			float offsetZ = 0.95f * visSettings->openGL.zMaxSceneFactor * 2.f * state->maxSceneSize; //absolute offset for lines and triangles
 			bool transparentText = true;
@@ -1449,7 +1449,7 @@ void RendererService::Render(GLFWwindow* window)
 	if (controlsInImages) { DrawControls(window, viewID, width, height); }
 	if (iconBarInImages) { DrawIconBar(window, viewID, width, height); }
 	SaveImage(viewID); //in case of flag, save frame to image file
-	if (!controlsInImages && !useRaytracer) { RenderScopes(viewID, width, height); } //in the projection of the texts, set above
+	if (!controlsInImages && !useRaytracer) { RenderScopes(viewID, width, height); } //the raytracer draws them into its frame
 	if (!controlsInImages) { DrawControls(window, viewID, width, height); }
 	if (!iconBarInImages) { DrawIconBar(window, viewID, width, height); }
 	glfwSwapBuffers(window);
@@ -1816,7 +1816,7 @@ void RendererService::RenderSensorTraces(Index viewID)
         glLineWidth(visSettings->sensors.traces.lineWidth);
 
         //the lines are built where the raytracer builds them too (#2877)
-        Raytracer::SensorTraceLines(basicVisualizationSystemContainer, *visSettings, traceLines, viewID);
+        OverlayBuilder::SensorTraceLines(basicVisualizationSystemContainer, *visSettings, traceLines, viewID);
         glBegin(GL_LINES);
         for (const GLLine& line : traceLines)
         {

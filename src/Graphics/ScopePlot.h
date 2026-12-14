@@ -17,6 +17,7 @@
 
 #include "Utilities/BasicDefinitions.h"
 #include "Linalg/BasicLinalg.h"
+#include "Graphics/OverlayGraphics.h" //the primitives of the scopes
 #include <vector>
 #include <array>
 #include <atomic>
@@ -35,36 +36,6 @@ namespace ScopePlot
 	//! a character cell of the bitmap font, relative to the font size, as RendererService::DrawString and the raytracer draw it
 	const float characterWidthFactor = 47.f / 64.f;
 	const float characterHeightFactor = 100.f / 64.f;
-
-	enum class ItemType { Rectangle, Line, Text };
-
-	//! a primitive in pixels of the window from its bottom left corner: a filled rectangle p0-p1, a line p0-p1 of the
-	//! given width, or a text with the bottom left corner of its first character cell at p0 and the font size as width;
-	//! a vertical text is turned by 90 degrees about p0, reading upwards (#3682)
-	class Item
-	{
-	public:
-		ItemType type;
-		Float2 p0;
-		Float2 p1;
-		Float4 color;
-		float width;
-		STDstring text;
-		bool vertical = false;
-	};
-
-	//! the drawing of the scopes of a view; the items are drawn in their order
-	class Graphics
-	{
-	public:
-		std::vector<Item> items;
-		STDstring message;	//!< a line that cannot be shown, e.g. of a sensor without storeInternal; the renderer shows it once
-
-		void Clear() { items.clear(); message.clear(); }
-		void AddRectangle(const Float2& p0, const Float2& p1, const Float4& color) { items.push_back({ ItemType::Rectangle, p0, p1, color, 0.f, "" }); }
-		void AddLine(const Float2& p0, const Float2& p1, const Float4& color, float width) { items.push_back({ ItemType::Line, p0, p1, color, width, "" }); }
-		void AddText(const Float2& position, const STDstring& text, const Float4& color, float fontSize, bool vertical = false) { items.push_back({ ItemType::Text, position, position, color, fontSize, text, vertical }); }
-	};
 
 	enum class StaticItemType { Line, Text, Point };
 
@@ -122,7 +93,7 @@ namespace ScopePlot
 	//! the label of the vertical axis is scope.yLabel, or if it is empty automaticYLabel; drawn vertically left of the
 	//! tick labels
 	void AddScope(const VSettingsScope& scope, const VSettingsScopes& style, const std::vector<Curve>& curves, const Vector2D& xRange,
-		const Float4& regionPixels, float fontSize, Graphics& graphics, const std::vector<StaticItem>& statics = {},
+		const Float4& regionPixels, float fontSize, OverlayGraphics& graphics, const std::vector<StaticItem>& statics = {},
 		const Vector2D* yRange = nullptr, std::array<Real, 4>* drawnRange = nullptr, std::array<float, 4>* box = nullptr,
 		const STDstring& automaticYLabel = "");
 	//! the location, minMaxX, minMaxY, logX and logY of a scope, which the zoom of the mouse compares to reset itself (#3401)
@@ -134,7 +105,7 @@ namespace ScopePlot
 	//! a scope with the override of the render state (RenderState::scopeViews, #3401) is drawn in its ranges, and the
 	//! ranges and plot area of each scope are written back there
 	void BuildScopes(VisualizationSystemContainerBase& container, Index viewID, Index width, Index height,
-		float fontSize, Graphics& graphics);
+		float fontSize, OverlayGraphics& graphics);
 
 	//! true the first time a message is given after ResetMessage(): the message of a line that cannot be shown comes
 	//! once per start of the renderer

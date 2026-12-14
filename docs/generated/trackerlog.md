@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.420.dev1
+- Exudyn version = 1.14.421.dev1
 - last change = 2026-12-14
 - Number of issues = 4209
-- Number of resolved issues = 4173 (420 in current version)
+- Number of resolved issues = 4174 (421 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12655,9 +12655,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` RenderBackend: the legacy OpenGL renderer and the raytracer behind one interface (#4183)
   - description: LegacyGLBackend (today's drawing code moved, not rewritten) and RaytraceBackend, PresentImage with a texture per view, the raytracer without GL calls and without polling events. docs/dev/design/rendererRefactoring.md section 4.4. Plan step revision1.15 step RG27.7.
   - date raised: 2026-12-14
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Overlays: OverlayBuilder and OverlayGraphics for the static overlay, scopes, controls and the icon bar (#4182)
-  - description: All overlays built on the CPU in pixel coordinates per view and frame and drawn by every backend; GetGraphicsDataStatic, AddRuler and ItemColorBarData moved out of Raytracing.cpp. docs/dev/design/rendererRefactoring.md section 4.3. Plan step revision1.15 step RG27.6.
-  - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
   - date raised: 2026-12-11
@@ -12726,4 +12723,5 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` A graphicsDataUserFunction limits the graphics updates of a real-time simulation to about 3 per second (#4208)
   - description: Measured with tmp/graphicsPerformance/frankaGraphicsPerformance.py (10 Franka robots as kinematic trees, 420000 triangles, realtime.active, graphicsUpdateInterval 1e-4, multi-threaded renderer, hidden window): the ObjectGround with a graphicsDataUserFunction that returns \[\] is called 3 times per second, while the renderer draws 60 frames per second (SC.renderer.GetRenderCount) and, without the user function, 760 frames per second with the mesh instances of \#4179 (10 per second with the copies of before). So every build with a user function costs about 300 ms: VisualizationSystem::UpdateGraphicsData sets postProcessData-\>requestUserFunctionDrawing and waits in 2 ms steps for the main thread to evaluate the function (ProcessUserFunctionDrawing), which the solver serves only at a few points of its loop and not in its realtime wait (CSolverBase.cpp, realtime.active) - the cause is presumed, not verified. Expected: a build per frame, delayed by the cost of the Python function only. Found while measuring revision1.15 step RG27.4; belongs to the thread handshakes of RG27.8.
+  - **remarks:** Verified 2026-12-14 with an instrumented copy of the benchmark (tmp/rg274/pandaProbe.py) and a small model (tmp/rg274/ufHandshake.py): the main thread is never blocked (step gaps below 15 ms), the 3 per second with 10 robots are the frames: the benchmark sets openGL.light0.shadow=0.3, and the shadow pass flattens the mesh instances and draws the 420000 triangles in immediate mode (without shadows 59 frames per second with the user function). The handshake itself costs one Windows timer tick per build: the render thread waits with sleep\_for(2 ms), which rounds to 15.6 ms (ufHandshake.py: 32 builds per second with a trivial model and user function, 498 single-threaded). Expected after the fix: the wait ends when the main thread has served (condition variable or a finer wait), a build per solver step as single-threaded. Done in RG27.8 (threads).
   - date raised: 2026-12-14

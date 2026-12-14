@@ -18,6 +18,7 @@ plugs into the interface built here. Sources (2026-12-13):
 | step 3 of section 6 | built: `GraphicsMesh` (immutable, a process-unique `meshID`, counted), `BodyGraphicsData` as the handle `shared_ptr<const GraphicsMesh>` of the item (the generated member type unchanged, so no change in `definitions/`), `GLInstance` for the plain triangles of the bodies of the table in 3.1, the flattening and the ordered visitor of 3.3, display lists per mesh in the legacy renderer (3.6), `exudyn.special.renderer.useMeshInstances` with the counts `numberOfMeshes` and `numberOfMeshDisplayLists`, the performance model `perfGraphicsRigidBodies.py`; no `MeshStore` - the meshes are owned by their handles and instances, the display-list cache expires by `weak_ptr` | RG27.3 closed |
 | step 4 of section 6 | built: `RendererService` (the former static `GlfwRenderer` as one object, `rendererService`), `GlfwPlatform` (glfwInit/Terminate with the activation policy of macOS, the event pump with the X error handler, the render thread, the single-thread rule of macOS), `ViewWindow` per view (window, RenderState link, content scaling, icon bar state, scope mouse state) in a `ViewWindowList`, the GLFW callbacks find their view by the window user pointer and call the `On*` members of its renderer; the per-frame scratch arrays and the window geometry helpers are members; `rendererActive` and `stopRenderer` atomic - no visible change, the same images, 4.1 says what stayed for the later steps | RG27.4 closed |
 | step 5 of section 6 | built: `InputController` with the key table of `GlfwClientInput.cpp` (one row per binding: key, required and ignored modifiers, repeat, scope, action; `keyBindingsEmitter.py` compares the rows with the documented bindings), `ViewInput` per `ViewWindow` (mouse mode, drag start, stored rotation, last click, joystick values), `SelectionState` in the service (highlight and status message); the key, mouse and joystick code in `GlfwClientInput.cpp` - no visible change, the same images, 4.2 says what stayed | RG27.5 closed |
+| step 6 of section 6 | built: `OverlayGraphics` (`OverlayGraphics.h`: rectangles, lines, texts and images of the `TextureStore` in pixels of the window) replaces `ScopePlot::Graphics` for the scopes and the controls and holds the icon bar, which `IconBarBuild` lays out from the same code as before; one `DrawOverlay` of the service draws the three in the pixel projection; `OverlayBuilder` (`OverlayBuilder.h/.cpp`, a namespace) holds the static overlay (`GetGraphicsDataStatic`, `AddRuler`, `ItemColorBarData`) and `SensorTraceLines`, moved out of `Raytracing.cpp` unchanged - no visible change, the same images, 4.3 says what stayed | RG27.6 closed |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
@@ -268,6 +269,26 @@ quads, texts): the static overlay (`GetGraphicsDataStatic`, `AddRuler`), sensor 
 controls (`BuildControls`) and the icon bar (its layout and hit testing from `GlfwClientExtended.cpp:484-1058`, its
 images from `IconBar::DrawIcon`). Every backend draws `OverlayGraphics`; the raytracer could then also put the icon bar
 into its images (not done unless asked).
+
+**Built in step 6 (RG27.6), and what it left.** `OverlayGraphics` (`OverlayGraphics.h`) is the former
+`ScopePlot::Graphics` with one more item, the image of a texture of the `TextureStore` filling a rectangle; the scopes
+(`ScopePlot::BuildScopes`) and the controls (`RendererControls::BuildControls`) build into it unchanged, and the icon
+bar is built into it by `RendererService::IconBarBuild` - the drawing code of `DrawIconBar` with its lambdas, the y
+axis turned from the layout (y down, as the mouse) to the primitives (y up) -, after `DrawIconBar` has updated the
+state and the animation of the bar from GLFW (mouse, hovered, buttons, the control key). `RendererService::DrawOverlay`
+draws one `OverlayGraphics` in the pixel projection, the lines of one width in one `glBegin`, the lines smoothed for the
+scopes only (`openGL.advanced.lineSmooth`, as before; the frames of the controls and the bar stay crisp), so the scopes
+no longer need the projection of the scene; `Raytracer::DrawPixelGraphics` takes it and leaves the images out, so the
+raytracer still does not draw the icon bar. There is no `OverlayBuilder` class: the namespace `OverlayBuilder`
+(`OverlayBuilder.h/.cpp`) holds what section 5 lists for it - `GetGraphicsDataStatic` with `AddRuler` and
+`ItemColorBarData`, and `SensorTraceLines` -, moved out of `Raytracing.cpp` without a change; the static overlay stays
+`GraphicsData` in the modelview coordinates of the orthographic frame and the traces stay scene lines, since both have
+3D content (the shaded arrows of the coordinate system, the world basis, the bounding box; the traces in the scene)
+that pixel primitives cannot carry, and both renderers draw them as they did. Not done: one builder call per frame
+that produces the complete overlay of a view - the three pixel overlays are built and drawn in turn into the one
+scratch `overlayGraphics` of the service, at the places of the frame where they were drawn before (`Render`: before or
+after `SaveImage` by `controls.showInImages` and `iconBar.showInImages`); the backend of step 7 gets `DrawOverlay`
+as its one entry for pixel overlays.
 
 ### 4.4 The renderer interface
 

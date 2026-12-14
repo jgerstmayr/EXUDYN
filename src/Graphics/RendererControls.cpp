@@ -22,7 +22,7 @@
 namespace RendererControls
 {
 	void BuildControls(ControlList& controls, Index viewID, Index width, Index height, const Float2& offset, float fontScaling,
-		const BitmapFont& font, ScopePlot::Graphics& graphics)
+		const BitmapFont& font, OverlayGraphics& graphics)
 	{
 		graphics.Clear();
 		if (width <= 0 || height <= 0) { return; }
