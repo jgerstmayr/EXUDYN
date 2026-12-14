@@ -144,6 +144,11 @@ def _ModeSigns(vectors):
     first = np.argmax(magnitudes >= 0.5*magnitudes.max(axis=0), axis=0)
     return vectors*np.where(vectors[first, np.arange(vectors.shape[1])] < 0., -1., 1.)
 
+def _NegativeShift(K, M):
+    """the shift on the negative axis of a stiffness K that may be singular by the rigid body motions, so that K - sigma M
+    is positive definite: (1e-3 of the frequency of a node)^2"""
+    return -1e-6*np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal()))
+
 def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='native'):
     """the k smallest eigenvalues and the eigenvectors of K x = lambda M x, the eigenvectors normalized with M
 
@@ -175,7 +180,7 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='
     n = K.shape[0]
     if solve is None and backend in ('ngsolve', 'pardiso'):
         if sigma == 0.:
-            sigma = -1e-6*np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())) #(1e-3 of the frequency of a node)^2
+            sigma = _NegativeShift(K, M)
         solve = _Factorize((K - sigma*M).tocsr(), symmetric=True, backend=backend, positiveDefinite=sigma < 0)
     if constraints:
         if solve is None:

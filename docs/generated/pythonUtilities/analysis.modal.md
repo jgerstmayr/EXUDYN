@@ -17,7 +17,7 @@ sparse, the modes are the columns of an array, real or complex.
 (sec-modal-computemac)=
 ## Function: ComputeMAC
 
-[`ComputeMAC(modesA, modesB = None, massMatrix = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L45)
+[`ComputeMAC(modesA, modesB = None, massMatrix = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L49)
 
 - **function description**: the modal assurance criterion (MAC) between the columns of modesA and of modesB: 1 for modes of the same shape, 0 for orthogonal ones; mass-weighted with massMatrix
 - **input**:
@@ -40,7 +40,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToo
 (sec-modal-computemodalmasses)=
 ## Function: ComputeModalMasses
 
-[`ComputeModalMasses(massMatrix, modes, directions)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L72)
+[`ComputeModalMasses(massMatrix, modes, directions)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L76)
 
 - **function description**: the participation factors, the effective modal masses and their cumulative ratios of modes for rigid-body directions, e.g. the translations along x, y, z: how much of the mass each mode moves in a base excitation
 - **input**:
@@ -56,7 +56,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToo
 (sec-modal-checkmassorthogonality)=
 ## Function: CheckMassOrthogonality
 
-[`CheckMassOrthogonality(massMatrix, modes, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L101)
+[`CheckMassOrthogonality(massMatrix, modes, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L105)
 
 - **function description**: the largest normalized off-diagonal entry of the modal mass matrix Phi^T M Phi, e.g. to check modes that were computed, reduced or imported
 - **input**:
@@ -72,7 +72,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToo
 (sec-modal-computemodaldampingmatrix)=
 ## Function: ComputeModalDampingMatrix
 
-[`ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes = None, eigenFrequenciesHz = None, massProportionalDamping = 0., stiffnessProportionalDamping = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L126)
+[`ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes = None, eigenFrequenciesHz = None, massProportionalDamping = 0., stiffnessProportionalDamping = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L130)
 
 - **function description**: the damping matrix of Rayleigh damping alpha M + beta K, corrected in the given modes so that mode i has the damping ratio dampingRatios[i] (modal damping): every mode is damped, and the given ones exactly as wanted D = alpha M + beta K + M Phi diag(2 (zeta_i - zeta_R,i) omega_i / mu_i) Phi^T M, with the generalized masses mu_i = phi_i^T M phi_i and the damping ratios of the Rayleigh damping zeta_R,i = alpha/(2 omega_i) + beta omega_i/2; a mode without a given ratio keeps zeta_R,i - with m < n modes the modes not given, and those with None in dampingRatios; rigid-body modes (omega_i = 0, below 1e-6 of the largest omega_i) are not corrected and keep alpha M of the Rayleigh damping; without alpha and beta this is the plain modal damping M Phi diag(2 zeta_i omega_i / mu_i) Phi^T M
 - **input**:
@@ -102,7 +102,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`modalDampin
 (sec-modal-trackmodes)=
 ## Function: TrackModes
 
-[`TrackModes(previousModes, modes, massMatrix = None, minimumMAC = 0.5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L196)
+[`TrackModes(previousModes, modes, massMatrix = None, minimumMAC = 0.5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L198)
 
 - **function description**: the order of the columns of modes that continues the columns of previousModes, by the largest MAC: for the modes of neighbouring values of a parameter, e.g. the speeds of a Campbell diagram, whose order by frequency changes where two eigenfrequencies cross; the pairs are taken greedily by the largest remaining MAC
 - **input**:
@@ -116,7 +116,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`modalDampin
 (sec-modal-pairmodes)=
 ## Function: PairModes
 
-[`PairModes(eigenFrequenciesHz, measuredFrequenciesHz, modes = None, measuredModes = None, minimumMAC = 0.5, frequencyTolerance = 0.2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L229)
+[`PairModes(eigenFrequenciesHz, measuredFrequenciesHz, modes = None, measuredModes = None, minimumMAC = 0.5, frequencyTolerance = 0.2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L231)
 
 - **function description**: the pairs of computed and measured modes, e.g. of a model and of a modal test: by the MAC of the mode shapes if modes and measuredModes are given, so that the measured modes may come in any order, else by the frequency; the pairs are taken greedily by the largest remaining MAC or by the smallest remaining relative frequency deviation
 - **input**:
