@@ -10494,3 +10494,66 @@ Done by a sub-agent in a worktree:
   `prestressState`) took 3.1 s and 2.2 s for the large Tet10 mesh in the two runs (the machine was not idle), so the
   numbers carry about 30 percent of noise, but the prestressed path is now faster than the linear one.
 - No entry in revisions.md (same results, only faster).
+
+<a id="rg16-closed"></a>
+### RG16.17 and RG16 closed — the cleanup review (2026-12-14, sub-agent)
+
+Done by a sub-agent in a worktree (branch `review1617`, venvP315):
+- Read once more: the steps RG16.17.1 to RG16.17.6 and their log entries; `exudyn.FEM.reducedNonlinear`
+  (`ComputeModalDerivatives`, `ComputeNonlinearSnapshots` with `_StaticPath`, `EnrichBasis`, `TrainECSW` with `_NNLS`,
+  `ComputeReducedSVKTensors`, `_ReducedSolidForcesData`), the parts of CMS.py, FEMcore.py, stiffening.py, nonlinear.py
+  (`MeshEvaluator.ProjectedElementForces`, Python and `PySolidMeshEvaluator.h`) and mainSystemExtensions.py they touch
+  (`hyperReduction` of `AddObjectFFRFreducedOrder` and `CreateFFRFReducedOrderObject`, the BestFit markers); the C++ of
+  `ObjectReducedSolidForces`, its definition and its checks at `Assemble`; FEMmodes.md (the enriched basis, the
+  hyper-reduced force), FEM.md, revisions.md, internals/femPackage.md and reducedStiffening.md, FEMredesign.md sections
+  4, 6, 7 and 8; the test models femEnrichedBasisTest, femHyperReducedForceTest, femReducedSolidForcesTest,
+  ffrfHyperReducedLinkTest and the hyper-reduced part of ffrfSpinUpSolidTest.
+  Changed, no reference value moved:
+  - **What is built out of the design note**: the new internals page `docs/dev/internals/reducedNonlinear.md` (the
+    files, what stays exact, the enriched basis, the hyper-reduced force with the NNLS and the streaming, the SVK
+    tensors, the item and the interface markers, the measurements behind the decisions - the tables of the former
+    sections 6.2, 6.3, N4 and N5 condensed -, the decisions P10, P11, P18-P23 with their reasons, the tests), listed in
+    internals/README.md. FEMredesign.md: section 4 (the background of tiers 3 and 4, 89 lines) and section 6 (320
+    lines) reduced to what is built in a paragraph, the names N1-N6 and what is open (a cheaper tangent of the item,
+    the snapshots of averaging interfaces, dynamic snapshots, the file of `ObjectFFRFreducedOrderInterface`, a fixed
+    base, nonlinear stresses, damping); the "Beyond R6" point of section 5 is built and left the open list; the
+    introduction and the tier table say tier 4 is built; the sub-steps RG16.17.2-6 with their issues; P8, P19 and P21
+    without the removed section numbers, P21 to its decision; 993 to 635 lines.
+  - **One place for the materials of the evaluator**: `MeshEvaluator.__init__` and `FEMmodel._ReducedSolidForcesData`
+    resolved the material argument (None: the stored materials, `{elementSet: material}`, one material) with the same
+    20 lines; now `nonlinear._MaterialsOfElements`, used by both. A hyper-reduction of the stored materials on a model
+    whose materials were removed now raises the clear "no material given and none stored" instead of a TypeError.
+  - **FEMmodes.md**: the sentence that the default `newton.absoluteTolerance` lies at the round-off of the residual of
+    the stiff coordinates and $10^{-6}$ is needed was no longer true since #4151 (the tests run with the default);
+    removed. "The damping is still computed from the linear stiffness" and the remark that a cheaper tangent would make
+    the item faster (an open point, now in the design note) rewritten to what is; four overlong lines rewrapped.
+  - **Texts**: the module header of reducedNonlinear.py "Saint Venant-Kirchhoff" as everywhere else "St.
+    Venant-Kirchhoff"; an overlong docstring line of `TrainECSW` rewrapped. internals/femPackage.md: the row of
+    reducedNonlinear.py shortened to the functions with the link to the new page, the row of nonlinear.py names
+    `MeshEvaluator`.
+  - **Test headers**: femEnrichedBasisTest.py said 85 percent for the linear basis (0.843 measured, 84 in the manual)
+    and 0.5 for the modal derivatives (0.55); ffrfHyperReducedLinkTest.py said the Alternative markers give "errors
+    ten times larger" - measured 14 percent of the length against 0.63 and three times the torque against 5.8 percent;
+    the header now gives the numbers of the manual.
+- Checked and kept: no commented-out code, debug output or unused functions in reducedNonlinear.py and
+  CObjectReducedSolidForces.cpp (each helper called; `GetMaterial` checks again at run time what `Assemble` checked,
+  as the material numbers can change); no issue numbers in docstrings and the item description (checkAll); the
+  docstrings have Args and Returns; the item page and FEMmodes.md agree with the code (the parameters, the checks at
+  `Assemble`, the refusals, the BestFit markers, the numbers of the tests); revisions.md describes the state. The
+  comment citing #4161 at the tie rule of `_NNLS` and #4107 at the warning of the snapshots give the reason, as rule
+  7 allows. The size of the mesh, `np.max(np.ptp(positions, axis=0))`, is computed in four functions as an expression,
+  not a helper. The forceUserFunction prototype of femHyperReducedForceTest and femReducedSolidForcesTest are the
+  cross-checks of the item (see the proposal on their overlap). The helpers `TipLoad`, `StaticFull`, `StaticReduced`
+  repeated in the test models keep each model self-contained.
+- Proposed (see the report): the free vibration of femHyperReducedForceTest (the prototype against
+  `ObjectSolidFEM`) duplicates femReducedSolidForcesTest, which runs `ObjectSolidFEM`, the prototype and the item -
+  removing it moves the reference of femHyperReducedForceTest; `ObjectFFRFreducedOrderInterface` to save and load the
+  parameters of the item as it does the stiffening; `_SolidMaterialOf` out of CMS.py, as nonlinear.py imports it
+  against the dependency rule of internals/femPackage.md ("CMS.py calls nonlinear.py, never the other way round");
+  the cheaper tangent of the item (a parallel loop or the projection without the dense element tangent) as an issue,
+  if RG16.17.5's proposal was not raised.
+- Gates (venvP315): build; regenerate clean after the commit (the line numbers of FEM.nonlinear.md, the module line
+  of FEM.md and FEM.reducedNonlinear.md, the two test-model pages); suite --parallel 608 test models (5 skipped, ngsolve/h5py) and 134 mini examples pass, no reference value
+  changed; pytest exit 0; checkAll (the known solver.py `__all__` order). Commit cc0ea73bb on branch `review1617`.
+- In the main session after the merge: the proposals raised as #4199-#4202 (RG1.9.41-44); the statement in the log of RG16.17.4.2 that ffrfSpinUpSolidTest keeps its absolute tolerance of 1e-6 is outdated - the model runs with the default since the maintainer dropped it (2026-12-13, e83b31128).
+- Gates on the merged v2-dev (venvExuP313): build, regenerate, suite --parallel 613 and 134, pytest, checkAll. Closing the group with the fast module: suite --fast-module --parallel 609 and 134, no AVX2 reference to record; performance tests 36.1 s fast, 42.4 s regular (reference 39.5 s and 48-51 s).

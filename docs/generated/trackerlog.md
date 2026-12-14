@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.396.dev1
 - last change = 2026-12-14
-- Number of issues = 4199
+- Number of issues = 4203
 - Number of resolved issues = 4149 (396 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` A cheaper tangent of ObjectReducedSolidForces: the sampled elements in parallel, or the projection without the dense element tangent (#4202)
+  - description: Found in the cleanup review of RG16 (2026-12-14), open point of FEMredesign.md section 6: the tangent of ObjectReducedSolidForces dominates the time of a hyper-reduced body; measure first, then a parallel loop over the sampled elements or the projection without forming the dense element tangent. Plan step revision1.15 step RG1.9.44.
+  - date raised: 2026-12-14
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` \_SolidMaterialOf out of CMS.py, so that nonlinear.py does not import CMS.py (#4201)
+  - description: Found in the cleanup review of RG16 (2026-12-14): nonlinear.py imports \_SolidMaterialOf from CMS.py, against the rule of internals/femPackage.md that CMS.py calls nonlinear.py and never the other way round; move it to nonlinear.py or misc.py. Plan step revision1.15 step RG1.9.43.
+  - date raised: 2026-12-14
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` ObjectFFRFreducedOrderInterface saves the hyper-reduction with the stiffening, so that a loaded interface allows hyperReduction=True (#4200)
+  - description: Found in the cleanup review of RG16 (2026-12-14): GetDictionary/SetWithDictionary of ObjectFFRFreducedOrderInterface save the stiffening data but not fem.hyperReduction, so a loaded interface refuses hyperReduction=True. Plan step revision1.15 step RG1.9.42.
+  - date raised: 2026-12-14
+- `TESTING` `LOW EFF` `raised by: Claude-JG` The free vibration of femHyperReducedForceTest removed: femReducedSolidForcesTest runs the same with the item (#4199)
+  - description: Found in the cleanup review of RG16 (2026-12-14): the free vibration of the prototype through forceUserFunction against ObjectSolidFEM in femHyperReducedForceTest.py is bit-identical to the one in femReducedSolidForcesTest.py, which also runs the item; removing it moves the reference of femHyperReducedForceTest. Plan step revision1.15 step RG1.9.41.
+  - date raised: 2026-12-14
 - `FIX` `LOW EFF` `raised by: Claude-JG` A new stiffness matrix of a FEMmodel does not clear the mode basis and the stiffening data computed from the old one (#4198)
   - description: Found in RG1.9.33 (2026-12-14), open since RG16.15.2: ComputeMassAndStiffnessMatrices or an assigned stiffness matrix leaves modeBasis, the geometric and parametric stiffening data and the hyper-reduction of the former matrices in place, so that they no longer belong to the matrices; clear them (or warn) when the matrices change, as a new modeBasis clears the stiffening. Plan step revision1.15 step RG1.9.40.
   - date raised: 2026-12-14

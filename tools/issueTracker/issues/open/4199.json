@@ -1,0 +1,11 @@
+{
+  "number": 4199,
+  "title": "The free vibration of femHyperReducedForceTest removed: femReducedSolidForcesTest runs the same with the item",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Found in the cleanup review of RG16 (2026-12-14): the free vibration of the prototype through forceUserFunction against ObjectSolidFEM in femHyperReducedForceTest.py is bit-identical to the one in femReducedSolidForcesTest.py, which also runs the item; removing it moves the reference of femHyperReducedForceTest. Plan step revision1.15 step RG1.9.41.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

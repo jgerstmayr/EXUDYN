@@ -1,0 +1,11 @@
+{
+  "number": 4200,
+  "title": "ObjectFFRFreducedOrderInterface saves the hyper-reduction with the stiffening, so that a loaded interface allows hyperReduction=True",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "Found in the cleanup review of RG16 (2026-12-14): GetDictionary/SetWithDictionary of ObjectFFRFreducedOrderInterface save the stiffening data but not fem.hyperReduction, so a loaded interface refuses hyperReduction=True. Plan step revision1.15 step RG1.9.42.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}

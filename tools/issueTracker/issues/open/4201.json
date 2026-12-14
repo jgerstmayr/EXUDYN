@@ -1,0 +1,11 @@
+{
+  "number": 4201,
+  "title": "_SolidMaterialOf out of CMS.py, so that nonlinear.py does not import CMS.py",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Found in the cleanup review of RG16 (2026-12-14): nonlinear.py imports _SolidMaterialOf from CMS.py, against the rule of internals/femPackage.md that CMS.py calls nonlinear.py and never the other way round; move it to nonlinear.py or misc.py. Plan step revision1.15 step RG1.9.43.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12"
+}
