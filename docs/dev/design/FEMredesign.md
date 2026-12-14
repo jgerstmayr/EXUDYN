@@ -8,7 +8,7 @@ what it builds on, its function interface, and a triage. What is built is descri
 - [internals/superElements.md](../internals/superElements.md): the markers of reduced and solid bodies, BestFit;
 - [internals/interfaceElements.md](../internals/interfaceElements.md): FlexibleIE, PolynomialIE, `GetInterface`, the
   interface joint and spring-damper;
-- [internals/solidTetrahedra.md](../internals/solidTetrahedra.md): the element kernel;
+- [internals/solidElements.md](../internals/solidElements.md): the element kernel;
 - [internals/surfaces.md](../internals/surfaces.md): the surface markers;
 - [internals/materials.md](../internals/materials.md): the material items;
 - [internals/sparseSolvers.md](../internals/sparseSolvers.md): `exudyn.solver.SparseFactorization`.
@@ -349,7 +349,7 @@ body and the outputs see the whole mesh. As built (RG15.11.1 to RG15.11.5, #4068
 - A material with a history is for the tetrahedra only; `FEMmodel.ConvertToTetrahedra` splits a mesh of other types into tetrahedra first (#4168).
 
 The user documentation is FEMsolids.md, section *A mesh of several element types*; the inside
-[internals/solidTetrahedra.md](../internals/solidTetrahedra.md) section 10.
+[internals/solidElements.md](../internals/solidElements.md) section 10.
 
 ---
 

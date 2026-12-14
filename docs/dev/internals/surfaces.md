@@ -1,8 +1,8 @@
 # The surface markers inside
 
 How a surface is held in C++ (`EGeometry::Surface`), how the three surface markers put it on rigid and deformable
-bodies, how `ObjectContactSphereSurface` finds its closest point, continued across the edges of the patches, and how
-the line and the area contacts repeat it per point. What a user
+bodies, how `ObjectContactSphereSurface` finds its closest point, continued across the edges of the patches, how the
+line and the area contacts repeat it per point, and how a pressure acts on the faces of a surface marker. What a user
 does is in the manual, [Surfaces in space](../../manual/theorySurfaces.md). The surface markers follow the pattern of
 the curve markers ([curves.md](curves.md)): a marker without a state that gives the geometry with its Jacobians and
 the neighbours of its patches, the patch a state of its user, from which the closest point starts.
@@ -18,6 +18,8 @@ the neighbours of its patches, the patch a state of its user, from which the clo
 | `src/System/CMarker.h` | the surface functions of a marker of type `Marker::Surface`: `ComputeSurfaceData`, `ClosestSurfacePoint`, `NumberOfSurfacePatches`, `GetSurfaceODE2Coordinates`, `SurfaceCoordinatesDependOnPatch`, `SurfacePatchNeighbours` |
 | `src/ImplMarkers/DeformableSurface.h` | the surface data of a deformable patch from its natural coordinates, the closest point over the patches, the neighbours from shared nodes |
 | `src/ImplMarkers/CMarkerRigidSurface.cpp`, `CMarkerShellSurface.cpp`, `CMarkerSuperElementSurface.cpp` | the three markers |
+| `src/ImplMarkers/CMarkerNodesSurface.cpp` | `MarkerNodesSurface`, the faces of point nodes, for a pressure only |
+| `src/System/CLoad.cpp` | `LoadSurfacePressure`: the pressure or its user function, the checks at `Assemble`, the drawing |
 | `src/ImplObjects/SurfaceContact.h` | what the surface contacts share: the closest point across the edges and its gap, the switch of the patch, the coordinates of several patches, the generalized force of a point, the Gauss points of a curve, the state of a contact point after a step, the Jacobian of a contact point |
 | `src/ImplObjects/CObjectContactSphereSurface.cpp` | the sphere against a surface marker |
 | `src/ImplObjects/SurfacePointsContact.h` | the loops over the contact points of `ObjectContactCurveSurface` and `ObjectContactSurfaceSurface`: the forces, the Jacobian, the state after a step, the output and the drawing of the forces |
@@ -230,7 +232,59 @@ are -1, found over all patches with the reference configuration when the lists o
   change of the Jacobians and of the closest point with the coordinates. `ObjectContactCurveTriangle` uses it with one
   side.
 
-## 7. Decisions
+## 7. The pressure on a surface
+
+`LoadSurfacePressure` puts a pressure on the faces of a surface marker. The parameters, the three modes, the forces
+and their Jacobian are on its item page and in the manual section {ref}`sec-theory-solids-pressure`; the faces and
+their integration in [solidElements.md](solidElements.md) section 5.
+
+- **The marker computes, the load selects.** `CMarker::GivesSurfacePressure(mode, errorString)` tells whether a marker
+  gives the forces of a pressure in a mode, `ComputeSurfacePressure` gives them on the coordinates of
+  `GetSurfaceODE2Coordinates(-1)` and, with a triplet vector, their derivatives by these coordinates. The defaults
+  refuse, so `LoadSurfacePressure` on `MarkerRigidSurface` or `MarkerShellSurface` is refused at `Assemble`
+  (`MainLoadSurfacePressure::CheckPreAssembleConsistency`, with the mode and the reason of the marker), until they
+  implement it. The two markers that give it call `Solids::FacePressureForces` per face, so that the shape functions and
+  the follower stiffness of a face are in one place.
+- **`MarkerSuperElementSurface`** on the mesh nodes of a superelement: the nodal forces of a face act through the
+  Jacobians of its mesh nodes, $\mathbf{Q} = \sum_i \mathbf{J}_i^{\mathrm{T}} \mathbf{f}_i$, from
+  `GetAccessFunctionSuperElement` per mesh node, as the contacts take them; on `ObjectSolidFEM` and `ObjectGenericODE2`
+  (the mesh nodes are nodes) a selection, on `ObjectFFRF` and `ObjectFFRFreducedOrder` the forces and torques on the
+  frame and the modal forces.
+- **`MarkerNodesSurface`** on point nodes - the nodes of `ObjectSolidTetrahedron` and `ObjectSolidElement`, or any mesh
+  of `NodePoint` - has the coordinates of its nodes, 3 per node in the order of `nodeNumbers`, so the Jacobian of a face
+  is a selection. Its `faces` index into `nodeNumbers` rather than naming nodes, so that the rows of
+  `FEMmodel.GetSolidElementFaceNodes` go in unchanged with `nodeNumbers` the nodes in the order of the mesh nodes, as
+  `CreateSolidFEM` returns them. It gives no surface for a contact: `ComputeSurfaceData` and `ClosestSurfacePoint`
+  throw.
+- **The modes per body.** `Reference` and `Follower` on the bodies without a floating frame (`ObjectSolidFEM`,
+  `ObjectGenericODE2`, the nodes of `MarkerNodesSurface`), `BodyFixed` only on `ObjectFFRF` and
+  `ObjectFFRFreducedOrder`: they are bodies of small deformation, so the change of the faces by the deformation is of
+  the order of the neglected terms, and a pressure that does not turn with the body is not what they are for.
+  `BodyFixed` takes the reference faces in the frame, $\mathbf{x}_i = \mathbf{p}_\mathrm{f} +
+  \mathbf{A}_\mathrm{f}\,\mathbf{x}_{i,0}$ with the position and rotation of the frame and the reference positions
+  $\mathbf{x}_{i,0}$ of the mesh nodes in it. On a body without a floating frame it is refused rather than taken as
+  `Reference`, which it would equal there: a silent equality hides a wrong model.
+- **The system.** `CSystem::ComputeODE2SingleLoad` has a branch for `LoadType::SurfacePressure`, beside the one of
+  `LoadDistributed`: the pressure of the load or its user function, `ComputeSurfacePressure` on all coordinates of the
+  marker, times the load factor of the static solver unless a user function gives the pressure. A load is one item of
+  the loop of the loads; its faces are not split over tasks. `CSystem::JacobianODE2Loads` skips `Reference` (constant
+  forces), appends the follower stiffness of `Follower` as triplets of the marker, $\mathbf{J}_i^{\mathrm{T}}
+  \mathbf{K}_{ij} \mathbf{J}_j$, times `factorODE2` and the load factor, instead of differentiating the load by all
+  coordinates of its marker, and leaves `BodyFixed` to the numerical derivative of the load, which holds the change of
+  the frame and of the $\mathbf{J}_i$ with the coordinates of the body.
+
+| decision | reason |
+|---|---|
+| a pressure is a load on a surface marker, not a parameter of the solid objects | one load for the meshes, the single elements, the reduced and the floating frame bodies and `ObjectGenericODE2`, with the user function, the load factor and the sensors of the loads |
+| one pressure per load; a pressure that differs over the surface is several markers and loads; no parameter `patches` | the simple case stays simple; a pressure as a function of the position (hydrostatic) would be a user function at the points of the face rule, not built |
+| one face size per marker: `faces` a rectangular `MatrixI` of 3, 4, 6 or 8 columns; a surface of triangles and quadrilaterals is two markers, each with its load | every user of `faces` (the drawing, the patches of the contacts, the Jacobians) takes the size from the columns; padding with -1 would have needed the size per row, for a rare case |
+| quadrilaterals on `MarkerSuperElementSurface` for the pressure only: the contact functions refuse them, `Assemble` refuses them with `patchType = 1` | a quadrilateral patch of the contacts is a separate development; `FEMmodel.GetSurfaceTriangles()` splits the quadrilaterals into triangles for the drawing and the contacts |
+
+Plates and beams carry a surface or line load as follower forces at their integration points
+(`LoadForceVector(bodyFixed=True)` on `MarkerBodyRigid`), checked against constant forces in the final directions to
+1e-11 for ObjectANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate.
+
+## 8. Decisions
 
 | decision | reason |
 |---|---|
@@ -241,7 +295,7 @@ are -1, found over all patches with the reference configuration when the lists o
 | the smooth mesh surface: Gregory triangles with the normals at the mesh nodes weighted by the angles, not Nagata patches, PN triangles or a Loop subdivision surface | G1 also at irregular vertices, which the surface meshes of `FEMmodel` have in many places; Nagata and PN keep a kink at the edges, Loop needs the eigen decomposition at irregular vertices |
 | the names: Marker + carrier + what it provides (`MarkerRigidSurface`, `MarkerShellSurface`, `MarkerSuperElementSurface`) | as the curve markers |
 
-## 8. Tests
+## 9. Tests
 
 `surfacesTest.py` (the patches, their derivatives and normals, boxes, the closest point), `contactSphereSurfaceTest.py`
 (a ball on a plane, on an incline of three patches, in a bore, on a sphere, hitting a free plate),
@@ -262,7 +316,15 @@ point only). The examples `contactFlexiblePlate.py` (a ball and a rope on a two-
 `contactFlexibleHalfPipe.py` (a ball and a sliding cube on the smooth inner face of a solid half-pipe) run them on
 deformable surfaces.
 
-## 9. Options, not planned
+The pressure (section 7): `loadSurfacePressureTest.py` (the two modes on `ObjectSolidFEM`, the Jacobian against the
+system, the load factor and the user function, the refusals), `solidPressureTest.py` and `solidFEMPressureTest.py`
+(uniaxial stress, a closed surface in equilibrium, a thick-walled cylinder against Lamé), `solidQuadPressureTest.py`
+(the quadrilaterals of the hexahedra, wedges and pyramids on both markers, closed surfaces of distorted and curved
+elements, the follower stiffness), `loadSurfacePressureFFRFTest.py` (`BodyFixed` on a spinning block of `ObjectFFRF` and
+`ObjectFFRFreducedOrder` against `ObjectSolidFEM` with `Follower`), `femSurfaceLoadTest.py` (the consistent nodal loads
+of `FEMmodel.GetSurfaceLoadVector` against the load).
+
+## 10. Options, not planned
 
 What the surface markers could carry further; none is a step of the plan, each waits for a model that needs it.
 

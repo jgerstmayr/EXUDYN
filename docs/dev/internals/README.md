@@ -21,14 +21,14 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | [sparseSolvers.md](sparseSolvers.md) | the sparse linear solvers: SparseLU with the substitution by rows, MKL PARDISO loaded at run time, the parallel substitution by nested dissection, the threads during a factorization, the decisions |
 | [parallelRegions.md](parallelRegions.md) | the parallel regions of the solvers: the task manager, the cost of a region, the residual in one region, M q_tt per body, the placement and waiting of the threads, the serial threshold, the trace |
 | [superElements.md](superElements.md) | the superelements: their matrices as sparse triplets, the mass matrix and analytic Jacobian of ObjectFFRF, the interface of the superelement markers with the precomputed modes, the rotation of MarkerSuperElementRigid (its modes, the tangent operator, the best fit) |
-| [solidTetrahedra.md](solidTetrahedra.md) | the solid elements ObjectSolidFEM, ObjectSolidTetrahedron and ObjectSolidElement: the kernel, the rules, the materials and their history, the initial stress, the outputs at nodes and points, the surface pressure, the tasks, the element types and meshes of several types, the measurements, the tests |
+| [solidElements.md](solidElements.md) | the solid elements ObjectSolidFEM, ObjectSolidTetrahedron and ObjectSolidElement: the kernel, the rules, the materials and their history, the initial stress, the outputs at nodes and points, the faces and their pressure forces, the tasks, the element types and meshes of several types, the measurements, the tests |
 | [contactCurveCircles.md](contactCurveCircles.md) | ObjectContactCurveCircles and the roller chains: the polynomial segments, the contact regions as the state of the discontinuous iteration, the integral and the point model, the analytic Jacobian and the bounding circles, RollerChain, RollerChainSprocket after DIN 8196, the initialization of RollerChainDrive, the tests |
 | [beamCurves.md](beamCurves.md) | curves.CurveBuilder and beams.GenerateBeamElementsAlongCurve: the state of the builder, its pieces and their continuity, the orientation, the nodes of each beam type, the stress-free reference, the limits, the decisions, the tests |
 | [contactFriction.md](contactFriction.md) | rolling and drilling resistance and the bristle stiffness of the contact objects: which objects, the laws, the data coordinates, the decisions, the tests |
 | [constraintForces.md](constraintForces.md) | the reaction forces of the constraints and joints: from the Lagrange multipliers, the marker, the frame, the sign, static and dynamic solvers |
 | [raytracer.md](raytracer.md) | the raytracer: one image, the grid and its traversal, one ray, shadows (samples, adaptive probes, transmission, the shadow map), threads, the settings it reads, measurements, decisions |
 | [curves.md](curves.md) | the curve markers inside: EGeometry::Curve and its segments, the marker interface with the coordinates of a segment, MarkerRigidCurve, MarkerBeamCurve, MarkerSuperElementCurve, the segment as a state of the user, ObjectJointCurve, the closest points, the tube contacts, the decisions, the tests |
-| [surfaces.md](surfaces.md) | the surface markers inside: EGeometry::Surface and its patches, the closest point, MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface and the deformable patches, ObjectContactSphereSurface with the patch switching, the decisions, the tests, the options not planned |
+| [surfaces.md](surfaces.md) | the surface markers inside: EGeometry::Surface and its patches, the closest point, MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface and the deformable patches, ObjectContactSphereSurface with the patch switching, the pressure on a surface marker (LoadSurfacePressure, MarkerNodesSurface), the decisions, the tests, the options not planned |
 | [interfaceElements.md](interfaceElements.md) | the interface elements inside: GetInterface and the polynomial fields, the FlexibleIE and PolynomialIE modes, MarkerSuperElementInterface, ObjectJointInterface, ObjectConnectorInterfaceSpringDamper as a layer, InterfaceQuadrature, the decisions, the tests |
 | [materials.md](materials.md) | the material items inside: CMaterial and MainMaterial, the dictionary interface, the generated classes and pages, active groups and the change counter, the beam and plate sections, the section helpers and standard materials of exudyn.materials, the decisions |
 | [analysisPackage.md](analysisPackage.md) | the package exudyn.analysis inside: the scope against solver.py, processing and signalProcessing, the files and the lazy scipy imports, the conventions of the inputs, outputs, results and units, what it reuses, how the modules work, the decisions |
@@ -60,7 +60,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/sparseSolvers
 /docs/dev/internals/parallelRegions
 /docs/dev/internals/superElements
-/docs/dev/internals/solidTetrahedra
+/docs/dev/internals/solidElements
 /docs/dev/internals/contactCurveCircles
 /docs/dev/internals/beamCurves
 /docs/dev/internals/contactFriction

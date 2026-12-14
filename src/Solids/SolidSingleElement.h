@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @brief        The single solid elements ObjectSolidTetrahedron and ObjectSolidElement: their reference data, the
 *               element forces with the Jacobians, the mass matrix, the distributed loads, the interpolation, the
-*               outputs and the drawing, on the kernel of Solids/SolidKernel.h; docs/dev/internals/solidTetrahedra.md
+*               outputs and the drawing, on the kernel of Solids/SolidKernel.h; docs/dev/internals/solidElements.md
 * @details      Details:
 *               - templates on the object, which has GetParameters() (nodeNumbers, materialNumber,
 *                 numberOfIntegrationPoints, lumpedMass, linearKinematics, meanDilatation, numericalJacobian,

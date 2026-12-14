@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @brief        The types of the solid elements and their table: the natural coordinates of the nodes, the faces, the
 *               integration points of the forces and of the mass, what the type allows; in the node order of Abaqus
-*               (C3D4, C3D10, ...); docs/dev/internals/solidTetrahedra.md
+*               (C3D4, C3D10, ...); docs/dev/internals/solidElements.md
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
