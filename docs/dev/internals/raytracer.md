@@ -31,8 +31,9 @@ Python thread; one image at a time (a global `Raytracer`).
 6. **Overlays** by rasterization into the image with its depths: lines and edges (`RasterizeLine`, in steps of at
    most one pixel, a line shorter than a pixel as its two end points), texts (`DrawString`), scopes and the buttons,
    sliders and labels (`DrawPixelGraphics`).
-7. **Down-sampling** by A: the mean of A×A pixels, for A = 3 the kernel 1-2-1; the result is drawn into the window or
-   stored for `RedrawAndGetImage`.
+7. **Down-sampling** by A: the mean of A×A pixels, for A = 3 the kernel 1-2-1; the result is kept as `LastImage`,
+   which the window shows as a texture (`RaytraceBackend`, `ViewWindow::PresentImage`), or stored for
+   `RedrawAndGetImage`; the raytracer itself makes no OpenGL call.
 
 ## 3. The grid
 

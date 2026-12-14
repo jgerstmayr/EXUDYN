@@ -11347,3 +11347,44 @@ Done by a sub-agent in a worktree:
 - Gates (venvP314): build OK; regenerate without a diff; runTestSuite.py --parallel: 613 test models and 134 mini
   examples OK in 93 s (abaqusImportTest 0.67 s, so the one thread per model still acts); pytest and checkAll as in the
   report.
+
+<a id="rg27-7"></a>
+### RG27.7 — RenderBackend: the legacy OpenGL renderer and the raytracer behind one interface (2026-12-14, #4183, main session)
+
+Main session, step 7 of the design note `docs/dev/design/rendererRefactoring.md` (section 4.4):
+
+- **`RenderBackend`** (new `src/Graphics/RenderBackend.h`): `Initialize(viewID)`, `RenderView(viewID, width, height)`,
+  `Shutdown()`. `RendererService::Render` chooses the backend of the view by `camera.useRaytracer`, switches the refresh
+  callback off around `RenderView` for both backends (before, only for the raytracer: a second `Render` from the events
+  a long frame polls would wait on the semaphore of the first), then draws the pixel overlays as before, saves the image
+  and swaps. `Pick` and `ReadImage` of the design are not in the interface: the selection by the mouse uses the OpenGL
+  selection buffer for every view, also a raytraced one, and stays a member of the OpenGL backend that the service
+  calls; the read-back of the frame reads the back buffer after the overlays for both backends and stays in the
+  service.
+- **`LegacyGLBackend`** (declared in GlfwClient.h, code in the new `src/Graphics/LegacyGLBackend.cpp`, 1813 lines):
+  the scene (`Render3Dobjects`, `RenderGraphicsData`, the sensor traces, the texts, the spheres, the shadows, the
+  instances), the static overlay of the former `Render` as `RenderView`, the projection and the model view, the fonts
+  and `DrawString`, the display lists of the spheres and of the meshes, the scene textures, `MouseSelectOpenGL` and
+  `DrawOverlay` - moved from GlfwClient.cpp and GlfwClientExtended.cpp with their members (`bitmapFont`, the font
+  textures and lists, `depthMask`, `charBuffer`, `sceneTextures`, `spheresListBase`, `meshDisplayLists`,
+  `graphicsDataStatic`, the scratch arrays of the traces and the sphere shadows) and not rewritten: the backend reads
+  the views, the settings, the container, the graphics data list and the selection of the service by reference members
+  under their old names, and calls `service.ShowMessage`, `service.GetFontScaling` and
+  `service.SetRenderStateScreenSize` where the moved code called the service. `Initialize` makes the fonts in the size
+  of the view and the display lists, `Shutdown` deletes the fonts, the lists and the textures, both where the service
+  did it. `numberOfMeshDisplayLists` of `exudyn.special.renderer` forwards to the backend.
+- **`RaytraceBackend`** (new `src/Graphics/RaytraceBackend.cpp`): calls the global raytracer for the view and shows
+  `Raytracer::LastImage` with `ViewWindow::PresentImage` - a texture per view (members of `ViewWindow`), made at the
+  first frame and when the size changes, refilled with `glTexSubImage2D` else; deleted with the fonts when the renderer
+  stops. The raytracer makes no GL or GLFW call any more: `DrawImageRGBA` (GlfwClientBase.h, one static texture for
+  all views, re-uploaded each frame) is removed, the raytracer keeps the pointer and the size of its last image, and
+  the events of the window during a long frame are polled by the `keepWindowAlive` callback the backend sets around
+  the call (`raytracer.keepWindowActive` decides, as before; `RedrawAndGetImage` without a window sets no callback).
+- **Checks**: build; the probe `tmp/rg276/overlayImages.py` before RG27.6 and after this step: the raytraced window
+  image, the windowless image and the OpenGL image without the overlays identical, the OpenGL image with the overlays
+  as after RG27.6 (2 pixels by at most 6); the graphics pytests (test_rendererImages.py, test_graphicsRegression.py,
+  test_graphicsMiniExamples.py) with the images and fingerprints unchanged; the full gates. The polling of the events
+  during a long raytraced frame was not exercised (no window in the checks); the code path is the former one behind a
+  callback.
+- GlfwClient.cpp 2601 -> 1407 lines, GlfwClientExtended.cpp 1812 -> 1309; the stale `MY_GL_TEXTURE_2D` define of
+  GlfwClientExtended.cpp removed with the code that used it.

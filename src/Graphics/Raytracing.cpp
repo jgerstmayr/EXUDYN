@@ -1900,10 +1900,7 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 				{
 					if (EXUstd::GetTimeInSeconds() - tStartRT > 0.5)
 					{
-						if (RTS.keepWindowActive && ! RTS.isCalledFromMainThread)
-						{
-							GlfwPollEvents(); //avoid strange timeouts by catching glfw window callbacks in main thread
-						}
+						if (RTS.keepWindowActive && keepWindowAlive) { keepWindowAlive(); } //the backend of the window polls its events (#4183)
 						if (RTS.verbose) //main thread
 						{
 							PrintDelayed("\rrendering: " + EXUstd::ToString(std::round((Real)index / (Real)nBoxes * 100.)) + "%", false, true);
@@ -2091,19 +2088,20 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 					RTS.finalImageAA[loIdx + 3] = 255;
 				}
 			}
-			//RedrawAndGetImage runs in the Python thread, where no OpenGL context is current; macOS crashes on the GL call (#2876)
-			if (!RTS.isCalledFromMainThread) { DrawImageRGBA(RTS.finalImageAA, aaImageWidth, aaImageHeight, width, height); }
 			finalImageWidth = aaImageWidth;
 			finalImageHeight = aaImageHeight;
 			finalImageData = &RTS.finalImageAA;
 		}
 		else
 		{
-			if (!RTS.isCalledFromMainThread) { DrawImageRGBA(RTS.pixelsRGBA, RTS.imageWidth, RTS.imageHeight, width, height); } //(#2876)
 			finalImageWidth = RTS.imageWidth;
 			finalImageHeight = RTS.imageHeight;
 			finalImageData = &RTS.pixelsRGBA;
 		}
+
+		lastImage = finalImageData; //shown by the backend of the window (#4183)
+		lastImageWidth = finalImageWidth;
+		lastImageHeight = finalImageHeight;
 
 		if (storeImage)
 		{

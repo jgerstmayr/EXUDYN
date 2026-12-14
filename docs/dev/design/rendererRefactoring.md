@@ -19,6 +19,7 @@ plugs into the interface built here. Sources (2026-12-13):
 | step 4 of section 6 | built: `RendererService` (the former static `GlfwRenderer` as one object, `rendererService`), `GlfwPlatform` (glfwInit/Terminate with the activation policy of macOS, the event pump with the X error handler, the render thread, the single-thread rule of macOS), `ViewWindow` per view (window, RenderState link, content scaling, icon bar state, scope mouse state) in a `ViewWindowList`, the GLFW callbacks find their view by the window user pointer and call the `On*` members of its renderer; the per-frame scratch arrays and the window geometry helpers are members; `rendererActive` and `stopRenderer` atomic - no visible change, the same images, 4.1 says what stayed for the later steps | RG27.4 closed |
 | step 5 of section 6 | built: `InputController` with the key table of `GlfwClientInput.cpp` (one row per binding: key, required and ignored modifiers, repeat, scope, action; `keyBindingsEmitter.py` compares the rows with the documented bindings), `ViewInput` per `ViewWindow` (mouse mode, drag start, stored rotation, last click, joystick values), `SelectionState` in the service (highlight and status message); the key, mouse and joystick code in `GlfwClientInput.cpp` - no visible change, the same images, 4.2 says what stayed | RG27.5 closed |
 | step 6 of section 6 | built: `OverlayGraphics` (`OverlayGraphics.h`: rectangles, lines, texts and images of the `TextureStore` in pixels of the window) replaces `ScopePlot::Graphics` for the scopes and the controls and holds the icon bar, which `IconBarBuild` lays out from the same code as before; one `DrawOverlay` of the service draws the three in the pixel projection; `OverlayBuilder` (`OverlayBuilder.h/.cpp`, a namespace) holds the static overlay (`GetGraphicsDataStatic`, `AddRuler`, `ItemColorBarData`) and `SensorTraceLines`, moved out of `Raytracing.cpp` unchanged - no visible change, the same images, 4.3 says what stayed | RG27.6 closed |
+| step 7 of section 6 | built: the interface `RenderBackend` (`RenderBackend.h`: `Initialize`, `RenderView`, `Shutdown`), `LegacyGLBackend` (`LegacyGLBackend.cpp`: the scene, the static overlay, the fonts, the display lists, the scene textures, the selection buffer and `DrawOverlay`, moved out of `RendererService` with their members and not rewritten), `RaytraceBackend` (`RaytraceBackend.cpp`: the raytracer's frame shown by `ViewWindow::PresentImage`, a texture per view refilled with `glTexSubImage2D`), the raytracer without GL and GLFW calls (`LastImage`, `keepWindowAlive`); `Render` chooses the backend by `camera.useRaytracer` - no visible change, the same images, 4.4 says what stayed | RG27.7 closed |
 | section 8 | decisions and open questions | - |
 
 **Principle.** Every step leaves the visible behaviour unchanged: the same images, the same Python API, the same
@@ -315,6 +316,25 @@ struct FrameInput { ... };
   uploaded with `glTexSubImage2D`). The raytracer no longer calls GL or `GlfwPollEvents` itself.
 - Which backend a view uses: `view*.camera.useRaytracer`, as today. The modern renderer is chosen as described in
   modernRenderer.md section 2.
+
+**Built in step 7 (RG27.7), and what it left.** The interface is smaller than sketched above: `Initialize(viewID)`
+(the fonts and display lists in the context the views share), `RenderView(viewID, width, height)` (the scene with its
+static overlay into the current context) and `Shutdown()`. `Pick` and `ReadImage` are not in it: the selection by the
+mouse goes through the OpenGL selection buffer for every view, also a raytraced one (the geometry is the same), so it
+stays a member of `LegacyGLBackend` that the service calls; the read-back of the frame for `SaveImage` reads the back
+buffer after the overlays, for both backends, and stays window code of the service. `LegacyGLBackend` (declared in
+`GlfwClient.h`, code in `LegacyGLBackend.cpp`) holds what section 5 lists for it - `Render3Dobjects`,
+`RenderGraphicsData`, the shadows, the fonts and `DrawString`, the display lists of spheres and meshes, the scene
+textures, `MouseSelectOpenGL`, `DrawOverlay` - with their members, moved and not rewritten; it reads the views, the
+settings, the container and the selection of the service by reference members under their old names, so that the moved
+code did not change. `RaytraceBackend` calls the global raytracer and shows `Raytracer::LastImage` with
+`ViewWindow::PresentImage`: a texture per view, made at the first frame and when the size changes, refilled with
+`glTexSubImage2D` else. The raytracer makes no GL or GLFW call any more: `DrawImageRGBA` is gone, and the events of a
+window during a long frame are polled by the `keepWindowAlive` callback the backend sets (`raytracer.keepWindowActive`
+decides, as before). `Render` of the service chooses the backend by `camera.useRaytracer`, switches the refresh callback
+off around `RenderView` for both (a second `Render` from the polled events would wait on the semaphore of the first),
+then draws the pixel overlays, saves the image and swaps. Left to step 8: one `Raytracer` per backend, the settings
+snapshot, `FrameInput`; the modern renderer of RG28 is the third backend.
 
 ### 4.5 Threads
 

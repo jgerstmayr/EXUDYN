@@ -120,12 +120,97 @@ void GlfwPlatform::WaitEventsTimeout(double seconds)
 
 RendererService rendererService;
 
-RendererService::RendererService()
+RendererService::RendererService() : glBackend(*this), raytraceBackend(*this)
 {
 	renderViews.SetService(this); //the views find their renderer by it, the callbacks their view
 	ResetInput();
 };
 
+
+//! show an RGBA image of imageWidth x imageHeight pixels, its bottom row first, filling the window (#4183)
+void ViewWindow::PresentImage(const ResizableArray<unsigned char>& pixelsRGBA, Index imageWidth, Index imageHeight, Index windowWidth, Index windowHeight)
+{
+	const Index RTcolorDepth = 4;
+	if (imageWidth <= 0 || imageHeight <= 0 || pixelsRGBA.NumberOfItems() < imageWidth * imageHeight * RTcolorDepth) { return; }
+	glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT);
+	glPushClientAttrib(GL_CLIENT_ALL_ATTRIB_BITS);
+
+	//coherent with Render3Dobjects:
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+	glStencilMask(~0); //make sure that all stencil bits are cleared
+	glClearStencil(0);
+
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_BLEND);
+	glEnable(GL_TEXTURE_2D);
+	glColor3f(1.0f, 1.0f, 1.0f);  // Don't modulate texture color
+
+	//the texture of the view: made at the first frame and when the size changes, else refilled
+	bool newTexture = (imageTexture == 0 || imageWidth != imageTextureWidth || imageHeight != imageTextureHeight);
+	if (newTexture)
+	{
+		DeleteImageTexture();
+		glGenTextures(1, &imageTexture);
+		imageTextureWidth = imageWidth;
+		imageTextureHeight = imageHeight;
+	}
+	glBindTexture(GL_TEXTURE_2D, imageTexture);
+	if (newTexture)
+	{
+		glTexImage2D(GL_TEXTURE_2D, 0, RTcolorDepth, imageWidth, imageHeight, 0,
+			GL_RGBA, GL_UNSIGNED_BYTE, pixelsRGBA.GetDataPointer()); //only GL_RGBD with 4 colors seems to work properly
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	}
+	else
+	{
+		glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, imageWidth, imageHeight, GL_RGBA, GL_UNSIGNED_BYTE, pixelsRGBA.GetDataPointer());
+	}
+
+	// --- Set up exact pixel-space orthographic projection
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	glOrtho(0.0, windowWidth, 0.0, windowHeight, -1.0, 1.0);
+
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+
+	glViewport(0, 0, windowWidth, windowHeight);
+
+	// --- Draw full-screen textured quad
+	glBindTexture(GL_TEXTURE_2D, imageTexture);
+
+	//GLint currentTex = 0;
+	//glGetIntegerv(GL_TEXTURE_BINDING_2D, &currentTex);
+	//std::cout << "Currently bound texture: " << currentTex << std::endl;
+
+	glBegin(GL_QUADS);
+	glTexCoord2f(0.0f, 0.0f); glVertex2i(0, 0);
+	glTexCoord2f(1.0f, 0.0f); glVertex2i(windowWidth, 0);
+	glTexCoord2f(1.0f, 1.0f); glVertex2i(windowWidth, windowHeight);
+	glTexCoord2f(0.0f, 1.0f); glVertex2i(0, windowHeight);
+	glEnd();
+
+	// --- Restore matrices
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+
+	glPopClientAttrib();
+	glPopAttrib();
+}
+
+void ViewWindow::DeleteImageTexture()
+{
+	if (imageTexture != 0 && glIsTexture(imageTexture)) { glDeleteTextures(1, &imageTexture); }
+	imageTexture = 0;
+	imageTextureWidth = 0;
+	imageTextureHeight = 0;
+}
 
 void RendererService::ResetInput()
 {
@@ -243,22 +328,6 @@ void RendererService::DoAutoRotation(Index viewID)
 	}
 }
 
-//! zoom in to mouse position (x,y), used to render that area lateron (replacement for gluPickMatrix(...)
-void RendererService::SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble delX, GLdouble delY, GLint viewport[4])
-{
-	if (delX <= 0 || delY <= 0) 
-	{ 
-		ShowMessage("SetViewOnMouseCursor: not allowed with delX<=0 or delY<=0", 5);
-		//a message, not an exception, in the renderer thread
-		return; 
-	}
-
-	/* Translate and scale the picked region to the entire window */
-	glTranslated((viewport[2] - 2 * (x - viewport[0])) / delX,
-		(viewport[3] - 2 * (y - viewport[1])) / delY, 0);
-	glScaled(viewport[2] / delX, viewport[3] / delY, 1.0);
-}
-
 //! select the item at the pixel (mouseX, mouseY) of the window, show a message and highlight it; true if an item was selected
 bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& itemID)
 {
@@ -269,7 +338,7 @@ bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Inde
 	selection.highlightTimeout = 0.;
 
 	float zDepth;
-	MouseSelectOpenGL(viewID, mouseX, mouseY, itemID, zDepth);
+	glBackend.MouseSelectOpenGL(viewID, mouseX, mouseY, itemID, zDepth);
 
 	const Real timeOutHighlightItem = 2.; //long enough to see which item it is (#2877)
 	ItemID2IndexType(itemID, selection.highlightIndex, selection.highlightType, selection.highlightMbsNumber);
@@ -299,111 +368,6 @@ bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Inde
 		ShowMessage("no item selected", 2);
 		return false;
 	}
-}
-
-//! function to evaluate selection of items
-void RendererService::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth)
-{
-	RenderState* state = renderViews.State(viewID);
-	GLFWwindow* window = renderViews.GetWindow(viewID);
-
-	//++++++++++++++++++++++++++++++++++++++++
-	//put into separate function, for Render(...)
-	int width, height;
-
-	glfwGetFramebufferSize(window, &width, &height);
-
-	state->currentWindowSize[0] = width;
-	state->currentWindowSize[1] = height;
-
-	SetRenderStateScreenSize(viewID, width, height);
-	float ratio = height != 0 ? width / (float)height : (float)width;
-	float zoom = state->zoom;
-
-	//++++++++++++++++++++++++++++++++++++++++
-
-	const Index selectBufferSize = 1000; //size for number of objects picked at same time
-	GLuint selectBuffer[selectBufferSize];
-	glSelectBuffer(selectBufferSize, selectBuffer);
-
-	glRenderMode(GL_SELECT);
-
-	GLint viewport[4];
-	glGetIntegerv(GL_VIEWPORT, viewport);
-
-	float backgroundColor = 0.f;
-	glClearColor(backgroundColor, backgroundColor, backgroundColor, 1.0f);
-	glStencilMask(~0); //make sure that all stencil bits are cleared
-	glClearStencil(0);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-
-	//++++++++++++++++++++++++++++++++++++++++
-	//from Render(...) 
-	glMatrixMode(GL_PROJECTION);
-	glPushMatrix();
-	glLoadIdentity();
-
-	GLdouble selectArea = 3; //3 seems to work properly; size of the select area (could be larger than 1 pixel to average)
-	SetViewOnMouseCursor(mouseX, viewport[3] - mouseY, selectArea*ratio, selectArea, viewport); //add ratio to make area non-distorted?q
-
-	//++++++++++++++++++++++++++++++++++++++++
-	SetProjection(viewID, width, height, ratio, zoom); //set zoom, perspective, ...; may not work for larger perspective
-
-	glMatrixMode(GL_MODELVIEW);
-	glPushMatrix();
-	glLoadIdentity();
-
-	SetModelRotationTranslation(viewID);
-
-	//++++++++++++++++++++++++++++++++++++++++
-
-	//add one name in hierarchie and then draw scene with names
-	glInitNames();
-	glPushName(1);
-
-	const bool selectionMode = true;
-	RenderGraphicsData(viewID, selectionMode); //render scene with names
-
-	glPopName();
-	//++++++++++++++++++++++++++++++++++++++++
-	glMatrixMode(GL_PROJECTION);
-	glPopMatrix();
-
-	glMatrixMode(GL_MODELVIEW);
-	glPopMatrix();
-
-	Index numberOfItemsFound = glRenderMode(GL_RENDER);
-
-	//++++++++++++++++++++++++++++++++++++++++
-	//evaluate items:
-
-	Index  itemIDnearest = 0;
-	GLuint minimalDepth = 0; //clip other items that are closer
-	Index tempItemIndex;
-	Index tempItemMbsNumber;
-	ItemType tempItemType;
-	Index itemTypeIndex;
-	for (Index i = 0; i < numberOfItemsFound; i++)
-	{
-		GLuint currentItemID = selectBuffer[4 * i + 3];
-		GLuint curdepth = selectBuffer[4 * i + 1];
-		
-		ItemID2IndexType(currentItemID, tempItemIndex, tempItemType, tempItemMbsNumber);
-		itemTypeIndex = (Index)tempItemType;
-		itemTypeIndex = itemTypeIndex == 0 ? 0 : 1 << (itemTypeIndex-1); //convert into binary flags
-
-		if (currentItemID != 0
-			&& (curdepth < minimalDepth || !itemIDnearest)
-			&& EXUstd::IsOfTypeAndNotNone(visSettings->interactive.advanced.selectionLeftMouseItemTypes, itemTypeIndex)
-			)
-		{
-			minimalDepth = curdepth;
-			itemIDnearest = currentItemID;
-		}
-	}
-
-	itemID = itemIDnearest;
-	zDepth = (float)minimalDepth/(float)(4294967295); //2^32-1
 }
 
 //! start renderer
@@ -890,14 +854,10 @@ void RendererService::InitCreateWindow()
 
 
 
-		guint fontSize = (guint)(GetSettingsView(viewID, *visSettings).window.globalFontSize * GetFontScaling(viewID)); //use this size for fonts throughout
 		Real timeFont = EXUstd::GetTimeInSeconds();
-		InitFontBitmap(fontSize); //fontSize only used in old bitmap mode!
+		glBackend.Initialize(viewID); //the fonts and the display lists, in the context the views share
 		timeFont = EXUstd::GetTimeInSeconds() - timeFont;
-		if (verboseRenderer) { PrintDelayed("InitFontBitmap(...) successful (took "+EXUstd::ToString(std::round(timeFont*1000.)/1000.)+" seconds)"); }
-
-		InitGLlists();
-		if (verboseRenderer) { PrintDelayed("InitGLlists(...) successful"); }
+		if (verboseRenderer) { PrintDelayed("LegacyGLBackend::Initialize successful (took "+EXUstd::ToString(std::round(timeFont*1000.)/1000.)+" seconds)"); }
 
 		//+++++++++++++++++++++++++++++++++
 		//depending on flags, do some changes to window
@@ -1099,9 +1059,8 @@ void RendererService::FinishRunLoop()
 		if (mainWindow != nullptr)
 		{
 			glfwMakeContextCurrent(mainWindow);
-			DeleteFonts();
-			DeleteGLlists();
-			DeleteSceneTextures();
+			glBackend.Shutdown();
+			for (Index viewID = 0; viewID < renderViews.NumberOfViews(); viewID++) { renderViews.View(viewID).DeleteImageTexture(); }
 		}
 		//! first close sub-views
 		for (Index viewID = 1; viewID < renderViews.NumberOfViews(); viewID++)
@@ -1121,7 +1080,7 @@ void RendererService::FinishRunLoop()
 	stopRenderer = false;	//if stopped by user
 	platform.Terminate();
 
-	sceneTextures.clear(); //uploaded again by the next renderer, also where no context was left to delete them in
+	glBackend.sceneTextures.clear(); //uploaded again by the next renderer, also where no context was left to delete them in
 	if (verboseRenderer) { outputBuffer.WriteVisualization("  ... renderer loop finished\n"); }
 }
 
@@ -1168,90 +1127,6 @@ void RendererService::DoRendererIdleTasks(Real waitSeconds, bool graphicsUpdateA
 	}
 }
 
-//load GL_PROJECTION and set according to zoom, perspective, etc.
-void RendererService::SetProjection(Index viewID, int width, int height, float ratio, float zoom)
-{
-	RenderState* state = renderViews.State(viewID);
-	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
-
-	const Matrix4DF& P = state->projectionMatrix;
-	float maxSize = state->maxSceneSize;
-	float perspective = settingsView.camera.perspective;
-	float zFactor = visSettings->openGL.zMaxSceneFactor;
-
-	if (P(0, 0) == 1.f && P(1, 1) == 1.f && P(2, 2) == 1.f && P(3, 3) == 1.f) //in this case, no projection has been provided
-	{
-		Float3 nearFar = settingsView.camera.nearFarPlaneOffset;
-		float zNear = -zFactor * 2.f * maxSize;
-		float zFar = zFactor * 2.f * maxSize;
-		if (perspective <= 0)
-		{
-			if (nearFar[2] == 1.f) { zNear = nearFar[0]; zFar = nearFar[1]; }
-			//https: //www.khronos.org/opengl/wiki/Viewing_and_Transformations#How_do_I_implement_a_zoom_operation.3F
-			glOrtho(- ratio * zoom, ratio * zoom, -zoom, zoom, zNear, zFar);
-		}
-		else
-		{
-			//perspective: the frustum of the render state, which the raytracer uses as well (#3000)
-			Matrix3DF rotationMV;
-			Float3 translationMV;
-			state->GetRotationTranslationFWithMarker(rotationMV, translationMV, basicVisualizationSystemContainer, settingsView);
-			float eyeZ, tanHalfAngle;
-			state->ComputePerspectiveFrustum(settingsView, zFactor, translationMV, zoom, eyeZ, zNear, zFar, tanHalfAngle);
-
-			float top = tanHalfAngle * zNear;
-			glFrustum(-ratio * top, ratio * top, -top, top, zNear, zFar);
-
-			//the model-centric view: the eye in front of the focal plane
-			if (eyeZ != 0.f) { glTranslatef(0.f, 0.f, -eyeZ); }
-		}
-	}
-	else //a projection matrix was given from outside, through SetState (renderState)
-	{
-		if (state->projectionInfo == 0) //for companion window
-		{
-			glOrtho(-ratio * zoom, ratio*zoom, -zoom, zoom, -zFactor * 2.*maxSize, zFactor * 2.*maxSize); //https: //www.khronos.org/opengl/wiki/Viewing_and_Transformations#How_do_I_implement_a_zoom_operation.3F
-			glMultMatrixf(state->projectionMatrix.GetDataPointer());
-		}
-		else if (state->projectionInfo == 1) //load matrix
-		{
-			glLoadMatrixf(state->projectionMatrix.GetDataPointer());
-		}
-		else if (state->projectionInfo == 2) //apply matrix after glOrtho
-		{
-			//additional projection has been provided and is added after glOrtho
-			glOrtho(-ratio * zoom, ratio*zoom, -zoom, zoom, -zFactor * 2.*maxSize, zFactor * 2.*maxSize); //https: //www.khronos.org/opengl/wiki/Viewing_and_Transformations#How_do_I_implement_a_zoom_operation.3F
-			glMultMatrixf(state->projectionMatrix.GetDataPointer());
-		}
-
-	}
-}
-
-//! set model view rotation and translation, unified for Render and mouse select
-void RendererService::SetModelRotationTranslation(Index viewID)
-{
-	RenderState* state = renderViews.State(viewID);
-	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
-
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//model rotation and translation, include rotation center point
-	Matrix4DF A;
-	Matrix3DF rotationMV;
-	Float3 translationMV;
-
-	state->GetRotationTranslationFWithMarker(rotationMV, translationMV, 
-		basicVisualizationSystemContainer, settingsView);
-
-	A = state->modelRotation; //copy; only modify in case of trackMarker
-	//map rotation matrix to part of 16 components in A
-	A.SetSubmatrix(rotationMV, 0, 0);
-
-	//we update the current transformation, but we do not update state->modelRotation / centerPoint 
-	// (only done with view transformations using mouse/keys)
-	glTranslatef(-translationMV[0], -translationMV[1], -translationMV[2]);
-	glMultMatrixf(A.GetDataPointer());
-}
-
 void RendererService::Render(GLFWwindow* window)
 {
 	Index viewID = ViewWindow::Of(window).ViewID();
@@ -1264,7 +1139,7 @@ void RendererService::Render(GLFWwindow* window)
 	//+++++++++++++++++
 	//activate openGL context
 	glfwMakeContextCurrent(window);
-	UpdateSceneTextures(); //the contexts of the views share their textures
+	glBackend.UpdateSceneTextures(); //the contexts of the views share their textures
 
 	int width, height;
 
@@ -1272,165 +1147,16 @@ void RendererService::Render(GLFWwindow* window)
 	SetRenderStateScreenSize(viewID, width, height);
 	SetRenderStateWindowPosition(viewID, window);
 	height = height ? height : 1;
-	float ratio = width / (float)height;
-	float zoom = state->zoom;
 
 	const bool useRaytracer = GetSettingsView(viewID, *visSettings).camera.useRaytracer;
 	const bool controlsInImages = visSettings->interactive.controls.showInImages; //the controls and the scopes (#4144)
-	if (useRaytracer)
-	{
-		glfwSetWindowRefreshCallback(window, NULL); //resolve problems with timeouts
-		raytracer.SoftwareRenderer(viewID, basicVisualizationSystemContainer, renderViews.View(viewID).input, selection);
-
-		glfwSetWindowRefreshCallback(window, window_refresh_callback); //put it back
-
-		//this is needed for drawing texts; 
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	}
-	else
-	{
-		Render3Dobjects(viewID, width, height, ratio, zoom);
-
-		//do this always, e.g. if the projection is modified:
-		//for texts, axes, etc.: draw without perspective
-		glMatrixMode(GL_PROJECTION);
-		glLoadIdentity();
-		glOrtho(-ratio * zoom, ratio * zoom, -zoom, zoom, 
-			-visSettings->openGL.zMaxSceneFactor * 2.f * state->maxSceneSize, 
-			visSettings->openGL.zMaxSceneFactor * 2.f * state->maxSceneSize); //https: //www.khronos.org/opengl/wiki/Viewing_and_Transformations#How_do_I_implement_a_zoom_operation.3F
-
-		//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-		//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-		if (GetSettingsView(viewID, *visSettings).window.showComputationInfo ||
-			GetSettingsView(viewID, *visSettings).window.showMouseCoordinates ||
-			GetSettingsView(viewID, *visSettings).window.showRenderStateInfo ||
-			(visSettings->contour.advanced.showColorBar && (visSettings->contour.outputVariable != OutputVariableType::_None ||
-				OverlayBuilder::ItemColorBarData(basicVisualizationSystemContainer))) ||
-			GetSettingsView(viewID, *visSettings).scene.drawCoordinateSystem)
-		{
-			glMatrixMode(GL_MODELVIEW);
-			glLoadIdentity();
-			SetGLdepthMask(GL_FALSE); //draw system information and coordinate system always in front
-
-			//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			//new approach 2025-12 with static objects that are pre-computed
-			OverlayBuilder::GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, graphicsDataStatic, renderViews.View(viewID).input, selection, true);
-
-			float offsetZ = 0.95f * visSettings->openGL.zMaxSceneFactor * 2.f * state->maxSceneSize; //absolute offset for lines and triangles
-			bool transparentText = true;
-			float offsetZrelative = 0.95f * visSettings->openGL.zMaxSceneFactor * 2.f; //NEW: offset relative to maxSceneSize (mult. inside DrawString)
-			for (const GLText& text : graphicsDataStatic.glTexts)
-			{
-				float textFontSizeScaled = text.fontSize ? text.fontSize * state->displayScaling : GetSettingsView(viewID, *visSettings).window.globalFontSize * state->displayScaling;
-				DrawString(viewID, graphicsDataStatic.TextOf(text), textFontSizeScaled, text.point,
-					Float3({ text.offsetX, text.offsetY, offsetZrelative }),
-					text.color,
-					transparentText);
-			}
-
-			glLineWidth(visSettings->openGL.lineWidth);
-			if (visSettings->openGL.advanced.lineSmooth) { glEnable(GL_LINE_SMOOTH); }
-			SetGLdepthMask(GL_TRUE);
-			for (const GLLine& item : graphicsDataStatic.glLines)
-			{
-				glBegin(GL_LINES);
-				glColor4f(item.color1[0], item.color1[1], item.color1[2], item.color1[3]);
-				glVertex3f(item.point1[0], item.point1[1], item.point1[2] + offsetZ);
-				glColor4f(item.color2[0], item.color2[1], item.color2[2], item.color2[3]);
-				glVertex3f(item.point2[0], item.point2[1], item.point2[2] + offsetZ);
-				glEnd();
-			}
-
-			//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			//light settings for 3D object overlay (coordinate system, etc.)
-			//triangles: static unshaded and static shaded
-			glShadeModel(GL_SMOOTH);
-
-			float a1 = 0.f; //turned off because now using global ambient light: GL_LIGHT_MODEL_AMBIENT
-			float d1 = 0.9f;
-			float s1 = 0.5f;
-			float ambientLight0[] = { a1, a1, a1, 1.0f };
-			float diffuseLight0[] = { d1, d1, d1, 1.0f };
-			float specularLight0[] = { s1, s1, s1, 1.0f };
-			float light0position[] = { 0.f,0.f,-10.f, 0.0f };
-			float materialSpecularAmbient[] = { 0.7f,0.7f,0.7f,1.f };
-
-			// Assign created components to GL_LIGHT0
-			//only glLightfv works properly, not glLightf ...:
-			glLightfv(GL_LIGHT0, GL_AMBIENT, ambientLight0);
-			glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuseLight0);
-			glLightfv(GL_LIGHT0, GL_SPECULAR, specularLight0);
-			glLightfv(GL_LIGHT0, GL_POSITION, light0position);
-
-			glLightf(GL_LIGHT0, GL_CONSTANT_ATTENUATION, 1.f);
-			glLightf(GL_LIGHT0, GL_LINEAR_ATTENUATION, 0);
-			glLightf(GL_LIGHT0, GL_QUADRATIC_ATTENUATION, 0);
-			glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, true);
-			glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, true);
-
-			//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			//MATERIAL and Light model:
-			glEnable(GL_COLOR_MATERIAL); //otherwise colors are grey
-			glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 32.f);
-			glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, materialSpecularAmbient);
-			glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, materialSpecularAmbient);
-
-			glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-
-
-			glEnable(GL_LIGHT0);
-			glDisable(GL_LIGHT1);
-			glDisable(GL_LIGHT2);
-			glDisable(GL_LIGHT3);
-
-
-			//arrows would require light in camera frame, position-independent (0,0,1,0) ?
-			//add second static flag to enable lighting for such objects!
-			bool lightsOn = false;
-			if (visSettings->openGL.advanced.enableLighting) { glDisable(GL_LIGHTING); }
-			for (const GLTriangle& item : graphicsDataStatic.glTriangles)
-			{
-				bool isShaded = item.itemID <= itemIDstaticObjectShaded;
-				float localOffset = (item.itemID == itemIDstaticObjectWithoutZoff) ? 0.f : offsetZ; //these objects are not on top!
-				if (visSettings->openGL.advanced.enableLighting)
-				{
-					if (isShaded && !lightsOn) { glEnable(GL_LIGHTING); lightsOn = true; }
-					else if (!isShaded && lightsOn) { glDisable(GL_LIGHTING); lightsOn = false; }
-				}
-
-				glBegin(GL_TRIANGLES);
-				glColor4f(item.colors[0][0], item.colors[0][1], item.colors[0][2], item.colors[0][3]);
-				if (isShaded) { glNormal3fv(item.normals[0].GetDataPointer()); }
-				glVertex3f(item.points[0][0], item.points[0][1], item.points[0][2] + localOffset);
-
-				glColor4f(item.colors[1][0], item.colors[1][1], item.colors[1][2], item.colors[2][3]);
-				if (isShaded) { glNormal3fv(item.normals[1].GetDataPointer()); }
-				glVertex3f(item.points[1][0], item.points[1][1], item.points[1][2] + localOffset);
-
-				glColor4f(item.colors[2][0], item.colors[2][1], item.colors[2][2], item.colors[2][3]);
-				if (isShaded) { glNormal3fv(item.normals[2].GetDataPointer()); }
-				glVertex3f(item.points[2][0], item.points[2][1], item.points[2][2] + localOffset);
-				glEnd();
-			}
-			if (visSettings->openGL.advanced.enableLighting) { glDisable(GL_LIGHTING); }
-			//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-		}
-		if (graphicsDataList)
-		{
-			if (graphicsDataList->NumberOfItems() > 1 &&
-				visSettings->contour.advanced.showColorBar && visSettings->contour.outputVariable != OutputVariableType::_None)
-			{
-				ShowMessage("WARNING: contour plot color bar only works for one single MainSystem (mbs)");
-			}
-		}
-		if (controlsInImages) { RenderScopes(viewID, width, height); } //the raytracer draws them into its image
-	}
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//the scene and the static overlay by the backend of the view (#4183); no second Render from the events a long
+	//frame polls (the raytracer with keepWindowActive)
+	RenderBackend& backend = useRaytracer ? static_cast<RenderBackend&>(raytraceBackend) : static_cast<RenderBackend&>(glBackend);
+	glfwSetWindowRefreshCallback(window, NULL);
+	backend.RenderView(viewID, width, height);
+	glfwSetWindowRefreshCallback(window, window_refresh_callback);
+	if (controlsInImages && !useRaytracer) { RenderScopes(viewID, width, height); } //the raytracer draws them into its image
 
 	//this only has to be done in GlfwClient
 	if (selection.renderMessageTimeout != 0. &&
@@ -1479,72 +1205,6 @@ void RendererService::SetRenderStateWindowPosition(Index viewID, GLFWwindow* win
 	state->currentWindowPosition[0] = positionX;
 	state->currentWindowPosition[1] = positionY;
 }
-
-void RendererService::Render3Dobjects(Index viewID, int screenWidth, int screenHeight, float screenRatio, float zoom)
-{
-	RenderState* state = renderViews.State(viewID);
-
-	state->currentWindowSize[0] = screenWidth;
-	state->currentWindowSize[1] = screenHeight;
-
-	glViewport(0, 0, screenWidth, screenHeight);
-
-	Float4 bg = visSettings->general.backgroundColor;
-	glClearColor(bg[0], bg[1], bg[2], bg[3]); //(float red, float green, float blue, float alpha);
-	SetGLdepthMask(GL_TRUE); //glClear does not clear the depth buffer while its mask is off, as the text of the last frame may leave it (#3543)
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-	glStencilMask(~0); //make sure that all stencil bits are cleared
-	glClearStencil(0);
-
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//main render process
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-
-	SetProjection(viewID, screenWidth, screenHeight, screenRatio, zoom); //set zoom, perspective, ...
-
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-	glEnable(GL_DEPTH_TEST); //should be always enabled for correct depth
-	glEnable(GL_BLEND);
-
-	AddGradientBackground(zoom, screenRatio); //draw first, as it is drawn without depth test at the very background
-	SetGLLights(viewID);
-
-	SetModelRotationTranslation(viewID);
-
-    RenderSensorTraces(viewID);
-    RenderGraphicsData(viewID);
-}
-
-void RendererService::AddGradientBackground(float zoom , float ratio)
-{
-	//create special gradient background
-	if (visSettings->general.useGradientBackground)
-	{
-		Float4 bg = visSettings->general.backgroundColor;
-		Float4 bg2 = visSettings->general.backgroundColorBottom;
-		glDisable(GL_DEPTH_TEST);
-		glBegin(GL_QUADS);
-		//red color
-		glColor3f(bg2[0], bg2[1], bg2[2]);
-		float ax = zoom * ratio;
-		float ay = zoom;
-		glVertex2f(-ax, -ay);
-		glVertex2f(ax, -ay);
-		//blue color
-		glColor3f(bg[0], bg[1], bg[2]);
-		glVertex2f(ax, ay);
-		glVertex2f(-ax, ay);
-		glEnd();
-		glEnable(GL_DEPTH_TEST);
-	}
-
-}
-
-
-
 
 void RendererService::SaveImage(Index viewID)
 {
@@ -1738,860 +1398,6 @@ void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 		}
 	}
 	//else : ignored
-}
-
-//! Render particulary the text of multibody system; selectionMode==true adds names
-void RendererService::RenderGraphicsDataText(Index viewID, GraphicsData* data, Index lastItemID, 
-	bool highlight, Index highlightID, Float4 highlightColor2, Float4 otherColor2, bool selectionMode)
-{
-	RenderState* state = renderViews.State(viewID);
-	
-	if (visSettings->openGL.advanced.lineSmooth) { glDisable(GL_LINE_SMOOTH); }
-
-    float textheight = GetSettingsView(viewID, *visSettings).window.globalFontSize;
-
-	Matrix4DF modelviewRotation = state->modelRotation;
-	Matrix4DF modelviewRotationTp = modelviewRotation.GetTransposed();
-
-	float textFontSize;
-    float offsetZ = 0.f; //positive values make it more visible than other objects!
-	if (visSettings->general.textAlwaysInFront && GetSettingsView(viewID, *visSettings).camera.perspective == 0) //large offset does not work for perspective
-	{
-		offsetZ = visSettings->openGL.zMaxSceneFactor * 1.f; //relative to maxSceneSize; factor 1.f is used to stay far away from limit (for large scenes!)
-	}
-    else
-    {
-        offsetZ = visSettings->general.textOffsetFactor;
-    }
-    bool transparent = !visSettings->general.textHasBackground;
-
-	glPushMatrix(); //store current matrix -> before rotation
-	glMultMatrixf(modelviewRotationTp.GetDataPointer()); //rotate back -> rotation not applied to text! translation is done by OpenGL MODELVIEW
-
-    for (const GLText& text : data->glTexts)
-    {
-        if (selectionMode) { if (text.itemID != lastItemID) { glLoadName(text.itemID); lastItemID = text.itemID; } }
-        textFontSize = text.fontSize ? text.fontSize * GetFontScaling(viewID) : textheight * GetFontScaling(viewID);
-
-		Float3 pos;
-		TransformVertex(text.point, modelviewRotation, pos); //add rotation to position of text, but do not rotate text
-
-        if (!highlight)
-        {
-            DrawString(viewID, data->TextOf(text), textFontSize, pos, Float3({ text.offsetX, text.offsetY, offsetZ }), text.color, transparent);
-        }
-        else
-        {
-            Float4 color = otherColor2;
-            if (text.itemID == highlightID) { color = highlightColor2; }
-
-            DrawString(viewID, data->TextOf(text), textFontSize, pos, Float3({ text.offsetX, text.offsetY, offsetZ }), color, transparent);
-        }
-    }
-	glPopMatrix(); //restore matrix
-
-}
-
-//draw sensor traces
-//NOTE: this function could be moved to VisualizationSystem to create this data only once (but what happens for animations?)?
-void RendererService::RenderSensorTraces(Index viewID)
-{
-	RenderState* state = renderViews.State(viewID);
-	
-	if (visSettings->sensors.traces.showPositionTrace ||
-        visSettings->sensors.traces.showVectors || 
-        visSettings->sensors.traces.showTriads)
-    {
-        float factOffset = 1.f*state->maxSceneSize;
-        if (state->zoom != 0.f) { factOffset *= 1.f / state->zoom; }
-
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-        glPolygonOffset(visSettings->openGL.advanced.polygonOffset*factOffset, visSettings->openGL.advanced.polygonOffset*factOffset); //
-        glEnable(GL_POLYGON_OFFSET_FILL);
-        glDisable(GL_POLYGON_OFFSET_LINE);
-
-        glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-        if (visSettings->openGL.advanced.lineSmooth) { glEnable(GL_LINE_SMOOTH); }
-
-        glLineWidth(visSettings->sensors.traces.lineWidth);
-
-        //the lines are built where the raytracer builds them too (#2877)
-        OverlayBuilder::SensorTraceLines(basicVisualizationSystemContainer, *visSettings, traceLines, viewID);
-        glBegin(GL_LINES);
-        for (const GLLine& line : traceLines)
-        {
-            glColor4f(line.color1[0], line.color1[1], line.color1[2], line.color1[3]);
-            glVertex3f(line.point1[0], line.point1[1], line.point1[2]);
-            glVertex3f(line.point2[0], line.point2[1], line.point2[2]);
-        }
-        glEnd(); //GL_LINES
-        if (visSettings->openGL.advanced.lineSmooth) { glDisable(GL_LINE_SMOOTH); }
-
-    }
-}
-
-
-
-
-void RendererService::RenderGraphicsData(Index viewID, bool selectionMode)
-{
-	RenderState* state = renderViews.State(viewID);
-	GLFWwindow* window = renderViews.GetWindow(viewID);
-	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
-
-	if (graphicsDataList)
-	{
-		GraphicsDataListReadGuard readGuard(graphicsDataList); //also for the selection, outside a frame
-		PurgeMeshDisplayLists(); //(#4179)
-		bool useClipping = !(GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal == 0);
-		if (useClipping && fabs(GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal.GetL2Norm() - 1.f) > 1e-5)
-		{   //add some warning to show user that this normal vector does not work
-			ShowMessage("Warning: clipping plane normal length != 1; normalizing clippingPlaneNormal", 5);
-			GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal.NormalizeSafe();
-		}
-		//use this to draw coplanar lines in front polygons
-		float factOffset = 1.f*state->maxSceneSize;
-		if (state->zoom != 0.f) { factOffset *=  1.f / state->zoom; }
-
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-		glPolygonOffset(visSettings->openGL.advanced.polygonOffset*factOffset, visSettings->openGL.advanced.polygonOffset*factOffset); //
-		glEnable(GL_POLYGON_OFFSET_FILL);
-		glDisable(GL_POLYGON_OFFSET_LINE);
-
-		Index lastItemID = itemIDinvalidValue;
-		if (selectionMode)
-		{
-			glLoadName(EXUstd::InvalidIndex); //to have some name in it
-		}
-		//check if item shall be highlighted:
-		bool highlight = false;
-		Float4 highlightColor = visSettings->interactive.advanced.highlightColor;
-		Float4 otherColor = visSettings->interactive.advanced.highlightOtherColor;
-		Float4 highlightColor2 = visSettings->interactive.advanced.highlightColor; //for text and lines
-		Float4 otherColor2 = visSettings->interactive.advanced.highlightOtherColor; //for text and lines
-
-		Index highlightIndex = visSettings->interactive.highlightItemIndex;
-		ItemType highlightType = visSettings->interactive.highlightItemType;
-		Index highlightMbsNumber = visSettings->interactive.highlightMbsNumber;
-		if (visSettings->interactive.advanced.selectionHighlights && selection.highlightIndex != EXUstd::InvalidIndex)
-		{
-			//if selected with mouse, temporarily use this:
-			if (selection.highlightTimeout != 0. && selection.highlightTimeout < EXUstd::GetTimeInSeconds())
-			{
-				selection.highlightIndex = EXUstd::InvalidIndex; //from now on, no further highlighting
-			}
-			else
-			{
-				highlightIndex = selection.highlightIndex;
-				highlightType = selection.highlightType;
-				highlightMbsNumber = selection.highlightMbsNumber;
-			}
-		}
-
-		Index highlightID = Index2ItemID(highlightIndex, highlightType, highlightMbsNumber);
-		if (highlightIndex >= 0 && highlightType != ItemType::_None)
-		{
-			highlight = true;
-			highlightColor2 = Float4({ EXUstd::Minimum(1.f,highlightColor[0] * 1.2f),
-				EXUstd::Minimum(1.f,highlightColor[1] * 1.2f),
-				EXUstd::Minimum(1.f,highlightColor[2] * 1.2f),
-				highlightColor[3] });
-			otherColor2 = Float4({ otherColor[0] * 0.5f, otherColor[1] * 0.5f, otherColor[2] * 0.5f,
-				EXUstd::Minimum(0.8f,otherColor[3] * 1.5f) });
-		}
-
-		for (Index system = 0; system < graphicsDataList->NumberOfItems(); system++)
-		{
-			if (SystemHiddenInView(viewID, system, *visSettings)) { continue; } //view[viewID].scene.hideMbs (#3442)
-			GraphicsData* data = (*graphicsDataList)[system];
-			//the 6-node triangles and quadratic lines are drawn as their split, made with the build or again if the settings changed (#2709)
-			EXUvis::SplitCurvedIfChanged(*data, *visSettings, settingsView.scene.showFaceEdges, settingsView.scene.showMeshEdges);
-			//the bodies drawn as instances of their meshes (#4179): from display lists where the drawing is plain - no
-			//selection, highlight, clipping, transparency, depth sorting, normals or shadow, which all need the
-			//triangles - else as their triangles moved to the bodies, as before
-			static const ResizableArray<GLTriangle> noTriangles;
-			const bool instancesDirect = !data->glInstances.empty() && !selectionMode && !highlight && !useClipping
-				&& !settingsView.scene.facesTransparent && !visSettings->openGL.advanced.depthSorting
-				&& !visSettings->openGL.drawFaceNormals && !visSettings->openGL.drawVertexNormals && !AnyLightHasShadow();
-			const ResizableArray<GLTriangle>* instanceTriangles = &noTriangles;
-			if (!instancesDirect && !data->glInstances.empty())
-			{
-				EXUvis::FlattenInstancesIfNeeded(*data);
-				instanceTriangles = &data->instanceTriangles;
-			}
-
-            //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-            //DRAW TEXT (before triangles, in order to make texts visible in case of transparency
-            if (settingsView.scene.facesTransparent)
-            {
-                RenderGraphicsDataText(viewID, data, lastItemID, highlight, highlightID, highlightColor2, otherColor2, selectionMode);
-            }
-            //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-			//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			//DRAW POINTS before triangles (nodes shown in transparent scenes)
-
-			glLineWidth(visSettings->openGL.lineWidth);
-			if (visSettings->openGL.advanced.lineSmooth) { glEnable(GL_LINE_SMOOTH); }
-
-			if (settingsView.scene.showFaces)
-			{
-				if (visSettings->openGL.advanced.enableLighting) { glEnable(GL_LIGHTING); } //only enabled when drawing triangle faces
-				glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-			}
-
-			for (const GLSphere& item : data->glSpheres)
-			{
-				if (selectionMode) { if (item.itemID != lastItemID) { glLoadName(item.itemID); lastItemID = item.itemID; } }
-
-				if (useClipping) { if (IsClipped(viewID, item.point)) { continue; } }
-
-				DrawSphere(item, highlight, highlightID, otherColor2, highlightColor2, settingsView.scene.showFaces);
-			}
-			if (settingsView.scene.showFaces) //now turn off lighting for lines and texts
-			{
-				if (visSettings->openGL.advanced.enableLighting) { glDisable(GL_LIGHTING); } //only enabled when drawing triangle faces
-			}
-
-			//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			//DRAW TRIANGLES
-			if (settingsView.scene.showFaces || settingsView.scene.showMeshFaces)
-			{
-				if (visSettings->openGL.advanced.enableLighting) { glEnable(GL_LIGHTING); }
-				glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-
-				if (highlight) {
-					DrawTriangles<true, false, false>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<true, false, false>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<true, false, false>(data->triangles6Split,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<true, false, false>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-				}
-				else if (!settingsView.scene.facesTransparent)
-				{
-					DrawTriangles<false, false, false>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<false, false, false>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					if (instancesDirect && settingsView.scene.showFaces) { DrawInstances(data, false); }
-					DrawTriangles<false, false, false>(data->triangles6Split,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<false, false, false>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					if (!selectionMode)// DrawTrianglesWithShadow will do nothing if lights have no shadow; //&& visSettings->openGL.shadow != 0)
-					{
-						DrawTrianglesWithShadow(viewID, data, *instanceTriangles);
-					}
-				}
-				else {
-					DrawTriangles<false, true, false>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<false, true, false>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<false, true, false>(data->triangles6Split,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<false, true, false>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-				}
-
-				if (visSettings->openGL.advanced.enableLighting) { glDisable(GL_LIGHTING); }
-			}
-
-
-			//++++++++++++++++++++++++++++++++++++++++++++++
-			//draw lines at end of rendering: lines shown nicely on top of faces with polygon offset
-			//++++++++++++++++++++++++++++++++++++++++++++++
-
-			//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			//DRAW CIRCLES
-			//draw a circle in xy-plane
-			for (const GLCircleXY& item : data->glCirclesXY)
-			{
-				if (useClipping)
-				{
-					if (IsClipped(viewID, item.point)) { continue; }
-				}
-				if (selectionMode) { if (item.itemID != lastItemID) { glLoadName(item.itemID); lastItemID = item.itemID; } }
-
-				glBegin(GL_LINE_STRIP); //list of single points to define lines
-				if (!highlight)
-				{
-					SetGLColor(item.color);
-				}
-				else
-				{
-					if (item.itemID != highlightID) { glColor4fv(otherColor2.GetDataPointer()); }
-					else { glColor4fv(highlightColor2.GetDataPointer()); }
-				}
-
-				const Float3& p = item.point;
-				GLfloat r = item.radius;
-				float nSeg = (float)item.numberOfSegments;
-				if (nSeg == 0.f) { nSeg = (float)visSettings->general.circleTiling; }
-
-				for (float i = 0; i <= 2.f*EXUstd::pi_f + 1e-5; i += 2.f*EXUstd::pi_f / nSeg)
-				{
-					glVertex3f(p[0] + r * sin(i), p[1] + r * cos(i), p[2]);
-				}
-
-				glEnd(); //GL_LINE_STRIP
-			}
-
-
-			//draw normals
-			if (visSettings->openGL.drawFaceNormals)
-			{
-				float len = visSettings->openGL.drawNormalsLength;
-				Float4 edgeColor = visSettings->openGL.advanced.faceNormalsColor;
-				glColor4f(edgeColor[0] + 0.5f, edgeColor[1], edgeColor[2], edgeColor[3]);
-				const ResizableArray<GLTriangle>* triangleLists[] = { &data->glTriangles, instanceTriangles, &data->triangles6Split };
-				for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
-				for (const GLTriangle& trig : *triangleList)
-				{
-					if (useClipping)
-					{
-						if (IsClipped(viewID, trig.points[0]) && IsClipped(viewID, trig.points[1]) && IsClipped(viewID, trig.points[2])) { continue; }
-					}
-					if (selectionMode) { if (trig.itemID != lastItemID) { glLoadName(trig.itemID); lastItemID = trig.itemID; } }
-					Float3 midPoint = { 0,0,0 };
-					for (Index i = 0; i < 3; i++)
-					{
-						midPoint += trig.points[i];
-					}
-					midPoint *= 1.f / 3.f;
-					glBegin(GL_LINES);
-					const Float3& p = midPoint;
-					glVertex3f(p[0], p[1], p[2]);
-					Float3 p1 = midPoint + len * EGeometry::ComputeTriangleNormalTemplate<float, std::array<Float3, 3>>(trig.points); //OLD: trig.normals[0];
-					glVertex3f(p1[0], p1[1], p1[2]);
-					glEnd();
-				}
-			}
-
-			if (visSettings->openGL.drawVertexNormals)
-			{
-				float len = visSettings->openGL.drawNormalsLength;
-				Float4 edgeColor = visSettings->openGL.advanced.vertexNormalsColor;
-				glColor4f(edgeColor[0], edgeColor[1], edgeColor[2]+0.5f, edgeColor[3]);
-				const ResizableArray<GLTriangle>* triangleLists[] = { &data->glTriangles, instanceTriangles, &data->triangles6Split };
-				for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
-				for (const GLTriangle& trig : *triangleList)
-				{
-					if (selectionMode) { if (trig.itemID != lastItemID) { glLoadName(trig.itemID); lastItemID = trig.itemID; } }
-					for (Index i = 0; i < 3; i++)
-					{
-						glBegin(GL_LINES);
-						const Float3& p = trig.points[i];
-						glVertex3f(p[0], p[1], p[2]);
-
-						Float3 p1 = trig.points[i] + len * trig.normals[i];
-						glVertex3f(p1[0], p1[1], p1[2]);
-						glEnd();
-					}
-				}
-			}
-
-			//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-			//DRAW LINES
-			if (settingsView.scene.showLines)
-			{
-				if (!highlight)
-				{
-					for (const ResizableArray<GLLine>* lineList : { &data->glLines, &data->lines3Split }) //with the split quadratic lines (#2709)
-					for (const GLLine& item : *lineList)
-					{
-						if (useClipping)
-						{
-							if (IsClipped(viewID, item.point1) && IsClipped(viewID, item.point2)) { continue; }
-						}
-						if (selectionMode) { if (item.itemID != lastItemID) { glLoadName(item.itemID); lastItemID = item.itemID; } }
-						glBegin(GL_LINES);
-						SetGLColor(item.color1);
-						glVertex3f(item.point1[0], item.point1[1], item.point1[2]);
-						SetGLColor(item.color2);
-						glVertex3f(item.point2[0], item.point2[1], item.point2[2]);
-						glEnd();
-					}
-				}
-				else
-				{
-					for (const ResizableArray<GLLine>* lineList : { &data->glLines, &data->lines3Split })
-					for (const GLLine& item : *lineList)
-					{
-						if (useClipping)
-						{
-							if (IsClipped(viewID, item.point1) || IsClipped(viewID, item.point2)) { continue; }
-						}
-						if (selectionMode) { if (item.itemID != lastItemID) { glLoadName(item.itemID); lastItemID = item.itemID; } }
-						glBegin(GL_LINES);
-						if (item.itemID != highlightID) { glColor4fv(otherColor2.GetDataPointer()); }
-						else { glColor4fv(highlightColor2.GetDataPointer()); }
-						glVertex3f(item.point1[0], item.point1[1], item.point1[2]);
-
-						if (item.itemID != highlightID) { glColor4fv(otherColor2.GetDataPointer()); }
-						else { glColor4fv(highlightColor2.GetDataPointer()); }
-						glVertex3f(item.point2[0], item.point2[1], item.point2[2]);
-						glEnd();
-					}
-				}
-			}
-
-			
-			//DRAW TRIANGLES MESH
-			if (settingsView.scene.showFaceEdges || settingsView.scene.showMeshEdges)
-			{
-				if (highlight)
-				{
-					DrawTriangles<true, false, true>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<true, false, true>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<true, false, true>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-				}
-				else
-				{
-					DrawTriangles<false, false, true>(data->glTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					DrawTriangles<false, false, true>(*instanceTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-					if (instancesDirect && settingsView.scene.showFaceEdges) { DrawInstances(data, true); }
-					DrawTriangles<false, false, true>(data->glTexturedTriangles,
-						highlightColor, otherColor, selectionMode, lastItemID, highlightID, useClipping, viewID);
-				}
-				//the 6-node triangles: their curved edges, not the edges of their split (#2709)
-				glBegin(GL_LINES);
-				for (const ResizableArray<GLLine>* edgeList : { settingsView.scene.showFaceEdges ? &data->triangles6FaceEdges : nullptr,
-					settingsView.scene.showMeshEdges ? &data->triangles6MeshEdges : nullptr })
-				{
-					if (edgeList == nullptr) { continue; }
-					for (const GLLine& line : *edgeList)
-					{
-						Float4 edgeColor = (highlight && line.itemID == highlightID) ? highlightColor : visSettings->openGL.faceEdgesColor;
-						glColor4fv(edgeColor.GetDataPointer());
-						glVertex3fv(line.point1.GetDataPointer());
-						glVertex3fv(line.point2.GetDataPointer());
-					}
-				}
-				glEnd();
-			}
-
-            //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-            //DRAW TEXT finally to be in front of everything if no transparency is activated
-            if (!settingsView.scene.facesTransparent)
-            {
-                if (visSettings->general.textAlwaysInFront)
-                {
-                    glDepthMask(GL_FALSE); //draw system information and coordinate system always in front
-                }
-
-                
-                RenderGraphicsDataText(viewID, data, lastItemID, highlight, highlightID, highlightColor2, otherColor2, selectionMode);
-                if (GetGLdepthMask())
-                {
-                    glDepthMask(GL_TRUE); //switch back to original state
-                }
-            }
-            //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-
-		} //for (system ...)
-		if (selectionMode)
-		{
-			glLoadName(EXUstd::InvalidIndex); //to have some name in
-		}
-
-
-
-	} //if graphicsDataList
-}
-
-
-
-void RendererService::DrawSphere(const GLSphere& item, bool highlight, Index highlightID, const Float4& otherColor2, const Float4& highlightColor2, bool showFaces)
-{
-	Index resolution = EXUvis::SphereResolution(item, *visSettings);
-	if (!showFaces || resolution < 1 || item.radius <= 0.f)
-	{
-		GLfloat d = visSettings->general.pointSize; //point drawing parameter --> put into settings!
-		glBegin(GL_LINES);
-		if (!highlight)
-		{
-			SetGLColor(item.color);
-		}
-		else
-		{
-			if (item.itemID != highlightID) { glColor4fv(otherColor2.GetDataPointer()); }
-			else { glColor4fv(highlightColor2.GetDataPointer()); }
-		}
-		//plot point as 3D cross
-		glVertex3f(item.point[0] + d, item.point[1], item.point[2]);
-		glVertex3f(item.point[0] - d, item.point[1], item.point[2]);
-		glVertex3f(item.point[0], item.point[1] + d, item.point[2]);
-		glVertex3f(item.point[0], item.point[1] - d, item.point[2]);
-		glVertex3f(item.point[0], item.point[1], item.point[2] + d);
-		glVertex3f(item.point[0], item.point[1], item.point[2] - d);
-
-		glEnd();
-	}
-	else
-	{
-		//use GLlists based spheres
-		if (!highlight)
-		{
-			SetGLColor(item.color);
-		}
-		else
-		{
-			if (item.itemID != highlightID) { glColor4fv(otherColor2.GetDataPointer()); }
-			else { glColor4fv(highlightColor2.GetDataPointer()); }
-		}
-
-		glPushMatrix();
-		glTranslatef(item.point[0], item.point[1], item.point[2]);
-		glScalef(item.radius, item.radius, item.radius);
-
-		glCallList(spheresListBase + EXUstd::Minimum(resolution, maxSpheresLists - 1));
-		glPopMatrix();
-	}
-}
-
-
-
-
-
-
-//following concepts of https://github.com/joshb/shadowvolumes
-//draw stenciled shadow volume
-void RenderTriangleShadowVolume(const GLTriangle& trig, const Float3& lightPos, float maxDist, float shadow)
-{
-	const bool computeNormals = false;
-
-	//check if triangle normal is looking in direction of light (otherwise no shadow is produced
-	if (EXUmath::ComputeTriangleNormal(trig.points[0], trig.points[1], trig.points[2]) * (lightPos - trig.points[0]) > 0)
-	{
-		if (computeNormals) { glNormal3fv(EXUmath::ComputeTriangleNormal(trig.points[0], trig.points[1], trig.points[2]).GetDataPointer()); }
-		glBegin(GL_TRIANGLES);
-		for (Index i = 0; i < 3; i++)
-		{
-			glVertex3fv(trig.points[i].GetDataPointer());
-		}
-		std::array< Float3, 3> farPoints;
-
-		if (computeNormals) { glNormal3fv(EXUmath::ComputeTriangleNormal(trig.points[2], trig.points[1], trig.points[0]).GetDataPointer()); }
-		for (Index i = 2; i >= 0; i--)
-		{
-			Float3 vecDist = trig.points[i] - lightPos;
-			float dist = vecDist.GetL2Norm(); //SumAbs()*0.577 would be cheaper and also on safe side
-			if (dist != 0)
-			{
-				vecDist *= maxDist / dist; //scale up to maximum distance in scene, will cover all objects
-			}
-
-			farPoints[i] = trig.points[i] + vecDist;
-			glVertex3fv(farPoints[i].GetDataPointer());
-		}
-		glEnd();
-
-		glBegin(GL_QUADS);
-		for (Index i = 0; i < 3; i++)
-		{
-			Index iNext = (i + 1) % 3;
-			if (computeNormals) { glNormal3fv(EXUmath::ComputeTriangleNormal(trig.points[i], farPoints[i], farPoints[iNext]).GetDataPointer()); }
-			glVertex3fv(trig.points[i].GetDataPointer());
-			glVertex3fv(farPoints[i].GetDataPointer());
-			glVertex3fv(farPoints[iNext].GetDataPointer());
-			glVertex3fv(trig.points[iNext].GetDataPointer());
-		}
-		glEnd();
-	}
-
-}
-
-//draw full plane over screen, containing shadow mask
-void DrawShadowPlane(float shadow)
-{
-	glPushMatrix();
-	glLoadIdentity();
-	glMatrixMode(GL_PROJECTION);
-	glPushMatrix();
-	glLoadIdentity();
-	glOrtho(0, 1, 1, 0, 0, 1);
-	glDisable(GL_DEPTH_TEST);
-
-	glColor4f(0.0f, 0.0f, 0.0f, shadow);
-	glBegin(GL_QUADS);
-	glVertex2i(0, 0);
-	glVertex2i(0, 1);
-	glVertex2i(1, 1);
-	glVertex2i(1, 0);
-	glEnd();
-
-	glEnable(GL_DEPTH_TEST);
-	glPopMatrix();
-	glMatrixMode(GL_MODELVIEW);
-	glPopMatrix();
-}
-
-
-#ifndef GL_DEPTH_CLAMP
-#define GL_DEPTH_CLAMP 0x864F //OpenGL 3.2 / ARB_depth_clamp; not in every gl.h
-#endif
-
-//! the shadow geometry of the GLSpheres (#2879): per sphere a disc through its center, normal to the direction to the
-//! light, with its radius - the volume it casts is a cylinder, the shadow of the sphere up to a small artefact at its
-//! own back side; a few triangles instead of the many of a sphere
-void SphereShadowTriangles(const ResizableArray<GLSphere>& spheres, const Float3& lightPos, const VisualizationSettings& settings,
-	ResizableArray<GLTriangle>& triangles)
-{
-	const Index nSegments = 16;
-	triangles.SetNumberOfItems(0);
-	GLTriangle trig;
-	trig.itemID = -1;
-	trig.isFiniteElement = false;
-	for (const GLSphere& sphere : spheres)
-	{
-		if (sphere.radius <= 0.f || EXUvis::SphereResolution(sphere, settings) < 1) { continue; } //a point casts no shadow
-		Float3 toLight = lightPos - sphere.point;
-		float distance = toLight.GetL2Norm();
-		if (distance == 0.f) { continue; }
-		toLight *= 1.f / distance;
-		//two unit vectors normal to the light direction
-		Float3 a = fabs(toLight[0]) < 0.9f ? Float3({ 1.f, 0.f, 0.f }) : Float3({ 0.f, 1.f, 0.f });
-		Float3 u = a.CrossProduct(toLight);
-		u *= 1.f / u.GetL2Norm();
-		Float3 v = toLight.CrossProduct(u); //u, v, toLight right-handed: the triangles below face the light
-		for (Index i = 0; i < nSegments; i++)
-		{
-			float phi0 = 2.f * EXUstd::pi_f * (float)i / (float)nSegments;
-			float phi1 = 2.f * EXUstd::pi_f * (float)(i + 1) / (float)nSegments;
-			trig.points[0] = sphere.point;
-			trig.points[1] = sphere.point + sphere.radius * (cosf(phi0) * u + sinf(phi0) * v);
-			trig.points[2] = sphere.point + sphere.radius * (cosf(phi1) * u + sinf(phi1) * v);
-			triangles.Append(trig);
-		}
-	}
-}
-
-//! the shadows are stencil shadow volumes, counted with the z-fail method: correct only if no volume is clipped
-//! by the near or far plane, which the camera-centric view (camera inside the scene, far plane close) does;
-//! depth clamping keeps the clipped parts at the plane instead (#2308)
-#ifndef GL_CLAMP_TO_EDGE
-#define GL_CLAMP_TO_EDGE 0x812F //OpenGL 1.2; not in every gl.h
-#endif
-
-Float4 RendererService::DecodedColor(const Float4& color)
-{
-	return EXUvis::DecodeContourColor(color, *visSettings);
-}
-
-void RendererService::SetGLColor(const Float4& color)
-{
-	if (!EXUvis::IsContourColor(color)) { glColor4fv(color.GetDataPointer()); return; }
-	Float4 decoded = EXUvis::DecodeContourColor(color, *visSettings);
-	glColor4fv(decoded.GetDataPointer());
-}
-
-void RendererService::UpdateSceneTextures()
-{
-	textureStore.LockData();
-	Index n = textureStore.NumberOfEntries();
-	if ((Index)sceneTextures.size() < n) { sceneTextures.resize(n); }
-	for (Index id = 0; id < n; id++)
-	{
-		const Texture& texture = textureStore.GetTexture(id);
-		SceneTexture& sceneTexture = sceneTextures[id];
-		if (sceneTexture.version == texture.version) { continue; }
-		sceneTexture.version = texture.version;
-		if (!texture.valid)
-		{
-			if (sceneTexture.name != 0) { glDeleteTextures(1, &sceneTexture.name); }
-			sceneTexture.name = 0;
-			continue;
-		}
-		if (sceneTexture.name == 0) { glGenTextures(1, &sceneTexture.name); }
-		glBindTexture(GL_TEXTURE_2D, sceneTexture.name);
-		GLint filter = texture.HasFlag(TextureFlags::Nearest) ? GL_NEAREST : GL_LINEAR;
-		GLint wrap = texture.HasFlag(TextureFlags::Clamp) ? GL_CLAMP_TO_EDGE : GL_REPEAT;
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
-		GLenum format = texture.channels == 1 ? GL_LUMINANCE : (texture.channels == 3 ? GL_RGB : GL_RGBA);
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 1); //rows of any width
-		glTexImage2D(GL_TEXTURE_2D, 0, format, (GLsizei)texture.width, (GLsizei)texture.height, 0, format, GL_UNSIGNED_BYTE, texture.data.data());
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-		sceneTexture.replace = texture.HasFlag(TextureFlags::Replace);
-		sceneTexture.mask = texture.interpretation == TextureInterpretation::RGBAMask;
-	}
-	textureStore.ClearLock();
-	glBindTexture(GL_TEXTURE_2D, 0);
-}
-
-void RendererService::DeleteSceneTextures()
-{
-	for (SceneTexture& sceneTexture : sceneTextures)
-	{
-		if (sceneTexture.name != 0) { glDeleteTextures(1, &sceneTexture.name); }
-	}
-	sceneTextures.clear(); //uploaded again by the next renderer
-}
-
-void RendererService::BindSceneTexture(Index textureID, Index& boundTexture)
-{
-	if (textureID == boundTexture) { return; }
-	bool exists = textureID >= 0 && textureID < (Index)sceneTextures.size() && sceneTextures[textureID].name != 0;
-	if (!exists) //removed: the colors of the points
-	{
-		if (boundTexture >= 0) { UnbindSceneTexture(boundTexture); }
-		boundTexture = -2; //no texture for this number
-		return;
-	}
-	const SceneTexture& sceneTexture = sceneTextures[textureID];
-	glEnable(GL_TEXTURE_2D);
-	glBindTexture(GL_TEXTURE_2D, sceneTexture.name);
-	glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, sceneTexture.replace ? GL_REPLACE : GL_MODULATE);
-	if (sceneTexture.mask)
-	{
-		glEnable(GL_ALPHA_TEST);
-		glAlphaFunc(GL_GREATER, 0.5f);
-	}
-	else { glDisable(GL_ALPHA_TEST); }
-	boundTexture = textureID;
-}
-
-void RendererService::UnbindSceneTexture(Index& boundTexture)
-{
-	if (boundTexture >= 0)
-	{
-		glBindTexture(GL_TEXTURE_2D, 0);
-		glDisable(GL_TEXTURE_2D);
-		glDisable(GL_ALPHA_TEST);
-		glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-	}
-	boundTexture = -1;
-}
-
-void RendererService::DrawTrianglesWithShadow(Index viewID, GraphicsData* data, const ResizableArray<GLTriangle>& instanceTriangles)
-{
-	RenderState* state = renderViews.State(viewID);
-	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
-
-	float maxDist = state->maxSceneSize * 1.5f;
-
-	float factOffset = 1.f * state->maxSceneSize;
-	if (state->zoom != 0.f) { factOffset *= 1.f / state->zoom; }
-
-	bool hasShadow = false;
-	// =========== LOOP OVER LIGHTS ===========
-	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
-	{
-		const VSettingsLight& settingsLight = GetSettingsLight(lightID, *visSettings);
-
-		float shadow = EXUstd::Clamp(settingsLight.shadow, 0.f, 1.f);
-		if (!settingsLight.enable || shadow == 0) { continue; }
-		hasShadow = true;
-
-		glClear(GL_STENCIL_BUFFER_BIT);
-
-		//render triangle shadow using stencils
-		const Float4& lp = settingsLight.position;
-		Float3 lightPos({ lp[0], lp[1], lp[2] });
-		bool useLightDir = lp[3] == 0.f;
-		if (useLightDir)
-		{
-			float lightPosNorm = lightPos.GetL2Norm();
-			if (lightPosNorm > 0.f)
-			{
-				lightPos *= 200.f * state->maxSceneSize / lightPosNorm; //scale light position to 200*maxScene to get position-independent effects
-			}
-		}
-		if (settingsLight.useCameraFrame)
-		{
-			//because lights are added in modelView-coordinates, 
-			// camera-fixed lights have to be transformed!
-			Matrix3DF rotationMV;
-			Float3 translationMV;
-			state->GetRotationTranslationFWithMarker(rotationMV, translationMV,
-				basicVisualizationSystemContainer, settingsView, false);
-			lightPos = lightPos * rotationMV + (1.f-(float)useLightDir) * (translationMV * rotationMV); //light is rotated/translated back to camera view
-		}
-
-		//create shadow volumes:
-		glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-		SetGLdepthMask(GL_FALSE);
-
-		glEnable(GL_CULL_FACE);
-		glEnable(GL_STENCIL_TEST);
-		glEnable(GL_POLYGON_OFFSET_FILL);
-		glEnable(GL_DEPTH_CLAMP); //(#2308)
-
-		//here, we must use the original offset and add a shadow offset ...
-		glPolygonOffset(visSettings->openGL.advanced.polygonOffset * factOffset,
-			visSettings->openGL.advanced.polygonOffset * factOffset + 
-			visSettings->openGL.advanced.shadowPolygonOffset * state->maxSceneSize);
-
-		if (settingsView.scene.showFaces) { SphereShadowTriangles(data->glSpheres, lightPos, *visSettings, sphereShadowTriangles); }
-		else { sphereShadowTriangles.SetNumberOfItems(0); }
-
-		glCullFace(GL_FRONT);
-		glStencilFunc(GL_ALWAYS, 0x0, 0xff);
-		glStencilOp(GL_KEEP, GL_INCR_WRAP, GL_KEEP); //INCR_WRAP/DECR_WRAP works for > 255 triangles
-
-		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); }
-		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); } }
-		const ResizableArray<GLTriangle>* triangleLists[] = { &data->glTriangles, &instanceTriangles, &data->triangles6Split }; //with the split 6-node triangles (#2709) and the instances (#4179)
-		for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
-		for (const GLTriangle& trig : *triangleList)
-		{ //draw faces
-			if ((settingsView.scene.showFaces && !trig.isFiniteElement)
-				|| (settingsView.scene.showMeshFaces && trig.isFiniteElement))
-			{
-				RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow);
-			}
-		}
-		glCullFace(GL_BACK);
-		glStencilFunc(GL_ALWAYS, 0x0, 0xff);
-		glStencilOp(GL_KEEP, GL_DECR_WRAP, GL_KEEP);
-		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); }
-		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); } }
-		//the same lists as above
-		for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
-		for (const GLTriangle& trig : *triangleList)
-		{ //draw faces
-			if ((settingsView.scene.showFaces && !trig.isFiniteElement)
-				|| (settingsView.scene.showMeshFaces && trig.isFiniteElement))
-			{
-				RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow);
-			}
-		}
-
-		glDisable(GL_DEPTH_CLAMP);
-		glDisable(GL_POLYGON_OFFSET_FILL);
-		glDisable(GL_CULL_FACE);
-		glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-
-		glStencilFunc(GL_NOTEQUAL, 0x0, 0xff);
-		glStencilOp(GL_REPLACE, GL_REPLACE, GL_REPLACE);
-
-		DrawShadowPlane(shadow);
-
-		glDisable(GL_STENCIL_TEST);
-	}
-
-	if (hasShadow)
-	{
-		//set back values ...
-		SetGLdepthMask(GL_TRUE);
-		glPolygonOffset(visSettings->openGL.advanced.polygonOffset * factOffset,
-			visSettings->openGL.advanced.polygonOffset * factOffset); //
-		glEnable(GL_POLYGON_OFFSET_FILL);
-
-		glEnable(GL_BLEND); //needed fo texts
-	}
 }
 
 #endif //USE_GLFW_GRAPHICS

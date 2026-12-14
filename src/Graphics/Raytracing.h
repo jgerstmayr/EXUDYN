@@ -28,6 +28,7 @@
 
 #include "Linalg/Geometry.h"
 #include "Linalg/SearchTree.h"
+#include <functional>
 
 
 class GLTriangle;
@@ -283,6 +284,9 @@ private:
 	RenderState* renderState;
 
 	RaytracingSettings RTS;
+	const ResizableArray<unsigned char>* lastImage = nullptr;	//!< the image of the last frame, see LastImage (#4183)
+	Index lastImageWidth = 0;
+	Index lastImageHeight = 0;
 
 	BitmapFont bitmapFont;
 	ResizableArray<gchar*> fontBitmaps;
@@ -423,9 +427,16 @@ public:
 
 	//! software renderer used instead of OpenGL renderer
 	//! render view with viewID;
-	//! either draw into existing GlfwClient window or store image in VisualizationSystemContainer
+	//! render the view into the image (LastImage) or, with storeImage, into the image data of the VisualizationSystemContainer;
+	//! it draws nothing itself: the backend of a window shows the image (#4183)
 	void SoftwareRenderer(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainerInit, 
 		const ViewInput& input, const SelectionState& selection, bool storeImage=false, bool isCalledFromMainThread=false);
+
+	//! called every 0.5 s of a long frame while raytracer.keepWindowActive, set by the backend of a window, which polls
+	//! the events there; the raytracer makes no GLFW call itself (#4183)
+	std::function<void()> keepWindowAlive;
+	//! the image of the last SoftwareRenderer call: RGBA, its bottom row first, width x height pixels; nullptr before the first
+	const ResizableArray<unsigned char>* LastImage(Index& width, Index& height) const { width = lastImageWidth; height = lastImageHeight; return lastImage; }
 
 
 };

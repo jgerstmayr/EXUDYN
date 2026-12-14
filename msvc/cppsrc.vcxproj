@@ -112,6 +112,8 @@
     <ClCompile Include="..\src\Graphics\GlfwClient.cpp" />
     <ClCompile Include="..\src\Graphics\GlfwClientExtended.cpp" />
     <ClCompile Include="..\src\Graphics\GlfwClientInput.cpp" />
+    <ClCompile Include="..\src\Graphics\LegacyGLBackend.cpp" />
+    <ClCompile Include="..\src\Graphics\RaytraceBackend.cpp" />
     <ClCompile Include="..\src\Graphics\PostProcessData.cpp" />
     <ClCompile Include="..\src\Graphics\Raytracing.cpp" />
     <ClCompile Include="..\src\Graphics\IconBar.cpp" />
@@ -683,6 +685,7 @@
     <ClInclude Include="..\src\Graphics\ScopePlot.h" />
     <ClInclude Include="..\src\Graphics\OverlayGraphics.h" />
     <ClInclude Include="..\src\Graphics\OverlayBuilder.h" />
+    <ClInclude Include="..\src\Graphics\RenderBackend.h" />
     <ClInclude Include="..\src\Graphics\VisualizationBasics.h" />
     <ClInclude Include="..\src\Graphics\VisualizationPrimitives.h" />
     <ClInclude Include="..\src\Graphics\VisualizationSystem.h" />

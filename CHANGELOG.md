@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 419 | 1.14.422 |
+| 1.14 | Parker | 420 | 1.14.423 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.423** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RenderBackend: the legacy OpenGL renderer and the raytracer behind one interface (#4183)
+  - description: LegacyGLBackend (today's drawing code moved, not rewritten) and RaytraceBackend, PresentImage with a texture per view, the raytracer without GL calls and without polling events. docs/dev/design/rendererRefactoring.md section 4.4. Plan step revision1.15 step RG27.7.
+  - **notes:** The OpenGL renderer and the raytracer stand behind one RenderBackend interface: LegacyGLBackend holds the OpenGL drawing code moved out of the renderer service, RaytraceBackend shows the raytracer's image as a texture per view; the raytracer makes no OpenGL or GLFW call itself; no visible change
+  - date resolved: **2026-12-14 16:26**, date raised: 2026-12-14
 - **1.14.422** `CHANGE` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.
   - **notes:** The parallel runs of the test models and of the examples set the thread variables of OpenMP, MKL, OpenBLAS and NGsolve for their child processes through one function, testRunnerTools.ParallelProcessEnvironment; the test models get one thread each as before

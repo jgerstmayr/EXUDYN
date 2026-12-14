@@ -1524,6 +1524,10 @@ item numbers are uniform.
 the icon bar are built as the same list of pixel primitives and drawn by one function of the renderer; the static
 overlay and the sensor traces are built in a file of their own. Nothing visible changes.
 
+**The OpenGL renderer and the raytracer stand behind one interface** (#4183): the render window asks the backend of a
+view for its frame - the OpenGL code, moved into a class of its own, or the raytracer, whose image the window shows as
+a texture of the view; the raytracer makes no OpenGL call itself. Nothing visible changes.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

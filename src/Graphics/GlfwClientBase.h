@@ -169,95 +169,9 @@ inline float TransformVertexZ_CM(const Float3& in, const Matrix4DF& modelViewMat
 
 inline void GlfwPollEvents(void) { glfwPollEvents(); };
 
-//! draw a RGBA 8-bit image with given resolution on full screen
-inline void DrawImageRGBA(const ResizableArray<unsigned char>& pixelsRGBA, Index imageWidth, Index imageHeight,
-	Index openGLwindowWidth, Index openGLwindowHeight)
-{
-	const Index RTcolorDepth = 4;
-	glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT);
-	glPushClientAttrib(GL_CLIENT_ALL_ATTRIB_BITS);
-
-	//+++++++++++++++++++++
-	//this is needed to be coherent with Render3DObjects:
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-	glStencilMask(~0); //make sure that all stencil bits are cleared
-	glClearStencil(0);
-	//+++++++++++++++++++++
-
-	glDisable(GL_DEPTH_TEST);
-	glDisable(GL_LIGHTING);
-	glDisable(GL_BLEND);
-	glEnable(GL_TEXTURE_2D);
-	glColor3f(1.0f, 1.0f, 1.0f);  // Don't modulate texture color
-
-	// --- Create (or reuse) texture and buffer
-	static GLuint textureID = 0;
-	static Index lastWidth = 0, lastHeight = 0;
-
-	if (imageWidth != lastWidth || imageHeight != lastHeight ||
-		textureID == 0)
-	{
-		lastWidth = imageWidth;
-		lastHeight = imageHeight;
-
-		if (textureID != 0 && glIsTexture(textureID))
-		{
-			glDeleteTextures(1, &textureID);
-		}
-		glGenTextures(1, &textureID);
-	}
-	glBindTexture(GL_TEXTURE_2D, textureID);
-
-	// Fill new gradient
-	unsigned char* pixelBuffer = pixelsRGBA.GetDataPointer();
-
-	// Create new texture
-	glTexImage2D(GL_TEXTURE_2D, 0, RTcolorDepth, imageWidth, imageHeight, 0,
-		GL_RGBA, GL_UNSIGNED_BYTE, pixelBuffer); //only GL_RGBD with 4 colors seems to work properly
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-	// --- Set up exact pixel-space orthographic projection
-	glMatrixMode(GL_PROJECTION);
-	glPushMatrix();
-	glLoadIdentity();
-	glOrtho(0.0, openGLwindowWidth, 0.0, openGLwindowHeight, -1.0, 1.0);
-
-	glMatrixMode(GL_MODELVIEW);
-	glPushMatrix();
-	glLoadIdentity();
-
-	glViewport(0, 0, openGLwindowWidth, openGLwindowHeight);
-
-	// --- Draw full-screen textured quad
-	glBindTexture(GL_TEXTURE_2D, textureID);
-
-	//GLint currentTex = 0;
-	//glGetIntegerv(GL_TEXTURE_BINDING_2D, &currentTex);
-	//std::cout << "Currently bound texture: " << currentTex << std::endl;
-
-	glBegin(GL_QUADS);
-	glTexCoord2f(0.0f, 0.0f); glVertex2i(0, 0);
-	glTexCoord2f(1.0f, 0.0f); glVertex2i(openGLwindowWidth, 0);
-	glTexCoord2f(1.0f, 1.0f); glVertex2i(openGLwindowWidth, openGLwindowHeight);
-	glTexCoord2f(0.0f, 1.0f); glVertex2i(0, openGLwindowHeight);
-	glEnd();
-
-	// --- Restore matrices
-	glMatrixMode(GL_MODELVIEW);
-	glPopMatrix();
-	glMatrixMode(GL_PROJECTION);
-	glPopMatrix();
-
-	glPopClientAttrib();
-	glPopAttrib();
-
-}
 
 #else
 inline void GlfwPollEvents(void) { }; //do nothing if GLFW not loaded
-inline void DrawImageRGBA(const ResizableArray<unsigned char>& pixelsRGBA, Index imageWidth, Index imageHeight,
-	Index openGLwindowWidth, Index openGLwindowHeight) {} //does nothing as no GLFW window exists
 #endif
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

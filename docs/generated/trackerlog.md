@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.422.dev1
+- Exudyn version = 1.14.423.dev1
 - last change = 2026-12-14
 - Number of issues = 4209
-- Number of resolved issues = 4175 (422 in current version)
+- Number of resolved issues = 4176 (423 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12651,9 +12651,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `FIX` `MEDIUM EFF` `raised by: Claude-JG` Renderer threads: a settings snapshot per frame, change requests, a lock per RenderState, atomics, a raytracer per backend, no exit() (#4184)
   - description: The render thread reads a snapshot of visualizationSettings and writes through change requests, RenderState copied under a lock per view, the flags atomic, one raytracer per backend and one for Python calls, a failure of glfwInit or of a window returns False from Start() instead of ending Python. docs/dev/design/rendererRefactoring.md section 4.5. Plan step revision1.15 step RG27.8.
-  - date raised: 2026-12-14
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` RenderBackend: the legacy OpenGL renderer and the raytracer behind one interface (#4183)
-  - description: LegacyGLBackend (today's drawing code moved, not rewritten) and RaytraceBackend, PresentImage with a texture per view, the raytracer without GL calls and without polling events. docs/dev/design/rendererRefactoring.md section 4.4. Plan step revision1.15 step RG27.7.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

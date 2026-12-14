@@ -22,6 +22,7 @@
 #include "Graphics/ScopePlot.h" //the scopes of a frame
 #include "Graphics/OverlayGraphics.h" //the pixel overlays of a frame
 #include "Graphics/OverlayBuilder.h" //the static overlay and the traces
+#include "Graphics/RenderBackend.h" //the interface of the legacy renderer and the raytracer
 
 #ifdef USE_GLFW_GRAPHICS
 
@@ -168,6 +169,9 @@ public:
 	IconBarState iconBarState;
 	ScopeMouseState scopeMouseState;
 	ViewInput input;			//!< the mouse and joystick state of the view: its drag and what it started from
+	GLuint imageTexture = 0;	//!< the texture that shows the frame of the raytracer, made at the first PresentImage (#4183)
+	Index imageTextureWidth = 0;
+	Index imageTextureHeight = 0;
 
 	ViewWindow() : window(nullptr), renderState(nullptr), windowShouldBeCreated(false), viewID(0), service(nullptr) {}
 	//! the window, the state link and the flag; the view number, the renderer and the per-view states stay
@@ -223,6 +227,11 @@ public:
 	{
 		renderState = renderStateInit;
 	}
+	//! show an RGBA image of imageWidth x imageHeight pixels, its bottom row first, filling the window: the frame of the
+	//! raytracer; the texture of the view is made at the first call and when the size changes, else refilled (#4183)
+	void PresentImage(const ResizableArray<unsigned char>& pixelsRGBA, Index imageWidth, Index imageHeight, Index windowWidth, Index windowHeight);
+	//! delete the texture of PresentImage; the context must be current
+	void DeleteImageTexture();
 };
 
 //! the views of the renderer, by viewID
@@ -387,9 +396,324 @@ public:
 
 //! the renderer: the views and their windows, the render loop, the links to the settings and the graphics data of the
 //! attached SystemContainer, and the OpenGL drawing; one instance, rendererService, which GlfwPlatform serves
+//! the legacy OpenGL renderer (#4183): the fixed-function drawing of the graphics data and the static overlay, the
+//! fonts, the display lists, the textures of the TextureStore in OpenGL and the selection by the mouse through the
+//! selection buffer; one for all views, which share their context. It reads the views, the settings, the container
+//! and the selection of the service it belongs to, by reference under their names
+class LegacyGLBackend : public RenderBackend
+{
+public:
+	RendererService& service;
+	ViewWindowList& renderViews;
+	VisualizationSettings*& visSettings;
+	VisualizationSystemContainerBase*& basicVisualizationSystemContainer;
+	ResizableArray<GraphicsData*>*& graphicsDataList;
+	SelectionState& selection;
+
+	LegacyGLBackend(RendererService& serviceInit);
+	//! the bitmap font in the size of the view and the display lists of the spheres
+	void Initialize(Index viewID) override;
+	//! the scene (Render3Dobjects) and the static overlay (OverlayBuilder::GetGraphicsDataStatic) in the orthographic frame
+	void RenderView(Index viewID, int width, int height) override;
+	//! the fonts, the display lists and the textures
+	void Shutdown() override;
+
+	BitmapFont bitmapFont;				//!< bitmap font for regular texts and for textured fonts, initialized upon start of renderer
+
+	//+++ for textures with glLists +++:
+    bool depthMask = true;                      //!< used for font drawing; current state of depth mask; as OpenGL starts (#3543)
+
+	GLuint textureNumberRGBbitmap[256*NUMBER_OF_TEXTUREFONT_LISTS];	//!< store texture numbers for every character of bitmap font
+	//! a texture of the TextureStore in OpenGL (#3032)
+	struct SceneTexture
+	{
+		GLuint name = 0;			//!< OpenGL name; 0: none
+		uint64_t version = 0;		//!< the version of the TextureStore entry uploaded
+		bool replace = false;		//!< TextureFlags::Replace
+		bool mask = false;			//!< TextureInterpretation::RGBAMask
+	};
+	std::vector<SceneTexture> sceneTextures;	//!< by the number of the TextureStore
+
+    GLuint bitmapFontListBase = 0;			//!< starting index for GLlists for font bitmap textured quads
+	ResizableArray<GLubyte> charBuffer;	//!< buffer for converstion of UTF8 into internal unicode-like format
+
+	GLuint spheresListBase = 0;				//!< starting index for GLlists for spheres
+	static constexpr Index maxSpheresLists = 8; //!< max. number of GLlists for spheres (with resolution 2,4,8,16, etc.
+	GraphicsData graphicsDataStatic;		//!< the overlay of the view being drawn (info, Exudyn, etc.)
+	//scratch arrays of the frame being drawn, kept to save their allocation:
+	ResizableArray<GLLine> traceLines;				//!< the sensor traces (#2877)
+	ResizableArray<GLTriangle> sphereShadowTriangles;	//!< the GLSpheres cast shadows too (#2879)
+	//! the display lists of a mesh drawn as instances (#4179): faces with colors and normals, edges with edge flags
+	struct MeshDisplayLists
+	{
+		GLuint faces;
+		GLuint edges;
+		std::weak_ptr<const GraphicsMesh> mesh;	//!< expired: the mesh died, the lists are deleted at the next frame
+	};
+	std::unordered_map<Index, MeshDisplayLists> meshDisplayLists;	//!< by meshID; the lists belong to the context the views share
+
+	//! Render 3D scence function called from Render(), containing 3D model without additional text, etc.; projection is supplied
+	void Render3Dobjects(Index viewID, int screenWidth, int screenHeight, float screenRatio, float zoom);
+
+	//! draw sphere or simple representation for sphere
+	void DrawSphere(const GLSphere& item, bool highlight, Index highlightID, const Float4& otherColor2, const Float4& highlightColor2, bool showFaces);
+
+	//! zoom in to mouse position, used to render that area lateron (replacement for gluPickMatrix(...)
+	void SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble deltax, GLdouble deltay, GLint viewport[4]);
+	
+	//! function to evaluate selection of items
+	void MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth);
+
+	//! set background for scene (gradient background)
+	void AddGradientBackground(float zoom, float ratio);
+	
+	//! load GL_PROJECTION and set according to zoom, perspective, etc.; one function for render and mouse select
+	void SetProjection(Index viewID, int width, int height, float ratio, float zoom);
+
+	//! set model view rotation and translation, unified for Render and mouse select
+	void SetModelRotationTranslation(Index viewID);
+	
+    //! Render particulary the graphics data of multibody system; selectionMode==true adds names
+    void RenderGraphicsData(Index viewID, bool selectionMode = false);
+
+       //! render sensor traces if activated and available
+    void RenderSensorTraces(Index viewID);
+
+    //! Render particulary the text of multibody system; selectionMode==true adds names
+    void RenderGraphicsDataText(Index viewID, GraphicsData* data, Index lastItemID, bool highlight, Index highlightID, Float4 highlightColor2, Float4 otherColor2, bool selectionMode=false);
+
+	//! Render triangles with stencil shadow method (slow, but accurate and should be sufficient for some animations)
+	void DrawTrianglesWithShadow(Index viewID, GraphicsData* data, const ResizableArray<GLTriangle>& instanceTriangles);
+	
+    //! Set all light functions for openGL
+    void SetGLLights(Index viewID);
+
+    //! Set depth mask and track its state; used to track current state for font drawing
+    void SetGLdepthMask(bool flag) { depthMask = flag; glDepthMask(flag); };
+
+    //! get internally stored state of depth mask
+    bool GetGLdepthMask() { return depthMask; };
+
+	//! check whether a point is clipped (not visible due to clipping plane
+	//! function assumes that valid index is already checked before!
+	bool IsClipped(Index viewID, const Float3& p)
+	{
+		return (p * GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal) > GetSettingsView(viewID, *visSettings).camera.clippingPlaneDistance;
+	}
+
+	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//FONTS
+	//! initialize bitmap for bitmap font (loaded from characterBitmap.h
+	void InitFontBitmap(guint fontSize);// , guint fontSizeSmall, guint fontSizeLarge, guint fontSizeHuge);
+
+	//! initialize some GLlists, e.g., for spheres
+	void InitGLlists();
+	//! delete the GLlists of InitGLlists and the display lists of the meshes; the context of the views must be current
+	void DeleteGLlists();
+	//! the display lists of the mesh of an instance, compiled at the first use (#4179); a context must be current
+	const MeshDisplayLists& MeshListsOf(const GLInstance& instance);
+	//! delete the display lists of the meshes that died; a context must be current
+	void PurgeMeshDisplayLists();
+	//! draw the instances of data from their display lists: the faces, or with edges the edges in GL_LINE polygon mode
+	void DrawInstances(const GraphicsData* data, bool edges);
+	//! true if a light casts a shadow, which needs the triangles of the instances
+	bool AnyLightHasShadow();
+
+	//! draw a 0-terminated text string with fontSize, including monitor scaling factor; (for line-characters: size=1: height=1; width=0.5 for one character; distance = 0.25)
+	//! switches to strings drawn by textures (default) or lines
+	//! offset is given relative to character width, height and scene max size; offset is not rotated
+	void DrawString(Index viewID, const char* text, float fontSizeScaled, const Float3& p, const Float3& offset, Float4 color, bool transparent = true);
+
+	//! draw string with scalable bitmap fonts, using textures
+	void DrawStringWithTextures(const char* text, float fontSizeScaled, const Float3& p, const Float4& color,
+		BitmapFont& font, ResizableArray<GLubyte>& charBuffer, GLuint listBase, bool transparent = true);
+
+	//! create glTexImage2D objects for font characters, stored in textureNumberRGBbitmap
+	void CreateFontTextures();
+
+	//! create glLists for texture with textureNumber
+	void CreateTexturedQuadsLists(GLuint& listBase, GLuint* textureNumber,
+		guint nCharacters, guint wCharacter8, guint wCharacter, guint hCharacter, bool itemTags = false);
+
+	//draw string with GLlists, previously created by CreateTexturedQuadsLists
+	void DrawStringWithGLlistTextures(const Float3& p, float fontSizeScaled, GLuint listBase, GLubyte *string, guint stringLen, GLuint listOffset);
+
+	//! delete the textures and GLlists of the fonts; the context of the views must be current
+	void DeleteFonts();
+	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+	//! transform vertex 'in' with modelViewMatrix to only Z-coordinate
+	static float TransformVertexZ(const Float3& in, const Matrix4DF& modelViewMatrix)
+	{
+		//state->modelRotation.GetDataPointer()
+		const float* modelview = modelViewMatrix.GetDataPointer();
+		return modelview[2] * in[0] + modelview[6] * in[1] + modelview[10] * in[2] + modelview[14];
+	}
+
+
+	template<class TTriangle>
+	static void ComputeSortedTriangleDepthIndices(const ResizableArray<TTriangle>& triangles, ResizableArray<Index>& trigIndices,
+		const Matrix4DF& modelViewMatrix)
+	{
+		Index nt = triangles.NumberOfItems();
+		ResizableArray<float> depths(nt);
+		trigIndices.SetMaxNumberOfItems(nt);
+		trigIndices.SetNumberOfItems(0);
+		Index cnt = 0;
+		for (const GLTriangle& trig : triangles)
+		{
+			float depth = 0;
+			for (Index i = 0; i < 3; i++)
+			{
+				depth += TransformVertexZ_CM(trig.points[i], modelViewMatrix);
+			}
+			depth *= 1.f / 3.f;
+			trigIndices.Append(cnt++);
+			depths.Append(depth);
+		}
+		EXUstd::QuickSortIndexed(trigIndices, depths, false);
+		//pout << "indices=" << trigIndices << ", depths=" << depths << "\n" << std::flush;
+	}
+
+	//! transform vertex 'in' with modelViewMatrix
+	static void TransformVertex(const Float3& in, const Matrix4DF& modelViewMatrix, Float3& out)
+	{
+		//state->modelRotation.GetDataPointer()
+		const float* modelview = modelViewMatrix.GetDataPointer();
+		float x = in[0];
+		float y = in[1];
+		float z = in[2];
+		out[0] = modelview[0] * x + modelview[4] * y + modelview[8] * z + modelview[12];
+		out[1] = modelview[1] * x + modelview[5] * y + modelview[9] * z + modelview[13];
+		out[2] = modelview[2] * x + modelview[6] * y + modelview[10] * z + modelview[14];
+	}
+	//! draw an overlay over everything in pixels of the window, y up from its bottom left corner (#4182): the rectangles,
+	//! the lines (smoothed if smoothLines), the texts of the bitmap font and the images of the TextureStore
+	void DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines);
+	//! upload the textures of the TextureStore that changed since the last frame; in the render thread (#3032)
+	void UpdateSceneTextures();
+	//! delete the OpenGL textures of the TextureStore, when the renderer stops
+	void DeleteSceneTextures();
+	//! bind a texture for the following triangles, if it changed; boundTexture is the number bound, -1 for none
+	void BindSceneTexture(Index textureID, Index& boundTexture);
+	//! unbind the texture of BindSceneTexture
+	void UnbindSceneTexture(Index& boundTexture);
+
+	//! the RGBA color of a color of the graphics data: an encoded contour color decoded with the color bar (#3539)
+	Float4 DecodedColor(const Float4& color);
+	//! glColor4fv of DecodedColor(color)
+	void SetGLColor(const Float4& color);
+
+	//! template function for drawing triangles and triangle outlines; GLTexturedTriangle draws with their texture, unless
+	//! highlighted, in selection or edge mode, or with openGL.showTextures=False (#3032)
+	template<bool highlight, bool transparent, bool edgeMode, class TTriangle = GLTriangle>
+	void DrawTriangles(const ResizableArray<TTriangle>& triangles,
+		const Float4& highlightColor,
+		const Float4& otherColor,
+		bool selectionMode,
+		Index& lastItemID,
+		Index highlightID,
+		bool useClipping,
+		Index viewID)
+	{
+		const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
+
+		if (edgeMode) {
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		}
+		const bool sortTriangles = visSettings->openGL.advanced.depthSorting;
+		ResizableArray<Index> trigIndices;
+		if (sortTriangles)
+		{
+			ComputeSortedTriangleDepthIndices(triangles, trigIndices, renderViews.State(viewID)->modelRotation);
+		}
+		constexpr bool textured = std::is_same<TTriangle, GLTexturedTriangle>::value;
+		const bool useTextures = textured && !highlight && !edgeMode && !selectionMode && visSettings->openGL.showTextures;
+		Index boundTexture = -1;
+		for (Index k=0; k < triangles.NumberOfItems(); k++)
+		{
+			//pout << "trigIndices[k]=" << trigIndices[k] << ", k=" << k << "\n" << std::flush;
+			const TTriangle& trig = sortTriangles ? triangles[trigIndices[k]] : triangles[k];
+
+			if (selectionMode && trig.itemID != lastItemID) {
+				glLoadName(trig.itemID);
+				lastItemID = trig.itemID;
+			}
+
+			bool showFace = (settingsView.scene.showFaces && !trig.isFiniteElement) ||
+				(settingsView.scene.showMeshFaces && trig.isFiniteElement);
+			bool showEdge = (settingsView.scene.showFaceEdges && !trig.isFiniteElement) ||
+				(settingsView.scene.showMeshEdges && trig.isFiniteElement);
+
+			if (!(edgeMode ? showEdge : showFace)) { continue; }
+
+			if (useClipping && IsClipped(viewID, trig.points[0]) && IsClipped(viewID, trig.points[1]) && IsClipped(viewID, trig.points[2])) {
+				{ continue; }
+			}
+
+			if constexpr (edgeMode) {
+				if constexpr (!highlight) {
+					Float4 edgeColor = visSettings->openGL.faceEdgesColor;
+					glColor4f(edgeColor[0], edgeColor[1], edgeColor[2], edgeColor[3]);
+				}
+				else {
+					glColor4fv((trig.itemID != highlightID ? otherColor : highlightColor).GetDataPointer());
+				}
+			}
+
+			if constexpr (textured) { if (useTextures) { BindSceneTexture(trig.textureID, boundTexture); } }
+
+			glBegin(GL_TRIANGLES);
+			for (Index i = 0; i < 3; i++) {
+				if constexpr (textured) { if (boundTexture >= 0) { glTexCoord2fv(trig.textureCoordinates[i].GetDataPointer()); } }
+				if constexpr (highlight && !edgeMode) {
+					glColor4fv((trig.itemID != highlightID ? otherColor : highlightColor).GetDataPointer());
+				}
+				else if constexpr (!highlight && !transparent && !edgeMode) {
+					SetGLColor(trig.colors[i]);
+				}
+				else if constexpr (transparent) {
+					Float4 col = DecodedColor(trig.colors[i]);
+					if (col[3] > visSettings->openGL.faceTransparencyGlobal) { col[3] = visSettings->openGL.faceTransparencyGlobal; }
+					glColor4fv(col.GetDataPointer());
+				}
+
+				if constexpr (edgeMode) { glEdgeFlag((trig.hiddenEdges & (1 << i)) ? GL_FALSE : GL_TRUE); } //the edge from point i
+				glNormal3fv(trig.normals[i].GetDataPointer());
+				glVertex3fv(trig.points[i].GetDataPointer());
+			}
+			glEnd();
+		}
+		if constexpr (textured) { UnbindSceneTexture(boundTexture); }
+		if (edgeMode) {
+			glEdgeFlag(GL_TRUE);
+			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		}
+	}
+
+};
+
+//! the raytracer as a backend (#4183): it renders the view into its image, which the window shows as a texture
+//! (ViewWindow::PresentImage); the events of the window are polled from the raytracer's progress callback while
+//! raytracer.keepWindowActive
+class RaytraceBackend : public RenderBackend
+{
+public:
+	RendererService& service;
+
+	RaytraceBackend(RendererService& serviceInit) : service(serviceInit) {}
+	void Initialize(Index) override {}
+	void RenderView(Index viewID, int width, int height) override;
+	void Shutdown() override {}
+};
+
 class RendererService
 {
 	friend class InputController; //its key table calls the key actions and reads the settings
+	friend class LegacyGLBackend; //the backends read the views, the settings and the container
+	friend class RaytraceBackend;
 private:
 	std::atomic<bool> rendererActive{ false };	//!< signal that shows that renderer is active
 	std::atomic<bool> stopRenderer{ false };	//!< signal that shows that renderer should quit
@@ -409,30 +733,13 @@ private:
 
 	SelectionState selection;		//!< the item highlighted by a mouse selection and the message of the status line, for all views
 	InputController inputController;	//!< the key table
+	LegacyGLBackend glBackend;			//!< the OpenGL renderer: the scene of a view, the pixel overlays, the selection (#4183)
+	RaytraceBackend raytraceBackend;	//!< the raytracer, for the views with camera.useRaytracer
 	Index verboseRenderer = 0;        //!< initialized in StartRenderer(bool verbose): output helpful information; 0=False, 1=True (main output), 2=more info, 3=debug
 	bool hiddenWindows = false;           //!< set by StartRenderer: the windows of all views are created hidden and never shown, e.g. for image tests
 	std::atomic_flag renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
 	std::atomic_flag showMessageSemaphore = ATOMIC_FLAG_INIT;   //!< semaphore to prevent calling ShowMessage twice
 
-
-	//+++++++++++++++++++++++++++++++++++++++++
-	BitmapFont bitmapFont;				//!< bitmap font for regular texts and for textured fonts, initialized upon start of renderer
-
-	//+++ for textures with glLists +++:
-    bool depthMask = true;                      //!< used for font drawing; current state of depth mask; as OpenGL starts (#3543)
-
-public:
-	GLuint textureNumberRGBbitmap[256*NUMBER_OF_TEXTUREFONT_LISTS];	//!< store texture numbers for every character of bitmap font
-private:
-	//! a texture of the TextureStore in OpenGL (#3032)
-	struct SceneTexture
-	{
-		GLuint name = 0;			//!< OpenGL name; 0: none
-		uint64_t version = 0;		//!< the version of the TextureStore entry uploaded
-		bool replace = false;		//!< TextureFlags::Replace
-		bool mask = false;			//!< TextureInterpretation::RGBAMask
-	};
-	std::vector<SceneTexture> sceneTextures;	//!< by the number of the TextureStore
 
 	//! a choice of the second layer of an icon (#3592, #3593)
 	struct IconBarChoice
@@ -447,24 +754,7 @@ private:
 	static constexpr double iconBarCloseDelay = 0.3;	//!< seconds a second layer stays after the mouse left it, not onto the bar
 	static constexpr double iconBarFoldTime = 0.15; //!< seconds to fold in or out
 	float iconBarStandardUpdateInterval = -1.f;	//!< general.graphicsUpdateInterval when the bar was first drawn; -1 before
-    GLuint bitmapFontListBase = 0;			//!< starting index for GLlists for font bitmap textured quads
-	ResizableArray<GLubyte> charBuffer;	//!< buffer for converstion of UTF8 into internal unicode-like format
-
-	GLuint spheresListBase = 0;				//!< starting index for GLlists for spheres
-	static constexpr Index maxSpheresLists = 8; //!< max. number of GLlists for spheres (with resolution 2,4,8,16, etc.
-	GraphicsData graphicsDataStatic;		//!< the overlay of the view being drawn (info, Exudyn, etc.)
-	//scratch arrays of the frame being drawn, kept to save their allocation:
-	ResizableArray<GLLine> traceLines;				//!< the sensor traces (#2877)
-	ResizableArray<GLTriangle> sphereShadowTriangles;	//!< the GLSpheres cast shadows too (#2879)
 	OverlayGraphics overlayGraphics;				//!< the scopes, the controls or the icon bar of the view, built and drawn in turn (#4182)
-	//! the display lists of a mesh drawn as instances (#4179): faces with colors and normals, edges with edge flags
-	struct MeshDisplayLists
-	{
-		GLuint faces;
-		GLuint edges;
-		std::weak_ptr<const GraphicsMesh> mesh;	//!< expired: the mesh died, the lists are deleted at the next frame
-	};
-	std::unordered_map<Index, MeshDisplayLists> meshDisplayLists;	//!< by meshID; the lists belong to the context the views share
 	//+++++++++++++++++++++++++++++++++++++++++
 	//link to GraphicsData and Settings:
 	ResizableArray<GraphicsData*>* graphicsDataList = nullptr;					//!< link to graphics data; only works for one MainSystem, but could also be realized for several systems
@@ -690,12 +980,6 @@ public:
 	//! the position of the window of a view into its render state; asked of GLFW where the size is
 	void SetRenderStateWindowPosition(Index viewID, GLFWwindow* window);
 
-	//! Render 3D scence function called from Render(), containing 3D model without additional text, etc.; projection is supplied
-	void Render3Dobjects(Index viewID, int screenWidth, int screenHeight, float screenRatio, float zoom);
-
-	//! draw sphere or simple representation for sphere
-	void DrawSphere(const GLSphere& item, bool highlight, Index highlightID, const Float4& otherColor2, const Float4& highlightColor2, bool showFaces);
-
 	const ResizableArray<GraphicsData*>* GetGraphicsDataList() { return graphicsDataList; }
 
 	//DELETE: static GLFWwindow* GetGlfwWindow() { return window; }
@@ -791,9 +1075,6 @@ private: //to be called internally only!
 	void SetCallBackRefreshSignal(bool flag = true) { callBackRefreshSignal = flag; }
 	bool GetCallBackRefreshSignal() { return callBackRefreshSignal; }
 	
-	//! zoom in to mouse position, used to render that area lateron (replacement for gluPickMatrix(...)
-	void SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble deltax, GLdouble deltay, GLint viewport[4]);
-	
 	//! a click within doubleClickTime seconds and doubleClickDistance pixels of the click before is a double click, in
 	//! the render window and on the scopes
 	static constexpr double doubleClickTime = 0.4;
@@ -802,9 +1083,6 @@ private: //to be called internally only!
 	{
 		return now - lastTime < doubleClickTime && std::fabs(x - lastX) < doubleClickDistance && std::fabs(y - lastY) < doubleClickDistance;
 	}
-
-	//! function to evaluate selection of items
-	void MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth);
 
 	//! select the item at the pixel (mouseX, mouseY) of the window (pixel coordinates from the top left, as state->mouseCoordinates); return true, if an item was selected
 	bool MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& itemID);
@@ -830,15 +1108,6 @@ private: //to be called internally only!
 	//! the open window takes the size and position of the settings of its view (#3774)
 	void ApplyWindowGeometry(Index viewID, GLFWwindow* window);
 
-	//! set background for scene (gradient background)
-	void AddGradientBackground(float zoom, float ratio);
-	
-	//! load GL_PROJECTION and set according to zoom, perspective, etc.; one function for render and mouse select
-	void SetProjection(Index viewID, int width, int height, float ratio, float zoom);
-
-	//! set model view rotation and translation, unified for Render and mouse select
-	void SetModelRotationTranslation(Index viewID);
-	
 	//! check if frame shall be grabed and saved to file using visualization options
 	void SaveImage(Index viewID);
 
@@ -848,135 +1117,18 @@ private: //to be called internally only!
 	//! save scene to a file with filename
 	void SaveSceneToFile(Index viewID, const STDstring& filename);
 	
-    //! Render particulary the graphics data of multibody system; selectionMode==true adds names
-    void RenderGraphicsData(Index viewID, bool selectionMode = false);
-
-       //! render sensor traces if activated and available
-    void RenderSensorTraces(Index viewID);
-
 	//! the scopes of the view over the overlay, before the image is saved (#3237)
 	void RenderScopes(Index viewID, int width, int height);
 
-    //! Render particulary the text of multibody system; selectionMode==true adds names
-    void RenderGraphicsDataText(Index viewID, GraphicsData* data, Index lastItemID, bool highlight, Index highlightID, Float4 highlightColor2, Float4 otherColor2, bool selectionMode=false);
-
-	//! Render triangles with stencil shadow method (slow, but accurate and should be sufficient for some animations)
-	void DrawTrianglesWithShadow(Index viewID, GraphicsData* data, const ResizableArray<GLTriangle>& instanceTriangles);
-	
 	//! Zoom all graphics objects (for current configuration)
 	void ZoomAll(Index viewID, bool updateGraphicsData=true, bool computeMaxScene=true, bool render=true);
 	//! zoom to the graphics of one item, itemID as Index2ItemID gives it; a message if it draws nothing (#3027)
 	void ZoomToItem(Index viewID, Index itemID);
 
-    //! Set all light functions for openGL
-    void SetGLLights(Index viewID);
-
-    //! Set depth mask and track its state; used to track current state for font drawing
-    void SetGLdepthMask(bool flag) { depthMask = flag; glDepthMask(flag); };
-
-    //! get internally stored state of depth mask
-    bool GetGLdepthMask() { return depthMask; };
-
-	//! check whether a point is clipped (not visible due to clipping plane
-	//! function assumes that valid index is already checked before!
-	bool IsClipped(Index viewID, const Float3& p)
-	{
-		return (p * GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal) > GetSettingsView(viewID, *visSettings).camera.clippingPlaneDistance;
-	}
-
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//FONTS
-	//! initialize bitmap for bitmap font (loaded from characterBitmap.h
-	void InitFontBitmap(guint fontSize);// , guint fontSizeSmall, guint fontSizeLarge, guint fontSizeHuge);
-
-	//! initialize some GLlists, e.g., for spheres
-	void InitGLlists();
-	//! delete the GLlists of InitGLlists and the display lists of the meshes; the context of the views must be current
-	void DeleteGLlists();
-	//! the display lists of the mesh of an instance, compiled at the first use (#4179); a context must be current
-	const MeshDisplayLists& MeshListsOf(const GLInstance& instance);
-	//! delete the display lists of the meshes that died; a context must be current
-	void PurgeMeshDisplayLists();
-	//! draw the instances of data from their display lists: the faces, or with edges the edges in GL_LINE polygon mode
-	void DrawInstances(const GraphicsData* data, bool edges);
-	//! true if a light casts a shadow, which needs the triangles of the instances
-	bool AnyLightHasShadow();
-
-	//! draw a 0-terminated text string with fontSize, including monitor scaling factor; (for line-characters: size=1: height=1; width=0.5 for one character; distance = 0.25)
-	//! switches to strings drawn by textures (default) or lines
-	//! offset is given relative to character width, height and scene max size; offset is not rotated
-	void DrawString(Index viewID, const char* text, float fontSizeScaled, const Float3& p, const Float3& offset, Float4 color, bool transparent = true);
-
-	//! draw string with scalable bitmap fonts, using textures
-	void DrawStringWithTextures(const char* text, float fontSizeScaled, const Float3& p, const Float4& color,
-		BitmapFont& font, ResizableArray<GLubyte>& charBuffer, GLuint listBase, bool transparent = true);
-
-	//! create glTexImage2D objects for font characters, stored in textureNumberRGBbitmap
-	void CreateFontTextures();
-
-	//! create glLists for texture with textureNumber
-	void CreateTexturedQuadsLists(GLuint& listBase, GLuint* textureNumber,
-		guint nCharacters, guint wCharacter8, guint wCharacter, guint hCharacter, bool itemTags = false);
-
-	//draw string with GLlists, previously created by CreateTexturedQuadsLists
-	void DrawStringWithGLlistTextures(const Float3& p, float fontSizeScaled, GLuint listBase, GLubyte *string, guint stringLen, GLuint listOffset);
-
-	//! delete the textures and GLlists of the fonts; the context of the views must be current
-	void DeleteFonts();
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-	//! transform vertex 'in' with modelViewMatrix to only Z-coordinate
-	static float TransformVertexZ(const Float3& in, const Matrix4DF& modelViewMatrix)
-	{
-		//state->modelRotation.GetDataPointer()
-		const float* modelview = modelViewMatrix.GetDataPointer();
-		return modelview[2] * in[0] + modelview[6] * in[1] + modelview[10] * in[2] + modelview[14];
-	}
-
-
-	template<class TTriangle>
-	static void ComputeSortedTriangleDepthIndices(const ResizableArray<TTriangle>& triangles, ResizableArray<Index>& trigIndices,
-		const Matrix4DF& modelViewMatrix)
-	{
-		Index nt = triangles.NumberOfItems();
-		ResizableArray<float> depths(nt);
-		trigIndices.SetMaxNumberOfItems(nt);
-		trigIndices.SetNumberOfItems(0);
-		Index cnt = 0;
-		for (const GLTriangle& trig : triangles)
-		{
-			float depth = 0;
-			for (Index i = 0; i < 3; i++)
-			{
-				depth += TransformVertexZ_CM(trig.points[i], modelViewMatrix);
-			}
-			depth *= 1.f / 3.f;
-			trigIndices.Append(cnt++);
-			depths.Append(depth);
-		}
-		EXUstd::QuickSortIndexed(trigIndices, depths, false);
-		//pout << "indices=" << trigIndices << ", depths=" << depths << "\n" << std::flush;
-	}
-
 public:	
 	//! the meshes with display lists, for tests (#4179)
-	Index NumberOfMeshDisplayLists() { return (Index)meshDisplayLists.size(); }
+	Index NumberOfMeshDisplayLists() { return (Index)glBackend.meshDisplayLists.size(); }
 
-	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//! transform vertex 'in' with modelViewMatrix
-	static void TransformVertex(const Float3& in, const Matrix4DF& modelViewMatrix, Float3& out)
-	{
-		//state->modelRotation.GetDataPointer()
-		const float* modelview = modelViewMatrix.GetDataPointer();
-		float x = in[0];
-		float y = in[1];
-		float z = in[2];
-		out[0] = modelview[0] * x + modelview[4] * y + modelview[8] * z + modelview[12];
-		out[1] = modelview[1] * x + modelview[5] * y + modelview[9] * z + modelview[13];
-		out[2] = modelview[2] * x + modelview[6] * y + modelview[10] * z + modelview[14];
-	}
 	//! the icon bar (#3026), see GlfwClientExtended.cpp
 	void IconBarGeometry(Index viewID, int height, float& iconSize, float& gap, float& barWidth);
 	Index IconBarIconAt(Index viewID, int width, int height, double x, double y);
@@ -1006,9 +1158,6 @@ public:
 	bool ControlsCursor(GLFWwindow* window, Index viewID);
 	bool ControlsScroll(GLFWwindow* window, Index viewID, double yoffset);
 	void DrawControls(GLFWwindow* window, Index viewID, int width, int height);
-	//! draw an overlay over everything in pixels of the window, y up from its bottom left corner (#4182): the rectangles,
-	//! the lines (smoothed if smoothLines), the texts of the bitmap font and the images of the TextureStore
-	void DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines);
 
 	//! the zoom and drag of the scopes while the simulation is idle (#3401), see GlfwClientExtended.cpp
 	static constexpr double scopeIdleTime = 0.3; //!< seconds without a new state after which the simulation is idle
@@ -1018,106 +1167,6 @@ public:
 	bool ScopesCursor(GLFWwindow* window, Index viewID);
 	bool ScopesScroll(GLFWwindow* window, Index viewID, double yoffset);
 
-	//! upload the textures of the TextureStore that changed since the last frame; in the render thread (#3032)
-	void UpdateSceneTextures();
-	//! delete the OpenGL textures of the TextureStore, when the renderer stops
-	void DeleteSceneTextures();
-	//! bind a texture for the following triangles, if it changed; boundTexture is the number bound, -1 for none
-	void BindSceneTexture(Index textureID, Index& boundTexture);
-	//! unbind the texture of BindSceneTexture
-	void UnbindSceneTexture(Index& boundTexture);
-
-	//! the RGBA color of a color of the graphics data: an encoded contour color decoded with the color bar (#3539)
-	Float4 DecodedColor(const Float4& color);
-	//! glColor4fv of DecodedColor(color)
-	void SetGLColor(const Float4& color);
-
-	//! template function for drawing triangles and triangle outlines; GLTexturedTriangle draws with their texture, unless
-	//! highlighted, in selection or edge mode, or with openGL.showTextures=False (#3032)
-	template<bool highlight, bool transparent, bool edgeMode, class TTriangle = GLTriangle>
-	void DrawTriangles(const ResizableArray<TTriangle>& triangles,
-		const Float4& highlightColor,
-		const Float4& otherColor,
-		bool selectionMode,
-		Index& lastItemID,
-		Index highlightID,
-		bool useClipping,
-		Index viewID)
-	{
-		const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
-
-		if (edgeMode) {
-			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-		}
-		const bool sortTriangles = visSettings->openGL.advanced.depthSorting;
-		ResizableArray<Index> trigIndices;
-		if (sortTriangles)
-		{
-			ComputeSortedTriangleDepthIndices(triangles, trigIndices, renderViews.State(viewID)->modelRotation);
-		}
-		constexpr bool textured = std::is_same<TTriangle, GLTexturedTriangle>::value;
-		const bool useTextures = textured && !highlight && !edgeMode && !selectionMode && visSettings->openGL.showTextures;
-		Index boundTexture = -1;
-		for (Index k=0; k < triangles.NumberOfItems(); k++)
-		{
-			//pout << "trigIndices[k]=" << trigIndices[k] << ", k=" << k << "\n" << std::flush;
-			const TTriangle& trig = sortTriangles ? triangles[trigIndices[k]] : triangles[k];
-
-			if (selectionMode && trig.itemID != lastItemID) {
-				glLoadName(trig.itemID);
-				lastItemID = trig.itemID;
-			}
-
-			bool showFace = (settingsView.scene.showFaces && !trig.isFiniteElement) ||
-				(settingsView.scene.showMeshFaces && trig.isFiniteElement);
-			bool showEdge = (settingsView.scene.showFaceEdges && !trig.isFiniteElement) ||
-				(settingsView.scene.showMeshEdges && trig.isFiniteElement);
-
-			if (!(edgeMode ? showEdge : showFace)) { continue; }
-
-			if (useClipping && IsClipped(viewID, trig.points[0]) && IsClipped(viewID, trig.points[1]) && IsClipped(viewID, trig.points[2])) {
-				{ continue; }
-			}
-
-			if constexpr (edgeMode) {
-				if constexpr (!highlight) {
-					Float4 edgeColor = visSettings->openGL.faceEdgesColor;
-					glColor4f(edgeColor[0], edgeColor[1], edgeColor[2], edgeColor[3]);
-				}
-				else {
-					glColor4fv((trig.itemID != highlightID ? otherColor : highlightColor).GetDataPointer());
-				}
-			}
-
-			if constexpr (textured) { if (useTextures) { BindSceneTexture(trig.textureID, boundTexture); } }
-
-			glBegin(GL_TRIANGLES);
-			for (Index i = 0; i < 3; i++) {
-				if constexpr (textured) { if (boundTexture >= 0) { glTexCoord2fv(trig.textureCoordinates[i].GetDataPointer()); } }
-				if constexpr (highlight && !edgeMode) {
-					glColor4fv((trig.itemID != highlightID ? otherColor : highlightColor).GetDataPointer());
-				}
-				else if constexpr (!highlight && !transparent && !edgeMode) {
-					SetGLColor(trig.colors[i]);
-				}
-				else if constexpr (transparent) {
-					Float4 col = DecodedColor(trig.colors[i]);
-					if (col[3] > visSettings->openGL.faceTransparencyGlobal) { col[3] = visSettings->openGL.faceTransparencyGlobal; }
-					glColor4fv(col.GetDataPointer());
-				}
-
-				if constexpr (edgeMode) { glEdgeFlag((trig.hiddenEdges & (1 << i)) ? GL_FALSE : GL_TRUE); } //the edge from point i
-				glNormal3fv(trig.normals[i].GetDataPointer());
-				glVertex3fv(trig.points[i].GetDataPointer());
-			}
-			glEnd();
-		}
-		if constexpr (textured) { UnbindSceneTexture(boundTexture); }
-		if (edgeMode) {
-			glEdgeFlag(GL_TRUE);
-			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-		}
-	}
 
 };
 
