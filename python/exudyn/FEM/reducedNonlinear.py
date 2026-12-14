@@ -4,7 +4,7 @@
 # Details:  The geometrically nonlinear reduced body (the mixin _ReducedNonlinearMixin of FEMmodel): the basis enriched
 #           by the modal derivatives of its modes and by the nonlinear static snapshots of its interfaces and loads,
 #           appended to the mode basis mass-orthonormal; the hyper-reduction of its elastic force by sampled and weighted
-#           elements (ECSW), and the exact cubic force of a Saint Venant-Kirchhoff material as its reference; the forces and
+#           elements (ECSW), and the exact cubic force of a St. Venant-Kirchhoff material as its reference; the forces and
 #           tangents of the mesh from the MeshEvaluator, for all element types.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -483,9 +483,9 @@ class _ReducedNonlinearMixin:
         Psi_e the rows of the nodes of element e; the elements and weights by non-negative least squares (Lawson-Hanson)
         on training snapshots, the projected forces of each snapshot scaled by the norm of their sum over all elements,
         stopped when the residual is below tolerance, elements of equal benefit (mirror images in a symmetric mesh) taken
-        in a fixed order, so that the sampling does not depend on round-off and platform; with linearStiffness also the m^2 entries of the reduced linear
-        stiffness Psi^T K_0 Psi in the training, so that the sampled model has the linear frequencies of the basis to the
-        tolerance; the whole elastic force is sampled, the linear part included (a reduced body with it has no
+        in a fixed order, so that the sampling does not depend on round-off and platform; with linearStiffness also the
+        m^2 entries of the reduced linear stiffness Psi^T K_0 Psi in the training, so that the sampled model has the
+        linear frequencies of the basis to the tolerance; the whole elastic force is sampled, the linear part included (a reduced body with it has no
         stiffnessMatrixReduced); the reduced tangent sum_e w_e Psi_e^T K_e Psi_e is symmetric and the sampled force has
         the potential sum_e w_e U_e, so that a time integration conserves the energy as with the full mesh; any elastic
         material of the solid elements (MeshEvaluator); a mesh larger than memoryLimit allows is streamed in blocks of
@@ -662,7 +662,8 @@ class _ReducedNonlinearMixin:
         padded rows into their own nodes (the tetrahedra positively oriented), the reference positions and the rows of
         the mode basis of these nodes, the weights, the materials as dicts and the index of the material of each element,
         the integration rule; refuses a hyper-reduction of another basis"""
-        from .CMS import _SolidMaterialOf, _PositivelyOrientedTets
+        from .CMS import _PositivelyOrientedTets
+        from .nonlinear import _MaterialsOfElements
         reduction = self.hyperReduction
         if len(reduction) == 0:
             raise ValueError(where + ': the FEMmodel has no hyper-reduction; compute it with FEMmodel.TrainECSW for the mode basis')
@@ -673,24 +674,8 @@ class _ReducedNonlinearMixin:
         numbers = np.asarray(reduction['elementNumbers'], dtype=int)
         rows = np.array(self.GetSolidElements(padded=True)[numbers])
         nElementsMesh = sum(len(n) for (n, elements) in self.GetSolidElementsByType().values())
-        material = reduction['material']
-        elementMaterials = np.zeros(nElementsMesh, dtype=int) #the index in materials of each element of the mesh
-        if material is None: #the materials stored, as in MeshEvaluator
-            stored = self.metaData.get('materials', [])
-            if len(stored) == 1 and stored[0]['elementSet'] == '':
-                materials = [stored[0]['material']]
-            else:
-                (entries, elementMaterials) = self._ElementMaterials(where)
-                materials = [entry['material'] for entry in entries]
-        elif isinstance(material, dict) and 'materialType' not in material: #{elementSet: material}
-            materials = []
-            elementMaterials = np.full(nElementsMesh, -1)
-            for (elementSet, setMaterial) in material.items():
-                name = self._ElementSetName(elementSet, where)
-                elementMaterials[slice(None) if name is None else self.GetElementSet(name)] = len(materials)
-                materials.append(_SolidMaterialOf(setMaterial, where))
-        else:
-            materials = [_SolidMaterialOf(material, where)]
+        #the materials of the training, as the MeshEvaluator of TrainECSW took them
+        (materials, elementMaterials) = _MaterialsOfElements(self, reduction['material'], nElementsMesh, where)
         (usedMaterials, elementMaterials) = np.unique(np.asarray(elementMaterials)[numbers], return_inverse=True)
         if np.any(usedMaterials < 0):
             raise ValueError(where + ': a sampled element has no material')

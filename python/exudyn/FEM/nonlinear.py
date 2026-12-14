@@ -319,6 +319,33 @@ def InitialStressFromFunction(mbs, objectNumber, function):
     return stress
 
 
+def _MaterialsOfElements(fem, material, nElements, where):
+    """the materials of a material argument as MeshEvaluator takes it, and the index of the material of each of the
+    nElements elements of the mesh (GetSolidElementsByType), -1 for an element of no set; material None: the materials
+    stored (SetMaterial)"""
+    from .CMS import _SolidMaterialOf
+    elementMaterials = np.zeros(nElements, dtype=int)
+    if material is None:
+        stored = fem.metaData.get('materials', [])
+        if len(stored) == 0:
+            raise ValueError(where + ': no material given and none stored (SetMaterial)')
+        if len(stored) == 1 and stored[0]['elementSet'] == '':
+            materials = [stored[0]['material']]
+        else:
+            (entries, elementMaterials) = fem._ElementMaterials(where)
+            materials = [entry['material'] for entry in entries]
+    elif isinstance(material, dict) and 'materialType' not in material: #{elementSet: material}
+        materials = []
+        elementMaterials = np.full(nElements, -1)
+        for (elementSet, setMaterial) in material.items():
+            name = fem._ElementSetName(elementSet, where)
+            elementMaterials[slice(None) if name is None else fem.GetElementSet(name)] = len(materials)
+            materials.append(_SolidMaterialOf(setMaterial, where))
+    else:
+        materials = [_SolidMaterialOf(material, where)]
+    return (materials, elementMaterials)
+
+
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class MeshEvaluator:
     """the element formulas of ObjectSolidFEM and ObjectSolidElement on the solid elements of a FEMmodel, without a
@@ -360,33 +387,12 @@ class MeshEvaluator:
     def __init__(self, fem, material=None, numberOfIntegrationPoints=0, enforceFullIntegration=False,
                  meanDilatation=False, numberOfThreads=0):
         from exudyn import cFEM
-        from .CMS import _SolidMaterialOf
         where = 'MeshEvaluator'
         byType = fem.GetSolidElementsByType()
         if len(byType) == 0:
             raise ValueError(where + ': the mesh has no solid elements')
         nElements = sum(len(numbers) for (numbers, elements) in byType.values())
-        elementMaterials = None #the index of the material of each element of the mesh, -1 for none
-        if material is None:
-            stored = fem.metaData.get('materials', [])
-            if len(stored) == 0:
-                raise ValueError(where + ': no material given and none stored (SetMaterial)')
-            if len(stored) == 1 and stored[0]['elementSet'] == '':
-                materials = [stored[0]['material']]
-            else:
-                (entries, elementMaterials) = fem._ElementMaterials(where)
-                materials = [entry['material'] for entry in entries]
-        elif isinstance(material, dict) and 'materialType' not in material: #{elementSet: material}
-            materials = []
-            elementMaterials = np.full(nElements, -1)
-            for (elementSet, setMaterial) in material.items():
-                name = fem._ElementSetName(elementSet, where)
-                elementMaterials[slice(None) if name is None else fem.GetElementSet(name)] = len(materials)
-                materials.append(_SolidMaterialOf(setMaterial, where))
-        else:
-            materials = [_SolidMaterialOf(material, where)]
-        if elementMaterials is None:
-            elementMaterials = np.zeros(nElements, dtype=int)
+        (materials, elementMaterials) = _MaterialsOfElements(fem, material, nElements, where)
 
         positions = np.array(fem.GetNodePositionsAsArray(), dtype=float)
         self.numberOfNodes = len(positions)
