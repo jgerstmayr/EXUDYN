@@ -893,9 +893,11 @@ def Test(options):
 #environment only; the version matrix venvP311..venvP315 does not have them
 pytestEnvironment = 'venvExuP313'
 
-#the graphics tests: what the renderer would draw, as data and as small raytraced images (#2704, #2751)
+#the graphics tests: what the renderer would draw, as data, as small raytraced images and as images of the OpenGL
+#renderer in a hidden window (#2704, #2751, #4177)
 graphicsTestFiles = ['test_graphicsRegression.py', 'test_graphicsMiniExamples.py',
-                     'test_superElementMarkerGraphics.py', 'test_zoomAllTrackMarker.py', 'test_graphicsData.py']
+                     'test_superElementMarkerGraphics.py', 'test_zoomAllTrackMarker.py', 'test_graphicsData.py',
+                     'test_rendererImages.py']
 
 
 def Pytest(options):

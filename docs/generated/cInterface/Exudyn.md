@@ -154,6 +154,7 @@ The class **exudyn** has the following **functions and structures**:
 - **`special.userInterface.suppressSolutionViewer`**: if True, mbs.SolutionViewer(...) and AnimateModes(...) return immediately instead of opening the viewer; default=False
 - **`special.userInterface.suppressPlots`**: if True, PlotSensor and the other plotting helpers do not show a plot window; figures are still drawn and a figure given a file name is still saved; setting the environment variable EXUDYN_SUPPRESS_UI_WINDOW_OPEN additionally switches matplotlib to the non-interactive Agg backend, which also silences a plt.show() written in a script; default=False
 - **`special.userInterface.suppressDialogs`**: if True, InteractiveDialog and the other tkinter dialogs return their defaults instead of opening a window; default=False
+- **`special.userInterface.hiddenRenderWindow`**: if True, SC.renderer.Start() creates the render windows hidden and never shows them: the OpenGL renderer draws as with a visible window, SC.renderer.RedrawAndGetImage() reads its images, and nothing appears on the screen; the display scaling of the system is not applied, so that the images are the same on every display; it is read at Start(), and a renderer with hidden windows also starts if suppressRenderer is set; for image tests of the OpenGL renderer; default=False
 - **`special.userInterface.SuppressAll(flag = True)`**: set all four suppress flags at once; a run either wants windows or does not
 
 (sec-exudyn-special-deprecations)=

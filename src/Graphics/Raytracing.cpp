@@ -139,10 +139,6 @@ Raytracer raytracer;	//!< currently, use global raytracer to avoid sharing among
 
 #define perspectiveFactorLimit (0.001f)
 
-bool rendererDebug = false;
-Index nHits = 0;
-Index warned = 10000;
-
 Raytracer::Raytracer()
 {
 	basicVisualizationSystemContainer = NULL;
@@ -1472,8 +1468,6 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 	if (inSoftwareRenderer) { std::cout << "ALREADY IN SoftwareRenderer!!!!!"; return; }
 	inSoftwareRenderer = true;
 
-	Real tStart = EXUstd::GetTimeInSeconds();
-
 	basicVisualizationSystemContainer = basicVisualizationSystemContainerInit;
 	visSettings = &basicVisualizationSystemContainer->GetVisualizationSettings();
 
@@ -2132,17 +2126,6 @@ ResizableArray<GLLine> triangles6Edges;
 				);
 			}
 			PrintDelayed(s);
-		}
-		if (rendererDebug)
-		{ 
-			//std::cout << "nTrigs" << graphicsData.glTriangles.NumberOfItems() << ", box3D=" << box3D << "\n";
-			PrintDelayed(" tPre=" + EXUstd::ToString(tStartRT-tStart) 
-				+ "  nRT=" + EXUstd::ToString(nHits / 1e6) + "M, nRT/s=" 
-				+ EXUstd::ToString(nHits / 1e6 / EXUstd::Maximum(1e-6, tEnd - tStartRT)) 
-				+ "M/s");
-
-			//without searchTree, 1 thread: 100M/S; with searchTree: 57M/s
-			nHits = 0;
 		}
 
 		Index finalImageWidth = 0;

@@ -25,7 +25,6 @@
 
 #include <array>						//std::array
 
-typedef SlimArray<float, 16> hMatrix4f; //introduce this typedef to enable switch to other matrix representations
 typedef bool GLisFiniteElement; //may be changed in future to enum, if needed
 typedef unsigned char GLhiddenEdges; //the bits 0, 1, 2 of the edges of a triangle that are not drawn as edges
 
@@ -162,10 +161,6 @@ public:
 	ResizableArray<GLTriangle> glTriangles;		//!< triangles to be displayed
 	ResizableArray<GLTriangle6> glTriangles6;	//!< 6-node triangles, split by the renderers when they draw (#2709)
 	ResizableArray<GLTexturedTriangle> glTexturedTriangles;	//!< triangles with a texture (#3030)
-
-	//bool isStatic;				//!< true, if object is fixed to world-frame (e.g. background or groundObject)
-	//bool isRigid;				//!< signals that after creation of the object, all points just undergo a rigidbody transformation
-	//hMatrix4f transformation;	//!< used for rigidbody transformation, if object is rigid
 
 private:
 	mutable std::atomic_flag lock;

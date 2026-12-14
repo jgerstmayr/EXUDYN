@@ -238,6 +238,7 @@ public:
     bool suppressSolutionViewer;            //!< SolutionViewer and AnimateModes return immediately
     bool suppressPlots;                     //!< plot windows are not shown; figures are still drawn and saved
     bool suppressDialogs;                   //!< tkinter dialogs return their defaults instead of opening
+    bool hiddenRenderWindow;                //!< the render windows are created hidden and never shown; such a renderer also starts with suppressRenderer
 
     //!a suppressed call is silent except for ONE notice per kind, so that a window-less session is
     //!never a mystery; these are not exposed to Python, they only remember what was said already
@@ -254,6 +255,7 @@ public:
         suppressSolutionViewer = false;
         suppressPlots = false;
         suppressDialogs = false;
+        hiddenRenderWindow = false;
         rendererNoticePrinted = false;
     }
 
@@ -273,6 +275,7 @@ public:
         os << "  suppressSolutionViewer = " << suppressSolutionViewer << "\n";
         os << "  suppressPlots = " << suppressPlots << "\n";
         os << "  suppressDialogs = " << suppressDialogs << "\n";
+        os << "  hiddenRenderWindow = " << hiddenRenderWindow << "\n";
         os << "\n";
     }
 

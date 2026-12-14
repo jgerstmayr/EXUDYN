@@ -55,6 +55,7 @@ using namespace pybind11::literals; //brings in the '_a' literals; e.g. for shor
 #include "Main/SystemContainer.h"
 #include "Main/MainSystemContainer.h"
 #include "Graphics/IconBar.h"
+#include "Main/Experimental.h"
 //
 
 
@@ -278,6 +279,7 @@ py::list PythonInfoStatOld(bool writeOutput = true)
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 //! start glfw renderer; return true if successful
+extern PySpecial pySpecial; //special.userInterface.hiddenRenderWindow
 bool PyStartOpenGLRenderer(Index verbose = true, bool deprecationWarning = false)
 {
 	if (deprecationWarning) { PyDeprecated("functions", "exudyn.StartRenderer", "exudyn.StartRenderer(): function is deprecated; for SystemContainer SC use set SC.renderer.Start() instead"); }
@@ -296,7 +298,7 @@ bool PyStartOpenGLRenderer(Index verbose = true, bool deprecationWarning = false
 	py::exec(str.c_str(), scope);
 
 #endif
-	return glfwRenderer.StartRenderer(verbose);
+	return glfwRenderer.StartRenderer(verbose, pySpecial.userInterface.hiddenRenderWindow);
 #else
 	PyWarning("renderer.noGraphicsModule", "SC.renderer.Start(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 	return false;
@@ -416,7 +418,6 @@ void PyDoRendererIdleTasks(Real waitSeconds, bool deprecationWarning = false)
 //some low level functions linked to exudyn
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#include "Main/Experimental.h"
 #include "Main/Diagnostics.h"	//exudyn.diagnostics (#3638)
 #include "Linalg/PardisoMKL.h"	//exudyn.special.solver.PardisoInfo (#3431)
 #include "Pymodules/PyPardisoFactorization.h"	//exudyn.solver.SparseFactorization (#3998)
@@ -765,6 +766,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_readwrite("suppressSolutionViewer", &PySpecialUserInterface::suppressSolutionViewer)
 		.def_readwrite("suppressPlots", &PySpecialUserInterface::suppressPlots)
 		.def_readwrite("suppressDialogs", &PySpecialUserInterface::suppressDialogs)
+		.def_readwrite("hiddenRenderWindow", &PySpecialUserInterface::hiddenRenderWindow)
 		.def("SuppressAll", &PySpecialUserInterface::SuppressAll, "set all four suppress flags at once; a run either wants windows or does not",
 			py::arg("flag") = true)
 

@@ -431,63 +431,6 @@ public:
 			return ci;
 		}
 	}
-
-	//! function draws string as bitmap text, using the internal bitmap font
-	void DrawString(const char* text, const Float3& p, const Float4& color)
-	{
-#ifdef USE_GLFW_GRAPHICS
-		glColor4f(color[0], color[1], color[2], color[3]);  /* white */
-		glRasterPos3f(p[0], p[1], p[2]);
-
-		glPixelStorei(GL_UNPACK_LSB_FIRST, GL_TRUE);
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-		//GLsizei w = characterWidth;
-		//GLsizei h = characterHeight;
-
-		//Draws the bitmap specified by bitmap, which is a pointer to the bitmap image.
-		//The origin of the bitmap is placed at the current raster position.If the current raster position is invalid, nothing is drawn, and the raster position remains invalid.
-		//The width and height arguments indicate the width and height, in pixels, of the bitmap.
-		//The width need not be a multiple of 8, although the data is stored in unsigned characters of 8 bits each. 
-		//(In the F example, it wouldn't matter if there were garbage bits in the data beyond the tenth bit; since glBitmap() was called with a width of 10, only 10 bits of the row are rendered.) 
-		//Use xorig and yorig to define the origin of the bitmap (positive values move the origin up and to the right of the raster position; 
-		//negative values move it down and to the left); 
-		//xbi and ybi indicate the x and y increments that are added to the raster position after the bitmap is rasterized (see Figure 8-2).
-		
-		//guint i = 0;
-		guint lineNumber = 0; //for several lines of text
-		guint columnNumber = 0;
-		//std::string ss(text);
-		//std::cout << ss << "\n";
-		
-		guint updatedIndex = 0;
-		guint cUnicode = (guint)GetUnicodeCharacterFromUTF8(text, updatedIndex);
-		while (cUnicode != 0)
-		{
-			//use UTF-8 encoding: https://de.wikipedia.org/wiki/UTF-8
-			//accept unicode characters: https://www.utf8-chartable.de/unicode-utf8-table.pl?unicodeinhtml=dec&htmlent=1
-			//unsigned char c = text[i];
-			//guint ci = (guint)c;
-			if (cUnicode != '\n')
-			{
-				//std::cout << c << ":" << ci << "\n";
-				if (cUnicode >= characterOffset && cUnicode < nCharacters + characterOffset) //do not print control characters ...
-				{
-					glBitmap(characterWidth, characterHeight, 
-						-(GLfloat)(columnNumber*characterWidth), (GLfloat)(lineNumber*characterHeight),
-						(GLfloat)(characterWidth)*0, 0, GetCharacterBitmap(cUnicode - characterOffset)); // &bitmapFont.openGLBitmap[ii*bitmapFont.characterBytes]);
-				}
-				columnNumber++;
-			}
-			else 
-			{ 
-				lineNumber++; columnNumber = 0; 
-			}
-			//i++;
-			cUnicode = GetUnicodeCharacterFromUTF8(text, updatedIndex);
-		}
-#endif // USE_GLFW_GRAPHICS
-	}
 };
 
 

@@ -375,6 +375,12 @@ void PrintRendererSuppressedNotice()
 	}
 }
 
+//! no renderer is started: suppressed, unless its windows are hidden, which shows nothing on the screen either
+inline bool RendererSuppressed()
+{
+	return pySpecial.userInterface.suppressRenderer && !pySpecial.userInterface.hiddenRenderWindow;
+}
+
 //! start render engine
 namespace
 {
@@ -456,14 +462,14 @@ bool MainRenderer::Start(Index verbose)
 	{
 		if (mainSystem->GetCSystem().IsSystemConsistent()) { mainSystem->GetCSystem().UpdateVisualizationStateForGraphics(); }
 	}
-	if (pySpecial.userInterface.suppressRenderer) { PrintRendererSuppressedNotice(); return false; }
+	if (RendererSuppressed()) { PrintRendererSuppressedNotice(); return false; }
 	return PyStartOpenGLRenderer(verbose, false); //false=no deprecation warning
 }
 
 //! stop render engine
 void MainRenderer::Stop()
 {
-	if (pySpecial.userInterface.suppressRenderer) { return; } //nothing was started (#2477)
+	if (RendererSuppressed()) { return; } //nothing was started (#2477)
 	PyStopOpenGLRenderer(false);
 }
 
@@ -471,7 +477,7 @@ void MainRenderer::Stop()
 bool MainRenderer::IsActive() const
 {
 	//False also ends a 'while SC.renderer.IsActive():' loop at once, which is the whole point (#2477)
-	if (pySpecial.userInterface.suppressRenderer) { return false; }
+	if (RendererSuppressed()) { return false; }
 	return PyIsRendererActive(false);
 }
 
@@ -494,7 +500,7 @@ bool MainRenderer::Detach()
 bool MainRenderer::DoIdleTasks(Real waitSeconds, bool printPauseMessage, bool pollEvents)
 {
 	//without a window there is nothing to idle for, and waitSeconds=-1 would wait forever (#2477)
-	if (pySpecial.userInterface.suppressRenderer) { PrintRendererSuppressedNotice(); return true; }
+	if (RendererSuppressed()) { PrintRendererSuppressedNotice(); return true; }
 
 	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
 	if (!IsActive()) { VSC.InitializeRenderState(true, true); } //if first call to inactive renderer->initialize RenderState
