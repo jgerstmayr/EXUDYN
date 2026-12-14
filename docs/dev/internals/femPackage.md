@@ -33,6 +33,10 @@ two ways to add a reduced body. For whoever adds a function to the package; the 
 **`FEMmodel` is one class over several files.** The mixins are private classes of the topic files with methods
 only - no `__init__`; the data members are defined in `FEMmodel.__init__`, the one place that documents them.
 `SaveToFile` writes dicts and arrays, not the class, so the layout of the classes does not reach the stored files.
+Three data members are properties whose setters clear what was derived from them: a new `massMatrix` or
+`stiffnessMatrix` clears `modeBasis`, `eigenValues` and `postProcessingModes`, a new `modeBasis` the stiffening and
+`hyperReduction`; `SetWithDictionary` sets each before what it clears, and a function that sets a matrix only for a
+while (the tangents of `ComputeParametricStiffeningMatrices` for its `basisFunction`) sets `_stiffnessMatrix`.
 
 **`FEMmodel` has one argument list per function, without aliases**: the interfaces of the Hurty-Craig-Bampton modes are
 `interfaces` (node lists, or the dicts of `GetInterface` with their weights), the number of modes is `nEigenModes`,

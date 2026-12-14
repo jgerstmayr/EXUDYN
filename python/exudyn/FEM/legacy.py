@@ -77,7 +77,8 @@ class FEMinterface(FEMmodel):
         import exudyn as exu
         from exudyn.cFEM import MeshNodalOutputs
         import numpy as np
-        from .CMS import _SolidMaterialOf, _PositivelyOrientedTets
+        from .CMS import _PositivelyOrientedTets
+        from .nonlinear import _SolidMaterialOf
         [iMode, nodes, modes, elements, material, computeStrains] = parameterList
         (nodes, elements) = (np.asarray(nodes, dtype=float), np.asarray(elements, dtype=int))
         return MeshNodalOutputs(nodes, _PositivelyOrientedTets(nodes, elements), modes[:, iMode], None if computeStrains else _SolidMaterialOf(material, 'FEMinterface'),

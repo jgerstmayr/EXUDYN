@@ -96,10 +96,26 @@ The modules of the package, each on a page of its own with its functions and cla
 - **class function description**: the mode basis {'matrix': Psi, 'type': ..., 'frame': ... for HCB modes}; a new one clears geometricStiffening, parametricStiffening and hyperReduction
 
 
+(sec-fem-femmodel-massmatrix)=
+### Class function: massMatrix
+
+[`massMatrix(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L162)
+
+- **class function description**: the mass matrix, a SciPy CSR matrix or None; a new one clears the results of the former matrices: modeBasis (and with it geometricStiffening, parametricStiffening and hyperReduction), eigenValues and postProcessingModes
+
+
+(sec-fem-femmodel-stiffnessmatrix)=
+### Class function: stiffnessMatrix
+
+[`stiffnessMatrix(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L174)
+
+- **class function description**: the stiffness matrix, a SciPy CSR matrix or None; a new one clears the results of the former matrices: modeBasis (and with it geometricStiffening, parametricStiffening and hyperReduction), eigenValues and postProcessingModes
+
+
 (sec-fem-femmodel-setwithdictionary)=
 ### Class function: SetWithDictionary
 
-[`SetWithDictionary(self, dictData, warn = True, fromNPZ = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L161)
+[`SetWithDictionary(self, dictData, warn = True, fromNPZ = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L191)
 
 - **class function description**: set dictionary containing current data for FEMmodel; used internally
 
@@ -107,7 +123,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-savetofile)=
 ### Class function: SaveToFile
 
-[`SaveToFile(self, fileName, fileVersion = 4, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L196)
+[`SaveToFile(self, fileName, fileVersion = 4, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L226)
 
 - **class function description**: save all data (nodes, elements, ...) to a data filename; this function is much faster than the text-based import functions; note that HDF5 and PKL formats lead to smaller files
 - **input**:
@@ -121,7 +137,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-loadfromfile)=
 ### Class function: LoadFromFile
 
-[`LoadFromFile(self, fileName, forceVersion = None, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L233)
+[`LoadFromFile(self, fileName, forceVersion = None, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L263)
 
 - **class function description**: load all data (nodes, elements, ...) from a data filename previously stored with SaveToFile(...). this function is much faster than the text-based import functions
 - **input**:
@@ -134,7 +150,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-addnodeset)=
 ### Class function: AddNodeSet
 
-[`AddNodeSet(self, name, nodeNumbers, weights = None, boundary = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L302)
+[`AddNodeSet(self, name, nodeNumbers, weights = None, boundary = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L332)
 
 - **class function description**: add a named set of mesh nodes to nodeSets, e.g. of GetNodesInPlane, for loads, supports or interfaces
 - **input**:
@@ -148,7 +164,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-addelementset)=
 ### Class function: AddElementSet
 
-[`AddElementSet(self, name, elementNumbers)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L330)
+[`AddElementSet(self, name, elementNumbers)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L360)
 
 - **class function description**: add a named set of elements to elementSets, e.g. a region of one material
 - **input**:
@@ -160,7 +176,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-addsurfaceset)=
 ### Class function: AddSurfaceSet
 
-[`AddSurfaceSet(self, name, faces)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L343)
+[`AddSurfaceSet(self, name, faces)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L373)
 
 - **class function description**: add a named set of element faces to surfaceSets, for pressures, ties and interfaces
 - **input**:
@@ -172,7 +188,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-getnodeset)=
 ### Class function: GetNodeSet
 
-[`GetNodeSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L358)
+[`GetNodeSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L388)
 
 - **class function description**: the mesh node numbers of the node set named name, as a numpy array of int; its weights, if it has them, are nodeSets[...]['NodeWeights']
 
@@ -180,7 +196,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-getelementset)=
 ### Class function: GetElementSet
 
-[`GetElementSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L363)
+[`GetElementSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L393)
 
 - **class function description**: the element numbers of the element set named name, element numbers of the mesh (GetSolidElementsByType), as a numpy array of int
 
@@ -188,7 +204,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-getsurfaceset)=
 ### Class function: GetSurfaceSet
 
-[`GetSurfaceSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L368)
+[`GetSurfaceSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L398)
 
 - **class function description**: the faces of the surface set named name, rows [element, face] as in AddSurfaceSet, as a numpy array of int
 
@@ -196,7 +212,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-combinesets)=
 ### Class function: CombineSets
 
-[`CombineSets(self, name, setNames, operation = 'union', kind = 'node')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L372)
+[`CombineSets(self, name, setNames, operation = 'union', kind = 'node')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L402)
 
 - **class function description**: add a set that combines named sets of one kind: their union, their intersection, or the first set without the others; the weights of node sets are not combined
 - **input**:
@@ -217,7 +233,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-setmaterial)=
 ### Class function: SetMaterial
 
-[`SetMaterial(self, material, elementSet = None, color = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L420)
+[`SetMaterial(self, material, elementSet = None, color = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L450)
 
 - **class function description**: store the material of the mesh or of one element set in metaData['materials'], saved with the file; used by ComputeMassAndStiffnessMatrices and CreateSolidFEM when they are given no material, and its color by the bodies of the mesh (GetSurfaceFaceColors). The material of the whole mesh replaces those of the element sets, and the material of an element set that of the whole mesh
 - **input**:
@@ -229,7 +245,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-getmaterial)=
 ### Class function: GetMaterial
 
-[`GetMaterial(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L455)
+[`GetMaterial(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L485)
 
 - **class function description**: the material dict stored by SetMaterial (or ComputeMassAndStiffnessMatrices) for the whole mesh or for one element set; the material of the whole mesh also for an element set
 - **input**:
@@ -240,7 +256,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-getmassmatrix)=
 ### Class function: GetMassMatrix
 
-[`GetMassMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L504)
+[`GetMassMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L534)
 
 - **class function description**: get sparse mass matrix in according format
 
@@ -248,7 +264,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-getstiffnessmatrix)=
 ### Class function: GetStiffnessMatrix
 
-[`GetStiffnessMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L512)
+[`GetStiffnessMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L542)
 
 - **class function description**: get sparse stiffness matrix in according format
 
@@ -256,7 +272,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-numberofnodes)=
 ### Class function: NumberOfNodes
 
-[`NumberOfNodes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L520)
+[`NumberOfNodes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L550)
 
 - **class function description**: get total number of nodes
 
@@ -264,7 +280,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-getnodepositionsasarray)=
 ### Class function: GetNodePositionsAsArray
 
-[`GetNodePositionsAsArray(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L528)
+[`GetNodePositionsAsArray(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L558)
 
 - **class function description**: get node points as array; only possible, if there exists only one type of Position nodes
 - **notes**: in order to obtain a list of certain node positions, see example
@@ -282,7 +298,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-getnodepositionsmean)=
 ### Class function: GetNodePositionsMean
 
-[`GetNodePositionsMean(self, nodeNumberList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L545)
+[`GetNodePositionsMean(self, nodeNumberList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L575)
 
 - **class function description**: get mean (average) position of nodes defined by list of node numbers
 
@@ -290,7 +306,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-numberofcoordinates)=
 ### Class function: NumberOfCoordinates
 
-[`NumberOfCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L553)
+[`NumberOfCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L583)
 
 - **class function description**: get number of total nodal coordinates
 
@@ -298,7 +314,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-getrigidbodyinertia)=
 ### Class function: GetRigidBodyInertia
 
-[`GetRigidBodyInertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L562)
+[`GetRigidBodyInertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L592)
 
 - **class function description**: get rigid body inertia parameters according to Exudyn's internal RigidBodyInertia class, to be used e.g. for CreateRigidBody
 
@@ -306,7 +322,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-scalemassmatrix)=
 ### Class function: ScaleMassMatrix
 
-[`ScaleMassMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L586)
+[`ScaleMassMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L616)
 
 - **class function description**: scale (=multiply) mass matrix with factor
 
@@ -314,7 +330,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-scalestiffnessmatrix)=
 ### Class function: ScaleStiffnessMatrix
 
-[`ScaleStiffnessMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L592)
+[`ScaleStiffnessMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L622)
 
 - **class function description**: scale (=multiply) stiffness matrix with factor
 
@@ -322,7 +338,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-addelasticsupportatnode)=
 ### Class function: AddElasticSupportAtNode
 
-[`AddElasticSupportAtNode(self, nodeNumber, springStiffness = (1e8,1e8,1e8))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L598)
+[`AddElasticSupportAtNode(self, nodeNumber, springStiffness = (1e8,1e8,1e8))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L628)
 
 - **class function description**: modify stiffness matrix to add elastic support (joint, etc.) to a node; nodeNumber zero based (as everywhere in the code...) springStiffness must have length according to the node size
 
@@ -330,7 +346,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-addnodemass)=
 ### Class function: AddNodeMass
 
-[`AddNodeMass(self, nodeNumber, addedMass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L612)
+[`AddNodeMass(self, nodeNumber, addedMass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L642)
 
 - **class function description**: modify mass matrix by adding a mass to a certain node, modifying directly the mass matrix
 
@@ -338,7 +354,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-fem-femmodel-createlinearfemobjectgenericode2)=
 ### Class function: CreateLinearFEMObjectGenericODE2
 
-[`CreateLinearFEMObjectGenericODE2(self, mbs, color = (0.9,0.4,0.4,1.))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L627)
+[`CreateLinearFEMObjectGenericODE2(self, mbs, color = (0.9,0.4,0.4,1.))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L657)
 
 - **class function description**: create GenericODE2 object out of (linear) FEM model; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic FEM subsystem undergoing small deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder; the same linear model with elements - stresses, pressures on faces, contact, materials per element set - is an ObjectSolidFEM with linearKinematics=True (CreateSolidFEM), whose constant element matrices are computed once
 - **input**:

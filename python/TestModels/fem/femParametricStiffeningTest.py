@@ -307,6 +307,16 @@ exu.Print('femParametricStiffeningTest: the free rotor at', rotorSpeed, 'rad/s, 
 Check(rotorError < 2e-4 and min(rotorReduced[-1]) > 20 and np.max(np.abs(mean)) < 1e-12,
       'the free rotor against the full mesh: ' + str(rotorError))
 
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(8) new matrices clear the modes and the stiffening computed from the former ones, assigned or recomputed
+Check(rotor.modeBasis != {} and rotor.parametricStiffening != {}, 'the rotor with modes and stiffening')
+rotor.ComputeMassAndStiffnessMatrices(steel)
+Check(rotor.modeBasis == {} and rotor.parametricStiffening == {} and len(rotor.eigenValues) == 0,
+      'recomputed matrices clear the modes and the stiffening')
+rotor.ComputeEigenmodes(4, excludeRigidBodyModes=6)
+rotor.stiffnessMatrix = 2*rotor.GetStiffnessMatrix(sparse=True)
+Check(rotor.modeBasis == {} and len(rotor.eigenValues) == 0, 'an assigned stiffness matrix clears the modes')
+
 result = failed + np.sum(parametric[-1])
 exu.Print('solution of femParametricStiffeningTest=', result)
 exu.sys['testResult'] = result

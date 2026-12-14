@@ -444,8 +444,6 @@ a geometrically nonlinear body* and *The hyper-reduced elastic force* of the man
 - **Dynamic snapshots.** The training takes any states (`snapshotCoordinates`); the states of a full `ObjectSolidFEM`
   run or of a short reduced Galerkin run (lean training, Rutzmoser-Rixen: on the cantilever 99 elements and 5.6e-4
   against 97 and 6.6e-4 from the static states) have no function of their own.
-- **The file of `ObjectFFRFreducedOrderInterface`** saves the stiffening, not the parameters of the item: a loaded
-  interface refuses `hyperReduction=True`; the `FEMmodel` file has `fem.hyperReduction`.
 - **A fixed base**: the item on `ObjectFFRFreducedOrder` with `computeFFRFterms=False` is possible, but neither created by
   `CreateFFRFReducedOrderObject` nor tested.
 - **Stresses**: the `outputVariableModeBasis` stresses stay linear in $\mathbf{q}$; the nonlinear stress of a state is

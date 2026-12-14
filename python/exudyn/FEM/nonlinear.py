@@ -16,6 +16,7 @@ import exudyn as exu
 import exudyn.itemInterface as eii
 import numpy as np
 from .mesh import _SolidElementsSurface, _SolidFaceCounts, _materialColors, _solidElementNodes
+from .ngsolveInterface import _KirchhoffMaterial
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -319,11 +320,24 @@ def InitialStressFromFunction(mbs, objectNumber, function):
     return stress
 
 
+def _SolidMaterialOf(material, functionName):
+    """the material item dict of MeshNodalOutputs: a material item or its dict as it is, a KirchhoffMaterial or a
+    dict of density, youngsModulus and poissonsRatio as MaterialSolidBasic"""
+    if isinstance(material, _KirchhoffMaterial):
+        if material.useMaterials:
+            raise ValueError(functionName + ': a KirchhoffMaterial of NGsolve regions is not supported; store the materials '
+                             'per element set with SetMaterial and give material=None')
+        return dict(eii.MaterialSolidBasic(youngsModulus=material.youngsModulus, poissonsRatio=material.poissonsRatio,
+                                           density=material.density))
+    if isinstance(material, dict) and 'materialType' not in material:
+        return dict(eii.MaterialSolidBasic(**{key: material[key] for key in ['youngsModulus', 'poissonsRatio', 'density'] if key in material}))
+    return material
+
+
 def _MaterialsOfElements(fem, material, nElements, where):
     """the materials of a material argument as MeshEvaluator takes it, and the index of the material of each of the
     nElements elements of the mesh (GetSolidElementsByType), -1 for an element of no set; material None: the materials
     stored (SetMaterial)"""
-    from .CMS import _SolidMaterialOf
     elementMaterials = np.zeros(nElements, dtype=int)
     if material is None:
         stored = fem.metaData.get('materials', [])

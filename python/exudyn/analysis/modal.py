@@ -33,6 +33,10 @@ def _Weighted(matrix, modes):
     """matrix @ modes, the identity for matrix None"""
     return modes if matrix is None else matrix @ modes
 
+def _Dense(matrix):
+    """a sparse or dense matrix as a dense numpy array"""
+    return matrix.toarray() if hasattr(matrix, 'toarray') else np.asarray(matrix, dtype=float)
+
 def _Columns(modes, name, caller):
     modes = np.asarray(modes)
     if modes.ndim == 1:
@@ -155,9 +159,7 @@ def ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes=
     """
     (alpha, beta) = (float(massProportionalDamping), float(stiffnessProportionalDamping))
     if modes is None:
-        M = massMatrix.toarray() if hasattr(massMatrix, 'toarray') else np.asarray(massMatrix, dtype=float)
-        K = stiffnessMatrix.toarray() if hasattr(stiffnessMatrix, 'toarray') else np.asarray(stiffnessMatrix, dtype=float)
-        [values, Phi] = scipy.linalg.eigh(K, M)
+        [values, Phi] = scipy.linalg.eigh(_Dense(stiffnessMatrix), _Dense(massMatrix))
         omegas = np.sqrt(np.maximum(values, 0.))
     else:
         Phi = _Columns(modes, 'modes', 'ComputeModalDampingMatrix')
@@ -183,9 +185,9 @@ def ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes=
     coefficients = np.where(corrected, 2*np.nan_to_num(zeta)*omegas - alpha - beta*omegas**2, 0.)
     D = np.zeros(Phi.shape[0:1]*2)
     if alpha != 0:
-        D += alpha*(massMatrix.toarray() if hasattr(massMatrix, 'toarray') else np.asarray(massMatrix, dtype=float))
+        D += alpha*_Dense(massMatrix)
     if beta != 0:
-        D += beta*(stiffnessMatrix.toarray() if hasattr(stiffnessMatrix, 'toarray') else np.asarray(stiffnessMatrix, dtype=float))
+        D += beta*_Dense(stiffnessMatrix)
     if np.any(corrected):
         MPhi = np.asarray(massMatrix @ Phi[:, corrected])
         mu = np.real(np.sum(Phi[:, corrected].conj()*MPhi, axis=0))

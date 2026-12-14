@@ -23,7 +23,6 @@ import numpy as np
 from scipy.linalg import block_diag
 from enum import Enum
 from .misc import _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
-from .ngsolveInterface import _KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
 from .stiffening import _GeometricStiffnessMatrices, _ParametricStiffnessParameters, _CheckParametricStiffening
 
@@ -220,7 +219,8 @@ class ObjectFFRFreducedOrderInterface:
                 'mXRefTildePsi': self.mXRefTildePsi,
                 'mXRefTildePsiTilde': self.mXRefTildePsiTilde,
                 'geometricStiffening': getattr(self, 'geometricStiffening', {}),
-                'parametricStiffening': getattr(self, 'parametricStiffening', {})
+                'parametricStiffening': getattr(self, 'parametricStiffening', {}),
+                'hyperReduction': getattr(self, 'hyperReduction', {})
             }
         return data
     
@@ -257,9 +257,10 @@ class ObjectFFRFreducedOrderInterface:
             self.mPhitTPsiTilde = data['mPhitTPsiTilde']
             self.mXRefTildePsi = data['mXRefTildePsi']
             self.mXRefTildePsiTilde = data['mXRefTildePsiTilde']
-            #the files before 1.15 have no stiffening
+            #the files before 1.15 have no stiffening and no hyper-reduction
             self.geometricStiffening = data['geometricStiffening'] if 'geometricStiffening' in data else {}
             self.parametricStiffening = data['parametricStiffening'] if 'parametricStiffening' in data else {}
+            self.hyperReduction = data['hyperReduction'] if 'hyperReduction' in data else {}
 
         else:
             raise ValueError(f"Unsupported fileVersion in ObjectFFRFreducedOrderInterface.LoadFromFile (NPZ): {fileVersion}")
@@ -270,12 +271,16 @@ class ObjectFFRFreducedOrderInterface:
             self.geometricStiffening = self.geometricStiffening.item()
         if not isinstance(self.parametricStiffening, dict): #NPZ
             self.parametricStiffening = self.parametricStiffening.item()
+        if not isinstance(self.hyperReduction, dict): #NPZ
+            self.hyperReduction = self.hyperReduction.item()
 
         if not isinstance(self.trigList,list): #NPZ
             self.trigList = self.trigList.tolist()
 
     def SaveToFile(self, fileName, fileVersion = 1 ):
-        """save all data to a data filename; can be used to avoid loading femInterface and FE data
+        """save all data to a data filename; can be used to avoid loading femInterface and FE data; the data include the
+        geometric and parametric stiffening and the hyper-reduction, so that a loaded interface adds the reduced body
+        with geometricStiffening, parametricStiffening or hyperReduction as the original one
 
         Args:
             fileName: string for path and file name; without ending, ".npz" is added
@@ -611,19 +616,6 @@ class ObjectFFRFreducedOrderInterface:
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def _SolidMaterialOf(material, functionName):
-    """the material item dict of MeshNodalOutputs: a material item or its dict as it is, a KirchhoffMaterial or a
-    dict of density, youngsModulus and poissonsRatio as MaterialSolidBasic"""
-    if isinstance(material, _KirchhoffMaterial):
-        if material.useMaterials:
-            raise ValueError(functionName + ': a KirchhoffMaterial of NGsolve regions is not supported; store the materials '
-                             'per element set with SetMaterial and give material=None')
-        return dict(eii.MaterialSolidBasic(youngsModulus=material.youngsModulus, poissonsRatio=material.poissonsRatio,
-                                           density=material.density))
-    if isinstance(material, dict) and 'materialType' not in material:
-        return dict(eii.MaterialSolidBasic(**{key: material[key] for key in ['youngsModulus', 'poissonsRatio', 'density'] if key in material}))
-    return material
-
 def _PositivelyOrientedTets(nodes, elements):
     """the Tet4 or Tet10 elements with the corners positively oriented, as MeshNodalOutputs needs them: a negatively
     oriented element (as NETGEN orders them, and the meshes stored from it) with its corners 1 and 2 swapped and its
@@ -741,6 +733,44 @@ def _SubMatrix(A, rows, columns):
         return A[np.ix_(rows, columns)]
     return A[rows, :][:, columns]
 
+def _RowsDependent(C):
+    """True if the rows of the dense or sparse matrix C are not independent: a singular value below 1e-8 of the largest,
+    the singular values from the eigenvalues of C C^T, which is small"""
+    CCt = C @ C.T
+    s = np.sqrt(np.abs(np.linalg.eigvalsh(CCt.toarray() if hasattr(CCt, 'toarray') else CCt)))
+    return np.amin(s) < 1e-8*np.amax(s)
+
+def _InterfaceSecondMoment(relativePositions, weights):
+    """the second moment of the weights of an interface about its center, sum w (|p|^2 I - p p^T) = -sum w Skew(p)^2,
+    of the positions p relative to the center"""
+    W = np.zeros((3, 3))
+    for (w, p) in zip(weights, relativePositions):
+        pRot = Skew(p)
+        W += -w*pRot@pRot
+    return W
+
+def _FieldsGiven(interfaceFields):
+    """True if interfaceFields gives fields: a degree or a non-empty list"""
+    return not (isinstance(interfaceFields, (list, tuple)) and len(interfaceFields) == 0)
+
+def _LoadColumns(loadVectors, n, where):
+    """the load vectors as an array of n rows, one load per column, also for one vector"""
+    loads = np.asarray(loadVectors, dtype=float)
+    if loads.ndim == 1:
+        loads = loads[:, None]
+    if loads.ndim != 2 or loads.shape[0] != n:
+        raise ValueError(where + ': loadVectors must have ' + str(n) + ' rows, one per coordinate, but has the shape '
+                         + str(loads.shape))
+    return loads
+
+def _TieRowsOn(ties, columns):
+    """the constraint rows of the ties (sparse) on the coordinates columns, without the rows that are zero on them, and
+    the mask of the rows kept"""
+    C = ties[:, columns].tocsr()
+    C.eliminate_zeros()
+    kept = np.diff(C.indptr) > 0
+    return (C[kept], kept)
+
 def _FreeFreeModes(massRigid, massCoupling, massModal, stiffnessModal):
     """the flexible free-free modes of a body in the coordinates of its rigid-body motions r and of a basis without
     rigid-body motion: massRigid r^T M r, massCoupling r^T M Psi, massModal Psi^T M Psi, stiffnessModal Psi^T K Psi;
@@ -822,10 +852,7 @@ def _InterfaceTypes(interfaces, computationMode, where):
 def _CheckInterfaceRotation(relativePositions, weights, k, where):
     """the rotation of interface k needs nodes that are not on a line: their second moment about the center,
     sum w (|p|^2 I - p p^T), has a zero eigenvalue for the rotation about the line, all three zero for one point"""
-    W = np.zeros((3, 3))
-    for (w, q) in zip(weights, relativePositions):
-        W += w*((q @ q)*np.eye(3) - np.outer(q, q))
-    eigenvalues = np.linalg.eigvalsh(W)
+    eigenvalues = np.linalg.eigvalsh(_InterfaceSecondMoment(relativePositions, weights))
     if eigenvalues[-1] <= 0 or eigenvalues[0] <= 1e-10*eigenvalues[-1]:
         position = 'are at one point' if eigenvalues[-1] <= 0 else 'lie on a line'
         raise ValueError(where + ': the nodes of interface ' + str(k) + ' (' + str(len(weights))
@@ -850,11 +877,14 @@ def _InterfaceConstraintRows(relativePositions, weights, projectorFields, second
     moments W of the weights"""
     n = len(relativePositions)
     C = np.zeros((6, 3*n))
-    W = np.zeros((3, 3))
     for (j, (w, p)) in enumerate(zip(weights, relativePositions)):
-        pRot = Skew(p)
-        C[:, 3*j:3*j+3] = w*np.vstack((np.eye(3), pRot))
-        W += -w*pRot@pRot if secondMomentWeighting else w*(cMath.norm(p)**2)*np.eye(3)
+        C[:, 3*j:3*j+3] = w*np.vstack((np.eye(3), Skew(p)))
+    if secondMomentWeighting:
+        W = _InterfaceSecondMoment(relativePositions, weights)
+    else:
+        W = np.zeros((3, 3))
+        for (w, p) in zip(weights, relativePositions):
+            W += w*(cMath.norm(p)**2)*np.eye(3)
     unit = block_diag(np.eye(3), W)
     if projectorFields is not None:
         C = np.vstack((C, projectorFields))
@@ -931,9 +961,9 @@ def _TiedEigenmodes(K, M, C, positions, k, shifted, backend='native'):
     """the k smallest eigenvalues and the eigenvectors of K x = lambda M x with the constraints C x = 0 of ties, of one
     factorization of the saddle-point matrix of K - sigma M; shifted: sigma on the negative axis, for a free mesh, whose
     K is singular by the rigid body motions also with the constraints"""
-    from .linearAlgebra import _SaddlePointSolve, _SmallestEigenvalues
+    from .linearAlgebra import _NegativeShift, _SaddlePointSolve, _SmallestEigenvalues
     stiffness = np.max(np.abs(K.diagonal()))
-    sigma = -1e-6*stiffness/np.max(np.abs(M.diagonal())) if shifted else 0. #(1e-3 of the frequency of a node)^2
+    sigma = _NegativeShift(K, M) if shifted else 0.
     solve = _SaddlePointSolve((K - sigma*M).tocsr(), stiffness*C, _ComponentAnchors(K, positions), backend) #rows scaled as K
     return _SmallestEigenvalues(K, M, k, solve=solve, constraints=C.shape[0], sigma=sigma)
 
@@ -951,9 +981,7 @@ def _InterfaceConstraintMatrix(indices, boundaryNodesList, weightsList, centers,
         nodes = boundaryNodesList[k]
         [Clocal, unit] = _InterfaceConstraintRows(nodesPos[nodes] - centers[k], weightsList[k],
                                                   interfaces[k]['projector'][6:, :] if interfaces else None, secondMomentWeighting)
-        #the rows of an interface must be independent: the singular values of Clocal from Clocal Clocal^T, small
-        s = np.sqrt(np.abs(np.linalg.eigvalsh(Clocal @ Clocal.T)))
-        if np.amin(s) < 1e-8*np.amax(s):
+        if _RowsDependent(Clocal): #the rows of an interface must be independent
             exu.diagnostics.Warn('FEM.interfaceConstraintsDependent', where + ': the ' + str(Clocal.shape[0]) + ' constraints of interface '
                                  + str(k) + ' are not independent (a singular value below 1e-8 of the largest); check its nodes and the mesh')
         columns = np.array([FirstColumn(node) + i for node in nodes for i in range(3)])
@@ -992,8 +1020,7 @@ def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNode
                                                            lambda node: 3*boundaryNodeIndex[node], n, where)
     rowsC = C.shape[0]
     if sharedNodes: #shared nodes may make the constraints of the interfaces dependent
-        s = np.sqrt(np.abs(np.linalg.eigvalsh((C @ C.T).toarray())))
-        if np.amin(s) < 1e-8*np.amax(s):
+        if _RowsDependent(C):
             raise ValueError(where + ': ' + _SharedNodesText(sharedNodes) + ', and their '
                              'constraints are not independent of each other; use interfaces that share fewer nodes')
 
@@ -1052,11 +1079,9 @@ def _MixedInterfaceModes(K, M, types, boundaryNodesList, weightsList, centers, n
     tieR = np.zeros((0, len(DOFr)))
     if ties is not None: #the rows with coordinates in DOFf; the others hold between the rigid interfaces only
         from scipy import sparse
-        tieF = ties[:, DOFf].tocsr()
-        tieF.eliminate_zeros()
-        kept = np.diff(tieF.indptr) > 0
+        (tieF, kept) = _TieRowsOn(ties, DOFf)
         tieScale = np.max(np.abs(Kff.diagonal()))
-        tieF = tieScale*tieF[kept]
+        tieF = tieScale*tieF
         tieR = tieScale*ties[:, DOFr].tocsr()[kept]
         scaledC = sparse.vstack([scaledC, tieF]).tocsr()
     rowsC = scaledC.shape[0]
@@ -1314,8 +1339,7 @@ class _CMSMixin:
 
         projector = np.zeros((6 + len(kept), 3*n))
         projector[0:3, :] = np.kron(w, np.eye(3))                                   #the weighted mean
-        W = np.sum([wi*(np.dot(ri, ri)*np.eye(3) - np.outer(ri, ri)) for (wi, ri) in zip(w, r)], axis=0)
-        projector[3:6, :] = np.linalg.solve(W, np.hstack([wi*Skew(ri) for (wi, ri) in zip(w, r)])) #r x u, least squares
+        projector[3:6, :] = np.linalg.solve(_InterfaceSecondMoment(r, w), np.hstack([wi*Skew(ri) for (wi, ri) in zip(w, r)])) #r x u, least squares
         projector[6:, :] = (fieldMatrix*np.repeat(w, 3)[:, None]).T
         #the fields as polynomials in (u, v), for the evaluation between the nodes (MarkerSuperElementInterface)
         degree = int(fields) if isinstance(fields, (int, np.integer)) else 2
@@ -1345,7 +1369,9 @@ class _CMSMixin:
         the tangent stiffness of the nonlinear kinematics at a deformed state, which contains the geometric stiffness of its stress, e.g. of a membrane tension
         or of a centrifugal load; stored in massMatrix and stiffnessMatrix, so that the eigenmodes, the
         Hurty-Craig-Bampton modes, the reduced bodies and the other computations of the FEMmodel follow; the rows are the
-        coordinates x, y, z of the nodes in the order of nodes['Position']
+        coordinates x, y, z of the nodes in the order of nodes['Position']; the new matrices clear what was computed
+        from the former ones - modeBasis, eigenValues, postProcessingModes, the stiffening matrices and the
+        hyper-reduction -, as an assigned massMatrix or stiffnessMatrix does
 
         Args:
             material: a material item, e.g. MaterialSolidBasic(...), or its dict; or a dict {elementSet: material} with the
@@ -1442,18 +1468,14 @@ class _CMSMixin:
             fem.ComputeMassAndStiffnessMatrices(material=MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
             fem.ComputeEigenmodes(nEigenModes=8, excludeRigidBodyModes=6, backend='ngsolve')
         """
-        from .linearAlgebra import _SmallestEigenvalues, _CheckBackend
+        from .linearAlgebra import _CheckBackend
         backend = _CheckBackend(backend, 'FEMmodel.ComputeEigenmodes')
         if backend != 'native':
             useSparseSolver = True
         K = self.GetStiffnessMatrix(sparse=useSparseSolver)
         M = self.GetMassMatrix(sparse=useSparseSolver)
         ties = self._TieRows(np.arange(K.shape[0]), 'FEMmodel.ComputeEigenmodes', useSparseSolver)
-        if ties is None:
-            [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes + excludeRigidBodyModes, backend=backend)
-        else:
-            [eigVals, eigVecs] = _TiedEigenmodes(K, M, ties, self._NodePositions('ComputeEigenmodes'),
-                                                 nEigenModes + excludeRigidBodyModes, shifted=True, backend=backend)
+        [eigVals, eigVecs] = self._Eigenmodes(K, M, nEigenModes + excludeRigidBodyModes, ties, 'ComputeEigenmodes', backend=backend)
         kept = slice(excludeRigidBodyModes, excludeRigidBodyModes + nEigenModes)
         self.modeBasis = {'matrix':eigVecs[:, kept], 'type':'NormalModes'}
         self.eigenValues = eigVals[kept]
@@ -1475,18 +1497,13 @@ class _CMSMixin:
         if len(boundaryNodes) == 0:
             self.ComputeEigenmodes(nEigenModes, useSparseSolver=useSparseSolver)
             return
-        from .linearAlgebra import _SmallestEigenvalues
         K = self.GetStiffnessMatrix(sparse=useSparseSolver)
         M = self.GetMassMatrix(sparse=useSparseSolver)
         DOFb = np.sort(np.array([3*int(node) + i for node in boundaryNodes for i in range(3)]))
         DOFi = np.delete(np.arange(M.shape[0]), DOFb)
         ties = self._TieRows(DOFi, 'FEMmodel.ComputeEigenmodesWithBoundaryNodes', useSparseSolver)
-        if ties is None:
-            [eigVals, eigVecs] = _SmallestEigenvalues(_SubMatrix(K, DOFi, DOFi), _SubMatrix(M, DOFi, DOFi), nEigenModes)
-        else:
-            [eigVals, eigVecs] = _TiedEigenmodes(_SubMatrix(K, DOFi, DOFi), _SubMatrix(M, DOFi, DOFi), ties,
-                                                 self._NodePositions('ComputeEigenmodesWithBoundaryNodes')[DOFi[0::3]//3],
-                                                 nEigenModes, shifted=False)
+        [eigVals, eigVecs] = self._Eigenmodes(_SubMatrix(K, DOFi, DOFi), _SubMatrix(M, DOFi, DOFi), nEigenModes, ties,
+                                              'ComputeEigenmodesWithBoundaryNodes', nodes=DOFi[0::3]//3, shifted=False)
         modeBasis = np.zeros((M.shape[0], nEigenModes))
         modeBasis[DOFi, :] = eigVecs[:, :nEigenModes]
         self.modeBasis = {'matrix':modeBasis, 'type':'NormalModes'}
@@ -1544,7 +1561,7 @@ class _CMSMixin:
                                                           fem.GetInterface(right, fem.GetNodeWeightsFromSurfaceAreas(right))],
                                               nEigenModes=8, computationMode=HCBstaticModeSelection.RBE3)
         """
-        from .linearAlgebra import _SmallestEigenvalues, _CheckBackend
+        from .linearAlgebra import _CheckBackend
         where = 'FEMmodel.ComputeHurtyCraigBamptonModes'
         backend = _CheckBackend(backend, where)
         if backend != 'native':
@@ -1595,7 +1612,7 @@ class _CMSMixin:
                              'use RBE3 or FlexibleIE, or interfaces without common nodes')
 
         #the interface elements: the fields of each interface, from interfaceFields or from the given dicts of GetInterface
-        fieldsGiven = not (isinstance(interfaceFields, (list, tuple)) and len(interfaceFields) == 0)
+        fieldsGiven = _FieldsGiven(interfaceFields)
         self.interfaces = []
         if mixed: #all interfaces, with their type; fields only for FlexibleIE and PolynomialIE
             if fieldsGiven and not any(kind in fieldTypes for kind in types):
@@ -1618,10 +1635,7 @@ class _CMSMixin:
 
         if len(boundaryNodesList) == 0: #the free modes, without the rigid body modes
             nRB = int(excludeRigidBodyMotion)*(6 if numberOfRigidBodyModes is None else numberOfRigidBodyModes)
-            if ties is None:
-                [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes, backend=backend)
-            else:
-                [eigVals, eigVecs] = _TiedEigenmodes(K, M, ties, self._NodePositions(where), nEigenModes, shifted=True, backend=backend)
+            [eigVals, eigVecs] = self._Eigenmodes(K, M, nEigenModes, ties, 'ComputeHurtyCraigBamptonModes', backend=backend)
             modes = eigVecs[:, nRB:nEigenModes]
             if frame == HCBframe.meanAxis:
                 modes = _WithoutRigidBodyMotion(M, self.GetRigidBodyDirections(), modes)
@@ -1705,23 +1719,23 @@ class _CMSMixin:
             fem.ComputeInertiaReliefModes(loads)
         """
         where = 'FEMmodel.ComputeInertiaReliefModes'
-        loads = np.asarray(loadVectors, dtype=float)
-        if loads.ndim == 1:
-            loads = loads[:, None]
         M = self.GetMassMatrix(sparse=True)
         K = self.GetStiffnessMatrix(sparse=True)
-        if loads.ndim != 2 or loads.shape[0] != K.shape[0]:
-            raise ValueError(where + ': loadVectors must have ' + str(K.shape[0]) + ' rows, one per coordinate, but has the '
-                             'shape ' + str(loads.shape))
+        loads = _LoadColumns(loadVectors, K.shape[0], where)
         modes = _InertiaRelief(K, M, self.GetRigidBodyDirections(), loads, self._TieRows(np.arange(K.shape[0]), where),
                                self._NodePositions('ComputeInertiaReliefModes'), where)
         modes = modes/np.max(np.abs(modes), axis=0)
+        self._SetOrAppendModes(modes, appendToBasis, 'InertiaReliefModes')
+        return modes
+
+    def _SetOrAppendModes(self, modes, appendToBasis, basisType):
+        """the modes appended to the columns of modeBasis, or, without appendToBasis or without a modeBasis, the
+        modeBasis of the type basisType, without eigenvalues"""
         if appendToBasis and 'matrix' in self.modeBasis:
             self.modeBasis = dict(self.modeBasis, matrix=np.hstack([np.asarray(self.modeBasis['matrix']), modes]))
         else:
-            self.modeBasis = {'matrix':modes, 'type':'InertiaReliefModes'}
+            self.modeBasis = {'matrix':modes, 'type':basisType}
             self.eigenValues = np.array([])
-        return modes
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeStaticResponseModes(self, loadVectors, fixedNodes, appendToBasis=True):
@@ -1748,13 +1762,7 @@ class _CMSMixin:
             fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, 2], root) #the stretch of a rotation about z
         """
         where = 'FEMmodel.ComputeStaticResponseModes'
-        loads = np.asarray(loadVectors, dtype=float)
-        if loads.ndim == 1:
-            loads = loads[:, None]
-        n = self.NumberOfCoordinates()
-        if loads.ndim != 2 or loads.shape[0] != n:
-            raise ValueError(where + ': loadVectors must have ' + str(n) + ' rows, one per coordinate, but has the shape '
-                             + str(loads.shape))
+        loads = _LoadColumns(loadVectors, self.NumberOfCoordinates(), where)
         if isinstance(fixedNodes, dict):
             fixedNodes = fixedNodes['nodes']
         modes = self._FixedStaticResponse(loads, fixedNodes, where)
@@ -1762,11 +1770,7 @@ class _CMSMixin:
         if np.any(largest == 0.):
             raise ValueError(where + ': the load vectors ' + str(list(np.nonzero(largest == 0.)[0])) + ' give no deformation')
         modes = modes/largest
-        if appendToBasis and 'matrix' in self.modeBasis:
-            self.modeBasis = dict(self.modeBasis, matrix=np.hstack([np.asarray(self.modeBasis['matrix']), modes]))
-        else:
-            self.modeBasis = {'matrix':modes, 'type':'StaticResponseModes'}
-            self.eigenValues = np.array([])
+        self._SetOrAppendModes(modes, appendToBasis, 'StaticResponseModes')
         return modes
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1810,7 +1814,7 @@ class _CMSMixin:
         if not all(kind in averaging for kind in types) or (not len(types) and computationMode not in averaging):
             raise ValueError(where + ': the free interfaces must be of type RBE3 or FlexibleIE, whose loads are '
                              'distributed by the weights; RBE2 and PolynomialIE would make the interfaces rigid')
-        fieldsGiven = not (isinstance(interfaceFields, (list, tuple)) and len(interfaceFields) == 0)
+        fieldsGiven = _FieldsGiven(interfaceFields)
         if fieldsGiven and HCBstaticModeSelection.FlexibleIE not in types:
             raise ValueError(where + ': interfaceFields needs an interface of type FlexibleIE')
         self.interfaces = []
@@ -2105,6 +2109,16 @@ class _CMSMixin:
             full[DOFi] = _Factorize(Kii, symmetric=True)(loads[DOFi])
         return full
 
+    def _Eigenmodes(self, K, M, k, ties, where, nodes=None, shifted=True, backend='native'):
+        """the k smallest eigenvalues and the eigenvectors of K and M, with the constraint rows ties of TieSurfaces (or
+        None) by _TiedEigenmodes, whose anchors need the positions of the nodes (the rows of the node positions, None:
+        all); shifted: K is singular by the rigid body motions"""
+        from .linearAlgebra import _SmallestEigenvalues
+        if ties is None:
+            return _SmallestEigenvalues(K, M, k, backend=backend)
+        positions = self._NodePositions(where)
+        return _TiedEigenmodes(K, M, ties, positions if nodes is None else positions[nodes], k, shifted=shifted, backend=backend)
+
     def _TieRows(self, columns, where, useSparseSolver=True):
         """the constraint rows of the ties of TieSurfaces on the coordinates columns (the others fixed), without the rows
         that are zero on them; None if the mesh has no ties"""
@@ -2112,9 +2126,7 @@ class _CMSMixin:
             return None
         if not useSparseSolver:
             raise ValueError(where + ': the ties of TieSurfaces need useSparseSolver=True')
-        C = self._TieConstraintMatrix()[:, columns].tocsr()
-        C.eliminate_zeros()
-        return C[np.diff(C.indptr) > 0]
+        return _TieRowsOn(self._TieConstraintMatrix(), columns)[0]
 
     def _ModeBasisMatrix(self, functionName):
         """the matrix of modeBasis, with the message of functionName if there is none"""
@@ -2150,6 +2162,7 @@ class _CMSMixin:
             Voigt components xx, yy, zz, yz, xz, xy of mode j in the columns 6j to 6j+5) and 'outputVariableType'
         """
         from .linearAlgebra import _CheckBackend
+        from .nonlinear import _SolidMaterialOf
         where = 'FEMmodel.ComputePostProcessingModes'
         if str(outputVariableType) not in ('OutputVariableType.StressLocal', 'OutputVariableType.StrainLocal'):
             raise ValueError(where + ': outputVariableType must be StressLocal or StrainLocal')
