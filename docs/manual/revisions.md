@@ -365,6 +365,16 @@ The development versions after 1.14.6, which lead to 1.15.
   forward with a `DeprecationWarning`, `general.iconBarAndControlsInImages` to `general.iconBar.showInImages`;
   `interactive.controls.showInImages = False` keeps the controls out of the images ({ref}`sec-gui-sec-iconbar`,
   {ref}`sec-gui-controls`).
+- **`GeneralContact` between ANCFCable2D and circles with friction: the implicit solvers decide sliding or sticking
+  per integration point, and `keepContactWhilePenetrating` acts** (#4207): generalized-alpha and `TrapezoidalIndex2`
+  converge with a small `frictionProportionalZone`, e.g. 0.001 m/s, also where a circle starts to roll on the cable;
+  before, a contact segment slid as a whole when one of its points did, so that the friction force of the point where
+  the relative velocity passes zero reversed in every Newton iteration and the solvers stopped at the minimum step
+  size. Results of the implicit solvers with friction differ slightly (in the 6th digit in the test). With
+  `keepContactWhilePenetrating = True` a segment stays active as long as the cable and the circle penetrate, as with
+  the explicit solvers, and the implicit results converge to the explicit ones with the step
+  ({ref}`sec-overview-advanced-contact`,
+  [generalContactImplicitFrictionTest.py](../../python/TestModels/contact/generalContactImplicitFrictionTest.py)).
 
 ### What is new to use
 
@@ -1398,8 +1408,7 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`GeneralContact` with friction and the implicit solvers, described and tested** (#4206): generalized-alpha and
   `TrapezoidalIndex2` agree with RK44 for sphere-sphere and sphere-triangle contact, ANCFCable2D against circles and
   spheres on a cable, within the accuracy of their step; the manual says what is limited instead of "under
-  development": ANCFCable2D with friction needs a large `frictionProportionalZone` with the implicit solvers, and the
-  implicit solvers end a contact where its force stops pressing ({ref}`sec-overview-advanced-contact`,
+  development": the implicit solvers end a contact where its force stops pressing ({ref}`sec-overview-advanced-contact`,
   [generalContactImplicitFrictionTest.py](../../python/TestModels/contact/generalContactImplicitFrictionTest.py)).
 
 ### Errors that say more

@@ -316,7 +316,7 @@ Some tests and examples using `GeneralContact`
  **Note**:
 
 - with friction, `GeneralContact` is for dynamic simulation, with explicit or implicit solvers; without friction, it also works in the static case
-- the implicit solvers end a contact where its force stops pressing, the explicit solvers where the penetration ends, so that the damping pulls at the end of a contact; `keepContactWhilePenetrating` makes the sphere-sphere and sphere-triangle contacts of the implicit solvers act as the explicit ones
+- the implicit solvers end a contact where its force stops pressing, the explicit solvers where the penetration ends, so that the damping pulls at the end of a contact; `keepContactWhilePenetrating` makes the contacts of the implicit solvers act as the explicit ones
 - the Jacobian of the contact forces of the implicit solvers contains their main terms; with a small `frictionProportionalZone` the Newton method needs several times the iterations of a numerical Jacobian
 - in addition to `GeneralContact` there are special objects, in particular for rolling and simple 1D contacts, that are available as single objects, cf. `ObjectConnectorRollingDiscPenalty`
 - `GeneralContact` is recommended to be used for large numbers of contacts, while the single objects are integrated more directly into mbs.
@@ -325,7 +325,7 @@ Some tests and examples using `GeneralContact`
 
 - Sphere-Sphere contact (attached to any marker); may represent circle-circle contact in 2D
 - Triangles mounted on rigid bodies, in contact with spheres
-- ANCFCable2D contacting with spheres (which then represent circles in 2D); with friction, the implicit solvers need a large `frictionProportionalZone`, e.g. 0.1 m/s: with smaller values their Newton method may not converge where a circle changes from sliding to rolling on the cable
+- ANCFCable2D contacting with spheres (which then represent circles in 2D)
 
 All three are tested with friction, implicit against explicit, in [generalContactImplicitFrictionTest.py](../../python/TestModels/contact/generalContactImplicitFrictionTest.py).
 

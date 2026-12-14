@@ -784,7 +784,7 @@ number and the Stribeck curve in the scopes.
 
  If contact is active, we have two relative axial reference coordinates $s_0$ and $s_1$, which define start and end location at the beam, for which the span in between intersects with the circle, see {numref}`fig-contact-ancf2dcircle`.
 The intersection points are either computed based on the exact 6th order polynomial equations or using a set of linear segments for interpolation.
-In this model, due to the active set strategy, the reference coordinates spanning $[s_0,\, s_1]$ are kept fixed, even though that they would change during Newton iterations. With friction, the implicit solvers need a large `frictionProportionalZone` (e.g. 0.1 m/s): with smaller values their Newton method may not converge where a circle changes from sliding to rolling on the cable.
+In this model, due to the active set strategy, the reference coordinates spanning $[s_0,\, s_1]$ are kept fixed, even though that they would change during Newton iterations. A segment stays active while its mean contact force presses, or, with `keepContactWhilePenetrating`, as long as the cable and the circle penetrate there. With friction, each integration point of a segment is in the regularized zone or slides, by its own relative velocity: in a rolling contact the relative velocity passes zero inside the contact region.
 
 (fig-contact-ancf2dcircle)=
 ```{figure} /docs/figures/generalContactANCF2Dcircle.*
