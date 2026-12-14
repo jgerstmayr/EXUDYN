@@ -18,8 +18,9 @@ You can view and download this file on Github: [ansysTextMeshRotorTest.py](https
 #           Exudyn's own Hex8 matrices with the materials of the paper. The mass equals that of the Ansys mass matrix
 #           of the paper, 0.107667 kg; the Ansys matrices give 866.9, 866.9, 1841.7, 2312.0 Hz with Young's modulus
 #           scaled by the paper so that the first bending mode is at 866.9 Hz (computed with a newer Exudyn on the
-#           original files). The result is the sum of the first four eigenfrequencies in kHz and the number of failed
-#           checks.
+#           original files). A second export of two Hex8 elements, gapNumbersNodes.txt and gapNumbersElements.txt, has
+#           node numbers with gaps and in no order: its elements must connect to the nodes of their numbers. The result
+#           is the sum of the first four eigenfrequencies in kHz and the number of failed checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -71,6 +72,30 @@ frequencies = fem.GetEigenFrequenciesHz()
 exu.Print('ansysTextMeshRotorTest: mass', mass, 'kg, free-free eigenfrequencies', frequencies, 'Hz')
 Check(abs(frequencies[0] - 866.9) < 0.01*866.9 and abs(frequencies[1] - frequencies[0]) < 0.1, 'the first bending mode')
 Check(abs(frequencies[2] - 1841.7) < 0.03*1841.7, 'the torsion mode')
+
+#a node export with gaps in the node numbers, in no order: the elements connect to the nodes of their numbers
+corners = np.array([[0,0,0], [1,0,0], [1,1,0], [0,1,0], [0,0,1], [1,0,1], [1,1,1], [0,1,1]], dtype=float) #Hex8 order
+gapMesh = FEMmodel()
+gapMesh.ReadNodalCoordinatesFromAnsys(os.path.join(folder, 'gapNumbersNodes.txt'))
+gapMesh.ReadElementsFromAnsys(os.path.join(folder, 'gapNumbersElements.txt'))
+gapPositions = gapMesh.GetNodePositionsAsArray()
+gapElements = gapMesh.GetSolidElements()
+Check(gapElements.shape == (2, 8) and np.max(np.abs(gapPositions[gapElements[0]] - corners)) < 1e-14
+      and np.max(np.abs(gapPositions[gapElements[1]] - corners - [1,0,0])) < 1e-14, 'the elements of a node export with gaps')
+gapMesh.SetMaterial(MaterialSolidBasic(density=1., youngsModulus=1e3, poissonsRatio=0.3))
+gapMesh.ComputeMassAndStiffnessMatrices()
+Check(abs(np.sum(gapMesh.GetMassMatrix())/3 - 2.) < 1e-12, 'the mass of the mesh with gaps')
+
+from exudyn.FEM import ReadElementsFromAnsysTxt
+numbers = [int(label) for label in gapMesh.metaData['nodeLabels']]
+Check(numbers == sorted(numbers) and len(numbers) == 12, 'the node numbers of the nodes')
+gapDict = ReadElementsFromAnsysTxt(os.path.join(folder, 'gapNumbersElements.txt'), nodeNumbers=numbers)
+Check(np.array_equal(gapDict['Hex8'], gapElements), 'ReadElementsFromAnsysTxt with nodeNumbers')
+try:
+    ReadElementsFromAnsysTxt(os.path.join(folder, 'gapNumbersElements.txt'), nodeNumbers=numbers[1:])
+    Check(False, 'a node number not among nodeNumbers is refused')
+except ValueError:
+    pass
 
 result = failed + np.sum(frequencies)/1000
 exu.Print('solution of ansysTextMeshRotorTest=', result)

@@ -7770,11 +7770,11 @@ definitions.append(ItemDefinition(
     - Hex8 and Pyramid5 have no reduced rule: their rule of one point would need an hourglass control, which the
       element does not have.
     - The reduced rules have zero-energy modes besides the rigid body modes as a single element: six of Hex20, one of
-      Wedge6, three of Wedge15. Hex20 with its default rule keeps three to five of them in a row of elements, one
-      element in two of the directions, and none in a mesh of at least two elements in two directions; a single
-      Hex20 or a row of them needs `enforceFullIntegration`, and `CreateSolidFEM` warns about the Hex20 elements with a
-      neighbour across a face in fewer than two of their three directions. Wedge6 with the reduced rule (`numberOfIntegrationPoints`
-      = 2) is softer in bending than with the full rule, which locks as Hex8.
+      Wedge6, three of Wedge15. Hex20 with its default rule keeps some in a row of elements, one element in two of
+      the directions - $n+1$ in a straight row of $n$ elements, one in a curved row -, and none in a mesh of at least
+      two elements in two directions; a single Hex20 or a row of them needs `enforceFullIntegration`, and
+      `CreateSolidFEM` warns about the Hex20 elements with a neighbour across a face in fewer than two of their three
+      directions. Wedge6 with the reduced rule (`numberOfIntegrationPoints` = 2) is softer in bending than with the full rule, which locks as Hex8.
     - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
       numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM` of
       tetrahedra) only.

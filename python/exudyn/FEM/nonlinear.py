@@ -15,7 +15,7 @@
 import exudyn as exu
 import exudyn.itemInterface as eii
 import numpy as np
-from .mesh import _SolidElementsSurface, _SolidFaceCounts, _materialColors, _solidElementNodes
+from .mesh import _SolidElementsSurface, _SolidFaceCounts, _materialColors
 from .ngsolveInterface import _KirchhoffMaterial
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -24,13 +24,6 @@ __all__ = [
     ]
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the element type of a number of nodes
-_solidTypeOfNodes = {nNodes: elementType for (elementType, nNodes) in _solidElementNodes.items()}
-#the integration points of the forces of each type, (default rule, full rule), as SolidElementInfo in
-#src/Solids/SolidElementTypes.h
-_solidElementPoints = {'Tet4': (1, 1), 'Tet10': (4, 4), 'Hex8': (8, 8), 'Hex20': (8, 27), 'Wedge6': (6, 6),
-                       'Wedge15': (9, 9), 'Pyramid5': (8, 8)}
-
 def _SolidRowNodeCounts(elementNodes):
     """the number of nodes of each row of the elementNodes of ObjectSolidFEM, the entries before the -1 padding"""
     elementNodes = np.asarray(elementNodes, dtype=int).reshape(len(elementNodes), -1)
@@ -41,11 +34,13 @@ def _SolidPointsPerElement(elementNodes, numberOfIntegrationPoints, enforceFullI
     """the integration points of the forces of each element of the elementNodes of ObjectSolidFEM, whose type is the
     number of its nodes before the -1 padding: numberOfIntegrationPoints, or with 0 the default rule of the type, with
     enforceFullIntegration its full rule, as Solids::NumberOfPoints in C++; a numpy array of int"""
+    from exudyn.cFEM import ElementTypeInfo
     counts = _SolidRowNodeCounts(elementNodes)
     if numberOfIntegrationPoints != 0:
         return np.full(len(counts), int(numberOfIntegrationPoints))
-    return np.array([_solidElementPoints[_solidTypeOfNodes[int(n)]][1 if enforceFullIntegration else 0] for n in counts],
-                    dtype=int)
+    rule = 'fullPoints' if enforceFullIntegration else 'defaultPoints'
+    points = {n: ElementTypeInfo(int(n))[rule] for n in set(counts.tolist())} #the table of SolidElementInfo in C++
+    return np.array([points[n] for n in counts.tolist()], dtype=int)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, color=None, initialTemperature=None,

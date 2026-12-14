@@ -12,7 +12,7 @@ tetrahedra and meshes of several types, the decisions and the measurements. For 
 | file | contents |
 |---|---|
 | `src/Solids/SolidKernel.h` | namespace `Solids` (alias `SolidTetrahedron`): reference data, the element forces and their analytic Jacobian (with `AddGeometricStiffness`, the geometric stiffness of a stress, which `MeshEvaluator` shares), the numerical Jacobian, the strain energy, J2 plasticity and Maxwell branches, the outputs, heat conduction, the distributed loads; includes the four headers below |
-| `src/Solids/SolidElementTypes.h` | `SolidElementType` and per type a `SolidElementInfo` (`ElementInfo(nNodes)`, raising for a type not built): the natural coordinates of the nodes, the four corners of the orientation, the faces S1, S2, ..., the point counts of the forces (the default rule, the reduced one of Hex20 and the full one of the others, and the full rule) and of the mass, the allowed point counts, whether plasticity and history are allowed; the sizes `typeMaxNodes = 20`, `typeMaxFaceNodes = 8`, from which the kernel takes `maxNodes`, `maxCoordinates = 60`, `maxPoints = 27` and its local arrays; the built types in `builtTypes` |
+| `src/Solids/SolidElementTypes.h` | `SolidElementType` and per type a `SolidElementInfo` (`ElementInfo(nNodes)`, raising for a number of nodes without a type): the natural coordinates of the nodes, the four corners of the orientation, the faces S1, S2, ..., the point counts of the forces (the default rule, the reduced one of Hex20 and the full one of the others, and the full rule) and of the mass, the allowed point counts, whether plasticity and history are allowed; the sizes `typeMaxNodes = 20`, `typeMaxFaceNodes = 8`, from which the kernel takes `maxNodes`, `maxCoordinates = 60`, `maxPoints = 27` and its local arrays; the seven types in `solidElementTypes`, the order of the tables of the shape functions and rules; `exudyn.cFEM.ElementTypeInfo(numberOfNodes)` gives a table to Python |
 | `src/Solids/SolidShapeFunctions.h` | the shape functions, the natural coordinates of the nodes, the shape functions at the integration points; bound in `exudyn.cFEM` by `src/Pymodules/PySolidShapeFunctions.h` with the Newton inverse map `LocalPosition`, which `FEMmodel.GetEmbeddedPoint` uses |
 | `src/Solids/SolidIntegrationRules.h` | the integration rules, keyed by the type (its number of nodes) and the number of points; the number of points of `numberOfIntegrationPoints` and `enforceFullIntegration` |
 | `src/Solids/SolidFaces.h` | the face nodes and shape functions, the face mass matrix, the forces of a pressure and their stiffness; the shape functions bound as `exudyn.cFEM.FaceShapeFunctions` with the closest point `FaceClosestPoint`, which `FEMmodel.TieSurfaces` uses |
@@ -289,12 +289,12 @@ rules of each type are on the item page; here what is behind them.
   the reduced 2 x 2 x 2 (C3D20R); `enforceFullIntegration` chooses the full rule of every type,
   `numberOfIntegrationPoints` any rule of the type, both together are refused at `Assemble`. Hex8 and Pyramid5 have no
   reduced rule - one point would need an hourglass control. The zero-energy modes of the stiffness besides the six
-  rigid body modes, counted on affine and distorted blocks of `CreateBlockMesh`: Hex20 with 8 points 6 in one element
-  and in a row of 2 to 4 cells 2 to 5, none in a mesh of at least 2 x 2 cells across; Wedge6 with 2 points 1 in one
-  element, none in a cell of two wedges; Wedge15 with 6 points 3 in one element, 1 in an affine cell of two wedges,
-  none in a distorted one; every full rule none. So the reduced rules of the wedges are options only, and
-  `CreateSolidFEM` warns about Hex20 elements with a neighbour across a face in fewer than two of their three
-  directions.
+  rigid body modes, counted on affine and distorted blocks of `CreateBlockMesh`: Hex20 with 8 points 6 in one element,
+  n + 1 in a straight row of n cells (3 to 5 for 2 to 4 cells), 1 in a curved row, none in a mesh of at least 2 x 2
+  cells across; Wedge6 with 2 points 1 in one element, none in a cell of two wedges; Wedge15 with 6 points 3 in one
+  element, 1 in an affine cell of two wedges, none in a distorted one; every full rule none. So the reduced rules of
+  the wedges are options only, and `CreateSolidFEM` warns about Hex20 elements with a neighbour across a face in fewer
+  than two of their three directions.
 - **The pyramid** is the hexahedron collapsed into the apex (Duffy); det J has the factor $(1 - \zeta)^2$ and is zero
   at the apex, so a nodal output there is the field fitted to the points (`IsSingularPoint`, $\zeta = 1$ within
   1e-12), never an evaluation. For an affine pyramid the integrands are polynomial, and the 8 and the 27 points give

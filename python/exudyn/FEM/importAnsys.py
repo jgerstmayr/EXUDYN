@@ -18,6 +18,7 @@ import numpy as np
 import re
 import scipy.sparse
 from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets
+from exudyn.misc.deprecation import DeprecatedArgument
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -99,27 +100,12 @@ def ReadMatrixFromAnsysMMF(fileName, verbose=False):
         the non-zero entries as triplets [row, column, value] with 0-based indices, a numpy array of nEntries x 3
 
     Note:
-          A MMF file can be created in Ansys by placing the following APDL code inside
-          the solution tree in Ansys Workbench:
-          !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-          ! APDL code that exports sparse stiffnes and mass matrix in MMF format. If
-          ! the dense matrix is needed, replace *SMAT with *DMAT in the following
-          ! APDL code.
-          ! Export the stiffness matrix in MMF format
-          *SMAT,MatKD,D,IMPORT,FULL,file.full,STIFF
-          *EXPORT,MatKD,MMF,fileNameStiffnessMatrix,,,
-          ! Export the mass matrix in MMF format
-          *SMAT,MatMD,D,IMPORT,FULL,file.full,MASS
-          *EXPORT,MatMD,MMF,fileNameMassMatrix,,,
-          !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        In case a lumped mass matrix is needed, place the following APDL Code inside
-        the Modal Analysis Tree:
-          !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-          ! APDL code to force Ansys to use a lumped mass formulation (if available for
-          ! used elements)
-          LUMPM, ON, , 0
-          !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        A file in the array format (dense) is read by FEMmodel.ReadMassMatrixFromMatrixMarket.
+        Ansys writes the sparse matrices in the MMF format with APDL commands placed in the solution tree of Ansys
+        Workbench: the stiffness matrix with `*SMAT,MatKD,D,IMPORT,FULL,file.full,STIFF` and
+        `*EXPORT,MatKD,MMF,fileNameStiffnessMatrix,,,`, the mass matrix with `*SMAT,MatMD,D,IMPORT,FULL,file.full,MASS`
+        and `*EXPORT,MatMD,MMF,fileNameMassMatrix,,,`. With `*DMAT` instead of `*SMAT` Ansys writes the dense matrix,
+        in the array format, which FEMmodel.ReadMassMatrixFromMatrixMarket reads. A lumped mass matrix, where the
+        elements have one, needs `LUMPM, ON, , 0` in the tree of the modal analysis.
     """
     where = 'ReadMatrixFromAnsysMMF'
     if verbose: exu.Print("Start read matrix")
@@ -202,13 +188,13 @@ def ReadMatrixDOFmappingVectorFromAnsysTxt(fileName):
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 @docmeta(author='Stefan Holzinger')
-def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=False):
+def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=None):
     """This function reads the nodal coordinates exported from Ansys.
 
     Args:
         fileName: the text file (.txt) of the nodes: a header line, then per line the node number and the coordinates
             x, y and z, with a decimal point or a decimal comma
-        verbose: not used
+        verbose: has no effect
 
     Returns:
         the coordinates of the nodes in the order of their node numbers, a numpy array of nNodes x 3
@@ -224,31 +210,21 @@ def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=False):
         named selection tha was created and choose 'export' and save the nodal
         coordinates as .txt file.
     """
-    
-    # read file
-    fileLines = []
-    file=open(fileName,'r') 
-    fileLines = file.readlines()
-    file.close()
-            
-    # delete first line
-    del fileLines[0]
-    
-    # number of mesh nodes
-    numberOfNodes = len(fileLines)
-    
+    if verbose is not None:
+        DeprecatedArgument('verbose', '1.15.0', 2031)
+    return _ReadAnsysNodesTxt(fileName)[1]
+
+
+def _ReadAnsysNodesTxt(fileName):
+    """(node numbers, coordinates) of the text export of the nodes, both sorted by increasing node numbers"""
+    with open(fileName, 'r') as file:
+        fileLines = [line for line in file.readlines()[1:] if line.strip() != ''] #the first line is the header
+
     # the node number (1-based) and the coordinates of every line, the decimal comma read as a point
-    nodeDictList = []
-    for line in fileLines:
-        currentLine = line.rsplit()
-        nodeDictList += [{"nodeNr":int(currentLine[0]), "nodalCoordinates":[float(value.replace(",",".")) for value in currentLine[1:]]}]
-
-    # the coordinates sorted by increasing node numbers
-    sortedNodalCoordinates = np.zeros((numberOfNodes,3),dtype=float)
-    for (i, nodeDict) in enumerate(sorted(nodeDictList, key = lambda i: i["nodeNr"])):
-        sortedNodalCoordinates[i] = nodeDict["nodalCoordinates"]
-
-    return sortedNodalCoordinates
+    numbers = np.array([int(line.split()[0]) for line in fileLines], dtype=int)
+    coordinates = np.array([[float(value.replace(",",".")) for value in line.split()[1:4]] for line in fileLines], dtype=float).reshape(-1, 3)
+    order = np.argsort(numbers, kind='stable')
+    return (numbers[order], coordinates[order])
 
 
 
@@ -256,16 +232,20 @@ def ReadNodalCoordinatesFromAnsysTxt(fileName, verbose=False):
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 @docmeta(author='Stefan Holzinger')
-def ReadElementsFromAnsysTxt(fileName, verbose=False):
+def ReadElementsFromAnsysTxt(fileName, verbose=False, nodeNumbers=None):
     """This function reads the elements exported from Ansys.
 
     Args:
         fileName: the text file (.txt) of the elements: a header line, then per line the element number (1, 2, ... in
             this order), the element type, e.g. Hex8, and the node numbers
         verbose: True: print the progress
+        nodeNumbers: the Ansys numbers of the nodes, in the order of the nodal coordinates, i.e., increasing as
+            ReadNodalCoordinatesFromAnsysTxt sorts them; an element refers to the node of its number. None: the nodes
+            are numbered 1, 2, ..., n without gaps. FEMmodel.ReadElementsFromAnsys passes the numbers read by
+            FEMmodel.ReadNodalCoordinatesFromAnsys, which is the way for a node export with gaps in its numbers
 
     Returns:
-        a dict with 'Name': 'elements' and per element type the 0-based node numbers of its elements, a numpy array
+        a dict with 'Name': 'elements' and per element type the 0-based node indices of its elements, a numpy array
         of one row per element
 
     Note:
@@ -302,6 +282,10 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False):
             raise ValueError("ReadElementsFromAnsysTxt: invalid format in line "+str(i+2)+": expected element number, type and connectivity; be careful with empty lines")
                 
     
+    nodeIndexOf = None #the node index of an Ansys node number
+    if nodeNumbers is not None:
+        nodeIndexOf = {int(number): index for (index, number) in enumerate(nodeNumbers)}
+
     # allocate memory
     elementTypeList = [None]*(numberOfElements)
     elementConnectivityList = [None]*(numberOfElements)
@@ -320,7 +304,13 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False):
         
         # get element connectivity of current element
         for node in currentLine[2:]:
-            currentNodeIndexList.append( int(node)-1 )  # convert to zero based
+            if nodeIndexOf is None:
+                currentNodeIndexList.append( int(node)-1 )  # convert to zero based
+            elif int(node) in nodeIndexOf:
+                currentNodeIndexList.append(nodeIndexOf[int(node)])
+            else:
+                raise ValueError("ReadElementsFromAnsysTxt: element " + currentLine[0] + " in line " + str(lineCtr+2) + " of "
+                                 + fileName + " refers to node " + node + ", which is not among the nodeNumbers")
         
         # add element connectivity of current element to elementConnectivityList 
         elementConnectivityList[lineCtr] = currentNodeIndexList 
@@ -561,26 +551,34 @@ class _AnsysImportMixin:
         """
         self.stiffnessMatrix = _ReadAnsysMatrix(fileName, dofMappingVectorFile, sparse, verbose, 'ReadStiffnessMatrixFromAnsys')
 
-    def ReadNodalCoordinatesFromAnsys(self, fileName, verbose=False):
+    def ReadNodalCoordinatesFromAnsys(self, fileName, verbose=None):
         """read the nodal coordinates exported from Ansys as a text file into the nodes, by
-        ReadNodalCoordinatesFromAnsysTxt; the existing nodes are replaced
+        ReadNodalCoordinatesFromAnsysTxt, sorted by their node numbers, which are stored in metaData['nodeLabels'] for
+        ReadElementsFromAnsys; the existing nodes are replaced
 
         Args:
             fileName: the text file (.txt) of the nodes, as ReadNodalCoordinatesFromAnsysTxt reads it
-            verbose: not used
+            verbose: has no effect
         """
-        nodes = ReadNodalCoordinatesFromAnsysTxt(fileName, verbose)
-        self.nodes['Position'] = np.array(nodes)
+        if verbose is not None:
+            DeprecatedArgument('verbose', '1.15.0', 2031, function='FEMmodel.ReadNodalCoordinatesFromAnsys')
+        (numbers, positions) = _ReadAnsysNodesTxt(fileName)
+        self.nodes['Position'] = positions
+        self.metaData['nodeLabels'] = [str(number) for number in numbers]
         self.metaData['source'] = 'Ansys'
 
     def ReadElementsFromAnsys(self, fileName, verbose=False):
         """read the elements exported from Ansys as a text file by ReadElementsFromAnsysTxt, add them to the elements
-        and compute the surface (VolumeToSurfaceElements)
+        and compute the surface (VolumeToSurfaceElements); the node numbers of the elements are those of the nodes
+        read by ReadNodalCoordinatesFromAnsys or ImportFromAnsysArchive (metaData['nodeLabels']), otherwise 1, 2, ...
 
         Args:
             fileName: the text file (.txt) of the elements, as ReadElementsFromAnsysTxt reads it
             verbose: True: print the progress
         """
-        self.elements += [ReadElementsFromAnsysTxt(fileName, verbose)] #add dictionary to list of dicts
+        nodeNumbers = None
+        if self.metaData.get('source', '') == 'Ansys' and 'nodeLabels' in self.metaData: #the node numbers of the nodes read before
+            nodeNumbers = [int(label) if label != '' else -1 for label in self.metaData['nodeLabels']] #'' for a node added in Exudyn
+        self.elements += [ReadElementsFromAnsysTxt(fileName, verbose, nodeNumbers)] #add dictionary to list of dicts
         self.VolumeToSurfaceElements() #generate surface elements
         self.metaData['source'] = 'Ansys'

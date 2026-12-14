@@ -437,9 +437,18 @@ class _MeshMixin:
         return self.GetNodesOnCylinder(p1, p2, radius=0, tolerance=tolerance)
 
     def GetNodesOnCylinder(self, p1, p2, radius, tolerance=1e-5):
-        """get node numbers lying on cylinder surface; cylinder defined by cylinder axes (points p1 and p2),
-        cylinder radius and tolerance, which is accepted for points slightly outside the surface
-        if not found, it returns an empty list
+        """get the node numbers of the nodes on the lateral surface of a cylinder, given by the end points of its axis
+        and its radius, using a tolerance for the distance to the surface
+
+        Args:
+            p1: the first end point of the cylinder axis, 3 coordinates
+            p2: the second end point of the cylinder axis, 3 coordinates
+            radius: the radius of the cylinder; 0 gives the nodes on the segment from p1 to p2
+            tolerance: the largest distance of a node from the cylinder surface, and how far beyond the end points along
+                the axis a node may lie
+
+        Returns:
+            the list of node numbers; an empty list if no node is found
         """
         positions = self._NodePositions('GetNodesOnCylinder')
         p1 = np.asarray(p1, dtype=float)
@@ -465,9 +474,18 @@ class _MeshMixin:
         return [int(i) for i in self._Candidates(distance, tolerance, positions) if OnCylinder(positions[i])]
 
     def GetNodesOnCircle(self, point, normal, r, tolerance = 1e-5):
-        """get node numbers lying on a circle, by point p, (normalized) normal vector n (which is the axis of the circle) and radius r
-        using a tolerance for the distance to the plane
-        if not found, it returns an empty list
+        """get the node numbers of the nodes on a circle, given by its center, the normal vector of its plane (the axis
+        of the circle) and its radius, using a tolerance for the distance to the plane
+
+        Args:
+            point: the center of the circle, 3 coordinates
+            normal: the normal vector of the plane of the circle, normalized (its length scales the distance)
+            r: the radius of the circle
+            tolerance: the largest distance of a node from the plane of the circle; the squared distance of a node
+                from the center may differ from r**2 by at most tolerance**2
+
+        Returns:
+            the list of node numbers; an empty list if no node is found
         """
         positions = self._NodePositions('GetNodesOnCircle')
         (point, normal) = (np.asarray(point, dtype=float), np.asarray(normal, dtype=float))

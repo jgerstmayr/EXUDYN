@@ -6,7 +6,8 @@
 #           2 x 2 x 2 points), the full rule of every type with enforceFullIntegration=True (HEX20 3 x 3 x 3), and the
 #           reduced rules by numberOfIntegrationPoints (HEX20 8, WEDGE6 2, WEDGE15 6): the number of points, the
 #           zero-energy modes of the stiffness of a single affine element, of a row of HEX20 and of blocks of 2 x 2 x 2
-#           cells, the default rule of HEX20 against numberOfIntegrationPoints=8, the warning of CreateSolidFEM about
+#           cells, the table of each type in exudyn.cFEM.ElementTypeInfo against the nodes and the rules of the
+#           elements, the default rule of HEX20 against numberOfIntegrationPoints=8, the warning of CreateSolidFEM about
 #           HEX20 elements with a face neighbour in fewer than two directions (a single element, a straight or an
 #           L-shaped row, a row on a block; none for a block or a plate, none with enforceFullIntegration) against the
 #           zero-energy modes of the mesh, and the refusal of
@@ -127,6 +128,16 @@ for elementType in naturalNodes:
             zeroModesBlock = BlockZeroModes(elementType, [2, 2, 2], **parameters)
             exu.Print(elementType + ', reduced rule:', zeroModesBlock, 'zero-energy modes of a block of 2 x 2 x 2 cells')
             Check(zeroModesBlock == 6, elementType + ', reduced rule, a block of 2 x 2 x 2 cells: ' + str(zeroModesBlock) + ' zero-energy modes')
+
+#the table of each type in exudyn.cFEM.ElementTypeInfo: the nodes and the rules of the elements above
+from exudyn.cFEM import ElementTypeInfo
+for elementType in naturalNodes:
+    info = ElementTypeInfo(len(naturalNodes[elementType]))
+    Check(info['name'] == elementType and info['defaultPoints'] == defaultPoints[elementType]
+          and info['fullPoints'] == fullPoints[elementType]
+          and (elementType not in reducedPoints or reducedPoints[elementType] in info['pointCounts'])
+          and np.max(np.abs(info['nodes'] - np.array(naturalNodes[elementType]))) == 0, 'ElementTypeInfo of ' + elementType)
+Check([ElementTypeInfo(n)['defaultPoints'] for n in [4, 10]] == [1, 4], 'ElementTypeInfo of Tet4 and Tet10')
 
 #the default rule of HEX20 is the rule of 8 points, to the bit
 stiffness = []

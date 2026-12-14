@@ -335,6 +335,15 @@ The development versions after 1.14.6, which lead to 1.15.
   `eigenValues`, `postProcessingModes`, the geometric and parametric stiffening and the hyper-reduction, which no
   longer belonged to the matrices; compute the modes after the matrices are final
   ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
+- **The elements of an Ansys text export connect to the nodes of their numbers** (#4172): `FEMmodel.ReadElementsFromAnsys`
+  finds the node numbers of the elements among those read by `ReadNodalCoordinatesFromAnsys` (stored in
+  `metaData['nodeLabels']`), and `ReadElementsFromAnsysTxt` takes them as `nodeNumbers`; before, node number $n$ was
+  the node at index $n-1$, while the nodes are sorted by their numbers, so that a node export whose numbers are not
+  exactly 1 to $n$ connected the elements to wrong nodes. Exports numbered 1 to $n$ give the same mesh as before
+  ([ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py)).
+- **The argument `verbose` of `ReadNodalCoordinatesFromAnsysTxt` and `FEMmodel.ReadNodalCoordinatesFromAnsys` is
+  deprecated** (#4173, removed in 2031): it has no effect; a call with it warns and is counted in
+  `exudyn.diagnostics.deprecation`; leave it out.
 - **The settings of the icon bar are `visualizationSettings.general.iconBar`, and the buttons, sliders and labels are
   in the images by default** (#4143, #4147): `general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout` and
   `iconBarStartTime` are `general.iconBar.scaling`, `foldDistance`, `timeout` and `startTime`, for all views; whether
@@ -1366,6 +1375,10 @@ The development versions after 1.14.6, which lead to 1.15.
   the explicit solvers with `explicit.useLieGroupIntegration = True` integrate the reduced body as they do the rigid
   body; a tilting rotor follows the one on Euler parameters to round-off ({ref}`sec-explicitsolver-liegroup`,
   [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py)).
+- **The table of a solid element type: `exudyn.cFEM.ElementTypeInfo(numberOfNodes)`** (#4176): the name and the
+  element of Abaqus, the natural coordinates of the nodes, the faces, the integration points of the default, the full
+  and the allowed rules and of the mass, and whether plasticity and a history are allowed, as `ObjectSolidFEM` and
+  `ObjectSolidElement` use them ({ref}`sec-exudyn-cfem`).
 
 ### Errors that say more
 
