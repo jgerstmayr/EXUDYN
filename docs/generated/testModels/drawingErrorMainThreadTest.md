@@ -29,6 +29,7 @@ You can view and download this file on Github: [drawingErrorMainThreadTest.py](h
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface
 import faulthandler
+import io
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the render window is open for 1 s
 
 SC = exu.SystemContainer()
@@ -46,7 +47,10 @@ lForce = mbs.AddLoad(LoadForceVector(markerNumber=mMass, loadVector=[0, -10, 0],
 mbs.Assemble()
 
 #without a window the error reaches the caller, at every call
-faulthandler.dump_traceback_later(60, exit=True) #a call that hangs ends the process instead of the test suite waiting
+try: #a call that hangs ends the process instead of the test suite waiting
+    faulthandler.dump_traceback_later(60, exit=True)
+except (io.UnsupportedOperation, AttributeError): #no watchdog where stderr has no file descriptor (Spyder, Jupyter)
+    pass
 caught = 0
 for function in [SC.renderer.GetGraphicsData, lambda: SC.renderer.RedrawAndGetImage(useRaytracer=True)]:
     for k in range(3):

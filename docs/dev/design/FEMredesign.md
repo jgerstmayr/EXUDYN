@@ -12,6 +12,7 @@ what it builds on, its function interface, and a triage. What is built is descri
 - [internals/surfaces.md](../internals/surfaces.md): the surface markers;
 - [internals/materials.md](../internals/materials.md): the material items;
 - [internals/sparseSolvers.md](../internals/sparseSolvers.md): `exudyn.solver.SparseFactorization`.
+- [internals/reducedStiffening.md](../internals/reducedStiffening.md): the stiffening of reduced bodies (tier 3).
 
 The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, continuation) is a separate note,
 [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md). The modal tools on matrices (MAC, effective masses, modal
@@ -21,8 +22,9 @@ damping, mode tracking) and the rotordynamics of any model are in `exudyn.analys
 **Tiers 1 and 2 are built** (RG15.3.3 and RG15.7, closed 2026-12-13): the functions live in the class `FEMmodel`;
 `FEMinterface` is its deprecated subclass with the old names and arguments, removed in 2031. Sections 2 and 3 say
 per work package what was built and where it deviates from the plan; the details and the measurements are in the log
-of revision 1.15 (anchors `rg15-7-...`). What is left of them is listed at the end of section 3. Tiers 3 and 4 are the
-open work (sections 4-6). In this note `fem` is a `FEMmodel`.
+of revision 1.15 (anchors `rg15-7-...`). What is left of them is listed at the end of section 3. Tier 3 is built
+(RG16.15, RG16.16); section 5 keeps what is open of it. Tier 4 is the open work (sections 4 and 6). In this note `fem`
+is a `FEMmodel`.
 
 ---
 
@@ -445,289 +447,48 @@ $\mathbf{K}^{(3)}$ is fully symmetric. The storage grows fast with $m$:
 
 ## 5. Tier 3: rotordynamics, stress stiffening
 
-Internal: the SolidFEM kernel (section 1.3). It extends the speed-dependent stiffness of Holzinger, Zwölfer, Trainotti
-et al. (2025) to an arbitrary angular velocity, exact tangents and Exudyn's own mesh.
+Built (RG16.15, RG16.16, closed 2026-12-13): the stiffening of the centrifugal prestress of reduced bodies, the
+geometric stiffening matrices and the parametric stiffening fitted over the speed, in `exudyn.FEM` and
+`ObjectFFRFreducedOrder`, with the reduced Campbell diagram and the full-mesh references. How it works inside, with
+its decisions and tests, is [internals/reducedStiffening.md](../internals/reducedStiffening.md); the user side is the
+section *The stiffening of rotating bodies* of the manual page [FEMmodes.md](../../manual/FEMmodes.md); the
+measurements of each work package are in the log of revision 1.15 (anchors `rg16-15-...`, `rg16-16-...`). The work
+packages keep their names, which sections 6 to 8 cite:
 
-### 5.1 Physics and what the FFRF already contains
+- **R0. Mesh evaluator** - `exudyn.FEM.nonlinear.MeshEvaluator`, in C++ for all element types
+  ([internals/solidElements.md](../internals/solidElements.md)).
+- **R1. The tangent at a prestressed state** - `ComputeMassAndStiffnessMatrices(prestressState=...)`.
+- **R2. Euler and Coriolis loads of a moving frame in `ObjectSolidFEM`** - `LoadDistributed` of type `FrameMotion`.
+- **R3. Geometric stiffening matrices** - `GetInertiaLoadVectors`, `ComputeGeometricStiffeningMatrices`.
+- **R4. The stiffening in the reduced body** - `geometricStiffnessMatrices` of `ObjectFFRFreducedOrder`.
+- **R5. Reduced Campbell diagram** - `ComputeCampbellDiagram(reduced=True, geometricStiffening=True)`.
+- **R6. Prestressed and parametric reduced models** - `ComputeParametricStiffeningMatrices`, the
+  `parametricStiffness...` parameters of `ObjectFFRFreducedOrder`.
 
-For a body rotating with angular velocity $\boldsymbol{\omega}$, the linearized elastic equations in the rotating frame
-are
+**What is open:**
 
-$$
-\mathbf{M}\ddot{\mathbf{u}} + \left(\mathbf{D} + \mathbf{G}(\boldsymbol{\omega})\right)\dot{\mathbf{u}}
-+ \left(\mathbf{K}_0 + \mathbf{K}_G(\boldsymbol{\sigma}_0) - \mathbf{K}_\mathrm{sp}(\boldsymbol{\omega}) + \mathbf{K}_\alpha(\dot{\boldsymbol{\omega}})\right)\mathbf{u}
-= \mathbf{f}_\mathrm{cf}(\boldsymbol{\omega}) + \ldots
-$$
-
-- **Already in the reduced FFRF body**, from the kinetic energy:
-  - the gyroscopic matrix $\mathbf{G}$;
-  - the spin softening $\mathbf{K}_\mathrm{sp}$;
-  - $\mathbf{K}_\alpha$;
-  - the centrifugal load $\mathbf{f}_\mathrm{cf}$.
-- **Missing:** the stress stiffening $\mathbf{K}_G(\boldsymbol{\sigma}_0)$ of the centrifugal prestress, which comes
-  from the strain energy at second order.
-  - Without it a rotating beam softens with $\Omega$ and becomes unstable (Kane, Ryan, Banerjee 1987).
-  - Spin softening must **not** be added a second time. That is a common error with reduced matrices from a
-    rotating-frame FE analysis.
-
-### 5.2 The linear baseline and what follows from it (RG16.16.1, 2026-12-10)
-
-`ffrfRotorCampbellTest.py` is the linear reduced rotor without stiffening: `CreateRotorMesh` of Hex20, HCB modes with
-the two RBE3 bearing seats and `frame='none'` (the modes hold the rigid motions), the frame turning freely about the
-axis and held otherwise, spring bearings.
-- The reduced body follows the full mesh in the rotating frame to 1.1e-3 over the speed, the critical speed to 2e-5.
-- Against a Timoshenko beam the backward conical whirl is 26 % low at 1500 rad/s. The beam has the centrifugal moment
-  on a tilted section; the linear kinematics of the rotating frame lack it. A linear rigid tilt
-  $\mathbf{u} = \boldsymbol{\theta}\times\mathbf{X}$ of a disk has no in-plane part, so the spin softening does not see
-  it, and the moment comes back only through $\mathbf{K}_G(\boldsymbol{\sigma}_0)$ acting on the tilt:
-  $\int\boldsymbol{\sigma}_0 : (\nabla\mathbf{u})^\mathrm{T}\nabla\mathbf{u}\,dV$ with the hoop and radial prestress.
-  **So the stiffening is needed for every disk rotor, not only for thin blades**, and with `frame='none'` it acts on
-  the rigid motions in the basis as well; this is physical, not a spurious term.
-- The umbrella mode of the disk stays constant with the speed (1.5e-4), the baseline: with stiffening it rises by about
-  3 % at 1500 rad/s (Southwell $S \approx 1$).
-- With orthotropic bearings the equations of a frame spinning with the rotor are periodic in time; the test checks them
-  at standstill only (question P17).
-- The frequencies come out in the rotating frame; the mapping to the fixed frame by the circumferential harmonic is
-  built (RG16.16.2, #4009).
-
-**What it needs from the kernel.** The rotor mesh is Hex20, so tier 3 needs all element types, not only the
-tetrahedra. `ComputeMassAndStiffnessMatrices` takes the linear matrices from a temporary system of `CreateSolidFEM`;
-the tangent at a displacement $\mathbf{u}$ comes from the `MeshEvaluator` of R0, for all types, and
-$\mathbf{K}_G(\boldsymbol{\sigma}(\mathbf{u}_k)) = \big(\mathbf{K}_T(\varepsilon\mathbf{u}_k) - \mathbf{K}_T(-\varepsilon\mathbf{u}_k)\big)/(2\varepsilon)$,
-exact for SVK (its tangent is quadratic in $\mathbf{u}$) and $O(\varepsilon^2)$ for the other laws. R1, R3 and R6 take
-their tangents from it (RG16.15.4, #4055); the temporary system of the first version gave the same to round-off, 6 to
-10 times slower.
-
-### R0. Mesh evaluator (built 2026-12-11, #4052)
-
-Stateless functions on the element kernel, without a time integration:
-
-```python
-ev = exudyn.FEM.nonlinear.MeshEvaluator(fem, material)     #one exudyn.cFEM.MeshEvaluator (C++) per element type
-f  = ev.InternalForces(u)                                   #3n
-K  = ev.TangentStiffness(u)                                 #sparse CSR
-dK = ev.TangentDirectionalDerivative(u, v)                  #d/de K_T(u + e v) at e=0, sparse
-KG = ev.GeometricStiffness(stress)                          #K_G of a given stress field (per integration point)
-G  = ev.ProjectedElementForces(Psi, Q)                      #per element e, snapshot s: Psi_e^T f_e(Psi_e q_s)  (N2)
-U  = ev.StrainEnergy(u)
-```
-
-- The kernel (`ElementForces`, `ReferenceData`, `StrainEnergy`) is already stateless and parallel per element task.
-- The directional derivative is exact by central differences of the element tangent for SVK, and $O(\varepsilon^2)$
-  otherwise.
-- $\mathbf{K}_{G,e} = \int (\nabla_X\mathbf{N})^\mathrm{T}\mathbf{S}\,\nabla_X\mathbf{N}\,dV\otimes\mathbf{I}_3$ is
-  already inside the analytic tangent; it only needs to be callable with an external $\mathbf{S}$ (initial stress uses
-  the same).
-- **Element types:** those of `ObjectSolidFEM` and `ObjectSolidElement`, as `ComputeMassAndStiffnessMatrices`.
-- **Built:** in C++ for all types, the elements colored for the parallel assembly; the tangent 15 to 20 times faster
-  than through a system. Tested against finite differences and the system Jacobian (femMeshEvaluatorTest.py,
-  test_femTangentStiffness.py). The tangents of tier 3 come from it (section 5.2); an element in several element sets
-  has the material of the last set, as in `ComputeMassAndStiffnessMatrices` (#4056).
-
-### R1. The tangent at a prestressed state
-
-`fem.ComputeMassAndStiffnessMatrices(material, ..., prestressState=None)`. `prestressState` is a displacement vector
-or the result of a static solve. The linearization happens at that state instead of with `linearKinematics=True`.
-
-Built 2026-12-11 (#4036): the tangent of `MeshEvaluator` at the state, the mass matrix of the reference,
-`meanDilatation` for Mooney-Rivlin (#4056); tested against the system Jacobian and with the frequencies of a
-prestressed plate (femPrestressedStiffnessTest.py).
-
-### R2. Euler and Coriolis loads of a moving frame in `ObjectSolidFEM`
-
-Built 2026-12-10 (#4033) as `DistributedLoadType.FrameMotion` of `LoadDistributed`, with the 12 parameters
-$[\mathbf{x}_A, \boldsymbol{\omega}, \dot{\boldsymbol{\omega}}, \mathbf{a}_A]$ in the frame, which is the global
-frame of the model; a time-varying frame sets them in a `preStepUserFunction`. Test: solidFEMFrameMotionTest.py.
-- **Body force:** $-\rho(\mathbf{a}+\dot{\tilde{\boldsymbol{\omega}}}\mathbf{x}+\tilde{\boldsymbol{\omega}}\tilde{\boldsymbol{\omega}}\mathbf{x})$,
-  plus the Coriolis force $-2\rho\tilde{\boldsymbol{\omega}}\dot{\mathbf{x}}$.
-- **Jacobians:** nodal mass $\otimes(\tilde{\boldsymbol{\omega}}\tilde{\boldsymbol{\omega}}+\dot{\tilde{\boldsymbol{\omega}}})$
-  and $\otimes\,2\tilde{\boldsymbol{\omega}}$.
-- **Uses:**
-  - the centrifugal static solutions of R6;
-  - a full-order rotating reference model, whose Campbell diagram comes from
-    `ComputeODE2Eigenvalues(computeComplexEigenvalues=True)`.
-- **Test:** a rotating thin disk against the analytic stress; the Southwell relation.
-
-### R3. Geometric stiffening matrices
-
-**Method.** For a prestress that is linear in load parameters $p_k$, the stiffness is linear in them:
-
-$$
-\bar{\mathbf{K}}(\mathbf{p}) = \bar{\mathbf{K}}_0 + \sum_k p_k\,\bar{\mathbf{K}}_{G,k}, \qquad
-\bar{\mathbf{K}}_{G,k} = \boldsymbol{\Psi}^\mathrm{T}\mathbf{K}_G(\boldsymbol{\sigma}_k)\boldsymbol{\Psi}
-= \boldsymbol{\Psi}^\mathrm{T}\Big(\frac{\partial\mathbf{K}_T}{\partial\mathbf{u}}\cdot\mathbf{u}_k\Big)\boldsymbol{\Psi}.
-$$
-
-Here $\mathbf{u}_k$ is the linear static response to unit load case $k$. Its support decides the prestress (P14):
-- **Inertia relief** (S5, built): the load balanced by the rigid body inertia - the state of a free body. Right for a
-  rotor on bearings: the centrifugal load of a balanced rotor spinning about a principal axis is self-equilibrated.
-  The result does not depend on the origin of the frame: moving it adds a uniform field, which inertia relief balances
-  completely, so `frameOrigin` of S5 does not change the matrices.
-- **The reference interface clamped:** right for a blade or an arm held at its root, with the frame at that interface
-  (`frame='firstInterface'`). Inertia relief would give a blade a tension that vanishes at both ends.
-
-For a floating body the load cases are:
-
-| load parameters | number | body force density |
-|---|---|---|
-| $\omega_1^2,\ \omega_2^2,\ \omega_3^2,\ \omega_1\omega_2,\ \omega_2\omega_3,\ \omega_1\omega_3$ | 6 | $-\rho\,\tilde{\boldsymbol{\omega}}\tilde{\boldsymbol{\omega}}\mathbf{x}$ |
-| angular acceleration $\dot{\omega}_i$ | 3 | $-\rho\,\dot{\tilde{\boldsymbol{\omega}}}\mathbf{x}$ |
-| translational acceleration of the frame incl. gravity $a_i$ | 3 | $-\rho\,\mathbf{a}$ |
-| optional: interface wrenches of interface $j$ | 6 per interface | nodal loads by the interface weights |
-
-These are the "geometric stiffening" terms of Wallrapp and Schwertassek (1991), stored in the Standard Input Data
-(SID) and used by SIMPACK; Banerjee and Dickens (1990) give the equivalent "motion stiffness".
-
-**Properties:**
-- cheap: 12 matrices of size $m\times m$;
-- exact to first order in the prestress;
-- the energy is not exactly conserved for varying speed, which is accepted in practice.
-
-The basis should contain the static shapes $\mathbf{u}_k$ of the dominant cases. Otherwise the centrifugal
-deformation itself is missing; `ComputeInertiaReliefModes` (S5) gives them. R3 does not change the basis (P13): the
-shapes are added before, by the basis functions, and R3 reports the part of each $\mathbf{u}_k$ outside the span of
-the basis.
-
-**Computation** (built 2026-12-10, #4029): the unit loads by `fem.GetInertiaLoadVectors(loadCases)` ($3n\times k$,
-the mass matrix times the field); $\mathbf{u}_k$ by one factorization (`FEM/linearAlgebra.py`);
-$\mathbf{K}_G(\boldsymbol{\sigma}_k)$ by the central difference of the tangent of the `MeshEvaluator` (section 5.2);
-the projection by the basis.
-
-```python
-loads = fem.GetInertiaLoadVectors(['omegaSquared'])          #3n x 6, for ComputeInertiaReliefModes and R3
-fem.ComputeInertiaReliefModes(loads, appendToBasis=True)      #the centrifugal shapes in the basis (S5)
-fem.ComputeGeometricStiffeningMatrices(material=None, loadCases=['omegaSquared'], support=None)
-# support: None from the frame of the basis (firstInterface: clamped there; none, meanAxis: inertia relief),
-#          'inertiaRelief' or the index of an interface
-# returns and stores fem.geometricStiffening = {'loadCases': ['omegaSquared'], 'matrices': 6 x m x m,
-#                                               'support': ..., 'basisColumns': m, 'outsideBasis': ...}   (P12)
-```
-
-### R4. The stiffening in the reduced body
-
-**Method:**
-- The elastic force becomes $\bar{\mathbf{K}}(\mathbf{p})\mathbf{q}$, with $\mathbf{p}$ from the rigid body node:
-  $\omega_i\omega_j$ exactly.
-- Its Jacobian is taken with respect to $\mathbf{q}$ and the angular velocity.
-- The accelerations $\dot{\boldsymbol{\omega}}$ and $\mathbf{a}$ couple into the mass matrix. They are either implicit
-  (a Jacobian with respect to the accelerations) or lagged from the previous step. Decision P9: only
-  $\boldsymbol{\omega}$ in the first version.
-- **Prototype:** through `forceUserFunction` of `ObjectFFRFreducedOrder` (#4032); the tests compare the object with
-  it.
-
-**The C++ object** (P6: parameters of `ObjectFFRFreducedOrder`, no new object; P15 the layout):
-- one parameter `geometricStiffnessMatrices`, a numpy matrix of $6m$ rows and $m$ columns: the six $m\times m$ blocks of
-  $\omega_1^2, \omega_2^2, \omega_3^2, \omega_1\omega_2, \omega_2\omega_3, \omega_1\omega_3$ in this fixed order, with
-  $\boldsymbol{\omega}$ the angular velocity of the rigid body node in the body frame; empty: no stiffening, the present
-  object exactly. The accelerations of P9, if a test needs them, extend the same parameter to $12m$ rows (the row count
-  tells); the speed polynomial of R6 has parameters of its own.
-- the force $\big(\mathbf{K}_r + \sum_k p_k(\boldsymbol{\omega})\bar{\mathbf{K}}_{G,k}\big)\mathbf{q}$ in `ComputeODE2LHS`;
-  the analytic Jacobian (#3212) gets $\sum_k p_k\bar{\mathbf{K}}_{G,k}$ in the block of $\mathbf{q}$ and
-  $\partial p_k/\partial\boldsymbol{\omega}\,\mathbf{G}_\mathrm{local}$ in the block of the rotation velocities, for
-  Euler parameters and Tait-Bryan angles as today; the other nodes and a user function take the numerical Jacobian.
-- `computeFFRFterms=False` (a fixed base) ignores the parameter.
-- Built 2026-12-11 (#4034), with the terms of $\dot{\mathbf{G}}\dot{\boldsymbol{\theta}}$ of Tait-Bryan angles in
-  the quadratic velocity vector of `ObjectFFRFreducedOrder` (#4039) and `ObjectFFRF` (#4045).
-
-```python
-ObjectFFRFreducedOrder(..., geometricStiffnessMatrices=Kg)        #6m x m, P15
-mbs.CreateFFRFReducedOrderObject(fem, ..., geometricStiffening=True)   #takes fem.geometricStiffening, checks m (P12)
-```
-
-**Tests:**
-1. **Spin-up beam** (Kane, Ryan, Banerjee 1987): a cantilever on a hub spun up to $\Omega = 6$ rad/s in 15 s.
-   Linear FFRF diverges; R4 is compared with `ObjectBeamGeometricallyExact`, ANCF and the full `ObjectSolidFEM`.
-   Built 2026-12-11 (#4041): ffrfSpinUpSolidTest.py, the reduced body against `ObjectSolidFEM` of the same TET10
-   mesh with `LoadDistributed` FrameMotion in the frame of the hub, 0.5 percent of the largest tip deflection; ANCF
-   left out.
-2. **Rotating blade:** eigenfrequency against $\Omega$ (Southwell, $\omega^2 = \omega_0^2 + S\,\Omega^2$), against
-   the prestressed full mesh (R2).
-3. **Rotor with disk on bearings:** `ffrfRotorCampbellTest.py` (5.2) with stiffening: the backward conical whirl
-   moves to the beam with the centrifugal moment, the umbrella mode rises as Southwell, and the reduced body follows the
-   full mesh with $\mathbf{K} + \mathbf{K}_G(\Omega^2) - \Omega^2\mathbf{M}_p$ in the rotating frame (matrices only,
-   no R2 needed). Then the unbalance response and the three examples of Holzinger et al. (ffrfRotorWithDisks.py,
-   ffrfBladedRotor.py, on the meshes of the paper, #4041, #4078).
-4. **No double counting:** with $\bar{\mathbf{K}}_G = \mathbf{0}$ the present results are reproduced exactly.
-5. **Basis independence:** the rotor with `frame='none'` (the tilt in the modes) and with the free-interface basis in
-   the mean-axis frame (the tilt in the frame) give the same diagram.
-
-Tests 2 to 5 are in ffrfGeometricStiffeningTest.py.
-
-### R5. Reduced Campbell diagram
-
-- **Method:**
-  - projection on the reduced basis;
-  - a dense first-order eigenproblem of size $2m$ per speed, with $\bar{\mathbf{K}}(\Omega)$ of R3;
-  - mode tracking by MAC (`TrackModes` of `analysis.modal`).
-- **Interface:** `fem.ComputeCampbellDiagram(..., reduced=True, geometricStiffening=True)`. An alternative is
-  `ComputeODE2Eigenvalues` of the rotating reduced system at several speeds.
-- **Test:** against the full-mesh diagram (L9) and the prestressed full mesh (R2).
-
-Built 2026-12-11 (#4044): `reduced` and `geometricStiffening` of `ComputeCampbellDiagram`; M, K, the gyroscopic
-matrix and the spin softening projected by the basis, the block of $\omega_\mathrm{axis}^2$ of
-`fem.geometricStiffening` added to the speed-squared stiffness, the dense `_MatrixModes`; the harmonics and the tracking
-on the modes of the mesh $\boldsymbol{\Psi}\boldsymbol{\zeta}$. The prestressed full mesh is the tangent of
-`prestressState` (R1) at the linear inertia-relief state, not a static solve with R2: for steel the two differ by
-$O(\Omega^4)$. `geometricStiffening` of the mesh itself is refused (no $\mathbf{K}_G$ of the full mesh is stored).
-femReducedCampbellTest.py: a coarse free rotor, 16 free-free modes and the inertia-relief mode, against the full mesh
-2e-4 without and against the prestressed full mesh 2.6e-3 with stiffening at 1500 rad/s (the nutation; the bending
-modes 1e-4), in the turning frame against the linearized `ObjectFFRFreducedOrder` 4e-10.
-
-### R6. Prestressed and parametric reduced models
-
-Used for large prestress (soft or thin-walled disks, blades) or for mode shapes that change with speed.
-
-**Method:**
-1. Solve the nonlinear static centrifugal solution $\mathbf{u}_0(\Omega_s)$ for speeds $s = 1\ldots S$, using R2.
-2. Take the tangents $\mathbf{K}_s = \mathbf{K}_T(\mathbf{u}_0(\Omega_s))$ *without* spin softening (R1, with
-   $\boldsymbol{\omega} = 0$ after the static solve).
-3. Compute the CB modes per speed, and a global basis by SVD together with $\mathbf{u}_0(\Omega_s)$.
-4. Fit the reduced stiffness as a polynomial in $p = (\Omega/\Omega_\mathrm{ref})^2$,
-   $\bar{\mathbf{K}}(p) = \bar{\mathbf{K}}_0 + p\,\bar{\mathbf{K}}_1 + \ldots + p^d\bar{\mathbf{K}}_d$, with
-   $\Omega_\mathrm{ref}$ the largest speed. The higher terms measure the nonlinearity; a linear prestress has only
-   $\bar{\mathbf{K}}_1$.
-
-The reference stays the undeformed mesh, with $\mathbf{u}_0$ as a basis vector. R6 reduces to R3 for small prestress.
-
-**Relation to Holzinger et al.**
-- Their $\mathbf{K}_g = (\mathbf{K}_T(\omega_0)-\mathbf{K})/\omega_0^2$ is the secant version at one speed. R3 is the
-  exact derivative.
-- Both can be offered: the exact derivative as the default, the secant as R6 with one speed.
-
-Built 2026-12-11 (#4053, #4054): `fem.ComputeParametricStiffeningMatrices(speeds, material=None, rotationAxis=2,
-support=None, basisFunction=None, numberOfModes=None, ..., degree=3)`, stored in `fem.parametricStiffening` =
-{'rotationAxis', 'speeds', 'degree', 'referenceSpeed', 'matrices' ($(d+1)\times m\times m$: $\bar{\mathbf{K}}_0
-\ldots \bar{\mathbf{K}}_d$), 'offsets', 'support', 'basisColumns', 'staticStates', 'reducedStaticStates', 'fitError',
-'offsetFitError', 'addedModes'}, cleared by a new basis and saved with the file (P12);
-`ComputeCampbellDiagram(reduced=True, parametricStiffening=True)`.
-- The static states by Newton's method in Python on the internal forces and the tangent of `MeshEvaluator`, the centrifugal
-  load $\Omega^2\mathbf{M}\mathbf{P}(\mathbf{X}+\mathbf{u})$ at the deformed position (the field of R2, checked against
-  the static solve with `FrameMotion` to 2e-15), continued in $\Omega^2$; the support as R3: the interface clamped or
-  inertia relief by the six rows $\mathbf{R}^\mathrm{T}\mathbf{M}\mathbf{u} = 0$ with multipliers.
-- $\bar{\mathbf{K}}_0$ is fixed to the reduced linear stiffness, so that one speed is the secant exactly; the fit of
-  $(\bar{\mathbf{K}}_T(p_s)-\bar{\mathbf{K}}_0)/p_s = \bar{\mathbf{K}}_1 + \ldots + p_s^{d-1}\bar{\mathbf{K}}_d$ by
-  least squares, the degree 3 by default (4 to 10 times closer than 2 on the blade of the test). The static offsets
-  $\mathbf{f}_k$ are fitted the same way, so that the reduced elastic force $\bar{\mathbf{K}}(p)\mathbf{q} - \mathbf{f}(p)$
-  is that of the mesh at its static state.
-- The basis: `basisFunction(fem)` is called with the linear stiffness and the tangent of each speed; the global basis
-  the leading SVD of all modes weighted by mass and $1/\omega$ (equal weights lost the low modes when the bases have
-  many columns), the rigid motions kept exactly; then the static states outside the span, and for a basis with the
-  rigid motions also their rotations $\mathbf{e}_k\times\mathbf{u}_0$: without them the rigid motions of the deformed
-  mesh are not in the span and the free rotor gets spurious frequencies of 0.05 and 1.3 Hz. A fixed basis of the
-  linear stiffness is not enough for a large prestress: on the soft blade of the test 16 HCB modes give 18 percent,
-  the global basis 6e-4.
-- The object, built 2026-12-11 (#4054): the parameters `parametricStiffnessMatrices` ($dm \times m$, $\bar{\mathbf{K}}_1
-  \ldots \bar{\mathbf{K}}_d$; $\bar{\mathbf{K}}_0$ is `stiffnessMatrixReduced`), `parametricStiffnessOffsets` ($d \times m$),
-  `parametricStiffnessReferenceSpeed` and `parametricStiffnessAxis` (unit vector in the body frame) of
-  `ObjectFFRFreducedOrder`; the force $\sum_k p^k(\bar{\mathbf{K}}_k\mathbf{q} - \mathbf{f}_k)$ with
-  $p = (\mathbf{a}^\mathrm{T}\boldsymbol{\omega}/\Omega_\mathrm{ref})^2$, the spin about the body axis (the tilt rates do
-  not enter); the analytic Jacobian by $\mathbf{q}$ and, through $\partial p/\partial\boldsymbol{\omega}$, by the rotation
-  parameters and their velocities in the same blocks as the geometric stiffening; `CreateFFRFReducedOrderObject(...,
-  parametricStiffening=True)`, refused together with `geometricStiffening`. ffrfParametricStiffeningRotorTest.py: unbalanced
-  disk and bladed rotors, tilted frame or tilted mesh against the rotor along z to 1e-11.
-
-**Beyond R6:** with the nonlinear force of tier 4 and the centrifugal shapes in the basis, the stiffening (and its
-nonlinearity in $\Omega$) appears without interpolation.
+- **The accelerations in the stiffening (P9).** `GetInertiaLoadVectors` and `ComputeGeometricStiffeningMatrices`
+  give the matrices of the angular acceleration $\dot{\boldsymbol{\omega}}$ and the acceleration $\mathbf{a}$ of the
+  frame (gravity included), but the object takes only the six $\omega_i\omega_j$. The accelerations couple into the
+  mass matrix: either implicit, with a Jacobian with respect to the accelerations, or lagged from the previous step.
+  The layout is reserved: the same parameter with $12m$ rows (P15). Built only when a test needs it, e.g. a blade on a
+  hub with a large angular acceleration or a body under a large translational acceleration.
+- **Variants of the tests of R4** (`ffrfGeometricStiffeningTest.py`, `ffrfSpinUpSolidTest.py`):
+  - test 1, the spin-up beam, against ANCF: left out, `ObjectBeamGeometricallyExact2D` and the full
+    `ObjectSolidFEM` are the references;
+  - test 2, the rotating blade: the reduced body is checked against the frequencies of Hodges and Rutkowski, and the
+    full mesh with `FrameMotion` against the same values (`solidFEMFrameMotionTest.py`), not the two against each
+    other;
+  - test 5, the basis independence: built as the time response of the rotor struck sideways (frame `'none'` against
+    the mean-axis frame, 2.6 percent with the stiffening, 15 percent without), not as the comparison of the two
+    Campbell diagrams.
+- **A new stiffness matrix** (`fem.stiffnessMatrix` set or recomputed) does not clear `modeBasis` nor the stiffening
+  computed with the former matrix; only a new `modeBasis` clears them.
+- **Orthotropic bearings** with the frame spinning with the rotor give equations periodic in time;
+  `ffrfRotorCampbellTest.py` checks them at standstill only. A rotor object in a non-rotating frame is not planned
+  (P17).
+- **Beyond R6:** with the nonlinear force of tier 4 and the centrifugal shapes in the basis, the stiffening and its
+  nonlinearity in $\Omega$ appear without a fit (section 6, exclusive with R4 and R6 by P18).
 
 ---
 
