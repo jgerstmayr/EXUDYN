@@ -1174,6 +1174,7 @@ void RendererService::FinishRunLoop()
 	{
 		basicVisualizationSystemContainer->StopSimulation(); //if user waits for termination of render engine, it tells that window is closed
 	}
+	JoinImageWriter(); //the last PNG is on disk when the renderer has stopped
 
 	if (renderViews.HasValidWindows())
 	{
@@ -1399,6 +1400,16 @@ void RendererService::ReportImageWriteFailure(const STDstring& filename)
 	ShowMessage(message, 5.);
 }
 
+void RendererService::JoinImageWriter()
+{
+	if (imageWriter.joinable()) { imageWriter.join(); }
+	if (!imageWriterFailure.empty())
+	{
+		ReportImageWriteFailure(imageWriterFailure); //said, not silent (#2877, #2881)
+		imageWriterFailure.clear();
+	}
+}
+
 void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 {
 	RenderState* state = renderViews.State(viewID);
@@ -1406,102 +1417,82 @@ void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 	MakeContextCurrent(viewID); //in order to read from correct openGL data
 
 #ifdef GlfwRendererUsePNG
-	bool pngAvailable = true;
+	const bool pngAvailable = true;
 #else
-	bool pngAvailable = false;
+	const bool pngAvailable = false;
 #endif
+	const bool asData = basicVisualizationSystemContainer->SaveImageAsData(viewID);
+	const bool png = !asData && visSettings->exportImages.saveImageFormat == "PNG" && pngAvailable;
+	const bool tga = !asData && !png && (visSettings->exportImages.saveImageFormat == "TGA" || !pngAvailable);
+	if (!asData && !png && !tga) { return; } //no format: said by SaveImage
 
 	Index windowWidth = state->currentWindowSize[0]; //this is the size at which the renderer created buffer last time ...
 	Index windowHeight = state->currentWindowSize[1];
+	const Index nrChannels = 3;
 
-	Index widthAlignment = visSettings->exportImages.widthAlignment; //width widthAlignment: 1,2,4 or 8
-	Index heightAlignment = visSettings->exportImages.heightAlignment; //width widthAlignment: 1,2,4 or 8
-	Index nrChannels = 3;
-	Index stride = nrChannels * windowWidth;
-
-	if (basicVisualizationSystemContainer->SaveImageAsData(viewID) || (visSettings->exportImages.saveImageFormat == "PNG" && pngAvailable) )
+	//the pixels, RGB with the rows from the bottom: the modern renderer draws them into an offscreen target of
+	//exportImages.imageSize (the size of the window if 0) with the overlays of the images, else the window is read
+	ResizableArray<uint8_t> pixelBuffer;
+	bool offscreen = false;
+	if (modernRendererActive && !GetSettingsView(viewID, *visSettings).camera.useRaytracer)
 	{
-
-		if (basicVisualizationSystemContainer->SaveImageAsData(viewID))
+		const Index2& size = visSettings->exportImages.imageSize;
+		const Index width = size[0] > 0 ? size[0] : windowWidth;
+		const Index height = size[1] > 0 ? size[1] : windowHeight;
+		if (RealtimeBackend().BeginImage(viewID, (int)width, (int)height))
 		{
-			widthAlignment = 1;
-			heightAlignment = 1;
-		}
-		if (widthAlignment != 1 && widthAlignment != 2 && widthAlignment != 4 && widthAlignment != 8)
-		{
-			widthAlignment = 4;
-			PrintDelayed("SaveImage ERROR: exportImages.widthAlignment illegal: must be 1, 2, 4 or 8; defaulting to 4");
-		}
-		if (heightAlignment != 1 && heightAlignment != 2 && heightAlignment != 4 && heightAlignment != 8)
-		{
-			heightAlignment = 2;
-			PrintDelayed("SaveImage ERROR: exportImages.heightAlignment illegal: must be 1, 2, 4 or 8; defaulting to 2");
-		}
-		widthAlignment = EXUstd::Clamp(widthAlignment, 1, 32); //exclude zero
-
-		windowWidth = widthAlignment * (Index)(windowWidth / widthAlignment); //make multiple of 4 to align with most animation converter ...
-
-		const Index strideAlignment = 1; //safer to use 1; otherwise, uncomment line below next! seems not to affect performance!
-		stride = nrChannels * windowWidth; //must be div by strideAlignment!
-
-		Index numberOfPixels = windowHeight * stride;
-		ResizableArray<uint8_t> pixelBuffer(numberOfPixels); //until 1.10.11 this was char !
-		pixelBuffer.SetNumberOfItems(numberOfPixels);
-
-		glPixelStorei(GL_PACK_ALIGNMENT, strideAlignment);
-		glReadBuffer(GL_BACK);
-		glReadPixels(0, 0, (GLsizei)windowWidth, (GLsizei)windowHeight, GL_RGB, GL_UNSIGNED_BYTE, pixelBuffer.GetDataPointer());
-
-		//pixelBufferFlip writes to buffer in visualizationSystemContainer to be able to retrieve data
-		ResizableArray<uint8_t>* pixelBufferFlip = basicVisualizationSystemContainer->ImageData(viewID);
-		pixelBufferFlip->SetNumberOfItems(numberOfPixels);
-
-		SlimVectorBase<Index, 2>* imageSize = basicVisualizationSystemContainer->GetImageDataSize(viewID);
-		(*imageSize)[0] = windowWidth; //only needed for SaveImageAsData
-		(*imageSize)[1] = windowHeight;
-
-		//FLIP
-		for (Index i = 0; i < windowHeight; i++)
-		{
-			for (Index j = 0; j < stride; j++)
+			GLFWwindow* window = renderViews.GetWindow(viewID);
+			windowWidth = width;
+			windowHeight = height;
+			if (visSettings->interactive.controls.showInImages)
 			{
-				(*pixelBufferFlip)[(windowHeight - i - 1) * stride + j] = pixelBuffer[i * stride + j];
+				RenderScopes(viewID, (int)width, (int)height);
+				DrawControls(window, viewID, (int)width, (int)height);
 			}
+			if (visSettings->general.iconBar.showInImages) { DrawIconBar(window, viewID, (int)width, (int)height); }
+			offscreen = RealtimeBackend().EndImage(pixelBuffer);
 		}
-		//==> image now in pixelBufferFlip / visualizationSystemContainer.imageData for returning
 	}
-
-	if (basicVisualizationSystemContainer->SaveImageAsData(viewID))
+	const Index stride = nrChannels * windowWidth;
+	if (!offscreen)
 	{
-		return;
-	}
-
-	if (visSettings->exportImages.saveImageFormat == "PNG" && pngAvailable)
-	{
-#ifdef GlfwRendererUsePNG
-		ResizableArray<uint8_t>* pixelBufferFlip = basicVisualizationSystemContainer->ImageData(viewID);
-
-		windowHeight = heightAlignment * (Index)(windowHeight / heightAlignment);
-		if (!CheckPathAndCreateDirectories(filename) ||
-			!stbi_write_png(filename.c_str(), windowWidth, windowHeight, nrChannels, pixelBufferFlip->GetDataPointer(), stride))
-		{
-			ReportImageWriteFailure(filename); //said, not silent (#2877, #2881)
-		}
-		pixelBufferFlip->Flush(); //not stored to preserve earlier functionality
-#endif
-	}
-	else if (visSettings->exportImages.saveImageFormat == "TGA" || !pngAvailable) //for all remaining scenarios
-	{
-		windowWidth = 4 * (int)(windowWidth / 4); //make multiple of 4 to align with most animation converter ...
-
-		Index numberOfPixels = windowWidth * windowHeight * 3;
-		ResizableArray<char> pixelBuffer(numberOfPixels);
-		pixelBuffer.SetNumberOfItems(numberOfPixels);
-
+		pixelBuffer.SetNumberOfItems(windowHeight * stride);
 		glPixelStorei(GL_PACK_ALIGNMENT, 1);
 		glReadBuffer(GL_BACK);
-		glReadPixels(0, 0, (GLsizei)windowWidth, (GLsizei)windowHeight, GL_BGR_EXT, GL_UNSIGNED_BYTE, pixelBuffer.GetDataPointer());
+		glReadPixels(0, 0, (GLsizei)windowWidth, (GLsizei)windowHeight, GL_RGB, GL_UNSIGNED_BYTE, pixelBuffer.GetDataPointer());
+	}
 
+	//the width and height of a file aligned, which helps the video converters (the data of RedrawAndGetImage not)
+	Index widthAlignment = visSettings->exportImages.widthAlignment; //1, 2, 4 or 8
+	Index heightAlignment = visSettings->exportImages.heightAlignment;
+	if (asData) { widthAlignment = 1; heightAlignment = 1; }
+	if (tga) { widthAlignment = 4; heightAlignment = 1; }
+	if (widthAlignment != 1 && widthAlignment != 2 && widthAlignment != 4 && widthAlignment != 8)
+	{
+		widthAlignment = 4;
+		PrintDelayed("SaveImage ERROR: exportImages.widthAlignment illegal: must be 1, 2, 4 or 8; defaulting to 4");
+	}
+	if (heightAlignment != 1 && heightAlignment != 2 && heightAlignment != 4 && heightAlignment != 8)
+	{
+		heightAlignment = 2;
+		PrintDelayed("SaveImage ERROR: exportImages.heightAlignment illegal: must be 1, 2, 4 or 8; defaulting to 2");
+	}
+	const Index width = widthAlignment * (windowWidth / widthAlignment);
+	const Index height = heightAlignment * (windowHeight / heightAlignment);
+	const Index outStride = nrChannels * width;
+
+	if (tga) //BGR with the rows from the bottom, written at once
+	{
+		std::vector<char> bgr((size_t)height * outStride);
+		for (Index i = 0; i < height; i++)
+		{
+			for (Index j = 0; j < width; j++)
+			{
+				const uint8_t* source = &pixelBuffer[i * stride + j * nrChannels];
+				char* target = &bgr[(size_t)i * outStride + j * nrChannels];
+				target[0] = (char)source[2]; target[1] = (char)source[1]; target[2] = (char)source[0];
+			}
+		}
 		std::ofstream imageFile;
 		if (CheckPathAndCreateDirectories(filename))
 		{
@@ -1509,21 +1500,46 @@ void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 		}
 		if (!imageFile.is_open()) //failed to open file ...  e.g. invalid file name
 		{
-			//not thread/Python safe: PyWarning(...)
-			ReportImageWriteFailure(filename);
+			ReportImageWriteFailure(filename); //not thread/Python safe: PyWarning(...)
 		}
 		else
 		{
-			short header[] = { 0, 2, 0, 0, 0, 0, (short)windowWidth, (short)windowHeight, 24 }; //file header for .tga (targa) images
-			char* charHeader = (char*)(&header);
-
-			imageFile.write(charHeader, sizeof(header));
-			imageFile.write(pixelBuffer.GetDataPointer(), numberOfPixels);
-
+			short header[] = { 0, 2, 0, 0, 0, 0, (short)width, (short)height, 24 }; //file header for .tga (targa) images
+			imageFile.write((const char*)(&header), sizeof(header));
+			imageFile.write(bgr.data(), (std::streamsize)bgr.size());
 			imageFile.close();
 		}
+		return;
 	}
-	//else : ignored
+
+	//the rows from the top, into the image data of the container: returned by RedrawAndGetImage, or written as PNG
+	ResizableArray<uint8_t>* pixelBufferFlip = basicVisualizationSystemContainer->ImageData(viewID);
+	pixelBufferFlip->SetNumberOfItems(height * outStride);
+	SlimVectorBase<Index, 2>* imageSize = basicVisualizationSystemContainer->GetImageDataSize(viewID);
+	(*imageSize)[0] = width;
+	(*imageSize)[1] = height;
+	for (Index i = 0; i < height; i++)
+	{
+		memcpy(&(*pixelBufferFlip)[(height - i - 1) * outStride], &pixelBuffer[i * stride], (size_t)outStride);
+	}
+	if (asData) { return; }
+
+#ifdef GlfwRendererUsePNG
+	//the PNG is encoded and written in a worker thread, one at a time: the frame before must be on disk first
+	JoinImageWriter();
+	if (!CheckPathAndCreateDirectories(filename))
+	{
+		ReportImageWriteFailure(filename);
+	}
+	else
+	{
+		std::vector<uint8_t> pixels(pixelBufferFlip->begin(), pixelBufferFlip->end());
+		imageWriter = std::thread([this, filename, width, height, outStride, pixels = std::move(pixels)]() {
+			if (!stbi_write_png(filename.c_str(), (int)width, (int)height, 3, pixels.data(), (int)outStride)) { imageWriterFailure = filename; }
+			});
+	}
+	pixelBufferFlip->Flush(); //not stored to preserve earlier functionality
+#endif
 }
 
 #endif //USE_GLFW_GRAPHICS

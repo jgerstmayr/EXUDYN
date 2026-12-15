@@ -18,6 +18,7 @@
 #include "Utilities/BasicDefinitions.h"
 
 class OverlayGraphics;
+template<class T> class ResizableArray;
 
 //! what draws the scene of a view into the window of the view: the legacy OpenGL renderer (LegacyGLBackend), the
 //! modern renderer (ModernBackend) or the raytracer (RaytraceBackend), chosen per view by view*.camera.useRaytracer
@@ -41,6 +42,12 @@ public:
 	//! the item under the mouse of a view, at the pixel (mouseX, mouseY) from the top left of the window: its itemID
 	//! (0: none) and the depth of its nearest fragment in [0, 1]; a backend without selection finds nothing
 	virtual void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth) { itemID = 0; zDepth = 0.f; }
+	//! the frame of a view into an offscreen target of width x height, independent of the window, for an image; the
+	//! pixel overlays drawn by DrawOverlay until EndImage go into the target; false if the backend draws no images
+	//! of its own: the image is then read from the window
+	virtual bool BeginImage(Index viewID, int width, int height) { return false; }
+	//! the pixels of the target of BeginImage: RGB, the rows from the bottom as glReadPixels gives them
+	virtual bool EndImage(ResizableArray<uint8_t>& rgb) { return false; }
 };
 
 #endif

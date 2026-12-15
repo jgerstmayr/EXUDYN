@@ -443,7 +443,7 @@ pb.DefDataAccess('special.renderer.numberOfMeshDisplayLists','the meshes the Ope
                         dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.hasModernRenderer','True if the module is built with the modern renderer (sokol_gfx, in construction; a developer build: exudev build --modern-renderer)',
                         dataType='bool', isTopLevel = True, readOnly = True)
-pb.DefDataAccess('special.renderer.useModern','True: the modern renderer draws the views, read at renderer.Start(); the OpenGL renderer draws with a warning where the build has no modern renderer or the context is below OpenGL 4.1; experimental, the modern renderer is in construction: no shadows, no depth sorting of transparent faces, no image export of its own; default: False',
+pb.DefDataAccess('special.renderer.useModern','True: the modern renderer draws the views, read at renderer.Start(); the OpenGL renderer draws with a warning where the build has no modern renderer or the context is below OpenGL 4.1; experimental, the modern renderer is in construction and not yet at parity with the OpenGL renderer on every platform (no face and vertex normals, the line text of general.useBitmapText=False not drawn); default: False',
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.renderer.numberOfModernMeshes','the meshes the modern renderer holds GPU buffers of; the buffers of a dead mesh are released at the next frame; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)

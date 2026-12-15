@@ -1562,6 +1562,12 @@ plane cuts every face exactly where the OpenGL renderer drops whole triangles; a
 image of the scene. `exudyn.special.renderer.SelectAt(x, y)` selects the item at a pixel for tests. Shadows and the
 image export of the modern renderer are still to come.
 
+**The modern renderer draws shadows, sorts transparent faces and exports images of any size** (#4192, #4193): a light
+with `shadow > 0` casts its shadow from a shadow map of `openGL.advanced.shadowMapResolution` pixels; `depthSorting`
+sorts all faces of a system including the bodies; `exportImages.imageSize` sets the size of an exported image and of
+`RedrawAndGetImage()` independent of the window. The PNG of an exported image is written in a worker thread by both
+renderers, so a recording slows the simulation less.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

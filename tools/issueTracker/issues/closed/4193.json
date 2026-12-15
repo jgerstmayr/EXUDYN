@@ -2,10 +2,14 @@
   "number": 4193,
   "title": "Modern renderer M6: image export offscreen at any size, PNG written in a worker thread",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Images into an offscreen target of the requested size, read back, PNG encoded in a worker thread; RedrawAndGetImage. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.7.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-15 01:00",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exportImages.imageSize (new) sets the size of an exported image and of RedrawAndGetImage() with the modern renderer, which draws the image offscreen independent of the window; the PNG of an exported image is written in a worker thread by both renderers",
+  "resolvedInVersion": "1.14.434"
 }

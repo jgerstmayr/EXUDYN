@@ -13,7 +13,10 @@
 #           pixel overlay), the static overlay (coordinate system, computation info), the
 #           highlight of an item and the selection by the mouse (exudyn.special.renderer.SelectAt:
 #           the same item at the same depth as the OpenGL renderer finds) are compared with the
-#           OpenGL renderer, the clipping plane is checked to cut the scene exactly.
+#           OpenGL renderer, the clipping plane is checked to cut the scene exactly; the shadow of a
+#           light (a shadow map) and the depth-sorted transparent faces are compared with the OpenGL
+#           renderer; an image of exportImages.imageSize is drawn offscreen at that size and the PNG
+#           of RedrawAndSaveImage is written at that size.
 #
 #           Skipped when the module is built without the modern renderer (exudev build
 #           --modern-renderer), where no OpenGL context can be created, and where the context is below
@@ -43,6 +46,7 @@ import graphicsRegression                                                   # no
 
 #the script of the child process: argv[1] is the file the images are written to (numpy .npz)
 script = r'''
+import os
 import sys
 import numpy as np
 import exudyn as exu
@@ -100,6 +104,14 @@ def Variants(prefix):
     vs.view0.camera.clippingPlaneDistance = 0.
     images[prefix + '_clipped'] = SC.renderer.RedrawAndGetImage()
     vs.view0.camera.clippingPlaneNormal = [0, 0, 0]
+    vs.openGL.light0.shadow = 0.5
+    images[prefix + '_shadow'] = SC.renderer.RedrawAndGetImage()
+    vs.openGL.light0.shadow = 0.
+    vs.view0.scene.facesTransparent = True
+    vs.openGL.advanced.depthSorting = True
+    images[prefix + '_sorted'] = SC.renderer.RedrawAndGetImage()
+    vs.openGL.advanced.depthSorting = False
+    vs.view0.scene.facesTransparent = False
     #the selection at the center of the red brick in the image (row 0 at the top), then at a pixel of the background
     image = images[prefix]
     (rows, columns) = np.where((image[:, :, 0] > 150) & (image[:, :, 1] < 90) & (image[:, :, 2] < 90))
@@ -128,6 +140,14 @@ for (name, (group, setting, value)) in variants.items():
     setattr(vs.view0.scene, setting, value)
     images['modern_' + name] = SC.renderer.RedrawAndGetImage()
     setattr(vs.view0.scene, setting, default)
+
+#an image of another size than the window, drawn into an offscreen target, and a PNG written in the worker thread
+vs.exportImages.imageSize = [400, 300]
+images['modern_large'] = SC.renderer.RedrawAndGetImage()
+vs.exportImages.saveImageFileName = 'modernFrame' #in the output directory, the folder of the images
+vs.exportImages.saveImageSingleFile = True
+SC.renderer.RedrawAndSaveImage()
+vs.exportImages.imageSize = [0, 0]
 
 #a second view drawn with the context of the main window, closed again; view 0 draws on
 SC.renderer.EnableView(1)
@@ -226,8 +246,11 @@ def testModernRendererImages(tmp_path):
     #and the width of lines differ in details, so a loose fraction of differing pixels is allowed. The texts, the
     #controls (the pixel overlay), the static overlay, the highlight of an item and of the selection are compared
     #the same way
+    #the same way, as are the shadow of light0 (shadow volumes against a shadow map) and the depth-sorted transparent
+    #faces (the spheres of the modern renderer take part in the transparency, those of the OpenGL renderer not)
     for (legacy, modern) in [('legacy', 'modern'), ('legacyTextured', 'modernTextured'), ('legacy_overlay', 'modern_overlay'),
-                             ('legacy_highlight', 'modern_highlight'), ('legacy_selected', 'modern_selected')]:
+                             ('legacy_highlight', 'modern_highlight'), ('legacy_selected', 'modern_selected'),
+                             ('legacy_shadow', 'modern_shadow'), ('legacy_sorted', 'modern_sorted')]:
         assert not IsBackgroundOnly(images[modern]), modern + ' shows nothing'
         assert images[legacy].shape == images[modern].shape
         fraction = FractionOfDifferingPixels(images[legacy], images[modern])
@@ -241,20 +264,27 @@ def testModernRendererImages(tmp_path):
     #where the unclipped image shows the checkerboard; the OpenGL renderer drops whole triangles only, so its image is not compared
     assert IsBackgroundOnly(images['modern_clipped'][40:200, 200:300]), 'the clipping plane does not cut the right half'
     assert not IsBackgroundOnly(images['modern'][40:200, 200:300])
+    #the image of exportImages.imageSize is drawn offscreen at that size and shows the scene; the PNG of
+    #RedrawAndSaveImage, written by the worker thread, is on disk when the renderer has stopped, at that size
+    assert images['modern_large'].shape == (300, 400, 3), 'the image of exportImages.imageSize: ' + str(images['modern_large'].shape)
+    assert not IsBackgroundOnly(images['modern_large'])
+    with open(tmp_path / 'modernFrame.png', 'rb') as file:
+        header = file.read(24)
+    assert header[:8] == b'\x89PNG\r\n\x1a\n' and header[16:24] == (400).to_bytes(4, 'big') + (300).to_bytes(4, 'big'), 'the PNG header: ' + str(header)
     #view 0 draws as before after view 1 was closed, and the modified brick as before the restart
     assert graphicsRegression.ImageDifferences('afterView1Closed', images['modern'], images['modern_afterView1Closed']) == []
     assert graphicsRegression.ImageDifferences('restarted', images['modern_modified'], images['modern_restarted']) == []
     #view 1 is drawn by the modern renderer: it has the same window size and shows the scene
     assert not IsBackgroundOnly(images['modern_view1']), 'view 1 shows nothing'
     #what changes the drawing must change the image
-    for name in ['modern_noFaces', 'modern_facesTransparent', 'modern_modified']:
+    for name in ['modern_noFaces', 'modern_facesTransparent', 'modern_modified', 'modern_shadow', 'modern_sorted']:
         assert graphicsRegression.ImageDifferences(name, images['modern'], images[name]) != [], \
             name + ' does not change the image'
 
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them
     folder = sys.argv[1] if len(sys.argv) > 1 else '.'
-    (images, output) = RenderImages(os.path.join(folder, 'images.npz'))
+    (images, output) = RenderImages(os.path.join(os.path.abspath(folder), 'images.npz'))
     print(output)
     counts = (images or {}).pop('counts', None)
     print('counts', counts)

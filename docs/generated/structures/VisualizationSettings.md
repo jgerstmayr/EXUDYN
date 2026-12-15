@@ -827,6 +827,7 @@ VSettingsOpenGLAdvanced has the following items:
 | `lineSmooth` | bool | True | draw lines smooth |
 | `polygonOffset` | float | 0.05 | general polygon offset for polygons, except for shadows; use this parameter to draw polygons behind lines to reduce artifacts for very large or small models |
 | `shadeModelSmooth` | bool | True | True: turn on smoothing for shaders, which uses vertex normals to smooth surfaces |
+| `shadowMapResolution` | PInt | 2048 | the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of this many pixels in each direction, which covers the scene around the center of the view; a larger map gives sharper shadow edges and costs memory on the graphics card; the OpenGL renderer draws shadow volumes and ignores this setting; range=256..8192 |
 | `shadowPolygonOffset` | PFloat | 0.1 | some special drawing parameter for shadows which should be handled with care; defines some offset needed by openGL to avoid aritfacts for shadows and depends on maxSceneSize; this value may need to be reduced for larger models in order to achieve more accurate shadows, it may be needed to be increased for thin bodies |
 | `showBoundingBox` | bool | False | show scene bounding box (red), as available in renderState.boundingBox; NOTE that the bounding box is only updated with ZoomAll or at startup; this is a debug flag and it may show reasongs for strange ZoomAll behavior, as ZoomAll should zoom to the bounding box; does only work for perspective=0 |
 | `textLineSmooth` | bool | False | draw lines for representation of text smooth |
@@ -911,6 +912,7 @@ VSettingsExportImages has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `heightAlignment` | PInt | 2 | alignment of exported image height; using a value of 2 helps to reduce problems with video conversion (additional horizontal lines are lost) |
+| `imageSize` | Index2 | [0,0] | the width and height in pixels of an exported image and of SC.renderer.RedrawAndGetImage() with the modern renderer (exudyn.special.renderer.useModern), which draws the image into an offscreen target of this size independent of the window, so that a hidden window or a small screen does not limit the image; [0, 0]: the size of the window; the OpenGL renderer reads its window and ignores this setting |
 | `saveImageFileCounter` | UInt | 0 | current value of the counter which is used to consecutively save frames (images) with consecutive numbers |
 | `saveImageFileName` | FileName | 'images/frame' | filename (without extension!) and (relative) path for image file(s) with consecutive numbering (e.g., frame0000.png, frame0001.png,...); ; directory will be created if it does not exist |
 | `saveImageFormat` | String | 'PNG' | format of an exported image, `PNG` or `TGA`; `TGA` has the highest compatibility with all platforms. The drawing elements of a scene as data - lines, triangles, texts, each with the item that drew it - are `SC.renderer.GetGraphicsData()` |

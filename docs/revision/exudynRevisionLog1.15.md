@@ -11725,3 +11725,65 @@ tessellation itself and are the same triangles to round-off.
 - Docs: `docs/dev/internals/renderer.md` section 12 (texts, static and pixel overlays, highlight, clipping,
   picking, what is still missing); the design note's status table (M3, M4 built, the deviations); WORKFLOW.md;
   revisions.md #4190, #4191; `pybindModule.py` for `SelectAt` and `useModern`.
+
+<a id="rg28-6"></a>
+### RG28.6 - Modern renderer M5: a shadow map per light sampled with PCF, the depth sorting over all faces of a system (2026-12-15, #4192, main session)
+
+- **The shadow maps** (`RenderShadowMaps`, before the pass of the frame, inside the sokol frame): for every enabled
+  light with `shadow > 0` a depth-only pass (`shadowPipelines`: the mesh and textured layouts with
+  `meshShadowShader`, `SG_PIXELFORMAT_DEPTH`, no color attachment, a depth bias of 2 with slope 3 against the acne
+  of a face shadowing itself) of the faces of all systems of the view - the instances, the spheres, the frame
+  triangles, the textured triangles as plain faces, the clipping plane applied - into a depth image of
+  `openGL.advanced.shadowMapResolution` pixels (new, default 2048, clamped to 256..8192; a 16 pixel map is made at
+  `Initialize` for every light, as the frame pipelines bind all four). The light's frame: a directional light looks
+  along its direction with an orthographic box of twice the scene size around the center of the view (the point at
+  the origin of the eye frame, `-R^T t` of the model view), a positional light from its position with a frustum
+  around the sphere of that radius, or a wide frustum if it is inside the sphere; a light in the camera frame
+  (`useCameraFrame`) is turned back into the model with the model view, as `DrawTrianglesWithShadow` does. The
+  fragment uniforms gain `lightMatrix[4]` (world to the map's texture coordinates and depth) and `shadowParams[4]`
+  (strength, on, texel size, bias 0.0015).
+- **The sampling** (`shadowGLSL` in the mesh and textured fragment shaders): the maps at the view slots 1-4 with
+  one comparison sampler (`SG_SAMPLERTYPE_COMPARISON`, `LESS_EQUAL`, linear: the hardware compares the 2x2 texels)
+  at sampler slot 1, 3x3 texels around the fragment's place in the light's frame; the lit color is multiplied by
+  `1 - shadow * (fraction in shadow)` per light, the lights multiplying as the shadow planes of the legacy renderer
+  accumulate. The static overlay and the ID pass sample nothing. The image of the test scene with `light0.shadow =
+  0.5` differs from the legacy shadow volumes in 0.3 % of the pixels.
+- **The depth sorting** (`openGL.advanced.depthSorting`, `SortTriangleScratch`): the instances are drawn as their
+  triangles (`FlattenInstancesIfNeeded`, as the legacy renderer does with sorting) and all triangles of a system -
+  frame, instances, split 6-node - are sorted by the mean depth of their points in the eye frame, farthest first,
+  in one sort instead of the legacy sort per list; the textured triangles stay in their ranges. With
+  `facesTransparent` the texts of a system are drawn before its faces, as the legacy renderer draws them to show
+  through; the spheres are instances and take part in the transparency (the legacy display lists do not: 3 % of
+  the pixels differ in the sorted transparent test image).
+- **Test**: `test_modernRenderer.py` adds the images with the shadow of light0 and with depth-sorted transparent
+  faces for both renderers, compared with the loose fraction, and requires both to change the modern image.
+
+<a id="rg28-7"></a>
+### RG28.7 - Modern renderer M6: images from an offscreen target of any size, the PNG written in a worker thread (2026-12-15, #4193, main session)
+
+- **The offscreen image** (`RenderBackend::BeginImage(viewID, width, height)` and `EndImage(rgb)`, false by
+  default; `ModernBackend` makes an `ImageTarget` - the color multisampled as the window with a resolve image, the
+  depth - of the size, made anew on a size change, and draws the frame into it with `RenderFrame`, the same as
+  `RenderView` with `FramePass` choosing the attachments instead of the swapchain while the target is active; the
+  overlays the service draws through `DrawOverlay` until `EndImage` go into the target the same way; `EndImage`
+  reads the resolved image back through a framebuffer object with `glReadPixels(GL_RGB)`, the rows from the
+  bottom as the window read-back gives them).
+- **`SaveSceneToFile`** rewritten around one pixel source: with the modern renderer and a view not raytraced, the
+  image is drawn offscreen at `exportImages.imageSize` (new, `[0, 0]`: the size of the window - a hidden window or
+  a small screen no longer limits an image), with the scopes, controls and icon bar of the images at that size;
+  else the window is read as before. The rows are flipped into the image data of the container (`RedrawAndGetImage`,
+  the width aligned for a file), a TGA is written at once as BGR, a PNG is encoded and written by the worker thread
+  `imageWriter` (`RendererThread`, so that a thread left at the exit of the process does not abort it), one at a
+  time: the next frame's file and `FinishRunLoop` join it first, and a failed write is reported at that join
+  (`imageWriterFailure`). Both renderers share the thread; the raytraced view keeps its path. Measured:
+  `RedrawAndSaveImage` of the 320x240 test scene 0.14 s with either renderer, the same as before (dominated by the
+  synchronization of the request, not the encoding).
+- **Test**: `test_modernRenderer.py` draws an image of 400x300 with `exportImages.imageSize` from the 320x240 window
+  (the controls laid out for the size) and writes the PNG of `RedrawAndSaveImage` into the output directory, whose
+  header must say 400x300 after the renderer stopped. A probe wrote PNG and TGA with both renderers (the TGA of
+  the expected 230418 bytes). Note: a file name of `exportImages.saveImageFileName` that is absolute while
+  `exudyn.config.outputDirectory` is set ends the render loop with its error (pre-existing); the test uses a
+  relative name.
+- Docs: `docs/dev/internals/renderer.md` section 12 (shadows, depth sorting, images, the worker thread); the design
+  note's status table (M5, M6 built); revisions.md #4192, #4193; the settings `openGL.advanced.shadowMapResolution`
+  and `exportImages.imageSize` in `structureDefsVisualizationSettings.py`; `useModern` names what is still missing.

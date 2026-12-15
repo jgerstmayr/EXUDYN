@@ -21,6 +21,7 @@
 #include "Graphics/VisualizationPrimitives.h"
 #include "Graphics/TextureStore.h"
 #include "Graphics/OverlayBuilder.h"
+#include <algorithm>
 
 //the GL enums of the read-back of the ID target (GL 3.0), where the GL header of the platform lacks them
 #ifndef GL_READ_FRAMEBUFFER
@@ -58,6 +59,8 @@ namespace
 		"uniform vec4 options;\n"
 		"uniform vec4 clipPlane;\n"
 		"uniform vec4 contourColors[7];\n"
+		"uniform mat4 lightMatrix[4];\n"
+		"uniform vec4 shadowParams[4];\n"
 		"void Clip(vec3 world) {\n"
 		"  if (options.z > 0.5 && dot(world, clipPlane.xyz) > clipPlane.w) { discard; }\n"
 		"}\n"
@@ -99,6 +102,34 @@ namespace
 		"  }\n"
 		"  return vec4(clamp(result, 0.0, 1.0), color.a);\n"
 		"}\n";
+
+	//! the shadows of the frame: the shadow map of every light with a shadow sampled with the comparison sampler at
+	//! the fragment's place in the light's frame, 3x3 texels (PCF); the strength of the light's shadow darkens the
+	//! fragment where it lies in shadow, the lights accumulate as the shadow planes of the legacy renderer do
+	const char* shadowGLSL =
+		"uniform sampler2DShadow shadowMap0;\n"
+		"uniform sampler2DShadow shadowMap1;\n"
+		"uniform sampler2DShadow shadowMap2;\n"
+		"uniform sampler2DShadow shadowMap3;\n"
+		"float ShadowOf(sampler2DShadow map, int i, vec3 world) {\n"
+		"  if (shadowParams[i].y == 0.0) { return 1.0; }\n"
+		"  vec4 lc = lightMatrix[i] * vec4(world, 1.0);\n"
+		"  vec3 p = lc.xyz / lc.w;\n"
+		"  if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) { return 1.0; }\n"
+		"  float texel = shadowParams[i].z; float lit = 0.0;\n"
+		"  for (int dx = -1; dx <= 1; dx++) { for (int dy = -1; dy <= 1; dy++) {\n"
+		"    lit += texture(map, vec3(p.xy + vec2(float(dx), float(dy)) * texel, p.z - shadowParams[i].w));\n"
+		"  } }\n"
+		"  return 1.0 - shadowParams[i].x * (1.0 - lit / 9.0);\n"
+		"}\n"
+		"float Shadow(vec3 world) {\n"
+		"  return ShadowOf(shadowMap0, 0, world) * ShadowOf(shadowMap1, 1, world) * ShadowOf(shadowMap2, 2, world) * ShadowOf(shadowMap3, 3, world);\n"
+		"}\n";
+
+	//! the depth of the faces from a light, for the shadow map
+	const char* shadowFragmentGLSL =
+		"in vec3 vWorld;\n"
+		"void main() { Clip(vWorld); }\n";
 
 	//! the instances: the rows of the transformation and of the normal matrix, the color and the flags, at the
 	//! locations from base on (sokol binds the vertex attributes up to the first unset one: no gap)
@@ -146,6 +177,7 @@ namespace
 		"void main() {\n"
 		"  Clip(vWorld);\n"
 		"  fragColor = Lighting(DecodeColor(vColor), vPosition, vNormal);\n"
+		"  fragColor.rgb *= Shadow(vWorld);\n"
 		"}\n";
 
 	//! the textured triangles: the modes of the legacy renderer, GL_MODULATE (the lit color times the texel) or
@@ -166,6 +198,7 @@ namespace
 		"  vec4 c = DecodeColor(vColor);\n"
 		"  if (mode == 2.0) { fragColor = t; }\n"
 		"  else { fragColor = Lighting(c, vPosition, vNormal) * t; }\n"
+		"  fragColor.rgb *= Shadow(vWorld);\n"
 		"}\n";
 
 	const char* lineVertexGLSL =
@@ -383,10 +416,22 @@ void ModernBackend::Initialize(Index)
 	sg_setup(&desc);
 	if (!sg_isvalid()) { SysError("ModernBackend::Initialize: sg_setup failed; " + ModernGL::SokolLogSummary()); }
 	MakeShaders();
-	MakePipelines(framePipelines, false);
-	MakePipelines(idPipelines, true);
+	MakePipelines(framePipelines, 0);
+	MakePipelines(idPipelines, 1);
+	MakePipelines(shadowPipelines, 2);
 	MakeSphereMeshes();
 	MakeFontAtlas();
+	{
+		sg_sampler_desc desc{};
+		desc.min_filter = SG_FILTER_LINEAR; //the comparison of the 2x2 texels around the sample, bilinear (hardware PCF)
+		desc.mag_filter = SG_FILTER_LINEAR;
+		desc.wrap_u = SG_WRAP_CLAMP_TO_EDGE;
+		desc.wrap_v = SG_WRAP_CLAMP_TO_EDGE;
+		desc.compare = SG_COMPAREFUNC_LESS_EQUAL;
+		desc.label = "shadow-sampler";
+		shadowSampler = sg_make_sampler(&desc);
+	}
+	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { EnsureShadowMap(lightID, 16); } //bound by every draw of the frame, used by a light with a shadow
 	InstanceData identity{};
 	identity.r0[0] = identity.r1[1] = identity.r2[2] = 1.f;
 	identity.n0[0] = identity.n1[1] = identity.n2[2] = 1.f;
@@ -407,18 +452,22 @@ void ModernBackend::Shutdown()
 	for (Index i = 0; i < maxSphereResolutions; i++) { sg_destroy_buffer(sphereMeshes[i]); sphereMeshes[i] = sg_buffer{}; }
 	ReleaseTextures();
 	ReleaseIdTarget();
-	sg_destroy_view(fontView); sg_destroy_image(fontImage); sg_destroy_sampler(fontSampler);
-	fontView = sg_view{}; fontImage = sg_image{}; fontSampler = sg_sampler{};
+	ReleaseShadowMaps();
+	ReleaseImageTarget();
+	sg_destroy_view(fontView); sg_destroy_image(fontImage); sg_destroy_sampler(fontSampler); sg_destroy_sampler(shadowSampler);
+	fontView = sg_view{}; fontImage = sg_image{}; fontSampler = sg_sampler{}; shadowSampler = sg_sampler{};
 	instanceStream.Release(); triangleStream.Release(); texturedStream.Release(); lineStream.Release();
 	textStream.Release(); backgroundStream.Release(); overlayStream.Release();
 	sg_destroy_buffer(identityInstance);
-	for (PipelineSet* set : { &framePipelines, &idPipelines })
+	for (PipelineSet* set : { &framePipelines, &idPipelines, &shadowPipelines })
 	{
-		sg_destroy_pipeline(set->mesh); sg_destroy_pipeline(set->textured); sg_destroy_pipeline(set->line); sg_destroy_pipeline(set->text);
+		sg_destroy_pipeline(set->mesh); sg_destroy_pipeline(set->textured);
+		if (set->line.id) { sg_destroy_pipeline(set->line); }
+		if (set->text.id) { sg_destroy_pipeline(set->text); }
 		*set = PipelineSet{};
 	}
 	sg_destroy_pipeline(backgroundPipeline); sg_destroy_pipeline(overlayPipeline); sg_destroy_pipeline(overlayLinePipeline);
-	for (sg_shader* shader : { &meshShader, &texturedShader, &lineShader, &textShader, &backgroundShader, &overlayShader, &meshIdShader, &lineIdShader, &textIdShader })
+	for (sg_shader* shader : { &meshShader, &texturedShader, &lineShader, &textShader, &backgroundShader, &overlayShader, &meshIdShader, &lineIdShader, &textIdShader, &meshShadowShader })
 	{
 		sg_destroy_shader(*shader);
 		*shader = sg_shader{};
@@ -434,8 +483,9 @@ void ModernBackend::MakeShaders()
 {
 	const STDstring version = "#version 410\n";
 	STDstring meshVertex = version + vertexUniformsGLSL + InstanceAttributesGLSL(5) + meshVertexGLSL;
-	STDstring meshFragment = version + fragmentCommonGLSL + meshFragmentGLSL;
-	STDstring texturedFragment = version + fragmentCommonGLSL + texturedFragmentGLSL;
+	STDstring meshFragment = version + fragmentCommonGLSL + shadowGLSL + meshFragmentGLSL;
+	STDstring texturedFragment = version + fragmentCommonGLSL + shadowGLSL + texturedFragmentGLSL;
+	STDstring shadowFragment = version + fragmentCommonGLSL + shadowFragmentGLSL;
 	STDstring lineVertex = version + vertexUniformsGLSL + InstanceAttributesGLSL(3) + lineVertexGLSL;
 	STDstring lineFragment = version + fragmentCommonGLSL + lineFragmentGLSL;
 	STDstring textVertex = version + vertexUniformsGLSL + textVertexGLSL;
@@ -474,8 +524,27 @@ void ModernBackend::MakeShaders()
 		desc.uniform_blocks[1].glsl_uniforms[7] = { SG_UNIFORMTYPE_FLOAT4, 0, "options" };
 		desc.uniform_blocks[1].glsl_uniforms[8] = { SG_UNIFORMTYPE_FLOAT4, 0, "clipPlane" };
 		desc.uniform_blocks[1].glsl_uniforms[9] = { SG_UNIFORMTYPE_FLOAT4, 7, "contourColors" };
+		desc.uniform_blocks[1].glsl_uniforms[10] = { SG_UNIFORMTYPE_MAT4, MAX_LIGHTS_GLFW, "lightMatrix" };
+		desc.uniform_blocks[1].glsl_uniforms[11] = { SG_UNIFORMTYPE_FLOAT4, MAX_LIGHTS_GLFW, "shadowParams" };
 		desc.label = label;
 		return desc;
+	};
+	//the shadow maps at the view slots 1-4 with the comparison sampler at slot 1 (slot 0 is the scene texture)
+	auto WithShadowMaps = [](sg_shader_desc& desc)
+	{
+		const char* names[MAX_LIGHTS_GLFW] = { "shadowMap0", "shadowMap1", "shadowMap2", "shadowMap3" };
+		desc.samplers[1].stage = SG_SHADERSTAGE_FRAGMENT;
+		desc.samplers[1].sampler_type = SG_SAMPLERTYPE_COMPARISON;
+		for (int i = 0; i < MAX_LIGHTS_GLFW; i++)
+		{
+			desc.views[1 + i].texture.stage = SG_SHADERSTAGE_FRAGMENT;
+			desc.views[1 + i].texture.image_type = SG_IMAGETYPE_2D;
+			desc.views[1 + i].texture.sample_type = SG_IMAGESAMPLETYPE_DEPTH;
+			desc.texture_sampler_pairs[1 + i].stage = SG_SHADERSTAGE_FRAGMENT;
+			desc.texture_sampler_pairs[1 + i].view_slot = 1 + i;
+			desc.texture_sampler_pairs[1 + i].sampler_slot = 1;
+			desc.texture_sampler_pairs[1 + i].glsl_name = names[i];
+		}
 	};
 	auto WithTexture = [](sg_shader_desc& desc, const char* glslName)
 	{
@@ -491,12 +560,18 @@ void ModernBackend::MakeShaders()
 	};
 	{
 		sg_shader_desc desc = SceneShaderDesc(meshVertex, meshFragment, 13, "mesh-shader");
+		WithShadowMaps(desc);
 		meshShader = sg_make_shader(&desc);
 	}
 	{
 		sg_shader_desc desc = SceneShaderDesc(meshVertex, texturedFragment, 13, "textured-shader");
 		WithTexture(desc, "sceneTexture");
+		WithShadowMaps(desc);
 		texturedShader = sg_make_shader(&desc);
+	}
+	{
+		sg_shader_desc desc = SceneShaderDesc(meshVertex, shadowFragment, 13, "mesh-shadow-shader");
+		meshShadowShader = sg_make_shader(&desc);
 	}
 	{
 		sg_shader_desc desc = SceneShaderDesc(lineVertex, lineFragment, 11, "line-shader");
@@ -541,13 +616,26 @@ void ModernBackend::MakeShaders()
 	}
 }
 
-void ModernBackend::MakePipelines(PipelineSet& set, bool forIdPass)
+void ModernBackend::MakePipelines(PipelineSet& set, int mode)
 {
-	//the target: the swapchain with blending, or the ID target without
-	auto Target = [this, forIdPass](sg_pipeline_desc& desc)
+	const bool forIdPass = mode == 1;
+	const bool forShadowPass = mode == 2;
+	//the target: the swapchain with blending, the ID target without, or the depth of a shadow map alone
+	auto Target = [this, forIdPass, forShadowPass](sg_pipeline_desc& desc)
 	{
 		desc.depth.compare = SG_COMPAREFUNC_LESS_EQUAL;
 		desc.depth.write_enabled = true;
+		desc.sample_count = (forIdPass || forShadowPass) ? 1 : sampleCount;
+		desc.cull_mode = SG_CULLMODE_NONE;
+		desc.face_winding = SG_FACEWINDING_CCW;
+		if (forShadowPass)
+		{
+			desc.depth.pixel_format = SG_PIXELFORMAT_DEPTH;
+			desc.color_count = 0; //depth only
+			desc.depth.bias = 2.f; //against the acne of a face shadowing itself
+			desc.depth.bias_slope_scale = 3.f;
+			return;
+		}
 		desc.depth.pixel_format = SG_PIXELFORMAT_DEPTH_STENCIL;
 		desc.color_count = 1;
 		desc.colors[0].pixel_format = forIdPass ? SG_PIXELFORMAT_RGBA32UI : SG_PIXELFORMAT_RGBA8;
@@ -556,9 +644,6 @@ void ModernBackend::MakePipelines(PipelineSet& set, bool forIdPass)
 		desc.colors[0].blend.dst_factor_rgb = SG_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
 		desc.colors[0].blend.src_factor_alpha = SG_BLENDFACTOR_ONE;
 		desc.colors[0].blend.dst_factor_alpha = SG_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
-		desc.sample_count = forIdPass ? 1 : sampleCount;
-		desc.cull_mode = SG_CULLMODE_NONE;
-		desc.face_winding = SG_FACEWINDING_CCW;
 	};
 	//the instance attributes in buffer 1, from attribute instanceBase on
 	auto Instanced = [](sg_pipeline_desc& desc, int instanceBase)
@@ -569,8 +654,8 @@ void ModernBackend::MakePipelines(PipelineSet& set, bool forIdPass)
 	};
 	{
 		sg_pipeline_desc desc{};
-		desc.shader = forIdPass ? meshIdShader : meshShader;
-		desc.label = forIdPass ? "mesh-id-pipeline" : "mesh-pipeline";
+		desc.shader = forShadowPass ? meshShadowShader : (forIdPass ? meshIdShader : meshShader);
+		desc.label = forShadowPass ? "mesh-shadow-pipeline" : (forIdPass ? "mesh-id-pipeline" : "mesh-pipeline");
 		Target(desc);
 		desc.layout.buffers[0].stride = sizeof(MeshVertex);
 		desc.layout.attrs[0] = { 0, 0, SG_VERTEXFORMAT_FLOAT3 };
@@ -579,14 +664,17 @@ void ModernBackend::MakePipelines(PipelineSet& set, bool forIdPass)
 		desc.layout.attrs[3] = { 0, 0, SG_VERTEXFORMAT_FLOAT2 }; //unused by the shader, bound to the position
 		desc.layout.attrs[4] = { 0, 40, SG_VERTEXFORMAT_FLOAT2 };
 		Instanced(desc, 5);
-		desc.depth.bias = 1.f; //the faces behind their edges and lines, as glPolygonOffset of the legacy renderer
-		desc.depth.bias_slope_scale = 1.f;
+		if (!forShadowPass)
+		{
+			desc.depth.bias = 1.f; //the faces behind their edges and lines, as glPolygonOffset of the legacy renderer
+			desc.depth.bias_slope_scale = 1.f;
+		}
 		set.mesh = sg_make_pipeline(&desc);
 	}
 	{
 		sg_pipeline_desc desc{};
-		desc.shader = forIdPass ? meshIdShader : texturedShader;
-		desc.label = forIdPass ? "textured-id-pipeline" : "textured-pipeline";
+		desc.shader = forShadowPass ? meshShadowShader : (forIdPass ? meshIdShader : texturedShader);
+		desc.label = forShadowPass ? "textured-shadow-pipeline" : (forIdPass ? "textured-id-pipeline" : "textured-pipeline");
 		Target(desc);
 		desc.layout.buffers[0].stride = sizeof(TexturedVertex);
 		desc.layout.attrs[0] = { 0, 0, SG_VERTEXFORMAT_FLOAT3 };
@@ -595,10 +683,14 @@ void ModernBackend::MakePipelines(PipelineSet& set, bool forIdPass)
 		desc.layout.attrs[3] = { 0, 40, SG_VERTEXFORMAT_FLOAT2 };
 		desc.layout.attrs[4] = { 0, 48, SG_VERTEXFORMAT_FLOAT2 };
 		Instanced(desc, 5);
-		desc.depth.bias = 1.f;
-		desc.depth.bias_slope_scale = 1.f;
+		if (!forShadowPass)
+		{
+			desc.depth.bias = 1.f;
+			desc.depth.bias_slope_scale = 1.f;
+		}
 		set.textured = sg_make_pipeline(&desc);
 	}
+	if (forShadowPass) { return; } //no lines or texts in a shadow map
 	{
 		sg_pipeline_desc desc{};
 		desc.shader = forIdPass ? lineIdShader : lineShader;
@@ -769,6 +861,125 @@ void ModernBackend::ReleaseIdTarget()
 	if (idTarget.color.id) { sg_destroy_image(idTarget.color); }
 	if (idTarget.depth.id) { sg_destroy_image(idTarget.depth); }
 	idTarget = IdTarget{};
+}
+
+void ModernBackend::EnsureShadowMap(Index lightID, int size)
+{
+	ShadowMap& map = shadowMaps[lightID];
+	if (map.size == size && map.image.id != 0) { return; }
+	if (map.attachmentView.id) { sg_destroy_view(map.attachmentView); }
+	if (map.textureView.id) { sg_destroy_view(map.textureView); }
+	if (map.image.id) { sg_destroy_image(map.image); }
+	map = ShadowMap{};
+	sg_image_desc imageDesc{};
+	imageDesc.usage.depth_stencil_attachment = true;
+	imageDesc.width = size;
+	imageDesc.height = size;
+	imageDesc.pixel_format = SG_PIXELFORMAT_DEPTH;
+	imageDesc.sample_count = 1;
+	imageDesc.label = "shadow-map";
+	map.image = sg_make_image(&imageDesc);
+	sg_view_desc attachmentDesc{};
+	attachmentDesc.depth_stencil_attachment.image = map.image;
+	map.attachmentView = sg_make_view(&attachmentDesc);
+	sg_view_desc textureDesc{};
+	textureDesc.texture.image = map.image;
+	map.textureView = sg_make_view(&textureDesc);
+	map.size = size;
+}
+
+void ModernBackend::ReleaseShadowMaps()
+{
+	for (ShadowMap& map : shadowMaps)
+	{
+		if (map.attachmentView.id) { sg_destroy_view(map.attachmentView); }
+		if (map.textureView.id) { sg_destroy_view(map.textureView); }
+		if (map.image.id) { sg_destroy_image(map.image); }
+		map = ShadowMap{};
+	}
+}
+
+void ModernBackend::EnsureImageTarget(int width, int height)
+{
+	if (imageTarget.width == width && imageTarget.height == height && imageTarget.color.id != 0) { return; }
+	ReleaseImageTarget();
+	sg_image_desc colorDesc{};
+	colorDesc.usage.color_attachment = true;
+	colorDesc.width = width;
+	colorDesc.height = height;
+	colorDesc.pixel_format = SG_PIXELFORMAT_RGBA8;
+	colorDesc.sample_count = sampleCount;
+	colorDesc.label = "image-color";
+	imageTarget.color = sg_make_image(&colorDesc);
+	sg_view_desc colorView{};
+	colorView.color_attachment.image = imageTarget.color;
+	imageTarget.colorView = sg_make_view(&colorView);
+	if (sampleCount > 1) //the multisampled color is resolved into a plain image, which is read back
+	{
+		sg_image_desc resolveDesc = colorDesc;
+		resolveDesc.usage = sg_image_usage{};
+		resolveDesc.usage.resolve_attachment = true;
+		resolveDesc.sample_count = 1;
+		resolveDesc.label = "image-resolve";
+		imageTarget.resolve = sg_make_image(&resolveDesc);
+		sg_view_desc resolveView{};
+		resolveView.resolve_attachment.image = imageTarget.resolve;
+		imageTarget.resolveView = sg_make_view(&resolveView);
+	}
+	sg_image_desc depthDesc{};
+	depthDesc.usage.depth_stencil_attachment = true;
+	depthDesc.width = width;
+	depthDesc.height = height;
+	depthDesc.pixel_format = SG_PIXELFORMAT_DEPTH_STENCIL;
+	depthDesc.sample_count = sampleCount;
+	depthDesc.label = "image-depth";
+	imageTarget.depth = sg_make_image(&depthDesc);
+	sg_view_desc depthView{};
+	depthView.depth_stencil_attachment.image = imageTarget.depth;
+	imageTarget.depthView = sg_make_view(&depthView);
+	imageTarget.width = width;
+	imageTarget.height = height;
+}
+
+void ModernBackend::ReleaseImageTarget()
+{
+	for (sg_view* view : { &imageTarget.colorView, &imageTarget.resolveView, &imageTarget.depthView }) { if (view->id) { sg_destroy_view(*view); } }
+	for (sg_image* image : { &imageTarget.color, &imageTarget.resolve, &imageTarget.depth }) { if (image->id) { sg_destroy_image(*image); } }
+	imageTarget = ImageTarget{};
+}
+
+sg_pass ModernBackend::FramePass(int width, int height, bool clear)
+{
+	sg_pass pass{};
+	const sg_load_action load = clear ? SG_LOADACTION_CLEAR : SG_LOADACTION_LOAD;
+	const Float4& bg = visSettings->general.backgroundColor;
+	pass.action.colors[0].load_action = load;
+	pass.action.colors[0].clear_value = { bg[0], bg[1], bg[2], bg[3] };
+	pass.action.depth.load_action = load;
+	pass.action.depth.clear_value = 1.f;
+	pass.action.stencil.load_action = load;
+	if (imageTarget.active)
+	{
+		pass.attachments.colors[0] = imageTarget.colorView;
+		pass.attachments.resolves[0] = imageTarget.resolveView;
+		pass.attachments.depth_stencil = imageTarget.depthView;
+		pass.label = "image-pass";
+		return pass;
+	}
+	pass.swapchain.width = width;
+	pass.swapchain.height = height;
+	pass.swapchain.sample_count = sampleCount;
+	pass.swapchain.color_format = SG_PIXELFORMAT_RGBA8;
+	pass.swapchain.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
+	pass.swapchain.gl.framebuffer = 0;
+	return pass;
+}
+
+void ModernBackend::BindShadowMaps(sg_bindings& bindings) const
+{
+	if (pipelines != &framePipelines) { return; } //the ID and shadow shaders have no shadow maps
+	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { bindings.views[1 + lightID] = shadowMaps[lightID].textureView; }
+	bindings.samplers[1] = shadowSampler;
 }
 
 const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instance)
@@ -994,6 +1205,7 @@ void ModernBackend::SetLights(Index viewID, const float* modelView)
 	u.colorOverride[3] = -1.f;
 	for (Index k = 0; k < 4; k++) { u.options[k] = -1.f; u.clipPlane[k] = 0.f; }
 	u.options[2] = 0.f;
+	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { for (Index k = 0; k < 4; k++) { u.shadowParams[lightID][k] = 0.f; } } //no shadow until RenderShadowMaps
 	const VSettingsContourAdvanced& contour = visSettings->contour.advanced;
 	SetFloat4(u.contourColors[0], contour.contourColor0);
 	SetFloat4(u.contourColors[1], contour.contourColor1);
@@ -1277,6 +1489,7 @@ void ModernBackend::DrawInstances(const GpuMesh& mesh, bool edges, const std::ve
 	bindings.vertex_buffer_offsets[0] = edges ? mesh.edgeOffset : 0;
 	bindings.vertex_buffers[1] = instanceStream.buffer;
 	bindings.vertex_buffer_offsets[1] = offset;
+	if (!edges) { BindShadowMaps(bindings); }
 	sg_apply_bindings(&bindings);
 	sg_draw(0, vertices, (int)instances.size());
 }
@@ -1293,6 +1506,7 @@ void ModernBackend::DrawTriangleScratch()
 	bindings.vertex_buffers[0] = triangleStream.buffer;
 	bindings.vertex_buffer_offsets[0] = offset;
 	bindings.vertex_buffers[1] = identityInstance;
+	BindShadowMaps(bindings);
 	sg_apply_bindings(&bindings);
 	sg_draw(0, (int)triangleScratch.size(), 1);
 	triangleScratch.clear();
@@ -1314,10 +1528,11 @@ void ModernBackend::DrawTexturedScratch()
 		bindings.vertex_buffers[0] = texturedStream.buffer;
 		bindings.vertex_buffer_offsets[0] = offset;
 		bindings.vertex_buffers[1] = identityInstance;
-		if (!idPass) //the ID shader has no texture
+		if (pipelines == &framePipelines) //the ID and shadow shaders have no texture
 		{
 			bindings.views[0] = gpuTexture.view;
 			bindings.samplers[0] = gpuTexture.sampler;
+			BindShadowMaps(bindings);
 		}
 		sg_apply_bindings(&bindings);
 		sg_draw(range.firstVertex, range.vertices, 1);
@@ -1399,13 +1614,18 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 	//the 6-node triangles and quadratic lines are drawn as their split, made with the build or again if the settings changed
 	EXUvis::SplitCurvedIfChanged(*data, *visSettings, showFaceEdges, showMeshEdges);
 
+	//the texts before the faces of a transparent scene, so that they show through, as the legacy renderer draws them
+	if (settingsView.scene.facesTransparent && !shadowPass) { DrawSystemTexts(viewID, data); }
+
 	//the faces: the instances of every mesh, the spheres as instances of the sphere meshes, the triangles of the frame
 	if (showFaces || showMeshFaces)
 	{
+		//the depth sorting draws the instances as their triangles, sorted with the triangles of the frame
+		const bool depthSorting = visSettings->openGL.advanced.depthSorting && !shadowPass && !idPass;
 		fragmentUniforms.options[0] = settingsView.scene.facesTransparent ? visSettings->openGL.faceTransparencyGlobal : -1.f;
 		sg_apply_pipeline(pipelines->mesh);
 		ApplyUniforms();
-		if (showFaces)
+		if (showFaces && !depthSorting)
 		{
 			//the instances grouped by mesh, in the order of the first instance of each mesh: one draw per mesh
 			fillEdges = false;
@@ -1415,6 +1635,14 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 				const GpuMesh& gpuMesh = GpuMeshOf(*group.first);
 				DrawInstances(gpuMesh, false, group.instances);
 			}
+		}
+		if (showFaces && depthSorting && !data->glInstances.empty())
+		{
+			EXUvis::FlattenInstancesIfNeeded(*data);
+			AppendTriangles(data->instanceTriangles, showFaces, showMeshFaces);
+		}
+		if (showFaces)
+		{
 			//the spheres with faces, by resolution
 			for (Index resolution = 0; resolution < maxSphereResolutions; resolution++)
 			{
@@ -1437,7 +1665,7 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 		//the triangles of the frame
 		AppendTriangles(data->glTriangles, showFaces, showMeshFaces);
 		AppendTriangles(data->triangles6Split, showFaces, showMeshFaces);
-		const bool useTextures = visSettings->openGL.showTextures;
+		const bool useTextures = visSettings->openGL.showTextures && !shadowPass; //a shadow map needs the depth alone
 		for (const GLTexturedTriangle& trig : data->glTexturedTriangles)
 		{
 			if (!(trig.isFiniteElement ? showMeshFaces : showFaces)) { continue; }
@@ -1470,10 +1698,12 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 			}
 			texturedRanges.back().vertices += 3;
 		}
+		if (depthSorting) { SortTriangleScratch(); }
 		DrawTriangleScratch();
 		DrawTexturedScratch();
 		fragmentUniforms.options[0] = -1.f; //the lines and edges keep their alpha
 	}
+	if (shadowPass) { return; } //no lines, edges or texts in a shadow map
 
 	//the lines: the spheres drawn as points, the circles, the lines and the split quadratic lines
 	for (const GLSphere& sphere : data->glSpheres)
@@ -1549,7 +1779,36 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 		DrawLineScratch(nullptr);
 	}
 
-	DrawSystemTexts(viewID, data);
+	if (!settingsView.scene.facesTransparent) { DrawSystemTexts(viewID, data); }
+}
+
+//! as LegacyGLBackend::ComputeSortedTriangleDepthIndices: the depth of a triangle is the mean of its points in the
+//! eye frame; the farthest first, so that the transparent faces blend in the order of their depth
+void ModernBackend::SortTriangleScratch()
+{
+	const size_t n = triangleScratch.size() / 3;
+	if (n < 2) { return; }
+	const float* m = vertexUniforms.modelView;
+	depthScratch.resize(n);
+	orderScratch.resize(n);
+	for (size_t t = 0; t < n; t++)
+	{
+		float depth = 0.f;
+		for (size_t i = 0; i < 3; i++)
+		{
+			const float* p = triangleScratch[3 * t + i].position;
+			depth += m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14];
+		}
+		depthScratch[t] = depth;
+		orderScratch[t] = (Index)t;
+	}
+	std::sort(orderScratch.begin(), orderScratch.end(), [this](Index a, Index b) { return depthScratch[a] < depthScratch[b]; }); //the most negative eye z is the farthest
+	std::vector<MeshVertex> sorted(triangleScratch.size());
+	for (size_t t = 0; t < n; t++)
+	{
+		for (size_t i = 0; i < 3; i++) { sorted[3 * t + i] = triangleScratch[3 * orderScratch[t] + i]; }
+	}
+	triangleScratch.swap(sorted);
 }
 
 //! the texts of a system as LegacyGLBackend::RenderGraphicsDataText draws them: facing the viewer at the point of
@@ -1586,7 +1845,7 @@ void ModernBackend::DrawScene(Index viewID)
 	SetClipping(viewID);
 	GraphicsDataListReadGuard readGuard(graphicsDataList);
 	//the sensor traces, as the legacy renderer draws them before the scene
-	if (visSettings->sensors.traces.showPositionTrace || visSettings->sensors.traces.showVectors || visSettings->sensors.traces.showTriads)
+	if (!shadowPass && (visSettings->sensors.traces.showPositionTrace || visSettings->sensors.traces.showVectors || visSettings->sensors.traces.showTriads))
 	{
 		OverlayBuilder::SensorTraceLines(basicVisualizationSystemContainer, *visSettings, traceLines, viewID);
 		AppendLines(traceLines);
@@ -1665,6 +1924,7 @@ void ModernBackend::DrawStaticOverlay(Index viewID, int width, int height, float
 	u.materialSpecular[3] = 32.f;
 	u.flags[1] = 1.f; //two-sided
 	u.flags[2] = 1.f; //local viewer
+	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { u.shadowParams[lightID][1] = 0.f; } //no shadow on the overlay
 	const bool lighting = visSettings->openGL.advanced.enableLighting;
 	for (int group = 0; group < 3; group++) //the unshaded ones in front, the shaded arrows in front, the shaded ones at their depth
 	{
@@ -1697,13 +1957,127 @@ void ModernBackend::PrepareContextState(bool smoothLines)
 	if (smoothLines) { glEnable(GL_LINE_SMOOTH); } else { glDisable(GL_LINE_SMOOTH); }
 }
 
-//! the frame of a view: one sokol pass with the scene and the static overlay; the pixel overlays are drawn by the
-//! service through DrawOverlay after this call
-void ModernBackend::RenderView(Index viewID, int width, int height)
+//! the shadow maps: for every enabled light with light*.shadow > 0 the depth of the faces of the scene from the
+//! light - a directional light looks along its direction with an orthographic box around the center of the view,
+//! a positional light from its position with a frustum around that center; the box and the frustum cover a sphere
+//! of twice the scene size around the center, what lies outside casts no shadow. The lights as
+//! LegacyGLBackend::DrawTrianglesWithShadow takes them: the position in the frame of the camera (useCameraFrame)
+//! turned back into the model with the model view
+void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
+{
+	FragmentUniforms& u = fragmentUniforms;
+	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
+	if (!settingsView.scene.showFaces && !settingsView.scene.showMeshFaces) { return; }
+	RenderState* state = renderViews.State(viewID);
+	const float maxSize = state->maxSceneSize;
+	const float radius = EXUstd::Maximum(1e-6f, 2.f * maxSize);
+	//the center of the view in the model: the point at the origin of the eye frame
+	float center[3];
+	for (Index i = 0; i < 3; i++) { center[i] = -(modelView[i * 4] * modelView[12] + modelView[i * 4 + 1] * modelView[13] + modelView[i * 4 + 2] * modelView[14]); }
+	const int size = EXUstd::Clamp((int)visSettings->openGL.advanced.shadowMapResolution, 256, 8192);
+
+	float cameraProjection[16], cameraModelView[16];
+	for (int i = 0; i < 16; i++) { cameraProjection[i] = vertexUniforms.projection[i]; cameraModelView[i] = vertexUniforms.modelView[i]; }
+	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
+	{
+		const VSettingsLight& light = GetSettingsLight(lightID, *visSettings);
+		const float shadow = EXUstd::Clamp(light.shadow, 0.f, 1.f);
+		if (!light.enable || shadow == 0.f) { continue; }
+		//the light in the model
+		float position[4] = { light.position[0], light.position[1], light.position[2], light.position[3] };
+		if (light.useCameraFrame)
+		{
+			float p[3] = { position[0], position[1], position[2] };
+			if (position[3] != 0.f) { for (Index i = 0; i < 3; i++) { p[i] -= position[3] * modelView[12 + i]; } }
+			for (Index i = 0; i < 3; i++) { position[i] = modelView[i * 4] * p[0] + modelView[i * 4 + 1] * p[1] + modelView[i * 4 + 2] * p[2]; }
+		}
+		//the frame of the light: forward towards the center, up and right from it
+		float forward[3], eye[3];
+		bool directional = position[3] == 0.f;
+		if (directional)
+		{
+			float norm = sqrtf(position[0] * position[0] + position[1] * position[1] + position[2] * position[2]);
+			if (norm == 0.f) { continue; }
+			for (Index i = 0; i < 3; i++) { forward[i] = -position[i] / norm; eye[i] = center[i] - 2.f * radius * forward[i]; }
+		}
+		else
+		{
+			for (Index i = 0; i < 3; i++) { eye[i] = position[i] / position[3]; forward[i] = center[i] - eye[i]; }
+			float distance = sqrtf(forward[0] * forward[0] + forward[1] * forward[1] + forward[2] * forward[2]);
+			if (distance < 1e-6f * radius) { continue; } //the light at the center sees nothing
+			for (Index i = 0; i < 3; i++) { forward[i] /= distance; }
+		}
+		float up[3] = { 0.f, 0.f, 1.f };
+		if (fabs(forward[2]) > 0.9f) { up[0] = 0.f; up[1] = 1.f; up[2] = 0.f; }
+		float right[3] = { forward[1] * up[2] - forward[2] * up[1], forward[2] * up[0] - forward[0] * up[2], forward[0] * up[1] - forward[1] * up[0] };
+		float rightNorm = sqrtf(right[0] * right[0] + right[1] * right[1] + right[2] * right[2]);
+		for (Index i = 0; i < 3; i++) { right[i] /= rightNorm; }
+		up[0] = right[1] * forward[2] - right[2] * forward[1];
+		up[1] = right[2] * forward[0] - right[0] * forward[2];
+		up[2] = right[0] * forward[1] - right[1] * forward[0];
+		float view[16];
+		Identity(view);
+		for (Index i = 0; i < 3; i++) { view[i * 4] = right[i]; view[i * 4 + 1] = up[i]; view[i * 4 + 2] = -forward[i]; }
+		view[12] = -(right[0] * eye[0] + right[1] * eye[1] + right[2] * eye[2]);
+		view[13] = -(up[0] * eye[0] + up[1] * eye[1] + up[2] * eye[2]);
+		view[14] = (forward[0] * eye[0] + forward[1] * eye[1] + forward[2] * eye[2]);
+		float projection[16];
+		if (directional) { Ortho(-radius, radius, -radius, radius, 0.f, 4.f * radius, projection); }
+		else
+		{
+			const float distance = sqrtf((center[0] - eye[0]) * (center[0] - eye[0]) + (center[1] - eye[1]) * (center[1] - eye[1]) + (center[2] - eye[2]) * (center[2] - eye[2]));
+			float zNear, zFar, halfSize;
+			if (distance > 1.1f * radius) //the frustum around the sphere of the scene
+			{
+				zNear = distance - radius;
+				zFar = distance + radius;
+				halfSize = zNear * radius / sqrtf(distance * distance - radius * radius);
+			}
+			else //the light inside the scene: a wide frustum, what lies behind the light casts no shadow
+			{
+				zNear = 0.01f * radius;
+				zFar = distance + radius;
+				halfSize = zNear * 5.f;
+			}
+			Frustum(-halfSize, halfSize, -halfSize, halfSize, zNear, zFar, projection);
+		}
+		//the matrix of the fragment shader: world to the texture coordinates and the depth of the map
+		float lightMatrix[16], bias[16];
+		Identity(bias);
+		bias[0] = bias[5] = bias[10] = 0.5f;
+		bias[12] = bias[13] = bias[14] = 0.5f;
+		Multiply(projection, view, lightMatrix);
+		Multiply(bias, lightMatrix, u.lightMatrix[lightID]);
+		u.shadowParams[lightID][0] = shadow;
+		u.shadowParams[lightID][1] = 1.f;
+		u.shadowParams[lightID][2] = 1.f / (float)size;
+		u.shadowParams[lightID][3] = 0.0015f;
+
+		//the depth of the faces from the light
+		EnsureShadowMap(lightID, size);
+		for (int i = 0; i < 16; i++) { vertexUniforms.projection[i] = projection[i]; vertexUniforms.modelView[i] = view[i]; }
+		pipelines = &shadowPipelines;
+		shadowPass = true;
+		sg_pass pass{};
+		pass.action.depth.load_action = SG_LOADACTION_CLEAR;
+		pass.action.depth.clear_value = 1.f;
+		pass.attachments.depth_stencil = shadowMaps[lightID].attachmentView;
+		pass.label = "shadow-pass";
+		sg_begin_pass(&pass);
+		DrawScene(viewID);
+		sg_end_pass();
+		shadowPass = false;
+		pipelines = &framePipelines;
+	}
+	for (int i = 0; i < 16; i++) { vertexUniforms.projection[i] = cameraProjection[i]; vertexUniforms.modelView[i] = cameraModelView[i]; }
+}
+
+//! the frame of a view: the shadow maps, then one sokol pass with the background, the scene and the static
+//! overlay, on the swapchain or on the image target; the pixel overlays are drawn by the service through
+//! DrawOverlay after this call
+void ModernBackend::RenderFrame(Index viewID, int width, int height)
 {
 	RenderState* state = renderViews.State(viewID);
-	state->currentWindowSize[0] = width;
-	state->currentWindowSize[1] = height;
 	const float ratio = width / (float)height;
 	const float zoom = state->zoom;
 
@@ -1717,6 +2091,7 @@ void ModernBackend::RenderView(Index viewID, int width, int height)
 	SetLights(viewID, vertexUniforms.modelView);
 	pipelines = &framePipelines;
 	idPass = false;
+	shadowPass = false;
 
 	//the state of the legacy renderer before the pass; the line width of the GL backend is that of the context, which
 	//sokol does not set (a width in pixels needs lines drawn as quads, for the D3D11 and Metal backends)
@@ -1726,19 +2101,8 @@ void ModernBackend::RenderView(Index viewID, int width, int height)
 
 	ModernGL::BeginSokolPass();
 	instanceStream.written = triangleStream.written = texturedStream.written = lineStream.written = textStream.written = backgroundStream.written = 0;
-	sg_pass pass{};
-	const Float4& bg = visSettings->general.backgroundColor;
-	pass.action.colors[0].load_action = SG_LOADACTION_CLEAR;
-	pass.action.colors[0].clear_value = { bg[0], bg[1], bg[2], bg[3] };
-	pass.action.depth.load_action = SG_LOADACTION_CLEAR;
-	pass.action.depth.clear_value = 1.f;
-	pass.action.stencil.load_action = SG_LOADACTION_CLEAR;
-	pass.swapchain.width = width;
-	pass.swapchain.height = height;
-	pass.swapchain.sample_count = sampleCount;
-	pass.swapchain.color_format = SG_PIXELFORMAT_RGBA8;
-	pass.swapchain.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
-	pass.swapchain.gl.framebuffer = 0;
+	RenderShadowMaps(viewID, vertexUniforms.modelView);
+	sg_pass pass = FramePass(width, height, true);
 	sg_begin_pass(&pass);
 	DrawBackground();
 	DrawScene(viewID);
@@ -1753,6 +2117,52 @@ void ModernBackend::RenderView(Index viewID, int width, int height)
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glDepthMask(GL_TRUE);
 	glFrontFace(GL_CCW);
+}
+
+void ModernBackend::RenderView(Index viewID, int width, int height)
+{
+	RenderState* state = renderViews.State(viewID);
+	state->currentWindowSize[0] = width;
+	state->currentWindowSize[1] = height;
+	imageTarget.active = false;
+	RenderFrame(viewID, width, height);
+}
+
+//! an image of a view at any size: the frame into the image target, which the overlays drawn until EndImage join
+bool ModernBackend::BeginImage(Index viewID, int width, int height)
+{
+	if (!initialized || width <= 0 || height <= 0 || !renderViews.IsValidWindow(viewID)) { return false; }
+	service.MakeContextCurrent(viewID);
+	EnsureImageTarget(width, height);
+	imageTarget.active = true;
+	RenderFrame(viewID, width, height);
+	return true;
+}
+
+//! the pixels of the image target read back through a framebuffer object of the context from the resolved image
+//! (sokol has no read-back), RGB with the rows from the bottom
+bool ModernBackend::EndImage(ResizableArray<uint8_t>& rgb)
+{
+	if (!imageTarget.active) { return false; }
+	imageTarget.active = false;
+	const int width = imageTarget.width, height = imageTarget.height;
+	rgb.SetNumberOfItems(width * height * 3);
+	const sg_image source = sampleCount > 1 ? imageTarget.resolve : imageTarget.color;
+	ModernGL::BeginSokolPass();
+	sg_gl_image_info info = sg_gl_query_image_info(source);
+	ModernGL::Functions& gl = ModernGL::GL();
+	GLuint framebuffer = 0;
+	gl.GenFramebuffers(1, &framebuffer);
+	gl.BindFramebuffer(GL_READ_FRAMEBUFFER, framebuffer);
+	gl.FramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, info.tex[info.active_slot], 0);
+	glPixelStorei(GL_PACK_ALIGNMENT, 1);
+	glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, rgb.GetDataPointer());
+	glPixelStorei(GL_PACK_ALIGNMENT, 4);
+	gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+	gl.DeleteFramebuffers(1, &framebuffer);
+	ModernGL::EndSokolPass();
+	ModernGL::DrainErrors();
+	return true;
 }
 
 //! the pixel overlay as LegacyGLBackend::DrawOverlay draws it: the items in their order over the frame, without
@@ -1837,16 +2247,7 @@ void ModernBackend::DrawOverlay(int width, int height, const OverlayGraphics& ov
 	const size_t bytes = overlayScratch.size() * sizeof(OverlayVertex);
 	overlayStream.Reserve(bytes, "overlay");
 	int offset = overlayStream.Write(overlayScratch.data(), bytes);
-	sg_pass pass{};
-	pass.action.colors[0].load_action = SG_LOADACTION_LOAD; //over the frame
-	pass.action.depth.load_action = SG_LOADACTION_LOAD;
-	pass.action.stencil.load_action = SG_LOADACTION_LOAD;
-	pass.swapchain.width = width;
-	pass.swapchain.height = height;
-	pass.swapchain.sample_count = sampleCount;
-	pass.swapchain.color_format = SG_PIXELFORMAT_RGBA8;
-	pass.swapchain.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
-	pass.swapchain.gl.framebuffer = 0;
+	sg_pass pass = FramePass(width, height, false); //over the frame, on the window or on the image target
 	sg_begin_pass(&pass);
 	Ortho(0.f, (float)width, 0.f, (float)height, -1.f, 1.f, vertexUniforms.projection); //y up, as the primitives
 	Identity(vertexUniforms.modelView);
@@ -1898,6 +2299,7 @@ void ModernBackend::SelectItem(Index viewID, Index mouseX, Index mouseY, Index& 
 	SetLights(viewID, vertexUniforms.modelView);
 	pipelines = &idPipelines;
 	idPass = true;
+	shadowPass = false;
 
 	glLineWidth(1.f);
 	PrepareContextState(false);

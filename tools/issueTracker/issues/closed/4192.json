@@ -2,10 +2,14 @@
   "number": 4192,
   "title": "Modern renderer M5: shadow maps and transparency",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Shadow maps with PCF for the lights with shadow, the shadow strength kept; transparency with the per-item sort as today. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.6.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-15 01:00",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The modern renderer draws the shadow of a light with shadow > 0 from a shadow map (openGL.advanced.shadowMapResolution, new) and sorts all faces of a system by depth with openGL.advanced.depthSorting, the bodies included",
+  "resolvedInVersion": "1.14.433"
 }

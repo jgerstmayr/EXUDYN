@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.432.dev1
-- last change = 2026-12-14
+- Exudyn version = 1.14.434.dev1
+- last change = 2026-12-15
 - Number of issues = 4209
-- Number of resolved issues = 4185 (432 in current version)
+- Number of resolved issues = 4187 (434 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12621,12 +12621,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `TESTING` `HIGH EFF` `raised by: Claude-JG` Modern renderer M7: parity with the legacy renderer on Windows, Linux and macOS, the default switched, the decision on the legacy renderer (#4194)
   - description: Image tests against the legacy renderer, the performance models, tests on all platforms with GL 4.1; the modern renderer the default; the maintainer decides when the legacy renderer is removed (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 6, 7, 9. Plan step revision1.15 step RG28.8.
-  - date raised: 2026-12-14
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M6: image export offscreen at any size, PNG written in a worker thread (#4193)
-  - description: Images into an offscreen target of the requested size, read back, PNG encoded in a worker thread; RedrawAndGetImage. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.7.
-  - date raised: 2026-12-14
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M5: shadow maps and transparency (#4192)
-  - description: Shadow maps with PCF for the lights with shadow, the shadow strength kept; transparency with the per-item sort as today. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.6.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

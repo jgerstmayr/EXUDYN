@@ -1164,9 +1164,15 @@ private: //to be called internally only!
 	//! a failed image write, in the console and as a message in the render window (#2881)
 	void ReportImageWriteFailure(const STDstring& filename);
 
-	//! save scene to a file with filename
+	//! the frame of a view as an image: read from the window, or drawn by the modern renderer into an offscreen target
+	//! of exportImages.imageSize; kept as data (RedrawAndGetImage) or written to filename as PNG (in the worker
+	//! thread imageWriter, one file at a time) or TGA
 	void SaveSceneToFile(Index viewID, const STDstring& filename);
-	
+	RendererThread imageWriter;			//!< writes the PNG of the last frame while the renderer goes on
+	STDstring imageWriterFailure;		//!< the file the writer could not write, reported at the next join
+	//! wait for the PNG of the frame before, and report its failure
+	void JoinImageWriter();
+
 	//! the scopes of the view over the overlay, before the image is saved (#3237)
 	void RenderScopes(Index viewID, int width, int height);
 

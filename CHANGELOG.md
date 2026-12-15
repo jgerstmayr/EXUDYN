@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 429 | 1.14.432 |
+| 1.14 | Parker | 431 | 1.14.434 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.434** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M6: image export offscreen at any size, PNG written in a worker thread (#4193)
+  - description: Images into an offscreen target of the requested size, read back, PNG encoded in a worker thread; RedrawAndGetImage. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.7.
+  - **notes:** exportImages.imageSize (new) sets the size of an exported image and of RedrawAndGetImage() with the modern renderer, which draws the image offscreen independent of the window; the PNG of an exported image is written in a worker thread by both renderers
+  - date resolved: **2026-12-15 01:00**, date raised: 2026-12-14
+- **1.14.433** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M5: shadow maps and transparency (#4192)
+  - description: Shadow maps with PCF for the lights with shadow, the shadow strength kept; transparency with the per-item sort as today. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.6.
+  - **notes:** The modern renderer draws the shadow of a light with shadow \> 0 from a shadow map (openGL.advanced.shadowMapResolution, new) and sorts all faces of a system by depth with openGL.advanced.depthSorting, the bodies included
+  - date resolved: **2026-12-15 01:00**, date raised: 2026-12-14
 - **1.14.432** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M4: picking by an ID target, the highlight, the clipping plane cut exactly in the shaders (#4191)
   - description: Picking by an R32UI target read back at one pixel, the highlight of the selected item, the clipping plane in the shaders (exact cut, wanted by the maintainer 2026-12-14). docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.5.
   - **notes:** The modern renderer picks the item under the mouse from an ID image of the scene, highlights an item or the selection as the OpenGL renderer colors it, and cuts every face exactly at the clipping plane; exudyn.special.renderer.SelectAt(x, y) selects at a pixel for tests

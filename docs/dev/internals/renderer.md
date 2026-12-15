@@ -343,10 +343,26 @@ nothing of it is compiled and `exudyn.special.renderer.hasModernRenderer` is Fal
   of the ID pass, reads the 5x5 pixels around the mouse back through a framebuffer object of the context (sokol has
   no read-back) and takes the nearest pixel with an item of `interactive.advanced.selectionLeftMouseItemTypes`, as
   the `GL_SELECT` area of the legacy renderer; `exudyn.special.renderer.SelectAt(x, y)` asks the next frame for the
-  selection of a pixel, for tests. The modern renderer draws **no shadows, no depth sorting, no normals** yet and has
-  no image export of its own (the steps M5, M6). Lines are `SG_PRIMITIVETYPE_LINES` with the width of
-  `glLineWidth`, set before the pass; the stream buffers are written several times per frame between draws, which
-  the GL backend of sokol allows and D3D11 (M8) will not. `python/testing/test_modernRenderer.py` draws the scene
-  of the legacy image test with both renderers in a child process and compares the images - the scene, the texts,
-  the controls, the static overlay, the highlight and the selection - by a loose fraction of differing pixels, and
-  checks the cut of the clipping plane; `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes.
+  selection of a pixel, for tests. The **shadows** of the lights with `light*.shadow > 0` come from a shadow map
+  per light (`RenderShadowMaps`, before the pass of the frame: a depth-only pass of the faces from the light, a
+  directional light with an orthographic box and a positional one with a frustum around the center of the view,
+  covering twice the scene size, `openGL.advanced.shadowMapResolution` pixels; `shadowGLSL` samples the map with a
+  comparison sampler, 3x3 texels, and darkens the lit color of a face by the strength of the light's shadow where
+  the face lies in it, the lights multiplying as the shadow planes of the legacy renderer). The **depth sorting**
+  (`openGL.advanced.depthSorting`) draws the instances as their triangles and sorts all triangles of a system by
+  their depth in the eye frame, farthest first (`SortTriangleScratch`); with `facesTransparent` the texts come
+  before the faces as in the legacy renderer, and the spheres take part in the transparency (the legacy display
+  lists do not). An **image** of a view (`BeginImage`, `EndImage`, through `RenderBackend`) is the frame drawn into
+  an offscreen target of `exportImages.imageSize` (the window size if 0: a hidden window or a small screen does
+  not limit it), multisampled as the window and resolved, with the overlays of the images drawn into it by
+  `DrawOverlay`, read back through a framebuffer object; `RendererService::SaveSceneToFile` takes it for
+  `RedrawAndGetImage` and the image files, and encodes a PNG in a worker thread (`imageWriter`, one file at a
+  time, joined before the next and when the renderer stops; a failure is reported at that join). The modern renderer
+  draws **no face or vertex normals** yet and is not at parity on every platform (the step M7). Lines are
+  `SG_PRIMITIVETYPE_LINES` with the width of `glLineWidth`, set before the pass; the stream buffers are written
+  several times per frame between draws, which the GL backend of sokol allows and D3D11 (M8) will not.
+  `python/testing/test_modernRenderer.py` draws the scene of the legacy image test with both renderers in a child
+  process and compares the images - the scene, the texts, the controls, the static overlay, the highlight, the
+  selection, the shadow of a light, the depth-sorted transparent faces - by a loose fraction of differing pixels,
+  checks the cut of the clipping plane and the size of an offscreen image and its PNG;
+  `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes.

@@ -3,9 +3,11 @@
 *               in the context the views share - the bodies as instances of their meshes, the per-frame primitives
 *               from stream buffers, four lights per pixel, the gradient background, the camera of the RenderState,
 *               the texts from an atlas of the bitmap font, the static overlay and the pixel overlays (scopes,
-*               controls, icon bar), the highlight of an item, the clipping plane cut in the shaders, and picks the
-*               item under the mouse from an ID target. Compiled only with EXUDYN_MODERN_RENDERER; chosen for the
-*               process by exudyn.special.renderer.useModern before renderer.Start()
+*               controls, icon bar), the highlight of an item, the clipping plane cut in the shaders, the shadows of
+*               the lights from shadow maps, the depth sorting of the faces, and picks the item under the mouse from
+*               an ID target and draws images into an offscreen target of any size. Compiled only with
+*               EXUDYN_MODERN_RENDERER; chosen for the process by exudyn.special.renderer.useModern before
+*               renderer.Start()
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
@@ -61,6 +63,8 @@ public:
 		float options[4];							//!< x: the alpha of the faces is at most x if x >= 0 (facesTransparent); z: the clipping plane cuts; y, w unused
 		float clipPlane[4];							//!< normal and distance of the clipping plane: what lies beyond is cut
 		float contourColors[7][4];					//!< the colors 0-4 of the color bar, below the range, above the range
+		float lightMatrix[MAX_LIGHTS_GLFW][16];		//!< world to the texture coordinates and depth of the shadow map of the light
+		float shadowParams[MAX_LIGHTS_GLFW][4];		//!< strength of the shadow, 1 if the light casts one, the size of a texel, the depth bias
 	};
 	//! one instance of a mesh as the GPU reads it: the rows of the 3x4 transformation and of the normal matrix,
 	//! the color and the flags
@@ -122,6 +126,10 @@ public:
 	struct IdTarget { sg_image color{}, depth{}; sg_view colorView{}, depthView{}; int width = 0, height = 0; };
 	//! a run of the pixel overlay drawn with one pipeline, texture and line width
 	struct OverlayBatch { bool lines; sg_view view; sg_sampler sampler; float width; int first; int count; };
+	//! the shadow map of a light: a depth image drawn from the light, sampled with the comparison sampler
+	struct ShadowMap { sg_image image{}; sg_view attachmentView{}, textureView{}; int size = 0; };
+	//! the offscreen target of an image: the color (multisampled as the window), its resolve and the depth
+	struct ImageTarget { sg_image color{}, resolve{}, depth{}; sg_view colorView{}, resolveView{}, depthView{}; int width = 0, height = 0; bool active = false; };
 
 	ModernBackend(RendererService& serviceInit);
 	~ModernBackend();
@@ -136,6 +144,11 @@ public:
 	//! the item under the mouse: the scene drawn into the ID target, the pixels around the mouse read back; the
 	//! nearest to the mouse of the types interactive.advanced.selectionLeftMouseItemTypes, its depth in zDepth
 	void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth) override;
+	//! the frame of a view drawn into an offscreen target of width x height; the pixel overlays drawn after it by
+	//! DrawOverlay go into the target until EndImage
+	bool BeginImage(Index viewID, int width, int height) override;
+	//! the pixels of the target of BeginImage: RGB, the rows from the bottom as glReadPixels gives them
+	bool EndImage(ResizableArray<uint8_t>& rgb) override;
 
 	Index NumberOfGpuMeshes() const { return (Index)gpuMeshes.size(); }
 
@@ -145,8 +158,11 @@ private:
 	static constexpr int maxGpuBuffers = 16384;			//!< the buffer pool of sokol: one buffer per mesh, the streams and the sphere meshes
 	int sampleCount = 1;				//!< of the default framebuffer, from GL_SAMPLES
 	sg_shader meshShader{}, texturedShader{}, lineShader{}, textShader{}, backgroundShader{}, overlayShader{};
-	sg_shader meshIdShader{}, lineIdShader{}, textIdShader{};
-	PipelineSet framePipelines, idPipelines;
+	sg_shader meshIdShader{}, lineIdShader{}, textIdShader{}, meshShadowShader{};
+	PipelineSet framePipelines, idPipelines, shadowPipelines;	//!< shadowPipelines: mesh and textured only, depth-only
+	ShadowMap shadowMaps[MAX_LIGHTS_GLFW];
+	sg_sampler shadowSampler{};							//!< the comparison sampler of the shadow maps
+	ImageTarget imageTarget;
 	sg_pipeline backgroundPipeline{}, overlayPipeline{}, overlayLinePipeline{};
 	StreamBuffer instanceStream, triangleStream, texturedStream, lineStream, textStream, backgroundStream, overlayStream;
 	std::unordered_map<Index, GpuMesh> gpuMeshes;	//!< by meshID
@@ -181,20 +197,39 @@ private:
 	VertexUniforms vertexUniforms{};
 	FragmentUniforms fragmentUniforms{};
 	//the frame being drawn
-	const PipelineSet* pipelines = nullptr;				//!< framePipelines, or idPipelines in the ID pass
+	const PipelineSet* pipelines = nullptr;				//!< framePipelines, idPipelines in the ID pass or shadowPipelines in a shadow pass
 	bool idPass = false;
+	bool shadowPass = false;							//!< the depth of the faces from a light: no lines, edges or texts
+	std::vector<float> depthScratch;					//!< the depths of the triangles of the frame for the depth sorting
+	std::vector<Index> orderScratch;
 	bool highlight = false;								//!< an item is highlighted: its color and the color of the others, for faces and for lines and texts
 	Index highlightID = 0;
 	Float4 highlightColor, otherColor, highlightColor2, otherColor2;
 	bool fillEdges = false;								//!< FillInstance fills for the edges (the colors of lines)
 
 	void MakeShaders();
-	void MakePipelines(PipelineSet& set, bool forIdPass);
+	//! the pipelines of a pass: 0 the frame, 1 the ID pass, 2 the shadow pass (depth only, mesh and textured)
+	void MakePipelines(PipelineSet& set, int mode);
 	void MakeSphereMeshes();
 	void MakeFontAtlas();
 	//! the ID target in the size of the view, made anew if the size changed
 	void EnsureIdTarget(int width, int height);
 	void ReleaseIdTarget();
+	//! the shadow map of a light with size pixels in each direction, made anew if the size changed
+	void EnsureShadowMap(Index lightID, int size);
+	void ReleaseShadowMaps();
+	//! the offscreen target of an image, made anew if the size changed
+	void EnsureImageTarget(int width, int height);
+	void ReleaseImageTarget();
+	//! the pass of the frame or of an overlay: on the swapchain of the window, or on the image target while it is active
+	sg_pass FramePass(int width, int height, bool clear);
+	//! the shadow maps of the lights with a shadow drawn from the lights, their matrices and parameters into the
+	//! fragment uniforms; outside a pass, before the pass of the frame
+	void RenderShadowMaps(Index viewID, const float* modelView);
+	//! the frame of a view - the background, the scene and the static overlay - into the pass of FramePass
+	void RenderFrame(Index viewID, int width, int height);
+	//! the views of the shadow maps and their sampler into the bindings of a draw of the frame
+	void BindShadowMaps(sg_bindings& bindings) const;
 	//! the buffers of the mesh of an instance, made at the first use
 	const GpuMesh& GpuMeshOf(const GLInstance& instance);
 	void PurgeGpuMeshes();
@@ -245,7 +280,9 @@ private:
 	void DrawLineScratch(const Float4* colorOverride);
 	void DrawTextScratch();
 	void DrawBackground();
-	//! the scene of one system
+	//! the triangles of the frame sorted back to front by their depth in the eye frame (openGL.advanced.depthSorting)
+	void SortTriangleScratch();
+	//! the scene of one system; in a shadow pass its faces only
 	void DrawSystem(Index viewID, GraphicsData* data);
 	//! the texts of one system, after its faces and lines
 	void DrawSystemTexts(Index viewID, GraphicsData* data);

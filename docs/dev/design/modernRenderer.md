@@ -22,6 +22,8 @@ were weighed are in the sources (2026-12-13):
 | M2 | built (RG28.3, 2026-12-14): the primitive arrays, textures, contour colors, edges, `facesTransparent` as the alpha cap; lines 1 px wide through `glLineWidth` (quads come with M8); no shadows, depth sorting or normals (M5) | - |
 | M3 | built (RG28.4, 2026-12-14): the texts from an atlas of the bitmap font, the static overlay in the pass of the frame, the pixel overlays through `RenderBackend::DrawOverlay`; the line text (`general.useBitmapText = False`) is not drawn | - |
 | M4 | built (RG28.5, 2026-12-14): the ID target (RGBA32UI, the depth as float bits) read back around the mouse through a framebuffer object, `RenderBackend::SelectItem`; the highlight on the CPU; the clipping plane in the fragment shaders; `exudyn.special.renderer.SelectAt` for tests | - |
+| M5 | built (RG28.6, 2026-12-15): a shadow map per light with a shadow (`openGL.advanced.shadowMapResolution`, 3x3 PCF with a comparison sampler), the strength of `light*.shadow` kept; a positional light inside the scene gets a wide frustum, what lies outside twice the scene size around the center of the view casts no shadow; the depth sorting over all triangles of a system (the instances flattened), the spheres transparent too | - |
+| M6 | built (RG28.7, 2026-12-15): `RenderBackend::BeginImage`/`EndImage`, the frame into an offscreen target of `exportImages.imageSize` with the overlays, read back through a framebuffer object; the PNG encoded in a worker thread for both renderers; the raytraced view keeps its path | - |
 
 **Priority.** A sustainable, stable renderer at parity with today's comes first; the quality features of the first
 evaluation (section 8) come after parity and never at the cost of stability.
