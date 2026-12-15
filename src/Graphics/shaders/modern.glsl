@@ -160,7 +160,8 @@ float LightDistance(int i, float depth) {
 
 // the shadow of light i at a point of the world: hard (3x3 texels) or, for a light with a radius, soft as the
 // raytracer's (percentage-closer soft shadows): the mean depth of the blockers in the region the light disk sees
-// gives the width of the penumbra, over which the comparisons are averaged; the disk turned per pixel
+// gives the width of the penumbra, over which the comparisons of a regular disk of 37 points are averaged (a
+// disk turned per pixel would give grain)
 float ShadowOf(texture2D map, texture2D depthMap, int i, vec3 world) {
     if (shadowParams[i].y == 0.0) { return 1.0; }
     vec4 lc = lightMatrix[i] * vec4(world, 1.0);
@@ -174,24 +175,23 @@ float ShadowOf(texture2D map, texture2D depthMap, int i, vec3 world) {
         } }
         return 1.0 - shadowParams[i].x * (1.0 - lit / 9.0);
     }
-    float angle = 6.2831853 * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    mat2 turn = mat2(cos(angle), sin(angle), -sin(angle), cos(angle));
     float zReceiver = LightDistance(i, p.z);
     float search = s.x == 1.0 ? s.y * (zReceiver - s.z) : s.y * (zReceiver - s.z) / (zReceiver * s.z);
     search = clamp(search, texel, 0.05);
     float blockers = 0.0; float zBlockers = 0.0;
     for (int k = 0; k < 16; k++) {
-        float d = textureLod(sampler2D(depthMap, depthSampler), p.xy + turn * poisson[k] * search, 0.0).r;
+        float d = textureLod(sampler2D(depthMap, depthSampler), p.xy + poisson[k] * search, 0.0).r;
         if (d < depth) { blockers += 1.0; zBlockers += LightDistance(i, d); }
     }
     if (blockers == 0.0) { return 1.0; }
     float zBlocker = zBlockers / blockers;
     float width = s.x == 1.0 ? s.y * (zReceiver - zBlocker) : s.y * (zReceiver - zBlocker) / (zBlocker * zReceiver);
     width = clamp(width, texel, 0.05);
-    for (int k = 0; k < 16; k++) {
-        lit += textureLod(sampler2DShadow(map, shadowSampler), vec3(p.xy + turn * poisson[k] * width, depth), 0.0);
-    }
-    return 1.0 - shadowParams[i].x * (1.0 - lit / 16.0);
+    for (int dx = -3; dx <= 3; dx++) { for (int dy = -3; dy <= 3; dy++) {
+        if (dx * dx + dy * dy > 10) { continue; }
+        lit += textureLod(sampler2DShadow(map, shadowSampler), vec3(p.xy + vec2(float(dx), float(dy)) * (width / 3.0), depth), 0.0);
+    } }
+    return 1.0 - shadowParams[i].x * (1.0 - lit / 37.0);
 }
 
 float Shadow(vec3 world) {

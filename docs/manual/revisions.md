@@ -1603,6 +1603,10 @@ has its base color, alpha, highlights and emission, and its reflectivity mixes i
 with the penumbra of the light disk of the raytracer, while `raytracer.lightRadiusVariations > 1` (the defaults
 0.1 and 12 give soft shadows; `lightRadius = 0` the hard ones).
 
+**The shadows of the modern renderer stay sharp when zooming in** (#4216): the shadow map of a light is fitted to
+the part of the scene the view sees and snapped to its texels, so that zooming in gives finer shadows and moving
+the view does not let them flicker.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

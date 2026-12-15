@@ -276,6 +276,9 @@ private:
 	//! the shadow maps of the lights with a shadow drawn from the lights, their matrices and parameters into the
 	//! fragment uniforms; outside a pass, before the pass of the frame
 	void RenderShadowMaps(Index viewID, const float* modelView);
+	//! the corners of the part of the scene the view sees, in the model; false if none
+	bool VisiblePoints(const float* projection, const float* modelView, float radius, std::vector<Vector3D>& points);
+	std::vector<Vector3D> visiblePoints;					//!< of the frame, for the fit of the shadow maps
 	//! the frame of a view - the background, the scene and the static overlay - into the pass of FramePass
 	void RenderFrame(Index viewID, int width, int height);
 	//! the views of the shadow maps and their sampler into the bindings of a draw of the frame

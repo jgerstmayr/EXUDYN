@@ -12002,3 +12002,34 @@ tessellation itself and are the same triangles to round-off.
   agrees with the OpenGL renderer's hard one within the tolerance of the comparison.
 - Docs: the descriptions of `lightRadius` and `raytracer.lightRadiusVariations`; `docs/dev/internals/renderer.md`
   section 12; `GUI.md`; revisions.md; the design note (the status row M13).
+\n
+<a id="rg28-15"></a>
+### RG28.15 - Modern renderer M14: the shadow maps fitted to the visible part of the scene (2026-12-15, #4216, main session)
+
+- **The visible part**: `VisiblePoints` unprojects the four corners of the window with the inverses of the
+  projection and the model view (`Invert`, by cofactors) and clips each ray to the eye depths of the scene size
+  before and behind the center of the view: up to 8 points in the model. Twice the scene size, as the depth of the
+  casters, made the region along the view as long as the scene is wide, which the projection onto the plane of the
+  light turns into the width of the map; the scene size (the diameter of the scene box) still contains the scene
+  around a center of the view inside it.
+- **Directional light**: the light frame from the origin of the world; the box spans the visible points in its
+  plane, within the sphere of the scene, with a margin of 4 texels, its size rounded up to a step of 2^(1/8) and
+  its center to a texel - between two steps of the size the texels stay where they are, so the shadows do not
+  flicker while the view pans; the depths cover twice the scene size around the center of the view as before. The
+  scale of the soft shadows follows the box (`lightRadius / extent`).
+- **Positional light**: the frustum looks at the mean of the visible points and opens to the widest of them, by
+  the tangent of each against the axis; a visible point behind the light (the light among what the view sees)
+  keeps the wide frustum of 2 x 79 degrees; near and far from the sphere of the scene as before.
+- **The soft shadows of M13 without grain**: the 16 comparisons on a Poisson disk turned per pixel gave a grainy
+  penumbra in the image reference; a regular disk of 37 comparisons (7 x 7 within the radius 3.2, each bilinear)
+  gives a smooth one, the blocker search keeps the 16 points without the turn.
+- **Checked** (images looked at): tenfold zoomed at the shadow of a brick with `shadowMapResolution = 1024`, the
+  shadow edge was a blur of about 40 pixels before and is one of about 10 now, at the place of the raytracer's
+  edge; the dark pixels of both renderers differ in 0.5 % of the image (4.1 % before). A positional light above the
+  scene keeps the wide frustum (the view column passes above the light).
+- **Tests**: `test_modernRenderer.py` zooms tenfold into the hard shadow at the end of the brick and requires the
+  dark pixels of the modern image and of the raytraced one to differ in less than 2 %;
+  `graphicsReferences/modern_shadow.png` recorded anew (the soft shadow of the default light radius; the other
+  references differ within the tolerance and stay).
+- Docs: the description of `shadowMapResolution`; `docs/dev/internals/renderer.md` section 12; revisions.md; the
+  design note (the status rows M13, M14).

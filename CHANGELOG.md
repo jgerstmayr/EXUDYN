@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 439 | 1.14.442 |
+| 1.14 | Parker | 440 | 1.14.443 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.443** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the shadow maps fitted to the visible part of the scene and snapped to their texels (#4216)
+  - description: M14 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: the shadow map of a light covers the visible part of the scene instead of twice the scene size, so that zoomed-in shadows stay sharp, and moves in whole texels, so that the shadow edges do not flicker while the camera moves. Step RG28.15 of revision1.15.
+  - **notes:** The shadows of the modern renderer stay sharp when zooming in: the shadow map of a directional light is fitted to the part of the scene the view sees and snapped to its texels, so that the shadows do not flicker while the view moves; the frustum of a positional light is fitted to the same part unless the light lies in it; the soft shadows are drawn without grain.
+  - date resolved: **2026-12-15 12:42**, date raised: 2026-12-15
 - **1.14.442** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: soft shadows from the radius of the lights (PCSS) (#4215)
   - description: M13 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: percentage-closer soft shadows on the shadow maps, the penumbra from openGL.light\*.lightRadius and the distance between occluder and receiver, as the raytracer draws them with lightRadiusVariations \> 1. Step RG28.14 of revision1.15.
   - **notes:** The modern renderer draws soft shadows: a light with shadow \> 0 and lightRadius \> 0 casts a shadow with the penumbra of the light disk of the raytracer (percentage-closer soft shadows), while raytracer.lightRadiusVariations \> 1, which the defaults give; lightRadius = 0 gives hard shadows.

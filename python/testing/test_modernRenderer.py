@@ -19,7 +19,7 @@
 #           renderer; the modern renderer sorts the transparent faces also without depthSorting and
 #           those of a transparent body, draws faces seen from behind in raytracer.advanced.backFaceColor
 #           and the fog of the raytracer and its materials (compared with its images), the soft shadows of a
-#           light with a radius against the hard ones; an image of
+#           light with a radius against the hard ones, the shadow zoomed in against the raytracer's; an image of
 #           exportImages.imageSize is drawn offscreen at that size and the PNG of RedrawAndSaveImage is written at that size; the image of a raytraced view shown in the
 #           window is read from the window by both renderers; on Direct3D 11 the software device
 #           (exudyn.special.renderer.useSoftwareDevice, WARP) draws the scene of the GPU.
@@ -185,6 +185,21 @@ images['modern_shadowSoft'] = SC.renderer.RedrawAndGetImage()
 lightRadius = vs.openGL.light0.lightRadius
 vs.openGL.light0.lightRadius = 0
 images['modern_shadowHard'] = SC.renderer.RedrawAndGetImage()
+#the hard shadow zoomed in tenfold at the left end of the brick, by both renderers: the map fitted to the visible
+#part of the scene keeps its edge where the raytracer has it
+state = SC.renderer.GetState()
+zoomed = dict(state)
+zoomed['zoom'] = 0.1 * state['zoom']
+zoomed['centerPoint'] = [-0.8, -0.8, -0.5]
+SC.renderer.SetState(zoomed)
+SC.renderer.DoIdleTasks(waitSeconds=0.1)
+vs.openGL.light0.shadow = 0.6
+images['modern_shadowZoomed'] = SC.renderer.RedrawAndGetImage()
+vs.view0.camera.useRaytracer = True
+images['modern_shadowZoomedRaytraced'] = SC.renderer.RedrawAndGetImage()
+vs.view0.camera.useRaytracer = False
+SC.renderer.SetState(state)
+SC.renderer.DoIdleTasks(waitSeconds=0.1)
 vs.openGL.light0.lightRadius = lightRadius
 vs.openGL.light0.shadow = 0.
 
@@ -391,6 +406,10 @@ def testModernRendererImages(tmp_path):
     assert np.array_equal(images['modern_shadowSoft'], images['modern_shadow']), 'the shadow of the variants'
     assert np.count_nonzero(np.abs(images['modern_shadowHard'].astype(int) - images['modern_shadowSoft']).max(axis=2) > 10) > 50, 'the soft shadow'
     assert FractionOfDifferingPixels(images['modern_shadowHard'], images['modern_shadowSoft']) < 0.08, 'the soft shadow'
+    #zoomed in tenfold, the hard shadow covers the pixels the raytracer's covers (0.5 % differ; 4 % with the map
+    #over the whole scene)
+    (zoomed, raytraced) = (images['modern_shadowZoomed'].mean(axis=2) < 110, images['modern_shadowZoomedRaytraced'].mean(axis=2) < 110)
+    assert zoomed.mean() > 0.1 and np.mean(zoomed != raytraced) < 0.02, 'the zoomed shadow: ' + str(np.mean(zoomed != raytraced))
 
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them

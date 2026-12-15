@@ -2,9 +2,13 @@
   "number": 4216,
   "title": "Modern renderer: the shadow maps fitted to the visible part of the scene and snapped to their texels",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "description": "M14 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: the shadow map of a light covers the visible part of the scene instead of twice the scene size, so that zoomed-in shadows stay sharp, and moves in whole texels, so that the shadow edges do not flicker while the camera moves. Step RG28.15 of revision1.15.",
   "dateRaised": "2026-12-15",
-  "deadline": "2027-06-13"
+  "deadline": "2027-06-13",
+  "dateResolved": "2026-12-15 12:42",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The shadows of the modern renderer stay sharp when zooming in: the shadow map of a directional light is fitted to the part of the scene the view sees and snapped to its texels, so that the shadows do not flicker while the view moves; the frustum of a positional light is fitted to the same part unless the light lies in it; the soft shadows are drawn without grain.",
+  "resolvedInVersion": "1.14.443"
 }

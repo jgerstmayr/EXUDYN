@@ -5656,7 +5656,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGLAdvanced& data) {
     d["value"] = data.shadowMapResolution;
     d["type"] = "PInt";
     d["size"] = std::vector<int>{1};
-    d["description"] = "the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of this many pixels in each direction, which covers the scene around the center of the view; a larger map gives sharper shadow edges and costs memory on the graphics card; the OpenGL renderer draws shadow volumes and ignores this setting; range=256..8192";
+    d["description"] = "the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of this many pixels in each direction, which covers the part of the scene the view sees, so that zooming in sharpens the shadows; a larger map gives sharper shadow edges and costs memory on the graphics card; the OpenGL renderer draws shadow volumes and ignores this setting; range=256..8192";
     structureDict["shadowMapResolution"] = d;
 
     d = py::dict(); //reset local dict
