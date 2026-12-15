@@ -1,13 +1,14 @@
 /** ***********************************************************************************************
-* @brief        The modern renderer (RG28, in construction): ModernBackend draws the scene of a view with sokol_gfx
-*               in the context the views share - the bodies as instances of their meshes, the per-frame primitives
-*               from stream buffers, four lights per pixel, the gradient background, the camera of the RenderState,
-*               the texts from an atlas of the bitmap font, the static overlay and the pixel overlays (scopes,
-*               controls, icon bar), the highlight of an item, the clipping plane cut in the shaders, the shadows of
-*               the lights from shadow maps, the depth sorting of the faces, and picks the item under the mouse from
-*               an ID target and draws images into an offscreen target of any size. Compiled only with
-*               EXUDYN_MODERN_RENDERER; chosen for the process by exudyn.special.renderer.useModern before
-*               renderer.Start()
+* @brief        The modern renderer (RG28): ModernBackend draws the scene of a view with sokol_gfx in the context
+*               the views share - the bodies as instances of their meshes, the per-frame primitives from stream
+*               buffers, four lights per pixel, the gradient background, the camera of the RenderState, the texts
+*               from an atlas of the bitmap font or as line glyphs, the static overlay and the pixel overlays
+*               (scopes, controls, icon bar), the highlight of an item, the clipping plane cut in the shaders, the
+*               shadows of the lights from shadow maps, the depth sorting of the faces, the normals of the faces,
+*               and picks the item under the mouse from an ID target and draws images into an offscreen target of
+*               any size. Compiled with EXUDYN_MODERN_RENDERER (the default build); the renderer of the process
+*               unless exudyn.special.renderer.useModern is False before renderer.Start(), with the OpenGL renderer
+*               as the fallback below OpenGL 4.1
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
@@ -120,8 +121,9 @@ public:
 	};
 	//! a range of a stream buffer to draw with one texture
 	struct TexturedRange { Index textureID; int firstVertex; int vertices; };
-	//! the pipelines of the scene: the frame on the swapchain, or the ID pass on the offscreen target
-	struct PipelineSet { sg_pipeline mesh{}, textured{}, line{}, text{}; };
+	//! the pipelines of the scene: the frame on the swapchain, or the ID pass on the offscreen target; textLine draws
+	//! the line glyphs of general.useBitmapText = False with the text shader
+	struct PipelineSet { sg_pipeline mesh{}, textured{}, line{}, text{}, textLine{}; };
 	//! the offscreen target of the ID pass: the itemID and the depth of the nearest primitive per pixel (RGBA32UI)
 	struct IdTarget { sg_image color{}, depth{}; sg_view colorView{}, depthView{}; int width = 0, height = 0; };
 	//! a run of the pixel overlay drawn with one pipeline, texture and line width
@@ -189,6 +191,7 @@ private:
 	std::vector<TexturedVertex> texturedScratch;
 	std::vector<LineVertex> lineScratch;
 	std::vector<TextVertex> textScratch;
+	std::vector<TextVertex> textLineScratch;			//!< the line glyphs of general.useBitmapText = False
 	std::vector<OverlayVertex> overlayScratch;
 	std::vector<OverlayBatch> overlayBatches;
 	std::vector<TexturedRange> texturedRanges;
@@ -266,20 +269,29 @@ private:
 	template<class TTriangle>
 	void AppendEdges(const ResizableArray<TTriangle>& triangles, bool faceEdges, bool meshEdges, const Float4& edgeColor);
 	void AppendLines(const ResizableArray<GLLine>& lines, float offsetZ = 0.f);
+	//! the normals of triangles as lines (openGL.drawFaceNormals from the center of a face, openGL.drawVertexNormals
+	//! at its points), in the colors of the legacy renderer
+	void AppendNormals(const ResizableArray<GLTriangle>& triangles);
 	//! the character cells of a text as the bitmap font lays them out: for every character the cell in font pixels
 	//! times scale and the atlas coordinates of its glyph, emit(x0, y0, x1, y1, u0, v0, u1, v1)
 	template<class TEmit>
 	void LayoutText(const char* text, float scale, TEmit&& emit);
-	//! a text of the scene or of the static overlay: the cells at anchor + offset in eye coordinates, scale in
-	//! scene units per font pixel; not transparent: the cells in the color, the glyphs black
-	void AppendText(const char* text, const Float3& anchor, const Float3& offset, float scale, Float4 color, bool transparent, Index itemID);
+	//! a text of the scene or of the static overlay at anchor, facing the viewer in the size of fontSize pixels at
+	//! the zoom of a view of windowHeight pixels, moved by offsetX and offsetY characters and offsetZ towards the
+	//! viewer, as LegacyGLBackend::DrawString lays it out: the cells of the bitmap font (not transparent: the cells in
+	//! the color, the glyphs black) or, with general.useBitmapText = False, the line glyphs of OpenGLText
+	void AppendText(const char* text, const Float3& anchor, float fontSize, float zoom, float windowHeight,
+		float offsetX, float offsetY, float offsetZ, Float4 color, bool transparent, Index itemID);
 	//! draw the scratch arrays: the instances of a mesh, the triangles, lines and texts of the frame
 	void DrawInstances(const GpuMesh& mesh, bool edges, const std::vector<InstanceData>& instances);
 	void DrawTriangleScratch();
 	void DrawTexturedScratch();
 	void DrawLineScratch(const Float4* colorOverride);
+	//! the cells of the bitmap texts, then the line glyphs with openGL.advanced.textLineWidth
 	void DrawTextScratch();
 	void DrawBackground();
+	//! the width of the lines drawn from now on, in pixels (the line width of the context; M8 draws lines as quads)
+	void SetLineWidth(float width);
 	//! the triangles of the frame sorted back to front by their depth in the eye frame (openGL.advanced.depthSorting)
 	void SortTriangleScratch();
 	//! the scene of one system; in a shadow pass its faces only

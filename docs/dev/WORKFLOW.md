@@ -802,14 +802,15 @@ functions of the C++ library (`EXUDYN_LIBRARY_MATH` instead of `EXUDYN_PORTABLE_
 checks them against the regular module, which is the reference (D19). It is not tested by the suite; a single trial
 run with `EXUDYN_MODULE=fastmath` set (log suffix `_fastmath`) only shows that nothing crashes or goes entirely wrong.
 
-**The modern renderer** (sokol_gfx, in construction, group RG28) is compiled only with `exudev build --modern-renderer`
-(`EXUDYN_MODERN_RENDERER=1`, `setup.py --modern-renderer`, `modernRenderer` in `[tool.exudyn]`; in Visual Studio the
-define `EXUDYN_MODERN_RENDERER` of the configuration); the default build has nothing of it and
-`exudyn.special.renderer.hasModernRenderer` is False. Its tests (`python/testing/test_modernRendererM0.py`, the
-self-test `exudyn.special.renderer.ModernRendererSelfTest()`; `test_modernRenderer.py`, the images of both
-renderers compared, the selection through `exudyn.special.renderer.SelectAt`) are skipped in a build without it, so the gates stay
-the default build; a step of RG28 builds with the switch and runs them in addition. What is built is
-`docs/dev/internals/renderer.md` section 12.
+**The modern renderer** (sokol_gfx, group RG28) is part of the default build on Windows and Linux
+(`EXUDYN_MODERN_RENDERER`, `modernRenderer` in `[tool.exudyn]`; in Visual Studio the define of the configurations),
+not on macOS until its Metal backend; `exudev build --no-modern-renderer` (`EXUDYN_MODERN_RENDERER=0`) builds the
+OpenGL renderer alone and `exudyn.special.renderer.hasModernRenderer` is then False. The OpenGL 1.x renderer is its
+fallback (D21): `exudyn.special.renderer.useModern = False` before `Start()`. Its tests
+(`python/testing/test_modernRendererM0.py`, the self-test `exudyn.special.renderer.ModernRendererSelfTest()`;
+`test_modernRenderer.py`, the images of both renderers compared, the selection through
+`exudyn.special.renderer.SelectAt`; `test_rendererImages.py`, the images of each renderer against its references)
+are skipped in a build without it. What is built is `docs/dev/internals/renderer.md` section 12.
 
 **When the fast module is tested** (maintainer, 2026-11-06, #3296): not in every commit, but at least when the
 development of a group (RG) or of a significant step - the symbolic solvers, the C++ implicit Runge-Kutta solvers -

@@ -24,6 +24,7 @@ were weighed are in the sources (2026-12-13):
 | M4 | built (RG28.5, 2026-12-14): the ID target (RGBA32UI, the depth as float bits) read back around the mouse through a framebuffer object, `RenderBackend::SelectItem`; the highlight on the CPU; the clipping plane in the fragment shaders; `exudyn.special.renderer.SelectAt` for tests | - |
 | M5 | built (RG28.6, 2026-12-15): a shadow map per light with a shadow (`openGL.advanced.shadowMapResolution`, 3x3 PCF with a comparison sampler), the strength of `light*.shadow` kept; a positional light inside the scene gets a wide frustum, what lies outside twice the scene size around the center of the view casts no shadow; the depth sorting over all triangles of a system (the instances flattened), the spheres transparent too | - |
 | M6 | built (RG28.7, 2026-12-15): `RenderBackend::BeginImage`/`EndImage`, the frame into an offscreen target of `exportImages.imageSize` with the overlays, read back through a framebuffer object; the PNG encoded in a worker thread for both renderers; the raytraced view keeps its path | - |
+| M7 | done (RG28.8, 2026-12-15): the normals, the line text and the flat shading drawn; the default build has the modern renderer on Windows and Linux (`useModern = True`), macOS keeps the legacy renderer until Metal; the image tests of each renderer against its own references, both measured in `perfGraphicsRigidBodies.py`; tested on Windows and Linux (WSLg); **the legacy renderer stays as the fallback** (maintainer 2026-12-15, D21): M8 and M9 keep the GL window path, M10 waits | - |
 
 **Priority.** A sustainable, stable renderer at parity with today's comes first; the quality features of the first
 evaluation (section 8) come after parity and never at the cost of stability.
@@ -47,9 +48,11 @@ evaluation (section 8) come after parity and never at the cost of stability.
    macOS** (OpenGL there is deprecated and frozen at 4.1). Vulkan only when sokol's backend has matured, and only if
    Linux needs it.
 4. **One GL context for all views** (prototype question 2): sokol keeps one global VAO, global FBOs and one state cache,
-   which do not survive shared contexts on all drivers. The windows of views 1-3 are created with `GLFW_NO_API`, get
-   the pixel format of the main window and are drawn with the context of the main window (`wglMakeCurrent(dc, ctx)` +
-   `SwapBuffers(dc)` on Windows, `glXMakeCurrent` with the same visual on Linux; on macOS the GL views use
+   which do not survive shared contexts on all drivers. The windows of views 1-3 are drawn with the context of the
+   main window: on Windows created with `GLFW_NO_API` and given the pixel format of the main window
+   (`wglMakeCurrent(dc, ctx)` + `SwapBuffers(dc)`); on Linux created with an unused context of their own, which gives
+   them the visual of the main context (a window without API has the default visual of the screen, which a
+   multisampled context does not accept), then `glXMakeCurrent` with the main context; on macOS the GL views use
    `NSOpenGLContext setView`, until Metal replaces them). This is platform glue of about 100 lines per OS, in one file
    per platform. With D3D11 and Metal: one device, one swapchain per window - no glue.
 5. **Shaders**: GLSL 410 written by hand for the GL backend phase (a handful of shaders: meshes, lines, points/spheres,
@@ -73,9 +76,9 @@ evaluation (section 8) come after parity and never at the cost of stability.
 | phase | build | run time |
 |---|---|---|
 | development (steps M1-M6) | compile switch `EXUDYN_MODERN_RENDERER` (in `BasicDefinitions.h`, off by default; `exudev build --modern-renderer`); a build with it has both renderers | `exudyn.special.renderer.useModern = True` before `renderer.Start()` chooses the modern one for all views of the process; default False |
-| parity (M7) | switch on by default | default `useModern = True`; `False` brings back the legacy renderer |
-| D3D11 / Metal (M8, M9) | backend chosen at compile time per platform (Windows D3D11, macOS Metal, Linux GL) | the legacy renderer needs GL and cannot draw into D3D11 or Metal windows; if it is still the fallback (decided after M7), `useModern = False` creates GL windows with the legacy renderer and the default creates D3D11/Metal windows - two window paths in `GlfwPlatform`, chosen once per process before the first window |
-| removal (M10) | legacy code and `EXUDYN_MODERN_RENDERER` removed; time decided after M7 | `special.renderer.useModern` deprecated |
+| parity (M7, done) | the switch on by default on Windows and Linux (`exudev build --no-modern-renderer` without); macOS without it until Metal (its GL backend needs a core context, in which the legacy renderer cannot draw) | default `useModern = True` where the build has it; `False` brings back the legacy renderer |
+| D3D11 / Metal (M8, M9) | backend chosen at compile time per platform (Windows D3D11, macOS Metal, Linux GL) | the legacy renderer needs GL and cannot draw into D3D11 or Metal windows; it is the fallback (D21), so `useModern = False` creates GL windows with the legacy renderer and the default creates D3D11/Metal windows - two window paths in `GlfwPlatform`, chosen once per process before the first window |
+| removal (M10) | legacy code and `EXUDYN_MODERN_RENDERER` removed; the time is the maintainer's decision, after the modern renderer has proven itself on all platforms and backends (D21) | `special.renderer.useModern` deprecated |
 
 Why per process and not per view: the renderer of a view is chosen when its window and resources are created; a
 per-view switch of the realtime renderer would double every resource cache and gains nothing for the user. The per-view
@@ -229,3 +232,6 @@ the modern renderer can draw nothing, and what prevents a user from being left w
 Decisions 1-6 of section 1, the exact clipping plane, the removal of the legacy renderer decided after M7 (decision 7),
 the automatic fallback to the legacy renderer with a warning when no GL 4.1 context can be created (in M1), the groups
 RG27 and RG28.
+
+**2026-12-15 (after M7)**: the legacy renderer stays as the fallback of the modern one (`useModern = False`, the
+automatic fallback) through M8 and M9; its removal (M10) is not scheduled (D21).

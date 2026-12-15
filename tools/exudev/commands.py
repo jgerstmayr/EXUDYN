@@ -186,6 +186,8 @@ def BuildEnvironment(options):
         environment['EXUDYN_COMPILE_EXUDYN_FASTMATH'] = '1'
     if getattr(options, 'modern_renderer', False):
         environment['EXUDYN_MODERN_RENDERER'] = '1'
+    if getattr(options, 'no_modern_renderer', False):
+        environment['EXUDYN_MODERN_RENDERER'] = '0'
     if options.no_glfw:
         environment['EXUDYN_USE_GLFW'] = '0'
 

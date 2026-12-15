@@ -441,9 +441,9 @@ pb.DefDataAccess('special.renderer.numberOfMeshes','the meshes of body graphics 
                         dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.numberOfMeshDisplayLists','the meshes the OpenGL renderer holds display lists of; the lists of a dead mesh are deleted at the next frame; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)
-pb.DefDataAccess('special.renderer.hasModernRenderer','True if the module is built with the modern renderer (sokol_gfx, in construction; a developer build: exudev build --modern-renderer)',
+pb.DefDataAccess('special.renderer.hasModernRenderer','True if the module is built with the modern renderer (sokol_gfx), which the default build is on Windows and Linux; False on macOS, where the modern renderer waits for its Metal backend, and in a build with exudev build --no-modern-renderer',
                         dataType='bool', isTopLevel = True, readOnly = True)
-pb.DefDataAccess('special.renderer.useModern','True: the modern renderer draws the views, read at renderer.Start(); the OpenGL renderer draws with a warning where the build has no modern renderer or the context is below OpenGL 4.1; experimental, the modern renderer is in construction and not yet at parity with the OpenGL renderer on every platform (no face and vertex normals, the line text of general.useBitmapText=False not drawn); default: False',
+pb.DefDataAccess('special.renderer.useModern','True: the modern renderer draws the views, read at renderer.Start(); False: the OpenGL 1.x renderer draws, the fallback, which also draws with a warning where the build has no modern renderer or the context is below OpenGL 4.1; the modern renderer draws what the OpenGL renderer draws, the shadows from shadow maps (openGL.advanced.shadowMapResolution) and the images of exportImages.imageSize offscreen; default: True where the build has the modern renderer, else False',
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.renderer.numberOfModernMeshes','the meshes the modern renderer holds GPU buffers of; the buffers of a dead mesh are released at the next frame; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)

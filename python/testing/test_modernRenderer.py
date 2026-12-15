@@ -112,6 +112,17 @@ def Variants(prefix):
     images[prefix + '_sorted'] = SC.renderer.RedrawAndGetImage()
     vs.openGL.advanced.depthSorting = False
     vs.view0.scene.facesTransparent = False
+    vs.general.useBitmapText = False
+    images[prefix + '_lineText'] = SC.renderer.RedrawAndGetImage()
+    vs.general.useBitmapText = True
+    vs.openGL.drawFaceNormals = True
+    vs.openGL.drawVertexNormals = True
+    images[prefix + '_normals'] = SC.renderer.RedrawAndGetImage()
+    vs.openGL.drawFaceNormals = False
+    vs.openGL.drawVertexNormals = False
+    vs.openGL.advanced.shadeModelSmooth = False
+    images[prefix + '_flat'] = SC.renderer.RedrawAndGetImage()
+    vs.openGL.advanced.shadeModelSmooth = True
     #the selection at the center of the red brick in the image (row 0 at the top), then at a pixel of the background
     image = images[prefix]
     (rows, columns) = np.where((image[:, :, 0] > 150) & (image[:, :, 1] < 90) & (image[:, :, 2] < 90))
@@ -246,11 +257,13 @@ def testModernRendererImages(tmp_path):
     #and the width of lines differ in details, so a loose fraction of differing pixels is allowed. The texts, the
     #controls (the pixel overlay), the static overlay, the highlight of an item and of the selection are compared
     #the same way
-    #the same way, as are the shadow of light0 (shadow volumes against a shadow map) and the depth-sorted transparent
-    #faces (the spheres of the modern renderer take part in the transparency, those of the OpenGL renderer not)
+    #the same way, as are the shadow of light0 (shadow volumes against a shadow map), the depth-sorted transparent
+    #faces (the spheres of the modern renderer take part in the transparency, those of the OpenGL renderer not), the
+    #line text, the normals of the faces and the flat shading
     for (legacy, modern) in [('legacy', 'modern'), ('legacyTextured', 'modernTextured'), ('legacy_overlay', 'modern_overlay'),
                              ('legacy_highlight', 'modern_highlight'), ('legacy_selected', 'modern_selected'),
-                             ('legacy_shadow', 'modern_shadow'), ('legacy_sorted', 'modern_sorted')]:
+                             ('legacy_shadow', 'modern_shadow'), ('legacy_sorted', 'modern_sorted'),
+                             ('legacy_lineText', 'modern_lineText'), ('legacy_normals', 'modern_normals'), ('legacy_flat', 'modern_flat')]:
         assert not IsBackgroundOnly(images[modern]), modern + ' shows nothing'
         assert images[legacy].shape == images[modern].shape
         fraction = FractionOfDifferingPixels(images[legacy], images[modern])
@@ -280,6 +293,11 @@ def testModernRendererImages(tmp_path):
     for name in ['modern_noFaces', 'modern_facesTransparent', 'modern_modified', 'modern_shadow', 'modern_sorted']:
         assert graphicsRegression.ImageDifferences(name, images['modern'], images[name]) != [], \
             name + ' does not change the image'
+    #the line text changes the pixels of the text at the top left, the normals those around the brick and the flat
+    #shading those of the green sphere: too few for the metric, so the crops are compared
+    for (name, crop) in [('modern_lineText', (slice(30, 60), slice(60, 140))), ('modern_normals', (slice(125, 170), slice(110, 215))),
+                         ('modern_flat', (slice(80, 115), slice(90, 125)))]:
+        assert not np.array_equal(images['modern'][crop], images[name][crop]), name + ' does not change the image'
 
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them

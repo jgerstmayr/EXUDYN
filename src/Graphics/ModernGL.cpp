@@ -125,6 +125,7 @@ namespace ModernGL
 	//the one context for all views
 #if defined(_WIN32)
 	bool SharedContextAvailable() { return true; }
+	bool ViewWindowWithoutContext() { return true; }
 
 	bool AttachWindowToContext(GLFWwindow* mainWindow, GLFWwindow* window, STDstring& error)
 	{
@@ -157,6 +158,7 @@ namespace ModernGL
 	}
 #elif defined(__EXUDYN__LINUX__) && !defined(__APPLE__)
 	bool SharedContextAvailable() { return glfwGetX11Display() != nullptr; }
+	bool ViewWindowWithoutContext() { return false; }
 
 	bool AttachWindowToContext(GLFWwindow* mainWindow, GLFWwindow* window, STDstring& error)
 	{
@@ -200,6 +202,7 @@ namespace ModernGL
 	}
 #else
 	bool SharedContextAvailable() { return false; }
+	bool ViewWindowWithoutContext() { return true; }
 	bool AttachWindowToContext(GLFWwindow*, GLFWwindow*, STDstring& error) { error = "not available on this platform"; return false; }
 	bool MakeContextCurrent(GLFWwindow* mainWindow, GLFWwindow* window) { if (window == nullptr) { glfwMakeContextCurrent(mainWindow); return true; } return false; }
 	void SwapBuffers(GLFWwindow*) {}

@@ -1562,6 +1562,14 @@ plane cuts every face exactly where the OpenGL renderer drops whole triangles; a
 image of the scene. `exudyn.special.renderer.SelectAt(x, y)` selects the item at a pixel for tests. Shadows and the
 image export of the modern renderer are still to come.
 
+**The modern renderer is the default on Windows and Linux** (#4194): it draws everything the OpenGL 1.x renderer
+draws, now also the normals of `openGL.drawFaceNormals` and `drawVertexNormals`, the line text of
+`general.useBitmapText = False` and the flat shading of `openGL.advanced.shadeModelSmooth = False`, and is chosen
+unless `exudyn.special.renderer.useModern = False` is set before `Start()`; the OpenGL 1.x renderer stays as the
+fallback, automatically below OpenGL 4.1 and on macOS, which waits for the Metal backend.
+`exudev build --no-modern-renderer` builds without it. The image test of the renderer compares each renderer with
+its own references.
+
 **The modern renderer draws shadows, sorts transparent faces and exports images of any size** (#4192, #4193): a light
 with `shadow > 0` casts its shadow from a shadow map of `openGL.advanced.shadowMapResolution` pixels; `depthSorting`
 sorts all faces of a system including the bodies; `exportImages.imageSize` sets the size of an exported image and of

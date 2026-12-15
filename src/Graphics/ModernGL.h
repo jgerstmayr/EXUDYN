@@ -77,13 +77,17 @@ namespace ModernGL
 
 	//! the one GL context for all views: sokol_gfx keeps one vertex array, its framebuffers and one state cache, which
 	//! the shared contexts of GLFW do not carry (the GL specification does not share them); so the windows of the
-	//! views 1-3 are created with GLFW_NO_API and drawn with the context of the main window. On Windows the window
-	//! gets the pixel format of the main window and wglMakeCurrent takes the context to it; on X11 glXMakeCurrent, if
-	//! the visual of the window is that of the context (a GLFW_NO_API window has the default visual of the screen,
-	//! the context the visual of its framebuffer configuration - a multisampled one differs); not on macOS, where the
-	//! modern renderer gets Metal
+	//! views 1-3 are drawn with the context of the main window. On Windows the window is created with GLFW_NO_API,
+	//! gets the pixel format of the main window and wglMakeCurrent takes the context to it; on X11 the window is
+	//! created with a context of its own, which is never used, because only so it gets the visual of the main
+	//! context (a GLFW_NO_API window has the default visual of the screen, which differs from a multisampled one), and
+	//! glXMakeCurrent takes the main context to it; not on macOS, where the modern renderer gets Metal
 	bool SharedContextAvailable();
-	//! prepare window (GLFW_NO_API) to be drawn with the context of mainWindow; false with the reason in error
+	//! true where the window of a view 1-3 is created with GLFW_NO_API (Windows); false where it needs a context of
+	//! its own for its visual, shared with the main window and never used (X11)
+	bool ViewWindowWithoutContext();
+	//! prepare window (created as ViewWindowWithoutContext() says) to be drawn with the context of mainWindow; false
+	//! with the reason in error
 	bool AttachWindowToContext(GLFWwindow* mainWindow, GLFWwindow* window, STDstring& error);
 	//! make the context of mainWindow current on window (prepared by AttachWindowToContext); window == nullptr: on
 	//! mainWindow itself, through GLFW

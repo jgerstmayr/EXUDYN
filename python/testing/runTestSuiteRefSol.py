@@ -1119,8 +1119,8 @@ def PerformanceTestsReferenceSolution():
         #the graphics data of 1000 rigid bodies (#4179): the checksum of the triangles of GetGraphicsData, the same
         #for every run - measured 2026-12-14 on Windows cp313
         'perfGraphicsRigidBodies:getGraphicsData-n1000':         10.20000000225,
-        'perfGraphicsRigidBodies:openGLframe-instances-n1000':   10.20000000225,
-        'perfGraphicsRigidBodies:openGLframe-copies-n1000':      10.20000000225,
+        'perfGraphicsRigidBodies:openGLFrame-n1000':             10.20000000225,
+        'perfGraphicsRigidBodies:modernFrame-n1000':             10.20000000225,
         #the access functions of the bodies (#2744): hand-written, and for the cable the derivative of J^T f by automatic
         #differentiation - measured 2026-10-02 on Windows cp313
         'perfAccessFunctionsAD:rigidEP-n100-implicit':           1.552725084801644, #2026-10-08: modified Newton is the default of timeIntegration.newton since 2026-10-03 (#2815, #2900); before: 1.552725088397863

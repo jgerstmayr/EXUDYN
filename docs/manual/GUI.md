@@ -19,8 +19,15 @@ A 3D renderer is attached to the simulation. Visualization is started with  `SC.
 In order to show your model in the render window, you have to provide 3D graphics data to the bodies. Flexible bodies (e.g., FFRF-like) can visualize their meshes. Further items (nodes, markers, ...) can be visualized with default settings, however, often you have to turn on drawing or enlarge default sizes to make items visible. Item number can also be shown.
 Finally, sensor traces (trajectories) can be shown in the render window, see the `VisualizationSettings` in  {ref}`sec-visualizationsettingsmain`.
 
-The renderer uses an OpenGL window of a library called GLFW, which is platform-independent.
-The renderer is set up in a minimalistic way, just to ensure that you can check that the modeling is correct.
+The renderer uses a window of a library called GLFW, which is platform-independent, and draws into it with the
+modern renderer (OpenGL 4.1 through sokol_gfx; on Windows and Linux) or with the OpenGL 1.x renderer, which draws
+the same scene, is the renderer on macOS and the fallback where the graphics driver offers no OpenGL 4.1 (a warning
+says so). `exudyn.special.renderer.useModern = False` before `SC.renderer.Start()` chooses the OpenGL 1.x renderer on
+purpose, `exudyn.special.renderer.hasModernRenderer` says whether the build has the modern one. The settings of
+`visualizationSettings.openGL` apply to both; the modern renderer draws shadows from shadow maps
+(`openGL.advanced.shadowMapResolution`), cuts the clipping plane exactly and exports images of any size
+(`exportImages.imageSize`). The renderer is set up in a minimalistic way, just to ensure that you can check that the
+modeling is correct.
 
  **Note**:
 

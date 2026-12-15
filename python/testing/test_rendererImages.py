@@ -1,8 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN test file
 #
-# Details:  Images of the OpenGL renderer, compared with reference PNGs: the safety net under the
-#           refactoring of the renderer, which must leave what the renderer draws unchanged. A small
+# Details:  Images of the OpenGL renderer and of the modern renderer, compared with reference PNGs of each: the
+#           safety net under the renderer, which must leave what the renderer draws unchanged. A small
 #           scene - a checkerboard, a brick with edges, a sphere, a spring as lines, a mass point
 #           drawn as a sphere, a text - is drawn into a HIDDEN render window
 #           (exudyn.special.userInterface.hiddenRenderWindow) of a fixed size, read back with
@@ -21,10 +21,11 @@
 #           The references are images of the maintainer's graphics driver; another driver may draw
 #           edges and lines a pixel apart, which the metric tolerates up to a fraction of the pixels
 #           (graphicsRegression.pixelFractionTolerance) - the settings of the variants change more.
-#           New references: EXUDYN_RECORD_GRAPHICS_REFERENCES=1.
+#           New references: EXUDYN_RECORD_GRAPHICS_REFERENCES=1. The modern renderer is tested in a build
+#           with it (exudyn.special.renderer.hasModernRenderer); the OpenGL renderer always.
 #
 # Usage:    pytest python/testing/test_rendererImages.py
-#           python python/testing/test_rendererImages.py <folder>    (writes the images as PNGs)
+#           python python/testing/test_rendererImages.py <folder>    (writes the images of both renderers as PNGs)
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -45,7 +46,8 @@ import graphicsRegression                                                   # no
 
 referenceImages = ['default', 'noFaces', 'facesTransparent', 'shadow', 'multiSampling4', 'modified']
 
-#the script of the child process: argv[1] is the file the images are written to (numpy .npz)
+#the script of the child process: argv[1] is the file the images are written to (numpy .npz), argv[2] the renderer
+#('openGL' or 'modern')
 script = r'''
 import sys
 import numpy as np
@@ -74,6 +76,12 @@ def VisibleRenderWindows():
     return len(found)
 
 exu.special.userInterface.hiddenRenderWindow = True
+modern = sys.argv[2] == 'modern'
+exu.special.renderer.useModern = modern
+def Counts():
+    """the meshes alive and the meshes the renderer holds on the GPU: display lists or buffers"""
+    return (exu.special.renderer.numberOfMeshes,
+            exu.special.renderer.numberOfModernMeshes if modern else exu.special.renderer.numberOfMeshDisplayLists)
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 oGround = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.5], size=4, nTiles=4),
@@ -102,7 +110,7 @@ if not SC.renderer.Start():
 assert VisibleRenderWindows() in [None, 0], 'a render window is visible'
 SC.renderer.DoIdleTasks(waitSeconds=0.2)
 images['default'] = SC.renderer.RedrawAndGetImage()
-counts = {'default': (exu.special.renderer.numberOfMeshes, exu.special.renderer.numberOfMeshDisplayLists)} #(#4179)
+counts = {'default': Counts()} #(#4179)
 
 variants = {'noFaces': ('scene', 'showFaces', False), 'facesTransparent': ('scene', 'facesTransparent', True),
             'shadow': ('light0', 'shadow', 0.8)}
@@ -134,7 +142,7 @@ for (name, multiSampling) in [('restarted', 1), ('multiSampling4', 4)]:
 #the graphics of the brick modified: its mesh and the display lists of the old one are replaced (#4179)
 mbs.SetObjectParameter(oBrick, 'VgraphicsData', [graphics.Brick(size=[0.8, 0.8, 0.4], color=graphics.color.orange, addEdges=True)])
 images['modified'] = SC.renderer.RedrawAndGetImage()
-counts['modified'] = (exu.special.renderer.numberOfMeshes, exu.special.renderer.numberOfMeshDisplayLists)
+counts['modified'] = Counts()
 SC.renderer.Stop()
 
 np.savez(sys.argv[1], **images, counts=np.array([counts['default'], counts['modified']]))
@@ -142,13 +150,13 @@ print('IMAGES_WRITTEN')
 '''
 
 
-def RenderImages(fileName):
+def RenderImages(fileName, renderer='openGL'):
     """the images of the child process as {name: array}, or None if no OpenGL context could be created;
     the child gets EXUDYN_SUPPRESS_UI_WINDOW_OPEN, which a hidden render window is not affected by"""
     environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1',
                        EXUDYN_OUTPUTDIRECTORY=os.path.dirname(os.path.abspath(fileName)))
     environment.pop('PYTHONPATH', None)
-    result = subprocess.run([sys.executable, '-c', script, fileName], env=environment, capture_output=True,
+    result = subprocess.run([sys.executable, '-c', script, fileName, renderer], env=environment, capture_output=True,
                             text=True, timeout=120)
     output = result.stdout + result.stderr
     if 'NO_OPENGL_CONTEXT' in output or (result.returncode != 0 and ('glfw' in output.lower()
@@ -164,9 +172,16 @@ def NoDisplay():
     return sys.platform.startswith('linux') and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
 
 
+def Renderers():
+    """the renderers of this build: the modern one is tested where the build has it"""
+    import exudyn
+    return ['openGL'] + (['modern'] if exudyn.special.renderer.hasModernRenderer else [])
+
+
 @pytest.mark.skipif(NoDisplay(), reason='no display for an OpenGL context')
-def testOpenGLImages(tmp_path):
-    (images, output) = RenderImages(str(tmp_path / 'images.npz'))
+@pytest.mark.parametrize('renderer', Renderers())
+def testRendererImages(tmp_path, renderer):
+    (images, output) = RenderImages(str(tmp_path / 'images.npz'), renderer)
     if images is None:
         pytest.skip('no OpenGL context could be created:\n' + output[-2000:])
 
@@ -180,20 +195,22 @@ def testOpenGLImages(tmp_path):
         assert graphicsRegression.ImageDifferences(name, images['default'], images[name]) == [], name
     #the modified brick replaced its mesh and the display lists of the old one: the counts are those of before
     counts = images.pop('counts')
-    assert counts[0][0] > 0 and counts[0][1] > 0, 'no meshes or display lists: ' + str(counts)
-    assert np.array_equal(counts[0], counts[1]), 'meshes and display lists before and after the modification: ' + str(counts)
+    assert counts[0][0] > 0 and counts[0][1] > 0, 'no meshes or GPU meshes: ' + str(counts)
+    assert np.array_equal(counts[0], counts[1]), 'meshes and GPU meshes before and after the modification: ' + str(counts)
     assert graphicsRegression.ImageDifferences('modified', images['default'], images['modified']) != [], \
         'the modified brick does not change the image'
     differences = []
     for name in referenceImages:
-        differences += graphicsRegression.CheckImageAgainstReference('openGL_' + name, images[name])
+        differences += graphicsRegression.CheckImageAgainstReference(renderer + '_' + name, images[name])
     assert differences == [], '\n'.join(differences)
 
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them
-    folder = sys.argv[1] if len(sys.argv) > 1 else '.'
-    (images, output) = RenderImages(os.path.join(folder, 'images.npz'))
-    print(output)
-    for (name, image) in (images or {}).items():
-        graphicsRegression.WritePNG(os.path.join(folder, 'openGL_' + name + '.png'), image)
-        print(name, image.shape)
+    folder = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
+    for renderer in Renderers():
+        (images, output) = RenderImages(os.path.join(folder, 'images.npz'), renderer)
+        print(output)
+        for (name, image) in (images or {}).items():
+            if name == 'counts': continue
+            graphicsRegression.WritePNG(os.path.join(folder, renderer + '_' + name + '.png'), image)
+            print(renderer, name, image.shape)

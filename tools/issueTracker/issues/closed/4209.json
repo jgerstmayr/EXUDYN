@@ -1,0 +1,14 @@
+{
+  "number": 4209,
+  "title": "The Linux and macOS builds lost the GLFW, OpenGL and X11 link libraries since the modern renderer switch of RG28.1",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "description": "setup.py: the checks of the modern renderer switch (RG28.1, #4187) were inserted between the USEGLFW block and its 'if isMacOS' block of unixGLFWlibs, which fell into the body of the raise of the minimal check - dead code, so unixGLFWlibs stayed empty: a Linux module built since 2026-12-14 has neither libglfw, libGL nor libX11 in NEEDED and fails at import with an undefined symbol (RTLD_NOW); found by the Linux test of revision1.15 step RG28.8 in WSL. The manylinux wheels of 1.14.31 are fine. Fix: the block back into the USEGLFW body.",
+  "dateRaised": "2026-12-15",
+  "deadline": "2027-06-13",
+  "dateResolved": "2026-12-15 07:29",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "setup.py links the Linux and macOS modules against GLFW, OpenGL and X11 again; the modern renderer switch of RG28.1 had moved that block into dead code, so a module built from source since 2026-12-14 failed at import with an undefined GL symbol (the manylinux wheels on PyPI are not affected)",
+  "resolvedInVersion": "1.14.436"
+}

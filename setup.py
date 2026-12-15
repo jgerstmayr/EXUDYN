@@ -73,7 +73,7 @@ config['performUnitTests'] = False    #the lest C++ unit tests in src/Tests/ (#2
 config['useAVX2'] = True              #ONLY inside exudynCPPfast; the default module is baseline (#2466)
 config['useAVX512'] = False           #requires useAVX2; exists to be measured, not to be shipped (#2466)
 config['compileExudynFastMath'] = False #exudynCPPfastmath: fast plus fast floating point; results differ (#3845)
-config['modernRenderer'] = False      #the modern renderer (sokol_gfx) next to the legacy one, in construction (#4187)
+config['modernRenderer'] = True       #the modern renderer (sokol_gfx), the OpenGL 1.x renderer as its fallback; not on macOS (below)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def LoadTomlBytes(fileName):
@@ -251,6 +251,9 @@ if platform.system() == 'Linux':
 if sys.platform == 'darwin':
     isMacOS = True
     print("platform == MacOS")
+    if config['modernRenderer'] and 'EXUDYN_MODERN_RENDERER' not in os.environ:
+        print('setup.py: no modern renderer on macOS until its Metal backend; EXUDYN_MODERN_RENDERER=1 compiles its GL backend')
+        config['modernRenderer'] = False
     #platform.architecture() returns '64bit'
     #platform.processor() returns 'arm' in M1 mode and 'i386' under rosetta 2 (Intel mode)
     #NO fast module on macOS, and this is the ONE place that decides it (#2499). Two reasons, and
@@ -311,13 +314,6 @@ if config['USEGLFW']:
 
     myIncludeDirs=["include/glfw/deps", "include/glfw",]
     msvcGLFWlibs = ['opengl32.lib', 'glfw3.lib'] #opengl32.lib: not needed since VS2015?
-    if config['modernRenderer']:
-        myIncludeDirs += ["include/sokol"] #sokol_gfx.h, the sources are compiled under EXUDYN_MODERN_RENDERER
-elif config['modernRenderer']:
-    raise ValueError('modernRenderer needs USEGLFW: the modern renderer draws into the windows of GLFW')
-if config['modernRenderer'] and config['minimalCppFiles']:
-    raise ValueError('modernRenderer is not in the minimal file set')
-
     if isMacOS:
         unixGLFWlibs = ['-lglfw3', #GLFW static library
                         '-framework', 'Cocoa', #no not write '-framework Cocoa' as it gives "-framework Cocoa" which gives error
@@ -329,6 +325,14 @@ if config['modernRenderer'] and config['minimalCppFiles']:
         unixGLFWlibs = ['-lglfw', #GLFW
                         '-lGL', #OpenGL
                         '-lX11'] #XSetErrorHandler, see GlfwClient.cpp (#3772)
+    if config['modernRenderer']:
+        myIncludeDirs += ["include/sokol"] #sokol_gfx.h, the sources are compiled under EXUDYN_MODERN_RENDERER
+elif config['modernRenderer']:
+    print('setup.py: no modern renderer without USEGLFW: it draws into the windows of GLFW')
+    config['modernRenderer'] = False
+if config['modernRenderer'] and config['minimalCppFiles']:
+    print('setup.py: no modern renderer in the minimal file set')
+    config['modernRenderer'] = False
 if config['useAVX512'] and not config['useAVX2']:
     raise ValueError('useAVX512 requires useAVX2; AVX-512 is built on top of it')
 
@@ -661,8 +665,10 @@ class BuildExt(_build_ext):
         c_opts['msvc'] += ['/D', 'PERFORM_UNIT_TESTS']
         c_opts['unix'] += ['-DPERFORM_UNIT_TESTS']
 
-    #the modern renderer (sokol_gfx) next to the legacy one, in construction (#4187): a developer build,
-    #  exudev build --modern-renderer; EXUDYN_MODERN_RENDERER=1 pip wheel ...; [tool.exudyn] modernRenderer = true
+    #the modern renderer (sokol_gfx) with the OpenGL 1.x renderer as its fallback (#4187, #4194): the default on
+    #  Windows and Linux; off with exudev build --no-modern-renderer, EXUDYN_MODERN_RENDERER=0 or
+    #  [tool.exudyn] modernRenderer = false. Not on macOS, where it waits for its Metal backend: its GL backend needs
+    #  a core profile context there, in which the OpenGL renderer cannot draw
     if config['modernRenderer']:
         print('***************************\nadd flag EXUDYN_MODERN_RENDERER\n***************************\n')
         c_opts['msvc'] += ['/D', 'EXUDYN_MODERN_RENDERER']

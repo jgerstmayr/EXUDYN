@@ -295,16 +295,18 @@ namespace ModernGL
 		Result("glErrors", EXUstd::ToString(DrainErrors()));
 		Result("sokolLog", SokolLogSummary());
 
-		//a second window without a context of its own, drawn with the context of the first
+		//a second window drawn with the context of the first, created as the renderer creates the windows of the views 1-3
 		if (!SharedContextAvailable()) { Result("secondWindow", "not available: no shared context on this platform"); }
 		else
 		{
-			glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+			const bool withoutContext = ViewWindowWithoutContext();
+			glfwWindowHint(GLFW_CLIENT_API, withoutContext ? GLFW_NO_API : GLFW_OPENGL_API);
+			glfwWindowHint(GLFW_SAMPLES, sampleCount);
 			glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-			GLFWwindow* second = glfwCreateWindow(width, height, "Exudyn modern renderer self-test, view 1", nullptr, nullptr);
+			GLFWwindow* second = glfwCreateWindow(width, height, "Exudyn modern renderer self-test, view 1", nullptr, withoutContext ? nullptr : window);
 			glfwDefaultWindowHints();
 			STDstring error;
-			if (second == nullptr) { Result("secondWindow", "WRONG: glfwCreateWindow with GLFW_NO_API failed"); }
+			if (second == nullptr) { Result("secondWindow", STDstring("WRONG: glfwCreateWindow ") + (withoutContext ? "with GLFW_NO_API" : "with a shared context") + " failed"); }
 			else if (!AttachWindowToContext(window, second, error)) { Result("secondWindow", "WRONG: " + error); }
 			else if (!MakeContextCurrent(window, second)) { Result("secondWindow", "WRONG: the context could not be made current on the second window"); }
 			else

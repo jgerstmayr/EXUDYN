@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 431 | 1.14.434 |
+| 1.14 | Parker | 433 | 1.14.436 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.436** <span class="textred">`BUG`</span> `raised by: Claude-JG` `resolved by: Claude-JG` The Linux and macOS builds lost the GLFW, OpenGL and X11 link libraries since the modern renderer switch of RG28.1 (#4209)
+  - description: setup.py: the checks of the modern renderer switch (RG28.1, \#4187) were inserted between the USEGLFW block and its 'if isMacOS' block of unixGLFWlibs, which fell into the body of the raise of the minimal check - dead code, so unixGLFWlibs stayed empty: a Linux module built since 2026-12-14 has neither libglfw, libGL nor libX11 in NEEDED and fails at import with an undefined symbol (RTLD\_NOW); found by the Linux test of revision1.15 step RG28.8 in WSL. The manylinux wheels of 1.14.31 are fine. Fix: the block back into the USEGLFW body.
+  - **notes:** setup.py links the Linux and macOS modules against GLFW, OpenGL and X11 again; the modern renderer switch of RG28.1 had moved that block into dead code, so a module built from source since 2026-12-14 failed at import with an undefined GL symbol (the manylinux wheels on PyPI are not affected)
+  - date resolved: **2026-12-15 07:29**, date raised: 2026-12-15
+- **1.14.435** `TESTING` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M7: parity with the legacy renderer on Windows, Linux and macOS, the default switched, the decision on the legacy renderer (#4194)
+  - description: Image tests against the legacy renderer, the performance models, tests on all platforms with GL 4.1; the modern renderer the default; the maintainer decides when the legacy renderer is removed (maintainer 2026-12-14). docs/dev/design/modernRenderer.md sections 6, 7, 9. Plan step revision1.15 step RG28.8.
+  - **notes:** The modern renderer (sokol\_gfx on OpenGL 4.1) is the renderer of the default build on Windows and Linux and draws everything the OpenGL 1.x renderer draws, which stays as the fallback: exudyn.special.renderer.useModern = False before Start() chooses it, and it draws automatically below OpenGL 4.1 and on macOS; exudev build --no-modern-renderer builds without the modern renderer
+  - date resolved: **2026-12-15 07:17**, date raised: 2026-12-14
 - **1.14.434** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M6: image export offscreen at any size, PNG written in a worker thread (#4193)
   - description: Images into an offscreen target of the requested size, read back, PNG encoded in a worker thread; RedrawAndGetImage. docs/dev/design/modernRenderer.md section 4. Plan step revision1.15 step RG28.7.
   - **notes:** exportImages.imageSize (new) sets the size of an exported image and of RedrawAndGetImage() with the modern renderer, which draws the image offscreen independent of the window; the PNG of an exported image is written in a worker thread by both renderers

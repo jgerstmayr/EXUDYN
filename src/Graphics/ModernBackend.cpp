@@ -21,6 +21,8 @@
 #include "Graphics/VisualizationPrimitives.h"
 #include "Graphics/TextureStore.h"
 #include "Graphics/OverlayBuilder.h"
+#include "Graphics/GlfwClientText.h" //the line glyphs of general.useBitmapText = False
+#include "Linalg/Geometry.h"
 #include <algorithm>
 
 //the GL enums of the read-back of the ID target (GL 3.0), where the GL header of the platform lacks them
@@ -81,8 +83,9 @@ namespace
 		"}\n"
 		"vec4 Lighting(vec4 color, vec3 positionEye, vec3 normalEye) {\n"
 		"  if (flags.x == 0.0) { return color; }\n"
-		"  vec3 n = normalize(normalEye);\n"
-		"  if (flags.y != 0.0 && !gl_FrontFacing) { n = -n; }\n"
+		"  vec3 n;\n"
+		"  if (options.y > 0.5) { n = normalize(cross(dFdx(positionEye), dFdy(positionEye))); }\n" //flat: the normal of the face, towards the viewer
+		"  else { n = normalize(normalEye); if (flags.y != 0.0 && !gl_FrontFacing) { n = -n; } }\n"
 		"  vec3 v = flags.z != 0.0 ? normalize(-positionEye) : vec3(0.0, 0.0, 1.0);\n"
 		"  vec3 result = ambient.rgb * color.rgb;\n"
 		"  for (int i = 0; i < 4; i++) {\n"
@@ -717,6 +720,9 @@ void ModernBackend::MakePipelines(PipelineSet& set, int mode)
 		desc.layout.attrs[3] = { 0, 32, SG_VERTEXFORMAT_FLOAT4 };
 		desc.layout.attrs[4] = { 0, 48, SG_VERTEXFORMAT_FLOAT2 };
 		set.text = sg_make_pipeline(&desc);
+		desc.primitive_type = SG_PRIMITIVETYPE_LINES; //the line glyphs: the same shader with u < 0, the color alone
+		desc.label = forIdPass ? "text-line-id-pipeline" : "text-line-pipeline";
+		set.textLine = sg_make_pipeline(&desc);
 	}
 	if (forIdPass) { return; }
 	{
@@ -1438,8 +1444,59 @@ void ModernBackend::LayoutText(const char* text, float scale, TEmit&& emit)
 	}
 }
 
-void ModernBackend::AppendText(const char* text, const Float3& anchor, const Float3& offset, float scale, Float4 color, bool transparent, Index itemID)
+void ModernBackend::AppendText(const char* text, const Float3& anchor, float fontSize, float zoom, float windowHeight,
+	float offsetX, float offsetY, float offsetZ, Float4 color, bool transparent, Index itemID)
 {
+	if (!visSettings->general.useBitmapText)
+	{
+		//the line glyphs of OpenGLText::DrawString: a character 0.5 wide and 1 high at scale 1, 0.7 per column and
+		//1.4 per line, the strokes of GetCharacterLines scaled by 1/4; the vertices as the corners of the bitmap
+		//cells, the anchor moved in eye coordinates; no background, the color as given
+		const float scale = 2.f * fontSize * zoom / windowHeight;
+		const Float3 offset({ 0.7f * scale * offsetX, 1.4f * scale * offsetY, offsetZ });
+		auto Vertex = [&](float x, float y)
+		{
+			TextVertex v;
+			for (Index k = 0; k < 3; k++) { v.anchor[k] = anchor[k]; v.offset[k] = offset[k]; }
+			v.offset[0] += x;
+			v.offset[1] += y;
+			v.uv[0] = v.uv[1] = -1.f;
+			SetFloat4(v.color, color);
+			SetItemID(v.itemID, itemID);
+			return v;
+		};
+		OpenGLText::Vec lines;
+		bool broken = false;
+		Index line = 0, column = 0;
+		for (Index i = 0; text[i] != (char)0; i++)
+		{
+			if (text[i] == '\n') { line++; column = 0; continue; }
+			OpenGLText::GetCharacterLines(text[i], lines, broken);
+			const Index nPoints = lines.NumberOfItems() / 2;
+			if (!broken && nPoints < 2) { column++; continue; } //a space
+			for (Index j = 0; j < nPoints; j++)
+			{
+				const float x = scale * 0.25f * (float)lines[2 * j] + (float)column * 0.7f * scale;
+				const float y = scale * 0.25f * (float)lines[2 * j + 1] - (float)line * 1.4f * scale;
+				if (broken) //pairs of points
+				{
+					textLineScratch.push_back(Vertex(x, y));
+				}
+				else if (j > 0) //a strip: every point after the first closes a segment and opens the next
+				{
+					textLineScratch.push_back(Vertex(x, y));
+					if (j + 1 < nPoints) { textLineScratch.push_back(Vertex(x, y)); }
+				}
+				else { textLineScratch.push_back(Vertex(x, y)); }
+			}
+			if (broken && (nPoints % 2) != 0) { textLineScratch.pop_back(); } //an odd point has no partner
+			column++;
+		}
+		return;
+	}
+	const BitmapFont& font = service.glBackend.bitmapFont;
+	const float scale = 2.f * fontSize * zoom / (windowHeight * (float)font.fontSize);
+	const Float3 offset({ scale * (float)font.characterWidth * offsetX, scale * (float)font.characterHeight * offsetY, offsetZ });
 	if (!transparent) //very dark colors are not visible on the background cell, as the legacy renderer brightens them
 	{
 		float avColor = 3.f * (color[0] + color[1] + color[2]);
@@ -1563,20 +1620,75 @@ void ModernBackend::DrawLineScratch(const Float4* colorOverride)
 
 void ModernBackend::DrawTextScratch()
 {
-	if (textScratch.empty()) { return; }
-	const size_t bytes = textScratch.size() * sizeof(TextVertex);
-	textStream.Reserve(textStream.written + bytes, "texts");
-	int offset = textStream.Write(textScratch.data(), bytes);
-	sg_apply_pipeline(pipelines->text);
-	ApplyUniforms();
-	sg_bindings bindings{};
-	bindings.vertex_buffers[0] = textStream.buffer;
-	bindings.vertex_buffer_offsets[0] = offset;
-	bindings.views[0] = fontView;
-	bindings.samplers[0] = fontSampler;
-	sg_apply_bindings(&bindings);
-	sg_draw(0, (int)textScratch.size(), 1);
-	textScratch.clear();
+	for (int lines = 0; lines < 2; lines++)
+	{
+		std::vector<TextVertex>& scratch = lines ? textLineScratch : textScratch;
+		if (scratch.empty()) { continue; }
+		const size_t bytes = scratch.size() * sizeof(TextVertex);
+		textStream.Reserve(textStream.written + bytes, "texts");
+		int offset = textStream.Write(scratch.data(), bytes);
+		sg_apply_pipeline(lines ? pipelines->textLine : pipelines->text);
+		ApplyUniforms();
+		sg_bindings bindings{};
+		bindings.vertex_buffers[0] = textStream.buffer;
+		bindings.vertex_buffer_offsets[0] = offset;
+		bindings.views[0] = fontView;
+		bindings.samplers[0] = fontSampler;
+		sg_apply_bindings(&bindings);
+		const bool textSmooth = visSettings->openGL.advanced.textLineSmooth;
+		const bool lineSmooth = visSettings->openGL.advanced.lineSmooth;
+		if (lines)
+		{
+			SetLineWidth(visSettings->openGL.advanced.textLineWidth);
+			if (textSmooth != lineSmooth) { if (textSmooth) { glEnable(GL_LINE_SMOOTH); } else { glDisable(GL_LINE_SMOOTH); } }
+		}
+		sg_draw(0, (int)scratch.size(), 1);
+		if (lines)
+		{
+			SetLineWidth(visSettings->openGL.lineWidth);
+			if (textSmooth != lineSmooth) { if (lineSmooth) { glEnable(GL_LINE_SMOOTH); } else { glDisable(GL_LINE_SMOOTH); } }
+		}
+		scratch.clear();
+	}
+}
+
+void ModernBackend::SetLineWidth(float width)
+{
+	glLineWidth(EXUstd::Maximum(width, 1.f));
+}
+
+void ModernBackend::AppendNormals(const ResizableArray<GLTriangle>& triangles)
+{
+	const float len = visSettings->openGL.drawNormalsLength;
+	const bool faceNormals = visSettings->openGL.drawFaceNormals;
+	const bool vertexNormals = visSettings->openGL.drawVertexNormals;
+	Float4 faceColor = visSettings->openGL.advanced.faceNormalsColor;
+	faceColor[0] += 0.5f;
+	Float4 vertexColor = visSettings->openGL.advanced.vertexNormalsColor;
+	vertexColor[2] += 0.5f;
+	auto Segment = [&](const Float3& p0, const Float3& p1, const Float4& color, Index itemID)
+	{
+		LineVertex l0, l1;
+		for (Index k = 0; k < 3; k++) { l0.position[k] = p0[k]; l1.position[k] = p1[k]; }
+		SetFloat4(l0.color, color);
+		SetFloat4(l1.color, color);
+		SetItemID(l0.itemID, itemID);
+		SetItemID(l1.itemID, itemID);
+		lineScratch.push_back(l0);
+		lineScratch.push_back(l1);
+	};
+	for (const GLTriangle& trig : triangles)
+	{
+		if (faceNormals)
+		{
+			const Float3 mid = (trig.points[0] + trig.points[1] + trig.points[2]) * (1.f / 3.f);
+			Segment(mid, mid + len * EGeometry::ComputeTriangleNormalTemplate<float, std::array<Float3, 3>>(trig.points), faceColor, trig.itemID);
+		}
+		if (vertexNormals)
+		{
+			for (Index i = 0; i < 3; i++) { Segment(trig.points[i], trig.points[i] + len * trig.normals[i], vertexColor, trig.itemID); }
+		}
+	}
 }
 
 void ModernBackend::DrawBackground()
@@ -1779,6 +1891,16 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 		DrawLineScratch(nullptr);
 	}
 
+	//the normals of the faces, for debugging; the instances as their triangles
+	if (visSettings->openGL.drawFaceNormals || visSettings->openGL.drawVertexNormals)
+	{
+		if (!data->glInstances.empty()) { EXUvis::FlattenInstancesIfNeeded(*data); }
+		AppendNormals(data->glTriangles);
+		AppendNormals(data->instanceTriangles);
+		AppendNormals(data->triangles6Split);
+		DrawLineScratch(nullptr);
+	}
+
 	if (!settingsView.scene.facesTransparent) { DrawSystemTexts(viewID, data); }
 }
 
@@ -1819,7 +1941,6 @@ void ModernBackend::DrawSystemTexts(Index viewID, GraphicsData* data)
 	if (data->glTexts.NumberOfItems() == 0) { return; }
 	RenderState* state = renderViews.State(viewID);
 	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
-	const BitmapFont& font = service.glBackend.bitmapFont;
 	const float textHeight = settingsView.window.globalFontSize;
 	const float displayScaling = state->displayScaling;
 	const float windowHeight = (float)EXUstd::Maximum(1, state->currentWindowSize[1]);
@@ -1829,9 +1950,8 @@ void ModernBackend::DrawSystemTexts(Index viewID, GraphicsData* data)
 	for (const GLText& text : data->glTexts)
 	{
 		const float fontSize = text.fontSize ? text.fontSize * displayScaling : textHeight * displayScaling;
-		const float scale = 2.f * fontSize * state->zoom / (windowHeight * (float)font.fontSize);
-		Float3 offset({ scale * (float)font.characterWidth * text.offsetX, scale * (float)font.characterHeight * text.offsetY, state->maxSceneSize * offsetZ });
-		AppendText(data->TextOf(text), text.point, offset, scale, LineColor(text.itemID, text.color), transparent, text.itemID);
+		AppendText(data->TextOf(text), text.point, fontSize, state->zoom, windowHeight, text.offsetX, text.offsetY,
+			state->maxSceneSize * offsetZ, LineColor(text.itemID, text.color), transparent, text.itemID);
 	}
 	DrawTextScratch();
 }
@@ -1849,7 +1969,9 @@ void ModernBackend::DrawScene(Index viewID)
 	{
 		OverlayBuilder::SensorTraceLines(basicVisualizationSystemContainer, *visSettings, traceLines, viewID);
 		AppendLines(traceLines);
+		SetLineWidth(visSettings->sensors.traces.lineWidth);
 		DrawLineScratch(nullptr);
+		SetLineWidth(visSettings->openGL.lineWidth);
 	}
 	for (Index system = 0; system < graphicsDataList->NumberOfItems(); system++)
 	{
@@ -1887,14 +2009,12 @@ void ModernBackend::DrawStaticOverlay(Index viewID, int width, int height, float
 	const float offsetZrelative = 0.95f * zFactor * 2.f;   //the texts, relative to the scene size
 
 	//the texts
-	const BitmapFont& font = service.glBackend.bitmapFont;
 	const float windowHeight = (float)EXUstd::Maximum(1, height);
 	for (const GLText& text : graphicsDataStatic.glTexts)
 	{
 		const float fontSize = text.fontSize ? text.fontSize * state->displayScaling : settingsView.window.globalFontSize * state->displayScaling;
-		const float scale = 2.f * fontSize * zoom / (windowHeight * (float)font.fontSize);
-		Float3 offset({ scale * (float)font.characterWidth * text.offsetX, scale * (float)font.characterHeight * text.offsetY, maxSize * offsetZrelative });
-		AppendText(graphicsDataStatic.TextOf(text), text.point, offset, scale, text.color, true, 0);
+		AppendText(graphicsDataStatic.TextOf(text), text.point, fontSize, zoom, windowHeight, text.offsetX, text.offsetY,
+			maxSize * offsetZrelative, text.color, true, 0);
 	}
 	DrawTextScratch();
 
@@ -2089,6 +2209,7 @@ void ModernBackend::RenderFrame(Index viewID, int width, int height)
 	vertexUniforms.viewportInfo[1] = (float)height;
 	vertexUniforms.viewportInfo[2] = vertexUniforms.viewportInfo[3] = 0.f;
 	SetLights(viewID, vertexUniforms.modelView);
+	fragmentUniforms.options[1] = visSettings->openGL.advanced.shadeModelSmooth ? 0.f : 1.f; //flat: the normal of the face per pixel
 	pipelines = &framePipelines;
 	idPass = false;
 	shadowPass = false;
@@ -2096,7 +2217,7 @@ void ModernBackend::RenderFrame(Index viewID, int width, int height)
 	//the state of the legacy renderer before the pass; the line width of the GL backend is that of the context, which
 	//sokol does not set (a width in pixels needs lines drawn as quads, for the D3D11 and Metal backends)
 	glViewport(0, 0, width, height);
-	glLineWidth(visSettings->openGL.lineWidth);
+	SetLineWidth(visSettings->openGL.lineWidth);
 	PrepareContextState(visSettings->openGL.advanced.lineSmooth);
 
 	ModernGL::BeginSokolPass();

@@ -3,10 +3,9 @@
 #
 # Details:  Performance test of the graphics data of many rigid bodies: 1000 bodies, each with a sphere of 512
 #           triangles - the time of GetGraphicsData (the build of the graphics data and its conversion to numpy)
-#           and, where an OpenGL context can be created, the time of a frame of the OpenGL renderer in a hidden window
-#           with the bodies drawn as instances of their meshes. The result is a checksum of the triangles of
-#           GetGraphicsData, the same for
-#           every run; the times are what is measured.
+#           and, where an OpenGL context can be created, the time of a frame of the OpenGL renderer and of the modern
+#           renderer in a hidden window, the bodies drawn as instances of their meshes. The result is a checksum of
+#           the triangles of GetGraphicsData, the same for every run; the times are what is measured.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -68,20 +67,24 @@ timeData = Median(lambda: SC.renderer.GetGraphicsData())
 exu.Print('GetGraphicsData: %.1f ms' % (1000*timeData))
 AddRun('getGraphicsData-n%d' % nBodies, timeData, result)
 
-#the frame of the OpenGL renderer, in a hidden window; not where no window can be opened at all (GLFW would end the
-#process without a display on Linux) and not where the renderer cannot start
+#the frame of the OpenGL renderer and of the modern renderer, in a hidden window; not where no window can be opened
+#at all (GLFW would end the process without a display on Linux) and not where the renderer cannot start
 noDisplay = sys.platform.startswith('linux') and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
-if not noDisplay:
-    if SC.renderer.Start():
-        SC.renderer.RedrawAndGetImage()   #the first frame compiles the display lists
+renderers = [('openGL', False)] + ([('modern', True)] if exu.special.renderer.hasModernRenderer else [])
+useModern = exu.special.renderer.useModern
+for (name, modern) in renderers:
+    exu.special.renderer.useModern = modern
+    if noDisplay:
+        exu.Print(name + ' frame: no display')
+    elif SC.renderer.Start():
+        SC.renderer.RedrawAndGetImage()   #the first frame compiles the display lists or uploads the meshes
         timeFrame = Median(lambda: SC.renderer.RedrawAndGetImage())
         SC.renderer.Stop()
-        exu.Print('OpenGL frame: %.1f ms' % (1000*timeFrame))
-        AddRun('openGLframe-n%d' % nBodies, timeFrame, result)
+        exu.Print(name + ' frame: %.1f ms' % (1000*timeFrame))
+        AddRun(name + 'Frame-n%d' % nBodies, timeFrame, result)
     else:
-        exu.Print('OpenGL frame: the renderer did not start')
-else:
-    exu.Print('OpenGL frame: no display')
+        exu.Print(name + ' frame: the renderer did not start')
+exu.special.renderer.useModern = useModern
 
 exu.Print('solution of perfGraphicsRigidBodies=', result)
 exu.sys['testResult'] = result

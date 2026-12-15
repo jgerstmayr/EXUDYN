@@ -164,7 +164,7 @@ void RendererService::MakeContextCurrent(Index viewID)
 {
 	GLFWwindow* window = renderViews.GetWindow(viewID);
 #ifdef EXUDYN_MODERN_RENDERER
-	if (modernRendererActive && viewID != mainViewID && glfwGetWindowAttrib(window, GLFW_CLIENT_API) == GLFW_NO_API)
+	if (modernRendererActive && viewID != mainViewID && ModernGL::SharedContextAvailable()) //the window was created to be drawn with the main context, or not at all
 	{
 		ModernGL::MakeContextCurrent(renderViews.GetWindow(mainViewID), window);
 		return;
@@ -177,7 +177,7 @@ void RendererService::SwapBuffers(Index viewID)
 {
 	GLFWwindow* window = renderViews.GetWindow(viewID);
 #ifdef EXUDYN_MODERN_RENDERER
-	if (modernRendererActive && viewID != mainViewID && glfwGetWindowAttrib(window, GLFW_CLIENT_API) == GLFW_NO_API)
+	if (modernRendererActive && viewID != mainViewID && ModernGL::SharedContextAvailable())
 	{
 		ModernGL::SwapBuffers(window);
 		return;
@@ -723,17 +723,18 @@ bool RendererService::CreateViewWindow(Index viewID)
 	STDstring title = (viewID == mainViewID) ? "Exudyn OpenGL Main View 0" : STDstring("Exudyn View ") + EXUstd::ToString(viewID);
 
 	GLFWwindow* parentWindow = (viewID == mainViewID) ? NULL : renderViews.GetWindow(mainViewID);
-	//the modern renderer draws the views 1-3 with the context of the main window (ModernGL): their windows get no
-	//context of their own, where the platform allows it
+	//the modern renderer draws the views 1-3 with the context of the main window (ModernGL), where the platform
+	//allows it: their windows get no context of their own on Windows, an unused one on X11 (for its visual)
 	bool withoutContext = false;
 #ifdef EXUDYN_MODERN_RENDERER
-	withoutContext = modernRendererActive && viewID != mainViewID && ModernGL::SharedContextAvailable();
+	const bool withMainContext = modernRendererActive && viewID != mainViewID && ModernGL::SharedContextAvailable();
+	withoutContext = withMainContext && ModernGL::ViewWindowWithoutContext();
 	glfwWindowHint(GLFW_CLIENT_API, withoutContext ? GLFW_NO_API : GLFW_OPENGL_API);
 #endif
 	GLFWwindow* window = glfwCreateWindow(sizex, sizey, title.c_str(), NULL, withoutContext ? NULL : parentWindow); //GLFW refuses a share for a window without context
 #ifdef EXUDYN_MODERN_RENDERER
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
-	if (window != nullptr && withoutContext)
+	if (window != nullptr && withMainContext)
 	{
 		STDstring error;
 		if (!ModernGL::AttachWindowToContext(renderViews.GetWindow(mainViewID), window, error))

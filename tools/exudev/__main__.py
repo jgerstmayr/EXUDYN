@@ -39,7 +39,7 @@ epilogText = """examples:
   exudev build --env venvExuP313    ... into a named environment, whatever Python it has
   exudev build --fast               ... including the fast module exudynCPPfast
   exudev build --fastmath           ... including exudynCPPfastmath (fast floating point, results differ)
-  exudev build --modern-renderer    ... with the modern renderer (sokol_gfx), in construction
+  exudev build --no-modern-renderer ... without the modern renderer (sokol_gfx): the OpenGL renderer alone
   exudev build --complete           clean, regenerate, docs, all versions, all tests
   exudev test --py all              the test suite in every environment
   exudev test --fast                the test suite against the fast module
@@ -135,8 +135,10 @@ def BuildParser(subParsers, parents):
                              'math functions of the C++ library; faster, but its results differ and must be checked; '
                              'loaded with EXUDYN_MODULE=fastmath')
     parser.add_argument('--modern-renderer', action='store_true',
-                        help='compile the modern renderer (sokol_gfx) next to the legacy one; in construction, '
-                             'exudyn.special.renderer.ModernRendererSelfTest() tests it')
+                        help='compile the modern renderer (sokol_gfx), the default of setup.py on Windows and Linux; '
+                             'this flag also compiles it on macOS, where it waits for its Metal backend')
+    parser.add_argument('--no-modern-renderer', action='store_true',
+                        help='compile without the modern renderer (EXUDYN_MODERN_RENDERER=0): the OpenGL renderer alone')
     parser.add_argument('--no-clean', action='store_true', help='--complete: keep the build directories')
     parser.add_argument('--no-docs', action='store_true', help='--complete: skip the documentation')
     parser.add_argument('--no-tests', action='store_true', help='--complete: skip all tests')

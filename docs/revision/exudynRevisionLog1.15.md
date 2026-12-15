@@ -11787,3 +11787,57 @@ tessellation itself and are the same triangles to round-off.
 - Docs: `docs/dev/internals/renderer.md` section 12 (shadows, depth sorting, images, the worker thread); the design
   note's status table (M5, M6 built); revisions.md #4192, #4193; the settings `openGL.advanced.shadowMapResolution`
   and `exportImages.imageSize` in `structureDefsVisualizationSettings.py`; `useModern` names what is still missing.
+
+<a id="rg28-8"></a>
+### RG28.8 - Modern renderer M7: parity, the default switched, the OpenGL renderer kept as the fallback (2026-12-15, #4194, main session)
+
+- **Parity**: the settings the OpenGL renderer reads and the modern one did not, found by comparing the settings
+  named in the two backends: the normals of `openGL.drawFaceNormals` and `drawVertexNormals` (`AppendNormals`: a line
+  from the center of every face along its normal, three from its points along the vertex normals, in the colors of
+  the OpenGL renderer; the instances flattened for them as the OpenGL renderer does); the line text of
+  `general.useBitmapText = False` (`AppendText` lays out the strokes of `OpenGLText::GetCharacterLines` as the
+  OpenGL renderer scales them - a character 0.5 wide and 1 high at scale 1, 0.7 per column, 1.4 per line - into
+  `TextVertex` lines at the anchor, drawn by the pipeline `textLine`: the text shader with `u < 0`, which gives
+  the color alone, with `openGL.advanced.textLineWidth` and `textLineSmooth`); the flat shading of
+  `openGL.advanced.shadeModelSmooth = False` (the fragment shader takes the normal of the face from the
+  derivatives of the eye position, `options.y`); the width of the sensor traces (`sensors.traces.lineWidth`,
+  `SetLineWidth`). `openGL.materialAmbientAndDiffuse` and `openGL.shadow` are read by neither renderer,
+  `shadowPolygonOffset` belongs to the shadow volumes. Looked at: the line text, the normals and the flat spheres
+  of both renderers are alike.
+- **The default**: `setup.py` compiles the modern renderer unless `EXUDYN_MODERN_RENDERER=0` (`exudev build
+  --no-modern-renderer`, new), `[tool.exudyn] modernRenderer = true`; the minimal set and a build without GLFW
+  leave it out with a note instead of an error; on macOS it stays out unless `EXUDYN_MODERN_RENDERER=1` is set
+  (its GL backend needs a core profile context there, in which the OpenGL renderer cannot draw - macOS waits for
+  Metal, M9). The Visual Studio configurations define `EXUDYN_MODERN_RENDERER`. `useModern` defaults to
+  `EXUstd::compiledWithModernRenderer`, so a build without the renderer warns only when it is asked for.
+- **The decision** (maintainer 2026-12-15, D21): the OpenGL 1.x renderer stays as the fallback - `useModern =
+  False`, the automatic fallback below GL 4.1 - through M8 and M9, which keep the GL window path; the removal
+  (RG28.11) is not scheduled.
+- **Tests**: `test_rendererImages.py` runs its child for each renderer of the build (`openGL`, `modern`) against
+  references of its own (`graphicsReferences/modern_*.png`, recorded and looked at), the counts of the modern run
+  are `numberOfModernMeshes`; `test_modernRenderer.py` compares the line text, the normals and the flat shading of
+  both renderers (the fractions of differing pixels below 1 %; the crops of the text, the brick and the sphere
+  show that the variants change the image, too few pixels for the metric); `perfGraphicsRigidBodies.py` measures
+  the frame of 1000 bodies with both renderers (31 ms either, the request's synchronization and not the drawing;
+  the run names `openGLFrame`, `modernFrame`). The suite, pytest and checkAll passed with the modern renderer as
+  the default; every hidden-window test now draws with it.
+- **Linux**: the wheel built in WSL (Ubuntu 24.04, gcc, the sources in a copy in the WSL file system, 1.5 min)
+  with the modern renderer. The first wheel failed at import with `undefined symbol: glGetProgramInfoLog`: its
+  module had neither libglfw, libGL nor libX11 in NEEDED, because the checks of the modern renderer switch
+  (RG28.1) had been inserted between the `USEGLFW` block of `setup.py` and its `if isMacOS` block of
+  `unixGLFWlibs`, which thereby fell into the body of a `raise` - dead code since 2026-12-14, every Linux and macOS
+  module built since then without its graphics libraries (#4209, fixed: the block back into the `USEGLFW` body;
+  the manylinux wheels of 1.14.31 are fine). The second wheel ran, and its self-test found the second finding: on
+  X11 a window created with `GLFW_NO_API` has the default visual of the screen, and `glXMakeCurrent` refuses the
+  multisampled context of the main window on it - so with the default `multiSampling = 4` no view 1-3 could be
+  opened on Linux. Now the X11 window of a view 1-3 is created with a context of its own that is never used, which
+  gives it the visual of the main context (`ModernGL::ViewWindowWithoutContext()`: Windows keeps `GLFW_NO_API`); the
+  self-test creates its second window the same way. With both fixes, under WSLg (Mesa llvmpipe, GL 4.5
+  compatibility) the self-test, `test_modernRenderer.py`, `test_rendererImages.py` and the hidden-window tests pass
+  (run without pytest through a stub of its marks, `tmp/rg279/runNoPytest.py`), the images looked at; llvmpipe
+  draws the frame of the performance model in software (0.5 s). macOS: not tested (no machine); the OpenGL renderer
+  draws there.
+- Docs: `docs/dev/internals/renderer.md` (the introduction, the file table, section 7 with the interface as it is,
+  section 12 as the renderer of the default build); the design note (the status row M7, the table of section 2,
+  the decision in section 10); `DECISIONS.md` D21; `WORKFLOW.md` (the build); `GUI.md` (the two renderers for
+  users); revisions.md #4194; the descriptions of `useModern` and `hasModernRenderer`.

@@ -1,11 +1,12 @@
 # The renderer inside
 
-The render window of Exudyn is a GLFW client in C++ that draws the graphics data of the systems with the OpenGL 1.x
-renderer or the raytracer, takes the keys and the mouse, and shows the overlays - the status text, the icon bar, the
-scopes and the controls. What a user sees and sets is {ref}`sec-graphics-rendererwindow` and the visualization settings; the raytracer
-is [raytracer.md](raytracer.md), the scopes are [scope.md](scope.md). This page is how the graphics data is built and
-shared, how the client is put together, and which thread may touch what. The modern renderer that is to take the
-place of the OpenGL 1.x code is designed in `docs/dev/design/modernRenderer.md`.
+The render window of Exudyn is a GLFW client in C++ that draws the graphics data of the systems with the modern
+renderer (sokol_gfx, section 12), the OpenGL 1.x renderer (its fallback) or the raytracer, takes the keys and the
+mouse, and shows the overlays - the status text, the icon bar, the scopes and the controls. What a user sees and sets
+is {ref}`sec-graphics-rendererwindow` and the visualization settings; the raytracer is [raytracer.md](raytracer.md),
+the scopes are [scope.md](scope.md). This page is how the graphics data is built and shared, how the client is put
+together, and which thread may touch what. The design of the modern renderer and its remaining steps (Direct3D 11,
+Metal) are `docs/dev/design/modernRenderer.md`.
 
 ## 1. The files
 
@@ -28,8 +29,8 @@ place of the OpenGL 1.x code is designed in `docs/dev/design/modernRenderer.md`.
 | `src/Graphics/TextureStore.h`, `GlfwClientText.h`, `GlfwClientBitmapText.h`, `characterBitmap.cpp` | the process-wide textures with versions; the bitmap font |
 | `src/Main/rendererPythonInterface.cpp` | the queues from the render thread to the Python main thread (dialogs, executable strings, key press user function) |
 | `src/Main/MainSystemContainer.cpp` | `MainRenderer`, the Python side `SC.renderer`: start, stop, the state functions, `RedrawAndGetImage`, `GetGraphicsData`, the zooms without a window |
-| `src/Main/Experimental.h` | `exudyn.special.renderer`: the counts `numberOfMeshes` and `numberOfMeshDisplayLists` that tests read; `hasModernRenderer`, `ModernRendererSelfTest` |
-| `src/Graphics/ModernGL.h/.cpp`, `ModernBackend.h/.cpp`, `SokolImpl.cpp`, `ModernSelfTest.cpp`, `include/sokol/` | the modern renderer in construction (section 12), compiled only with `EXUDYN_MODERN_RENDERER`; `useModern` chooses it at `Start()` |
+| `src/Main/Experimental.h` | `exudyn.special.renderer`: the counts `numberOfMeshes`, `numberOfMeshDisplayLists` and `numberOfModernMeshes` that tests read; `hasModernRenderer`, `useModern`, `ModernRendererSelfTest`, `SelectAt` |
+| `src/Graphics/ModernGL.h/.cpp`, `ModernBackend.h/.cpp`, `SokolImpl.cpp`, `ModernSelfTest.cpp`, `include/sokol/` | the modern renderer (section 12), compiled with `EXUDYN_MODERN_RENDERER` (the default build on Windows and Linux); `useModern = False` at `Start()` brings back the OpenGL 1.x renderer |
 
 ## 2. The structure
 
@@ -187,13 +188,17 @@ reader that needs them, as a renderer that re-splits is also a writer of the sho
 ## 7. The backends
 
 `RenderBackend` is `Initialize(viewID)` (the resources in the context the views share), `RenderView(viewID, width,
-height)` (the scene with its static overlay into the current context) and `Shutdown()`. `Render` of the service
-chooses the backend of a view by `camera.useRaytracer`, switches the refresh callback off around `RenderView` (a
-second `Render` from the polled events would wait on the semaphore of the first), then draws the pixel overlays,
-saves the image and swaps the buffers. The selection by the mouse goes through the OpenGL selection buffer for every
-view, also a raytraced one (the geometry is the same), so it is a member of `LegacyGLBackend` that the service calls;
-the read-back of a frame for `SaveImage` and `RedrawAndGetImage` reads the back buffer after the overlays, for both
-backends, and is window code of the service.
+height)` (the scene with its static overlay into the current context), `Shutdown()`, and with defaults that do
+nothing `DrawOverlay` (the pixel overlays), `SelectItem` (the item under the mouse) and `BeginImage`/`EndImage` (a
+frame into an offscreen target). `Render` of the service takes the raytracer for a view with `camera.useRaytracer`,
+else the realtime backend of the process (`RealtimeBackend()`: the modern renderer if it is active, else
+`LegacyGLBackend`), switches the refresh callback off around `RenderView` (a second `Render` from the polled events
+would wait on the semaphore of the first), then draws the pixel overlays through `OverlayBackend(viewID)` (the
+OpenGL backend for a raytraced view), saves the image and swaps the buffers. The selection by the mouse asks the
+realtime backend (`SelectItem`: the selection buffer of the OpenGL renderer, the ID target of the modern one), for
+every view, also a raytraced one (the geometry is the same); the read-back of a frame for `SaveImage` and
+`RedrawAndGetImage` (`SaveSceneToFile`) takes the offscreen image of the modern renderer where it draws the view,
+else the back buffer after the overlays.
 
 **`LegacyGLBackend`** reads the views, the settings, the container and the selection of the service by reference
 members. Its drawing of the instances:
@@ -280,14 +285,20 @@ that the Windows timer rounded to 15.6 ms).
 - The modern renderer loads its own few GL entry points through `glfwGetProcAddress` instead of the vendored `glad`
   of `include/glfw/deps`, which is generated for GL 3.2 and lacks the sampler binding of GL 3.3.
 
-## 12. The modern renderer, in construction
+## 12. The modern renderer
 
 The modern renderer draws with [sokol_gfx](https://github.com/floooh/sokol) (`include/sokol/sokol_gfx.h`, one header
-at a pinned commit, zlib license, see `include/sokol/README.md`) and is built next to the legacy renderer only with
-the compile switch `EXUDYN_MODERN_RENDERER` (`exudev build --modern-renderer`, `EXUDYN_MODERN_RENDERER=1` for
-`setup.py`, `modernRenderer` in `[tool.exudyn]`; in Visual Studio a define of the configuration). Without the switch
-nothing of it is compiled and `exudyn.special.renderer.hasModernRenderer` is False. The design and the steps are
-`docs/dev/design/modernRenderer.md`; this section says what is built.
+at a pinned commit, zlib license, see `include/sokol/README.md`) and is built next to the OpenGL 1.x renderer, its
+fallback, with the compile switch `EXUDYN_MODERN_RENDERER`: the default of `setup.py` on Windows and Linux
+(`modernRenderer` in `[tool.exudyn]`; off with `exudev build --no-modern-renderer` or `EXUDYN_MODERN_RENDERER=0`;
+in Visual Studio the define of the configurations), not on macOS, where its GL backend would need a core profile
+context in which the OpenGL renderer cannot draw - macOS keeps the OpenGL renderer until the Metal backend (M9).
+Without the switch nothing of it is compiled and `exudyn.special.renderer.hasModernRenderer` is False. The renderer
+of a process is chosen at `Start()` by `exudyn.special.renderer.useModern` (True where the build has it): the OpenGL
+renderer draws with `useModern = False`, and with a warning where the context is below GL 4.1 or a core profile; the
+two draw the same scene alike to the pixel differences of their techniques (the shadows, the smoothing), which the
+tests measure. The OpenGL renderer stays as the fallback as long as the maintainer decides (D21). The design and the
+remaining steps are `docs/dev/design/modernRenderer.md`; this section says what is built.
 
 - `SokolImpl.cpp` is the one translation unit of the sokol_gfx implementation (`SOKOL_IMPL`, `SOKOL_GLCORE`,
   `SOKOL_DEBUG` in a debug build); its `SOKOL_ASSERT` raises the Exudyn error through `ModernGL::SokolAssertFailed`
@@ -297,10 +308,11 @@ nothing of it is compiled and `exudyn.special.renderer.hasModernRenderer` is Fal
   the hand-over between the legacy drawing and a sokol pass in one frame and one compatibility context
   (`BeginSokolPass` pushes the legacy state and resets sokol's state cache, `EndSokolPass` pops it and unbinds
   sokol's program, vertex array, buffers, framebuffer, samplers and active texture); the one context for all views
-  (`AttachWindowToContext`, `MakeContextCurrent`, `SwapBuffers`: a window of the views 1-3 is created with
-  `GLFW_NO_API` and drawn with the context of the main window - WGL on Windows with the pixel format copied from the
-  main window, GLX on X11 if the visual of the window is that of the context; not on macOS); the logger of sokol with
-  counters and the last messages.
+  (`AttachWindowToContext`, `MakeContextCurrent`, `SwapBuffers`: a window of the views 1-3 is drawn with the
+  context of the main window - on Windows created with `GLFW_NO_API` and given the pixel format of the main window,
+  WGL takes the context to it; on X11 created with a context of its own that is never used, because only so the
+  window gets the visual of the main context, which a window without API lacks when the context is multisampled,
+  GLX takes the main context to it; not on macOS); the logger of sokol with counters and the last messages.
 - `ModernSelfTest.cpp` is `ModernGL::SelfTest`, bound as `exudyn.special.renderer.ModernRendererSelfTest()`: a
   hidden window with the context as the renderer creates it, `sg_setup` in it, one frame with the legacy drawing
   before and after a sokol pass (a display list made before `sg_setup`, `glBegin` and a client vertex array after
@@ -312,8 +324,8 @@ nothing of it is compiled and `exudyn.special.renderer.hasModernRenderer` is Fal
   `exudyn.special.renderer.useModern` at `Start()`: `RendererService::InitCreateWindow` loads `ModernGL` after the
   main window and takes the backend if the context is GL 4.1 or newer and not a core profile, else the legacy
   renderer draws with a warning (`modernRendererActive`); without the compile switch `useModern` warns at `Start()`.
-  The windows of the views 1-3 are then created with `GLFW_NO_API` and drawn with the context of the main window
-  (`RendererService::MakeContextCurrent`, `SwapBuffers`) where `ModernGL::SharedContextAvailable()`. The frame of a
+  The windows of the views 1-3 are then drawn with the context of the main window (`RendererService::MakeContextCurrent`,
+  `SwapBuffers`) where `ModernGL::SharedContextAvailable()`, created as `ModernGL::ViewWindowWithoutContext()` says. The frame of a
   view is one sokol pass on the default framebuffer, cleared to the background color: the gradient background, the
   sensor traces, then every system not hidden in the view in the order of the legacy renderer - the faces (the
   instances grouped by mesh, one instanced draw per mesh from a GPU buffer per `GraphicsMesh`, keyed by `meshID` and
@@ -357,12 +369,19 @@ nothing of it is compiled and `exudyn.special.renderer.hasModernRenderer` is Fal
   not limit it), multisampled as the window and resolved, with the overlays of the images drawn into it by
   `DrawOverlay`, read back through a framebuffer object; `RendererService::SaveSceneToFile` takes it for
   `RedrawAndGetImage` and the image files, and encodes a PNG in a worker thread (`imageWriter`, one file at a
-  time, joined before the next and when the renderer stops; a failure is reported at that join). The modern renderer
-  draws **no face or vertex normals** yet and is not at parity on every platform (the step M7). Lines are
-  `SG_PRIMITIVETYPE_LINES` with the width of `glLineWidth`, set before the pass; the stream buffers are written
-  several times per frame between draws, which the GL backend of sokol allows and D3D11 (M8) will not.
-  `python/testing/test_modernRenderer.py` draws the scene of the legacy image test with both renderers in a child
-  process and compares the images - the scene, the texts, the controls, the static overlay, the highlight, the
-  selection, the shadow of a light, the depth-sorted transparent faces - by a loose fraction of differing pixels,
-  checks the cut of the clipping plane and the size of an offscreen image and its PNG;
+  time, joined before the next and when the renderer stops; a failure is reported at that join). The **normals**
+  of `openGL.drawFaceNormals` and `drawVertexNormals` are lines in the colors of the OpenGL renderer, the instances
+  flattened for them; the **line text** of `general.useBitmapText = False` is the strokes of `OpenGLText` as
+  `TextVertex` lines at the anchor (the pipeline `textLine`, the text shader with `u < 0`), with
+  `openGL.advanced.textLineWidth` and `textLineSmooth`; `shadeModelSmooth = False` takes the normal of the face
+  from the derivatives of the eye position per pixel. Lines are `SG_PRIMITIVETYPE_LINES` with the width of
+  `glLineWidth` (`SetLineWidth`: `openGL.lineWidth`, the traces with `sensors.traces.lineWidth`), set before the
+  pass; the stream buffers are written several times per frame between draws, which the GL backend of sokol allows
+  and D3D11 (M8) will not. `openGL.materialAmbientAndDiffuse` and `openGL.shadow` are read by neither renderer.
+  `python/testing/test_modernRenderer.py` draws the scene of the image test with both renderers in a child process
+  and compares the images - the scene, the texts, the controls, the static overlay, the highlight, the selection,
+  the shadow of a light, the depth-sorted transparent faces - by a loose fraction of differing pixels, checks the
+  cut of the clipping plane and the size of an offscreen image and its PNG; `test_rendererImages.py` compares the
+  images of each renderer with its own references (`graphicsReferences/openGL_*.png`, `modern_*.png`);
+  `python/PerformanceModels/perfGraphicsRigidBodies.py` measures the frame of 1000 bodies with both;
   `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes.

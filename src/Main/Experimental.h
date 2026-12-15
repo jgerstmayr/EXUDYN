@@ -288,17 +288,17 @@ public:
 };
 
 //!the counts of the renderer that tests read (numberOfMeshes, numberOfMeshDisplayLists, numberOfModernMeshes, bound as
-//!properties) and the switch of the modern renderer during its construction (RG28)
+//!properties) and the switch between the modern renderer and the OpenGL renderer, its fallback (RG28)
 class PySpecialRenderer
 {
 public:
-    bool useModern;             //!< the modern renderer (sokol_gfx) for the views, read at renderer.Start(); only in a build with EXUDYN_MODERN_RENDERER
+    bool useModern;             //!< the modern renderer (sokol_gfx) for the views, read at renderer.Start(); True where the build has it (EXUDYN_MODERN_RENDERER), False brings back the OpenGL renderer
 
     PySpecialRenderer() { Initialize(); }
 
     void Initialize()
     {
-        useModern = false;
+        useModern = EXUstd::compiledWithModernRenderer;
     }
 
     virtual void Print(std::ostream& os) const
