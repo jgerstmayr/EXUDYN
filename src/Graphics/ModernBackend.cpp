@@ -646,8 +646,8 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 
 	GpuMesh gpuMesh;
 	gpuMesh.mesh = instance.mesh;
-	triangleScratch.clear();
-	lineScratch.clear();
+	meshFaceScratch.clear();
+	meshEdgeScratch.clear();
 	lineQuadScratch.clear();
 	for (const GLTriangle& trig : instance.mesh->glTriangles)
 	{
@@ -657,7 +657,13 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 			for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
 			SetFloat4(v.color, trig.colors[i]);
 			v.itemID[0] = v.itemID[1] = 0.f; //the itemID is the instance's
-			triangleScratch.push_back(v);
+			meshFaceScratch.push_back(v);
+			if (v.color[3] >= 999.5f) //a material, which may be transparent in a later frame
+			{
+				const int material = (int)(v.color[3] + 0.5f) - 1000;
+				if (std::find(gpuMesh.materials.begin(), gpuMesh.materials.end(), material) == gpuMesh.materials.end()) { gpuMesh.materials.push_back(material); }
+			}
+			else if (ColorTransparent(v.color)) { gpuMesh.transparentColors = true; }
 			if (!(trig.hiddenEdges & (1 << i))) //the edge from point i
 			{
 				LineVertex l0, l1;
@@ -665,21 +671,21 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 				SetFloat4(l0.color, EXUvis::white);
 				SetFloat4(l1.color, EXUvis::white);
 				l0.itemID[0] = l0.itemID[1] = l1.itemID[0] = l1.itemID[1] = 0.f;
-				lineScratch.push_back(l0);
-				lineScratch.push_back(l1);
+				meshEdgeScratch.push_back(l0);
+				meshEdgeScratch.push_back(l1);
 			}
 		}
 	}
-	AppendLineQuads(lineScratch);
-	gpuMesh.faceVertices = (int)triangleScratch.size();
-	gpuMesh.edgeSegments = (int)lineScratch.size() / 2;
-	const size_t faceBytes = triangleScratch.size() * sizeof(MeshVertex);
+	AppendLineQuads(meshEdgeScratch);
+	gpuMesh.faceVertices = (int)meshFaceScratch.size();
+	gpuMesh.edgeSegments = (int)meshEdgeScratch.size() / 2;
+	const size_t faceBytes = meshFaceScratch.size() * sizeof(MeshVertex);
 	const size_t edgeBytes = lineQuadScratch.size() * sizeof(LineQuadVertex);
 	gpuMesh.edgeOffset = (int)faceBytes;
 	if (faceBytes + edgeBytes > 0)
 	{
 		meshBytes.resize(faceBytes + edgeBytes);
-		if (faceBytes) { memcpy(meshBytes.data(), triangleScratch.data(), faceBytes); }
+		if (faceBytes) { memcpy(meshBytes.data(), meshFaceScratch.data(), faceBytes); }
 		if (edgeBytes) { memcpy(meshBytes.data() + faceBytes, lineQuadScratch.data(), edgeBytes); }
 		sg_buffer_desc desc{};
 		desc.data.ptr = meshBytes.data();
@@ -693,8 +699,6 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 				+ " meshes on the GPU; the bodies beyond are not drawn");
 		}
 	}
-	triangleScratch.clear(); //the scratch is the frame's, which must not draw the mesh at the origin
-	lineScratch.clear();
 	lineQuadScratch.clear();
 	return gpuMeshes[instance.mesh->meshID] = gpuMesh;
 }
@@ -913,6 +917,48 @@ void ModernBackend::SetHighlight()
 	}
 }
 
+//! the camera is the point that the projection maps to x = y = w = 0, the cross product of the rows 0, 1 and 3 of
+//! the projection in 4 dimensions: a point for a perspective, a direction for an orthographic projection, turned
+//! towards the viewer (where the depth decreases); the back-face color and the fog of the raytracer, the fog over
+//! the distance relative to the size of the scene, from the front of the scene in an orthographic view; the alphas
+//! of the materials for the transparency
+void ModernBackend::SetCameraAndFog(Index viewID)
+{
+	FragmentUniforms& u = fragmentUniforms;
+	const float* P = vertexUniforms.projection; //column-major
+	auto Row = [P](int row, int column) { return P[column * 4 + row]; };
+	auto Det3 = [&](int c0, int c1, int c2)
+	{
+		return Row(0, c0) * (Row(1, c1) * Row(3, c2) - Row(3, c1) * Row(1, c2))
+			- Row(0, c1) * (Row(1, c0) * Row(3, c2) - Row(3, c0) * Row(1, c2))
+			+ Row(0, c2) * (Row(1, c0) * Row(3, c1) - Row(3, c0) * Row(1, c1));
+	};
+	float c[4] = { Det3(1, 2, 3), -Det3(0, 2, 3), Det3(0, 1, 3), -Det3(0, 1, 2) };
+	const float norm = sqrtf(c[0] * c[0] + c[1] * c[1] + c[2] * c[2] + c[3] * c[3]);
+	if (norm > 0.f && fabs(c[3]) > 1e-6f * norm) { for (Index k = 0; k < 4; k++) { u.camera[k] = c[k] / c[3]; } }
+	else
+	{
+		const float n3 = sqrtf(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]);
+		const float sign = (Row(2, 0) * c[0] + Row(2, 1) * c[1] + Row(2, 2) * c[2]) > 0.f ? -1.f : 1.f;
+		for (Index k = 0; k < 3; k++) { u.camera[k] = n3 > 0.f ? sign * c[k] / n3 : (k == 2 ? 1.f : 0.f); }
+		u.camera[3] = 0.f;
+	}
+	const VSettingsRaytracer& raytracer = visSettings->raytracer;
+	SetFloat4(u.backFaceColor, raytracer.advanced.backFaceColor);
+	SetFloat4(u.fogColor, raytracer.globalFogColor);
+	u.fogColor[3] = raytracer.globalFogDensity;
+	const RenderState* state = renderViews.State(viewID);
+	const float sceneSize = EXUstd::Maximum(state->maxSceneSize, 1e-12f);
+	u.fogParams[0] = 1.f / sceneSize;
+	u.fogParams[1] = visSettings->openGL.zMaxSceneFactor * state->maxSceneSize;
+	u.fogParams[2] = u.fogParams[3] = 0.f;
+
+	basicVisualizationSystemContainer->CopyMaterialsFromVisualizationSettings(); //as the raytracer reads them
+	const std::vector<VSettingsMaterial>* materials = basicVisualizationSystemContainer->GetGraphicsMaterialList();
+	materialAlphas.clear();
+	if (materials != nullptr) { for (const VSettingsMaterial& material : *materials) { materialAlphas.push_back(material.alpha); } }
+}
+
 void ModernBackend::SetClipping(Index viewID)
 {
 	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
@@ -1007,25 +1053,54 @@ void ModernBackend::GroupInstances(const GraphicsData& data)
 		}
 		else { index = found->second; }
 		instanceGroups[index].instances.emplace_back();
-		FillInstance(instance, instanceGroups[index].instances.back());
+		InstanceData& filled = instanceGroups[index].instances.back();
+		FillInstance(instance, filled);
+		if (sortTransparent) //a transparent instance is drawn as its triangles, sorted with the transparent faces of the frame
+		{
+			bool transparent = allTransparent;
+			if (!transparent && filled.params[0] != 0.f) { transparent = ColorTransparent(filled.color); }
+			else if (!transparent)
+			{
+				const GpuMesh& gpuMesh = GpuMeshOf(instance);
+				transparent = gpuMesh.transparentColors;
+				for (int material : gpuMesh.materials) { transparent = transparent || MaterialTransparent(1000.f + (float)material); }
+			}
+			if (transparent)
+			{
+				instanceGroups[index].instances.pop_back();
+				transparentInstances.push_back(&instance);
+			}
+		}
 	}
 	instanceGroups.resize(used);
 }
 
-template<class TTriangle>
-void ModernBackend::AppendTriangles(const ResizableArray<TTriangle>& triangles, bool showFaces, bool showMeshFaces)
+bool ModernBackend::MaterialTransparent(float alpha) const
 {
-	for (const TTriangle& trig : triangles)
+	if (materialAlphas.empty()) { return false; }
+	const int index = EXUstd::Clamp((int)(alpha + 0.5f) - 1000, 0, (int)materialAlphas.size() - 1); //beyond the list: the last, as the raytracer takes it
+	return materialAlphas[index] < 1.f;
+}
+
+template<class TTriangle>
+void ModernBackend::AppendTriangles(const ResizableArray<TTriangle>& triangles, bool showFaces, bool showMeshFaces, Index first, Index end)
+{
+	if (end < 0) { end = triangles.NumberOfItems(); }
+	for (Index t = first; t < end; t++)
 	{
+		const TTriangle& trig = triangles[t];
 		if (!(trig.isFiniteElement ? showMeshFaces : showFaces)) { continue; }
+		MeshVertex v[3];
+		bool transparent = allTransparent;
 		for (Index i = 0; i < 3; i++)
 		{
-			MeshVertex v;
-			for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
-			SetFloat4(v.color, FaceColor(trig.itemID, trig.colors[i]));
-			SetItemID(v.itemID, trig.itemID);
-			triangleScratch.push_back(v);
+			for (Index k = 0; k < 3; k++) { v[i].position[k] = trig.points[i][k]; v[i].normal[k] = trig.normals[i][k]; }
+			SetFloat4(v[i].color, FaceColor(trig.itemID, trig.colors[i]));
+			SetItemID(v[i].itemID, trig.itemID);
+			transparent = transparent || ColorTransparent(v[i].color);
 		}
+		std::vector<MeshVertex>& target = (sortTransparent && transparent) ? transparentScratch : triangleScratch;
+		target.insert(target.end(), v, v + 3);
 	}
 }
 
@@ -1160,12 +1235,14 @@ void ModernBackend::DrawInstances(const GpuMesh& mesh, bool edges, const std::ve
 	sg_draw(0, vertices, (int)instances.size());
 }
 
-void ModernBackend::DrawTriangleScratch()
+void ModernBackend::DrawTriangleScratch() { DrawTriangles(triangleScratch); }
+
+void ModernBackend::DrawTriangles(std::vector<MeshVertex>& triangles)
 {
-	if (triangleScratch.empty()) { return; }
-	const size_t bytes = triangleScratch.size() * sizeof(MeshVertex);
+	if (triangles.empty()) { return; }
+	const size_t bytes = triangles.size() * sizeof(MeshVertex);
 	triangleStream.Reserve(triangleStream.written + bytes, "triangles");
-	int offset = triangleStream.Write(triangleScratch.data(), bytes);
+	int offset = triangleStream.Write(triangles.data(), bytes);
 	sg_apply_pipeline(pipelines->mesh);
 	ApplyUniforms();
 	sg_bindings bindings{};
@@ -1174,8 +1251,8 @@ void ModernBackend::DrawTriangleScratch()
 	bindings.vertex_buffers[1] = identityInstance;
 	BindShadowMaps(bindings);
 	sg_apply_bindings(&bindings);
-	sg_draw(0, (int)triangleScratch.size(), 1);
-	triangleScratch.clear();
+	sg_draw(0, (int)triangles.size(), 1);
+	triangles.clear();
 }
 
 void ModernBackend::DrawTexturedScratch()
@@ -1324,15 +1401,18 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 	//the texts before the faces of a transparent scene, so that they show through, as the legacy renderer draws them
 	if (settingsView.scene.facesTransparent && !shadowPass) { DrawSystemTexts(viewID, data); }
 
-	//the faces: the instances of every mesh, the spheres as instances of the sphere meshes, the triangles of the frame
+	//the faces: the instances of every mesh, the spheres as instances of the sphere meshes, the triangles of the
+	//frame; in the frame, the transparent ones after the opaque ones: the spheres, then the triangles (the
+	//transparent instances as their triangles) sorted by depth - openGL.advanced.depthSorting is the OpenGL renderer's
 	if (showFaces || showMeshFaces)
 	{
-		//the depth sorting draws the instances as their triangles, sorted with the triangles of the frame
-		const bool depthSorting = visSettings->openGL.advanced.depthSorting && !shadowPass && !idPass;
+		sortTransparent = !shadowPass && !idPass;
+		allTransparent = settingsView.scene.facesTransparent && visSettings->openGL.faceTransparencyGlobal < 1.f;
 		fragmentUniforms.options[0] = settingsView.scene.facesTransparent ? visSettings->openGL.faceTransparencyGlobal : -1.f;
 		sg_apply_pipeline(pipelines->mesh);
 		ApplyUniforms();
-		if (showFaces && !depthSorting)
+		transparentInstances.clear();
+		if (showFaces)
 		{
 			//the instances grouped by mesh, in the order of the first instance of each mesh: one draw per mesh
 			fillEdges = false;
@@ -1342,32 +1422,16 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 				const GpuMesh& gpuMesh = GpuMeshOf(*group.first);
 				DrawInstances(gpuMesh, false, group.instances);
 			}
-		}
-		if (showFaces && depthSorting && !data->glInstances.empty())
-		{
-			EXUvis::FlattenInstancesIfNeeded(*data);
-			AppendTriangles(data->instanceTriangles, showFaces, showMeshFaces);
-		}
-		if (showFaces)
-		{
-			//the spheres with faces, by resolution
-			for (Index resolution = 0; resolution < maxSphereResolutions; resolution++)
+			if (!transparentInstances.empty())
 			{
-				instanceScratch.clear();
-				for (const GLSphere& sphere : data->glSpheres)
+				EXUvis::FlattenInstancesIfNeeded(*data);
+				for (const GLInstance* instance : transparentInstances)
 				{
-					Index r = EXUvis::SphereResolution(sphere, *visSettings);
-					if (r < 1 || sphere.radius <= 0.f) { continue; }
-					if (EXUstd::Minimum(r, maxSphereResolutions - 1) != resolution) { continue; }
-					instanceScratch.emplace_back();
-					FillSphereInstance(sphere, instanceScratch.back());
+					AppendTriangles(data->instanceTriangles, showFaces, showMeshFaces, instance->flattenedOffset,
+						instance->flattenedOffset + instance->mesh->glTriangles.NumberOfItems());
 				}
-				if (instanceScratch.empty()) { continue; }
-				GpuMesh sphereMesh;
-				sphereMesh.buffer = sphereMeshes[resolution];
-				sphereMesh.faceVertices = sphereVertices[resolution];
-				DrawInstances(sphereMesh, false, instanceScratch);
 			}
+			DrawSphereFaces(*data, false);
 		}
 		//the triangles of the frame
 		AppendTriangles(data->glTriangles, showFaces, showMeshFaces);
@@ -1379,14 +1443,17 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 			const bool textured = useTextures && trig.textureID >= 0 && trig.textureID < (Index)textures.size() && textures[trig.textureID].valid;
 			if (!textured)
 			{
+				MeshVertex v[3];
+				bool transparent = allTransparent;
 				for (Index i = 0; i < 3; i++)
 				{
-					MeshVertex v;
-					for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
-					SetFloat4(v.color, FaceColor(trig.itemID, trig.colors[i]));
-					SetItemID(v.itemID, trig.itemID);
-					triangleScratch.push_back(v);
+					for (Index k = 0; k < 3; k++) { v[i].position[k] = trig.points[i][k]; v[i].normal[k] = trig.normals[i][k]; }
+					SetFloat4(v[i].color, FaceColor(trig.itemID, trig.colors[i]));
+					SetItemID(v[i].itemID, trig.itemID);
+					transparent = transparent || ColorTransparent(v[i].color);
 				}
+				std::vector<MeshVertex>& target = (sortTransparent && transparent) ? transparentScratch : triangleScratch;
+				target.insert(target.end(), v, v + 3);
 				continue;
 			}
 			if (texturedRanges.empty() || texturedRanges.back().textureID != trig.textureID)
@@ -1405,9 +1472,12 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 			}
 			texturedRanges.back().vertices += 3;
 		}
-		if (depthSorting) { SortTriangleScratch(); }
 		DrawTriangleScratch();
 		DrawTexturedScratch();
+		if (showFaces && sortTransparent) { DrawSphereFaces(*data, true); }
+		SortTriangles(transparentScratch);
+		DrawTriangles(transparentScratch);
+		sortTransparent = false;
 		fragmentUniforms.options[0] = -1.f; //the lines and edges keep their alpha
 	}
 	if (shadowPass) { return; } //no lines, edges or texts in a shadow map
@@ -1500,11 +1570,38 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 	if (!settingsView.scene.facesTransparent) { DrawSystemTexts(viewID, data); }
 }
 
+//! the spheres with faces as instances of the sphere meshes, by resolution: the opaque ones, or the transparent ones
+//! (without sortTransparent all of them in the first call)
+void ModernBackend::DrawSphereFaces(const GraphicsData& data, bool transparentOnes)
+{
+	sg_apply_pipeline(pipelines->mesh);
+	ApplyUniforms();
+	for (Index resolution = 0; resolution < maxSphereResolutions; resolution++)
+	{
+		instanceScratch.clear();
+		for (const GLSphere& sphere : data.glSpheres)
+		{
+			Index r = EXUvis::SphereResolution(sphere, *visSettings);
+			if (r < 1 || sphere.radius <= 0.f) { continue; }
+			if (EXUstd::Minimum(r, maxSphereResolutions - 1) != resolution) { continue; }
+			instanceScratch.emplace_back();
+			FillSphereInstance(sphere, instanceScratch.back());
+			const bool transparent = sortTransparent && (allTransparent || ColorTransparent(instanceScratch.back().color));
+			if (transparent != transparentOnes) { instanceScratch.pop_back(); }
+		}
+		if (instanceScratch.empty()) { continue; }
+		GpuMesh sphereMesh;
+		sphereMesh.buffer = sphereMeshes[resolution];
+		sphereMesh.faceVertices = sphereVertices[resolution];
+		DrawInstances(sphereMesh, false, instanceScratch);
+	}
+}
+
 //! as LegacyGLBackend::ComputeSortedTriangleDepthIndices: the depth of a triangle is the mean of its points in the
 //! eye frame; the farthest first, so that the transparent faces blend in the order of their depth
-void ModernBackend::SortTriangleScratch()
+void ModernBackend::SortTriangles(std::vector<MeshVertex>& triangles)
 {
-	const size_t n = triangleScratch.size() / 3;
+	const size_t n = triangles.size() / 3;
 	if (n < 2) { return; }
 	const float* m = vertexUniforms.modelView;
 	depthScratch.resize(n);
@@ -1514,19 +1611,19 @@ void ModernBackend::SortTriangleScratch()
 		float depth = 0.f;
 		for (size_t i = 0; i < 3; i++)
 		{
-			const float* p = triangleScratch[3 * t + i].position;
+			const float* p = triangles[3 * t + i].position;
 			depth += m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14];
 		}
 		depthScratch[t] = depth;
 		orderScratch[t] = (Index)t;
 	}
 	std::sort(orderScratch.begin(), orderScratch.end(), [this](Index a, Index b) { return depthScratch[a] < depthScratch[b]; }); //the most negative eye z is the farthest
-	std::vector<MeshVertex> sorted(triangleScratch.size());
+	std::vector<MeshVertex> sorted(triangles.size());
 	for (size_t t = 0; t < n; t++)
 	{
-		for (size_t i = 0; i < 3; i++) { sorted[3 * t + i] = triangleScratch[3 * orderScratch[t] + i]; }
+		for (size_t i = 0; i < 3; i++) { sorted[3 * t + i] = triangles[3 * orderScratch[t] + i]; }
 	}
-	triangleScratch.swap(sorted);
+	triangles.swap(sorted);
 }
 
 //! the texts of a system as LegacyGLBackend::RenderGraphicsDataText draws them: facing the viewer at the point of
@@ -1641,6 +1738,8 @@ void ModernBackend::DrawStaticOverlay(Index viewID, int width, int height, float
 	u.flags[1] = 1.f; //two-sided
 	u.flags[2] = 1.f; //local viewer
 	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { u.shadowParams[lightID][1] = 0.f; } //no shadow on the overlay
+	u.backFaceColor[3] = 0.f; //no back-face color and no fog on the overlay
+	u.fogColor[3] = 0.f;
 	const bool lighting = visSettings->openGL.advanced.enableLighting;
 	for (int group = 0; group < 3; group++) //the unshaded ones in front, the shaded arrows in front, the shaded ones at their depth
 	{
@@ -1799,6 +1898,7 @@ void ModernBackend::RenderFrame(Index viewID, int width, int height)
 	vertexUniforms.viewportInfo[1] = (float)height;
 	vertexUniforms.viewportInfo[2] = vertexUniforms.viewportInfo[3] = 0.f;
 	SetLights(viewID, vertexUniforms.modelView);
+	SetCameraAndFog(viewID);
 	fragmentUniforms.options[1] = visSettings->openGL.advanced.shadeModelSmooth ? 0.f : 1.f; //flat: the normal of the face per pixel
 	pipelines = &framePipelines;
 	idPass = false;

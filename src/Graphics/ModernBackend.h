@@ -68,6 +68,10 @@ public:
 		float contourColors[7][4];					//!< the colors 0-4 of the color bar, below the range, above the range
 		float lightMatrix[MAX_LIGHTS_GLFW][16];		//!< world to the texture coordinates and depth of the shadow map of the light
 		float shadowParams[MAX_LIGHTS_GLFW][4];		//!< strength of the shadow, 1 if the light casts one, the size of a texel, the depth bias
+		float camera[4];							//!< the eye point in the eye frame (w = 1), or the direction towards the viewer (w = 0, orthographic)
+		float backFaceColor[4];						//!< raytracer.advanced.backFaceColor: rgb; a > 0: the faces seen from their back in it
+		float fogColor[4];							//!< raytracer.globalFogColor rgb, globalFogDensity (0: no fog)
+		float fogParams[4];							//!< 1 / the size of the scene, the front of the scene in the eye frame (orthographic), 0, 0
 	};
 	//! one instance of a mesh as the GPU reads it: the rows of the 3x4 transformation and of the normal matrix,
 	//! the color and the flags
@@ -101,6 +105,8 @@ public:
 		int faceVertices = 0;
 		int edgeOffset = 0;						//!< the byte offset of the edges in the buffer
 		int edgeSegments = 0;
+		bool transparentColors = false;			//!< a color of the faces has an alpha below 1
+		std::vector<int> materials;				//!< the materials of the faces, which may be transparent
 		std::weak_ptr<const GraphicsMesh> mesh;	//!< expired: the mesh died, the buffers are released at the next frame
 	};
 	//! a texture of the TextureStore on the GPU
@@ -205,6 +211,13 @@ private:
 	std::vector<InstanceGroup> instanceGroups;
 	std::unordered_map<Index, size_t> groupOfMesh;
 	std::vector<MeshVertex> triangleScratch;
+	std::vector<MeshVertex> transparentScratch;			//!< the transparent triangles of a system, sorted and drawn after the opaque ones
+	std::vector<MeshVertex> meshFaceScratch;			//!< the faces of a mesh made for its buffer
+	std::vector<LineVertex> meshEdgeScratch;			//!< the edges of a mesh made for its buffer
+	std::vector<const GLInstance*> transparentInstances;//!< the instances of a system drawn as sorted triangles
+	std::vector<float> materialAlphas;					//!< the alpha of every material of the frame (SC.renderer.materials)
+	bool sortTransparent = false;						//!< AppendTriangles puts the transparent triangles apart, to be sorted
+	bool allTransparent = false;						//!< every face is transparent: facesTransparent with faceTransparencyGlobal < 1
 	std::vector<unsigned char> meshBytes;				//!< the faces and edges of a mesh, concatenated for its buffer
 	std::vector<TexturedVertex> texturedScratch;
 	std::vector<LineVertex> lineScratch;
@@ -282,7 +295,8 @@ private:
 	static void SetItemID(float* target, Index itemID);
 	//! the instance data of a GLInstance, with the highlight
 	void FillInstance(const GLInstance& instance, InstanceData& data) const;
-	//! the instances of data grouped by mesh into instanceGroups, in the order of the first instance of each mesh
+	//! the instances of data grouped by mesh into instanceGroups, in the order of the first instance of each mesh; with
+	//! sortTransparent the transparent ones into transparentInstances instead
 	void GroupInstances(const GraphicsData& data);
 	//! the instance data of a sphere: scaled by the radius, moved, colored, with the highlight
 	void FillSphereInstance(const GLSphere& sphere, InstanceData& data) const;
@@ -290,8 +304,9 @@ private:
 	Float4 FaceColor(Index itemID, const Float4& own) const { return highlight ? (itemID == highlightID ? highlightColor : otherColor) : own; }
 	Float4 LineColor(Index itemID, const Float4& own) const { return highlight ? (itemID == highlightID ? highlightColor2 : otherColor2) : own; }
 	//! the mesh vertices of triangles that pass the filter of showFaces and showMeshFaces
+	//! the transparent ones into transparentScratch if sortTransparent, the others into triangleScratch
 	template<class TTriangle>
-	void AppendTriangles(const ResizableArray<TTriangle>& triangles, bool showFaces, bool showMeshFaces);
+	void AppendTriangles(const ResizableArray<TTriangle>& triangles, bool showFaces, bool showMeshFaces, Index first = 0, Index end = -1);
 	//! the edges of triangles that pass the filter of showFaceEdges and showMeshEdges, without the hidden ones
 	template<class TTriangle>
 	void AppendEdges(const ResizableArray<TTriangle>& triangles, bool faceEdges, bool meshEdges, const Float4& edgeColor);
@@ -312,13 +327,23 @@ private:
 	//! draw the scratch arrays: the instances of a mesh, the triangles, lines and texts of the frame
 	void DrawInstances(const GpuMesh& mesh, bool edges, const std::vector<InstanceData>& instances);
 	void DrawTriangleScratch();
+	//! the triangles of a vector with the mesh pipeline, the vector cleared
+	void DrawTriangles(std::vector<MeshVertex>& triangles);
 	void DrawTexturedScratch();
 	void DrawLineScratch(const Float4* colorOverride);
 	//! the cells of the bitmap texts
 	void DrawTextScratch();
 	void DrawBackground();
-	//! the triangles of the frame sorted back to front by their depth in the eye frame (openGL.advanced.depthSorting)
-	void SortTriangleScratch();
+	//! triangles sorted back to front by their depth in the eye frame, the transparent faces of the frame
+	void SortTriangles(std::vector<MeshVertex>& triangles);
+	//! the spheres with faces of a system: the opaque ones, or the transparent ones
+	void DrawSphereFaces(const GraphicsData& data, bool transparentOnes);
+	//! the transparency of the material of an index, from the list of the materials of the frame
+	bool MaterialTransparent(float alpha) const;
+	//! a color of a face is transparent: its alpha, the alpha of its contour color or of its material below 1
+	bool ColorTransparent(const float* color) const { return color[3] >= 999.5f ? MaterialTransparent(color[3]) : (color[3] <= -3.f ? -3.f - color[3] < 1.f : color[3] < 1.f); }
+	//! the camera of the projection, the back-face color and the fog into the fragment uniforms
+	void SetCameraAndFog(Index viewID);
 	//! the scene of one system; in a shadow pass its faces only
 	void DrawSystem(Index viewID, GraphicsData* data);
 	//! the texts of one system, after its faces and lines

@@ -2,9 +2,13 @@
   "number": 4213,
   "title": "Modern renderer: the transparent faces always sorted, the back faces in raytracer.advanced.backFaceColor, the fog of the raytracer",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "description": "M11 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: the modern renderer sorts the transparent faces of a frame by depth whenever there are any (openGL.advanced.depthSorting only for the OpenGL renderer), draws faces seen from the back in raytracer.advanced.backFaceColor and the exponential fog of raytracer.globalFogDensity and globalFogColor. Step RG28.12 of revision1.15.",
   "dateRaised": "2026-12-15",
-  "deadline": "2027-06-13"
+  "deadline": "2027-06-13",
+  "dateResolved": "2026-12-15 12:01",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The modern renderer sorts the transparent faces, spheres and bodies in every frame with transparency, without openGL.advanced.depthSorting (which switches the OpenGL renderer only), and draws raytracer.advanced.backFaceColor and the fog of the raytracer (globalFogDensity, globalFogColor).",
+  "resolvedInVersion": "1.14.440"
 }

@@ -16,7 +16,9 @@
 #           OpenGL renderer, the clipping plane is checked to cut the scene exactly; the wide lines (quads
 #           of openGL.lineWidth pixels on every backend) are compared with the OpenGL renderer; the shadow of a
 #           light (a shadow map) and the depth-sorted transparent faces are compared with the OpenGL
-#           renderer; an image of exportImages.imageSize is drawn offscreen at that size and the PNG
+#           renderer; the modern renderer sorts the transparent faces also without depthSorting and
+#           those of a transparent body, draws faces seen from behind in raytracer.advanced.backFaceColor
+#           and the fog of the raytracer (compared with its image); an image of exportImages.imageSize is drawn offscreen at that size and the PNG
 #           of RedrawAndSaveImage is written at that size; the image of a raytraced view shown in the
 #           window is read from the window by both renderers; on Direct3D 11 the software device
 #           (exudyn.special.renderer.useSoftwareDevice, WARP) draws the scene of the GPU.
@@ -158,6 +160,25 @@ for (name, (group, setting, value)) in variants.items():
     images['modern_' + name] = SC.renderer.RedrawAndGetImage()
     setattr(vs.view0.scene, setting, default)
 
+#the modern renderer always sorts the transparent faces, depthSorting only switches the OpenGL renderer
+vs.view0.scene.facesTransparent = True
+images['modern_sortedDefault'] = SC.renderer.RedrawAndGetImage()
+vs.view0.scene.facesTransparent = False
+#the faces seen from behind in the back-face color of the raytracer: the inside of the bodies cut at z = 0
+vs.raytracer.advanced.backFaceColor = [1, 0, 1, 1]
+vs.view0.camera.clippingPlaneNormal = [0, 0, 1]
+images['modern_backFace'] = SC.renderer.RedrawAndGetImage()
+vs.view0.camera.clippingPlaneNormal = [0, 0, 0]
+vs.raytracer.advanced.backFaceColor = [0, 0, 0, 0]
+#the fog of the raytracer
+vs.raytracer.globalFogDensity = 0.5
+vs.raytracer.globalFogColor = [1, 1, 1, 1]
+images['modern_fog'] = SC.renderer.RedrawAndGetImage()
+vs.view0.camera.useRaytracer = True
+images['modern_fogRaytraced'] = SC.renderer.RedrawAndGetImage()
+vs.view0.camera.useRaytracer = False
+vs.raytracer.globalFogDensity = 0
+
 #an image of another size than the window, drawn into an offscreen target, and a PNG written in the worker thread
 vs.exportImages.imageSize = [400, 300]
 images['modern_large'] = SC.renderer.RedrawAndGetImage()
@@ -174,6 +195,10 @@ SC.renderer.DisableView(1)
 SC.renderer.DoIdleTasks(waitSeconds=0.3)
 assert SC.renderer.IsActive(), 'closing the window of view 1 stopped the renderer'
 images['modern_afterView1Closed'] = SC.renderer.RedrawAndGetImage()
+
+#a transparent body without facesTransparent: its faces are sorted with the transparent faces of the frame
+mbs.SetObjectParameter(oBrick, 'VgraphicsData', [graphics.Brick(size=[1.6, 0.4, 0.4], color=[1, 0, 0, 0.3], addEdges=True)])
+images['modern_transparentBody'] = SC.renderer.RedrawAndGetImage()
 
 #the graphics of the brick modified: the GPU buffers of the old mesh are released
 mbs.SetObjectParameter(oBrick, 'VgraphicsData', [graphics.Brick(size=[0.8, 0.8, 0.4], color=graphics.color.orange, addEdges=True)])
@@ -321,6 +346,18 @@ def testModernRendererImages(tmp_path):
     for (name, crop) in [('modern_lineWidth', (slice(0, 240), slice(0, 320))), ('modern_normals', (slice(125, 170), slice(110, 215))),
                          ('modern_flat', (slice(80, 115), slice(90, 125)))]:
         assert not np.array_equal(images['modern'][crop], images[name][crop]), name + ' does not change the image'
+    #the transparent faces are sorted without openGL.advanced.depthSorting; a transparent body shows the
+    #checkerboard through the brick; the inside of the cut bodies has the back-face color (magenta) of the
+    #raytracer; the fog is the fog of the raytracer
+    assert np.array_equal(images['modern_sorted'], images['modern_sortedDefault']), 'depthSorting changes the modern renderer'
+    brick = (images['modern'][:, :, 0] > 150) & (images['modern'][:, :, 1] < 90) & (images['modern'][:, :, 2] < 90)
+    assert images['modern_transparentBody'][brick][:, 1].mean() > 100, 'the transparent body hides what is behind it'
+    def Magenta(image):
+        return np.count_nonzero((image[:, :, 0] > 200) & (image[:, :, 1] < 60) & (image[:, :, 2] > 200))
+    assert Magenta(images['modern_backFace']) > 1000 and Magenta(images['modern']) == 0, 'the back-face color'
+    assert graphicsRegression.ImageDifferences('fog', images['modern'], images['modern_fog']) != [], 'the fog does not change the image'
+    fraction = FractionOfDifferingPixels(images['modern_fog'], images['modern_fogRaytraced'])
+    assert fraction < 0.08, 'the fog differs from that of the raytracer in a fraction ' + str(fraction) + ' of the pixels'
 
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them

@@ -395,9 +395,16 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   directional light with an orthographic box and a positional one with a frustum around the center of the view,
   covering twice the scene size, `openGL.advanced.shadowMapResolution` pixels; `shadowGLSL` samples the map with a
   comparison sampler, 3x3 texels, and darkens the lit color of a face by the strength of the light's shadow where
-  the face lies in it, the lights multiplying as the shadow planes of the legacy renderer). The **depth sorting**
-  (`openGL.advanced.depthSorting`) draws the instances as their triangles and sorts all triangles of a system by
-  their depth in the eye frame, farthest first (`SortTriangleScratch`); with `facesTransparent` the texts come
+  the face lies in it, the lights multiplying as the shadow planes of the legacy renderer). The **transparent
+  faces** are always sorted, `openGL.advanced.depthSorting` switches the legacy renderer only: a face, sphere or
+  instance with an alpha below 1 (all of them with `facesTransparent`, a material by the alpha of the material) is
+  collected apart and drawn after the opaque faces, the transparent instances as their triangles, all transparent
+  triangles of a system sorted by their depth in the eye frame, farthest first (`SortTriangles`); a frame without
+  a transparent face sorts nothing. The **back faces** (`raytracer.advanced.backFaceColor` with an alpha > 0) and
+  the **fog** (`raytracer.globalFogDensity`, `globalFogColor`) follow the raytracer: a face whose normal points
+  away from the camera takes the back-face color, and the color is mixed with the fog by the distance from the
+  camera relative to the scene size, from the front of the scene in an orthographic view (`SetCameraAndFog`: the
+  camera from the projection, the null space of its rows x, y and w); with `facesTransparent` the texts come
   before the faces as in the legacy renderer, and the spheres take part in the transparency (the legacy display
   lists do not). An **image** of a view (`BeginImage`, `EndImage`, through `RenderBackend`) is the frame drawn into
   an offscreen target of `exportImages.imageSize` (the window size if 0: a hidden window or a small screen does
@@ -428,7 +435,8 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   and compares the images - the scene, the texts, the controls, the static overlay, the highlight, the selection,
   the shadow of a light, the depth-sorted transparent faces, the raytraced view shown in the window - by a loose
   fraction of differing pixels, checks the cut of the clipping plane and the size of an offscreen image and its
-  PNG, and on D3D11 draws the scene once more on WARP (`useSoftwareDevice`); `test_rendererImages.py` compares the
+  PNG, the sorting without `depthSorting`, a transparent body, the back-face color and the fog against the image
+  of the raytracer, and on D3D11 draws the scene once more on WARP (`useSoftwareDevice`); `test_rendererImages.py` compares the
   images of each renderer with its own references (`graphicsReferences/openGL_*.png`, `modern_*.png`);
   `python/PerformanceModels/perfGraphicsRigidBodies.py` measures the frame of 1000 bodies with both;
   `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes. The image tests do not run on CI: the

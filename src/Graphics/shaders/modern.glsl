@@ -25,7 +25,8 @@ layout(binding=0) uniform vs_params {
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // the fragment uniforms and the functions of every fragment shader: the contour colors decoded as the legacy
 // renderer decodes them (EXUvis::DecodeContourColor), the lighting as the fixed function pipeline lights with
-// GL_COLOR_MATERIAL = GL_AMBIENT_AND_DIFFUSE, per pixel, the clipping plane as an exact cut
+// GL_COLOR_MATERIAL = GL_AMBIENT_AND_DIFFUSE, per pixel, the clipping plane as an exact cut; the faces seen from
+// their back in the back-face color and the fog of the raytracer
 @block fs_uniforms
 layout(binding=1) uniform fs_params {
     vec4 lightPosition[4];
@@ -40,7 +41,31 @@ layout(binding=1) uniform fs_params {
     vec4 contourColors[7];
     mat4 lightMatrix[4];
     vec4 shadowParams[4];
+    vec4 camera;
+    vec4 backFaceColor;
+    vec4 fogColor;
+    vec4 fogParams;
 };
+
+// the direction from the camera to a point of the eye frame: camera is the eye point (w = 1) or, orthographic, the
+// direction towards the viewer (w = 0)
+vec3 ViewRay(vec3 positionEye) {
+    return camera.w != 0.0 ? positionEye - camera.xyz / camera.w : -camera.xyz;
+}
+
+// as the raytracer: a face is seen from its back if its normal points away from the viewer
+bool SeenFromBack(vec3 positionEye, vec3 normalEye) {
+    return backFaceColor.a > 0.0 && dot(ViewRay(positionEye), normalEye) > 0.0;
+}
+
+// the exponential fog of the raytracer: the distance from the camera (orthographic: from the front of the scene)
+// relative to the diameter of the scene in fogParams.x, the density in fogColor.a
+vec3 Fog(vec3 color, vec3 positionEye) {
+    if (fogColor.a <= 0.0) { return color; }
+    float d = camera.w != 0.0 ? length(ViewRay(positionEye)) : fogParams.y - dot(positionEye, normalize(camera.xyz));
+    float f = clamp(exp(-fogColor.a * max(d, 0.0) * fogParams.x), 0.0, 1.0);
+    return color * f + fogColor.rgb * (1.0 - f);
+}
 
 void Clip(vec3 world) {
     if (options.z > 0.5 && dot(world, clipPlane.xyz) > clipPlane.w) { discard; }
@@ -170,8 +195,13 @@ flat in vec2 vItemID;
 out vec4 fragColor;
 void main() {
     Clip(vWorld);
-    fragColor = Lighting(DecodeColor(vColor), vPosition, vNormal, gl_FrontFacing);
-    fragColor.rgb *= Shadow(vWorld);
+    vec4 color = DecodeColor(vColor);
+    if (SeenFromBack(vPosition, vNormal)) { fragColor = vec4(backFaceColor.rgb, color.a); }
+    else {
+        fragColor = Lighting(color, vPosition, vNormal, gl_FrontFacing);
+        fragColor.rgb *= Shadow(vWorld);
+    }
+    fragColor.rgb = Fog(fragColor.rgb, vPosition);
 }
 @end
 
@@ -195,9 +225,13 @@ void main() {
     float mode = flags.w;
     if (mode >= 4.0) { mode -= 4.0; if (t.a <= 0.5) { discard; } }
     vec4 c = DecodeColor(vColor);
-    if (mode == 2.0) { fragColor = t; }
-    else { fragColor = Lighting(c, vPosition, vNormal, gl_FrontFacing) * t; }
-    fragColor.rgb *= Shadow(vWorld);
+    if (SeenFromBack(vPosition, vNormal)) { fragColor = vec4(backFaceColor.rgb, c.a); }
+    else {
+        if (mode == 2.0) { fragColor = t; }
+        else { fragColor = Lighting(c, vPosition, vNormal, gl_FrontFacing) * t; }
+        fragColor.rgb *= Shadow(vWorld);
+    }
+    fragColor.rgb = Fog(fragColor.rgb, vPosition);
 }
 @end
 

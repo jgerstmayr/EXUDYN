@@ -1199,7 +1199,7 @@ class VSettingsRaytracerAdvanced:
     adaptiveShadowSamples: int
     """if lightRadiusVariations is larger, this number of the samples of a light is traced first for each hit, the innermost and the outermost ones of its disk; if they agree (fully lit or fully in shadow), the other samples take their value without being traced, which saves most of the cost of soft shadows away from their edges; 0 traces all samples; details of a shadow smaller than the spacing of these samples may be missed; range=0..256."""
     backFaceColor: Tuple[float,float,float,float]
-    """if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front."""
+    """if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, by the raytracer and the modern renderer, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front."""
     backgroundColorReflections: Tuple[float,float,float,float]
     """RGBA color of the background seen in reflections and through the last transparent face, also when maxReflectionDepth is reached; the background of the image (general.backgroundColor) is often black or white, which would make reflective objects black or very light, as the scenes are usually not inside a closed room."""
     minimumShadowWeight: float
@@ -1247,7 +1247,7 @@ class VSettingsRaytracer:
     globalFogColor: Tuple[float,float,float,float]
     """RGBA color of the fog, see globalFogDensity."""
     globalFogDensity: float
-    """density of an exponential fog, relative to the size of the scene: a face at the distance d is mixed with globalFogColor by the factor exp(-globalFogDensity d / D), D the diameter of the scene; 0 switches the fog off; it becomes visible from about 1."""
+    """density of an exponential fog, relative to the size of the scene: a face at the distance d is mixed with globalFogColor by the factor exp(-globalFogDensity d / D), D the diameter of the scene; 0 switches the fog off; it becomes visible from about 1; the modern renderer draws the same fog."""
     imageSizeFactor: int
     """renders the image smaller by this factor in each direction, which is faster (2: 4 times fewer rays), e.g. while adjusting a scene; ``SC.renderer.RedrawAndGetImage`` then returns the smaller image; range=1..16."""
     keepWindowActive: bool
@@ -1281,7 +1281,7 @@ class VSettingsOpenGLAdvanced:
     curvedTriangleTilingAngle: float
     """6-node (curved) triangles of a TriangleList (key triangles6) are drawn as flat triangles, split when they are drawn: each edge is subdivided until the angle between its end tangents, and between the given normals of its nodes, falls below this angle (in degrees), at most curvedTriangleMaxTiling times, and the inside follows its three edges - 15 degrees give 24 segments around a full cylinder, and a surface curved in one direction is not subdivided along the other; 0 draws each as 1 flat triangle; used by the raytracer as well."""
     depthSorting: bool
-    """True (slower): sort triangles by Z-depth to remove transparency artifacts: only works if triangles do not intersect or come close (you may like to refine triangle meshes); False: no depth-sort (faster)."""
+    """OpenGL renderer: True (slower) sorts the triangles by their depth to remove the artifacts of transparency, which works if the triangles do not intersect or come close (refine the triangle meshes); False: no sorting (faster); the modern renderer always sorts the transparent faces and ignores this flag."""
     enableLighting: bool
     """generally enable lighting (otherwise, colors of objects are used); OpenGL: glEnable(GL_LIGHTING)."""
     faceNormalsColor: Tuple[float,float,float,float]

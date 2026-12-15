@@ -11929,3 +11929,26 @@ tessellation itself and are the same triangles to round-off.
 - Docs: `docs/dev/internals/renderer.md` section 12 (the lines), the file table; `GUI.md`; revisions.md (#4195
   without the limitation, the deprecation of #4212); the design note (the status row M8); the descriptions of
   `openGL.lineWidth` and `openGL.advanced.lineSmooth`.
+
+<a id="rg28-12"></a>
+### RG28.12 - Modern renderer M11: the transparent faces always sorted, the back-face color and the fog of the raytracer (2026-12-15, #4213, main session)
+
+- **Sorting**: `openGL.advanced.depthSorting` now switches the OpenGL renderer only. The modern renderer collects
+  every transparent face apart while it fills the frame - a triangle with an alpha below 1 (all of them with
+  `facesTransparent`), a material whose alpha is below 1, a transparent instance (`GpuMesh` keeps whether its
+  colors or materials are transparent; the instance is flattened into its triangles only then) and the
+  transparent spheres (`DrawSphereFaces` in two calls) - and draws them after the opaque faces and the textures,
+  sorted by their depth (`SortTriangles`); a frame without a transparent face sorts nothing. The shadow and ID
+  passes do not sort.
+- **Back faces and fog**: the fragment uniforms get the camera, `raytracer.advanced.backFaceColor`, the fog color
+  with its density and the scale of the distance (`SetCameraAndFog`). The camera is the null space of the rows x,
+  y, w of the projection (a point in perspective, a direction in an orthographic view, turned towards the viewer);
+  a face whose normal points away from it takes the back-face color, as `dot(rayDir, normal) > 0` in the raytracer.
+  The fog is `exp(-density d / D)`, d from the camera or, orthographic, from the plane `zMaxSceneFactor` times the
+  scene size in front of the center, D the scene size; the static overlay has neither.
+- **Tests**: `test_modernRenderer.py` adds the sorting without `depthSorting` (equal to the sorted image), a
+  transparent body without `facesTransparent` (the checkerboard through the brick), the back-face color (the
+  bodies cut at z = 0 show their inside in magenta) and the fog of density 0.5 against the raytraced image of the
+  same view (1.9% differing pixels, as without fog; the brick 255/181/181 against 255/180/180). Images looked at.
+- Docs: the descriptions of `depthSorting`, `backFaceColor` and `globalFogDensity`; `docs/dev/internals/renderer.md`
+  section 12; revisions.md; the design note (the status row M11).

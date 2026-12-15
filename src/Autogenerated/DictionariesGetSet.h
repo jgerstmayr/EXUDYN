@@ -5257,7 +5257,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsRaytracerAdvanced& data
     d["value"] = EPyUtils::ToPythonMember(data.backFaceColor);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{4};
-    d["description"] = "if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front";
+    d["description"] = "if the alpha (fourth) value is > 0: faces seen from their back - whose normals point away from the camera, e.g. the inward normals of a closed body - are drawn in this RGB color, without light, by the raytracer and the modern renderer, to check the orientation of the normals of imported meshes, as the one-sided lighting of OpenGL (openGL.advanced.lightModelTwoSide = False) shows them dark; 0: drawn as the front";
     structureDict["backFaceColor"] = d;
 
     d = py::dict(); //reset local dict
@@ -5386,7 +5386,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsRaytracer& data) {
     d["value"] = data.globalFogDensity;
     d["type"] = "UFloat";
     d["size"] = std::vector<int>{1};
-    d["description"] = "density of an exponential fog, relative to the size of the scene: a face at the distance d is mixed with globalFogColor by the factor exp(-globalFogDensity d / D), D the diameter of the scene; 0 switches the fog off; it becomes visible from about 1";
+    d["description"] = "density of an exponential fog, relative to the size of the scene: a face at the distance d is mixed with globalFogColor by the factor exp(-globalFogDensity d / D), D the diameter of the scene; 0 switches the fog off; it becomes visible from about 1; the modern renderer draws the same fog";
     structureDict["globalFogDensity"] = d;
 
     d = py::dict(); //reset local dict
@@ -5560,7 +5560,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGLAdvanced& data) {
     d["value"] = data.depthSorting;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True (slower): sort triangles by Z-depth to remove transparency artifacts: only works if triangles do not intersect or come close (you may like to refine triangle meshes); False: no depth-sort (faster)";
+    d["description"] = "OpenGL renderer: True (slower) sorts the triangles by their depth to remove the artifacts of transparency, which works if the triangles do not intersect or come close (refine the triangle meshes); False: no sorting (faster); the modern renderer always sorts the transparent faces and ignores this flag";
     structureDict["depthSorting"] = d;
 
     d = py::dict(); //reset local dict

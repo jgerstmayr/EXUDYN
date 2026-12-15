@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 436 | 1.14.439 |
+| 1.14 | Parker | 437 | 1.14.440 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.440** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the transparent faces always sorted, the back faces in raytracer.advanced.backFaceColor, the fog of the raytracer (#4213)
+  - description: M11 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: the modern renderer sorts the transparent faces of a frame by depth whenever there are any (openGL.advanced.depthSorting only for the OpenGL renderer), draws faces seen from the back in raytracer.advanced.backFaceColor and the exponential fog of raytracer.globalFogDensity and globalFogColor. Step RG28.12 of revision1.15.
+  - **notes:** The modern renderer sorts the transparent faces, spheres and bodies in every frame with transparency, without openGL.advanced.depthSorting (which switches the OpenGL renderer only), and draws raytracer.advanced.backFaceColor and the fog of the raytracer (globalFogDensity, globalFogColor).
+  - date resolved: **2026-12-15 12:01**, date raised: 2026-12-15
 - **1.14.439** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` general.useBitmapText deprecated: the texts are always drawn from the bitmap font (#4212)
   - description: Maintainer 2026-12-15: the line text of general.useBitmapText = False is removed from both renderers (OpenGLText of GlfwClientText.h), the flag is deprecated and ignored, as are openGL.advanced.textLineWidth and textLineSmooth, which only served the line text. Sub-step RG28.9.3 of revision1.15.
   - **notes:** general.useBitmapText, openGL.advanced.textLineWidth and textLineSmooth are deprecated and have no effect: the texts are always drawn from the bitmap font, the text of lines is removed from both renderers
