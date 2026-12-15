@@ -23,6 +23,10 @@
 #           (graphicsRegression.pixelFractionTolerance) - the settings of the variants change more.
 #           New references: EXUDYN_RECORD_GRAPHICS_REFERENCES=1. The modern renderer is tested in a build
 #           with it (exudyn.special.renderer.hasModernRenderer); the OpenGL renderer always.
+#           EXUDYN_TEST_SOFTWARE_DEVICE=1 draws the modern renderer with the software rasterizer of the platform
+#           (exudyn.special.renderer.useSoftwareDevice, WARP), as on a machine without a GPU; EXUDYN_TEST_RENDERERS
+#           restricts the renderers tested, e.g. EXUDYN_TEST_RENDERERS=modern where the OpenGL of the machine is
+#           too old for the references.
 #
 # Usage:    pytest python/testing/test_rendererImages.py
 #           python python/testing/test_rendererImages.py <folder>    (writes the images of both renderers as PNGs)
@@ -49,6 +53,7 @@ referenceImages = ['default', 'noFaces', 'facesTransparent', 'shadow', 'multiSam
 #the script of the child process: argv[1] is the file the images are written to (numpy .npz), argv[2] the renderer
 #('openGL' or 'modern')
 script = r'''
+import os
 import sys
 import numpy as np
 import exudyn as exu
@@ -61,7 +66,6 @@ def VisibleRenderWindows():
         return None
     import ctypes
     import ctypes.wintypes as wt
-    import os
     user32 = ctypes.windll.user32
     found = []
     def Callback(hwnd, lParam):
@@ -78,6 +82,7 @@ def VisibleRenderWindows():
 exu.special.userInterface.hiddenRenderWindow = True
 modern = sys.argv[2] == 'modern'
 exu.special.renderer.useModern = modern
+exu.special.renderer.useSoftwareDevice = os.environ.get('EXUDYN_TEST_SOFTWARE_DEVICE', '0') == '1'
 def Counts():
     """the meshes alive and the meshes the renderer holds on the GPU: display lists or buffers"""
     return (exu.special.renderer.numberOfMeshes,
@@ -175,7 +180,9 @@ def NoDisplay():
 def Renderers():
     """the renderers of this build: the modern one is tested where the build has it"""
     import exudyn
-    return ['openGL'] + (['modern'] if exudyn.special.renderer.hasModernRenderer else [])
+    renderers = ['openGL'] + (['modern'] if exudyn.special.renderer.hasModernRenderer else [])
+    selected = os.environ.get('EXUDYN_TEST_RENDERERS')
+    return [r for r in renderers if r in selected.split(',')] if selected else renderers
 
 
 @pytest.mark.skipif(NoDisplay(), reason='no display for an OpenGL context')

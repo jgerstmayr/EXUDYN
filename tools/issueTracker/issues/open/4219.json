@@ -1,0 +1,13 @@
+{
+  "number": 4219,
+  "title": "The shadows of a positional light vanish near their caster and are pixelated when zoomed in",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "MEDIUM",
+  "description": "With vs.openGL.light0.position = [1,1,8,1] (Franka scene, tmp/graphicsPerformance/frankaGraphicsPerformance.py) the shadows of the modern renderer disappear partly: the depth bias of the shadow map (0.0015) is constant in the nonlinear depth of the perspective frustum, whose near plane is 0.01 times the scene radius when the light lies inside the scene, so it corresponds to about 1 m at the floor; the shadow starts far from its caster. Zoomed in, the shadows show the texels of the map: the map covers the visible part of the view between the depths plus and minus the scene size around its center, much more than the zoomed view shows.",
+  "dateRaised": "2026-12-15",
+  "deadline": "2027-06-13",
+  "file": "src/Graphics/ModernBackend.cpp"
+}

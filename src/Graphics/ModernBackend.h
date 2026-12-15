@@ -121,6 +121,7 @@ public:
 		bool valid = false;
 		bool replace = false;
 		bool mask = false;
+		bool sharp = false;		//!< TextureFlags::Nearest: the texels sharp, their edges smoothed over a pixel
 	};
 	//! a buffer written per frame (sokol: write_transient) and the bytes written in the frame of the view
 	struct StreamBuffer

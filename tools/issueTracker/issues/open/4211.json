@@ -6,5 +6,6 @@
   "type": "EXTENSION",
   "description": "The image tests of the renderer (python/testing/test_rendererImages.py, test_modernRenderer.py, test_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.",
   "dateRaised": "2026-12-15",
-  "deadline": "2027-06-13"
+  "deadline": "2027-06-13",
+  "workingRemarks": "Prepared 2026-12-15: test_rendererImages.py reads EXUDYN_TEST_SOFTWARE_DEVICE=1 (the modern renderer on WARP) and EXUDYN_TEST_RENDERERS (e.g. modern only on Windows, whose runner has the OpenGL 1.1 of GDI). Locally the WARP images of the modern renderer pass against the references of the GPU (largest difference 8 of 255 in the shadow image, 0 pixels above 8). The job of the workflow drafted in tmp/rg279/ci/rendererImagesJob.yml (Windows WARP, Linux Xvfb and llvmpipe, Python 3.13, images uploaded on failure); the workflow edit and the first run on GitHub are the maintainer's."
 }

@@ -294,7 +294,10 @@ void main() {
 @end
 
 // the textured triangles: the modes of the legacy renderer, GL_MODULATE (the lit color times the texel) or
-// GL_REPLACE, and the alpha test of a mask
+// GL_REPLACE, and the alpha test of a mask; a texture of sharp texels (TextureFlags::Nearest) is sampled at the
+// center of its texel except within a pixel of the texel's border, where it blends linearly to the neighbor: the
+// edges of a checkerboard are smoothed as the edges of faces are by multisampling; the mipmaps are chosen by the
+// derivatives of the coordinates, as for any texture
 @fs textured_fs
 @include_block fs_uniforms
 @include_block shadow
@@ -310,8 +313,18 @@ flat in vec2 vItemID;
 out vec4 fragColor;
 void main() {
     Clip(vWorld);
-    vec4 t = texture(sampler2D(sceneTexture, sceneSampler), vUv);
+    vec2 uvX = dFdx(vUv); vec2 uvY = dFdy(vUv);
+    vec2 uv = vUv;
     float mode = flags.w;
+    if (mode >= 8.0) {
+        mode -= 8.0;
+        vec2 size = vec2(textureSize(sampler2D(sceneTexture, sceneSampler), 0));
+        vec2 texel = vUv * size;
+        vec2 box = clamp(fwidth(texel), vec2(1e-5), vec2(1.0));
+        texel -= 0.5 * box;
+        uv = (floor(texel) + 0.5 + clamp((fract(texel) - (1.0 - box)) / box, 0.0, 1.0)) / size;
+    }
+    vec4 t = textureGrad(sampler2D(sceneTexture, sceneSampler), uv, uvX, uvY);
     if (mode >= 4.0) { mode -= 4.0; if (t.a <= 0.5) { discard; } }
     vec4 c = DecodeColor(vColor);
     if (SeenFromBack(vPosition, vNormal)) { fragColor = vec4(backFaceColor.rgb, min(c.a, 1.0)); }

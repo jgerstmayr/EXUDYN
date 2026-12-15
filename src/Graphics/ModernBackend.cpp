@@ -831,9 +831,37 @@ void ModernBackend::UpdateTextures()
 			else if (texture.channels == 3) { target[0] = source[pixel * 3]; target[1] = source[pixel * 3 + 1]; target[2] = source[pixel * 3 + 2]; target[3] = 255; }
 			else { for (Index k = 0; k < 4; k++) { target[k] = source[pixel * 4 + k]; } }
 		}
+		//the mipmaps, the means of 2x2 texels of the level above, with trilinear and anisotropic filtering: a pattern
+		//seen from far or at a grazing angle is averaged instead of sampled (moire); multisampling smooths only the
+		//edges of the faces; a Nearest texture keeps its texels sharp up to the width of a pixel (the shader)
+		int levels = 1;
+		{
+			int width = (int)texture.width, height = (int)texture.height;
+			while ((width > 1 || height > 1) && levels < 16)
+			{
+				const int nextWidth = EXUstd::Maximum(1, width / 2), nextHeight = EXUstd::Maximum(1, height / 2);
+				const size_t level = rgba.size() - (size_t)width * height * 4; //the start of the level above
+				for (int y = 0; y < nextHeight; y++)
+				{
+					for (int x = 0; x < nextWidth; x++)
+					{
+						const int x0 = EXUstd::Minimum(2 * x, width - 1), x1 = EXUstd::Minimum(2 * x + 1, width - 1);
+						const int y0 = EXUstd::Minimum(2 * y, height - 1), y1 = EXUstd::Minimum(2 * y + 1, height - 1);
+						for (int k = 0; k < 4; k++)
+						{
+							const int sum = rgba[level + ((size_t)y0 * width + x0) * 4 + k] + rgba[level + ((size_t)y0 * width + x1) * 4 + k]
+								+ rgba[level + ((size_t)y1 * width + x0) * 4 + k] + rgba[level + ((size_t)y1 * width + x1) * 4 + k];
+							rgba.push_back((unsigned char)((sum + 2) / 4));
+						}
+					}
+				}
+				width = nextWidth; height = nextHeight; levels++;
+			}
+		}
 		sg_image_desc imageDesc{};
 		imageDesc.width = (int)texture.width;
 		imageDesc.height = (int)texture.height;
+		imageDesc.num_mipmaps = levels;
 		imageDesc.pixel_format = SG_PIXELFORMAT_RGBA8;
 		imageDesc.data.ptr = rgba.data();
 		imageDesc.data.size = rgba.size();
@@ -843,14 +871,16 @@ void ModernBackend::UpdateTextures()
 		viewDesc.texture.image = gpuTexture.image;
 		gpuTexture.view = sg_make_view(&viewDesc);
 		sg_sampler_desc samplerDesc{};
-		sg_filter filter = texture.HasFlag(TextureFlags::Nearest) ? SG_FILTER_NEAREST : SG_FILTER_LINEAR;
 		sg_wrap wrap = texture.HasFlag(TextureFlags::Clamp) ? SG_WRAP_CLAMP_TO_EDGE : SG_WRAP_REPEAT;
-		samplerDesc.min_filter = filter;
-		samplerDesc.mag_filter = filter;
+		samplerDesc.min_filter = SG_FILTER_LINEAR;
+		samplerDesc.mag_filter = SG_FILTER_LINEAR;
+		samplerDesc.mipmap_filter = SG_FILTER_LINEAR;
+		samplerDesc.max_anisotropy = 8;
 		samplerDesc.wrap_u = wrap;
 		samplerDesc.wrap_v = wrap;
 		gpuTexture.sampler = sg_make_sampler(&samplerDesc);
 		gpuTexture.replace = texture.HasFlag(TextureFlags::Replace);
+		gpuTexture.sharp = texture.HasFlag(TextureFlags::Nearest);
 		gpuTexture.mask = texture.interpretation == TextureInterpretation::RGBAMask;
 	}
 	textureStore.ClearLock();
@@ -1355,7 +1385,7 @@ void ModernBackend::DrawTexturedScratch()
 	for (const TexturedRange& range : texturedRanges)
 	{
 		const GpuTexture& gpuTexture = textures[range.textureID];
-		fragmentUniforms.flags[3] = (gpuTexture.replace ? 2.f : 1.f) + (gpuTexture.mask ? 4.f : 0.f);
+		fragmentUniforms.flags[3] = (gpuTexture.replace ? 2.f : 1.f) + (gpuTexture.mask ? 4.f : 0.f) + (gpuTexture.sharp ? 8.f : 0.f);
 		ApplyUniforms();
 		sg_bindings bindings{};
 		bindings.vertex_buffers[0] = texturedStream.buffer;
