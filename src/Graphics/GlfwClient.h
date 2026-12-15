@@ -83,7 +83,9 @@ class RendererService;
 struct RendererThread : public std::thread
 {
 	using std::thread::thread;
-	using std::thread::operator=;
+	//! the move assignment written out: a using-declaration of std::thread::operator= fails with the libc++ of Apple clang,
+	//! which declares the copy assignment private
+	RendererThread& operator=(std::thread&& other) noexcept { std::thread::operator=(std::move(other)); return *this; }
 	RendererThread() = default;
 	~RendererThread() { if (joinable()) { detach(); } }
 };
