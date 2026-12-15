@@ -40,14 +40,17 @@ layout(binding=1) uniform fs_params {
     vec4 options;
     vec4 clipPlane;
     vec4 contourColors[7];
-    mat4 lightMatrix[4];
+    mat4 lightMatrix[12];
     vec4 shadowParams[4];
     vec4 camera;
     vec4 backFaceColor;
     vec4 fogColor;
     vec4 fogParams;
     vec4 reflectionColor;
-    vec4 shadowSoft[4];
+    vec4 shadowSoft[12];
+    vec4 shadowLight[12];
+    vec4 shadowSplits;
+    vec4 eyeToWorld[3];
 };
 
 // the direction from the camera to a point of the eye frame: camera is the eye point (w = 1) or, orthographic, the
@@ -123,8 +126,9 @@ vec4 Lighting(vec4 color, vec3 positionEye, vec3 normalEye, bool frontFacing) {
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // the shadows of the frame: the shadow map of every light with a shadow sampled with the comparison sampler at
-// the fragment's place in the light's frame, 3x3 texels (PCF); the strength of the light's shadow darkens the
-// fragment where it lies in shadow, the lights accumulate as the shadow planes of the legacy renderer do
+// the fragment's place in the light's frame, 3x3 texels (PCF); the map holds 3 cascades side by side, each fitted
+// to a part of the depth of the view; the strength of the light's shadow darkens the fragment where it lies in
+// shadow, the lights accumulate as the shadow planes of the legacy renderer do
 @block shadow
 // the shadow maps, twice: with the comparison sampler for the filtered shadow, and as plain depths for the search
 // of the blockers of the soft shadows (the same views)
@@ -151,52 +155,89 @@ const vec2 poisson[16] = vec2[16](
     vec2(0.44323325, -0.97511554), vec2(0.53742981, -0.47373420), vec2(-0.26496911, -0.41893023), vec2(0.79197514, 0.19090188),
     vec2(-0.24188840, 0.99706507), vec2(-0.81409955, 0.91437590), vec2(0.19984126, 0.78641367), vec2(0.14383161, -0.14100790));
 
-// the distance from the light of a depth of the map: linear in the box of a directional light, perspective in the
-// frustum of a positional one; near and far in shadowSoft.zw
-float LightDistance(int i, float depth) {
-    vec4 s = shadowSoft[i];
+// the distance from the light of a depth of the map of light and cascade k: linear in the box of a directional
+// light, perspective in the frustum of a positional one; near and far in shadowSoft.zw; MapDepth is its inverse
+float LightDistance(int k, float depth) {
+    vec4 s = shadowSoft[k];
     return s.x == 1.0 ? s.z + depth * (s.w - s.z) : s.z * s.w / (s.w - depth * (s.w - s.z));
 }
+float MapDepth(int k, float distance) {
+    vec4 s = shadowSoft[k];
+    return s.x == 1.0 ? (distance - s.z) / (s.w - s.z) : s.w * (distance - s.z) / (max(distance, 1e-30) * (s.w - s.z));
+}
 
-// the shadow of light i at a point of the world: hard (3x3 texels) or, for a light with a radius, soft as the
-// raytracer's (percentage-closer soft shadows): the mean depth of the blockers in the region the light disk sees
-// gives the width of the penumbra, over which the comparisons of a regular disk of 37 points are averaged (a
-// disk turned per pixel would give grain)
-float ShadowOf(texture2D map, texture2D depthMap, int i, vec3 world) {
+// the comparison with the map of cascade c at the coordinates uv of its tile, which stay half a texel inside the tile
+float Compare(texture2D map, int c, vec2 uv, float depth, float texel) {
+    vec2 t = clamp(uv, vec2(0.5 * texel), vec2(1.0 - 0.5 * texel));
+    return textureLod(sampler2DShadow(map, shadowSampler), vec3((float(c) + t.x) / 3.0, t.y, depth), 0.0);
+}
+float MapDepthAt(texture2D depthMap, int c, vec2 uv, float texel) {
+    vec2 t = clamp(uv, vec2(0.5 * texel), vec2(1.0 - 0.5 * texel));
+    return textureLod(sampler2D(depthMap, depthSampler), vec2((float(c) + t.x) / 3.0, t.y), 0.0).r;
+}
+
+// the shadow of light i at a point of the world in cascade c: hard (3x3 texels) or, for a light with a radius, soft
+// as the raytracer's (percentage-closer soft shadows): the harmonic mean of the gaps between the point and the
+// blockers in the region the light disk sees gives the width of the penumbra - the near blockers count most, so
+// that the shadow at a contact stays sharp - over which the comparisons of 37
+// points of a golden-angle spiral on the disk are averaged (a disk turned per pixel would give grain, a regular
+// grid bands). The point is moved by a texel along its normal towards the light and
+// compared at its distance from the light less a texel and the slope of the face over the filter: the bias is a
+// length, the same in every cascade and at every distance from the light
+float ShadowOf(texture2D map, texture2D depthMap, int i, vec3 world, vec3 normalWorld, int cascade) {
     if (shadowParams[i].y == 0.0) { return 1.0; }
-    vec4 lc = lightMatrix[i] * vec4(world, 1.0);
+    int c = min(cascade, int(shadowParams[i].w) - 1);
+    int k = i * 3 + c;
+    vec4 s = shadowSoft[k];
+    vec4 l = shadowLight[k];
+    float texel = shadowParams[i].z;
+    vec3 toLight = s.x == 1.0 ? l.yzw : normalize(l.yzw - world);
+    float cosine = dot(normalWorld, toLight);
+    vec3 n = cosine < 0.0 ? -normalWorld : normalWorld;
+    cosine = abs(cosine);
+    float slope = min(sqrt(max(1.0 - cosine * cosine, 0.0)) / max(cosine, 0.2), 5.0);
+    float texelLength = l.x * (lightMatrix[k] * vec4(world, 1.0)).w;
+    vec4 lc = lightMatrix[k] * vec4(world + n * texelLength, 1.0);
     vec3 p = lc.xyz / lc.w;
     if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) { return 1.0; }
-    float texel = shadowParams[i].z; float depth = p.z - shadowParams[i].w; float lit = 0.0;
-    vec4 s = shadowSoft[i];
-    if (s.x == 0.0) {
+    float zReceiver = LightDistance(k, p.z);
+    float lit = 0.0;
+    if (s.y == 0.0) {
+        float depth = MapDepth(k, zReceiver - texelLength * (1.0 + 1.5 * slope));
         for (int dx = -1; dx <= 1; dx++) { for (int dy = -1; dy <= 1; dy++) {
-            lit += textureLod(sampler2DShadow(map, shadowSampler), vec3(p.xy + vec2(float(dx), float(dy)) * texel, depth), 0.0);
+            lit += Compare(map, c, p.xy + vec2(float(dx), float(dy)) * texel, depth, texel);
         } }
         return 1.0 - shadowParams[i].x * (1.0 - lit / 9.0);
     }
-    float zReceiver = LightDistance(i, p.z);
     float search = s.x == 1.0 ? s.y * (zReceiver - s.z) : s.y * (zReceiver - s.z) / (zReceiver * s.z);
     search = clamp(search, texel, 0.05);
-    float blockers = 0.0; float zBlockers = 0.0;
-    for (int k = 0; k < 16; k++) {
-        float d = textureLod(sampler2D(depthMap, depthSampler), p.xy + poisson[k] * search, 0.0).r;
-        if (d < depth) { blockers += 1.0; zBlockers += LightDistance(i, d); }
+    float depthSearch = MapDepth(k, zReceiver - texelLength * (1.0 + slope * search / texel));
+    float blockers = 0.0; float inverseGaps = 0.0;
+    for (int j = 0; j < 16; j++) {
+        float d = MapDepthAt(depthMap, c, p.xy + poisson[j] * search, texel);
+        if (d < depthSearch) { blockers += 1.0; inverseGaps += 1.0 / max(zReceiver - LightDistance(k, d), texelLength); }
     }
     if (blockers == 0.0) { return 1.0; }
-    float zBlocker = zBlockers / blockers;
+    float zBlocker = zReceiver - blockers / inverseGaps;
     float width = s.x == 1.0 ? s.y * (zReceiver - zBlocker) : s.y * (zReceiver - zBlocker) / (zBlocker * zReceiver);
     width = clamp(width, texel, 0.05);
-    for (int dx = -3; dx <= 3; dx++) { for (int dy = -3; dy <= 3; dy++) {
-        if (dx * dx + dy * dy > 10) { continue; }
-        lit += textureLod(sampler2DShadow(map, shadowSampler), vec3(p.xy + vec2(float(dx), float(dy)) * (width / 3.0), depth), 0.0);
-    } }
+    float depth = MapDepth(k, zReceiver - texelLength * (1.0 + slope * width / texel));
+    for (int j = 0; j < 37; j++) {
+        float angle = 2.39996323 * float(j);
+        vec2 offset = sqrt((float(j) + 0.5) / 37.0) * vec2(cos(angle), sin(angle));
+        lit += Compare(map, c, p.xy + offset * width, depth, texel);
+    }
     return 1.0 - shadowParams[i].x * (1.0 - lit / 37.0);
 }
 
-float Shadow(vec3 world) {
-    return ShadowOf(shadowMap0, shadowDepth0, 0, world) * ShadowOf(shadowMap1, shadowDepth1, 1, world)
-        * ShadowOf(shadowMap2, shadowDepth2, 2, world) * ShadowOf(shadowMap3, shadowDepth3, 3, world);
+// the shadow of all lights at a point: the cascade by the depth of the point along the view, the normal in the model
+float Shadow(vec3 world, vec3 positionEye, vec3 normalEye) {
+    float d = camera.w != 0.0 ? camera.z - positionEye.z : -positionEye.z;
+    int c = d < shadowSplits.x ? 0 : (d < shadowSplits.y ? 1 : 2);
+    vec3 n = vec3(dot(eyeToWorld[0].xyz, normalEye), dot(eyeToWorld[1].xyz, normalEye), dot(eyeToWorld[2].xyz, normalEye));
+    n = dot(n, n) > 0.0 ? normalize(n) : vec3(0.0);
+    return ShadowOf(shadowMap0, shadowDepth0, 0, world, n, c) * ShadowOf(shadowMap1, shadowDepth1, 1, world, n, c)
+        * ShadowOf(shadowMap2, shadowDepth2, 2, world, n, c) * ShadowOf(shadowMap3, shadowDepth3, 3, world, n, c);
 }
 @end
 
@@ -222,7 +263,7 @@ vec4 ShadeMaterial(vec4 c, vec3 positionEye, vec3 normalEye, bool frontFacing, v
     float alpha = options.x >= 0.0 ? min(base.a, options.x) : base.a;
     vec4 color = vec4(c.r < 0.0 ? base.rgb : c.rgb, alpha);
     vec4 lit = LightingWith(color, positionEye, normalEye, frontFacing, specular.rgb, max(specular.a, 1.0));
-    lit.rgb = lit.rgb * Shadow(world) + emission.rgb;
+    lit.rgb = lit.rgb * Shadow(world, positionEye, normalEye) + emission.rgb;
     lit.rgb = mix(lit.rgb, reflectionColor.rgb, clamp(emission.a, 0.0, 1.0));
     return vec4(clamp(lit.rgb, 0.0, 1.0), alpha);
 }
@@ -287,7 +328,7 @@ void main() {
     else if (HasMaterial(vColor)) { fragColor = ShadeMaterial(vColor, vPosition, vNormal, gl_FrontFacing, vWorld); }
     else {
         fragColor = Lighting(color, vPosition, vNormal, gl_FrontFacing);
-        fragColor.rgb *= Shadow(vWorld);
+        fragColor.rgb *= Shadow(vWorld, vPosition, vNormal);
     }
     fragColor.rgb = Fog(fragColor.rgb, vPosition);
 }
@@ -332,7 +373,7 @@ void main() {
     else {
         if (mode == 2.0) { fragColor = t; }
         else { fragColor = Lighting(c, vPosition, vNormal, gl_FrontFacing) * t; }
-        fragColor.rgb *= Shadow(vWorld);
+        fragColor.rgb *= Shadow(vWorld, vPosition, vNormal);
     }
     fragColor.rgb = Fog(fragColor.rgb, vPosition);
 }

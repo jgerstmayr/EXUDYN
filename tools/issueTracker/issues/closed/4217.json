@@ -2,13 +2,17 @@
   "number": 4217,
   "title": "graphics.Transform does not scale Text, Line and Circle",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "graphics.Transform(g, scale=s) multiplies the points of TriangleList, Spheres and Lines by s, but the position of a Text, the points of a Line and the position and radius of a Circle only get the rotation and the translation: a scene scaled by 1e-3 keeps its texts and lines at the size of 1, and the view fitted to it (ZoomAll) is far too large. Found with the scaled scenes of the renderer test proposal (tmp/rendererTest).",
   "dateRaised": "2026-12-15",
   "deadline": "2027-06-13",
+  "dateResolved": "2026-12-15 16:18",
+  "resolvedAuthor": "Claude-JG",
   "file": "python/exudyn/graphics.py",
-  "line": "3132"
+  "line": "3132",
+  "releaseNotes": "graphics.Transform scales the position of a text, the points of a Line and the position and radius of a circle by scale, as the other graphics data.",
+  "resolvedInVersion": "1.14.444"
 }

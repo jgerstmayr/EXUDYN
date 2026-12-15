@@ -33,6 +33,7 @@ were weighed are in the sources (2026-12-13):
 | M12 | done (RG28.13, 2026-12-15): the full list of materials as rows of a float texture, shaded as by the raytracer (base color, alpha, highlights, emission, reflectivity towards `backgroundColorReflections`); no mirror image, roughness or refraction | - |
 | M13 | done (RG28.14, 2026-12-15): percentage-closer soft shadows for a light with `lightRadius` > 0 and `raytracer.lightRadiusVariations` > 1 (the default), the penumbra of the raytracer's light disk; 16 + 37 samples per light and pixel | - |
 | M14 | done (RG28.15, 2026-12-15): the box of a directional light fitted to the visible part of the scene (the view rays between the depths of the scene size around the center), its size in steps of 2^(1/8), snapped to its texels; the frustum of a positional light fitted to the same points unless the light lies among them; tenfold zoomed, the shadow covers the raytracer's pixels to 0.5 % (4 % before). Not fitted: the depth of the visible part, which the projection onto the light plane widens - cascades (`shadowCascades`, section 11) would narrow it | - |
+| M14+ | done (RG28.16, 2026-12-15): up to 3 cascades along the depth of the view, fitted to the intersection of the view frustum with the box of the scene; the bias of the map a length at the receiver with an offset along the normal (the shadow of a positional light attached to its caster, the same image at the scales 1e-3, 1 and 1e3); the penumbra from the harmonic mean of the blocker gaps, 37 points on a golden-angle spiral; textures with mipmaps, anisotropic filtering and the edges of sharp texels smoothed | - |
 
 **Priority.** A sustainable, stable renderer at parity with today's comes first; the quality features of the first
 evaluation (section 8) come after parity and never at the cost of stability.
@@ -320,10 +321,11 @@ view, so the edges flicker. Not fixed at once; the way to go, in two parts:
    only (the origin snapped to the texel grid in light space), so that a moving camera does not move the shadow
    edges - the standard technique of stable shadow maps. The directional lights get this in full; a positional
    light keeps its frustum around the visible part.
-2. **Cascades** (later, P2): for large scenes seen from close (a vehicle on a long track) one map cannot serve both
-   the foreground and the distance; two or three cascaded shadow maps split the view depth, each fitted and
-   snapped, the fragment shader picks the cascade by depth and blends at the border. A setting
-   `openGL.advanced.shadowCascades` (1 today).
+2. **Cascades** (done in RG28.16): for large scenes seen from close (a vehicle on a long track) one map cannot
+   serve both the foreground and the distance; up to three cascades split the view depth of the intersection of
+   the view frustum with the box of the scene, each fitted and snapped, the fragment shader picks the cascade by
+   depth, without a blend at the border. No setting: fewer cascades for a shallow view. The bias of the map is a
+   length at the receiver, with an offset along the normal, not a depth of the map.
 
 **The full list of materials.** `raytracer.material0..9` are the ten materials a user edits in the settings; the
 list the raytracer reads is `SC.renderer.materials` (`VisualizationSystemContainer::materials`, its first ten copied
@@ -359,7 +361,7 @@ modern renderer reads goes into `openGL.modernRenderer`:
 | setting | today | in the group |
 |---|---|---|
 | `shadowMapResolution` | `openGL.advanced.shadowMapResolution` | moved, the old name forwarded with a deprecation |
-| `shadowCascades` | - | the cascades of section 11, 1 by default |
+| `shadowCascades` | - | not needed: up to 3 cascades of section 11, fewer for a shallow view |
 | `softShadows` | - | the PCSS of M13 on or off without changing `lightRadius`, which the raytracer reads |
 | `ambientOcclusion`, `accumulation` | - | the P2 features of section 8 |
 

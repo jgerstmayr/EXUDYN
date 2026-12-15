@@ -402,20 +402,29 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   no read-back) and takes the nearest pixel with an item of `interactive.advanced.selectionLeftMouseItemTypes`, as
   the `GL_SELECT` area of the legacy renderer; `exudyn.special.renderer.SelectAt(x, y)` asks the next frame for the
   selection of a pixel, for tests. The **shadows** of the lights with `light*.shadow > 0` come from a shadow map
-  per light (`RenderShadowMaps`, before the pass of the frame: a depth-only pass of the faces from the light,
-  `openGL.advanced.shadowMapResolution` pixels, fitted to the part of the scene the view sees - the rays through
-  the corners of the window between the depths of the scene size before and behind the center of the view
-  (`VisiblePoints`, with the inverses of the projection and the model view): a directional light with an
-  orthographic box around these points in the plane of the light, from the origin of the world, its size in steps
-  of 2^(1/8) and its center snapped to the texels, so that the shadows stand still while the view moves; a
-  positional light with a frustum around them, a wide one where one lies behind the light; the depths cover twice
-  the scene size around the center of the view, what lies outside casts no shadow; the shader samples the map with a
-  comparison sampler, 3x3 texels - for a light with `lightRadius` > 0 and `raytracer.lightRadiusVariations` > 1
+  per light (`RenderShadowMaps`, before the pass of the frame: a depth-only pass of the faces from the light into
+  a map of `SHADOW_CASCADES` = 3 tiles side by side, each of `openGL.advanced.shadowMapResolution` pixels, at most
+  4096). The part of the scene the view sees is the intersection of the frustum of the view with the box of the
+  scene (`SceneBox`: the faces, spheres and lines of the frame, the boxes of the meshes of the instances;
+  `VisibleRegion`: the faces of the box clipped by the planes of the frustum, and the corners of the frustum in the
+  box). Its depths along the view are split into up to 3 cascades - one for a shallow part, 3 where the far end is
+  16 times as far as the near one, between a geometric and a uniform split - and each cascade gets its tile: a
+  directional light with an orthographic box around the cascade in the plane of the light, from the origin of the
+  world, its size in steps of 2^(1/8) and its center snapped to the texels, so that the shadows stand still while
+  the view moves; a positional light with a frustum around the cascade, a wide one where the cascade lies partly
+  behind the light; the depths of both cover the box of the scene from the light, the near plane of the frustum at
+  the box or at 1e-3 of its far plane inside the box. The shader picks the cascade by the depth of the fragment
+  along the view (`shadowSplits`), moves the point by a texel of the map along its normal towards the light (the
+  normal into the model by `eyeToWorld`) and compares at its distance from the light less a texel and the slope of
+  the face over the filter - the bias is a length (`shadowLight`: the length of a texel per depth from the light),
+  the same at every scale, in every cascade and at every distance from a positional light. It samples the map with
+  a comparison sampler, 3x3 texels - for a light with `lightRadius` > 0 and `raytracer.lightRadiusVariations` > 1
   as percentage-closer soft shadows: 16 depths of the map (the same views bound once more at the views 6-9 with a
-  nearest sampler) find the mean distance of the blockers within the region the light disk sees, which gives the
-  radius of the penumbra as the raytracer's light disk (an angle for a directional light, a radius for a
-  positional one, `shadowSoft` per light), and the comparisons of a regular disk of 37 points of that radius
-  average the shadow (a disk turned per pixel gave grain) - and darkens the lit color of a face by the strength of the light's shadow where
+  nearest sampler) find the blockers within the region the light disk sees, the harmonic mean of their gaps to
+  the point gives the radius of the penumbra as the raytracer's light disk (an angle for a directional light, a
+  radius for a positional one, `shadowSoft` per light and cascade), so that the shadow at a contact stays sharp,
+  and the comparisons of 37 points of a golden-angle spiral of that radius average the shadow (a disk turned per
+  pixel gave grain, a regular grid bands) - and darkens the lit color of a face by the strength of the light's shadow where
   the face lies in it, the lights multiplying as the shadow planes of the legacy renderer). The **transparent
   faces** are always sorted, `openGL.advanced.depthSorting` switches the legacy renderer only: a face, sphere or
   instance with an alpha below 1 (all of them with `facesTransparent`, a material by the alpha of the material) is

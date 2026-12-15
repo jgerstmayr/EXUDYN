@@ -34,6 +34,9 @@
 #include <unordered_map>
 #include <cstring>
 
+//! the cascades of the shadow map of a light: the part of the scene the view sees, split along the depth of the view
+constexpr int SHADOW_CASCADES = 3;
+
 //! the modern renderer behind the RenderBackend interface, see the file header. One for all views, as the
 //! LegacyGLBackend; all sg_* calls in the render thread with the context of the main window current
 class ModernBackend : public RenderBackend
@@ -66,14 +69,17 @@ public:
 		float options[4];							//!< x: the alpha of the faces is at most x if x >= 0 (facesTransparent); z: the clipping plane cuts; y, w unused
 		float clipPlane[4];							//!< normal and distance of the clipping plane: what lies beyond is cut
 		float contourColors[7][4];					//!< the colors 0-4 of the color bar, below the range, above the range
-		float lightMatrix[MAX_LIGHTS_GLFW][16];		//!< world to the texture coordinates and depth of the shadow map of the light
-		float shadowParams[MAX_LIGHTS_GLFW][4];		//!< strength of the shadow, 1 if the light casts one, the size of a texel, the depth bias
+		float lightMatrix[MAX_LIGHTS_GLFW * SHADOW_CASCADES][16];	//!< per light and cascade: world to the coordinates of the tile and the depth of the shadow map
+		float shadowParams[MAX_LIGHTS_GLFW][4];		//!< strength of the shadow, 1 if the light casts one, the size of a texel in the tile, the number of cascades
 		float camera[4];							//!< the eye point in the eye frame (w = 1), or the direction towards the viewer (w = 0, orthographic)
 		float backFaceColor[4];						//!< raytracer.advanced.backFaceColor: rgb; a > 0: the faces seen from their back in it
 		float fogColor[4];							//!< raytracer.globalFogColor rgb, globalFogDensity (0: no fog)
 		float fogParams[4];							//!< 1 / the size of the scene, the front of the scene in the eye frame (orthographic), 0, 0
 		float reflectionColor[4];					//!< raytracer.advanced.backgroundColorReflections rgb, the number of rows of the material texture (0: no materials)
-		float shadowSoft[MAX_LIGHTS_GLFW][4];		//!< the soft shadow: 0 hard, 1 box, 2 frustum of the light; the radius of the light in the map per distance; near and far of the light
+		float shadowSoft[MAX_LIGHTS_GLFW * SHADOW_CASCADES][4];	//!< per light and cascade: 1 box, 2 frustum of the light; the radius of the light in the map per distance (0: hard); near and far of the light
+		float shadowLight[MAX_LIGHTS_GLFW * SHADOW_CASCADES][4];	//!< per light and cascade: the length of a texel per unit of the depth from the light (w of its clip coordinates); the direction towards a directional light, the position of a positional one
+		float shadowSplits[4];						//!< the depths along the view where cascade 1 and 2 begin
+		float eyeToWorld[3][4];						//!< the rows of the rotation from the eye frame to the model, for the normals
 	};
 	//! one instance of a mesh as the GPU reads it: the rows of the 3x4 transformation and of the normal matrix,
 	//! the color and the flags
@@ -110,6 +116,8 @@ public:
 		bool transparentColors = false;			//!< a color of the faces has an alpha below 1
 		std::vector<int> materials;				//!< the materials of the faces, which may be transparent
 		std::weak_ptr<const GraphicsMesh> mesh;	//!< expired: the mesh died, the buffers are released at the next frame
+		float boxMin[3] = { 0.f, 0.f, 0.f };	//!< the box of the faces in the frame of the mesh
+		float boxMax[3] = { 0.f, 0.f, 0.f };
 	};
 	//! a texture of the TextureStore on the GPU
 	struct GpuTexture
@@ -143,7 +151,8 @@ public:
 	struct IdTarget { sg_image color{}, depth{}; sg_view colorView{}, depthView{}; int width = 0, height = 0; };
 	//! a run of the pixel overlay drawn with one texture
 	struct OverlayBatch { sg_view view; sg_sampler sampler; int first; int count; };
-	//! the shadow map of a light: a depth image drawn from the light, sampled with the comparison sampler
+	//! the shadow map of a light: a depth image drawn from the light, sampled with the comparison sampler; the
+	//! SHADOW_CASCADES tiles of size x size side by side
 	struct ShadowMap { sg_image image{}; sg_view attachmentView{}, textureView{}; int size = 0; };
 	//! the offscreen target of an image: the color (multisampled as the window), its resolve and the depth
 	struct ImageTarget { sg_image color{}, resolve{}, depth{}; sg_view colorView{}, resolveView{}, depthView{}; int width = 0, height = 0; bool active = false; };
@@ -266,7 +275,7 @@ private:
 	//! the ID target in the size of the view, made anew if the size changed
 	void EnsureIdTarget(int width, int height);
 	void ReleaseIdTarget();
-	//! the shadow map of a light with size pixels in each direction, made anew if the size changed
+	//! the shadow map of a light with tiles of size pixels in each direction, made anew if the size changed
 	void EnsureShadowMap(Index lightID, int size);
 	void ReleaseShadowMaps();
 	//! the offscreen target of an image, made anew if the size changed
@@ -277,8 +286,12 @@ private:
 	//! the shadow maps of the lights with a shadow drawn from the lights, their matrices and parameters into the
 	//! fragment uniforms; outside a pass, before the pass of the frame
 	void RenderShadowMaps(Index viewID, const float* modelView);
-	//! the corners of the part of the scene the view sees, in the model; false if none
-	bool VisiblePoints(const float* projection, const float* modelView, float radius, std::vector<Vector3D>& points);
+	//! the box of the scene in the model, of the faces, spheres, lines and instances of the systems shown in the view
+	bool SceneBox(Index viewID, float* boxMin, float* boxMax);
+	//! the corners of the part of the box the view sees between the depths along the view depth0 and depth1, in
+	//! the model: the intersection of the frustum of the view with the box; false if empty
+	bool VisibleRegion(const float* projection, const float* modelView, const float* boxMin, const float* boxMax,
+		float depth0, float depth1, std::vector<Vector3D>& points);
 	std::vector<Vector3D> visiblePoints;					//!< of the frame, for the fit of the shadow maps
 	//! the frame of a view - the background, the scene and the static overlay - into the pass of FramePass
 	void RenderFrame(Index viewID, int width, int height);

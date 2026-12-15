@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 440 | 1.14.443 |
+| 1.14 | Parker | 443 | 1.14.446 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.446** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The shadows of a positional light vanish near their caster and are pixelated when zoomed in (#4219)
+  - description: With vs.openGL.light0.position = \[1,1,8,1\] (Franka scene, tmp/graphicsPerformance/frankaGraphicsPerformance.py) the shadows of the modern renderer disappear partly: the depth bias of the shadow map (0.0015) is constant in the nonlinear depth of the perspective frustum, whose near plane is 0.01 times the scene radius when the light lies inside the scene, so it corresponds to about 1 m at the floor; the shadow starts far from its caster. Zoomed in, the shadows show the texels of the map: the map covers the visible part of the view between the depths plus and minus the scene size around its center, much more than the zoomed view shows.
+  - **notes:** The shadows of the modern renderer: the bias of the shadow map is a length at the surface, so that the shadow of a positional light stays attached to its caster and a model in millimeters or kilometers is shadowed as one in meters; the map is split into up to 3 cascades along the depth of the view, fitted to the part of the box of the scene the view sees, so that close-ups get sharp shadows; soft shadows stay sharp at a contact.
+  - date resolved: **2026-12-15 16:18**, date raised: 2026-12-15
+- **1.14.445** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The modern renderer filters textures: mipmaps, anisotropic filtering, the edges of sharp texels smoothed (#4218)
+  - description: Multisampling smooths only the edges of the faces, not the pattern of a texture: the checkerboard (a 2x2 texture with TextureFlags::Nearest) showed jagged tile edges near the camera and moire far away, as other textures did. The textures get mipmaps and trilinear, anisotropic filtering; a Nearest texture is sampled at its texel centers except within a pixel of a texel border, where it blends to the neighbor.
+  - **notes:** The modern renderer draws textures with mipmaps and anisotropic filtering, without moire from far or at grazing angles; a texture with TextureFlags.Nearest, as the checkerboard, keeps sharp texels with edges smoothed over a pixel.
+  - date resolved: **2026-12-15 16:18**, date raised: 2026-12-15
+- **1.14.444** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` graphics.Transform does not scale Text, Line and Circle (#4217)
+  - description: graphics.Transform(g, scale=s) multiplies the points of TriangleList, Spheres and Lines by s, but the position of a Text, the points of a Line and the position and radius of a Circle only get the rotation and the translation: a scene scaled by 1e-3 keeps its texts and lines at the size of 1, and the view fitted to it (ZoomAll) is far too large. Found with the scaled scenes of the renderer test proposal (tmp/rendererTest).
+  - **notes:** graphics.Transform scales the position of a text, the points of a Line and the position and radius of a circle by scale, as the other graphics data.
+  - date resolved: **2026-12-15 16:18**, date raised: 2026-12-15
 - **1.14.443** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the shadow maps fitted to the visible part of the scene and snapped to their texels (#4216)
   - description: M14 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: the shadow map of a light covers the visible part of the scene instead of twice the scene size, so that zoomed-in shadows stay sharp, and moves in whole texels, so that the shadow edges do not flicker while the camera moves. Step RG28.15 of revision1.15.
   - **notes:** The shadows of the modern renderer stay sharp when zooming in: the shadow map of a directional light is fitted to the part of the scene the view sees and snapped to its texels, so that the shadows do not flicker while the view moves; the frustum of a positional light is fitted to the same part unless the light lies in it; the soft shadows are drawn without grain.

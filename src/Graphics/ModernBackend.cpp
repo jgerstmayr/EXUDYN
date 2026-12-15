@@ -583,7 +583,7 @@ void ModernBackend::EnsureShadowMap(Index lightID, int size)
 	map = ShadowMap{};
 	sg_image_desc imageDesc{};
 	imageDesc.usage.depth_stencil_attachment = true;
-	imageDesc.width = size;
+	imageDesc.width = SHADOW_CASCADES * size; //the tiles of the cascades side by side
 	imageDesc.height = size;
 	imageDesc.pixel_format = SG_PIXELFORMAT_DEPTH;
 	imageDesc.sample_count = 1;
@@ -733,6 +733,7 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 
 	GpuMesh gpuMesh;
 	gpuMesh.mesh = instance.mesh;
+	for (Index k = 0; k < 3; k++) { gpuMesh.boxMin[k] = 1e30f; gpuMesh.boxMax[k] = -1e30f; }
 	meshFaceScratch.clear();
 	meshEdgeScratch.clear();
 	lineQuadScratch.clear();
@@ -742,6 +743,7 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 		{
 			MeshVertex v;
 			for (Index k = 0; k < 3; k++) { v.position[k] = trig.points[i][k]; v.normal[k] = trig.normals[i][k]; }
+			for (Index k = 0; k < 3; k++) { gpuMesh.boxMin[k] = EXUstd::Minimum(gpuMesh.boxMin[k], v.position[k]); gpuMesh.boxMax[k] = EXUstd::Maximum(gpuMesh.boxMax[k], v.position[k]); }
 			SetFloat4(v.color, trig.colors[i]);
 			v.itemID[0] = v.itemID[1] = 0.f; //the itemID is the instance's
 			meshFaceScratch.push_back(v);
@@ -1886,23 +1888,81 @@ void ModernBackend::DrawStaticOverlay(Index viewID, int width, int height, float
 }
 
 //! the shadow maps: for every enabled light with light*.shadow > 0 the depth of the faces of the scene from the
-//! light, fitted to the part of the scene the view sees - the rays through the corners of the window between the
-//! depths of the scene size before and behind the center of the view (VisiblePoints): a directional light
-//! looks along its direction with an orthographic box around these points, whose size goes in steps of 2^(1/8) and
-//! whose position is snapped to the texels of the map, so that the shadows stand still while the view moves; a
-//! positional light from its position with a frustum around them, a wide one if one of them lies behind the light
-//! (the light inside the visible part). The depths of the box and the
-//! frustum cover a sphere of twice the scene size around the center: what lies outside casts no shadow. The lights as
-//! LegacyGLBackend::DrawTrianglesWithShadow takes them: the position in the frame of the camera (useCameraFrame)
-//! turned back into the model with the model view
-//! the corners of the part of the scene the view sees, in the model: the rays through the corners of the window
-//! between the eye depths -radius and radius around the center of the view, clipped by the near and far plane;
-//! false if no corner is left
-bool ModernBackend::VisiblePoints(const float* projection, const float* modelView, float radius, std::vector<Vector3D>& points)
+//! light, fitted to the part of the scene the view sees - the intersection of the frustum of the view with the box
+//! of the scene (VisibleRegion), split along the depth of the view into up to SHADOW_CASCADES cascades, each drawn
+//! into its tile of the map: a directional light looks along its direction with an orthographic box around the
+//! cascade, whose size goes in steps of 2^(1/8) and whose position is snapped to the texels of the map, so that the
+//! shadows stand still while the view moves; a positional light from its position with a frustum around the
+//! cascade, a wide one if the cascade lies partly behind the light. The depths of the box and the frustum cover the
+//! box of the scene from the light. The lights as LegacyGLBackend::DrawTrianglesWithShadow takes them: the position
+//! in the frame of the camera (useCameraFrame) turned back into the model with the model view
+//! the box of the scene in the model: the faces, spheres and lines of the frame and the boxes of the meshes of the
+//! instances, of the systems shown in the view; false if there is nothing
+bool ModernBackend::SceneBox(Index viewID, float* boxMin, float* boxMax)
+{
+	for (Index i = 0; i < 3; i++) { boxMin[i] = 1e30f; boxMax[i] = -1e30f; }
+	if (graphicsDataList == nullptr) { return false; }
+	auto Add = [&](float x, float y, float z, float r)
+	{
+		const float p[3] = { x, y, z };
+		for (Index i = 0; i < 3; i++) { boxMin[i] = EXUstd::Minimum(boxMin[i], p[i] - r); boxMax[i] = EXUstd::Maximum(boxMax[i], p[i] + r); }
+	};
+	GraphicsDataListReadGuard readGuard(graphicsDataList);
+	for (Index system = 0; system < graphicsDataList->NumberOfItems(); system++)
+	{
+		if (SystemHiddenInView(viewID, system, *visSettings)) { continue; }
+		const GraphicsData& data = *(*graphicsDataList)[system];
+		for (const GLTriangle& trig : data.glTriangles) { for (const Float3& p : trig.points) { Add(p[0], p[1], p[2], 0.f); } }
+		for (const GLTriangle6& trig : data.glTriangles6) { for (const Float3& p : trig.points) { Add(p[0], p[1], p[2], 0.f); } }
+		for (const GLTexturedTriangle& trig : data.glTexturedTriangles) { for (const Float3& p : trig.points) { Add(p[0], p[1], p[2], 0.f); } }
+		for (const GLSphere& sphere : data.glSpheres) { Add(sphere.point[0], sphere.point[1], sphere.point[2], EXUstd::Maximum(sphere.radius, 0.f)); }
+		for (const GLLine& line : data.glLines) { Add(line.point1[0], line.point1[1], line.point1[2], 0.f); Add(line.point2[0], line.point2[1], line.point2[2], 0.f); }
+		for (const GLInstance& instance : data.glInstances)
+		{
+			const GpuMesh& gpuMesh = GpuMeshOf(instance);
+			if (gpuMesh.faceVertices == 0) { continue; }
+			for (int corner = 0; corner < 8; corner++)
+			{
+				float q[3];
+				for (Index k = 0; k < 3; k++)
+				{
+					q[k] = (corner & (1 << k)) ? gpuMesh.boxMax[k] : gpuMesh.boxMin[k];
+					if (instance.applyScale) { q[k] *= instance.scale[k]; }
+				}
+				float p[3];
+				for (Index i = 0; i < 3; i++)
+				{
+					p[i] = instance.position[i];
+					for (Index j = 0; j < 3; j++) { p[i] += (instance.applyRotation ? instance.rotation(i, j) : (i == j ? 1.f : 0.f)) * q[j]; }
+				}
+				Add(p[0], p[1], p[2], 0.f);
+			}
+		}
+	}
+	return boxMin[0] <= boxMax[0];
+}
+
+//! the depth of a point of the model along the view, as the fragment shader takes it for the cascades: from the eye
+//! point of a perspective view, from the origin of the eye frame of an orthographic one
+static float ViewDepth(const float* modelView, const float* camera, const Vector3D& p)
+{
+	const float q[4] = { (float)p[0], (float)p[1], (float)p[2], 1.f };
+	float eye[4];
+	Transform(modelView, q, eye);
+	return camera[3] != 0.f ? camera[2] - eye[2] : -eye[2];
+}
+
+bool ModernBackend::VisibleRegion(const float* projection, const float* modelView, const float* boxMin, const float* boxMax,
+	float depth0, float depth1, std::vector<Vector3D>& points)
 {
 	points.clear();
 	float inverseProjection[16], inverseModelView[16];
-	if (!Invert(projection, inverseProjection) || !Invert(modelView, inverseModelView)) { return false; }
+	if (depth1 <= depth0 || !Invert(projection, inverseProjection) || !Invert(modelView, inverseModelView)) { return false; }
+	const float* camera = fragmentUniforms.camera;
+	//the corners of the frustum between the two depths: the rays through the corners of the window, within the near
+	//and the far plane; corner + 4 at depth1
+	Vector3D corners[8];
+	Real extent = 0.;
 	for (int corner = 0; corner < 4; corner++)
 	{
 		float eye[2][3];
@@ -1914,18 +1974,83 @@ bool ModernBackend::VisiblePoints(const float* projection, const float* modelVie
 			if (p[3] == 0.f) { return false; }
 			for (int i = 0; i < 3; i++) { eye[end][i] = p[i] / p[3]; }
 		}
-		const float z0 = eye[0][2], z1 = eye[1][2];
-		const float zLow = EXUstd::Maximum(-radius, EXUstd::Minimum(z0, z1));
-		const float zHigh = EXUstd::Minimum(radius, EXUstd::Maximum(z0, z1));
-		if (zLow > zHigh) { continue; }
-		for (float z : { zLow, zHigh })
+		for (int end = 0; end < 2; end++)
 		{
-			const float t = fabs(z1 - z0) > 1e-12f * radius ? (z - z0) / (z1 - z0) : 0.f;
+			const float z = camera[3] != 0.f ? camera[2] - (end ? depth1 : depth0) : -(end ? depth1 : depth0);
+			const float dz = eye[1][2] - eye[0][2];
+			const float t = dz != 0.f ? EXUstd::Clamp((z - eye[0][2]) / dz, 0.f, 1.f) : (float)end;
 			float p[4] = { 0.f, 0.f, 0.f, 1.f }, world[4];
 			for (int i = 0; i < 3; i++) { p[i] = eye[0][i] + t * (eye[1][i] - eye[0][i]); }
 			Transform(inverseModelView, p, world);
-			points.push_back(Vector3D({ world[0], world[1], world[2] }));
+			corners[end * 4 + corner] = Vector3D({ world[0], world[1], world[2] });
 		}
+		extent = EXUstd::Maximum(extent, (corners[4 + corner] - corners[corner]).GetL2Norm());
+	}
+	Real boxSize = 0.;
+	for (Index i = 0; i < 3; i++) { boxSize = EXUstd::Maximum(boxSize, (Real)(boxMax[i] - boxMin[i])); }
+	const Real tolerance = 1e-6 * EXUstd::Maximum(boxSize, extent);
+	if (extent <= tolerance) { return false; } //the slice lies beyond the near or the far plane
+	auto Dot = [](const Vector3D& a, const Vector3D& b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+	auto Cross = [](const Vector3D& a, const Vector3D& b) { return Vector3D({ a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] }); };
+
+	//the planes of the frustum, n*x + d >= 0 inside
+	Vector3D centroid({ 0., 0., 0. });
+	for (const Vector3D& c : corners) { centroid += 0.125 * c; }
+	const int faces[6][4] = { { 0, 1, 3, 2 }, { 4, 5, 7, 6 }, { 0, 2, 6, 4 }, { 1, 3, 7, 5 }, { 0, 1, 5, 4 }, { 2, 3, 7, 6 } };
+	Vector3D normals[6];
+	Real distances[6];
+	int nPlanes = 0;
+	for (const int* face : faces)
+	{
+		Vector3D n = Cross(corners[face[1]] - corners[face[0]], corners[face[3]] - corners[face[0]]);
+		if (n.GetL2Norm() <= tolerance * tolerance) { n = Cross(corners[face[2]] - corners[face[1]], corners[face[3]] - corners[face[1]]); }
+		const Real norm = n.GetL2Norm();
+		if (norm <= tolerance * tolerance) { continue; }
+		n *= 1. / norm;
+		Real d = -Dot(n, corners[face[0]]);
+		if (Dot(n, centroid) + d < 0.) { n *= -1.; d = -d; }
+		normals[nPlanes] = n;
+		distances[nPlanes++] = d;
+	}
+	//the faces of the box clipped by the planes (Sutherland-Hodgman): the corners of the intersection on the box
+	std::vector<Vector3D> polygon, clipped;
+	for (int axis = 0; axis < 3; axis++)
+	{
+		for (int side = 0; side < 2; side++)
+		{
+			const int a = (axis + 1) % 3, b = (axis + 2) % 3;
+			polygon.clear();
+			for (int k = 0; k < 4; k++)
+			{
+				Vector3D p;
+				p[axis] = side ? boxMax[axis] : boxMin[axis];
+				p[a] = (k == 1 || k == 2) ? boxMax[a] : boxMin[a];
+				p[b] = (k >= 2) ? boxMax[b] : boxMin[b];
+				polygon.push_back(p);
+			}
+			for (int plane = 0; plane < nPlanes && !polygon.empty(); plane++)
+			{
+				clipped.clear();
+				for (size_t i = 0; i < polygon.size(); i++)
+				{
+					const Vector3D& p0 = polygon[i];
+					const Vector3D& p1 = polygon[(i + 1) % polygon.size()];
+					const Real d0 = Dot(normals[plane], p0) + distances[plane];
+					const Real d1 = Dot(normals[plane], p1) + distances[plane];
+					if (d0 >= -tolerance) { clipped.push_back(p0); }
+					if ((d0 < -tolerance && d1 > tolerance) || (d0 > tolerance && d1 < -tolerance)) { clipped.push_back(p0 + (d0 / (d0 - d1)) * (p1 - p0)); }
+				}
+				polygon.swap(clipped);
+			}
+			points.insert(points.end(), polygon.begin(), polygon.end());
+		}
+	}
+	//the corners of the frustum in the box
+	for (const Vector3D& c : corners)
+	{
+		bool inside = true;
+		for (Index i = 0; i < 3; i++) { inside = inside && c[i] >= boxMin[i] - tolerance && c[i] <= boxMax[i] + tolerance; }
+		if (inside) { points.push_back(c); }
 	}
 	return !points.empty();
 }
@@ -1933,26 +2058,62 @@ bool ModernBackend::VisiblePoints(const float* projection, const float* modelVie
 void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 {
 	FragmentUniforms& u = fragmentUniforms;
+	for (Index i = 0; i < 3; i++) { for (Index k = 0; k < 3; k++) { u.eyeToWorld[i][k] = modelView[i * 4 + k]; } u.eyeToWorld[i][3] = 0.f; }
+	u.shadowSplits[0] = u.shadowSplits[1] = 1e30f;
+	u.shadowSplits[2] = u.shadowSplits[3] = 0.f;
 	const VSettingsView& settingsView = GetSettingsView(viewID, *visSettings);
 	if (!settingsView.scene.showFaces && !settingsView.scene.showMeshFaces) { return; }
-	RenderState* state = renderViews.State(viewID);
-	const float maxSize = state->maxSceneSize;
-	const float radius = EXUstd::Maximum(1e-6f, 2.f * maxSize);
-	//the center of the view in the model: the point at the origin of the eye frame
-	float center[3];
-	for (Index i = 0; i < 3; i++) { center[i] = -(modelView[i * 4] * modelView[12] + modelView[i * 4 + 1] * modelView[13] + modelView[i * 4 + 2] * modelView[14]); }
-	const int size = EXUstd::Clamp((int)visSettings->openGL.advanced.shadowMapResolution, 256, 8192);
+	bool anyShadow = false;
+	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
+	{
+		const VSettingsLight& light = GetSettingsLight(lightID, *visSettings);
+		anyShadow = anyShadow || (light.enable && light.shadow > 0.f);
+	}
+	float boxMin[3], boxMax[3];
+	if (!anyShadow || !SceneBox(viewID, boxMin, boxMax)) { return; }
+	float boxSize = 0.f;
+	for (Index i = 0; i < 3; i++) { boxSize = EXUstd::Maximum(boxSize, boxMax[i] - boxMin[i]); }
+	const float margin = 1e-3f * EXUstd::Maximum(boxSize, renderViews.State(viewID)->maxSceneSize);
+	for (Index i = 0; i < 3; i++) { boxMin[i] -= margin; boxMax[i] += margin; }
+	const int size = EXUstd::Clamp((int)visSettings->openGL.advanced.shadowMapResolution, 256, 4096);
 
 	float cameraProjection[16], cameraModelView[16];
 	for (int i = 0; i < 16; i++) { cameraProjection[i] = vertexUniforms.projection[i]; cameraModelView[i] = vertexUniforms.modelView[i]; }
-	const bool fitted = VisiblePoints(cameraProjection, modelView, EXUstd::Maximum(1e-6f, maxSize), visiblePoints);
-	//the mean of the visible points, the direction of the frustum of a positional light
-	float visibleCenter[3] = { center[0], center[1], center[2] };
-	if (fitted)
+	if (!VisibleRegion(cameraProjection, modelView, boxMin, boxMax, -1e30f, 1e30f, visiblePoints)) { return; } //the view sees no part of the scene
+
+	//the cascades: the depths of the visible part along the view split, in a perspective view between a geometric and
+	//a uniform split; fewer cascades for a shallow visible part
+	float depthMin = 1e30f, depthMax = -1e30f;
+	for (const Vector3D& p : visiblePoints)
 	{
-		for (Index i = 0; i < 3; i++) { visibleCenter[i] = 0.f; }
-		for (const Vector3D& p : visiblePoints) { for (Index i = 0; i < 3; i++) { visibleCenter[i] += (float)p[i] / (float)visiblePoints.size(); } }
+		const float depth = ViewDepth(modelView, u.camera, p);
+		depthMin = EXUstd::Minimum(depthMin, depth);
+		depthMax = EXUstd::Maximum(depthMax, depth);
 	}
+	int cascades = 1;
+	float splits[SHADOW_CASCADES + 1];
+	for (int c = 0; c <= SHADOW_CASCADES; c++) { splits[c] = depthMax; }
+	splits[0] = depthMin;
+	if (u.camera[3] != 0.f && depthMax > 0.f)
+	{
+		const float nearDepth = EXUstd::Maximum(depthMin, 1e-3f * depthMax);
+		const float ratio = depthMax / nearDepth;
+		cascades = ratio < 4.f ? 1 : (ratio < 16.f ? 2 : 3);
+		for (int c = 1; c < cascades; c++)
+		{
+			const float f = c / (float)cascades;
+			splits[c] = 0.75f * nearDepth * powf(ratio, f) + 0.25f * (depthMin + f * (depthMax - depthMin));
+		}
+	}
+	for (int c = 0; c + 1 < cascades; c++) { u.shadowSplits[c] = splits[c + 1]; }
+	std::vector<Vector3D> cascadePoints[SHADOW_CASCADES];
+	for (int c = 0; c < cascades; c++)
+	{
+		const float depth0 = c == 0 ? -1e30f : splits[c];
+		const float depth1 = c + 1 == cascades ? 1e30f : splits[c + 1];
+		if (cascades == 1 || !VisibleRegion(cameraProjection, modelView, boxMin, boxMax, depth0, depth1, cascadePoints[c])) { cascadePoints[c] = visiblePoints; }
+	}
+
 	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
 	{
 		const VSettingsLight& light = GetSettingsLight(lightID, *visSettings);
@@ -1966,139 +2127,146 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 			if (position[3] != 0.f) { for (Index i = 0; i < 3; i++) { p[i] -= position[3] * modelView[12 + i]; } }
 			for (Index i = 0; i < 3; i++) { position[i] = modelView[i * 4] * p[0] + modelView[i * 4 + 1] * p[1] + modelView[i * 4 + 2] * p[2]; }
 		}
-		//the frame of the light: forward towards the center, up and right from it
-		float forward[3], eye[3];
-		bool directional = position[3] == 0.f;
+		const bool directional = position[3] == 0.f;
+		float eye[3] = { 0.f, 0.f, 0.f }; //a directional light at the origin: its box snaps to a fixed grid
 		if (directional)
 		{
-			float norm = sqrtf(position[0] * position[0] + position[1] * position[1] + position[2] * position[2]);
-			if (norm == 0.f) { continue; }
-			for (Index i = 0; i < 3; i++) { forward[i] = -position[i] / norm; eye[i] = 0.f; } //at the origin: the box snaps to a fixed grid
+			if (position[0] == 0.f && position[1] == 0.f && position[2] == 0.f) { continue; }
 		}
-		else
-		{
-			for (Index i = 0; i < 3; i++) { eye[i] = position[i] / position[3]; forward[i] = visibleCenter[i] - eye[i]; }
-			float distance = sqrtf(forward[0] * forward[0] + forward[1] * forward[1] + forward[2] * forward[2]);
-			if (distance < 1e-6f * radius) { continue; } //the light at the center sees nothing
-			for (Index i = 0; i < 3; i++) { forward[i] /= distance; }
-		}
-		float up[3] = { 0.f, 0.f, 1.f };
-		if (fabs(forward[2]) > 0.9f) { up[0] = 0.f; up[1] = 1.f; up[2] = 0.f; }
-		float right[3] = { forward[1] * up[2] - forward[2] * up[1], forward[2] * up[0] - forward[0] * up[2], forward[0] * up[1] - forward[1] * up[0] };
-		float rightNorm = sqrtf(right[0] * right[0] + right[1] * right[1] + right[2] * right[2]);
-		for (Index i = 0; i < 3; i++) { right[i] /= rightNorm; }
-		up[0] = right[1] * forward[2] - right[2] * forward[1];
-		up[1] = right[2] * forward[0] - right[0] * forward[2];
-		up[2] = right[0] * forward[1] - right[1] * forward[0];
-		float view[16];
-		Identity(view);
-		for (Index i = 0; i < 3; i++) { view[i * 4] = right[i]; view[i * 4 + 1] = up[i]; view[i * 4 + 2] = -forward[i]; }
-		view[12] = -(right[0] * eye[0] + right[1] * eye[1] + right[2] * eye[2]);
-		view[13] = -(up[0] * eye[0] + up[1] * eye[1] + up[2] * eye[2]);
-		view[14] = (forward[0] * eye[0] + forward[1] * eye[1] + forward[2] * eye[2]);
-		float projection[16];
-		float shadowNear = 0.f, shadowFar = 0.f, shadowHalfSize = 1.f; //of the box or the frustum
-		if (directional)
-		{
-			//the box around the visible points in the plane of the light, within the sphere of the scene; its size in
-			//steps of 2^(1/8) with a margin of 4 texels, its center on the texels: a shadow moves only when the size steps
-			const float centerRight = Dot3(right, center), centerUp = Dot3(up, center), centerDepth = Dot3(forward, center);
-			float xMin = centerRight - radius, xMax = centerRight + radius, yMin = centerUp - radius, yMax = centerUp + radius;
-			if (fitted)
-			{
-				float bounds[4] = { 1e30f, -1e30f, 1e30f, -1e30f };
-				for (const Vector3D& p : visiblePoints)
-				{
-					const float q[3] = { (float)p[0], (float)p[1], (float)p[2] };
-					bounds[0] = EXUstd::Minimum(bounds[0], Dot3(right, q)); bounds[1] = EXUstd::Maximum(bounds[1], Dot3(right, q));
-					bounds[2] = EXUstd::Minimum(bounds[2], Dot3(up, q)); bounds[3] = EXUstd::Maximum(bounds[3], Dot3(up, q));
-				}
-				xMin = EXUstd::Maximum(xMin, bounds[0]); xMax = EXUstd::Minimum(xMax, bounds[1]);
-				yMin = EXUstd::Maximum(yMin, bounds[2]); yMax = EXUstd::Minimum(yMax, bounds[3]);
-				if (xMin > xMax || yMin > yMax) { xMin = centerRight - radius; xMax = centerRight + radius; yMin = centerUp - radius; yMax = centerUp + radius; }
-			}
-			float extent = EXUstd::Maximum(EXUstd::Maximum(xMax - xMin, yMax - yMin), 1e-3f * radius) * (1.f + 8.f / (float)size);
-			extent = powf(2.f, ceilf(8.f * log2f(extent)) / 8.f);
-			const float texel = extent / (float)size;
-			const float x0 = floorf(0.5f * (xMin + xMax) / texel + 0.5f) * texel;
-			const float y0 = floorf(0.5f * (yMin + yMax) / texel + 0.5f) * texel;
-			shadowNear = centerDepth - 2.f * radius;
-			shadowFar = centerDepth + 2.f * radius;
-			shadowHalfSize = 0.5f * extent;
-			Ortho(x0 - shadowHalfSize, x0 + shadowHalfSize, y0 - shadowHalfSize, y0 + shadowHalfSize, shadowNear, shadowFar, projection);
-		}
-		else
-		{
-			//the frustum around the visible points, at most 2 x 79 degrees wide; its depths from the sphere of the scene
-			const float d[3] = { center[0] - eye[0], center[1] - eye[1], center[2] - eye[2] };
-			const float distance = sqrtf(Dot3(d, d));
-			const float zNear = distance > 1.1f * radius ? distance - radius : 0.01f * radius; //inside the scene: what lies behind the light casts no shadow
-			const float zFar = distance + radius;
-			float tanHalf = fitted ? 0.f : 5.f;
-			for (const Vector3D& p : visiblePoints)
-			{
-				if (!fitted) { break; }
-				const float q[3] = { (float)p[0] - eye[0], (float)p[1] - eye[1], (float)p[2] - eye[2] };
-				const float depth = Dot3(forward, q);
-				if (depth < 1e-3f * radius) { tanHalf = 5.f; break; }
-				tanHalf = EXUstd::Maximum(tanHalf, EXUstd::Maximum(fabsf(Dot3(right, q)), fabsf(Dot3(up, q))) / depth);
-			}
-			tanHalf = EXUstd::Clamp(tanHalf * (1.f + 8.f / (float)size), 1e-4f, 5.f);
-			const float halfSize = zNear * tanHalf;
-			Frustum(-halfSize, halfSize, -halfSize, halfSize, zNear, zFar, projection);
-			shadowNear = zNear; shadowFar = zFar; shadowHalfSize = halfSize;
-		}
-		//the matrix of the fragment shader: world to the texture coordinates and the depth of the map; the first row
-		//of the map is its top on D3D11, so the texture coordinate v runs downwards there
-		float lightMatrix[16], bias[16];
-		Identity(bias);
-		bias[0] = bias[5] = bias[10] = 0.5f;
-		bias[12] = bias[13] = bias[14] = 0.5f;
-		if (ModernPlatform::OriginTopLeft()) { bias[5] = -0.5f; }
-		Multiply(projection, view, lightMatrix);
-		Multiply(bias, lightMatrix, u.lightMatrix[lightID]);
-		u.shadowParams[lightID][0] = shadow;
-		u.shadowParams[lightID][1] = 1.f;
-		u.shadowParams[lightID][2] = 1.f / (float)size;
-		u.shadowParams[lightID][3] = 0.0015f;
-		//the soft shadow of a light with a radius, as the raytracer's (raytracer.lightRadiusVariations > 1): the radius
-		//of the penumbra in the map per distance between blocker and receiver; a directional light has the angular
-		//radius lightRadius over the box of 2 radius, a positional one the radius lightRadius at the near plane of
-		//the frustum of 2 halfSize
-		for (Index k = 0; k < 4; k++) { u.shadowSoft[lightID][k] = 0.f; }
-		if (light.lightRadius > 0.f && visSettings->raytracer.lightRadiusVariations > 1)
-		{
-			if (directional)
-			{
-				u.shadowSoft[lightID][0] = 1.f;
-				u.shadowSoft[lightID][1] = light.lightRadius / (2.f * shadowHalfSize);
-				u.shadowSoft[lightID][2] = shadowNear;
-				u.shadowSoft[lightID][3] = shadowFar;
-			}
-			else
-			{
-				u.shadowSoft[lightID][0] = 2.f;
-				u.shadowSoft[lightID][1] = light.lightRadius * shadowNear / (2.f * shadowHalfSize);
-				u.shadowSoft[lightID][2] = shadowNear;
-				u.shadowSoft[lightID][3] = shadowFar;
-			}
-		}
+		else { for (Index i = 0; i < 3; i++) { eye[i] = position[i] / position[3]; } }
 
-		//the depth of the faces from the light
 		EnsureShadowMap(lightID, size);
-		for (int i = 0; i < 16; i++) { vertexUniforms.projection[i] = projection[i]; vertexUniforms.modelView[i] = view[i]; }
-		pipelines = &shadowPipelines;
-		shadowPass = true;
 		sg_pass pass{};
 		pass.action.depth.load_action = SG_LOADACTION_CLEAR;
 		pass.action.depth.clear_value = 1.f;
 		pass.attachments.depth_stencil = shadowMaps[lightID].attachmentView;
 		pass.label = "shadow-pass";
 		sg_begin_pass(&pass);
-		DrawScene(viewID);
+		pipelines = &shadowPipelines;
+		shadowPass = true;
+		int drawn = 0;
+		for (int c = 0; c < cascades; c++)
+		{
+			const std::vector<Vector3D>& points = cascadePoints[c];
+			const int k = (int)lightID * SHADOW_CASCADES + c;
+			//the frame of the light: forward along a directional light or towards the middle of the points
+			float forward[3];
+			if (directional)
+			{
+				const float norm = sqrtf(Dot3(position, position));
+				for (Index i = 0; i < 3; i++) { forward[i] = -position[i] / norm; }
+			}
+			else
+			{
+				float middle[3] = { 0.f, 0.f, 0.f };
+				for (const Vector3D& p : points) { for (Index i = 0; i < 3; i++) { middle[i] += (float)p[i] / (float)points.size(); } }
+				for (Index i = 0; i < 3; i++) { forward[i] = middle[i] - eye[i]; }
+				const float distance = sqrtf(Dot3(forward, forward));
+				if (distance <= 1e-6f * boxSize) { continue; } //the light in the middle of what the cascade sees
+				for (Index i = 0; i < 3; i++) { forward[i] /= distance; }
+			}
+			float up[3] = { 0.f, 0.f, 1.f };
+			if (fabs(forward[2]) > 0.9f) { up[0] = 0.f; up[1] = 1.f; up[2] = 0.f; }
+			float right[3] = { forward[1] * up[2] - forward[2] * up[1], forward[2] * up[0] - forward[0] * up[2], forward[0] * up[1] - forward[1] * up[0] };
+			const float rightNorm = sqrtf(Dot3(right, right));
+			for (Index i = 0; i < 3; i++) { right[i] /= rightNorm; }
+			up[0] = right[1] * forward[2] - right[2] * forward[1];
+			up[1] = right[2] * forward[0] - right[0] * forward[2];
+			up[2] = right[0] * forward[1] - right[1] * forward[0];
+			float view[16];
+			Identity(view);
+			for (Index i = 0; i < 3; i++) { view[i * 4] = right[i]; view[i * 4 + 1] = up[i]; view[i * 4 + 2] = -forward[i]; }
+			view[12] = -Dot3(right, eye);
+			view[13] = -Dot3(up, eye);
+			view[14] = Dot3(forward, eye);
+			//the depths of the box of the scene from the light: everything that can cast a shadow
+			float boxNear = 1e30f, boxFar = -1e30f;
+			for (int corner = 0; corner < 8; corner++)
+			{
+				const float q[3] = { ((corner & 1) ? boxMax[0] : boxMin[0]) - eye[0], ((corner & 2) ? boxMax[1] : boxMin[1]) - eye[1], ((corner & 4) ? boxMax[2] : boxMin[2]) - eye[2] };
+				boxNear = EXUstd::Minimum(boxNear, Dot3(forward, q));
+				boxFar = EXUstd::Maximum(boxFar, Dot3(forward, q));
+			}
+			float projection[16];
+			float shadowNear = 0.f, shadowFar = 0.f, shadowHalfSize = 1.f; //of the box or the frustum
+			if (directional)
+			{
+				//the box around the points in the plane of the light; its size in steps of 2^(1/8) with a margin of 4
+				//texels, its center on the texels: a shadow moves only when the size steps
+				float bounds[4] = { 1e30f, -1e30f, 1e30f, -1e30f };
+				for (const Vector3D& p : points)
+				{
+					const float q[3] = { (float)p[0], (float)p[1], (float)p[2] };
+					bounds[0] = EXUstd::Minimum(bounds[0], Dot3(right, q)); bounds[1] = EXUstd::Maximum(bounds[1], Dot3(right, q));
+					bounds[2] = EXUstd::Minimum(bounds[2], Dot3(up, q)); bounds[3] = EXUstd::Maximum(bounds[3], Dot3(up, q));
+				}
+				float extent = EXUstd::Maximum(EXUstd::Maximum(bounds[1] - bounds[0], bounds[3] - bounds[2]), 1e-4f * boxSize) * (1.f + 8.f / (float)size);
+				extent = powf(2.f, ceilf(8.f * log2f(extent)) / 8.f);
+				const float texel = extent / (float)size;
+				const float x0 = floorf(0.5f * (bounds[0] + bounds[1]) / texel + 0.5f) * texel;
+				const float y0 = floorf(0.5f * (bounds[2] + bounds[3]) / texel + 0.5f) * texel;
+				shadowNear = boxNear - 0.01f * (boxFar - boxNear) - margin;
+				shadowFar = boxFar + 0.01f * (boxFar - boxNear) + margin;
+				shadowHalfSize = 0.5f * extent;
+				Ortho(x0 - shadowHalfSize, x0 + shadowHalfSize, y0 - shadowHalfSize, y0 + shadowHalfSize, shadowNear, shadowFar, projection);
+				u.shadowLight[k][0] = texel;
+				for (Index i = 0; i < 3; i++) { u.shadowLight[k][1 + i] = -forward[i]; }
+			}
+			else
+			{
+				//the frustum around the points, at most 2 x 79 degrees wide; its near plane at the box of the scene, or
+				//close to the light inside the box
+				shadowFar = boxFar * 1.01f + margin;
+				shadowNear = EXUstd::Maximum(boxNear * 0.99f, 1e-3f * shadowFar);
+				float tanHalf = 0.f;
+				for (const Vector3D& p : points)
+				{
+					const float q[3] = { (float)p[0] - eye[0], (float)p[1] - eye[1], (float)p[2] - eye[2] };
+					const float depth = Dot3(forward, q);
+					if (depth <= 1e-6f * shadowFar) { tanHalf = 5.f; break; }
+					tanHalf = EXUstd::Maximum(tanHalf, EXUstd::Maximum(fabsf(Dot3(right, q)), fabsf(Dot3(up, q))) / depth);
+				}
+				tanHalf = EXUstd::Clamp(tanHalf * (1.f + 8.f / (float)size), 1e-4f, 5.f);
+				shadowHalfSize = shadowNear * tanHalf;
+				Frustum(-shadowHalfSize, shadowHalfSize, -shadowHalfSize, shadowHalfSize, shadowNear, shadowFar, projection);
+				u.shadowLight[k][0] = 2.f * tanHalf / (float)size;
+				for (Index i = 0; i < 3; i++) { u.shadowLight[k][1 + i] = eye[i]; }
+			}
+			//the matrix of the fragment shader: world to the texture coordinates of the tile and the depth of the map;
+			//the first row of the map is its top on D3D11, so the texture coordinate v runs downwards there
+			float lightMatrix[16], bias[16];
+			Identity(bias);
+			bias[0] = bias[5] = bias[10] = 0.5f;
+			bias[12] = bias[13] = bias[14] = 0.5f;
+			if (ModernPlatform::OriginTopLeft()) { bias[5] = -0.5f; }
+			Multiply(projection, view, lightMatrix);
+			Multiply(bias, lightMatrix, u.lightMatrix[k]);
+			//the soft shadow of a light with a radius, as the raytracer's (raytracer.lightRadiusVariations > 1): the
+			//radius of the penumbra in the map per distance between blocker and receiver; a directional light has the
+			//angular radius lightRadius over the box of 2 halfSize, a positional one the radius lightRadius at the
+			//near plane of the frustum of 2 halfSize
+			u.shadowSoft[k][0] = directional ? 1.f : 2.f;
+			u.shadowSoft[k][1] = 0.f;
+			u.shadowSoft[k][2] = shadowNear;
+			u.shadowSoft[k][3] = shadowFar;
+			if (light.lightRadius > 0.f && visSettings->raytracer.lightRadiusVariations > 1)
+			{
+				u.shadowSoft[k][1] = directional ? light.lightRadius / (2.f * shadowHalfSize) : light.lightRadius * shadowNear / (2.f * shadowHalfSize);
+			}
+
+			//the depth of the faces from the light, into the tile of the cascade
+			for (int i = 0; i < 16; i++) { vertexUniforms.projection[i] = projection[i]; vertexUniforms.modelView[i] = view[i]; }
+			sg_apply_viewport(c * size, 0, size, size, true);
+			DrawScene(viewID);
+			drawn++;
+		}
 		sg_end_pass();
 		shadowPass = false;
 		pipelines = &framePipelines;
+		u.shadowParams[lightID][0] = shadow;
+		u.shadowParams[lightID][1] = drawn == cascades ? 1.f : 0.f; //a light in the middle of a cascade casts no shadow
+		u.shadowParams[lightID][2] = 1.f / (float)size;
+		u.shadowParams[lightID][3] = (float)cascades;
 	}
 	for (int i = 0; i < 16; i++) { vertexUniforms.projection[i] = cameraProjection[i]; vertexUniforms.modelView[i] = cameraModelView[i]; }
 }

@@ -3031,7 +3031,7 @@ def Transform(graphicsData, translation=None, rotation=None, scale=1,
         g: graphicsData to be transformed
         translation: 3D offset as list or numpy.array added to rotated points; if pOff=None, no translation is applied
         rotation: 3D rotation matrix as list of lists or numpy.array with shape (3,3); if A is scaled by factor, e.g. using 0.001*np.eye(3), you can also scale the coordinates; if Aoff=None, no rotation is performed
-        scale: scaling of position coordinates
+        scale: factor of all coordinates, of every type of graphics data, and of the radii of spheres and circles; a text keeps its size on the screen
         normalizeNormals: if True, normals are scaled such that length=1 (or zero for zero-normals)
         invertTriangles: if True, it inverts the triangle orientation (changing vertex index 0 and 1)
         invertNormals: if True, the direction of normal is flipped
@@ -3134,16 +3134,18 @@ def Transform(graphicsData, translation=None, rotation=None, scale=1,
         n=int(len(graphicsData['data'])/3)
         for i in range(n):
             v = gNew['data'][i*3:i*3+3]
-            v = p0 + A0 @ v
+            v = p0 + scale*(A0 @ v)
             gNew['data'][i*3:i*3+3] = v
     elif graphicsData['type'] == 'Text':
         gNew = copy.deepcopy(graphicsData)
-        v = p0 + A0 @ gNew['position']
+        v = p0 + scale*(A0 @ gNew['position'])
         gNew['position'] = v
     elif graphicsData['type'] == 'Circle':
         gNew = copy.deepcopy(graphicsData)
-        v = p0 + A0 @ gNew['position']
+        v = p0 + scale*(A0 @ gNew['position'])
         gNew['position'] = v
+        if 'radius' in gNew:
+            gNew['radius'] = scale*gNew['radius']
         if 'normal' in gNew:
             v = A0 @ gNew['normal']
             gNew['normal'] = v

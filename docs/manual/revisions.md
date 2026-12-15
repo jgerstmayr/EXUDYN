@@ -1607,6 +1607,19 @@ with the penumbra of the light disk of the raytracer, while `raytracer.lightRadi
 the part of the scene the view sees and snapped to its texels, so that zooming in gives finer shadows and moving
 the view does not let them flicker.
 
+**The modern renderer filters textures** (#4218): textures get mipmaps and anisotropic filtering, so that a
+pattern seen from far or at a grazing angle shows no moire; the tiles of a checkerboard (`TextureFlags.Nearest`)
+keep their sharp texels with edges smoothed over a pixel.
+
+**The shadows of the modern renderer are attached and sharp** (#4219): the shadow of a positional light no longer
+vanishes near the object that casts it; the shadow map of a light is split into up to three cascades along the
+depth of the view, fitted to the part of the scene's box the view sees, so that a close-up gets sharp shadows; the
+bias of the map is a length at the surface, so that a model in millimeters or in kilometers is shadowed as one in
+meters; soft shadows stay sharp at a contact.
+
+**`graphics.Transform` scales texts, lines and circles** (#4217): `scale` moves the position of a text and the
+points of a `Line` and scales the radius of a circle, as for the other graphics data.
+
 **The modern renderer draws with Metal on macOS** (#4196): the default build on macOS has the modern renderer and
 draws through Metal, as Windows draws through Direct3D 11 (`exudyn.special.renderer.modernBackend` is `'metal'`);
 `exudyn.special.renderer.useModern = False` brings back the OpenGL 1.x renderer.

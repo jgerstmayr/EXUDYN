@@ -2099,7 +2099,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=TIndex(greaterThan=0),
             pythonName='shadowMapResolution',
             defaultValue=2048,
-            description=r'the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of this many pixels in each direction, which covers the part of the scene the view sees, so that zooming in sharpens the shadows; a larger map gives sharper shadow edges and costs memory on the graphics card; the OpenGL renderer draws shadow volumes and ignores this setting; range=256..8192'),
+            description=r'the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of up to 3 cascades of this many pixels in each direction (at most 4096), which cover the part of the scene the view sees, split along the depth of the view, so that zooming in sharpens the shadows and the near shadows are as sharp as the far ones; a larger map gives sharper shadow edges and costs 12 bytes per pixel and light on the graphics card; the OpenGL renderer draws shadow volumes and ignores this setting; range=256..8192'),
         StructureParameter(type=Tbool, 
             pythonName='shadeModelSmooth',
             defaultValue=True,

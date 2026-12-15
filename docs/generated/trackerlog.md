@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.443.dev1
+- Exudyn version = 1.14.446.dev1
 - last change = 2026-12-15
 - Number of issues = 4220
-- Number of resolved issues = 4196 (443 in current version)
+- Number of resolved issues = 4199 (446 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The modern renderer filters textures: mipmaps, anisotropic filtering, the edges of sharp texels smoothed (#4218)
-  - description: Multisampling smooths only the edges of the faces, not the pattern of a texture: the checkerboard (a 2x2 texture with TextureFlags::Nearest) showed jagged tile edges near the camera and moire far away, as other textures did. The textures get mipmaps and trilinear, anisotropic filtering; a Nearest texture is sampled at its texel centers except within a pixel of a texel border, where it blends to the neighbor.
-  - date raised: 2026-12-15
 - `EXTENSION` `raised by: Claude-JG` Modern renderer: the image tests on CI with WARP (#4211)
   - description: The image tests of the renderer (python/testing/test\_rendererImages.py, test\_modernRenderer.py, test\_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.
   - **remarks:** Prepared 2026-12-15: test\_rendererImages.py reads EXUDYN\_TEST\_SOFTWARE\_DEVICE=1 (the modern renderer on WARP) and EXUDYN\_TEST\_RENDERERS (e.g. modern only on Windows, whose runner has the OpenGL 1.1 of GDI). Locally the WARP images of the modern renderer pass against the references of the GPU (largest difference 8 of 255 in the shadow image, 0 pixels above 8). The job of the workflow drafted in tmp/rg279/ci/rendererImagesJob.yml (Windows WARP, Linux Xvfb and llvmpipe, Python 3.13, images uploaded on failure); the workflow edit and the first run on GitHub are the maintainer's.
@@ -12687,9 +12684,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` The shadows of a positional light vanish near their caster and are pixelated when zoomed in (#4219)
-  - description: With vs.openGL.light0.position = \[1,1,8,1\] (Franka scene, tmp/graphicsPerformance/frankaGraphicsPerformance.py) the shadows of the modern renderer disappear partly: the depth bias of the shadow map (0.0015) is constant in the nonlinear depth of the perspective frustum, whose near plane is 0.01 times the scene radius when the light lies inside the scene, so it corresponds to about 1 m at the floor; the shadow starts far from its caster. Zoomed in, the shadows show the texels of the map: the map covers the visible part of the view between the depths plus and minus the scene size around its center, much more than the zoomed view shows.
-  - date raised: 2026-12-15
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` graphics.Transform does not scale Text, Line and Circle (#4217)
-  - description: graphics.Transform(g, scale=s) multiplies the points of TriangleList, Spheres and Lines by s, but the position of a Text, the points of a Line and the position and radius of a Circle only get the rotation and the translation: a scene scaled by 1e-3 keeps its texts and lines at the size of 1, and the view fitted to it (ZoomAll) is far too large. Found with the scaled scenes of the renderer test proposal (tmp/rendererTest).
-  - date raised: 2026-12-15

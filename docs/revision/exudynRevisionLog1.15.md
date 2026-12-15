@@ -12070,3 +12070,74 @@ tessellation itself and are the same triangles to round-off.
 - Docs: `docs/dev/internals/renderer.md` section 12; `docs/dev/WORKFLOW.md`; `GUI.md`; revisions.md; the
   descriptions of `hasModernRenderer`, `modernBackend`, `useSoftwareDevice`, `ModernRendererSelfTest`; the design
   note (section 5, the status row M9).
+
+<a id="rg28-16"></a>
+### RG28.16 - Modern renderer: the textures filtered, the shadows of positional lights (2026-12-15, #4218, #4219, main session)
+
+- **Found** with the Franka scene of the maintainer (4 robots on a checkerboard, `light0.position = [1,1,8,1]`,
+  `lightRadius = 0.25`): the shadows of the robots partly missing, the shadow of a base starting far from it, and
+  zoomed in the texels of the map; the checkerboard with jagged tile edges near the camera and moire far away.
+- **Textures (#4218)**: multisampling smooths the edges of faces, not what a texture draws inside a face. Every
+  texture gets its mipmaps (2x2 means on the CPU) and a trilinear sampler with 8-fold anisotropic filtering; a
+  texture with `TextureFlags.Nearest` (the checkerboard is a 2x2 texture) is sampled at the center of its texel
+  except within a pixel of a texel border, where it blends to the neighbor (the texel coordinate remapped with
+  `fwidth`, the mipmap chosen by the derivatives of the original coordinates, `textureGrad`). The legacy renderer is
+  unchanged.
+- **The cause of the missing shadows (#4219)**: the depth bias 0.0015 was a constant of the depth of the map; in the
+  frustum of a positional light inside the sphere of twice the scene size the near plane was 0.01 times its radius
+  (about 0.1 m), and the depth of a perspective map is so compressed that 0.0015 meant about 1 m at the floor:
+  everything closer than 1 m above the floor cast no shadow.
+- **The bias as a length**: the shader moves the point by a texel of the map along its normal towards the light (the
+  normal of the eye frame turned into the model, `eyeToWorld`) and compares it at its distance from the light less
+  a texel and the slope of the face times the radius of the filter; the length of a texel is that per depth from the
+  light (`shadowLight.x` times the w of the clip coordinates), so the bias is the same at every distance from a
+  positional light, in every cascade and at every scale of the model.
+- **The visible part**: `SceneBox` (the faces, spheres and lines of the frame, the boxes of the meshes of the
+  instances, kept with the GPU mesh) and `VisibleRegion` (the faces of the box clipped by the six planes of the view
+  frustum between two depths, Sutherland-Hodgman, and the corners of the frustum inside the box) replace the view
+  rays between the depths of the scene size around the center: the region is no longer the depth of the scene
+  around the center, but what the view sees of the box. The depths of the light's box and frustum cover the box of
+  the scene from the light; the near plane of a positional light lies at the box (6.8 m from the light in the
+  Franka scene instead of 0.1 m), or at 1e-3 of the far plane for a light inside the box.
+- **Cascades**: the depths of the visible region along the view (from the eye point, or the origin of the eye
+  frame of an orthographic view) are split into 1 to 3 cascades - 1 for a far-to-near ratio below 4, 2 below 16 -
+  between a geometric and a uniform split (0.75 / 0.25); each cascade is fitted as the whole region was, and drawn
+  into its tile of the map (3 tiles side by side, `sg_apply_viewport` in one pass per light); the fragment shader
+  picks the tile by its depth (`shadowSplits`), the comparisons clamped half a texel inside the tile. No blend at
+  the border of two cascades. `shadowMapResolution` is the size of a tile, at most 4096 (12288 x 4096 within the
+  16384 of Direct3D 11): 12 bytes per pixel and light. The faces are drawn into the map once per cascade.
+- **Soft shadows**: with the small bias the blocker search finds the whole robot above the floor, and the mean depth
+  of the blockers gave a penumbra as wide as from the arm at the base; the harmonic mean of the gaps between point
+  and blockers lets the near blockers count most, so the shadow at a contact stays sharp, without the jumps of the
+  nearest blocker alone. The 37 comparisons of the regular 7 x 7 disk banded when the penumbra is many texels wide
+  (a cascade has small texels); 37 points of a golden-angle spiral do not.
+- **Checked** (images looked at, `tmp/rg279/img5/franka*.png`): the hard shadows of the Franka scene match the
+  shadow volumes of the legacy renderer, in the full view and zoomed to the base; the soft ones are attached to the
+  base, with a penumbra between the legacy renderer's and the raytracer's. The scenes of RG28.16.1 at the scales
+  1e-3, 1 and 1e3: no stair-steps in the close-ups (before: on the side of a cube), the same images at the three
+  scales; the textures without moire (the legacy renderer and the raytracer show it).
+- Docs: the description of `shadowMapResolution`; `docs/dev/internals/renderer.md` section 12; revisions.md; the
+  design note (section 11, the status row M14+).
+
+<a id="rg28-16-1"></a>
+### RG28.16.1 - A renderer test of three scenes at three scales (2026-12-15, #4217, main session)
+
+- **The proposal** `tmp/rendererTest/rendererScenes.py`: a simple, a medium and a complex scene (49 objects, a
+  surface of 20000 triangles, plates of 1 mm, a needle of 1:500), scaled by 1e-3, 1 and 1e3, in 7 variants (an
+  oblique view with and without multisampling, a directional and a positional soft shadow, a close-up, a view
+  grazing the floor, an orthographic top view with transparent faces), drawn by the modern renderer, the OpenGL
+  renderer and the raytracer; contact sheets in `tmp/rendererTest/images`, notes in `tmp/rendererTest/README.md`.
+  They showed, besides RG28.16: the shadow volumes of the legacy renderer break at the scale 1e-3 (stripes) and
+  vanish at 1e3; `graphics.Transform` did not scale texts, lines and circles (#4217).
+- **The test** `python/testing/test_rendererScenes.py`: the medium scene (a fine linear texture on the floor, a box
+  and a cylinder, a torus, a transparent sphere, a bolt, lines, a text) at the three scales, 4 variants (oblique,
+  hard directional shadow, close-up with the soft shadow of a positional light, grazing), the modern renderer in a
+  hidden window of 320 x 240 in a process of its own; the images at scale 1 against the references
+  `graphicsReferences/modernScenes_*.png`, those at 1e-3 and 1e3 against those at scale 1 - a scaled scene must
+  give the same image. `general.minSceneSize` is lowered so that the scene of 1e-3 is fitted as the others; the bolt
+  stands off the floor (its head was coplanar with the floor, whose depth fight differed with the scale). It skips
+  without a display and where `EXUDYN_TEST_RENDERERS` excludes the modern renderer; it passes on the GPU and with
+  WARP (`EXUDYN_TEST_SOFTWARE_DEVICE=1`), and under WSL on llvmpipe against the Windows references.
+- **#4217**: `graphics.Transform` multiplies by `scale` the position of a text, the points of a `Line` and the
+  position and radius of a circle.
+- Docs: the description of `scale` in `graphics.Transform`; revisions.md.
