@@ -18,7 +18,8 @@
 #           light (a shadow map) and the depth-sorted transparent faces are compared with the OpenGL
 #           renderer; the modern renderer sorts the transparent faces also without depthSorting and
 #           those of a transparent body, draws faces seen from behind in raytracer.advanced.backFaceColor
-#           and the fog of the raytracer and its materials (compared with its images); an image of
+#           and the fog of the raytracer and its materials (compared with its images), the soft shadows of a
+#           light with a radius against the hard ones; an image of
 #           exportImages.imageSize is drawn offscreen at that size and the PNG of RedrawAndSaveImage is written at that size; the image of a raytraced view shown in the
 #           window is read from the window by both renderers; on Direct3D 11 the software device
 #           (exudyn.special.renderer.useSoftwareDevice, WARP) draws the scene of the GPU.
@@ -178,6 +179,14 @@ vs.view0.camera.useRaytracer = True
 images['modern_fogRaytraced'] = SC.renderer.RedrawAndGetImage()
 vs.view0.camera.useRaytracer = False
 vs.raytracer.globalFogDensity = 0
+#the shadow of light0 hard (lightRadius = 0) and soft (the default lightRadius 0.1 and lightRadiusVariations 12)
+vs.openGL.light0.shadow = 0.5
+images['modern_shadowSoft'] = SC.renderer.RedrawAndGetImage()
+lightRadius = vs.openGL.light0.lightRadius
+vs.openGL.light0.lightRadius = 0
+images['modern_shadowHard'] = SC.renderer.RedrawAndGetImage()
+vs.openGL.light0.lightRadius = lightRadius
+vs.openGL.light0.shadow = 0.
 
 #an image of another size than the window, drawn into an offscreen target, and a PNG written in the worker thread
 vs.exportImages.imageSize = [400, 300]
@@ -378,6 +387,10 @@ def testModernRendererImages(tmp_path):
         raytraced = images[name + 'Raytraced'][brick].mean(axis=0)
         assert np.abs(modern - raytraced).max() < 12, name + ': ' + str(modern) + ' against the raytracer ' + str(raytraced)
     assert images['modern_materialEmission'][brick].mean() > images['modern_material'][brick].mean() + 40, 'the emission'
+    #the soft shadow is the hard one with a penumbra: the same shadow, other pixels at its edges
+    assert np.array_equal(images['modern_shadowSoft'], images['modern_shadow']), 'the shadow of the variants'
+    assert np.count_nonzero(np.abs(images['modern_shadowHard'].astype(int) - images['modern_shadowSoft']).max(axis=2) > 10) > 50, 'the soft shadow'
+    assert FractionOfDifferingPixels(images['modern_shadowHard'], images['modern_shadowSoft']) < 0.08, 'the soft shadow'
 
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them

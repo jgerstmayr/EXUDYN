@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 438 | 1.14.441 |
+| 1.14 | Parker | 439 | 1.14.442 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.442** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: soft shadows from the radius of the lights (PCSS) (#4215)
+  - description: M13 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: percentage-closer soft shadows on the shadow maps, the penumbra from openGL.light\*.lightRadius and the distance between occluder and receiver, as the raytracer draws them with lightRadiusVariations \> 1. Step RG28.14 of revision1.15.
+  - **notes:** The modern renderer draws soft shadows: a light with shadow \> 0 and lightRadius \> 0 casts a shadow with the penumbra of the light disk of the raytracer (percentage-closer soft shadows), while raytracer.lightRadiusVariations \> 1, which the defaults give; lightRadius = 0 gives hard shadows.
+  - date resolved: **2026-12-15 12:24**, date raised: 2026-12-15
 - **1.14.441** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the materials of the raytracer shaded physically based (#4214)
   - description: M12 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: a face with a material index (alpha \>= 1000) is shaded with the material of SC.renderer.materials (the full list, the first ten from raytracer.material0-9): base color, specular, shininess, reflectivity as a reflection of the background, roughness, alpha, emission. Step RG28.13 of revision1.15.
   - **notes:** The modern renderer draws the materials of the raytracer - the full list of SC.renderer.materials: a face whose color selects a material has its base color, alpha, highlights and emission, and its reflectivity mixes in raytracer.advanced.backgroundColorReflections (no mirror image of the scene, no roughness or refraction).

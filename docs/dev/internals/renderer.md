@@ -394,7 +394,12 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   per light (`RenderShadowMaps`, before the pass of the frame: a depth-only pass of the faces from the light, a
   directional light with an orthographic box and a positional one with a frustum around the center of the view,
   covering twice the scene size, `openGL.advanced.shadowMapResolution` pixels; `shadowGLSL` samples the map with a
-  comparison sampler, 3x3 texels, and darkens the lit color of a face by the strength of the light's shadow where
+  comparison sampler, 3x3 texels - for a light with `lightRadius` > 0 and `raytracer.lightRadiusVariations` > 1
+  as percentage-closer soft shadows: 16 depths of the map (the same views bound once more at the views 6-9 with a
+  nearest sampler) find the mean distance of the blockers within the region the light disk sees, which gives the
+  radius of the penumbra as the raytracer's light disk (an angle for a directional light, a radius for a
+  positional one, `shadowSoft` per light), and 16 comparisons on a Poisson disk of that radius, turned per pixel,
+  average the shadow - and darkens the lit color of a face by the strength of the light's shadow where
   the face lies in it, the lights multiplying as the shadow planes of the legacy renderer). The **transparent
   faces** are always sorted, `openGL.advanced.depthSorting` switches the legacy renderer only: a face, sphere or
   instance with an alpha below 1 (all of them with `facesTransparent`, a material by the alpha of the material) is

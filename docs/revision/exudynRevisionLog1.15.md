@@ -11976,3 +11976,29 @@ tessellation itself and are the same triangles to round-off.
 - Docs: `introductionAdvanced.md` (the materials in the modern renderer), the class and `baseColor` descriptions
   of the material, the docstring of `graphics.material`; `docs/dev/internals/renderer.md` section 12;
   revisions.md; the design note (the status row M12).
+\n
+<a id="rg28-14"></a>
+### RG28.14 - Modern renderer M13: soft shadows from the light radius (2026-12-15, #4215, main session)
+
+- **The model**: percentage-closer soft shadows (PCSS) with the light disk of the raytracer: a directional light of
+  the angular radius `lightRadius`, a positional one of the radius `lightRadius`; active where the raytracer draws
+  soft shadows, `lightRadius > 0` and `raytracer.lightRadiusVariations > 1`, so the defaults (0.1, 12) give soft
+  shadows in the modern renderer too, `lightRadius = 0` the hard 3x3 filter as before.
+- **The shader**: the shadow maps are bound a second time at the views 6-9 (the same views, sample type
+  unfilterable float, a nearest sampler at slot 3) for the plain depths. 16 depths on a Poisson disk, turned by an
+  angle per pixel, find the blockers within the region the disk of the light sees from the receiver; their mean
+  distance from the light gives the radius of the penumbra, (receiver - blocker) times the angle for a directional
+  light, the radius times (receiver - blocker) / blocker for a positional one, in the map coordinates; 16
+  comparisons over that radius average the shadow. The distances are linear in the box of a directional light and
+  linearized in the frustum of a positional one (`shadowSoft` per light: kind, scale, near, far); the radius lies
+  between one texel and 5 % of the map. All samples use `textureLod`, so the branches are free of derivatives.
+- **Checked** against the raytracer on a scene of a brick, a cylinder and a sphere over a floor at the radii 0,
+  0.05 and 0.15 (images looked at): without its smoothing passes (`shadowSmoothingSteps = 0`,
+  `shadowScalingFactor = 1`) the raytracer shows penumbrae of the same width; its default smoothing blurs more.
+  The shadow of a positional light shows the texels of a frustum over the whole scene at every radius - the fit of
+  the maps to the view is M14.
+- **Tests**: `test_modernRenderer.py` draws the shadow of light0 soft (the defaults) and hard (`lightRadius = 0`):
+  more than 50 pixels differ, and the fraction of differing pixels stays below the tolerance; the soft shadow still
+  agrees with the OpenGL renderer's hard one within the tolerance of the comparison.
+- Docs: the descriptions of `lightRadius` and `raytracer.lightRadiusVariations`; `docs/dev/internals/renderer.md`
+  section 12; `GUI.md`; revisions.md; the design note (the status row M13).

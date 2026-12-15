@@ -1599,6 +1599,10 @@ raytracer.
 has its base color, alpha, highlights and emission, and its reflectivity mixes in
 `raytracer.advanced.backgroundColorReflections`; the OpenGL 1.x renderer still draws such faces black.
 
+**The modern renderer draws soft shadows** (#4215): a light with `shadow > 0` and `lightRadius > 0` casts a shadow
+with the penumbra of the light disk of the raytracer, while `raytracer.lightRadiusVariations > 1` (the defaults
+0.1 and 12 give soft shadows; `lightRadius = 0` the hard ones).
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

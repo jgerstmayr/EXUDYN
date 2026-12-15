@@ -167,6 +167,15 @@ void ModernBackend::Initialize(Index)
 		desc.label = "material-sampler";
 		materialSampler = sg_make_sampler(&desc);
 	}
+	{
+		sg_sampler_desc desc{};
+		desc.min_filter = SG_FILTER_NEAREST;
+		desc.mag_filter = SG_FILTER_NEAREST;
+		desc.wrap_u = SG_WRAP_CLAMP_TO_EDGE;
+		desc.wrap_v = SG_WRAP_CLAMP_TO_EDGE;
+		desc.label = "depth-sampler";
+		depthSampler = sg_make_sampler(&desc);
+	}
 	UpdateMaterialImage(nullptr); //bound by every draw of the frame; filled by the first frame
 	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { EnsureShadowMap(lightID, 16); } //bound by every draw of the frame, used by a light with a shadow
 	InstanceData identity{};
@@ -193,8 +202,8 @@ void ModernBackend::Shutdown()
 	ReleaseImageTarget();
 	sg_destroy_view(fontView); sg_destroy_image(fontImage); sg_destroy_sampler(fontSampler); sg_destroy_sampler(shadowSampler);
 	fontView = sg_view{}; fontImage = sg_image{}; fontSampler = sg_sampler{}; shadowSampler = sg_sampler{};
-	sg_destroy_view(materialView); sg_destroy_image(materialImage); sg_destroy_sampler(materialSampler);
-	materialView = sg_view{}; materialImage = sg_image{}; materialSampler = sg_sampler{};
+	sg_destroy_view(materialView); sg_destroy_image(materialImage); sg_destroy_sampler(materialSampler); sg_destroy_sampler(depthSampler);
+	materialView = sg_view{}; materialImage = sg_image{}; materialSampler = sg_sampler{}; depthSampler = sg_sampler{};
 	materialTexels.clear();
 	instanceStream.Release(); triangleStream.Release(); texturedStream.Release(); lineStream.Release();
 	textStream.Release(); backgroundStream.Release(); overlayStream.Release();
@@ -648,10 +657,15 @@ sg_pass ModernBackend::FramePass(int width, int height, bool clear)
 void ModernBackend::BindShadowMaps(sg_bindings& bindings) const
 {
 	if (pipelines != &framePipelines) { return; } //the ID and shadow shaders have no shadow maps and no materials
-	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { bindings.views[1 + lightID] = shadowMaps[lightID].textureView; }
+	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
+	{
+		bindings.views[1 + lightID] = shadowMaps[lightID].textureView;
+		bindings.views[6 + lightID] = shadowMaps[lightID].textureView; //the depths for the blockers of the soft shadows
+	}
 	bindings.samplers[1] = shadowSampler;
 	bindings.views[5] = materialView;
 	bindings.samplers[2] = materialSampler;
+	bindings.samplers[3] = depthSampler;
 }
 
 void ModernBackend::UpdateMaterialImage(const std::vector<VSettingsMaterial>* materials)
@@ -1880,6 +1894,7 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 		view[13] = -(up[0] * eye[0] + up[1] * eye[1] + up[2] * eye[2]);
 		view[14] = (forward[0] * eye[0] + forward[1] * eye[1] + forward[2] * eye[2]);
 		float projection[16];
+		float shadowNear = 0.f, shadowFar = 0.f, shadowHalfSize = 1.f; //of the frustum of a positional light
 		if (directional) { Ortho(-radius, radius, -radius, radius, 0.f, 4.f * radius, projection); }
 		else
 		{
@@ -1898,6 +1913,7 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 				halfSize = zNear * 5.f;
 			}
 			Frustum(-halfSize, halfSize, -halfSize, halfSize, zNear, zFar, projection);
+			shadowNear = zNear; shadowFar = zFar; shadowHalfSize = halfSize;
 		}
 		//the matrix of the fragment shader: world to the texture coordinates and the depth of the map; the first row
 		//of the map is its top on D3D11, so the texture coordinate v runs downwards there
@@ -1912,6 +1928,28 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 		u.shadowParams[lightID][1] = 1.f;
 		u.shadowParams[lightID][2] = 1.f / (float)size;
 		u.shadowParams[lightID][3] = 0.0015f;
+		//the soft shadow of a light with a radius, as the raytracer's (raytracer.lightRadiusVariations > 1): the radius
+		//of the penumbra in the map per distance between blocker and receiver; a directional light has the angular
+		//radius lightRadius over the box of 2 radius, a positional one the radius lightRadius at the near plane of
+		//the frustum of 2 halfSize
+		for (Index k = 0; k < 4; k++) { u.shadowSoft[lightID][k] = 0.f; }
+		if (light.lightRadius > 0.f && visSettings->raytracer.lightRadiusVariations > 1)
+		{
+			if (directional)
+			{
+				u.shadowSoft[lightID][0] = 1.f;
+				u.shadowSoft[lightID][1] = light.lightRadius / (2.f * radius);
+				u.shadowSoft[lightID][2] = 0.f;
+				u.shadowSoft[lightID][3] = 4.f * radius;
+			}
+			else
+			{
+				u.shadowSoft[lightID][0] = 2.f;
+				u.shadowSoft[lightID][1] = light.lightRadius * shadowNear / (2.f * shadowHalfSize);
+				u.shadowSoft[lightID][2] = shadowNear;
+				u.shadowSoft[lightID][3] = shadowFar;
+			}
+		}
 
 		//the depth of the faces from the light
 		EnsureShadowMap(lightID, size);

@@ -4,7 +4,8 @@
 // see docs/dev/internals/renderer.md section 12. The uniform blocks are std140 and must agree with
 // ModernBackend::VertexUniforms and FragmentUniforms (checked by static_assert); the binding slots are those of
 // the views and samplers ModernBackend binds: the texture of a draw at view 0 with sampler 0, the shadow maps at
-// the views 1-4 with the comparison sampler 1, the materials at view 5 with the sampler 2. The projections are those of OpenGL (depth -1..1): the vertex
+// the views 1-4 with the comparison sampler 1, the materials at view 5 with the sampler 2, the shadow maps once
+// more at the views 6-9 with the sampler 3. The projections are those of OpenGL (depth -1..1): the vertex
 // shaders of HLSL and Metal get fixup_clipspace.
 //
 // Author: Johannes Gerstmayr (Maintainer / Prompting); AI-use: implemented by Anthropic Claude Code; 2026-12-15
@@ -46,6 +47,7 @@ layout(binding=1) uniform fs_params {
     vec4 fogColor;
     vec4 fogParams;
     vec4 reflectionColor;
+    vec4 shadowSoft[4];
 };
 
 // the direction from the camera to a point of the eye frame: camera is the eye point (w = 1) or, orthographic, the
@@ -124,26 +126,77 @@ vec4 Lighting(vec4 color, vec3 positionEye, vec3 normalEye, bool frontFacing) {
 // the fragment's place in the light's frame, 3x3 texels (PCF); the strength of the light's shadow darkens the
 // fragment where it lies in shadow, the lights accumulate as the shadow planes of the legacy renderer do
 @block shadow
+// the shadow maps, twice: with the comparison sampler for the filtered shadow, and as plain depths for the search
+// of the blockers of the soft shadows (the same views)
 layout(binding=1) uniform texture2D shadowMap0;
 layout(binding=2) uniform texture2D shadowMap1;
 layout(binding=3) uniform texture2D shadowMap2;
 layout(binding=4) uniform texture2D shadowMap3;
 layout(binding=1) uniform samplerShadow shadowSampler;
+@image_sample_type shadowDepth0 unfilterable_float
+@image_sample_type shadowDepth1 unfilterable_float
+@image_sample_type shadowDepth2 unfilterable_float
+@image_sample_type shadowDepth3 unfilterable_float
+@sampler_type depthSampler nonfiltering
+layout(binding=6) uniform texture2D shadowDepth0;
+layout(binding=7) uniform texture2D shadowDepth1;
+layout(binding=8) uniform texture2D shadowDepth2;
+layout(binding=9) uniform texture2D shadowDepth3;
+layout(binding=3) uniform sampler depthSampler;
 
-float ShadowOf(texture2D map, int i, vec3 world) {
+// 16 points of a Poisson disk of radius 1
+const vec2 poisson[16] = vec2[16](
+    vec2(-0.94201624, -0.39906216), vec2(0.94558609, -0.76890725), vec2(-0.09418410, -0.92938870), vec2(0.34495938, 0.29387760),
+    vec2(-0.91588581, 0.45771432), vec2(-0.81544232, -0.87912464), vec2(-0.38277543, 0.27676845), vec2(0.97484398, 0.75648379),
+    vec2(0.44323325, -0.97511554), vec2(0.53742981, -0.47373420), vec2(-0.26496911, -0.41893023), vec2(0.79197514, 0.19090188),
+    vec2(-0.24188840, 0.99706507), vec2(-0.81409955, 0.91437590), vec2(0.19984126, 0.78641367), vec2(0.14383161, -0.14100790));
+
+// the distance from the light of a depth of the map: linear in the box of a directional light, perspective in the
+// frustum of a positional one; near and far in shadowSoft.zw
+float LightDistance(int i, float depth) {
+    vec4 s = shadowSoft[i];
+    return s.x == 1.0 ? s.z + depth * (s.w - s.z) : s.z * s.w / (s.w - depth * (s.w - s.z));
+}
+
+// the shadow of light i at a point of the world: hard (3x3 texels) or, for a light with a radius, soft as the
+// raytracer's (percentage-closer soft shadows): the mean depth of the blockers in the region the light disk sees
+// gives the width of the penumbra, over which the comparisons are averaged; the disk turned per pixel
+float ShadowOf(texture2D map, texture2D depthMap, int i, vec3 world) {
     if (shadowParams[i].y == 0.0) { return 1.0; }
     vec4 lc = lightMatrix[i] * vec4(world, 1.0);
     vec3 p = lc.xyz / lc.w;
     if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) { return 1.0; }
-    float texel = shadowParams[i].z; float lit = 0.0;
-    for (int dx = -1; dx <= 1; dx++) { for (int dy = -1; dy <= 1; dy++) {
-        lit += texture(sampler2DShadow(map, shadowSampler), vec3(p.xy + vec2(float(dx), float(dy)) * texel, p.z - shadowParams[i].w));
-    } }
-    return 1.0 - shadowParams[i].x * (1.0 - lit / 9.0);
+    float texel = shadowParams[i].z; float depth = p.z - shadowParams[i].w; float lit = 0.0;
+    vec4 s = shadowSoft[i];
+    if (s.x == 0.0) {
+        for (int dx = -1; dx <= 1; dx++) { for (int dy = -1; dy <= 1; dy++) {
+            lit += textureLod(sampler2DShadow(map, shadowSampler), vec3(p.xy + vec2(float(dx), float(dy)) * texel, depth), 0.0);
+        } }
+        return 1.0 - shadowParams[i].x * (1.0 - lit / 9.0);
+    }
+    float angle = 6.2831853 * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    mat2 turn = mat2(cos(angle), sin(angle), -sin(angle), cos(angle));
+    float zReceiver = LightDistance(i, p.z);
+    float search = s.x == 1.0 ? s.y * (zReceiver - s.z) : s.y * (zReceiver - s.z) / (zReceiver * s.z);
+    search = clamp(search, texel, 0.05);
+    float blockers = 0.0; float zBlockers = 0.0;
+    for (int k = 0; k < 16; k++) {
+        float d = textureLod(sampler2D(depthMap, depthSampler), p.xy + turn * poisson[k] * search, 0.0).r;
+        if (d < depth) { blockers += 1.0; zBlockers += LightDistance(i, d); }
+    }
+    if (blockers == 0.0) { return 1.0; }
+    float zBlocker = zBlockers / blockers;
+    float width = s.x == 1.0 ? s.y * (zReceiver - zBlocker) : s.y * (zReceiver - zBlocker) / (zBlocker * zReceiver);
+    width = clamp(width, texel, 0.05);
+    for (int k = 0; k < 16; k++) {
+        lit += textureLod(sampler2DShadow(map, shadowSampler), vec3(p.xy + turn * poisson[k] * width, depth), 0.0);
+    }
+    return 1.0 - shadowParams[i].x * (1.0 - lit / 16.0);
 }
 
 float Shadow(vec3 world) {
-    return ShadowOf(shadowMap0, 0, world) * ShadowOf(shadowMap1, 1, world) * ShadowOf(shadowMap2, 2, world) * ShadowOf(shadowMap3, 3, world);
+    return ShadowOf(shadowMap0, shadowDepth0, 0, world) * ShadowOf(shadowMap1, shadowDepth1, 1, world)
+        * ShadowOf(shadowMap2, shadowDepth2, 2, world) * ShadowOf(shadowMap3, shadowDepth3, 3, world);
 }
 @end
 

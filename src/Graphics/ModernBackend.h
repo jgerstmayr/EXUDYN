@@ -73,6 +73,7 @@ public:
 		float fogColor[4];							//!< raytracer.globalFogColor rgb, globalFogDensity (0: no fog)
 		float fogParams[4];							//!< 1 / the size of the scene, the front of the scene in the eye frame (orthographic), 0, 0
 		float reflectionColor[4];					//!< raytracer.advanced.backgroundColorReflections rgb, the number of rows of the material texture (0: no materials)
+		float shadowSoft[MAX_LIGHTS_GLFW][4];		//!< the soft shadow: 0 hard, 1 box, 2 frustum of the light; the radius of the light in the map per distance; near and far of the light
 	};
 	//! one instance of a mesh as the GPU reads it: the rows of the 3x4 transformation and of the normal matrix,
 	//! the color and the flags
@@ -180,6 +181,7 @@ private:
 	PipelineSet framePipelines, idPipelines, shadowPipelines;	//!< shadowPipelines: mesh and textured only, depth-only
 	ShadowMap shadowMaps[MAX_LIGHTS_GLFW];
 	sg_sampler shadowSampler{};							//!< the comparison sampler of the shadow maps
+	sg_sampler depthSampler{};							//!< nearest, for the depths of the shadow maps (the blockers of the soft shadows)
 	sg_image materialImage{};							//!< the materials of the raytracer: a row of 4 RGBA32F texels per material
 	sg_view materialView{};
 	sg_sampler materialSampler{};						//!< nearest: the shaders read the texels with texelFetch

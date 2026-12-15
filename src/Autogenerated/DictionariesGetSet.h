@@ -5410,7 +5410,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsRaytracer& data) {
     d["value"] = data.lightRadiusVariations;
     d["type"] = "PInt";
     d["size"] = std::vector<int>{1};
-    d["description"] = "the number of samples of each light with a lightRadius > 0 (openGL.light0.lightRadius, ...), which gives soft shadows on the faces seen directly; 1 gives hard shadows; the samples lie on a spiral over the disk of the light, rotated from hit to hit, so few samples give grain, which the shadow map smooths (advanced.shadowScalingFactor, advanced.shadowSmoothingSteps); the default 12 gives blurred shadows with the default smoothing, 31 for a little more detail at about 10 \\% more time; the samples are traced at the edges of shadows only (advanced.adaptiveShadowSamples); range=1..256";
+    d["description"] = "the number of samples of each light with a lightRadius > 0 (openGL.light0.lightRadius, ...), which gives soft shadows on the faces seen directly; 1 gives hard shadows; the samples lie on a spiral over the disk of the light, rotated from hit to hit, so few samples give grain, which the shadow map smooths (advanced.shadowScalingFactor, advanced.shadowSmoothingSteps); the default 12 gives blurred shadows with the default smoothing, 31 for a little more detail at about 10 \\% more time; the samples are traced at the edges of shadows only (advanced.adaptiveShadowSamples); the modern renderer draws soft shadows if this value is > 1, with its own samples; range=1..256";
     structureDict["lightRadiusVariations"] = d;
 
     d = py::dict(); //reset local dict
@@ -5770,7 +5770,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsLight& data) {
     d["value"] = data.lightRadius;
     d["type"] = "float";
     d["size"] = std::vector<int>{1};
-    d["description"] = "only used by raytracers: radius of light used to compute smooth shadows (approximated by raytracer.lightRadiusVariations); if lightRadiusVariations>1, this value defines the radius of the light, converting point lights into distributed lights (slower); for a directional light (4th component of position 0), it is the angular radius in radians, e.g. 0.0047 for the sun";
+    d["description"] = "radius of the light for soft shadows, used by the raytracer and the modern renderer: if raytracer.lightRadiusVariations>1, this value defines the radius of the light, converting point lights into distributed lights (slower); for a directional light (4th component of position 0), it is the angular radius in radians, e.g. 0.0047 for the sun; the modern renderer draws the penumbra of this size from the shadow map (shadow > 0), the OpenGL 1.x renderer draws hard shadows";
     structureDict["lightRadius"] = d;
 
     d = py::dict(); //reset local dict

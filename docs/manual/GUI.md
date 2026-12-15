@@ -28,8 +28,9 @@ one and `modernBackend` which backend it draws with. On Windows without a GPU (a
 the modern renderer draws with the software rasterizer of Direct3D 11 (WARP), which
 `exudyn.special.renderer.useSoftwareDevice = True` also chooses on purpose. The settings of
 `visualizationSettings.openGL` apply to both; the modern renderer draws shadows from shadow maps
-(`openGL.advanced.shadowMapResolution`), cuts the clipping plane exactly and exports images of any size
-(`exportImages.imageSize`). The renderer is set up in a minimalistic way, just to ensure that you can check that the
+(`openGL.advanced.shadowMapResolution`), soft with the light's `lightRadius`, always sorts the transparent faces,
+draws the materials, the fog and the back-face color of the raytracer, cuts the clipping plane exactly and exports
+images of any size (`exportImages.imageSize`). The renderer is set up in a minimalistic way, just to ensure that you can check that the
 modeling is correct.
 
  **Note**:
