@@ -116,6 +116,10 @@ stages = [
     #every deprecation with its year of removal, for the developer documentation (#2807)
     Stage('tools/generators/deprecationsEmitter.py', ['definitions', 'python/exudyn'],
           ['docs/generated/deprecations.md']),
+    #the shaders of the modern renderer for every backend of the build, compiled by sokol-shdc - a development
+    #tool, found through SOKOL_SHDC or the PATH; without it the committed header stays (#4195)
+    Stage('tools/generators/shaderEmitter.py', ['src/Graphics/shaders'], [A + 'modernShaders.h'],
+          writesOnlyWhenChanged=True),
     ]
 
 #deliberately NOT stages:

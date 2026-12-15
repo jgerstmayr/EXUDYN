@@ -1697,7 +1697,7 @@ void LegacyGLBackend::CreateTexturedQuadsLists(GLuint& listBase, GLuint* texture
 }
 
 //! create glTexImage2D objects for font characters, stored in textureNumberRGBbitmap
-void LegacyGLBackend::CreateFontTextures()
+void LegacyGLBackend::InitializeWithoutContext()
 {
 	bitmapFont = BitmapFont(charBitmap64::fontSize, charBitmap64::nCharacters, charBitmap64::characterOffset,
 		charBitmap64::characterWidth, charBitmap64::characterHeight,
@@ -1705,6 +1705,16 @@ void LegacyGLBackend::CreateFontTextures()
 		charBitmap64::OpenGLtextBitmap);
 
 	IconBar::AddIconTextures(); //the icons of the icon bar, uploaded with the other textures (#3026)
+}
+
+void LegacyGLBackend::PresentImage(Index viewID, const ResizableArray<unsigned char>& pixelsRGBA, Index imageWidth, Index imageHeight, int windowWidth, int windowHeight)
+{
+	renderViews.View(viewID).PresentImage(pixelsRGBA, imageWidth, imageHeight, windowWidth, windowHeight);
+}
+
+void LegacyGLBackend::CreateFontTextures()
+{
+	InitializeWithoutContext();
 
 	//create texture bitmapFont (could also be loaded from file)
 	glGenTextures(bitmapFont.nCharacters*NUMBER_OF_TEXTUREFONT_LISTS, &textureNumberRGBbitmap[0]);   //create one texture

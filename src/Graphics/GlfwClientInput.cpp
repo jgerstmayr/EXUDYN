@@ -918,13 +918,15 @@ void RendererService::ProcessJoystick()
 					{
 						diffRot *= visSettings->interactive.advanced.joystickScaleRotation;
 
-						glMatrixMode(GL_MODELVIEW);
-						glLoadIdentity();	//start with identity
-						glRotatef((float)diffRot[0], 1.f, 0.f, 0.f); //apply "incremental" rotation around x
-						glRotatef(-(float)diffRot[1], 0.f, 1.f, 0.f); //apply "incremental" rotation around y
-						glRotatef(-(float)diffRot[2], 0.f, 0.f, 1.f); //apply "incremental" rotation around z
-						glMultMatrixf(state->modelRotation.GetDataPointer());
-						glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
+						//the incremental rotations about x, y and z in front of the model rotation, as the mouse rotation
+						//composes them (without the GL matrix stack: a window of the modern renderer may have no context)
+						HomogeneousTransformationF rotationX, rotationY, rotationZ, previousModelView;
+						rotationX.SetRotationX(EXUstd::degree2radF * (float)diffRot[0]);
+						rotationY.SetRotationY(-EXUstd::degree2radF * (float)diffRot[1]);
+						rotationZ.SetRotationZ(-EXUstd::degree2radF * (float)diffRot[2]);
+						previousModelView.SetHT44(state->modelRotation.GetTransposed());
+						HomogeneousTransformationF newModelView = rotationX * rotationY * rotationZ * previousModelView;
+						state->modelRotation = newModelView.GetHT44().GetTransposed(); //store rotation in modelRotation, applied in model rendering
 					}
 				}
 			}

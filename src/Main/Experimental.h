@@ -293,17 +293,20 @@ class PySpecialRenderer
 {
 public:
     bool useModern;             //!< the modern renderer (sokol_gfx) for the views, read at renderer.Start(); True where the build has it (EXUDYN_MODERN_RENDERER), False brings back the OpenGL renderer
+    bool useSoftwareDevice;     //!< the modern renderer draws with the software device of the platform (WARP of Direct3D 11), read at renderer.Start(); for tests on machines without a GPU
 
     PySpecialRenderer() { Initialize(); }
 
     void Initialize()
     {
         useModern = EXUstd::compiledWithModernRenderer;
+        useSoftwareDevice = false;
     }
 
     virtual void Print(std::ostream& os) const
     {
         os << "  useModern = " << useModern << "\n";
+        os << "  useSoftwareDevice = " << useSoftwareDevice << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialRenderer& item)

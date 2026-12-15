@@ -1570,6 +1570,14 @@ fallback, automatically below OpenGL 4.1 and on macOS, which waits for the Metal
 `exudev build --no-modern-renderer` builds without it. The image test of the renderer compares each renderer with
 its own references.
 
+**The modern renderer draws with Direct3D 11 on Windows** (#4195): the default build on Windows draws through
+Direct3D 11 instead of OpenGL - on the GPU, or on WARP, the software rasterizer of Windows, where there is no GPU
+(a remote desktop, a virtual machine) or `exudyn.special.renderer.useSoftwareDevice = True` asks for it;
+`exudyn.special.renderer.modernBackend` tells the backend. The OpenGL 1.x renderer stays the fallback and draws
+with `useModern = False` as before. Direct3D 11 draws the lines of the scene 1 pixel wide (`openGL.lineWidth`
+applies on OpenGL). `exudev build --modern-gl` builds the modern renderer with its OpenGL backend on Windows; the
+shaders are compiled from one source by sokol-shdc, a development tool the build does not need.
+
 **The modern renderer draws shadows, sorts transparent faces and exports images of any size** (#4192, #4193): a light
 with `shadow > 0` casts its shadow from a shadow map of `openGL.advanced.shadowMapResolution` pixels; `depthSorting`
 sorts all faces of a system including the bodies; `exportImages.imageSize` sets the size of an exported image and of

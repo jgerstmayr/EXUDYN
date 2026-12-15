@@ -40,6 +40,7 @@ epilogText = """examples:
   exudev build --fast               ... including the fast module exudynCPPfast
   exudev build --fastmath           ... including exudynCPPfastmath (fast floating point, results differ)
   exudev build --no-modern-renderer ... without the modern renderer (sokol_gfx): the OpenGL renderer alone
+  exudev build --modern-gl   ... the modern renderer on OpenGL instead of Direct3D 11 (Windows)
   exudev build --complete           clean, regenerate, docs, all versions, all tests
   exudev test --py all              the test suite in every environment
   exudev test --fast                the test suite against the fast module
@@ -139,6 +140,8 @@ def BuildParser(subParsers, parents):
                              'this flag also compiles it on macOS, where it waits for its Metal backend')
     parser.add_argument('--no-modern-renderer', action='store_true',
                         help='compile without the modern renderer (EXUDYN_MODERN_RENDERER=0): the OpenGL renderer alone')
+    parser.add_argument('--modern-gl', action='store_true',
+                        help='the modern renderer on its OpenGL backend also on Windows (EXUDYN_MODERN_GL=1), instead of Direct3D 11')
     parser.add_argument('--no-clean', action='store_true', help='--complete: keep the build directories')
     parser.add_argument('--no-docs', action='store_true', help='--complete: skip the documentation')
     parser.add_argument('--no-tests', action='store_true', help='--complete: skip all tests')

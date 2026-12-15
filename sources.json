@@ -12,6 +12,7 @@
         "src/Graphics/IconBar.cpp",
         "src/Graphics/LegacyGLBackend.cpp",
         "src/Graphics/ModernBackend.cpp",
+        "src/Graphics/ModernD3D11.cpp",
         "src/Graphics/ModernGL.cpp",
         "src/Graphics/ModernSelfTest.cpp",
         "src/Graphics/OverlayBuilder.cpp",

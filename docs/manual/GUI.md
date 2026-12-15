@@ -20,10 +20,13 @@ In order to show your model in the render window, you have to provide 3D graphic
 Finally, sensor traces (trajectories) can be shown in the render window, see the `VisualizationSettings` in  {ref}`sec-visualizationsettingsmain`.
 
 The renderer uses a window of a library called GLFW, which is platform-independent, and draws into it with the
-modern renderer (OpenGL 4.1 through sokol_gfx; on Windows and Linux) or with the OpenGL 1.x renderer, which draws
-the same scene, is the renderer on macOS and the fallback where the graphics driver offers no OpenGL 4.1 (a warning
-says so). `exudyn.special.renderer.useModern = False` before `SC.renderer.Start()` chooses the OpenGL 1.x renderer on
-purpose, `exudyn.special.renderer.hasModernRenderer` says whether the build has the modern one. The settings of
+modern renderer (Direct3D 11 on Windows, OpenGL 4.1 on Linux, through sokol_gfx) or with the OpenGL 1.x renderer,
+which draws the same scene, is the renderer on macOS and the fallback where no device or no OpenGL 4.1 context can
+be made (a warning says so). `exudyn.special.renderer.useModern = False` before `SC.renderer.Start()` chooses the
+OpenGL 1.x renderer on purpose, `exudyn.special.renderer.hasModernRenderer` says whether the build has the modern
+one and `modernBackend` which backend it draws with. On Windows without a GPU (a remote desktop, a virtual machine)
+the modern renderer draws with the software rasterizer of Direct3D 11 (WARP), which
+`exudyn.special.renderer.useSoftwareDevice = True` also chooses on purpose; it draws lines 1 pixel wide. The settings of
 `visualizationSettings.openGL` apply to both; the modern renderer draws shadows from shadow maps
 (`openGL.advanced.shadowMapResolution`), cuts the clipping plane exactly and exports images of any size
 (`exportImages.imageSize`). The renderer is set up in a minimalistic way, just to ensure that you can check that the

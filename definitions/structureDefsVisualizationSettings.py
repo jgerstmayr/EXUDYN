@@ -2263,7 +2263,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tfloat(minimum=0), 
             pythonName='lineWidth',
             defaultValue=1.,
-            description=r'width of lines used for representation of lines, circles, points, etc.'),
+            description=r'width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide'),
         StructureParameter(type=Tfloat(minimum=0), 
             pythonName='faceTransparencyGlobal',
             defaultValue=0.4,

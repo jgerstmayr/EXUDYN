@@ -66,7 +66,7 @@
       <!-- PERFORM_UNIT_TESTS compiles the lest unit tests in src/Tests/ into the module, where
            exudyn.special.RunCppUnitTests() and runTestSuite.py find them. Debug only: they cost
            compile time and module size, and this is the configuration they are for (#2464). -->
-      <PreprocessorDefinitions>_WINDLL;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS;_MYDEBUG;PERFORM_UNIT_TESTS;EXUDYN_MODERN_RENDERER</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_WINDLL;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS;_MYDEBUG;PERFORM_UNIT_TESTS;EXUDYN_MODERN_RENDERER;EXUDYN_MODERN_D3D11</PreprocessorDefinitions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <OpenMPSupport>true</OpenMPSupport>
       <AdditionalOptions>/bigobj /Zc:twoPhase-</AdditionalOptions>
@@ -89,7 +89,7 @@
       <ConformanceMode>true</ConformanceMode>
       <EnableParallelCodeGeneration>true</EnableParallelCodeGeneration>
       <AdditionalIncludeDirectories>$(SolutionDir)\src;$(SolutionDir)\include;$(SolutionDir)\include\lest;$(SolutionDir)\include\glfw;$(SolutionDir)\include\glfw\deps;$(SolutionDir)\include\sokol;$(SolutionDir)\include\pybind11local;C:\Program Files (x86)\Microsoft Visual Studio\Shared\Python39_64\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_MBCS;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS;EXUDYN_MODERN_RENDERER</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_MBCS;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS;EXUDYN_MODERN_RENDERER;EXUDYN_MODERN_D3D11</PreprocessorDefinitions>
       <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
@@ -114,6 +114,7 @@
     <ClCompile Include="..\src\Graphics\GlfwClientInput.cpp" />
     <ClCompile Include="..\src\Graphics\LegacyGLBackend.cpp" />
     <ClCompile Include="..\src\Graphics\ModernBackend.cpp" />
+    <ClCompile Include="..\src\Graphics\ModernD3D11.cpp" />
     <ClCompile Include="..\src\Graphics\ModernGL.cpp" />
     <ClCompile Include="..\src\Graphics\ModernSelfTest.cpp" />
     <ClCompile Include="..\src\Graphics\SokolImpl.cpp" />
@@ -683,6 +684,7 @@
     <ClInclude Include="..\src\Graphics\GraphicsData.h" />
     <ClInclude Include="..\src\Graphics\ModernBackend.h" />
     <ClInclude Include="..\src\Graphics\ModernGL.h" />
+    <ClInclude Include="..\src\Graphics\ModernPlatform.h" />
     <ClInclude Include="..\src\Graphics\PostProcessData.h" />
     <ClInclude Include="..\src\Graphics\Raytracing.h" />
     <ClInclude Include="..\src\Graphics\TextureStore.h" />

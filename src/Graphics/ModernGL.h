@@ -3,8 +3,10 @@
 *               calls, loaded through glfwGetProcAddress; the one GL context for all views (a window without a
 *               context of its own, drawn with the context of the main window: WGL on Windows, GLX on X11); the
 *               hand-over between the legacy fixed-function drawing and a sokol_gfx pass in one context; the hooks
-*               of sokol_gfx (assert, log); the self-test of the first step (M0). Compiled only with
-*               EXUDYN_MODERN_RENDERER (exudev build --modern-renderer)
+*               of sokol_gfx (assert, log - of both backends); the self-test of the first step (M0). The
+*               ModernPlatform functions of the GL backend (ModernPlatform.h) are in ModernGL.cpp, used in a build
+*               without EXUDYN_MODERN_D3D11 (Linux; Windows with exudev build --modern-gl). Compiled only with
+*               EXUDYN_MODERN_RENDERER
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
@@ -104,13 +106,15 @@ namespace ModernGL
 	void ResetSokolLog();
 	STDstring SokolLogSummary();	//!< the counts and the last messages, one line
 
-	//! the self-test of M0 (python: exudyn.special.renderer.ModernRendererSelfTest()): a hidden window with the
-	//! context as Exudyn creates it, sg_setup in it, the hand-over sequence with the legacy drawing before and after a
-	//! sokol pass in one frame (the pixels of every part read back), a second window drawn with the same context, the
-	//! cost of the hand-over; the renderer must not run. Returns key-value pairs: "context", "sgSetup", "sequence"
-	//! ("ok" or what is wrong), "depthB", "glErrors", "sokolLog", "secondWindow" ("ok", "not available: ..." or what
-	//! is wrong), "cost"
+#ifndef EXUDYN_MODERN_D3D11
+	//! the self-test of M0 (ModernPlatform::SelfTest of the GL backend, python: exudyn.special.renderer.ModernRendererSelfTest()):
+	//! a hidden window with the context as Exudyn creates it, sg_setup in it, the hand-over sequence with the legacy
+	//! drawing before and after a sokol pass in one frame (the pixels of every part read back), a second window
+	//! drawn with the same context, the cost of the hand-over; the renderer must not run. Returns key-value pairs:
+	//! "context", "sgSetup", "sequence" ("ok" or what is wrong), "depthB", "glErrors", "sokolLog", "secondWindow"
+	//! ("ok", "not available: ..." or what is wrong), "cost"
 	std::vector<std::pair<STDstring, STDstring>> SelfTest();
+#endif
 }
 
 #endif //EXUDYN_MODERN_RENDERER

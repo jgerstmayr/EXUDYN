@@ -447,10 +447,14 @@ pb.DefDataAccess('special.renderer.useModern','True: the modern renderer draws t
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.renderer.numberOfModernMeshes','the meshes the modern renderer holds GPU buffers of; the buffers of a dead mesh are released at the next frame; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('special.renderer.modernBackend',"the backend the modern renderer of this build draws with: 'd3d11' (Direct3D 11, the default on Windows) or 'opengl' (OpenGL 4.1, Linux and a Windows build with exudev build --modern-gl); '' in a build without the modern renderer",
+                        dataType='str', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('special.renderer.useSoftwareDevice','True: the modern renderer draws with the software rasterizer of the platform instead of the GPU (WARP of Direct3D 11; no effect on OpenGL), read at renderer.Start(); for tests on machines without a GPU, the same images several times slower; default: False',
+                        dataType='bool', isTopLevel = True)
 
 pb.BeginCppWrittenByHand() #bound in Pybind_manual_classes.cpp
 pb.DefPyFunctionAccess(cClass='', pyName='special.renderer.ModernRendererSelfTest', cName='unused',
-                        description='the self-test of the first step of the modern renderer: a hidden window, sokol_gfx set up in the context of the legacy renderer, the hand-over between the legacy drawing and a sokol pass in one frame, a second window drawn with the same context; returns a dict with the keys context, sgSetup, sequence (ok or what is wrong), depthB, glErrors, sokolLog, secondWindow and cost; raises if the module has no modern renderer or the renderer runs',
+                        description='the self-test of the modern renderer: a hidden window with the device or context of the renderer (Direct3D 11 on Windows, with WARP if useSoftwareDevice is True; OpenGL elsewhere), sokol_gfx set up, one frame drawn and read back, a second window drawn with the same device or context; returns a dict with the keys context, sgSetup, sequence (ok or what is wrong), depthB, glErrors, sokolLog, secondWindow and cost; raises if the module has no modern renderer or the renderer runs',
                         argList=[],
                         defaultArgs=[],
                         argTypes=[],

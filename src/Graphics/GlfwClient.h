@@ -415,6 +415,11 @@ public:
 	LegacyGLBackend(RendererService& serviceInit);
 	//! the bitmap font in the size of the view and the display lists of the spheres
 	void Initialize(Index viewID) override;
+	//! what the modern renderer takes from this backend without a GL context (the Direct3D 11 backend): the bitmap
+	//! font and the icons of the icon bar in the TextureStore; also the first part of Initialize
+	void InitializeWithoutContext();
+	//! the image of the raytracer as a textured quad of the legacy drawing (ViewWindow::PresentImage)
+	void PresentImage(Index viewID, const ResizableArray<unsigned char>& pixelsRGBA, Index imageWidth, Index imageHeight, int windowWidth, int windowHeight) override;
 	//! the scene (Render3Dobjects) and the static overlay (RenderStaticOverlay)
 	void RenderView(Index viewID, int width, int height) override;
 	//! the static overlay (OverlayBuilder::GetGraphicsDataStatic) - the texts, the lines and the triangles of the
@@ -743,13 +748,16 @@ private:
 	InputController inputController;	//!< the key table
 	LegacyGLBackend glBackend;			//!< the OpenGL renderer: the scene of a view, the pixel overlays, the selection (#4183)
 	RaytraceBackend raytraceBackend;	//!< the raytracer, for the views with camera.useRaytracer
-	//! the modern renderer (ModernBackend, in construction): exists in a build with EXUDYN_MODERN_RENDERER, else nullptr;
-	//! requested by exudyn.special.renderer.useModern at Start, active from the first window on if the context is GL 4.1 or
-	//! higher - else the legacy renderer draws, with a warning. The windows of the views 1-3 are then created without a
-	//! context of their own and drawn with the context of the main window (ModernGL)
+	//! the modern renderer (ModernBackend): exists in a build with EXUDYN_MODERN_RENDERER, else nullptr; requested by
+	//! exudyn.special.renderer.useModern at Start, active from the first window on if its backend could be set up
+	//! (ModernPlatform: the Direct3D 11 device, or a GL 4.1 context) - else the legacy renderer draws, with a warning.
+	//! With Direct3D 11 every window is created without an API of its own (modernWindowsWithoutAPI) and gets a
+	//! swapchain; with OpenGL the windows of the views 1-3 are drawn with the context of the main window (ModernGL)
 	std::unique_ptr<RenderBackend> modernBackend;
 	bool modernRendererRequested = false;
+	bool modernSoftwareDevice = false;	//!< exudyn.special.renderer.useSoftwareDevice at Start: WARP instead of the GPU
 	bool modernRendererActive = false;
+	bool modernWindowsWithoutAPI = false;	//!< the windows of this run have no GL context: the modern renderer draws them through its device
 	Index verboseRenderer = 0;        //!< initialized in StartRenderer(bool verbose): output helpful information; 0=False, 1=True (main output), 2=more info, 3=debug
 	bool hiddenWindows = false;           //!< set by StartRenderer: the windows of all views are created hidden and never shown, e.g. for image tests
 	std::atomic_flag renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
@@ -802,8 +810,9 @@ public:
 
 	//! initialize and start the renderer, in its own thread unless single-threaded; raises the Exudyn error if the
 	//! GLFW library or the window fails; hidden: the windows are created hidden and never shown, they draw and their
-	//! images are read back; useModern: the modern renderer for the views of this run (exudyn.special.renderer.useModern)
-	bool StartRenderer(Index verbose = 0, bool hidden = false, bool useModern = false);
+	//! images are read back; useModern: the modern renderer for the views of this run (exudyn.special.renderer.useModern),
+	//! useSoftwareDevice: on the software rasterizer of the platform (exudyn.special.renderer.useSoftwareDevice)
+	bool StartRenderer(Index verbose = 0, bool hidden = false, bool useModern = false, bool useSoftwareDevice = false);
 
 	//! true while the modern renderer draws the views of this run
 	bool ModernRendererActive() const { return modernRendererActive; }

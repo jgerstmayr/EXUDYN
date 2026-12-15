@@ -2936,7 +2936,7 @@ public: // AUTO:
   Float4 faceEdgesColor;                          //!< AUTO: global RGBA color for face edges
   float faceTransparencyGlobal;                   //!< AUTO: must be >= 0; in case that facesTransparent=True this represents the max alpha-transparency
   Float4 lightModelAmbient;                       //!< AUTO: global ambient light (needed for faces that are close to orthogonal to light or faces in shadow region); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_AMBIENT,[r,g,b,a]); also used by raytracer
-  float lineWidth;                                //!< AUTO: must be >= 0; width of lines used for representation of lines, circles, points, etc.
+  float lineWidth;                                //!< AUTO: must be >= 0; width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide
   float materialShininess;                        //!< AUTO: shininess of material
   Float4 materialSpecular;                        //!< AUTO: RGBA specular color of material
   Index multiSampling;                            //!< AUTO: must be > 0; NOTE: this parameter must be set before starting renderer; later changes are not affecting visualization; multi sampling turned off (<=1) or turned on to given values (2, 3, 4, 8 or 16); increases the graphics buffers and might crash due to graphics card memory limitations; only works if supported by hardware; if it does not work, try to change 3D graphics hardware settings!

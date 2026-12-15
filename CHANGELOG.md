@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 433 | 1.14.436 |
+| 1.14 | Parker | 434 | 1.14.437 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.437** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M8: the Direct3D 11 backend on Windows (#4195)
+  - description: sokol-shdc as a stage of tools/generators, a swapchain per window, WARP without a GPU, the default on Windows, image tests on CI; the GL window path kept while the legacy renderer is the fallback. docs/dev/design/modernRenderer.md sections 1, 2, 5. Plan step revision1.15 step RG28.9.
+  - **notes:** The modern renderer draws with Direct3D 11 on Windows: the default build on Windows draws through Direct3D 11 on the GPU, or on WARP (the software rasterizer of Windows) where there is no GPU or exudyn.special.renderer.useSoftwareDevice is True; exudyn.special.renderer.modernBackend tells the backend ('d3d11', 'gl'). The OpenGL 1.x renderer stays the fallback (useModern = False, or no device). Direct3D 11 draws the lines of the scene 1 pixel wide (\#4210). exudev build --modern-gl builds the OpenGL backend on Windows; the shaders are compiled from src/Graphics/shaders/modern.glsl by sokol-shdc, a development tool the build does not need (the stage shaderEmitter.py of the generators). The image of a raytraced view in a window is shown through RenderBackend::PresentImage by the realtime renderer of the run.
+  - date resolved: **2026-12-15 08:49**, date raised: 2026-12-14
 - **1.14.436** <span class="textred">`BUG`</span> `raised by: Claude-JG` `resolved by: Claude-JG` The Linux and macOS builds lost the GLFW, OpenGL and X11 link libraries since the modern renderer switch of RG28.1 (#4209)
   - description: setup.py: the checks of the modern renderer switch (RG28.1, \#4187) were inserted between the USEGLFW block and its 'if isMacOS' block of unixGLFWlibs, which fell into the body of the raise of the minimal check - dead code, so unixGLFWlibs stayed empty: a Linux module built since 2026-12-14 has neither libglfw, libGL nor libX11 in NEEDED and fails at import with an undefined symbol (RTLD\_NOW); found by the Linux test of revision1.15 step RG28.8 in WSL. The manylinux wheels of 1.14.31 are fine. Fix: the block back into the USEGLFW body.
   - **notes:** setup.py links the Linux and macOS modules against GLFW, OpenGL and X11 again; the modern renderer switch of RG28.1 had moved that block into dead code, so a module built from source since 2026-12-14 failed at import with an undefined GL symbol (the manylinux wheels on PyPI are not affected)

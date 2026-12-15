@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.436.dev1
+- Exudyn version = 1.14.437.dev1
 - last change = 2026-12-15
-- Number of issues = 4210
-- Number of resolved issues = 4189 (436 in current version)
+- Number of issues = 4212
+- Number of resolved issues = 4190 (437 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,14 +12610,17 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `raised by: Claude-JG` Modern renderer: the image tests on CI with WARP (#4211)
+  - description: The image tests of the renderer (python/testing/test\_rendererImages.py, test\_modernRenderer.py, test\_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.
+  - date raised: 2026-12-15
+- `EXTENSION` `raised by: Claude-JG` Modern renderer: the lines of the scene as quads of their width on Direct3D 11 (#4210)
+  - description: The Direct3D 11 backend of the modern renderer draws the lines of the scene (openGL.lineWidth, the sensor traces with sensors.traces.lineWidth, the line text with openGL.advanced.textLineWidth) 1 pixel wide: Direct3D has no line width, and sokol\_gfx sets none. The OpenGL backend sets glLineWidth before the pass (ModernPlatform::SetLineWidth). The step: a line of the scene drawn as a quad of its width in pixels, expanded in the vertex shader from the two ends and the width (one pipeline for all backends; also the anti-aliased lines of constant width of the design note, section 8), so that the widths of the settings apply on Direct3D 11 and Metal as well. Found in revision1.15 step RG28.9.
+  - date raised: 2026-12-15
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M10: the legacy renderer removed, cleanup review (#4197)
   - description: The legacy OpenGL 1.x code and EXUDYN\_MODERN\_RENDERER removed at the time decided in RG28.8, exudyn.special.renderer.useModern deprecated, the cleanup review of the group. docs/dev/design/modernRenderer.md sections 2, 7. Plan step revision1.15 step RG28.11.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Modern renderer M9: the Metal backend on macOS (#4196)
   - description: The Objective-C glue with a CAMetalLayer per window, the shaders of sokol-shdc. docs/dev/design/modernRenderer.md sections 1, 5. Plan step revision1.15 step RG28.10.
-  - date raised: 2026-12-14
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Modern renderer M8: the Direct3D 11 backend on Windows (#4195)
-  - description: sokol-shdc as a stage of tools/generators, a swapchain per window, WARP without a GPU, the default on Windows, image tests on CI; the GL window path kept while the legacy renderer is the fallback. docs/dev/design/modernRenderer.md sections 1, 2, 5. Plan step revision1.15 step RG28.9.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.

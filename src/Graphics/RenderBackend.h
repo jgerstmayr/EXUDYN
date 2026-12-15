@@ -43,11 +43,16 @@ public:
 	//! (0: none) and the depth of its nearest fragment in [0, 1]; a backend without selection finds nothing
 	virtual void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth) { itemID = 0; zDepth = 0.f; }
 	//! the frame of a view into an offscreen target of width x height, independent of the window, for an image; the
-	//! pixel overlays drawn by DrawOverlay until EndImage go into the target; false if the backend draws no images
-	//! of its own: the image is then read from the window
-	virtual bool BeginImage(Index viewID, int width, int height) { return false; }
+	//! pixel overlays drawn by DrawOverlay until EndImage go into the target; presentedImage: the last image of
+	//! PresentImage instead of the frame (a raytraced view); false if the backend draws no images of its own: the
+	//! image is then read from the window
+	virtual bool BeginImage(Index viewID, int width, int height, bool presentedImage = false) { return false; }
 	//! the pixels of the target of BeginImage: RGB, the rows from the bottom as glReadPixels gives them
 	virtual bool EndImage(ResizableArray<uint8_t>& rgb) { return false; }
+	//! show an RGBA image of imageWidth x imageHeight pixels, its bottom row first, filling the frame of a view of
+	//! windowWidth x windowHeight pixels: the image of the raytracer, drawn by the realtime backend of the run into
+	//! its window; a backend that shows none leaves it out
+	virtual void PresentImage(Index viewID, const ResizableArray<unsigned char>& pixelsRGBA, Index imageWidth, Index imageHeight, int windowWidth, int windowHeight) {}
 };
 
 #endif

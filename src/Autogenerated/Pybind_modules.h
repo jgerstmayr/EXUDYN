@@ -1726,7 +1726,7 @@
         .def_property("lightModelTwoSide", &VSettingsOpenGL::PyGetLightModelTwoSide, &VSettingsOpenGL::PySetLightModelTwoSide)
         .def_property("lightPositionsInCameraFrame", &VSettingsOpenGL::PyGetLightPositionsInCameraFrame, &VSettingsOpenGL::PySetLightPositionsInCameraFrame)
         .def_property("lineSmooth", &VSettingsOpenGL::PyGetLineSmooth, &VSettingsOpenGL::PySetLineSmooth)
-        .def_property("lineWidth", EPyUtils::MemberGetter(&VSettingsOpenGL::lineWidth), EPyUtils::MemberSetter(&VSettingsOpenGL::lineWidth, EPyUtils::RangeCheck::nonNegative, "VSettingsOpenGL.lineWidth"), "width of lines used for representation of lines, circles, points, etc.")
+        .def_property("lineWidth", EPyUtils::MemberGetter(&VSettingsOpenGL::lineWidth), EPyUtils::MemberSetter(&VSettingsOpenGL::lineWidth, EPyUtils::RangeCheck::nonNegative, "VSettingsOpenGL.lineWidth"), "width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide")
         .def_property("materialAmbientAndDiffuse", &VSettingsOpenGL::PyGetMaterialAmbientAndDiffuse, &VSettingsOpenGL::PySetMaterialAmbientAndDiffuse)
         .def_property("materialShininess", EPyUtils::MemberGetter(&VSettingsOpenGL::materialShininess), EPyUtils::MemberSetter(&VSettingsOpenGL::materialShininess, "VSettingsOpenGL.materialShininess"), "shininess of material")
         .def_property("materialSpecular", EPyUtils::MemberGetter(&VSettingsOpenGL::materialSpecular), EPyUtils::MemberSetter(&VSettingsOpenGL::materialSpecular, "VSettingsOpenGL.materialSpecular"), "RGBA specular color of material")

@@ -326,6 +326,8 @@ compileExudynFastMath = false #additionally build exudynCPPfastmath: fast floati
 modernRenderer = true       #compile the modern renderer (sokol_gfx), the OpenGL 1.x renderer stays as
                             #its fallback; setup.py leaves it out on macOS until its Metal backend
                             #(#4187, #4194)
+modernGL = false            #the modern renderer on its OpenGL backend also on Windows, instead of
+                            #Direct3D 11, which is its backend there (#4195); Linux has OpenGL in any case
 
 [tool.setuptools]
 zip-safe = false

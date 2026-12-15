@@ -22,7 +22,11 @@
 namespace ModernGL { void SokolAssertFailed(const char* condition, const char* file, int line); } //ModernGL.h, which brings GL headers
 
 #define SOKOL_IMPL
-#define SOKOL_GLCORE
+#if defined(EXUDYN_MODERN_D3D11)
+	#define SOKOL_D3D11 //the Direct3D 11 backend (ModernD3D11.cpp): the HLSL of the generated shaders is compiled by d3dcompiler_47.dll at the first start
+#else
+	#define SOKOL_GLCORE
+#endif
 #if defined(_DEBUG) || defined(_MYDEBUG)
 	#define SOKOL_DEBUG //the validation layer and glGetError after the GL calls, in debug builds only
 #endif

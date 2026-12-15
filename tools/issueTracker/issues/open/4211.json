@@ -1,0 +1,10 @@
+{
+  "number": 4211,
+  "title": "Modern renderer: the image tests on CI with WARP",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "description": "The image tests of the renderer (python/testing/test_rendererImages.py, test_modernRenderer.py, test_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.",
+  "dateRaised": "2026-12-15",
+  "deadline": "2027-06-13"
+}

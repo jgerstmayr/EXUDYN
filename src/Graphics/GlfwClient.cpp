@@ -164,9 +164,9 @@ void RendererService::MakeContextCurrent(Index viewID)
 {
 	GLFWwindow* window = renderViews.GetWindow(viewID);
 #ifdef EXUDYN_MODERN_RENDERER
-	if (modernRendererActive && viewID != mainViewID && ModernGL::SharedContextAvailable()) //the window was created to be drawn with the main context, or not at all
+	if (modernRendererActive || modernWindowsWithoutAPI) //the platform of the modern renderer: its device, or the one context of the main window
 	{
-		ModernGL::MakeContextCurrent(renderViews.GetWindow(mainViewID), window);
+		ModernPlatform::MakeCurrent(renderViews.GetWindow(mainViewID), window);
 		return;
 	}
 #endif
@@ -177,9 +177,9 @@ void RendererService::SwapBuffers(Index viewID)
 {
 	GLFWwindow* window = renderViews.GetWindow(viewID);
 #ifdef EXUDYN_MODERN_RENDERER
-	if (modernRendererActive && viewID != mainViewID && ModernGL::SharedContextAvailable())
+	if (modernRendererActive || modernWindowsWithoutAPI)
 	{
-		ModernGL::SwapBuffers(window);
+		ModernPlatform::Present(window);
 		return;
 	}
 #endif
@@ -188,7 +188,7 @@ void RendererService::SwapBuffers(Index viewID)
 
 RenderBackend& RendererService::OverlayBackend(Index viewID)
 {
-	if (visSettings != nullptr && GetSettingsView(viewID, *visSettings).camera.useRaytracer) { return glBackend; }
+	if (visSettings != nullptr && GetSettingsView(viewID, *visSettings).camera.useRaytracer) { return RealtimeBackend(); } //the realtime backend of the run shows the image and draws over it
 	return RealtimeBackend();
 }
 
@@ -269,7 +269,7 @@ void ViewWindow::PresentImage(const ResizableArray<unsigned char>& pixelsRGBA, I
 
 void ViewWindow::DeleteImageTexture()
 {
-	if (imageTexture != 0 && glIsTexture(imageTexture)) { glDeleteTextures(1, &imageTexture); }
+	if (imageTexture != 0 && glIsTexture(imageTexture)) { glDeleteTextures(1, &imageTexture); } //0 where the modern renderer showed the images
 	imageTexture = 0;
 	imageTextureWidth = 0;
 	imageTextureHeight = 0;
@@ -443,13 +443,14 @@ bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Inde
 
 //! start renderer
 //! called from main Python thread
-bool RendererService::StartRenderer(Index verbose, bool hidden, bool useModern)
+bool RendererService::StartRenderer(Index verbose, bool hidden, bool useModern, bool useSoftwareDevice)
 {
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//initializat and detect running renderer
 	verboseRenderer = verbose;
 	rendererTasksCount = 0;
 	modernRendererRequested = useModern && modernBackend != nullptr; //read by the render thread at the first window
+	modernSoftwareDevice = useSoftwareDevice;
 	if (useModern && modernBackend == nullptr && !rendererActive)
 	{
 		PyWarning("renderer.noModernRenderer", "exudyn.special.renderer.useModern: this build has no modern renderer (exudev build --modern-renderer); the OpenGL renderer draws");
@@ -723,23 +724,26 @@ bool RendererService::CreateViewWindow(Index viewID)
 	STDstring title = (viewID == mainViewID) ? "Exudyn OpenGL Main View 0" : STDstring("Exudyn View ") + EXUstd::ToString(viewID);
 
 	GLFWwindow* parentWindow = (viewID == mainViewID) ? NULL : renderViews.GetWindow(mainViewID);
-	//the modern renderer draws the views 1-3 with the context of the main window (ModernGL), where the platform
-	//allows it: their windows get no context of their own on Windows, an unused one on X11 (for its visual)
+	//the modern renderer draws every window through its platform (ModernPlatform): with Direct3D 11 the windows have
+	//no API of their own and get a swapchain each; with OpenGL the views 1-3 are drawn with the context of the main
+	//window, where the platform allows it - their windows get no context of their own on Windows, an unused one on
+	//X11 (for its visual)
 	bool withoutContext = false;
 #ifdef EXUDYN_MODERN_RENDERER
 	const bool withMainContext = modernRendererActive && viewID != mainViewID && ModernGL::SharedContextAvailable();
-	withoutContext = withMainContext && ModernGL::ViewWindowWithoutContext();
+	const bool attachToPlatform = modernWindowsWithoutAPI || withMainContext;
+	withoutContext = modernWindowsWithoutAPI || (withMainContext && ModernGL::ViewWindowWithoutContext());
 	glfwWindowHint(GLFW_CLIENT_API, withoutContext ? GLFW_NO_API : GLFW_OPENGL_API);
 #endif
 	GLFWwindow* window = glfwCreateWindow(sizex, sizey, title.c_str(), NULL, withoutContext ? NULL : parentWindow); //GLFW refuses a share for a window without context
 #ifdef EXUDYN_MODERN_RENDERER
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_OPENGL_API);
-	if (window != nullptr && withMainContext)
+	if (window != nullptr && attachToPlatform)
 	{
 		STDstring error;
-		if (!ModernGL::AttachWindowToContext(renderViews.GetWindow(mainViewID), window, error))
+		if (!ModernPlatform::AttachWindow(viewID == mainViewID ? window : renderViews.GetWindow(mainViewID), window, error))
 		{
-			PrintDelayed("WARNING: the window of view " + EXUstd::ToString(viewID) + " cannot be drawn with the context of the main window: " + error);
+			PrintDelayed("WARNING: the window of view " + EXUstd::ToString(viewID) + " cannot be drawn by the modern renderer: " + error);
 			glfwDestroyWindow(window);
 			window = nullptr;
 		}
@@ -823,18 +827,21 @@ bool RendererService::CreateViewWindow(Index viewID)
 	//Needed here (otherwise no overlay text ...):
 	MakeContextCurrent(viewID); //seems to be required to activate content upon window creation ...?
 	if (verboseRenderer) { PrintDelayed("glfwMakeContextCurrent(...) successful"); }
-	if (multiSamples != 0)
+	if (!modernWindowsWithoutAPI) //the GL state of a window with a context; a window of the Direct3D 11 backend has none
 	{
-		glEnable(GL_MULTISAMPLE); //usually activated by default, but better to have it anyway; needs the context of the window
-		if (verboseRenderer) { PrintDelayed("enable GL_MULTISAMPLE"); }
-	}
+		if (multiSamples != 0)
+		{
+			glEnable(GL_MULTISAMPLE); //usually activated by default, but better to have it anyway; needs the context of the window
+			if (verboseRenderer) { PrintDelayed("enable GL_MULTISAMPLE"); }
+		}
 
-	//+++++++++++++++++
-	//initialization of important global OpenGL parameters once every view:
-	glClearDepth(1.0f); //depth cleared to far plane
-	glEnable(GL_DEPTH_TEST); //enables depth, which is default to draw objects behind others
-	glEnable(GL_NORMALIZE);  //for normals that are not normalized ... adjusts them to avoid strange light effects (performance issue, but not for modern GPUs)
-	//+++++++++++++++++
+		//+++++++++++++++++
+		//initialization of important global OpenGL parameters once every view:
+		glClearDepth(1.0f); //depth cleared to far plane
+		glEnable(GL_DEPTH_TEST); //enables depth, which is default to draw objects behind others
+		glEnable(GL_NORMALIZE);  //for normals that are not normalized ... adjusts them to avoid strange light effects (performance issue, but not for modern GPUs)
+		//+++++++++++++++++
+	}
 
 	//+++++++++++++++++++++++++++++++++
 	//joystick
@@ -938,38 +945,54 @@ void RendererService::InitCreateWindow()
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 		//special behavior for main view:
-		modernRendererActive = false; //decided below with the context of the main window
+		modernRendererActive = false; //decided below, with the device or the context of the main window
+		modernWindowsWithoutAPI = false;
+#ifdef EXUDYN_MODERN_RENDERER
+		//a backend with a device of its own (Direct3D 11) is set up before the first window, which is then created
+		//without an API; if it fails, the legacy renderer draws in GL windows, with a warning (design note, section 9)
+		STDstring platformInfo, platformError;
+		if (modernRendererRequested && ModernPlatform::WindowsWithoutAPI())
+		{
+			if (ModernPlatform::Initialize(nullptr, modernSoftwareDevice, (int)visSettings->openGL.multiSampling, platformInfo, platformError)) { modernWindowsWithoutAPI = true; }
+			else
+			{
+				PrintDelayed(STDstring("WARNING: the modern renderer could not set up ") + ModernPlatform::BackendName() + ": " + platformError + "; the OpenGL renderer draws");
+				modernRendererRequested = false;
+			}
+		}
+#endif
 		if (!CreateViewWindow(viewID))
 		{
 			platform.error = 2; //StartRenderer raises the error in the Python thread, in both modes (#4184)
+#ifdef EXUDYN_MODERN_RENDERER
+			ModernPlatform::Shutdown();
+#endif
 			platform.Terminate();
 			return;
 		}
 		GLFWwindow* window = renderViews.GetWindow(viewID, false);
 
 		Real timeFont = EXUstd::GetTimeInSeconds();
-		glBackend.Initialize(viewID); //the fonts and the display lists, in the context the views share
+		if (modernWindowsWithoutAPI) { glBackend.InitializeWithoutContext(); } //the bitmap font and the icons for the modern renderer; no GL context exists
+		else { glBackend.Initialize(viewID); } //the fonts and the display lists, in the context the views share
 		timeFont = EXUstd::GetTimeInSeconds() - timeFont;
 		if (verboseRenderer) { PrintDelayed("LegacyGLBackend::Initialize successful (took "+EXUstd::ToString(std::round(timeFont*1000.)/1000.)+" seconds)"); }
 
 #ifdef EXUDYN_MODERN_RENDERER
-		//the modern renderer needs GL 4.1 in a compatibility context (the legacy drawing stays beside it); else the
-		//legacy renderer draws, with a warning (design note, section 9)
+		//the GL backend needs GL 4.1 in a compatibility context (the legacy drawing stays beside it), checked with
+		//the context of the main window; else the legacy renderer draws, with a warning
 		if (modernRendererRequested)
 		{
-			const bool loaded = ModernGL::Load();
-			ModernGL::ContextInfo info = ModernGL::Info();
-			const bool sufficient = loaded && !info.core && (info.major > 4 || (info.major == 4 && info.minor >= 1));
+			const bool sufficient = modernWindowsWithoutAPI || ModernPlatform::Initialize(window, modernSoftwareDevice, (int)visSettings->openGL.multiSampling, platformInfo, platformError);
 			if (sufficient)
 			{
 				modernBackend->Initialize(viewID);
 				modernRendererActive = true;
-				if (verboseRenderer) { PrintDelayed("modern renderer active: " + info.version + " / " + info.renderer); }
+				if (verboseRenderer) { PrintDelayed(STDstring("modern renderer active (") + ModernPlatform::BackendName() + "): " + platformInfo); }
 			}
 			else
 			{
-				PrintDelayed("WARNING: the modern renderer needs OpenGL 4.1 in a compatibility context, this context is '" + info.version
-					+ (info.core ? "' (core profile)" : "'") + "; the OpenGL renderer draws");
+				PrintDelayed("WARNING: " + platformError + "; the OpenGL renderer draws");
 			}
 		}
 #endif
@@ -1078,7 +1101,9 @@ void RendererService::DoRendererTasks(bool graphicsUpdateAndRender)
 		if (renderViews.IsValidWindow(viewID) && glfwWindowShouldClose(renderViews.GetWindow(viewID)))
 		{
 			RecordWindowGeometry(viewID); //before it is gone, see above
-			if (modernRendererActive) { MakeContextCurrent(mainViewID); } //the one context leaves the window before it goes
+#ifdef EXUDYN_MODERN_RENDERER
+			if (modernRendererActive) { MakeContextCurrent(mainViewID); ModernPlatform::DetachWindow(renderViews.GetWindow(viewID)); } //the one context leaves the window before it goes, its swapchain is released
+#endif
 			glfwDestroyWindow(renderViews.GetWindow(viewID)); //should be called from main thread, but also works this way!
 			renderViews.SetWindow(viewID, nullptr);
 			renderViews.State(viewID)->windowOpen = false;
@@ -1184,8 +1209,8 @@ void RendererService::FinishRunLoop()
 		GLFWwindow* mainWindow = renderViews.GetWindow(mainViewID, false);
 		if (mainWindow != nullptr)
 		{
-			glfwMakeContextCurrent(mainWindow);
-			glBackend.Shutdown();
+			MakeContextCurrent(mainViewID);
+			if (!modernWindowsWithoutAPI) { glBackend.Shutdown(); } //no GL names were made without a context
 			if (modernRendererActive) { modernBackend->Shutdown(); }
 			for (Index viewID = 0; viewID < renderViews.NumberOfViews(); viewID++) { renderViews.View(viewID).DeleteImageTexture(); }
 		}
@@ -1195,17 +1220,27 @@ void RendererService::FinishRunLoop()
 			if (renderViews.IsValidWindow(viewID))
 			{
 				RecordWindowGeometry(viewID); //before it is gone, see above
+#ifdef EXUDYN_MODERN_RENDERER
+				ModernPlatform::DetachWindow(renderViews.GetWindow(viewID));
+#endif
 				glfwDestroyWindow(renderViews.GetWindow(viewID)); //should be called from main thread, but also works this way!
 				renderViews.SetWindow(viewID, nullptr);
 			}
 		}
 		RecordWindowGeometry(mainViewID);
+#ifdef EXUDYN_MODERN_RENDERER
+		ModernPlatform::DetachWindow(renderViews.GetWindow(mainViewID));
+#endif
 		glfwDestroyWindow(renderViews.GetWindow(mainViewID)); //HAS TO BE CALLED FROM GLFWClient THREAD
 		renderViews.SetWindow(mainViewID, nullptr);
 	}
+#ifdef EXUDYN_MODERN_RENDERER
+	ModernPlatform::Shutdown(); //the device, after its windows
+#endif
 	rendererActive = false; //for new startup of renderer
 	stopRenderer = false;	//if stopped by user
 	modernRendererActive = false;
+	modernWindowsWithoutAPI = false;
 	platform.Terminate();
 
 	glBackend.sceneTextures.clear(); //uploaded again by the next renderer, also where no context was left to delete them in
@@ -1268,7 +1303,7 @@ void RendererService::Render(GLFWwindow* window)
 	//+++++++++++++++++
 	//activate openGL context
 	MakeContextCurrent(viewID);
-	glBackend.UpdateSceneTextures(); //the contexts of the views share their textures
+	if (!modernRendererActive) { glBackend.UpdateSceneTextures(); } //the contexts of the views share their textures; the modern renderer uploads its own
 
 	int width, height;
 
@@ -1432,22 +1467,24 @@ void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 	const Index nrChannels = 3;
 
 	//the pixels, RGB with the rows from the bottom: the modern renderer draws them into an offscreen target of
-	//exportImages.imageSize (the size of the window if 0) with the overlays of the images, else the window is read
+	//exportImages.imageSize (the size of the window if 0) with the overlays of the images, a raytraced view as its
+	//image fills the window (the window may have no GL context to read); else the window is read
 	ResizableArray<uint8_t> pixelBuffer;
 	bool offscreen = false;
-	if (modernRendererActive && !GetSettingsView(viewID, *visSettings).camera.useRaytracer)
+	if (modernRendererActive)
 	{
+		const bool raytraced = GetSettingsView(viewID, *visSettings).camera.useRaytracer;
 		const Index2& size = visSettings->exportImages.imageSize;
-		const Index width = size[0] > 0 ? size[0] : windowWidth;
-		const Index height = size[1] > 0 ? size[1] : windowHeight;
-		if (RealtimeBackend().BeginImage(viewID, (int)width, (int)height))
+		const Index width = size[0] > 0 && !raytraced ? size[0] : windowWidth;
+		const Index height = size[1] > 0 && !raytraced ? size[1] : windowHeight;
+		if (RealtimeBackend().BeginImage(viewID, (int)width, (int)height, raytraced))
 		{
 			GLFWwindow* window = renderViews.GetWindow(viewID);
 			windowWidth = width;
 			windowHeight = height;
 			if (visSettings->interactive.controls.showInImages)
 			{
-				RenderScopes(viewID, (int)width, (int)height);
+				if (!raytraced) { RenderScopes(viewID, (int)width, (int)height); } //the raytracer draws them into its image
 				DrawControls(window, viewID, (int)width, (int)height);
 			}
 			if (visSettings->general.iconBar.showInImages) { DrawIconBar(window, viewID, (int)width, (int)height); }

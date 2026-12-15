@@ -55,7 +55,7 @@ using namespace pybind11::literals; //brings in the '_a' literals; e.g. for shor
 #include "Main/SystemContainer.h"
 #include "Main/MainSystemContainer.h"
 #include "Graphics/IconBar.h"
-#include "Graphics/ModernGL.h" //ModernGL::SelfTest, only with EXUDYN_MODERN_RENDERER
+#include "Graphics/ModernPlatform.h" //ModernPlatform::SelfTest and BackendName, only with EXUDYN_MODERN_RENDERER
 #include "Main/Experimental.h"
 //
 
@@ -299,7 +299,7 @@ bool PyStartOpenGLRenderer(Index verbose = true, bool deprecationWarning = false
 	py::exec(str.c_str(), scope);
 
 #endif
-	return rendererService.StartRenderer(verbose, pySpecial.userInterface.hiddenRenderWindow, pySpecial.renderer.useModern);
+	return rendererService.StartRenderer(verbose, pySpecial.userInterface.hiddenRenderWindow, pySpecial.renderer.useModern, pySpecial.renderer.useSoftwareDevice);
 #else
 	PyWarning("renderer.noGraphicsModule", "SC.renderer.Start(): has no effect as GLFW_GRAPHICS is deactivated in your exudyn module (needs recompile or another version)");
 	return false;
@@ -946,6 +946,14 @@ void Init_Pybind_manual_classes(py::module& m) {
 			})
 		.def_property_readonly("hasModernRenderer", [](const PySpecialRenderer&) { return EXUstd::compiledWithModernRenderer; })
 		.def_readwrite("useModern", &PySpecialRenderer::useModern)
+		.def_readwrite("useSoftwareDevice", &PySpecialRenderer::useSoftwareDevice)
+		.def_property_readonly("modernBackend", [](const PySpecialRenderer&) -> STDstring {
+#ifdef EXUDYN_MODERN_RENDERER
+			return ModernPlatform::BackendName();
+#else
+			return "";
+#endif
+			})
 		.def_property_readonly("numberOfModernMeshes", [](const PySpecialRenderer&) -> Index {
 #ifdef USE_GLFW_GRAPHICS
 			return rendererService.NumberOfModernMeshes();
@@ -953,11 +961,11 @@ void Init_Pybind_manual_classes(py::module& m) {
 			return 0;
 #endif
 			})
-		.def("ModernRendererSelfTest", [](const PySpecialRenderer&) {
+		.def("ModernRendererSelfTest", [](const PySpecialRenderer& special) {
 #ifdef EXUDYN_MODERN_RENDERER
 			if (PyIsRendererActive(false)) { PyError("ModernRendererSelfTest: the renderer must not run"); }
 			py::dict result;
-			for (const auto& item : ModernGL::SelfTest()) { result[py::str(item.first)] = py::str(item.second); }
+			for (const auto& item : ModernPlatform::SelfTest(special.useSoftwareDevice)) { result[py::str(item.first)] = py::str(item.second); }
 			return result;
 #else
 			PyError("ModernRendererSelfTest: this build has no modern renderer (exudev build --modern-renderer)");

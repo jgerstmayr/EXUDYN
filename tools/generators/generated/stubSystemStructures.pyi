@@ -1373,7 +1373,7 @@ class VSettingsOpenGL:
     lightModelAmbient: Tuple[float,float,float,float]
     """global ambient light (needed for faces that are close to orthogonal to light or faces in shadow region); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_AMBIENT,[r,g,b,a]); also used by raytracer."""
     lineWidth: float
-    """width of lines used for representation of lines, circles, points, etc."""
+    """width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide."""
     materialShininess: float
     """shininess of material."""
     materialSpecular: Tuple[float,float,float,float]

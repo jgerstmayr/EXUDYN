@@ -1,7 +1,8 @@
 /** ***********************************************************************************************
 * @brief        The GL side of the modern renderer: the entry points, the context info, the hand-over sequence
 *               between the legacy drawing and a sokol_gfx pass, the one context for all views (WGL on Windows,
-*               GLX on X11), the hooks of sokol_gfx; declared in ModernGL.h. Compiled only with
+*               GLX on X11), the hooks of sokol_gfx (ModernGL.h); and the ModernPlatform functions of the GL
+*               backend (ModernPlatform.h), compiled without EXUDYN_MODERN_D3D11. Compiled only with
 *               EXUDYN_MODERN_RENDERER
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
@@ -262,5 +263,151 @@ namespace ModernGL
 		return s;
 	}
 }
+
+//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//the platform functions of the GL backend: the context of the main window, shared by all views
+#ifndef EXUDYN_MODERN_D3D11
+#include "Graphics/ModernPlatform.h"
+
+//the GL enums of the read-back (GL 3.0), where the GL header of the platform lacks them
+#ifndef GL_READ_FRAMEBUFFER
+#define GL_READ_FRAMEBUFFER 0x8CA8
+#endif
+#ifndef GL_COLOR_ATTACHMENT0
+#define GL_COLOR_ATTACHMENT0 0x8CE0
+#endif
+#ifndef GL_RGBA_INTEGER
+#define GL_RGBA_INTEGER 0x8D99
+#endif
+
+namespace ModernPlatform
+{
+	namespace
+	{
+		int sampleCount = 1;
+
+		//! the pixels of an image read through a framebuffer object of the context (sokol has no read-back)
+		void ReadPixels(sg_image image, int x0, int y0, int nx, int ny, GLenum format, GLenum type, int packAlignment, void* pixels)
+		{
+			ModernGL::BeginSokolPass();
+			sg_gl_image_info info = sg_gl_query_image_info(image);
+			ModernGL::Functions& gl = ModernGL::GL();
+			GLuint framebuffer = 0;
+			gl.GenFramebuffers(1, &framebuffer);
+			gl.BindFramebuffer(GL_READ_FRAMEBUFFER, framebuffer);
+			gl.FramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, info.tex[info.active_slot], 0);
+			glPixelStorei(GL_PACK_ALIGNMENT, packAlignment);
+			glReadPixels(x0, y0, nx, ny, format, type, pixels);
+			glPixelStorei(GL_PACK_ALIGNMENT, 4);
+			gl.BindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+			gl.DeleteFramebuffers(1, &framebuffer);
+			ModernGL::EndSokolPass();
+			ModernGL::DrainErrors();
+		}
+	}
+
+	const char* BackendName() { return "opengl"; }
+	bool WindowsWithoutAPI() { return false; }
+
+	bool Initialize(GLFWwindow*, bool, int, STDstring& info, STDstring& error)
+	{
+		const bool loaded = ModernGL::Load();
+		ModernGL::ContextInfo context = ModernGL::Info();
+		info = context.version + " / " + context.renderer;
+		const bool sufficient = loaded && !context.core && (context.major > 4 || (context.major == 4 && context.minor >= 1));
+		if (!sufficient)
+		{
+			error = "the modern renderer needs OpenGL 4.1 in a compatibility context, this context is '" + context.version + (context.core ? "' (core profile)" : "'");
+			return false;
+		}
+		sampleCount = context.samples > 1 ? context.samples : 1;
+		return true;
+	}
+
+	void Shutdown() {}
+
+	sg_environment Environment()
+	{
+		sg_environment environment{};
+		environment.defaults.color_format = SG_PIXELFORMAT_RGBA8;
+		environment.defaults.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
+		environment.defaults.sample_count = sampleCount;
+		return environment;
+	}
+
+	int SampleCount() { return sampleCount; }
+	bool SoftwareDevice() { return false; }
+	bool OriginTopLeft() { return false; }
+
+	bool AttachWindow(GLFWwindow* mainWindow, GLFWwindow* window, STDstring& error)
+	{
+		if (window == mainWindow || !ModernGL::SharedContextAvailable()) { return true; } //the main window, or a view with a shared context of its own (macOS)
+		return ModernGL::AttachWindowToContext(mainWindow, window, error);
+	}
+
+	void DetachWindow(GLFWwindow*) {}
+
+	void MakeCurrent(GLFWwindow* mainWindow, GLFWwindow* window)
+	{
+		if (window == mainWindow || !ModernGL::SharedContextAvailable()) { glfwMakeContextCurrent(window); }
+		else { ModernGL::MakeContextCurrent(mainWindow, window); }
+	}
+
+	sg_swapchain Swapchain(int width, int height, int samples)
+	{
+		sg_swapchain swapchain{};
+		swapchain.width = width;
+		swapchain.height = height;
+		swapchain.sample_count = samples;
+		swapchain.color_format = SG_PIXELFORMAT_RGBA8;
+		swapchain.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
+		swapchain.gl.framebuffer = 0;
+		return swapchain;
+	}
+
+	void Present(GLFWwindow* window)
+	{
+		if (glfwGetWindowAttrib(window, GLFW_CLIENT_API) == GLFW_NO_API) { ModernGL::SwapBuffers(window); } //glfwSwapBuffers refuses a window without context
+		else { glfwSwapBuffers(window); }
+	}
+
+	void BeginPasses() { ModernGL::BeginSokolPass(); }
+	void EndPasses() { ModernGL::EndSokolPass(); }
+
+	void PrepareFrameState(bool smoothLines)
+	{
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL); //the legacy state the pass needs (ModernGL.h)
+		glDisable(GL_ALPHA_TEST);
+		glDisable(GL_COLOR_LOGIC_OP);
+		SetLineSmooth(smoothLines);
+	}
+
+	void RestoreFrameState()
+	{
+		glEnable(GL_DEPTH_TEST);
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		glDepthMask(GL_TRUE);
+		glFrontFace(GL_CCW);
+	}
+
+	void SetLineWidth(float width) { glLineWidth(width > 1.f ? width : 1.f); }
+	void SetLineSmooth(bool smooth) { if (smooth) { glEnable(GL_LINE_SMOOTH); } else { glDisable(GL_LINE_SMOOTH); } }
+
+	bool ReadImageRGB(sg_image image, int width, int height, uint8_t* rgb)
+	{
+		ReadPixels(image, 0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, 1, rgb);
+		return true;
+	}
+
+	bool ReadImageUInt(sg_image image, int, int x0, int y0, int nx, int ny, unsigned int* pixels)
+	{
+		ReadPixels(image, x0, y0, nx, ny, GL_RGBA_INTEGER, GL_UNSIGNED_INT, 4, pixels);
+		return true;
+	}
+
+	std::vector<std::pair<STDstring, STDstring>> SelfTest(bool) { return ModernGL::SelfTest(); } //no software device on OpenGL
+}
+#endif //!EXUDYN_MODERN_D3D11
 
 #endif //EXUDYN_MODERN_RENDERER

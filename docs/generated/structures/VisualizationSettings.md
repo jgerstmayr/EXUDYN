@@ -888,7 +888,7 @@ VSettingsOpenGL has the following items:
 | `faceEdgesColor` | Float4 | [0.2,0.2,0.2,1.] | global RGBA color for face edges |
 | `faceTransparencyGlobal` | UFloat | 0.4 | in case that facesTransparent=True this represents the max alpha-transparency |
 | `lightModelAmbient` | Float4 | [0.4,0.4,0.4,1.] | global ambient light (needed for faces that are close to orthogonal to light or faces in shadow region); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_AMBIENT,[r,g,b,a]); also used by raytracer |
-| `lineWidth` | UFloat | 1. | width of lines used for representation of lines, circles, points, etc. |
+| `lineWidth` | UFloat | 1. | width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide |
 | `materialShininess` | float | 32. | shininess of material |
 | `materialSpecular` | Float4 | [0.6,0.6,0.6,1.] | RGBA specular color of material |
 | `multiSampling` | PInt | 1 | NOTE: this parameter must be set before starting renderer; later changes are not affecting visualization; multi sampling turned off (<=1) or turned on to given values (2, 3, 4, 8 or 16); increases the graphics buffers and might crash due to graphics card memory limitations; only works if supported by hardware; if it does not work, try to change 3D graphics hardware settings! |

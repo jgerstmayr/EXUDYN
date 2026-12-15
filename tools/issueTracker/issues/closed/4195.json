@@ -1,0 +1,15 @@
+{
+  "number": 4195,
+  "title": "Modern renderer M8: the Direct3D 11 backend on Windows",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "sokol-shdc as a stage of tools/generators, a swapchain per window, WARP without a GPU, the default on Windows, image tests on CI; the GL window path kept while the legacy renderer is the fallback. docs/dev/design/modernRenderer.md sections 1, 2, 5. Plan step revision1.15 step RG28.9.",
+  "dateRaised": "2026-12-14",
+  "deadline": "2027-06-12",
+  "dateResolved": "2026-12-15 08:49",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The modern renderer draws with Direct3D 11 on Windows: the default build on Windows draws through Direct3D 11 on the GPU, or on WARP (the software rasterizer of Windows) where there is no GPU or exudyn.special.renderer.useSoftwareDevice is True; exudyn.special.renderer.modernBackend tells the backend ('d3d11', 'gl'). The OpenGL 1.x renderer stays the fallback (useModern = False, or no device). Direct3D 11 draws the lines of the scene 1 pixel wide (#4210). exudev build --modern-gl builds the OpenGL backend on Windows; the shaders are compiled from src/Graphics/shaders/modern.glsl by sokol-shdc, a development tool the build does not need (the stage shaderEmitter.py of the generators). The image of a raytraced view in a window is shown through RenderBackend::PresentImage by the realtime renderer of the run.",
+  "resolvedInVersion": "1.14.437"
+}

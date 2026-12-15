@@ -17,7 +17,7 @@
 
 #include "Graphics/ModernGL.h"
 
-#ifdef EXUDYN_MODERN_RENDERER
+#if defined(EXUDYN_MODERN_RENDERER) && !defined(EXUDYN_MODERN_D3D11) //the self-test of the D3D11 backend is ModernD3D11.cpp
 
 #include "Utilities/BasicFunctions.h" //EXUstd::ToString
 #include "sokol_gfx.h"

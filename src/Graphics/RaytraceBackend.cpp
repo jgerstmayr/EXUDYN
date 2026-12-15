@@ -29,7 +29,7 @@ void RaytraceBackend::RenderView(Index viewID, int width, int height)
 
 	Index imageWidth, imageHeight;
 	const ResizableArray<unsigned char>* image = raytracer->LastImage(imageWidth, imageHeight);
-	if (image != nullptr) { service.renderViews.View(viewID).PresentImage(*image, imageWidth, imageHeight, width, height); }
+	if (image != nullptr) { service.RealtimeBackend().PresentImage(viewID, *image, imageWidth, imageHeight, width, height); } //drawn by the backend of the run: the window may have no GL context
 }
 
 #endif //USE_GLFW_GRAPHICS

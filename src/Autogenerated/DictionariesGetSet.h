@@ -5947,7 +5947,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGL& data) {
     d["value"] = data.lineWidth;
     d["type"] = "UFloat";
     d["size"] = std::vector<int>{1};
-    d["description"] = "width of lines used for representation of lines, circles, points, etc.";
+    d["description"] = "width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide";
     structureDict["lineWidth"] = d;
 
     d = py::dict(); //reset local dict

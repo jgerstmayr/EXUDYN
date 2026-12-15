@@ -74,6 +74,7 @@ config['useAVX2'] = True              #ONLY inside exudynCPPfast; the default mo
 config['useAVX512'] = False           #requires useAVX2; exists to be measured, not to be shipped (#2466)
 config['compileExudynFastMath'] = False #exudynCPPfastmath: fast plus fast floating point; results differ (#3845)
 config['modernRenderer'] = True       #the modern renderer (sokol_gfx), the OpenGL 1.x renderer as its fallback; not on macOS (below)
+config['modernGL'] = False            #the modern renderer on its OpenGL backend also on Windows, instead of Direct3D 11 (below)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def LoadTomlBytes(fileName):
@@ -124,6 +125,7 @@ configEnvironmentNames = {
     'useAVX512':         'EXUDYN_USE_AVX512',
     'compileExudynFastMath': 'EXUDYN_COMPILE_EXUDYN_FASTMATH',
     'modernRenderer':    'EXUDYN_MODERN_RENDERER',
+    'modernGL':          'EXUDYN_MODERN_GL',
     }
 
 for key, environmentName in configEnvironmentNames.items():
@@ -195,6 +197,7 @@ configCommandLineFlags = [
     ('--avx512',   '--no-avx512',   'useAVX512',         'AVX-512 in the fast module'),
     ('--fastmath', '--no-fastmath', 'compileExudynFastMath', 'exudynCPPfastmath variant'),
     ('--modern-renderer', '--no-modern-renderer', 'modernRenderer', 'the modern renderer (sokol_gfx) next to the legacy one'),
+    ('--modern-gl', '--no-modern-gl', 'modernGL', 'the modern renderer on OpenGL instead of Direct3D 11 (Windows)'),
     ]
 
 for flagTrue, flagFalse, key, message in configCommandLineFlags:
@@ -673,6 +676,12 @@ class BuildExt(_build_ext):
         print('***************************\nadd flag EXUDYN_MODERN_RENDERER\n***************************\n')
         c_opts['msvc'] += ['/D', 'EXUDYN_MODERN_RENDERER']
         c_opts['unix'] += ['-DEXUDYN_MODERN_RENDERER']
+        #the backend of the modern renderer on Windows: Direct3D 11 (#4195; WARP draws without a GPU), unless
+        #  exudev build --modern-gl, EXUDYN_MODERN_GL=1 or [tool.exudyn] modernGL = true asks for its OpenGL backend,
+        #  which Linux has in any case
+        if isWindows and not config['modernGL']:
+            print('***************************\nadd flag EXUDYN_MODERN_D3D11\n***************************\n')
+            c_opts['msvc'] += ['/D', 'EXUDYN_MODERN_D3D11']
 	
     l_opts = {
         'msvc': [

@@ -16,10 +16,12 @@
 #           OpenGL renderer, the clipping plane is checked to cut the scene exactly; the shadow of a
 #           light (a shadow map) and the depth-sorted transparent faces are compared with the OpenGL
 #           renderer; an image of exportImages.imageSize is drawn offscreen at that size and the PNG
-#           of RedrawAndSaveImage is written at that size.
+#           of RedrawAndSaveImage is written at that size; the image of a raytraced view shown in the
+#           window is read from the window by both renderers; on Direct3D 11 the software device
+#           (exudyn.special.renderer.useSoftwareDevice, WARP) draws the scene of the GPU.
 #
 #           Skipped when the module is built without the modern renderer (exudev build
-#           --modern-renderer), where no OpenGL context can be created, and where the context is below
+#           --no-modern-renderer), where no window can be created, and where the context is below
 #           OpenGL 4.1 (the OpenGL renderer draws with a warning; the images are then equal).
 #
 # Usage:    pytest python/testing/test_modernRenderer.py
@@ -123,6 +125,9 @@ def Variants(prefix):
     vs.openGL.advanced.shadeModelSmooth = False
     images[prefix + '_flat'] = SC.renderer.RedrawAndGetImage()
     vs.openGL.advanced.shadeModelSmooth = True
+    vs.view0.camera.useRaytracer = True #the image of the raytracer shown in the window, read from the window
+    images[prefix + '_raytraced'] = SC.renderer.RedrawAndGetImage()
+    vs.view0.camera.useRaytracer = False
     #the selection at the center of the red brick in the image (row 0 at the top), then at a pixel of the background
     image = images[prefix]
     (rows, columns) = np.where((image[:, :, 0] > 150) & (image[:, :, 1] < 90) & (image[:, :, 2] < 90))
@@ -179,6 +184,15 @@ SC.renderer.Stop()
 Image('modern_restarted', True)
 SC.renderer.Stop()
 
+#the software device (WARP on Direct3D 11) draws the same scene; the self-test says which device it got
+softwareContext = ''
+if exu.special.renderer.modernBackend == 'd3d11':
+    exu.special.renderer.useSoftwareDevice = True
+    softwareContext = exu.special.renderer.ModernRendererSelfTest()['context']
+    Image('modern_software', True)
+    SC.renderer.Stop()
+    exu.special.renderer.useSoftwareDevice = False
+
 #a textured and a contour-colored scene, by both renderers
 SC.Reset()
 mbs = SC.AddSystem()
@@ -204,7 +218,7 @@ Image('modernTextured', True)
 SC.renderer.Stop()
 
 np.savez(sys.argv[1], **images, counts=np.array([counts['legacy'], counts['modern'], counts['modified'], counts['modern_restarted']]),
-         selections=np.array([selections['legacy'], selections['modern']]))
+         selections=np.array([selections['legacy'], selections['modern']]), softwareContext=np.array(softwareContext))
 print('IMAGES_WRITTEN')
 '''
 
@@ -250,6 +264,7 @@ def testModernRendererImages(tmp_path):
         pytest.skip('the modern renderer could not draw:\n' + output[-2000:])
     counts = images.pop('counts')
     selections = images.pop('selections')
+    softwareContext = str(images.pop('softwareContext'))
     assert counts[0] == 0, 'the legacy renderer holds modern meshes: ' + str(counts)
     assert counts[1] > 0 and counts[1] == counts[2] == counts[3], 'the counts of modern meshes: ' + str(counts)
 
@@ -259,11 +274,13 @@ def testModernRendererImages(tmp_path):
     #the same way
     #the same way, as are the shadow of light0 (shadow volumes against a shadow map), the depth-sorted transparent
     #faces (the spheres of the modern renderer take part in the transparency, those of the OpenGL renderer not), the
-    #line text, the normals of the faces and the flat shading
+    #line text, the normals of the faces and the flat shading; the image of the raytracer shown in the window is the
+    #same image with either renderer
     for (legacy, modern) in [('legacy', 'modern'), ('legacyTextured', 'modernTextured'), ('legacy_overlay', 'modern_overlay'),
                              ('legacy_highlight', 'modern_highlight'), ('legacy_selected', 'modern_selected'),
                              ('legacy_shadow', 'modern_shadow'), ('legacy_sorted', 'modern_sorted'),
-                             ('legacy_lineText', 'modern_lineText'), ('legacy_normals', 'modern_normals'), ('legacy_flat', 'modern_flat')]:
+                             ('legacy_lineText', 'modern_lineText'), ('legacy_normals', 'modern_normals'), ('legacy_flat', 'modern_flat'),
+                             ('legacy_raytraced', 'modern_raytraced')]:
         assert not IsBackgroundOnly(images[modern]), modern + ' shows nothing'
         assert images[legacy].shape == images[modern].shape
         fraction = FractionOfDifferingPixels(images[legacy], images[modern])
@@ -289,6 +306,11 @@ def testModernRendererImages(tmp_path):
     assert graphicsRegression.ImageDifferences('restarted', images['modern_modified'], images['modern_restarted']) == []
     #view 1 is drawn by the modern renderer: it has the same window size and shows the scene
     assert not IsBackgroundOnly(images['modern_view1']), 'view 1 shows nothing'
+    #the software device of Direct3D 11 (WARP) draws the scene of the GPU
+    if 'modern_software' in images:
+        assert 'WARP' in softwareContext, 'the self-test with useSoftwareDevice: ' + softwareContext
+        fraction = FractionOfDifferingPixels(images['modern'], images['modern_software'])
+        assert fraction < 0.08, 'the software device differs in a fraction ' + str(fraction) + ' of the pixels'
     #what changes the drawing must change the image
     for name in ['modern_noFaces', 'modern_facesTransparent', 'modern_modified', 'modern_shadow', 'modern_sorted']:
         assert graphicsRegression.ImageDifferences(name, images['modern'], images[name]) != [], \
@@ -305,7 +327,7 @@ if __name__ == '__main__': #the images as PNG files into a folder, to look at th
     (images, output) = RenderImages(os.path.join(os.path.abspath(folder), 'images.npz'))
     print(output)
     counts = (images or {}).pop('counts', None)
-    print('counts', counts)
+    print('counts', counts, 'selections', (images or {}).pop('selections', None), 'software device:', (images or {}).pop('softwareContext', None))
     for (name, image) in (images or {}).items():
         graphicsRegression.WritePNG(os.path.join(folder, name + '.png'), image)
         print(name, image.shape)
