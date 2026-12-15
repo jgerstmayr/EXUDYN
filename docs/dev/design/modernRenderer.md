@@ -17,6 +17,8 @@ were weighed are in the sources (2026-12-13):
 | section 8 | the later features, kept with priorities | parts of the group or later groups |
 | section 9 | where the renderer can fail during the transition | the safeguards are parts of M0, M1, M7 |
 | section 10 | decisions of the maintainer | - |
+| section 11 | beyond parity: the settings of the raytracer in the modern renderer, the shadows under zoom, the texts, a settings group | M11-M14 approved (2026-12-15): RG28.12-RG28.15, before M9 |
+| section 12 | the raytracer on the GPU (M15) | noted, not planned |
 | M0 | built (RG28.1, 2026-12-14): what is built is `docs/dev/internals/renderer.md` section 12; the X11 glue is compiled, not run; Wayland is untested | - |
 | M1 | built (RG28.2, 2026-12-14): `ModernBackend`, `useModern` with the fallback below GL 4.1, the views 1-3 without a context of their own; the static overlay and the pixel overlays stay legacy until M3 | - |
 | M2 | built (RG28.3, 2026-12-14): the primitive arrays, textures, contour colors, edges, `facesTransparent` as the alpha cap; lines 1 px wide through `glLineWidth` (quads come with M8); no shadows, depth sorting or normals (M5) | - |
@@ -246,13 +248,18 @@ features over time, it stays a fallback and not a second full renderer.
 questions of section 11 are to be planned: the default of `depthSorting`, the materials, the settings of the
 raytracer that the modern renderer could realize, the resolution of the shadow maps under zoom.
 
+**2026-12-15 (section 11)**: M11-M14 approved as RG28.12-RG28.15, done before M9 (Metal), since none needs a Mac.
+The materials of the modern renderer are the full list of `SC.renderer.materials`, not only the ten of the settings.
+`general.useBitmapText = False` (the line text) is removed from both renderers, the flag deprecated and ignored
+(RG28.9.3). A settings group of the modern renderer is proposed, not decided (section 11). The realtime path stays
+as planned - compatibility and speed; the raytracer may move to the GPU later (section 12, M15), noted, not planned.
+
 ---
 
 ## 11. Beyond parity: the settings the modern renderer adds, and the open questions (2026-12-15)
 
 What the legacy renderer never had and the raytracer has, and what the parity steps left as they were. Each item
-names the way to go and the step it would become; the steps are proposals until the maintainer approves them
-(CLAUDE.md rule 10) - they are listed, not added to the plan.
+names the way to go and its step; M11-M14 are approved (2026-12-15) and are RG28.12-RG28.15 of the plan.
 
 **Depth sorting on by default.** `openGL.advanced.depthSorting` is False because the sort of the legacy renderer is
 slow (display lists give way to a sorted triangle soup on the CPU). The modern renderer sorts all triangles of a
@@ -277,7 +284,7 @@ roughness, transparency, emission). Storing the materials in a channel of their 
 per vertex in `GraphicsData`, the colors plain RGBA) would change `GraphicsData`, the Python conversion and the
 raytracer for no gain in the shading; it becomes worth it only if the float encoding causes trouble - it has not
 (the index is exact in a float up to 2^24, and the raytracer has used it since 1.9). Proposal: keep the encoding,
-decode it on the CPU as the contour colors, shade the materials in the fragment shader. Step: M12 (with the
+shade the materials in the fragment shader with the full list of materials (below). Step: M12 (with the
 shading below), M.
 
 **The settings of the raytracer in the modern renderer.** The user sets the lights, materials and the look once,
@@ -313,6 +320,82 @@ view, so the edges flicker. Not fixed at once; the way to go, in two parts:
    snapped, the fragment shader picks the cascade by depth and blends at the border. A setting
    `openGL.advanced.shadowCascades` (1 today).
 
-Proposed steps, to be approved: M11 depth sorting by default in the modern renderer, the back-face color and the
-fog (S); M12 materials and physically based shading (M); M13 soft shadows PCSS (M); M14 the shadow maps fitted
-and snapped (S-M). M11-M14 would be RG28.12-RG28.15 after M9 (Metal), or before it since none needs a Mac.
+**The full list of materials.** `raytracer.material0..9` are the ten materials a user edits in the settings; the
+list the raytracer reads is `SC.renderer.materials` (`VisualizationSystemContainer::materials`, its first ten copied
+from the settings before each image, `CopyMaterialsFromVisualizationSettings`), which `Set` extends beyond ten. The
+modern renderer reads the same list, of any length: a small float texture with one row per material (base color
+and alpha, specular and shininess, emission and reflectivity, roughness and the index of refraction), made anew
+when the list changes, read by `texelFetch` in the fragment shader - a uniform block would limit the number. An
+index beyond the list takes the last material, as the raytracer does.
+
+**The texts.** The modern renderer draws the texts as the legacy renderer does, from the same bitmap font (one font
+of 64 pixels, `characterBitmap.cpp`, scaled), now as one atlas texture; the line text of `general.useBitmapText =
+False` is removed from both renderers (RG28.9.3). Alternatives without a larger library, in the order of their gain
+for the cost:
+
+1. **A signed distance field of the bitmap font**: computed once at startup from the 64-pixel glyphs (an exact
+   distance transform, about 100 lines, no dependency), sampled with a smooth step in the fragment shader - crisp
+   texts at every size and zoom, outlines and a shadow of the text as options; the same glyphs.
+2. **Mipmaps of the atlas**: the small texts without the aliasing of a minified 64-pixel font; a few lines, but
+   blurrier than 1.
+3. **stb_truetype** (one header, public domain) with an embedded open font (DejaVu Sans, about 700 kB): any size,
+   Unicode symbols (Greek letters, arrows) - the only way to new glyphs; the size of the wheel grows by the font.
+
+1 is the proposal (section 8 lists the SDF text as P3); 3 only if Unicode symbols are wanted.
+
+**A settings group of the modern renderer (proposal, maintainer's question 2026-12-15).** Decision 6 keeps the
+renderer invisible: `openGL` is the realtime renderer, whatever the backend. With the legacy renderer staying as the
+fallback (D21) and more settings to come that only the modern renderer reads, a sub-structure
+`visualizationSettings.openGL.modernRenderer` would show the user which settings the fallback ignores. The rule
+would be: a setting that the raytracer and the modern renderer share stays where it is (`raytracer.material*`,
+`raytracer.globalFog*`, `raytracer.advanced.backFaceColor`, `openGL.light*.lightRadius`); a setting that only the
+modern renderer reads goes into `openGL.modernRenderer`:
+
+| setting | today | in the group |
+|---|---|---|
+| `shadowMapResolution` | `openGL.advanced.shadowMapResolution` | moved, the old name forwarded with a deprecation |
+| `shadowCascades` | - | the cascades of section 11, 1 by default |
+| `softShadows` | - | the PCSS of M13 on or off without changing `lightRadius`, which the raytracer reads |
+| `ambientOcclusion`, `accumulation` | - | the P2 features of section 8 |
+
+M11-M14 add no setting of their own (they read the settings above and the shared ones), so the decision is not
+needed before them; it is needed with the first setting that only the modern renderer reads. Recommendation: the
+group, introduced with that setting, with decision 6 changed accordingly.
+
+**sokol-shdc and the wheels.** The shaders are compiled by the generator stage into the committed header
+`modernShaders.h`; the build of a wheel, locally and on CI, needs no shader compiler. Only a developer who changes
+`shaders/modern.glsl` needs the sokol-shdc binary (WORKFLOW.md).
+
+Steps, approved 2026-12-15: M11 the transparent faces always sorted in the modern renderer, the back-face color and
+the fog (S, RG28.12); M12 the materials of the raytracer (M, RG28.13); M13 soft shadows PCSS (M, RG28.14); M14 the
+shadow maps fitted and snapped (S-M, RG28.15); all before M9 (Metal).
+
+---
+
+## 12. The raytracer on the GPU (M15, noted 2026-12-15, not planned)
+
+The realtime renderer rasterizes: shadows, reflections and refractions are approximations there (shadow maps, the
+reflection of the background), which is right for everyday use, robotics and demos - fast and compatible down to
+OpenGL 4.1. Images and videos of the quality of the raytracer need rays; the CPU raytracer gives them, at seconds
+per image.
+
+**The hardware ray tracing** of today's graphics cards (DXR, Vulkan ray tracing, Metal ray tracing) accelerates the
+traversal of a BVH and the ray-triangle tests, and is reachable only through Direct3D 12, Vulkan or Metal 3 - another
+API generation than Direct3D 11 and OpenGL 4.1, with acceleration structures and ray-generation shaders of its own,
+not covered by sokol. It would be a fourth platform layer with heavy dependencies, without a fallback on Linux
+without Vulkan or on a Raspberry Pi. Not the way.
+
+**The way: the raytracer as a compute shader** of the modern renderer. A ray tracer needs no ray-tracing cores: the
+scenes of Exudyn have at most a few million triangles, and a compute shader that walks a BVH in a GPU buffer traces
+an image with reflections, refraction and soft shadows in tens of milliseconds on a mid-range GPU, where the CPU
+raytracer needs seconds. sokol_gfx has compute passes and storage buffers, and sokol-shdc compiles compute shaders
+in the stage of M8, so the infrastructure carries over; the scene buffers of the modern renderer feed both modes.
+
+- The images of the CPU raytracer - its materials, shadows, reflections, refraction, fog - in the window, nearly
+  interactive, with progressive accumulation while the view stands still; images and videos at any size.
+- The CPU raytracer stays the reference and the path without a GPU.
+- Requirements: Direct3D 11 (feature level 11, WARP too), OpenGL 4.3 on Linux, OpenGL ES 3.1 on the Raspberry Pi 4
+  and 5; macOS only with Metal (M9).
+- The BVH and the GPU buffers are shared with the acceleration of the future contact module (RG18), which needs the
+  same structures; the raytracer on the GPU follows that work. Possibly Windows first.
+- The user switches as today, `view*.camera.useRaytracer`, with a setting whether it runs on the GPU.

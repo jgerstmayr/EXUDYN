@@ -1,0 +1,10 @@
+{
+  "number": 4215,
+  "title": "Modern renderer: soft shadows from the radius of the lights (PCSS)",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "description": "M13 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: percentage-closer soft shadows on the shadow maps, the penumbra from openGL.light*.lightRadius and the distance between occluder and receiver, as the raytracer draws them with lightRadiusVariations > 1. Step RG28.14 of revision1.15.",
+  "dateRaised": "2026-12-15",
+  "deadline": "2027-06-13"
+}

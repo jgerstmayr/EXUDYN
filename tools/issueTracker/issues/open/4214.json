@@ -1,0 +1,10 @@
+{
+  "number": 4214,
+  "title": "Modern renderer: the materials of the raytracer shaded physically based",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "description": "M12 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: a face with a material index (alpha >= 1000) is shaded with the material of SC.renderer.materials (the full list, the first ten from raytracer.material0-9): base color, specular, shininess, reflectivity as a reflection of the background, roughness, alpha, emission. Step RG28.13 of revision1.15.",
+  "dateRaised": "2026-12-15",
+  "deadline": "2027-06-13"
+}
