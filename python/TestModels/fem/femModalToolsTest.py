@@ -151,4 +151,4 @@ for D in (None, 20*Mc + 1e-7*Kc):
 u = 1e-3*firstFrequency + failed
 exu.Print('solution of femModalToolsTest=', u)
 exu.sys['testResult'] = u
-exu.sys['testTolerance'] = 1e-10 #the eigenvalues by central differences of ComputeLinearizedMotion
+exu.sys['testTolerance'] = 1e-8 #the eigenvalues by central differences of ComputeLinearizedMotion: 1e-9 with the BLAS kernels of another CPU

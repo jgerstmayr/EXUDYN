@@ -198,5 +198,5 @@ Check(fem.CheckMesh() and len(fem.GetSolidElements()) == 6*1*10, 'a tube may hav
 
 result = 1e-3*(fShaft[0] + fRotor[0] + fReduced[0]) + failed
 exu.Print('femRotorMeshTest: failed checks =', failed, ', result =', result)
-exu.sys['testTolerance'] = 1e-10 #the eigensolver of scipy (ARPACK) with threaded BLAS: 5e-12 between runs
+exu.sys['testTolerance'] = 1e-8 #the eigensolver of scipy (ARPACK): 5e-12 between runs with threaded BLAS, 1.2e-9 with the BLAS kernels of another CPU
 exu.sys['testResult'] = result

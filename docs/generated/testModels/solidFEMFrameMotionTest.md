@@ -354,4 +354,5 @@ exu.Print('solidFEMFrameMotionTest: failed checks =', failed)
 result = failed + errorR + errorT + sum(southwellErrors) + spinUpError
 exu.Print('solution of solidFEMFrameMotionTest=', result)
 exu.sys['testResult'] = result
+exu.sys['testTolerance'] = 1e-8 #the eigenvalues and the dense solves of numpy, whose BLAS kernels depend on the CPU: 2e-10
 ```

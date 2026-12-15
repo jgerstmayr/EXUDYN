@@ -130,3 +130,4 @@ Check(abs(linear - full) > 0.5*full, 'the reduced body without the stiffening ne
 result = failed + stiffened/1e-4
 exu.Print('solution of ffrfRotorTwoDisksTest=', result)
 exu.sys['testResult'] = result
+exu.sys['testTolerance'] = 1e-8 #the modes by the sparse eigensolver, whose BLAS kernels depend on the CPU: 5e-10

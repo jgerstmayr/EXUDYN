@@ -1,0 +1,15 @@
+{
+  "number": 4220,
+  "title": "nine test models fail on the Windows wheels of GitHub CI (MSVC 14.52) with --other-compiler; the Linux wheels miss the Xrandr headers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "On the Wheels run of release/renderer-ci (2026-12-15), cp313 and cp315 on windows-2025 fail 9 TestModels: two checks inside femParametricStiffeningTest (Kbar_0 against the reduced stiffness, relative 1e-12) and femQuadraticElementsTest (Hex8 and Wedge6 converted against Hex20 and Wedge15, rtol 1e-9) are tighter than the round-off of another compiler; jointAxisFeaturesMarkersTest, ffrfRotorTwoDisksTest, femRotorMeshTest, solidFEMFrameMotionTest, femModalToolsTest, freeInterfaceModesTest differ by 4e-11 to 1.5e-9 and ffrfParametricStiffeningRotorTest by 4e-7, beyond their tolerances. The tolerances are set from the sensitivity of each result to round-off. All Linux wheels fail to compile: glfw3native.h with GLFW_EXPOSE_NATIVE_X11 includes X11/extensions/Xrandr.h, which manylinux_2_28 lacks; before-all installs libXrandr-devel.",
+  "dateRaised": "2026-12-15",
+  "deadline": "2027-06-13",
+  "dateResolved": "2026-12-15 17:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The Linux wheels build with the modern renderer: before-all installs libXrandr-devel. The test models agree on processors whose BLAS kernels differ: the bladed rotor of ffrfParametricStiffeningRotorTest keeps 11 modes, no longer cutting through a pair of equal eigenfrequencies; eight models of eigensolvers have tolerances above their round-off.",
+  "resolvedInVersion": "1.14.447"
+}

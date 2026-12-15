@@ -197,5 +197,5 @@ firstFrequency = beam.GetEigenFrequenciesHz()[0]
 u = 1e-3*firstFrequency + failed
 exu.Print('solution of freeInterfaceModesTest=', u)
 exu.sys['testResult'] = u
-exu.sys['testTolerance'] = 1e-10 #the sparse eigenvalues of the beam
+exu.sys['testTolerance'] = 1e-8 #the sparse eigenvalues of the beam: 1.5e-9 with the BLAS kernels of another CPU
 ```

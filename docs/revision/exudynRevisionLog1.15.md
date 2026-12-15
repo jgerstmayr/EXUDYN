@@ -12141,3 +12141,23 @@ tessellation itself and are the same triangles to round-off.
 - **#4217**: `graphics.Transform` multiplies by `scale` the position of a text, the points of a `Line` and the
   position and radius of a circle.
 - Docs: the description of `scale` in `graphics.Transform`; revisions.md.
+
+<a id="rg28-9-2-ci"></a>
+### RG28.9.2 - The first run of the workflow with the renderer job (2026-12-15, #4220, main session)
+
+- **The run** on `release/renderer-ci` (before the fix of #4196) failed in the wheels, before the renderer job:
+  macOS on the compile error of #4196; all Linux wheels because `glfw3native.h` with `GLFW_EXPOSE_NATIVE_X11`
+  includes `X11/extensions/Xrandr.h`, which manylinux_2_28 lacks (WSL has it) - `before-all` in pyproject.toml
+  installs `libXrandr-devel`; cp313 and cp315 on windows-2025 with 9 test models.
+- **The 9 test models**: cp311, cp312 and cp314 passed with the same compiler, numpy 2.5.5 and scipy 1.18.1. The
+  failing jobs ran on AMD processors (Family 25), the passing cp314 on Intel, whose results agree with the
+  reference to the last bit: OpenBLAS takes other kernels on AMD. Forcing them here (`OPENBLAS_CORETYPE=Haswell`)
+  crashes numpy's OpenBLAS on Windows, so the tolerances are set from the values of the run.
+  - `ffrfParametricStiffeningRotorTest` (4e-7): the 10 modes of the bladed rotor cut through the pair of equal
+    eigenfrequencies at 9.31 Hz, so the basis held one vector of the pair, chosen by the round-off; 11 modes, a new
+    reference value.
+  - Two checks below the round-off: Kbar_0 against the reduced stiffness to 1e-12 (8e-13 here) now 1e-10; the
+    eigenfrequencies of the converted elements in `femQuadraticElementsTest` with rtol 1e-9 (2.4e-10 here) now 1e-7.
+  - Six results moved by 4e-11 to 1.5e-9, all through the eigensolvers of scipy and numpy: own tolerances 1e-9
+    (`jointAxisFeaturesMarkersTest`) and 1e-8 (`ffrfRotorTwoDisksTest`, `solidFEMFrameMotionTest`,
+    `femRotorMeshTest`, `femModalToolsTest`, `freeInterfaceModesTest`, `femQuadraticElementsTest`).

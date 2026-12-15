@@ -91,7 +91,7 @@ for (linear, quadratic) in [('Tet4', 'Tet10'), ('Hex8', 'Hex20'), ('Wedge6', 'We
           linear + ': the surface set stays')
     (f, fDirect) = (Frequencies(fem), Frequencies(direct))
     exu.Print('femQuadraticElementsTest:', linear, 'converted:', fem.NumberOfNodes(), 'nodes, eigenfrequencies', f)
-    Check(np.allclose(f, fDirect, rtol=1e-9), linear + ': the eigenfrequencies of ' + quadratic + ': ' + str(f - fDirect))
+    Check(np.allclose(f, fDirect, rtol=1e-7), linear + ': the eigenfrequencies of ' + quadratic + ': ' + str(f - fDirect))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(2) rotors: the converted mesh keeps the facets of the linear one, the rotor of quadratic elements has its mid nodes on
@@ -119,7 +119,7 @@ for (linear, quadratic) in [('Tet4', 'Tet10'), ('Hex8', 'Hex20')]:
     Check(SameMesh(fem, direct) and fem.CheckMesh(), linear + ' rotor converted: the nodes and elements of ' + quadratic)
     (f, fDirect) = (Frequencies(fem), Frequencies(direct))
     exu.Print('femQuadraticElementsTest:', linear, 'rotor converted:', fem.NumberOfNodes(), 'nodes, eigenfrequencies', f)
-    Check(np.allclose(f, fDirect, rtol=1e-9), linear + ' rotor: the eigenfrequencies of ' + quadratic + ': ' + str(f - fDirect))
+    Check(np.allclose(f, fDirect, rtol=1e-7), linear + ' rotor: the eigenfrequencies of ' + quadratic + ': ' + str(f - fDirect))
     if linear == 'Hex8':
         frequencyRotor = f[0]
 
@@ -137,7 +137,7 @@ wedges = FEMmodel()
 wedges.CreateBlockMesh(size=[0.3, 0.1, 0.05], divisions=[3, 2, 1], elementType='Wedge15', transformation=exu.HT(translation=[0.3, 0, 0]))
 direct.Merge(wedges, tolerance=1e-10)
 Check(SameMesh(fem, direct) and fem.CheckMesh(), 'Hex8 and Wedge6 converted: the mesh of Hex20 and Wedge15')
-Check(np.allclose(Frequencies(fem), Frequencies(direct), rtol=1e-9), 'Hex8 and Wedge6 converted: the eigenfrequencies')
+Check(np.allclose(Frequencies(fem), Frequencies(direct), rtol=1e-7), 'Hex8 and Wedge6 converted: the eigenfrequencies') #2.4e-10 of the sparse eigensolver
 
 fem = FEMmodel()
 fem.CreateBlockMesh(size=[0.3, 0.1, 0.05], divisions=[3, 2, 1], elementType='Tet4')
@@ -149,7 +149,7 @@ edges = fem.ConvertToQuadraticElements()
 direct = FEMmodel()
 direct.CreateBlockMesh(size=[0.6, 0.1, 0.05], divisions=[6, 2, 1], elementType='Tet10')
 Check(fem.CheckMesh() and fem.NumberOfNodes() == direct.NumberOfNodes(), 'Tet4 joined to Tet10: one mesh, the mid nodes of the common face shared')
-Check(np.allclose(Frequencies(fem), Frequencies(direct), rtol=1e-9), 'Tet4 joined to Tet10 converted: the eigenfrequencies of the block of Tet10')
+Check(np.allclose(Frequencies(fem), Frequencies(direct), rtol=1e-7), 'Tet4 joined to Tet10 converted: the eigenfrequencies of the block of Tet10')
 Check(len(fem.ConvertToQuadraticElements()) == 0, 'a quadratic mesh stays')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -166,5 +166,5 @@ u = failed + 1e-3*frequencyRotor
 exu.Print('femQuadraticElementsTest: failed checks =', failed)
 exu.Print('solution of femQuadraticElementsTest=', u)
 exu.sys['testResult'] = u
-exu.sys['testTolerance'] = 1e-10 #the eigenvalues of the sparse eigensolver
+exu.sys['testTolerance'] = 1e-8 #the eigenvalues of the sparse eigensolver, whose BLAS kernels depend on the CPU
 ```

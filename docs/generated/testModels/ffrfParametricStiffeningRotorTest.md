@@ -150,10 +150,12 @@ def Simulate(rotor, R0=np.eye(3), R1=np.eye(3), **kwargs):
 (alpha, beta) = (30*np.pi/180, 20*np.pi/180)
 Rtilt = RotationMatrixX(alpha) @ RotationMatrixY(beta)
 rotors = {}
-for (name, Mesh, speed, unbalance, bearingStiffness, endTime) in [('disk rotor', DiskRotor, 1500., 0.02, 1e7, 0.008),
-                                                                  ('bladed rotor', BladedRotor, 20., 0.1, 2e4, 0.6)]:
+#the number of modes ends below a gap of the eigenfrequencies: a cut through a pair of equal eigenfrequencies keeps
+#one vector of the pair, which the round-off of the eigensolver chooses (the pairs at 9.31 Hz of the bladed rotor)
+for (name, Mesh, nModes, speed, unbalance, bearingStiffness, endTime) in [('disk rotor', DiskRotor, 10, 1500., 0.02, 1e7, 0.008),
+                                                                          ('bladed rotor', BladedRotor, 11, 20., 0.1, 2e4, 0.6)]:
     (fem, seats, unbalanceNode) = Mesh()
-    fem.ComputeEigenmodes(10, excludeRigidBodyModes=6) #free-free modes: the frame moves with the rotor
+    fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6) #free-free modes: the frame moves with the rotor
     femModes = copy.deepcopy(fem) #the modes before the static states are added, for (7)
     stiffening = fem.ComputeParametricStiffeningMatrices([speed/2, speed]) #inertia relief, the static states added
     rotor = {'fem': fem, 'seats': seats, 'unbalanceNode': unbalanceNode, 'unbalance': unbalance, 'speed': speed,

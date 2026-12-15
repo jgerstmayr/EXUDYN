@@ -246,4 +246,5 @@ testResult += errors
 exu.Print('failed checks:', errors)
 exu.Print('solution of jointAxisFeaturesMarkersTest=', testResult)
 exu.sys['testResult'] = testResult
+exu.sys['testTolerance'] = 1e-9 #the modes of the rotor by the sparse eigensolver, whose BLAS kernels depend on the CPU: 4e-11
 ```

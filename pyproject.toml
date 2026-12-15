@@ -275,7 +275,7 @@ test-skip = "*universal2:x86_64"
 test-requires = ["numpy", "matplotlib", "scipy"]
 
 [tool.cibuildwheel.linux]
-before-all = "dnf install -y epel-release && dnf install -y mesa-libGL-devel mesa-libGLU-devel glfw-devel freeglut-devel libX11-devel"
+before-all = "dnf install -y epel-release && dnf install -y mesa-libGL-devel mesa-libGLU-devel glfw-devel freeglut-devel libX11-devel libXrandr-devel"
 test-command = "cd {project}/python/testing && python runTestSuite.py -quiet -local --exit-code"
 
 [tool.cibuildwheel.macos]
