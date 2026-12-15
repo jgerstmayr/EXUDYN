@@ -2,7 +2,8 @@
 * @brief        The implementation of sokol_gfx.h (include/sokol) with its OpenGL core backend, one instance per
 *               process; its assertions raise the Exudyn error (ModernGL::SokolAssertFailed), its log goes to the
 *               logger given at sg_setup (ModernGL::SokolLog). No GL header before it: on Windows sokol_gfx loads
-*               the GL entry points itself. Compiled only with EXUDYN_MODERN_RENDERER
+*               the GL entry points itself. Compiled only with EXUDYN_MODERN_RENDERER; with EXUDYN_MODERN_METAL the
+*               implementation is in ModernMetal.mm, as the Metal backend of sokol_gfx is Objective-C
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
@@ -17,7 +18,7 @@
 
 #include "Utilities/BasicDefinitions.h" //EXUDYN_MODERN_RENDERER
 
-#ifdef EXUDYN_MODERN_RENDERER
+#if defined(EXUDYN_MODERN_RENDERER) && !defined(EXUDYN_MODERN_METAL)
 
 namespace ModernGL { void SokolAssertFailed(const char* condition, const char* file, int line); } //ModernGL.h, which brings GL headers
 
@@ -33,4 +34,4 @@ namespace ModernGL { void SokolAssertFailed(const char* condition, const char* f
 #define SOKOL_ASSERT(c) do { if (!(c)) { ModernGL::SokolAssertFailed(#c, __FILE__, __LINE__); } } while (0)
 #include "sokol_gfx.h"
 
-#endif //EXUDYN_MODERN_RENDERER
+#endif //EXUDYN_MODERN_RENDERER && !EXUDYN_MODERN_METAL

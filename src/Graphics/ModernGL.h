@@ -3,10 +3,11 @@
 *               calls, loaded through glfwGetProcAddress; the one GL context for all views (a window without a
 *               context of its own, drawn with the context of the main window: WGL on Windows, GLX on X11); the
 *               hand-over between the legacy fixed-function drawing and a sokol_gfx pass in one context; the hooks
-*               of sokol_gfx (assert, log - of both backends); the self-test of the first step (M0). The
+*               of sokol_gfx (assert, log - of all backends); the self-test of the first step (M0). The
 *               ModernPlatform functions of the GL backend (ModernPlatform.h) are in ModernGL.cpp, used in a build
-*               without EXUDYN_MODERN_D3D11 (Linux; Windows with exudev build --modern-gl). Compiled only with
-*               EXUDYN_MODERN_RENDERER
+*               without EXUDYN_MODERN_D3D11 and EXUDYN_MODERN_METAL (Linux; Windows with exudev build --modern-gl).
+*               A Metal build (macOS) has only the hooks of sokol_gfx and the answers on the one context. Compiled
+*               only with EXUDYN_MODERN_RENDERER
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
@@ -25,7 +26,9 @@
 
 #ifdef EXUDYN_MODERN_RENDERER
 
+#ifndef EXUDYN_MODERN_METAL
 #define GLFW_INCLUDE_GLEXT
+#endif
 #include <GLFW/glfw3.h>
 #include <cstdint>
 #include <string>
@@ -34,6 +37,7 @@
 
 namespace ModernGL
 {
+#ifndef EXUDYN_MODERN_METAL
 	//! the GL entry points beyond GL 1.1 that Exudyn's own code calls: the framebuffer objects of the read-back, and
 	//! what the hand-over to the legacy drawing unbinds. sokol_gfx loads its own entry points (on Windows in sg_setup,
 	//! on Linux and macOS the prototypes of the system headers), so these are only Exudyn's. Loaded by Load() with a
@@ -76,6 +80,7 @@ namespace ModernGL
 	//! GL_ALPHA_TEST or GL_COLOR_LOGIC_OP enabled before a pass, and sets its own glFrontFace: sokol leaves GL_CW
 	void BeginSokolPass();
 	void EndSokolPass();
+#endif //!EXUDYN_MODERN_METAL
 
 	//! the one GL context for all views: sokol_gfx keeps one vertex array, its framebuffers and one state cache, which
 	//! the shared contexts of GLFW do not carry (the GL specification does not share them); so the windows of the
@@ -83,7 +88,7 @@ namespace ModernGL
 	//! gets the pixel format of the main window and wglMakeCurrent takes the context to it; on X11 the window is
 	//! created with a context of its own, which is never used, because only so it gets the visual of the main
 	//! context (a GLFW_NO_API window has the default visual of the screen, which differs from a multisampled one), and
-	//! glXMakeCurrent takes the main context to it; not on macOS, where the modern renderer gets Metal
+	//! glXMakeCurrent takes the main context to it; not on macOS, where the modern renderer draws with Metal
 	bool SharedContextAvailable();
 	//! true where the window of a view 1-3 is created with GLFW_NO_API (Windows); false where it needs a context of
 	//! its own for its visual, shared with the main window and never used (X11)
@@ -106,7 +111,7 @@ namespace ModernGL
 	void ResetSokolLog();
 	STDstring SokolLogSummary();	//!< the counts and the last messages, one line
 
-#ifndef EXUDYN_MODERN_D3D11
+#if !defined(EXUDYN_MODERN_D3D11) && !defined(EXUDYN_MODERN_METAL)
 	//! the self-test of M0 (ModernPlatform::SelfTest of the GL backend, python: exudyn.special.renderer.ModernRendererSelfTest()):
 	//! a hidden window with the context as Exudyn creates it, sg_setup in it, the hand-over sequence with the legacy
 	//! drawing before and after a sokol pass in one frame (the pixels of every part read back), a second window

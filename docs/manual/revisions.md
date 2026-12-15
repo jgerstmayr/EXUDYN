@@ -1569,7 +1569,7 @@ image export of the modern renderer are still to come.
 draws, now also the normals of `openGL.drawFaceNormals` and `drawVertexNormals` and the flat shading of
 `openGL.advanced.shadeModelSmooth = False`, and is chosen
 unless `exudyn.special.renderer.useModern = False` is set before `Start()`; the OpenGL 1.x renderer stays as the
-fallback, automatically below OpenGL 4.1 and on macOS, which waits for the Metal backend.
+fallback, automatically where no device or no OpenGL 4.1 context can be made.
 `exudev build --no-modern-renderer` builds without it. The image test of the renderer compares each renderer with
 its own references.
 
@@ -1606,6 +1606,10 @@ with the penumbra of the light disk of the raytracer, while `raytracer.lightRadi
 **The shadows of the modern renderer stay sharp when zooming in** (#4216): the shadow map of a light is fitted to
 the part of the scene the view sees and snapped to its texels, so that zooming in gives finer shadows and moving
 the view does not let them flicker.
+
+**The modern renderer draws with Metal on macOS** (#4196): the default build on macOS has the modern renderer and
+draws through Metal, as Windows draws through Direct3D 11 (`exudyn.special.renderer.modernBackend` is `'metal'`);
+`exudyn.special.renderer.useModern = False` brings back the OpenGL 1.x renderer.
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

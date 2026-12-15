@@ -11976,7 +11976,7 @@ tessellation itself and are the same triangles to round-off.
 - Docs: `introductionAdvanced.md` (the materials in the modern renderer), the class and `baseColor` descriptions
   of the material, the docstring of `graphics.material`; `docs/dev/internals/renderer.md` section 12;
   revisions.md; the design note (the status row M12).
-\n
+
 <a id="rg28-14"></a>
 ### RG28.14 - Modern renderer M13: soft shadows from the light radius (2026-12-15, #4215, main session)
 
@@ -12002,7 +12002,7 @@ tessellation itself and are the same triangles to round-off.
   agrees with the OpenGL renderer's hard one within the tolerance of the comparison.
 - Docs: the descriptions of `lightRadius` and `raytracer.lightRadiusVariations`; `docs/dev/internals/renderer.md`
   section 12; `GUI.md`; revisions.md; the design note (the status row M13).
-\n
+
 <a id="rg28-15"></a>
 ### RG28.15 - Modern renderer M14: the shadow maps fitted to the visible part of the scene (2026-12-15, #4216, main session)
 
@@ -12033,3 +12033,40 @@ tessellation itself and are the same triangles to round-off.
   references differ within the tolerance and stay).
 - Docs: the description of `shadowMapResolution`; `docs/dev/internals/renderer.md` section 12; revisions.md; the
   design note (the status rows M13, M14).
+
+<a id="rg28-10"></a>
+### RG28.10 - Modern renderer M9: the Metal backend on macOS (2026-12-15, #4196, main session; the test on a Mac open)
+
+- **`src/Graphics/ModernMetal.mm`** (Objective-C++, manual reference counting): the implementation of sokol_gfx
+  with `SOKOL_METAL` (its Metal backend is Objective-C, so not in `SokolImpl.cpp`, which compiles nothing on
+  Metal; the header is included a second time with `SOKOL_IMPL` after `ModernPlatform.h`, as the implementation part
+  has no guard of its own) and the `ModernPlatform` functions: `MTLCreateSystemDefaultDevice`, the sample count the
+  device supports, a `CAMetalLayer` (BGRA8, not framebuffer-only) set into the content view of every window, as
+  GLFW does it for Vulkan.
+- **Why images of the window instead of a sokol swapchain**: sokol presents the drawable of a Metal swapchain at the
+  end of every pass, and a frame has two passes on the window (the scene, then the pixel overlay with a load of the
+  first). So the passes draw into images of the window (multisampled color, resolve, depth-stencil), and `Present`
+  takes the next drawable, copies the resolved image into it with a blit on sokol's queue and presents it. The
+  interface function `Swapchain` became `WindowTarget(pass, ...)`, which fills `pass.swapchain` on D3D11 and GL and
+  `pass.attachments` on Metal; `ColorFormat()` (BGRA8 on Metal, RGBA8 elsewhere) for the pipelines and the image
+  target. A hidden, minimized or covered window is not presented: a layer off the screen gives back its drawables
+  late, and `nextDrawable` would wait a second per frame.
+- **Autorelease pools**: sokol's Metal command buffer and pass descriptors are autoreleased and must live until
+  `sg_commit`; the renderer runs without the run loop of an application, so `BeginPasses`/`EndPasses` push and drain
+  an `NSAutoreleasePool` (committing what sokol has encoded before the drain).
+- **Read-backs**: a blit of the rectangle into a shared buffer on sokol's command queue (in order after its committed
+  frames; `sg_commit` first if sokol has an open command buffer), waited for; BGRA swapped to RGB, the rows flipped.
+- **The shaders**: `shaderEmitter.py` compiles `metal_macos` as well; the generated header grows to 1.1 MB (the
+  backend of the build is selected by `#if defined(SOKOL_...)`). The shadow maps are bound twice, as `depth2d` for
+  the comparison and as `texture2d<float>` for the blocker search, which Metal allows for a depth texture.
+- **Build**: `setup.py` adds the file and `-DEXUDYN_MODERN_METAL` on macOS unless `--modern-gl`, links Metal and
+  QuartzCore, and teaches the compiler the extension `.mm`; the file is not in the Visual Studio project and
+  `sources.json`. `ModernGL` keeps on Metal only the hooks of sokol and the answers on the one context (its GL entry
+  points would need the GL 3 headers macOS lacks); `ModernSelfTest.cpp` is the GL backend's.
+- **Checked**: the Windows build (D3D11) and the Linux build under WSL (GL) with the renderer tests; the Metal code is
+  compiled on no machine yet. Open for the maintainer on a Mac: `exudev build`, `test_modernRendererM0.py` (the
+  self-test, now with the second window on Metal), `test_modernRenderer.py`, `test_rendererImages.py`, and a visible
+  window - resizing, two views, a Retina display, moving between displays, the save of an image.
+- Docs: `docs/dev/internals/renderer.md` section 12; `docs/dev/WORKFLOW.md`; `GUI.md`; revisions.md; the
+  descriptions of `hasModernRenderer`, `modernBackend`, `useSoftwareDevice`, `ModernRendererSelfTest`; the design
+  note (section 5, the status row M9).

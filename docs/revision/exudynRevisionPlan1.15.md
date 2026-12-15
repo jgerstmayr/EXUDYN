@@ -78,7 +78,7 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **Modern renderer M9** (RG28.10): the Metal backend on macOS; needs a Mac.
+1. **Modern renderer M9** (RG28.10): the Metal backend on macOS; built, the test on a Mac is the maintainer's.
 2. **The image tests on CI with WARP** (RG28.9.2): the renderer tests in the workflow; the maintainer's, since it
    changes `.github/workflows`.
 
@@ -2904,6 +2904,8 @@ Done 2026-12-15 (#4212 resolved): GlfwClientText.h and the branches of the line 
 ### **OPEN_RG28.10** Modern renderer M9: the Metal backend on macOS
 
 #4196. M-L.
+
+Built 2026-12-15, the test on a Mac open: `src/Graphics/ModernMetal.mm` (the sokol implementation, a CAMetalLayer per window, the frame drawn into images of the window and copied into the layer at the presentation, the read-backs, the self-test), the shaders also in MSL, `setup.py` adds the file and `EXUDYN_MODERN_METAL` on macOS; compiled on Windows and Linux only. The maintainer builds it on a Mac and runs test_modernRendererM0.py, test_modernRenderer.py and test_rendererImages.py, then a visible window: resizing, two views, a Retina display, moving between displays.
 
 ### **OPEN_RG28.11** Modern renderer M10: the legacy renderer removed, cleanup review
 

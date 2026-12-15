@@ -2,8 +2,8 @@
 * @brief        The GL side of the modern renderer: the entry points, the context info, the hand-over sequence
 *               between the legacy drawing and a sokol_gfx pass, the one context for all views (WGL on Windows,
 *               GLX on X11), the hooks of sokol_gfx (ModernGL.h); and the ModernPlatform functions of the GL
-*               backend (ModernPlatform.h), compiled without EXUDYN_MODERN_D3D11. Compiled only with
-*               EXUDYN_MODERN_RENDERER
+*               backend (ModernPlatform.h), compiled without EXUDYN_MODERN_D3D11 and EXUDYN_MODERN_METAL; with
+*               Metal only the hooks and the answers on the one context. Compiled only with EXUDYN_MODERN_RENDERER
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code
@@ -43,6 +43,7 @@
 
 namespace ModernGL
 {
+#ifndef EXUDYN_MODERN_METAL //the GL of the modern renderer; a Metal build has its GL windows for the legacy renderer only
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//the entry points
 	Functions& GL()
@@ -121,6 +122,7 @@ namespace ModernGL
 			f.ActiveTexture(GL_TEXTURE0);
 		}
 	}
+#endif //!EXUDYN_MODERN_METAL
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//the one context for all views
@@ -266,7 +268,7 @@ namespace ModernGL
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //the platform functions of the GL backend: the context of the main window, shared by all views
-#ifndef EXUDYN_MODERN_D3D11
+#if !defined(EXUDYN_MODERN_D3D11) && !defined(EXUDYN_MODERN_METAL)
 #include "Graphics/ModernPlatform.h"
 
 //the GL enums of the read-back (GL 3.0), where the GL header of the platform lacks them
@@ -336,6 +338,7 @@ namespace ModernPlatform
 	}
 
 	int SampleCount() { return sampleCount; }
+	sg_pixel_format ColorFormat() { return SG_PIXELFORMAT_RGBA8; }
 	bool SoftwareDevice() { return false; }
 	bool OriginTopLeft() { return false; }
 
@@ -353,16 +356,14 @@ namespace ModernPlatform
 		else { ModernGL::MakeContextCurrent(mainWindow, window); }
 	}
 
-	sg_swapchain Swapchain(int width, int height, int samples)
+	void WindowTarget(sg_pass& pass, int width, int height, int samples)
 	{
-		sg_swapchain swapchain{};
-		swapchain.width = width;
-		swapchain.height = height;
-		swapchain.sample_count = samples;
-		swapchain.color_format = SG_PIXELFORMAT_RGBA8;
-		swapchain.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
-		swapchain.gl.framebuffer = 0;
-		return swapchain;
+		pass.swapchain.width = width;
+		pass.swapchain.height = height;
+		pass.swapchain.sample_count = samples;
+		pass.swapchain.color_format = SG_PIXELFORMAT_RGBA8;
+		pass.swapchain.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
+		pass.swapchain.gl.framebuffer = 0;
 	}
 
 	void Present(GLFWwindow* window)
@@ -404,6 +405,6 @@ namespace ModernPlatform
 
 	std::vector<std::pair<STDstring, STDstring>> SelfTest(bool) { return ModernGL::SelfTest(); } //no software device on OpenGL
 }
-#endif //!EXUDYN_MODERN_D3D11
+#endif //!EXUDYN_MODERN_D3D11 && !EXUDYN_MODERN_METAL
 
 #endif //EXUDYN_MODERN_RENDERER

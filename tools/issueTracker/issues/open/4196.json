@@ -7,5 +7,6 @@
   "effort": "HIGH",
   "description": "The Objective-C glue with a CAMetalLayer per window, the shaders of sokol-shdc. docs/dev/design/modernRenderer.md sections 1, 5. Plan step revision1.15 step RG28.10.",
   "dateRaised": "2026-12-14",
-  "deadline": "2027-06-12"
+  "deadline": "2027-06-12",
+  "workingRemarks": "2026-12-15: built - src/Graphics/ModernMetal.mm, the shaders in MSL, setup.py adds the file and EXUDYN_MODERN_METAL on macOS; compiled on Windows and Linux only. Open: the build and the tests on a Mac (the maintainer): exudev build, test_modernRendererM0.py, test_modernRenderer.py, test_rendererImages.py, a visible window with resizing, two views, a Retina display."
 }

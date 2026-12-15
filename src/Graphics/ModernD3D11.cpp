@@ -221,6 +221,7 @@ namespace ModernPlatform
 	}
 
 	int SampleCount() { return sampleCount; }
+	sg_pixel_format ColorFormat() { return SG_PIXELFORMAT_RGBA8; }
 	bool SoftwareDevice() { return software; }
 	bool OriginTopLeft() { return true; }
 
@@ -269,19 +270,18 @@ namespace ModernPlatform
 		current = ChainOf(window);
 	}
 
-	sg_swapchain Swapchain(int width, int height, int samples)
+	void WindowTarget(sg_pass& pass, int width, int height, int samples)
 	{
-		sg_swapchain swapchain{};
+		sg_swapchain& swapchain = pass.swapchain;
 		swapchain.width = width;
 		swapchain.height = height;
 		swapchain.sample_count = samples;
 		swapchain.color_format = SG_PIXELFORMAT_RGBA8;
 		swapchain.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
-		if (current == nullptr || !EnsureBuffers(*current, width, height)) { return swapchain; }
+		if (current == nullptr || !EnsureBuffers(*current, width, height)) { return; }
 		swapchain.d3d11.render_view = sampleCount > 1 ? current->colorView : current->backBufferView;
 		swapchain.d3d11.resolve_view = sampleCount > 1 ? current->backBufferView : nullptr;
 		swapchain.d3d11.depth_stencil_view = current->depthView;
-		return swapchain;
 	}
 
 	void Present(GLFWwindow* window)
@@ -392,7 +392,7 @@ namespace ModernPlatform
 			sg_pass pass{};
 			pass.action.colors[0].load_action = SG_LOADACTION_CLEAR;
 			pass.action.colors[0].clear_value = { 0.f, 0.f, 1.f, 1.f };
-			pass.swapchain = Swapchain(width, height, SampleCount());
+			WindowTarget(pass, width, height, SampleCount());
 			if (pass.swapchain.d3d11.render_view == nullptr) { wrong += (wrong.empty() ? "" : "; ") + STDstring("no swapchain of the window"); }
 			else { sg_begin_pass(&pass); sg_end_pass(); sg_commit(); Present(window); }
 		}
@@ -412,7 +412,7 @@ namespace ModernPlatform
 				sg_pass pass{};
 				pass.action.colors[0].load_action = SG_LOADACTION_CLEAR;
 				pass.action.colors[0].clear_value = { 0.f, 1.f, 0.f, 1.f };
-				pass.swapchain = Swapchain(width, height, SampleCount());
+				WindowTarget(pass, width, height, SampleCount());
 				STDstring wrongSecond = pass.swapchain.d3d11.render_view == nullptr ? "no swapchain of the second window" : "";
 				if (wrongSecond.empty()) { sg_begin_pass(&pass); sg_end_pass(); sg_commit(); Present(second); glfwPollEvents(); }
 				ModernGL::LogCounters counters = ModernGL::SokolLogCounters();

@@ -324,10 +324,9 @@ useAVX512 = false           #AVX-512 instead of AVX2 in the fast module; require
 compileExudynFastMath = false #additionally build exudynCPPfastmath: fast floating point and the
                             #math functions of the C++ library; results differ, never shipped (#3845)
 modernRenderer = true       #compile the modern renderer (sokol_gfx), the OpenGL 1.x renderer stays as
-                            #its fallback; setup.py leaves it out on macOS until its Metal backend
-                            #(#4187, #4194)
-modernGL = false            #the modern renderer on its OpenGL backend also on Windows, instead of
-                            #Direct3D 11, which is its backend there (#4195); Linux has OpenGL in any case
+                            #its fallback (#4187, #4194)
+modernGL = false            #the modern renderer on its OpenGL backend, instead of Direct3D 11 on Windows
+                            #(#4195) and Metal on macOS (#4196); Linux has OpenGL in any case
 
 [tool.setuptools]
 zip-safe = false

@@ -73,8 +73,8 @@ config['performUnitTests'] = False    #the lest C++ unit tests in src/Tests/ (#2
 config['useAVX2'] = True              #ONLY inside exudynCPPfast; the default module is baseline (#2466)
 config['useAVX512'] = False           #requires useAVX2; exists to be measured, not to be shipped (#2466)
 config['compileExudynFastMath'] = False #exudynCPPfastmath: fast plus fast floating point; results differ (#3845)
-config['modernRenderer'] = True       #the modern renderer (sokol_gfx), the OpenGL 1.x renderer as its fallback; not on macOS (below)
-config['modernGL'] = False            #the modern renderer on its OpenGL backend also on Windows, instead of Direct3D 11 (below)
+config['modernRenderer'] = True       #the modern renderer (sokol_gfx), the OpenGL 1.x renderer as its fallback
+config['modernGL'] = False            #the modern renderer on its OpenGL backend, instead of Direct3D 11 (Windows) or Metal (macOS) (below)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def LoadTomlBytes(fileName):
@@ -254,9 +254,6 @@ if platform.system() == 'Linux':
 if sys.platform == 'darwin':
     isMacOS = True
     print("platform == MacOS")
-    if config['modernRenderer'] and 'EXUDYN_MODERN_RENDERER' not in os.environ:
-        print('setup.py: no modern renderer on macOS until its Metal backend; EXUDYN_MODERN_RENDERER=1 compiles its GL backend')
-        config['modernRenderer'] = False
     #platform.architecture() returns '64bit'
     #platform.processor() returns 'arm' in M1 mode and 'i386' under rosetta 2 (Intel mode)
     #NO fast module on macOS, and this is the ONE place that decides it (#2499). Two reasons, and
@@ -330,6 +327,8 @@ if config['USEGLFW']:
                         '-lX11'] #XSetErrorHandler, see GlfwClient.cpp (#3772)
     if config['modernRenderer']:
         myIncludeDirs += ["include/sokol"] #sokol_gfx.h, the sources are compiled under EXUDYN_MODERN_RENDERER
+        if isMacOS and not config['modernGL']: #the Metal backend of the modern renderer (src/Graphics/ModernMetal.mm)
+            unixGLFWlibs += ['-framework', 'Metal', '-framework', 'QuartzCore']
 elif config['modernRenderer']:
     print('setup.py: no modern renderer without USEGLFW: it draws into the windows of GLFW')
     config['modernRenderer'] = False
@@ -399,6 +398,11 @@ else:
 
 if not cppFiles:
     raise RuntimeError('the compile list in ' + sourcesFile + ' is empty')
+#the Metal backend of the modern renderer is Objective-C++ and compiled on macOS only, so it is not in the
+#Visual Studio project and sources.json; BuildExt teaches the compiler the extension .mm
+metalBackend = isMacOS and config['modernRenderer'] and not config['modernGL'] and not config['minimalCppFiles']
+if metalBackend:
+    cppFiles.append('src/Graphics/ModernMetal.mm')
 print('compile', len(cppFiles), 'C++ source files')
 
 #setuptools rebuilds an extension only if a source or one of its 'depends' is newer than the
@@ -669,9 +673,8 @@ class BuildExt(_build_ext):
         c_opts['unix'] += ['-DPERFORM_UNIT_TESTS']
 
     #the modern renderer (sokol_gfx) with the OpenGL 1.x renderer as its fallback (#4187, #4194): the default on
-    #  Windows and Linux; off with exudev build --no-modern-renderer, EXUDYN_MODERN_RENDERER=0 or
-    #  [tool.exudyn] modernRenderer = false. Not on macOS, where it waits for its Metal backend: its GL backend needs
-    #  a core profile context there, in which the OpenGL renderer cannot draw
+    #  Windows, Linux and macOS; off with exudev build --no-modern-renderer, EXUDYN_MODERN_RENDERER=0 or
+    #  [tool.exudyn] modernRenderer = false
     if config['modernRenderer']:
         print('***************************\nadd flag EXUDYN_MODERN_RENDERER\n***************************\n')
         c_opts['msvc'] += ['/D', 'EXUDYN_MODERN_RENDERER']
@@ -682,6 +685,11 @@ class BuildExt(_build_ext):
         if isWindows and not config['modernGL']:
             print('***************************\nadd flag EXUDYN_MODERN_D3D11\n***************************\n')
             c_opts['msvc'] += ['/D', 'EXUDYN_MODERN_D3D11']
+        #the backend on macOS: Metal (#4196), whose windows the OpenGL renderer cannot draw into; the GL windows of the
+        #  fallback stay. exudev build --modern-gl compiles the GL backend, which needs a core profile there
+        if metalBackend:
+            print('***************************\nadd flag EXUDYN_MODERN_METAL\n***************************\n')
+            c_opts['unix'] += ['-DEXUDYN_MODERN_METAL']
 	
     l_opts = {
         'msvc': [
@@ -733,6 +741,8 @@ class BuildExt(_build_ext):
                 self.compiler.compiler_so.remove("-Wstrict-prototypes")
             except (AttributeError, ValueError):
                 pass 
+        if metalBackend and '.mm' not in self.compiler.src_extensions: #Objective-C++, ModernMetal.mm
+            self.compiler.src_extensions.append('.mm')
         ct = self.compiler.compiler_type
         opts = self.c_opts.get(ct, [])
         link_opts = self.l_opts.get(ct, [])

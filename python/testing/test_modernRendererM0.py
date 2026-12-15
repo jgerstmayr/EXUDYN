@@ -63,7 +63,7 @@ def test_modernRendererSelfTest():
     assert result['sequence'] == 'ok', result['sequence']
     assert result['glErrors'] == '0', result['glErrors']
     assert result['sokolLog'].startswith('panics=0 errors=0'), result['sokolLog']
-    if sys.platform in ('win32', 'linux'):
+    if sys.platform in ('win32', 'linux') or result['context'].startswith('Metal'):
         assert result['secondWindow'] == 'ok', result['secondWindow']
 
 

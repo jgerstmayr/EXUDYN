@@ -301,7 +301,7 @@ void ModernBackend::MakePipelines(PipelineSet& set, int mode)
 		}
 		desc.depth.pixel_format = SG_PIXELFORMAT_DEPTH_STENCIL;
 		desc.color_count = 1;
-		desc.colors[0].pixel_format = forIdPass ? SG_PIXELFORMAT_RGBA32UI : SG_PIXELFORMAT_RGBA8;
+		desc.colors[0].pixel_format = forIdPass ? SG_PIXELFORMAT_RGBA32UI : ModernPlatform::ColorFormat();
 		desc.colors[0].blend.enabled = !forIdPass;
 		desc.colors[0].blend.src_factor_rgb = SG_BLENDFACTOR_SRC_ALPHA;
 		desc.colors[0].blend.dst_factor_rgb = SG_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
@@ -391,7 +391,7 @@ void ModernBackend::MakePipelines(PipelineSet& set, int mode)
 		desc.depth.write_enabled = false;
 		desc.depth.pixel_format = SG_PIXELFORMAT_DEPTH_STENCIL;
 		desc.color_count = 1;
-		desc.colors[0].pixel_format = SG_PIXELFORMAT_RGBA8;
+		desc.colors[0].pixel_format = ModernPlatform::ColorFormat();
 		desc.sample_count = sampleCount;
 		desc.cull_mode = SG_CULLMODE_NONE;
 		desc.layout.buffers[0].stride = sizeof(BackgroundVertex);
@@ -617,7 +617,7 @@ void ModernBackend::EnsureImageTarget(int width, int height)
 	colorDesc.usage.color_attachment = true;
 	colorDesc.width = width;
 	colorDesc.height = height;
-	colorDesc.pixel_format = SG_PIXELFORMAT_RGBA8;
+	colorDesc.pixel_format = ModernPlatform::ColorFormat(); //the format of the window, which the pipelines are made for
 	colorDesc.sample_count = sampleCount;
 	colorDesc.label = "image-color";
 	imageTarget.color = sg_make_image(&colorDesc);
@@ -676,7 +676,7 @@ sg_pass ModernBackend::FramePass(int width, int height, bool clear)
 		pass.label = "image-pass";
 		return pass;
 	}
-	pass.swapchain = ModernPlatform::Swapchain(width, height, sampleCount);
+	ModernPlatform::WindowTarget(pass, width, height, sampleCount);
 	return pass;
 }
 

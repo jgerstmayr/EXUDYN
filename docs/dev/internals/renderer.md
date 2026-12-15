@@ -289,14 +289,14 @@ that the Windows timer rounded to 15.6 ms).
 
 The modern renderer draws with [sokol_gfx](https://github.com/floooh/sokol) (`include/sokol/sokol_gfx.h`, one header
 at a pinned commit, zlib license, see `include/sokol/README.md`) and is built next to the OpenGL 1.x renderer, its
-fallback, with the compile switch `EXUDYN_MODERN_RENDERER`: the default of `setup.py` on Windows and Linux
-(`modernRenderer` in `[tool.exudyn]`; off with `exudev build --no-modern-renderer` or `EXUDYN_MODERN_RENDERER=0`;
-in Visual Studio the define of the configurations), not on macOS, where its GL backend would need a core profile
-context in which the OpenGL renderer cannot draw - macOS keeps the OpenGL renderer until the Metal backend (M9).
-Its backend of sokol_gfx is chosen at compile time per platform: **Direct3D 11 on Windows** (`EXUDYN_MODERN_D3D11`,
-set by `setup.py` unless `exudev build --modern-gl` or `EXUDYN_MODERN_GL=1` asks for the OpenGL backend there;
-in Visual Studio the define of the configurations), **OpenGL 4.1** on Linux; `exudyn.special.renderer.modernBackend`
-says which (`'d3d11'`, `'gl'`). Without the switch nothing of it is compiled and
+fallback, with the compile switch `EXUDYN_MODERN_RENDERER`: the default of `setup.py` (`modernRenderer` in
+`[tool.exudyn]`; off with `exudev build --no-modern-renderer` or `EXUDYN_MODERN_RENDERER=0`; in Visual Studio the
+define of the configurations). Its backend of sokol_gfx is chosen at compile time per platform: **Direct3D 11 on
+Windows** (`EXUDYN_MODERN_D3D11`, set by `setup.py` unless `exudev build --modern-gl` or `EXUDYN_MODERN_GL=1` asks
+for the OpenGL backend; in Visual Studio the define of the configurations), **Metal on macOS**
+(`EXUDYN_MODERN_METAL`, under the same condition; on macOS the GL backend would need a core profile context, in
+which the OpenGL renderer cannot draw), **OpenGL 4.1** on Linux; `exudyn.special.renderer.modernBackend` says which
+(`'d3d11'`, `'metal'`, `'opengl'`). Without the switch nothing of it is compiled and
 `exudyn.special.renderer.hasModernRenderer` is False. The renderer of a process is chosen at `Start()` by
 `exudyn.special.renderer.useModern` (True where the build has it): the OpenGL renderer draws with
 `useModern = False`, and with a warning where the device cannot be made (on the GL backend: the context below GL 4.1
@@ -307,21 +307,32 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
 - `SokolImpl.cpp` is the one translation unit of the sokol_gfx implementation (`SOKOL_IMPL`, `SOKOL_D3D11` with
   `EXUDYN_MODERN_D3D11` else `SOKOL_GLCORE`, `SOKOL_DEBUG` in a debug build); its `SOKOL_ASSERT` raises the Exudyn
   error through `ModernGL::SokolAssertFailed` instead of ending the process. No GL header is included before it: on
-  Windows sokol loads its entry points itself.
+  Windows sokol loads its entry points itself. With Metal the implementation is in `ModernMetal.mm` instead, as the
+  Metal backend of sokol is Objective-C.
 - `ModernPlatform` (ModernPlatform.h) is what the backend needs from the platform behind sokol: the device or
-  context (`Initialize`, `Shutdown`, `Environment` for `sg_setup`, `SampleCount`), the windows (`AttachWindow`,
-  `DetachWindow`, `MakeCurrent`, `Swapchain`, `Present`; `WindowsWithoutAPI()` says whether the windows are created
-  with `GLFW_NO_API`), the state around the passes (`BeginPasses`, `EndPasses`, `PrepareFrameState`,
-  `RestoreFrameState`, `SetLineWidth`, `SetLineSmooth`), the read-backs sokol lacks (`ReadImageRGB`,
-  `ReadImageUInt`, which flip the rows where the origin of a target is its top, `OriginTopLeft()`), and the
-  `SelfTest`. Two implementations: **`ModernD3D11.cpp`** (`EXUDYN_MODERN_D3D11`) makes the D3D11 device - the
+  context (`Initialize`, `Shutdown`, `Environment` for `sg_setup`, `SampleCount`, `ColorFormat`), the windows
+  (`AttachWindow`, `DetachWindow`, `MakeCurrent`, `WindowTarget` - the target of a pass on the window -, `Present`;
+  `WindowsWithoutAPI()` says whether the windows are created with `GLFW_NO_API`), the state around the passes
+  (`BeginPasses`, `EndPasses`, `PrepareFrameState`, `RestoreFrameState`), the read-backs sokol lacks
+  (`ReadImageRGB`, `ReadImageUInt`, which flip the rows where the origin of a target is its top, `OriginTopLeft()`),
+  and the `SelfTest`. Three implementations: **`ModernD3D11.cpp`** (`EXUDYN_MODERN_D3D11`) makes the D3D11 device - the
   hardware adapter, or WARP, the software rasterizer of Windows, where the hardware gives no device or
   `exudyn.special.renderer.useSoftwareDevice` is True (a remote desktop or a VM without GPU draws, slowly) - and
   a swapchain per window (`IDXGIFactory2::CreateSwapChainForHwnd`, flip model, a multisampled color texture and a
   depth-stencil texture per window resolved into the back buffer, `Present(1, 0)`); the read-backs copy into a
-  staging texture; the state functions do nothing (sokol sets all of the D3D11 state). The GL implementation is
-  the end of **`ModernGL.cpp`**: the context of GLFW, the one-context glue below, the legacy state around the
-  passes, the read-backs through a framebuffer object.
+  staging texture; the state functions do nothing (sokol sets all of the D3D11 state). **`ModernMetal.mm`**
+  (`EXUDYN_MODERN_METAL`, Objective-C++ with manual reference counting) takes the default Metal device of the system
+  and sets a `CAMetalLayer` (BGRA8, hence `ColorFormat()`) into the Cocoa view of every window. sokol presents a
+  Metal drawable at the end of every pass on it, while a frame has two passes on the window (the scene, then the
+  pixel overlay), so the passes draw into images of the window (multisampled color, resolve, depth-stencil, made by
+  `WindowTarget` in the size of the window) and `Present` copies the resolved image into the next drawable of the
+  layer with a blit on sokol's command queue and presents it; a window that is hidden, minimized or covered is not
+  presented, as its layer would give back its drawables late. `BeginPasses` and `EndPasses` put an autorelease pool
+  around the passes, which the run loop of an application would provide: sokol's command buffer is autoreleased
+  and must live until `sg_commit`. The read-backs blit into a shared buffer on sokol's queue and wait for it,
+  after committing what sokol has encoded. The GL implementation is the end of **`ModernGL.cpp`**: the context of
+  GLFW, the one-context glue below, the legacy state around the passes, the read-backs through a framebuffer
+  object.
 - `ModernGL` (ModernGL.h/.cpp) is the GL side of Exudyn's own code: the few entry points beyond GL 1.1 it calls,
   loaded through `glfwGetProcAddress` (`Load`, `GL()`); what the context is (`Info`: version, profile, samples);
   the hand-over between the legacy drawing and a sokol pass in one frame and one compatibility context
@@ -341,8 +352,8 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   build without the switch. Measured on NVIDIA (GL 4.6 compatibility): the reset of sokol's state cache 8 µs, the
   push and pop of the legacy state 4 µs per frame.
 - `ModernBackend` (ModernBackend.h/.cpp) is the backend behind `RenderBackend`, chosen by
-  `exudyn.special.renderer.useModern` at `Start()` in `RendererService::InitCreateWindow`: on D3D11 the device is
-  made before the main window, which is then created with `GLFW_NO_API` and gets a swapchain
+  `exudyn.special.renderer.useModern` at `Start()` in `RendererService::InitCreateWindow`: on D3D11 and Metal the
+  device is made before the main window, which is then created with `GLFW_NO_API` and gets a swapchain or a layer
   (`modernWindowsWithoutAPI`; the legacy backend sets up its fonts without a context, `InitializeWithoutContext`);
   on GL the main window is created with a context and `ModernGL` loaded after it, and the backend is taken if the
   context is GL 4.1 or newer and not a core profile. Where the device or context fails the legacy renderer draws

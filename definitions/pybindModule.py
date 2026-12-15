@@ -441,20 +441,20 @@ pb.DefDataAccess('special.renderer.numberOfMeshes','the meshes of body graphics 
                         dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.numberOfMeshDisplayLists','the meshes the OpenGL renderer holds display lists of; the lists of a dead mesh are deleted at the next frame; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)
-pb.DefDataAccess('special.renderer.hasModernRenderer','True if the module is built with the modern renderer (sokol_gfx), which the default build is on Windows and Linux; False on macOS, where the modern renderer waits for its Metal backend, and in a build with exudev build --no-modern-renderer',
+pb.DefDataAccess('special.renderer.hasModernRenderer','True if the module is built with the modern renderer (sokol_gfx), which the default build is; False in a build with exudev build --no-modern-renderer',
                         dataType='bool', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.useModern','True: the modern renderer draws the views, read at renderer.Start(); False: the OpenGL 1.x renderer draws, the fallback, which also draws with a warning where the build has no modern renderer or the context is below OpenGL 4.1; the modern renderer draws what the OpenGL renderer draws, the shadows from shadow maps (openGL.advanced.shadowMapResolution) and the images of exportImages.imageSize offscreen; default: True where the build has the modern renderer, else False',
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.renderer.numberOfModernMeshes','the meshes the modern renderer holds GPU buffers of; the buffers of a dead mesh are released at the next frame; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)
-pb.DefDataAccess('special.renderer.modernBackend',"the backend the modern renderer of this build draws with: 'd3d11' (Direct3D 11, the default on Windows) or 'opengl' (OpenGL 4.1, Linux and a Windows build with exudev build --modern-gl); '' in a build without the modern renderer",
+pb.DefDataAccess('special.renderer.modernBackend',"the backend the modern renderer of this build draws with: 'd3d11' (Direct3D 11, the default on Windows), 'metal' (Metal, the default on macOS) or 'opengl' (OpenGL 4.1, Linux and a build with exudev build --modern-gl); '' in a build without the modern renderer",
                         dataType='str', isTopLevel = True, readOnly = True)
-pb.DefDataAccess('special.renderer.useSoftwareDevice','True: the modern renderer draws with the software rasterizer of the platform instead of the GPU (WARP of Direct3D 11; no effect on OpenGL), read at renderer.Start(); for tests on machines without a GPU, the same images several times slower; default: False',
+pb.DefDataAccess('special.renderer.useSoftwareDevice','True: the modern renderer draws with the software rasterizer of the platform instead of the GPU (WARP of Direct3D 11; no effect on Metal and OpenGL), read at renderer.Start(); for tests on machines without a GPU, the same images several times slower; default: False',
                         dataType='bool', isTopLevel = True)
 
 pb.BeginCppWrittenByHand() #bound in Pybind_manual_classes.cpp
 pb.DefPyFunctionAccess(cClass='', pyName='special.renderer.ModernRendererSelfTest', cName='unused',
-                        description='the self-test of the modern renderer: a hidden window with the device or context of the renderer (Direct3D 11 on Windows, with WARP if useSoftwareDevice is True; OpenGL elsewhere), sokol_gfx set up, one frame drawn and read back, a second window drawn with the same device or context; returns a dict with the keys context, sgSetup, sequence (ok or what is wrong), depthB, glErrors, sokolLog, secondWindow and cost; raises if the module has no modern renderer or the renderer runs',
+                        description='the self-test of the modern renderer: a hidden window with the device or context of the renderer (Direct3D 11 on Windows, with WARP if useSoftwareDevice is True; Metal on macOS; OpenGL on Linux), sokol_gfx set up, one frame drawn and read back, a second window drawn with the same device or context; returns a dict with the keys context, sgSetup, sequence (ok or what is wrong), depthB, glErrors, sokolLog, secondWindow and cost; raises if the module has no modern renderer or the renderer runs',
                         argList=[],
                         defaultArgs=[],
                         argTypes=[],

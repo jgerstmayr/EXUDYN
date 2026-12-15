@@ -136,12 +136,12 @@ def BuildParser(subParsers, parents):
                              'math functions of the C++ library; faster, but its results differ and must be checked; '
                              'loaded with EXUDYN_MODULE=fastmath')
     parser.add_argument('--modern-renderer', action='store_true',
-                        help='compile the modern renderer (sokol_gfx), the default of setup.py on Windows and Linux; '
-                             'this flag also compiles it on macOS, where it waits for its Metal backend')
+                        help='compile the modern renderer (sokol_gfx), the default of setup.py')
     parser.add_argument('--no-modern-renderer', action='store_true',
                         help='compile without the modern renderer (EXUDYN_MODERN_RENDERER=0): the OpenGL renderer alone')
     parser.add_argument('--modern-gl', action='store_true',
-                        help='the modern renderer on its OpenGL backend also on Windows (EXUDYN_MODERN_GL=1), instead of Direct3D 11')
+                        help='the modern renderer on its OpenGL backend (EXUDYN_MODERN_GL=1), instead of Direct3D 11 (Windows) '
+                             'or Metal (macOS)')
     parser.add_argument('--no-clean', action='store_true', help='--complete: keep the build directories')
     parser.add_argument('--no-docs', action='store_true', help='--complete: skip the documentation')
     parser.add_argument('--no-tests', action='store_true', help='--complete: skip all tests')

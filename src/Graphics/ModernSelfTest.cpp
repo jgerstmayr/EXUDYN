@@ -17,7 +17,7 @@
 
 #include "Graphics/ModernGL.h"
 
-#if defined(EXUDYN_MODERN_RENDERER) && !defined(EXUDYN_MODERN_D3D11) //the self-test of the D3D11 backend is ModernD3D11.cpp
+#if defined(EXUDYN_MODERN_RENDERER) && !defined(EXUDYN_MODERN_D3D11) && !defined(EXUDYN_MODERN_METAL) //the self-tests of D3D11 and Metal are in ModernD3D11.cpp and ModernMetal.mm
 
 #include "Utilities/BasicFunctions.h" //EXUstd::ToString
 #include "sokol_gfx.h"

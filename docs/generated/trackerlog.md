@@ -12618,6 +12618,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Modern renderer M9: the Metal backend on macOS (#4196)
   - description: The Objective-C glue with a CAMetalLayer per window, the shaders of sokol-shdc. docs/dev/design/modernRenderer.md sections 1, 5. Plan step revision1.15 step RG28.10.
+  - **remarks:** 2026-12-15: built - src/Graphics/ModernMetal.mm, the shaders in MSL, setup.py adds the file and EXUDYN\_MODERN\_METAL on macOS; compiled on Windows and Linux only. Open: the build and the tests on a Mac (the maintainer): exudev build, test\_modernRendererM0.py, test\_modernRenderer.py, test\_rendererImages.py, a visible window with resizing, two views, a Retina display.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
