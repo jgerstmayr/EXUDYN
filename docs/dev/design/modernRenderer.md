@@ -238,4 +238,81 @@ the automatic fallback to the legacy renderer with a warning when no GL 4.1 cont
 RG27 and RG28.
 
 **2026-12-15 (after M7)**: the legacy renderer stays as the fallback of the modern one (`useModern = False`, the
-automatic fallback) through M8 and M9; its removal (M10) is not scheduled (D21).
+automatic fallback) through M8 and M9; its removal (M10) is not scheduled (D21). The reason beyond the safeguards of
+section 9: platforms without OpenGL 4.1, such as the Raspberry Pi, keep a renderer; the legacy renderer may lose
+features over time, it stays a fallback and not a second full renderer.
+
+**2026-12-15 (after M8)**: the maintainer's notes - the modern renderer works excellently on Windows; the open
+questions of section 11 are to be planned: the default of `depthSorting`, the materials, the settings of the
+raytracer that the modern renderer could realize, the resolution of the shadow maps under zoom.
+
+---
+
+## 11. Beyond parity: the settings the modern renderer adds, and the open questions (2026-12-15)
+
+What the legacy renderer never had and the raytracer has, and what the parity steps left as they were. Each item
+names the way to go and the step it would become; the steps are proposals until the maintainer approves them
+(CLAUDE.md rule 10) - they are listed, not added to the plan.
+
+**Depth sorting on by default.** `openGL.advanced.depthSorting` is False because the sort of the legacy renderer is
+slow (display lists give way to a sorted triangle soup on the CPU). The modern renderer sorts all triangles of a
+system including the instances (M5) at a cost that stays small for the scenes with transparency; a scene without
+a transparent face pays nothing when the sort is skipped. Proposal: the modern renderer sorts whenever the frame
+has a transparent face (`facesTransparent`, an alpha below 1 in a color, a material with transparency) and
+ignores the flag; `depthSorting` keeps its meaning for the legacy renderer only, its description says so. The
+flag goes with the legacy renderer (M10). Later, order-independent transparency (section 8) removes the sort
+itself. Step: M11, S.
+
+**Materials.** Today a face selects a material of the raytracer by the fourth value of its color, 1000 + the index
+(`Raytracing.h`, `materialOffset`; `graphics.material.indexChrome` and `materialIndex=` of the graphics
+functions), the base color of the material where the red value is negative; the raytracer decodes it per hit
+(`ColorRGBA2MaterialColor`) and never interpolates the fourth value between vertices. The realtime renderers
+clamp the alpha to 1, so a material face is opaque in the view and gets the material only in the raytraced image.
+The encoding has no problem for the modern renderer as long as the index is decoded where the contour colors are
+decoded, on the CPU when the vertices and instances are filled (`FillInstance`, `AppendTriangles`: an alpha of
+1000 or more becomes a material index in a separate vertex attribute or instance field, the alpha of the
+material takes its place; the index is flat, never interpolated), and the ten `raytracer.material0..9` go into a
+uniform block of the fragment shader (`VSettingsMaterial`: base color, specular, shininess, reflectivity,
+roughness, transparency, emission). Storing the materials in a channel of their own inside C++ (a material index
+per vertex in `GraphicsData`, the colors plain RGBA) would change `GraphicsData`, the Python conversion and the
+raytracer for no gain in the shading; it becomes worth it only if the float encoding causes trouble - it has not
+(the index is exact in a float up to 2^24, and the raytracer has used it since 1.9). Proposal: keep the encoding,
+decode it on the CPU as the contour colors, shade the materials in the fragment shader. Step: M12 (with the
+shading below), M.
+
+**The settings of the raytracer in the modern renderer.** The user sets the lights, materials and the look once,
+for the raytracer and the realtime view; what the modern renderer can realize of them, and how:
+
+| setting | the raytracer | the modern renderer (proposal) | step |
+|---|---|---|---|
+| `raytracer.material0..9`: base color, specular, shininess, roughness, reflectivity, emission, transparency | per hit | per pixel: a physically based shading with the mapping of section 8 (roughness from shininess and roughness, specular as F0, emission added, transparency as the alpha of the sorted pass; reflectivity as a reflection of the sky and the background only - no mirror images of the scene) | M12, M |
+| `openGL.light*.lightRadius`, `raytracer.lightRadiusVariations` | soft shadows by sampling the disk of the light | percentage-closer soft shadows (PCSS) on the shadow map: the penumbra width from the light radius and the distance between occluder and receiver, the number of taps from `lightRadiusVariations`; `openGL.advanced.shadowMapResolution` stays | M13, M |
+| `raytracer.ambientLightColor`, `openGL.light*.ambient` | the ambient term | the same term today; ambient occlusion (SSAO, section 8) darkens it in cavities and contacts, a setting `openGL.advanced.ambientOcclusion` off by default | later, P2 |
+| `raytracer.backFaceColor` | faces seen from the back in one color | the same in the fragment shader (`gl_FrontFacing`), a parity gap today | M11, S |
+| `raytracer.reflectionSamples`, the sharp and blurred reflections, the refraction | traced | not in realtime beyond the sky reflection above; a planar reflection of the floor is a later feature (section 8, P3) | - |
+| fog, the background of the raytracer | per ray | fog as a depth blend to the background color in the fragment shader; the gradient background stays | M11, S |
+| `raytracer.multiSampling`, `imageSizeFactor` | supersampling of the image | `openGL.multiSampling` (MSAA) today; the progressive accumulation of section 8 for still views and images | later, P2 |
+
+The settings keep their groups (`openGL` for the realtime renderer, `raytracer` for the raytracer; what both read is
+documented in both); no new group (decision 6). The realtime view then shows what the raytraced image will show,
+except reflections and refraction.
+
+**The resolution of the shadow maps under zoom.** The shadow map of a light covers twice the scene size around the
+center of the view (M5), at `shadowMapResolution` texels: zoomed in, a texel of the map covers many pixels of the
+window and the shadow edges blur; as the camera moves, the texel grid of the map moves with the center of the
+view, so the edges flicker. Not fixed at once; the way to go, in two parts:
+
+1. **Fit and snap** (M14, S-M): the box of the light is fitted to what is visible - the intersection of the view
+   frustum with the bounding box of the scene, transformed into the frame of the light - instead of twice the
+   scene size, so that a zoomed-in view gets all texels for what it shows; and the box is moved in whole texels
+   only (the origin snapped to the texel grid in light space), so that a moving camera does not move the shadow
+   edges - the standard technique of stable shadow maps. The directional lights get this in full; a positional
+   light keeps its frustum around the visible part.
+2. **Cascades** (later, P2): for large scenes seen from close (a vehicle on a long track) one map cannot serve both
+   the foreground and the distance; two or three cascaded shadow maps split the view depth, each fitted and
+   snapped, the fragment shader picks the cascade by depth and blends at the border. A setting
+   `openGL.advanced.shadowCascades` (1 today).
+
+Proposed steps, to be approved: M11 depth sorting by default in the modern renderer, the back-face color and the
+fog (S); M12 materials and physically based shading (M); M13 soft shadows PCSS (M); M14 the shadow maps fitted
+and snapped (S-M). M11-M14 would be RG28.12-RG28.15 after M9 (Metal), or before it since none needs a Mac.
