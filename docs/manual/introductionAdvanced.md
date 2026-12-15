@@ -115,7 +115,7 @@ Start with a small window or with `raytracer.imageSizeFactor` > 1 while adjustin
 ### Materials
 
 A **material** decides how a face reflects light: its colors, the highlights, reflection, transparency with
-refraction and emission. OpenGL does not use materials.
+refraction and emission. The raytracer and the modern renderer use materials, the OpenGL 1.x renderer does not.
 
 **Selecting a material.** A face selects a material by the fourth value of its RGBA color: $1000+i$ selects material
 $i$, and the value of a usual alpha ($\le 1$) selects material 0. A red value of $-1$ takes the color of the face
@@ -124,7 +124,7 @@ from the material's `baseColor`. `graphics.material` gives both: the index, e.g.
 
 - `color=[1,0,0,graphics.material.indexSteel]`: red, with the reflection and highlights of steel;
 - `color=graphics.material.steel`: steel in its own `baseColor`, which changes all such faces at once;
-- OpenGL draws an alpha > 1 as 1 and a red value of $-1$ as black.
+- the OpenGL 1.x renderer draws an alpha > 1 as 1 and a red value of $-1$ as black.
 
 Materials act on faces (triangles, as in all `graphics` functions that create bodies); lines and text have none.
 
@@ -141,6 +141,11 @@ Materials act on faces (triangles, as in all `graphics` functions that create bo
 | `alpha` | opacity, replacing the alpha of the color: 1 opaque, 0 fully transparent; shadows let light through in proportion to $1-\alpha$ |
 | `ior` | index of refraction of a transparent material: 1 straight through, 1.5 glass; the ray enters at a face whose normal points against it and leaves at one whose normal points along it |
 | `emission` | RGB color the face adds by itself, independent of the lights; it does not light other faces |
+
+**In the modern renderer** a face with a material has the base color, the alpha, the highlights and the emission
+of the material; its reflectivity mixes in `raytracer.advanced.backgroundColorReflections` only - the scene is not
+mirrored - and `roughness` and `ior` have no effect (no blur, no refraction). Faces without a material keep the
+lighting of `openGL.materialSpecular` and `openGL.materialShininess`.
 
 **The ten predefined materials** are `raytracer.material0` to `raytracer.material9`; their values are listed in
 {ref}`sec-vsettingsraytracer`:

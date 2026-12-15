@@ -1722,7 +1722,7 @@ definitions.append(StructureDefinition(
     writeFile='VisualizationSettings.h',
     addDictionaryAccess=False,
     appendToFile=True,
-    classDescription=r'A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; OpenGL does not use materials. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).',
+    classDescription=r'A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; the modern renderer uses them without the mirror image of the scene, roughness and refraction, the OpenGL 1.x renderer does not use them. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).',
     typicalPaths='SC.visualizationSettings.raytracer',
     writePybindIncludes=True,
     members=[
@@ -1733,7 +1733,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=TFloat3, 
             pythonName='baseColor',
             defaultValue='Float3({0.5f,0.5f,0.5f})',
-            description=r'RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; OpenGL draws such faces black'),
+            description=r'RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; the OpenGL 1.x renderer draws such faces black'),
         StructureParameter(type=TFloat3, 
             pythonName='specular',
             defaultValue='Float3({0.5f,0.5f,0.5f})',

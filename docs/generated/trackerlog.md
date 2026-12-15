@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.440.dev1
+- Exudyn version = 1.14.441.dev1
 - last change = 2026-12-15
 - Number of issues = 4217
-- Number of resolved issues = 4193 (440 in current version)
+- Number of resolved issues = 4194 (441 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12615,9 +12615,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-15
 - `EXTENSION` `raised by: Claude-JG` Modern renderer: soft shadows from the radius of the lights (PCSS) (#4215)
   - description: M13 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: percentage-closer soft shadows on the shadow maps, the penumbra from openGL.light\*.lightRadius and the distance between occluder and receiver, as the raytracer draws them with lightRadiusVariations \> 1. Step RG28.14 of revision1.15.
-  - date raised: 2026-12-15
-- `EXTENSION` `raised by: Claude-JG` Modern renderer: the materials of the raytracer shaded physically based (#4214)
-  - description: M12 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: a face with a material index (alpha \>= 1000) is shaded with the material of SC.renderer.materials (the full list, the first ten from raytracer.material0-9): base color, specular, shininess, reflectivity as a reflection of the background, roughness, alpha, emission. Step RG28.13 of revision1.15.
   - date raised: 2026-12-15
 - `EXTENSION` `raised by: Claude-JG` Modern renderer: the image tests on CI with WARP (#4211)
   - description: The image tests of the renderer (python/testing/test\_rendererImages.py, test\_modernRenderer.py, test\_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.

@@ -2336,7 +2336,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        VSettingsMaterial
-* @brief        A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; OpenGL does not use materials. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).
+* @brief        A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; the modern renderer uses them without the mirror image of the scene, roughness and refraction, the OpenGL 1.x renderer does not use them. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
@@ -2352,7 +2352,7 @@ class VSettingsMaterial // AUTO:
 {
 public: // AUTO: 
   float alpha;                                    //!< AUTO: must be >= 0; opacity of the material, which replaces the alpha value of the color: 1 opaque, 0 fully transparent; a ray through a transparent face is traced further, up to raytracer.maxTransparencyDepth faces, and a shadow lets light through in proportion to 1 - alpha; costs one more ray per transparent face
-  Float3 baseColor;                               //!< AUTO: RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; OpenGL draws such faces black
+  Float3 baseColor;                               //!< AUTO: RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; the OpenGL 1.x renderer draws such faces black
   Float3 emission;                                //!< AUTO: RGB color that the faces of this material add by themselves, independent of the lights, e.g. for a lamp; it does not light other faces
   float ior;                                      //!< AUTO: must be >= 0; index of refraction of a transparent material (alpha < 1): 1 lets the rays pass straight, 1.5 is glass; a ray enters at a face whose normal points against it and leaves at a face whose normal points along it, so a closed body needs outward normals
   std::string name;                               //!< AUTO: the name of the material, by which `SC.renderer.materials.Get(name)` and `Set(name, material)` find it

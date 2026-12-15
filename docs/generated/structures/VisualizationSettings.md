@@ -707,7 +707,7 @@ VSettingsDialogs has the following items:
 (sec-vsettingsmaterial)=
 ### VSettingsMaterial
 
-A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; OpenGL does not use materials. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).
+A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; the modern renderer uses them without the mirror image of the scene, roughness and refraction, the OpenGL 1.x renderer does not use them. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).
 
 Reached as `SC.visualizationSettings.raytracer.material0`, `SC.visualizationSettings.raytracer.material1`, `SC.visualizationSettings.raytracer.material2`, `SC.visualizationSettings.raytracer.material3`, `SC.visualizationSettings.raytracer.material4`, `SC.visualizationSettings.raytracer.material5`, `SC.visualizationSettings.raytracer.material6`, `SC.visualizationSettings.raytracer.material7`, `SC.visualizationSettings.raytracer.material8`, `SC.visualizationSettings.raytracer.material9`.
 
@@ -719,7 +719,7 @@ VSettingsMaterial has the following items:
 | name | type | default | description |
 |---|---|---|---|
 | `alpha` | UFloat | 1. | opacity of the material, which replaces the alpha value of the color: 1 opaque, 0 fully transparent; a ray through a transparent face is traced further, up to raytracer.maxTransparencyDepth faces, and a shadow lets light through in proportion to 1 - alpha; costs one more ray per transparent face |
-| `baseColor` | Float3 | [0.5,0.5,0.5] | RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; OpenGL draws such faces black |
+| `baseColor` | Float3 | [0.5,0.5,0.5] | RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; the OpenGL 1.x renderer draws such faces black |
 | `emission` | Float3 | [0.,0.,0.] | RGB color that the faces of this material add by themselves, independent of the lights, e.g. for a lamp; it does not light other faces |
 | `ior` | UFloat | 1. | index of refraction of a transparent material (alpha < 1): 1 lets the rays pass straight, 1.5 is glass; a ray enters at a face whose normal points against it and leaves at a face whose normal points along it, so a closed body needs outward normals |
 | `name` | String | 'undefined' | the name of the material, by which `SC.renderer.materials.Get(name)` and `Set(name, material)` find it |

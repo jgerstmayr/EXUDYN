@@ -1184,4 +1184,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphe
 (sec-module-graphics-class-material)=
 ## CLASS material (in module graphics)
 
-**class description**: A structure that defines material indices and RGBA-values for standard materials; the material index (like indexChrome) can be used for the alpha-channel of a color to represent the material index; used only in the raytracer!
+**class description**: A structure that defines material indices and RGBA-values for standard materials; the material index (like indexChrome) can be used for the alpha-channel of a color to represent the material index; used by the raytracer and the modern renderer

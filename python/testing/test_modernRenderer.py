@@ -18,8 +18,8 @@
 #           light (a shadow map) and the depth-sorted transparent faces are compared with the OpenGL
 #           renderer; the modern renderer sorts the transparent faces also without depthSorting and
 #           those of a transparent body, draws faces seen from behind in raytracer.advanced.backFaceColor
-#           and the fog of the raytracer (compared with its image); an image of exportImages.imageSize is drawn offscreen at that size and the PNG
-#           of RedrawAndSaveImage is written at that size; the image of a raytraced view shown in the
+#           and the fog of the raytracer and its materials (compared with its images); an image of
+#           exportImages.imageSize is drawn offscreen at that size and the PNG of RedrawAndSaveImage is written at that size; the image of a raytraced view shown in the
 #           window is read from the window by both renderers; on Direct3D 11 the software device
 #           (exudyn.special.renderer.useSoftwareDevice, WARP) draws the scene of the GPU.
 #
@@ -199,6 +199,19 @@ images['modern_afterView1Closed'] = SC.renderer.RedrawAndGetImage()
 #a transparent body without facesTransparent: its faces are sorted with the transparent faces of the frame
 mbs.SetObjectParameter(oBrick, 'VgraphicsData', [graphics.Brick(size=[1.6, 0.4, 0.4], color=[1, 0, 0, 0.3], addEdges=True)])
 images['modern_transparentBody'] = SC.renderer.RedrawAndGetImage()
+#the materials of the raytracer: steel in its base color, the emitting material and an appended material (index
+#10, beyond raytracer.material0-9), compared with the raytracer
+cyan = SC.renderer.materials.Get('matt')
+cyan.name = 'cyan'
+cyan.baseColor = [0.1, 0.7, 0.7]
+cyanIndex = SC.renderer.materials.Append(cyan)
+for (name, color) in [('material', graphics.material.steel), ('materialEmission', graphics.material.emission),
+                      ('materialAppended', [-1, -1, -1, graphics.material.indexBase + cyanIndex])]:
+    mbs.SetObjectParameter(oBrick, 'VgraphicsData', [graphics.Brick(size=[1.6, 0.4, 0.4], color=color, addEdges=True)])
+    images['modern_' + name] = SC.renderer.RedrawAndGetImage()
+    vs.view0.camera.useRaytracer = True
+    images['modern_' + name + 'Raytraced'] = SC.renderer.RedrawAndGetImage()
+    vs.view0.camera.useRaytracer = False
 
 #the graphics of the brick modified: the GPU buffers of the old mesh are released
 mbs.SetObjectParameter(oBrick, 'VgraphicsData', [graphics.Brick(size=[0.8, 0.8, 0.4], color=graphics.color.orange, addEdges=True)])
@@ -358,6 +371,13 @@ def testModernRendererImages(tmp_path):
     assert graphicsRegression.ImageDifferences('fog', images['modern'], images['modern_fog']) != [], 'the fog does not change the image'
     fraction = FractionOfDifferingPixels(images['modern_fog'], images['modern_fogRaytraced'])
     assert fraction < 0.08, 'the fog differs from that of the raytracer in a fraction ' + str(fraction) + ' of the pixels'
+    #a brick of steel in its base color, one of the emitting material and one of an appended material are drawn
+    #as the raytracer draws them, not black as by the OpenGL renderer
+    for name in ['modern_material', 'modern_materialEmission', 'modern_materialAppended']:
+        modern = images[name][brick].mean(axis=0)
+        raytraced = images[name + 'Raytraced'][brick].mean(axis=0)
+        assert np.abs(modern - raytraced).max() < 12, name + ': ' + str(modern) + ' against the raytracer ' + str(raytraced)
+    assert images['modern_materialEmission'][brick].mean() > images['modern_material'][brick].mean() + 40, 'the emission'
 
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them

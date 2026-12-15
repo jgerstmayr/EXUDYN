@@ -4,7 +4,7 @@
 // see docs/dev/internals/renderer.md section 12. The uniform blocks are std140 and must agree with
 // ModernBackend::VertexUniforms and FragmentUniforms (checked by static_assert); the binding slots are those of
 // the views and samplers ModernBackend binds: the texture of a draw at view 0 with sampler 0, the shadow maps at
-// the views 1-4 with the comparison sampler 1. The projections are those of OpenGL (depth -1..1): the vertex
+// the views 1-4 with the comparison sampler 1, the materials at view 5 with the sampler 2. The projections are those of OpenGL (depth -1..1): the vertex
 // shaders of HLSL and Metal get fixup_clipspace.
 //
 // Author: Johannes Gerstmayr (Maintainer / Prompting); AI-use: implemented by Anthropic Claude Code; 2026-12-15
@@ -45,6 +45,7 @@ layout(binding=1) uniform fs_params {
     vec4 backFaceColor;
     vec4 fogColor;
     vec4 fogParams;
+    vec4 reflectionColor;
 };
 
 // the direction from the camera to a point of the eye frame: camera is the eye point (w = 1) or, orthographic, the
@@ -88,7 +89,7 @@ vec4 DecodeColor(vec4 c) {
     return d;
 }
 
-vec4 Lighting(vec4 color, vec3 positionEye, vec3 normalEye, bool frontFacing) {
+vec4 LightingWith(vec4 color, vec3 positionEye, vec3 normalEye, bool frontFacing, vec3 specularColor, float shininess) {
     if (flags.x == 0.0) { return color; }
     vec3 n;
     if (options.y > 0.5) { n = normalize(cross(dFdx(positionEye), dFdy(positionEye))); if (n.z < 0.0) { n = -n; } } // flat: the normal of the face, towards the viewer (the derivatives run downwards on D3D11)
@@ -107,10 +108,14 @@ vec4 Lighting(vec4 color, vec3 positionEye, vec3 normalEye, bool frontFacing) {
         if (nl <= 0.0) { continue; }
         vec3 h = normalize(l + v);
         float nh = max(dot(n, h), 0.0);
-        float specular = materialSpecular.w > 0.0 ? pow(nh, materialSpecular.w) : 1.0;
-        result += attenuation * (lightParams[i].x * nl * color.rgb + lightParams[i].y * specular * materialSpecular.rgb);
+        float specular = shininess > 0.0 ? pow(nh, shininess) : 1.0;
+        result += attenuation * (lightParams[i].x * nl * color.rgb + lightParams[i].y * specular * specularColor);
     }
     return vec4(clamp(result, 0.0, 1.0), color.a);
+}
+
+vec4 Lighting(vec4 color, vec3 positionEye, vec3 normalEye, bool frontFacing) {
+    return LightingWith(color, positionEye, normalEye, frontFacing, materialSpecular.rgb, materialSpecular.w);
 }
 @end
 
@@ -139,6 +144,34 @@ float ShadowOf(texture2D map, int i, vec3 world) {
 
 float Shadow(vec3 world) {
     return ShadowOf(shadowMap0, 0, world) * ShadowOf(shadowMap1, 1, world) * ShadowOf(shadowMap2, 2, world) * ShadowOf(shadowMap3, 3, world);
+}
+@end
+
+//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// the materials of the raytracer (SC.renderer.materials): a face whose fourth color value is 1000 + the index of a
+// material is shaded as the raytracer shades it - the base color of the material where the red value is negative,
+// the alpha of the material, its highlights (specular, shininess), its emission added, and its reflectivity as the
+// share of the color of the reflections (raytracer.advanced.backgroundColorReflections: the scene is not mirrored);
+// the materials are the rows of a float texture, 4 texels each; an index beyond the list takes the last one
+@block materials
+@image_sample_type materialTexture unfilterable_float
+@sampler_type materialSampler nonfiltering
+layout(binding=5) uniform texture2D materialTexture;
+layout(binding=2) uniform sampler materialSampler;
+
+bool HasMaterial(vec4 c) { return colorOverride.a < 0.0 && c.a >= 999.5 && reflectionColor.a > 0.0; }
+
+vec4 ShadeMaterial(vec4 c, vec3 positionEye, vec3 normalEye, bool frontFacing, vec3 world) {
+    int m = clamp(int(c.a - 999.5), 0, int(reflectionColor.a) - 1);
+    vec4 base = texelFetch(sampler2D(materialTexture, materialSampler), ivec2(0, m), 0);
+    vec4 specular = texelFetch(sampler2D(materialTexture, materialSampler), ivec2(1, m), 0);
+    vec4 emission = texelFetch(sampler2D(materialTexture, materialSampler), ivec2(2, m), 0);
+    float alpha = options.x >= 0.0 ? min(base.a, options.x) : base.a;
+    vec4 color = vec4(c.r < 0.0 ? base.rgb : c.rgb, alpha);
+    vec4 lit = LightingWith(color, positionEye, normalEye, frontFacing, specular.rgb, max(specular.a, 1.0));
+    lit.rgb = lit.rgb * Shadow(world) + emission.rgb;
+    lit.rgb = mix(lit.rgb, reflectionColor.rgb, clamp(emission.a, 0.0, 1.0));
+    return vec4(clamp(lit.rgb, 0.0, 1.0), alpha);
 }
 @end
 
@@ -186,6 +219,7 @@ void main() {
 @fs mesh_fs
 @include_block fs_uniforms
 @include_block shadow
+@include_block materials
 in vec3 vPosition;
 in vec3 vNormal;
 in vec4 vColor;
@@ -196,7 +230,8 @@ out vec4 fragColor;
 void main() {
     Clip(vWorld);
     vec4 color = DecodeColor(vColor);
-    if (SeenFromBack(vPosition, vNormal)) { fragColor = vec4(backFaceColor.rgb, color.a); }
+    if (SeenFromBack(vPosition, vNormal)) { fragColor = vec4(backFaceColor.rgb, min(color.a, 1.0)); }
+    else if (HasMaterial(vColor)) { fragColor = ShadeMaterial(vColor, vPosition, vNormal, gl_FrontFacing, vWorld); }
     else {
         fragColor = Lighting(color, vPosition, vNormal, gl_FrontFacing);
         fragColor.rgb *= Shadow(vWorld);
@@ -210,6 +245,7 @@ void main() {
 @fs textured_fs
 @include_block fs_uniforms
 @include_block shadow
+@include_block materials
 layout(binding=0) uniform texture2D sceneTexture;
 layout(binding=0) uniform sampler sceneSampler;
 in vec3 vPosition;
@@ -225,7 +261,8 @@ void main() {
     float mode = flags.w;
     if (mode >= 4.0) { mode -= 4.0; if (t.a <= 0.5) { discard; } }
     vec4 c = DecodeColor(vColor);
-    if (SeenFromBack(vPosition, vNormal)) { fragColor = vec4(backFaceColor.rgb, c.a); }
+    if (SeenFromBack(vPosition, vNormal)) { fragColor = vec4(backFaceColor.rgb, min(c.a, 1.0)); }
+    else if (mode != 2.0 && HasMaterial(vColor)) { fragColor = ShadeMaterial(vColor, vPosition, vNormal, gl_FrontFacing, vWorld) * t; }
     else {
         if (mode == 2.0) { fragColor = t; }
         else { fragColor = Lighting(c, vPosition, vNormal, gl_FrontFacing) * t; }

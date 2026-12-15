@@ -404,7 +404,14 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   the **fog** (`raytracer.globalFogDensity`, `globalFogColor`) follow the raytracer: a face whose normal points
   away from the camera takes the back-face color, and the color is mixed with the fog by the distance from the
   camera relative to the scene size, from the front of the scene in an orthographic view (`SetCameraAndFog`: the
-  camera from the projection, the null space of its rows x, y and w); with `facesTransparent` the texts come
+  camera from the projection, the null space of its rows x, y and w). The **materials** (`SC.renderer.materials`,
+  the full list, `raytracer.material0-9` copied into its first ten) are rows of a float texture of 4 texels -
+  base color and alpha, specular and shininess, emission and reflectivity, roughness and ior - bound at view 5
+  with a nearest sampler and made anew only when a material changed (`UpdateMaterialImage`); `ShadeMaterial` in
+  the fragment shaders shades a face whose alpha is 1000 + an index as the raytracer: the base color for a red
+  value below 0, the alpha of the material, its highlights, the emission added after the shadow, the reflectivity
+  as the share of `raytracer.advanced.backgroundColorReflections` (no mirror image, no roughness, no refraction);
+  an index beyond the list takes the last material; with `facesTransparent` the texts come
   before the faces as in the legacy renderer, and the spheres take part in the transparency (the legacy display
   lists do not). An **image** of a view (`BeginImage`, `EndImage`, through `RenderBackend`) is the frame drawn into
   an offscreen target of `exportImages.imageSize` (the window size if 0: a hidden window or a small screen does
@@ -435,8 +442,8 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   and compares the images - the scene, the texts, the controls, the static overlay, the highlight, the selection,
   the shadow of a light, the depth-sorted transparent faces, the raytraced view shown in the window - by a loose
   fraction of differing pixels, checks the cut of the clipping plane and the size of an offscreen image and its
-  PNG, the sorting without `depthSorting`, a transparent body, the back-face color and the fog against the image
-  of the raytracer, and on D3D11 draws the scene once more on WARP (`useSoftwareDevice`); `test_rendererImages.py` compares the
+  PNG, the sorting without `depthSorting`, a transparent body, the back-face color, the fog and three materials
+  (one appended to the list) against the image of the raytracer, and on D3D11 draws the scene once more on WARP (`useSoftwareDevice`); `test_rendererImages.py` compares the
   images of each renderer with its own references (`graphicsReferences/openGL_*.png`, `modern_*.png`);
   `python/PerformanceModels/perfGraphicsRigidBodies.py` measures the frame of 1000 bodies with both;
   `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes. The image tests do not run on CI: the

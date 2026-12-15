@@ -5135,7 +5135,7 @@ inline void SetDictionary(VSettingsDialogs& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsMaterial& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; OpenGL does not use materials. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).";
+    structureDict["structureDescription"] = "A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; the modern renderer uses them without the mirror image of the scene, roughness and refraction, the OpenGL 1.x renderer does not use them. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in [](#sec-raytracer-materials). The ten predefined materials are raytracer.material0 to material9, whose values are listed in [](#sec-vsettingsraytracer); `SC.renderer.materials` holds them and further ones, see [](#sec-graphicsmateriallist).";
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.alpha;
@@ -5149,7 +5149,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsMaterial& data) {
     d["value"] = EPyUtils::ToPythonMember(data.baseColor);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{3};
-    d["description"] = "RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; OpenGL draws such faces black";
+    d["description"] = "RGB color of the faces of this material whose color has the red value -1, e.g. `graphics.material.steel`; changing it changes the color of all these faces; the OpenGL 1.x renderer draws such faces black";
     structureDict["baseColor"] = d;
 
     d = py::dict(); //reset local dict

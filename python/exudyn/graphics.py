@@ -94,7 +94,7 @@ class color:
 
 
 class material:
-    """A structure that defines material indices and RGBA-values for standard materials; the material index (like indexChrome) can be used for the alpha-channel of a color to represent the material index; used only in the raytracer!
+    """A structure that defines material indices and RGBA-values for standard materials; the material index (like indexChrome) can be used for the alpha-channel of a color to represent the material index; used by the raytracer and the modern renderer
     """
     indexBase = 1000
     indexDefault  = 0+indexBase #use as colorRGBA = [1.,0,0,indexDefault]

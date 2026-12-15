@@ -11952,3 +11952,27 @@ tessellation itself and are the same triangles to round-off.
   same view (1.9% differing pixels, as without fog; the brick 255/181/181 against 255/180/180). Images looked at.
 - Docs: the descriptions of `depthSorting`, `backFaceColor` and `globalFogDensity`; `docs/dev/internals/renderer.md`
   section 12; revisions.md; the design note (the status row M11).
+
+
+<a id="rg28-13"></a>
+### RG28.13 - Modern renderer M12: the materials of the raytracer (2026-12-15, #4214, main session)
+
+- **The list**: `SetCameraAndFog` copies `raytracer.material0-9` into the list as the raytracer does
+  (`CopyMaterialsFromVisualizationSettings`) and `UpdateMaterialImage` writes the full list
+  (`GetGraphicsMaterialList`, unbounded) into an RGBA32F texture, one row of 4 texels per material; the texture is
+  made anew only when a value changed, bound at view 5 with a nearest sampler for the frame pipelines; the number of
+  rows goes into the new uniform `reflectionColor.a` (0 on the static overlay: no materials there).
+- **The shading**: `ShadeMaterial` (block `materials`, in `mesh_fs` and `textured_fs`) follows the raytracer, not a
+  physically based model, so that both images agree: the base color where the red value is below 0, the alpha of
+  the material (capped by `facesTransparent`), the Phong highlights of the material (`LightingWith`, `Lighting`
+  keeps `openGL.materialSpecular` for faces without a material), the shadow, the emission added, the reflectivity
+  mixing in `raytracer.advanced.backgroundColorReflections`; an index beyond the list takes the last material.
+  The scene is not mirrored, roughness and ior have no effect.
+- **Tests**: `test_modernRenderer.py` draws the brick in steel, in the emitting material and in a material appended
+  to the list (index 10) and compares the mean color of the brick with the raytraced image (steel 159/161/168
+  against 158/161/167, the appended one 59/194/194 against 58/193/193). All ten materials on spheres looked at
+  against the raytracer: the colors, highlights and the emission agree; chrome and the mirror show the grey of the
+  reflection background where the raytracer mirrors the scene, the transparent ones blend without refraction.
+- Docs: `introductionAdvanced.md` (the materials in the modern renderer), the class and `baseColor` descriptions
+  of the material, the docstring of `graphics.material`; `docs/dev/internals/renderer.md` section 12;
+  revisions.md; the design note (the status row M12).

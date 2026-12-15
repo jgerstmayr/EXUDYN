@@ -1594,6 +1594,11 @@ renderers, so a recording slows the simulation less.
 colors the faces seen from behind and `raytracer.globalFogDensity` and `globalFogColor` draw the fog of the
 raytracer.
 
+**The modern renderer draws the materials of the raytracer** (#4214): a face whose color selects a material
+(`graphics.material.steel`, `[1,0,0,graphics.material.indexChrome]`, any material of `SC.renderer.materials`)
+has its base color, alpha, highlights and emission, and its reflectivity mixes in
+`raytracer.advanced.backgroundColorReflections`; the OpenGL 1.x renderer still draws such faces black.
+
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
 ## Version 1.14

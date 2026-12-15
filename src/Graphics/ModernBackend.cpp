@@ -158,6 +158,16 @@ void ModernBackend::Initialize(Index)
 		desc.label = "shadow-sampler";
 		shadowSampler = sg_make_sampler(&desc);
 	}
+	{
+		sg_sampler_desc desc{};
+		desc.min_filter = SG_FILTER_NEAREST;
+		desc.mag_filter = SG_FILTER_NEAREST;
+		desc.wrap_u = SG_WRAP_CLAMP_TO_EDGE;
+		desc.wrap_v = SG_WRAP_CLAMP_TO_EDGE;
+		desc.label = "material-sampler";
+		materialSampler = sg_make_sampler(&desc);
+	}
+	UpdateMaterialImage(nullptr); //bound by every draw of the frame; filled by the first frame
 	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { EnsureShadowMap(lightID, 16); } //bound by every draw of the frame, used by a light with a shadow
 	InstanceData identity{};
 	identity.r0[0] = identity.r1[1] = identity.r2[2] = 1.f;
@@ -183,6 +193,9 @@ void ModernBackend::Shutdown()
 	ReleaseImageTarget();
 	sg_destroy_view(fontView); sg_destroy_image(fontImage); sg_destroy_sampler(fontSampler); sg_destroy_sampler(shadowSampler);
 	fontView = sg_view{}; fontImage = sg_image{}; fontSampler = sg_sampler{}; shadowSampler = sg_sampler{};
+	sg_destroy_view(materialView); sg_destroy_image(materialImage); sg_destroy_sampler(materialSampler);
+	materialView = sg_view{}; materialImage = sg_image{}; materialSampler = sg_sampler{};
+	materialTexels.clear();
 	instanceStream.Release(); triangleStream.Release(); texturedStream.Release(); lineStream.Release();
 	textStream.Release(); backgroundStream.Release(); overlayStream.Release();
 	sg_destroy_buffer(identityInstance);
@@ -634,9 +647,43 @@ sg_pass ModernBackend::FramePass(int width, int height, bool clear)
 
 void ModernBackend::BindShadowMaps(sg_bindings& bindings) const
 {
-	if (pipelines != &framePipelines) { return; } //the ID and shadow shaders have no shadow maps
+	if (pipelines != &framePipelines) { return; } //the ID and shadow shaders have no shadow maps and no materials
 	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { bindings.views[1 + lightID] = shadowMaps[lightID].textureView; }
 	bindings.samplers[1] = shadowSampler;
+	bindings.views[5] = materialView;
+	bindings.samplers[2] = materialSampler;
+}
+
+void ModernBackend::UpdateMaterialImage(const std::vector<VSettingsMaterial>* materials)
+{
+	std::vector<float> texels;
+	if (materials != nullptr)
+	{
+		for (const VSettingsMaterial& m : *materials)
+		{
+			const float row[16] = { m.baseColor[0], m.baseColor[1], m.baseColor[2], m.alpha,
+				m.specular[0], m.specular[1], m.specular[2], m.shininess,
+				m.emission[0], m.emission[1], m.emission[2], m.reflectivity,
+				m.roughness, m.ior, 0.f, 0.f };
+			texels.insert(texels.end(), row, row + 16);
+		}
+	}
+	fragmentUniforms.reflectionColor[3] = (float)(texels.size() / 16);
+	if (texels.empty()) { texels.assign(16, 0.f); }
+	if (materialImage.id != SG_INVALID_ID && texels == materialTexels) { return; }
+	if (materialImage.id != SG_INVALID_ID) { sg_destroy_view(materialView); sg_destroy_image(materialImage); }
+	materialTexels.swap(texels);
+	sg_image_desc imageDesc{};
+	imageDesc.width = 4;
+	imageDesc.height = (int)(materialTexels.size() / 16);
+	imageDesc.pixel_format = SG_PIXELFORMAT_RGBA32F;
+	imageDesc.data.ptr = materialTexels.data();
+	imageDesc.data.size = materialTexels.size() * sizeof(float);
+	imageDesc.label = "materials";
+	materialImage = sg_make_image(&imageDesc);
+	sg_view_desc viewDesc{};
+	viewDesc.texture.image = materialImage;
+	materialView = sg_make_view(&viewDesc);
 }
 
 const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instance)
@@ -921,7 +968,7 @@ void ModernBackend::SetHighlight()
 //! the projection in 4 dimensions: a point for a perspective, a direction for an orthographic projection, turned
 //! towards the viewer (where the depth decreases); the back-face color and the fog of the raytracer, the fog over
 //! the distance relative to the size of the scene, from the front of the scene in an orthographic view; the alphas
-//! of the materials for the transparency
+//! of the materials for the transparency, the material texture and the color of the reflections
 void ModernBackend::SetCameraAndFog(Index viewID)
 {
 	FragmentUniforms& u = fragmentUniforms;
@@ -957,6 +1004,9 @@ void ModernBackend::SetCameraAndFog(Index viewID)
 	const std::vector<VSettingsMaterial>* materials = basicVisualizationSystemContainer->GetGraphicsMaterialList();
 	materialAlphas.clear();
 	if (materials != nullptr) { for (const VSettingsMaterial& material : *materials) { materialAlphas.push_back(material.alpha); } }
+	UpdateMaterialImage(materials);
+	SetFloat4(u.reflectionColor, visSettings->raytracer.advanced.backgroundColorReflections);
+	u.reflectionColor[3] = (float)materialAlphas.size();
 }
 
 void ModernBackend::SetClipping(Index viewID)
@@ -1738,8 +1788,9 @@ void ModernBackend::DrawStaticOverlay(Index viewID, int width, int height, float
 	u.flags[1] = 1.f; //two-sided
 	u.flags[2] = 1.f; //local viewer
 	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { u.shadowParams[lightID][1] = 0.f; } //no shadow on the overlay
-	u.backFaceColor[3] = 0.f; //no back-face color and no fog on the overlay
+	u.backFaceColor[3] = 0.f; //no back-face color, no fog and no materials on the overlay
 	u.fogColor[3] = 0.f;
+	u.reflectionColor[3] = 0.f;
 	const bool lighting = visSettings->openGL.advanced.enableLighting;
 	for (int group = 0; group < 3; group++) //the unshaded ones in front, the shaded arrows in front, the shaded ones at their depth
 	{

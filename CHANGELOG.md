@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 437 | 1.14.440 |
+| 1.14 | Parker | 438 | 1.14.441 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.441** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the materials of the raytracer shaded physically based (#4214)
+  - description: M12 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: a face with a material index (alpha \>= 1000) is shaded with the material of SC.renderer.materials (the full list, the first ten from raytracer.material0-9): base color, specular, shininess, reflectivity as a reflection of the background, roughness, alpha, emission. Step RG28.13 of revision1.15.
+  - **notes:** The modern renderer draws the materials of the raytracer - the full list of SC.renderer.materials: a face whose color selects a material has its base color, alpha, highlights and emission, and its reflectivity mixes in raytracer.advanced.backgroundColorReflections (no mirror image of the scene, no roughness or refraction).
+  - date resolved: **2026-12-15 12:12**, date raised: 2026-12-15
 - **1.14.440** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the transparent faces always sorted, the back faces in raytracer.advanced.backFaceColor, the fog of the raytracer (#4213)
   - description: M11 of docs/dev/design/modernRenderer.md section 11, approved by the maintainer 2026-12-15: the modern renderer sorts the transparent faces of a frame by depth whenever there are any (openGL.advanced.depthSorting only for the OpenGL renderer), draws faces seen from the back in raytracer.advanced.backFaceColor and the exponential fog of raytracer.globalFogDensity and globalFogColor. Step RG28.12 of revision1.15.
   - **notes:** The modern renderer sorts the transparent faces, spheres and bodies in every frame with transparency, without openGL.advanced.depthSorting (which switches the OpenGL renderer only), and draws raytracer.advanced.backFaceColor and the fog of the raytracer (globalFogDensity, globalFogColor).

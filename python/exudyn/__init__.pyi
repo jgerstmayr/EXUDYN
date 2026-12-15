@@ -2541,11 +2541,11 @@ class VSettingsDialogs:
 
 
 class VSettingsMaterial:
-    """A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; OpenGL does not use materials. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in sec-raytracer-materials. The ten predefined materials are raytracer.material0 to material9, whose values are listed in sec-vsettingsraytracer; ``SC.renderer.materials`` holds them and further ones, see sec-graphicsmateriallist."""
+    """A material of the raytracer: the colors of a face, its highlights (Phong), reflection, transparency with refraction and emission; the modern renderer uses them without the mirror image of the scene, roughness and refraction, the OpenGL 1.x renderer does not use them. A face selects a material by the fourth value of its color, 1000 + the index of the material; how, and what each property does, is described in sec-raytracer-materials. The ten predefined materials are raytracer.material0 to material9, whose values are listed in sec-vsettingsraytracer; ``SC.renderer.materials`` holds them and further ones, see sec-graphicsmateriallist."""
     alpha: float
     """opacity of the material, which replaces the alpha value of the color: 1 opaque, 0 fully transparent; a ray through a transparent face is traced further, up to raytracer.maxTransparencyDepth faces, and a shadow lets light through in proportion to 1 - alpha; costs one more ray per transparent face."""
     baseColor: Tuple[float,float,float]
-    """RGB color of the faces of this material whose color has the red value -1, e.g. ``graphics.material.steel``; changing it changes the color of all these faces; OpenGL draws such faces black."""
+    """RGB color of the faces of this material whose color has the red value -1, e.g. ``graphics.material.steel``; changing it changes the color of all these faces; the OpenGL 1.x renderer draws such faces black."""
     emission: Tuple[float,float,float]
     """RGB color that the faces of this material add by themselves, independent of the lights, e.g. for a lamp; it does not light other faces."""
     ior: float
