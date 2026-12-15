@@ -79,6 +79,71 @@ jobs:
             python/logs/tmp/testSuiteLog_V*.txt
           if-no-files-found: ignore
 
+  # the image tests of the renderers on runners without a GPU: Windows draws the modern renderer with WARP, Linux both
+  # renderers with Mesa llvmpipe under Xvfb; one Python version, on the wheel built above; the OpenGL renderer is not
+  # tested on Windows, whose runner has only the OpenGL 1.1 of GDI (#4211)
+  renderer_images:
+    name: renderer images on ${{ matrix.os }}
+    needs: [build_wheels]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            renderers: modern
+          - os: ubuntu-24.04
+            renderers: openGL,modern
+    env:
+      EXUDYN_SUPPRESS_UI_WINDOW_OPEN: '1'
+      EXUDYN_TEST_SOFTWARE_DEVICE: '1'          # WARP on Windows; no effect on OpenGL
+      EXUDYN_TEST_RENDERERS: ${{ matrix.renderers }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: uploaddata-wheels-${{ matrix.os }}-cp313
+          path: wheelhouse
+
+      - name: Install the wheel
+        shell: bash
+        run: python -m pip install wheelhouse/*.whl pytest numpy
+
+      - name: Mesa and Xvfb (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1 libglx-mesa0 libgl1-mesa-dri
+
+      - name: Renderer tests
+        shell: bash
+        env:
+          EXUDYN_OUTPUTDIRECTORY: ${{ runner.temp }}/exudynOutput
+        run: |
+          cd python/testing
+          RUN=""
+          if [ "$RUNNER_OS" = "Linux" ]; then RUN="xvfb-run -a -s '-screen 0 1280x1024x24'"; fi
+          eval $RUN python -m pytest -rs test_modernRendererM0.py test_modernRenderer.py test_rendererImages.py
+
+      - name: The images, if a test failed
+        if: failure()
+        shell: bash
+        run: |
+          cd python/testing
+          RUN=""
+          if [ "$RUNNER_OS" = "Linux" ]; then RUN="xvfb-run -a -s '-screen 0 1280x1024x24'"; fi
+          eval $RUN python test_rendererImages.py "$RUNNER_TEMP/rendererImages" || true
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: renderer-images-${{ matrix.os }}
+          path: ${{ runner.temp }}/rendererImages
+          if-no-files-found: ignore
+
   mergeArtifacts:
     needs: [build_wheels]                   # CHANGED: single build job now
     runs-on: ubuntu-24.04                   # CHANGED: pinned label
