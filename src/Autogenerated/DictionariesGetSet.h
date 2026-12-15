@@ -2475,14 +2475,6 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsGeneral& data) {
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.useBitmapText;
-    d["type"] = "bool";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "if true, texts are displayed using pre-defined bitmaps for the text; may increase the complexity of your scene, e.g., if many (>10000) node numbers shown";
-    structureDict["useBitmapText"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.useGradientBackground;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
@@ -2540,7 +2532,6 @@ inline py::dict GetDictionary(const VSettingsGeneral& data) {
     structureDict["textHasBackground"] = data.textHasBackground;
     structureDict["textOffsetFactor"] = data.textOffsetFactor;
     structureDict["threadSafeGraphicsUpdate"] = data.threadSafeGraphicsUpdate;
-    structureDict["useBitmapText"] = data.useBitmapText;
     structureDict["useGradientBackground"] = data.useGradientBackground;
     structureDict["useMultiThreadedRendering"] = data.useMultiThreadedRendering;
     structureDict["zoomAllUseBoundingBox"] = data.zoomAllUseBoundingBox;
@@ -2578,7 +2569,6 @@ inline void SetDictionary(VSettingsGeneral& data, const py::dict& d) {
     EPyUtils::FromPython(d["textHasBackground"], data.textHasBackground, "VSettingsGeneral.textHasBackground");
     EPyUtils::FromPython(d["textOffsetFactor"], data.textOffsetFactor, EPyUtils::RangeCheck::nonNegative, "VSettingsGeneral.textOffsetFactor");
     EPyUtils::FromPython(d["threadSafeGraphicsUpdate"], data.threadSafeGraphicsUpdate, "VSettingsGeneral.threadSafeGraphicsUpdate");
-    EPyUtils::FromPython(d["useBitmapText"], data.useBitmapText, "VSettingsGeneral.useBitmapText");
     EPyUtils::FromPython(d["useGradientBackground"], data.useGradientBackground, "VSettingsGeneral.useGradientBackground");
     EPyUtils::FromPython(d["useMultiThreadedRendering"], data.useMultiThreadedRendering, "VSettingsGeneral.useMultiThreadedRendering");
     EPyUtils::FromPython(d["zoomAllUseBoundingBox"], data.zoomAllUseBoundingBox, "VSettingsGeneral.zoomAllUseBoundingBox");
@@ -5642,7 +5632,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGLAdvanced& data) {
     d["value"] = data.lineSmooth;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "draw lines smooth";
+    d["description"] = "draw the lines smooth: the modern renderer fades out their edges over one pixel, the OpenGL renderer uses GL_LINE_SMOOTH";
     structureDict["lineSmooth"] = d;
 
     d = py::dict(); //reset local dict
@@ -5687,22 +5677,6 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGLAdvanced& data) {
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.textLineSmooth;
-    d["type"] = "bool";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "draw lines for representation of text smooth";
-    structureDict["textLineSmooth"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
-    d["value"] = data.textLineWidth;
-    d["type"] = "UFloat";
-    d["size"] = std::vector<int>{1};
-    d["description"] = "width of lines used for representation of text";
-    structureDict["textLineWidth"] = d;
-
-    d = py::dict(); //reset local dict
-    d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = EPyUtils::ToPythonMember(data.vertexNormalsColor);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{4};
@@ -5734,8 +5708,6 @@ inline py::dict GetDictionary(const VSettingsOpenGLAdvanced& data) {
     structureDict["shadowMapResolution"] = data.shadowMapResolution;
     structureDict["shadowPolygonOffset"] = data.shadowPolygonOffset;
     structureDict["showBoundingBox"] = data.showBoundingBox;
-    structureDict["textLineSmooth"] = data.textLineSmooth;
-    structureDict["textLineWidth"] = data.textLineWidth;
     structureDict["vertexNormalsColor"] = EPyUtils::ToPythonMember(data.vertexNormalsColor);
     return structureDict;
 }
@@ -5761,8 +5733,6 @@ inline void SetDictionary(VSettingsOpenGLAdvanced& data, const py::dict& d) {
     EPyUtils::FromPython(d["shadowMapResolution"], data.shadowMapResolution, EPyUtils::RangeCheck::positive, "VSettingsOpenGLAdvanced.shadowMapResolution");
     EPyUtils::FromPython(d["shadowPolygonOffset"], data.shadowPolygonOffset, EPyUtils::RangeCheck::positive, "VSettingsOpenGLAdvanced.shadowPolygonOffset");
     EPyUtils::FromPython(d["showBoundingBox"], data.showBoundingBox, "VSettingsOpenGLAdvanced.showBoundingBox");
-    EPyUtils::FromPython(d["textLineSmooth"], data.textLineSmooth, "VSettingsOpenGLAdvanced.textLineSmooth");
-    EPyUtils::FromPython(d["textLineWidth"], data.textLineWidth, EPyUtils::RangeCheck::nonNegative, "VSettingsOpenGLAdvanced.textLineWidth");
     EPyUtils::FromPython(d["vertexNormalsColor"], data.vertexNormalsColor, "VSettingsOpenGLAdvanced.vertexNormalsColor");
 }
 
@@ -5947,7 +5917,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGL& data) {
     d["value"] = data.lineWidth;
     d["type"] = "UFloat";
     d["size"] = std::vector<int>{1};
-    d["description"] = "width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide";
+    d["description"] = "width in pixels of the lines, circles, points and edges of the scene";
     structureDict["lineWidth"] = d;
 
     d = py::dict(); //reset local dict
@@ -6601,6 +6571,8 @@ inline void SetDictionary(VisualizationSettings& data, const py::dict& dGiven) {
         {"contact.contactForcesFactor", "contact.forcesFactor"},
         {"contact.contactForcesRadius", "contact.forcesRadius"},
         {"contact.showSurfaceNormals", "contact.show.surfaceNormals"},
+        {"openGL.advanced.textLineWidth", "openGL.dummy"},
+        {"openGL.advanced.textLineSmooth", "openGL.dummyBool"},
         {"openGL.shadow", "openGL.light0.shadow"},
         {"openGL.lightPositionsInCameraFrame", "openGL.light0.useCameraFrame"},
         {"openGL.enableLight0", "openGL.light0.enable"},
@@ -6627,8 +6599,8 @@ inline void SetDictionary(VisualizationSettings& data, const py::dict& dGiven) {
         {"openGL.polygonOffset", "openGL.advanced.polygonOffset"},
         {"openGL.shadeModelSmooth", "openGL.advanced.shadeModelSmooth"},
         {"openGL.depthSorting", "openGL.advanced.depthSorting"},
-        {"openGL.textLineWidth", "openGL.advanced.textLineWidth"},
-        {"openGL.textLineSmooth", "openGL.advanced.textLineSmooth"},
+        {"openGL.textLineWidth", "openGL.dummy"},
+        {"openGL.textLineSmooth", "openGL.dummyBool"},
         {"openGL.enableLighting", "openGL.advanced.enableLighting"},
         {"openGL.lightModelLocalViewer", "openGL.advanced.lightModelLocalViewer"},
         {"openGL.lightModelTwoSide", "openGL.advanced.lightModelTwoSide"},
@@ -6662,6 +6634,7 @@ inline void SetDictionary(VisualizationSettings& data, const py::dict& dGiven) {
         {"general.iconBarTimeout", "general.iconBar.timeout"},
         {"general.iconBarStartTime", "general.iconBar.startTime"},
         {"general.iconBarAndControlsInImages", "general.iconBar.showInImages"},
+        {"general.useBitmapText", "openGL.dummyBool"},
         {"general.drawWorldBasis", "view0.scene.drawWorldBasis"},
         {"general.worldBasisSize", "view0.scene.worldBasisSize"},
         {"general.drawCoordinateSystem", "view0.scene.drawCoordinateSystem"},

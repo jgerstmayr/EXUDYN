@@ -71,7 +71,6 @@ VSettingsGeneral has the following items:
 | `textHasBackground` | bool | False | if true, text for item numbers and other item-related text have a background (depending on text color), allowing for better visibility if many numbers are shown; the text itself is black; therefore, dark background colors are ignored and shown as white |
 | `textOffsetFactor` | UFloat | 0.005 | This is an additional out of plane offset for item texts (node number, etc.); the factor is relative to the maximum scene size and is only used, if textAlwaysInFront=False; this factor allows to draw text, e.g., in front of nodes |
 | `threadSafeGraphicsUpdate` | bool | True | true = updating of visualization is threadsafe, but slower for complicated models; deactivate this to speed up computation, but activate for generation of animations; may be improved in future by adding a safe visualizationUpdate state |
-| `useBitmapText` | bool | True | if true, texts are displayed using pre-defined bitmaps for the text; may increase the complexity of your scene, e.g., if many (>10000) node numbers shown |
 | `useGradientBackground` | bool | False | true = use vertical gradient for background; |
 | `useMultiThreadedRendering` | bool | True | true = rendering is done in separate thread; false = no separate thread, which may be more stable but has lagging interaction for large models (do not interact with models during simulation); you MUST set this parameter BEFORE call to SC.renderer.Start(); MAC OS: uses always false, because MAC OS does not support multi threaded GLFW |
 | `zoomAllUseBoundingBox` | bool | True | if true, use exact scene bounding box (but not including texts) for zoom; does not include perspective effects! |
@@ -824,14 +823,12 @@ VSettingsOpenGLAdvanced has the following items:
 | `initialZoom` | UFloat | 1. | initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True |
 | `lightModelLocalViewer` | bool | False | True: the camera origin is used to compute shininess effects (more realistic); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER,...) |
 | `lightModelTwoSide` | bool | False | enlighten also backside of object; may cause problems on some graphics cards and lead to slower performance; maps to OpenGL glLightModeli(GL_LIGHT_MODEL_TWO_SIDE,...) |
-| `lineSmooth` | bool | True | draw lines smooth |
+| `lineSmooth` | bool | True | draw the lines smooth: the modern renderer fades out their edges over one pixel, the OpenGL renderer uses GL_LINE_SMOOTH |
 | `polygonOffset` | float | 0.05 | general polygon offset for polygons, except for shadows; use this parameter to draw polygons behind lines to reduce artifacts for very large or small models |
 | `shadeModelSmooth` | bool | True | True: turn on smoothing for shaders, which uses vertex normals to smooth surfaces |
 | `shadowMapResolution` | PInt | 2048 | the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of this many pixels in each direction, which covers the scene around the center of the view; a larger map gives sharper shadow edges and costs memory on the graphics card; the OpenGL renderer draws shadow volumes and ignores this setting; range=256..8192 |
 | `shadowPolygonOffset` | PFloat | 0.1 | some special drawing parameter for shadows which should be handled with care; defines some offset needed by openGL to avoid aritfacts for shadows and depends on maxSceneSize; this value may need to be reduced for larger models in order to achieve more accurate shadows, it may be needed to be increased for thin bodies |
 | `showBoundingBox` | bool | False | show scene bounding box (red), as available in renderState.boundingBox; NOTE that the bounding box is only updated with ZoomAll or at startup; this is a debug flag and it may show reasongs for strange ZoomAll behavior, as ZoomAll should zoom to the bounding box; does only work for perspective=0 |
-| `textLineSmooth` | bool | False | draw lines for representation of text smooth |
-| `textLineWidth` | UFloat | 1. | width of lines used for representation of text |
 | `vertexNormalsColor` | Float4 | [0.8,0.2,0.2,1.] | global RGBA color for vertex normals |
 
 
@@ -888,7 +885,7 @@ VSettingsOpenGL has the following items:
 | `faceEdgesColor` | Float4 | [0.2,0.2,0.2,1.] | global RGBA color for face edges |
 | `faceTransparencyGlobal` | UFloat | 0.4 | in case that facesTransparent=True this represents the max alpha-transparency |
 | `lightModelAmbient` | Float4 | [0.4,0.4,0.4,1.] | global ambient light (needed for faces that are close to orthogonal to light or faces in shadow region); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_AMBIENT,[r,g,b,a]); also used by raytracer |
-| `lineWidth` | UFloat | 1. | width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide |
+| `lineWidth` | UFloat | 1. | width in pixels of the lines, circles, points and edges of the scene |
 | `materialShininess` | float | 32. | shininess of material |
 | `materialSpecular` | Float4 | [0.6,0.6,0.6,1.] | RGBA specular color of material |
 | `multiSampling` | PInt | 1 | NOTE: this parameter must be set before starting renderer; later changes are not affecting visualization; multi sampling turned off (<=1) or turned on to given values (2, 3, 4, 8 or 16); increases the graphics buffers and might crash due to graphics card memory limitations; only works if supported by hardware; if it does not work, try to change 3D graphics hardware settings! |
@@ -1055,6 +1052,7 @@ VisualizationSettings has the following items:
 - `visualizationSettings.general.linuxDisplayScaleFactor`: **DEPRECATED** (since 1.12.445, removed in 2031): use `visualizationSettings.general.displayScaleFactor`
 - `visualizationSettings.general.showComputationInfo`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.showComputationInfo`
 - `visualizationSettings.general.textSize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.window.globalFontSize`
+- `visualizationSettings.general.useBitmapText`: **DEPRECATED** (since 1.14.439, removed in 2028): has no effect
 - `visualizationSettings.general.useWindowsDisplayScaleFactor`: **DEPRECATED** (since 1.12.445, removed in 2031): has no effect
 - `visualizationSettings.general.worldBasisSize`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.worldBasisSize`
 - `visualizationSettings.contour.colorBarPrecision`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.contour.advanced.colorBarPrecision`
@@ -1103,6 +1101,8 @@ VisualizationSettings has the following items:
 - `visualizationSettings.raytracer.tilesPerThread`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.raytracer.advanced.tilesPerThread`
 - `visualizationSettings.raytracer.zBiasLines`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.raytracer.advanced.zBiasLines`
 - `visualizationSettings.raytracer.zOffsetCamera`: **DEPRECATED** (since 1.10.80, removed in 2030): has no effect
+- `visualizationSettings.openGL.advanced.textLineSmooth`: **DEPRECATED** (since 1.14.439, removed in 2028): has no effect
+- `visualizationSettings.openGL.advanced.textLineWidth`: **DEPRECATED** (since 1.14.439, removed in 2028): has no effect
 - `visualizationSettings.openGL.clippingPlaneColor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.clippingPlaneColor`
 - `visualizationSettings.openGL.clippingPlaneDistance`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.clippingPlaneDistance`
 - `visualizationSettings.openGL.clippingPlaneNormal`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.camera.clippingPlaneNormal`
@@ -1144,8 +1144,8 @@ VisualizationSettings has the following items:
 - `visualizationSettings.openGL.showLines`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.showLines`
 - `visualizationSettings.openGL.showMeshEdges`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.showMeshEdges`
 - `visualizationSettings.openGL.showMeshFaces`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.view0.scene.showMeshFaces`
-- `visualizationSettings.openGL.textLineSmooth`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.textLineSmooth`
-- `visualizationSettings.openGL.textLineWidth`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.openGL.advanced.textLineWidth`
+- `visualizationSettings.openGL.textLineSmooth`: **DEPRECATED** (since 1.10.80, removed in 2030): has no effect
+- `visualizationSettings.openGL.textLineWidth`: **DEPRECATED** (since 1.10.80, removed in 2030): has no effect
 - `visualizationSettings.interactive.highlightColor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.highlightColor`
 - `visualizationSettings.interactive.highlightOtherColor`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.highlightOtherColor`
 - `visualizationSettings.interactive.joystickScaleRotation`: **DEPRECATED** (since 1.10.80, removed in 2030): use `visualizationSettings.interactive.advanced.joystickScaleRotation`

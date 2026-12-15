@@ -72,7 +72,6 @@ struct KeepXErrorHandler
 struct KeepXErrorHandler {};
 #endif
 
-#include "Graphics/GlfwClientText.h" //link to external library; include only if copyright is appropriate
 #include "Graphics/GlfwClientBitmapText.h"
 
 class Raytracer;

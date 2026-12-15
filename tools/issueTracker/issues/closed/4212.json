@@ -2,9 +2,13 @@
   "number": 4212,
   "title": "general.useBitmapText deprecated: the texts are always drawn from the bitmap font",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "description": "Maintainer 2026-12-15: the line text of general.useBitmapText = False is removed from both renderers (OpenGLText of GlfwClientText.h), the flag is deprecated and ignored, as are openGL.advanced.textLineWidth and textLineSmooth, which only served the line text. Sub-step RG28.9.3 of revision1.15.",
   "dateRaised": "2026-12-15",
-  "deadline": "2027-06-13"
+  "deadline": "2027-06-13",
+  "dateResolved": "2026-12-15 11:47",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "general.useBitmapText, openGL.advanced.textLineWidth and textLineSmooth are deprecated and have no effect: the texts are always drawn from the bitmap font, the text of lines is removed from both renderers",
+  "resolvedInVersion": "1.14.439"
 }

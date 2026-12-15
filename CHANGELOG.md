@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 434 | 1.14.437 |
+| 1.14 | Parker | 436 | 1.14.439 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.439** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` general.useBitmapText deprecated: the texts are always drawn from the bitmap font (#4212)
+  - description: Maintainer 2026-12-15: the line text of general.useBitmapText = False is removed from both renderers (OpenGLText of GlfwClientText.h), the flag is deprecated and ignored, as are openGL.advanced.textLineWidth and textLineSmooth, which only served the line text. Sub-step RG28.9.3 of revision1.15.
+  - **notes:** general.useBitmapText, openGL.advanced.textLineWidth and textLineSmooth are deprecated and have no effect: the texts are always drawn from the bitmap font, the text of lines is removed from both renderers
+  - date resolved: **2026-12-15 11:47**, date raised: 2026-12-15
+- **1.14.438** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the lines of the scene as quads of their width on Direct3D 11 (#4210)
+  - description: The Direct3D 11 backend of the modern renderer draws the lines of the scene (openGL.lineWidth, the sensor traces with sensors.traces.lineWidth, the line text with openGL.advanced.textLineWidth) 1 pixel wide: Direct3D has no line width, and sokol\_gfx sets none. The OpenGL backend sets glLineWidth before the pass (ModernPlatform::SetLineWidth). The step: a line of the scene drawn as a quad of its width in pixels, expanded in the vertex shader from the two ends and the width (one pipeline for all backends; also the anti-aliased lines of constant width of the design note, section 8), so that the widths of the settings apply on Direct3D 11 and Metal as well. Found in revision1.15 step RG28.9.
+  - **notes:** The lines of the scene are quads of their width on every backend of the modern renderer (openGL.lineWidth, sensors.traces.lineWidth), smoothed by openGL.advanced.lineSmooth; Direct3D 11 no longer draws them 1 pixel wide
+  - date resolved: **2026-12-15 11:47**, date raised: 2026-12-15
 - **1.14.437** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M8: the Direct3D 11 backend on Windows (#4195)
   - description: sokol-shdc as a stage of tools/generators, a swapchain per window, WARP without a GPU, the default on Windows, image tests on CI; the GL window path kept while the legacy renderer is the fallback. docs/dev/design/modernRenderer.md sections 1, 2, 5. Plan step revision1.15 step RG28.9.
   - **notes:** The modern renderer draws with Direct3D 11 on Windows: the default build on Windows draws through Direct3D 11 on the GPU, or on WARP (the software rasterizer of Windows) where there is no GPU or exudyn.special.renderer.useSoftwareDevice is True; exudyn.special.renderer.modernBackend tells the backend ('d3d11', 'gl'). The OpenGL 1.x renderer stays the fallback (useModern = False, or no device). Direct3D 11 draws the lines of the scene 1 pixel wide (\#4210). exudev build --modern-gl builds the OpenGL backend on Windows; the shaders are compiled from src/Graphics/shaders/modern.glsl by sokol-shdc, a development tool the build does not need (the stage shaderEmitter.py of the generators). The image of a raytraced view in a window is shown through RenderBackend::PresentImage by the realtime renderer of the run.

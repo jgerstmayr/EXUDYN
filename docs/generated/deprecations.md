@@ -189,7 +189,7 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 |---|---|---|---|---|
 | `MarkerRotationMode.Standard` | 1.13.796 | 2029 | use Alternative, or BestFit for large rotations of the interface | definitions/enumTypes.py |
 
-## Settings (182)
+## Settings (185)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
@@ -198,6 +198,9 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `VSettingsGeneral.iconBarScaling` | 1.14.363 | 2027 | general.iconBar.scaling | definitions (VSettingsGeneral) |
 | `VSettingsGeneral.iconBarStartTime` | 1.14.363 | 2027 | general.iconBar.startTime | definitions (VSettingsGeneral) |
 | `VSettingsGeneral.iconBarTimeout` | 1.14.363 | 2027 | general.iconBar.timeout | definitions (VSettingsGeneral) |
+| `VSettingsGeneral.useBitmapText` | 1.14.439 | 2028 | (no effect) | definitions (VSettingsGeneral) |
+| `VSettingsOpenGLAdvanced.textLineSmooth` | 1.14.439 | 2028 | (no effect) | definitions (VSettingsOpenGLAdvanced) |
+| `VSettingsOpenGLAdvanced.textLineWidth` | 1.14.439 | 2028 | (no effect) | definitions (VSettingsOpenGLAdvanced) |
 | `VSettingsConnectors.contactPointsDefaultSize` | 1.14.76 | 2029 | contact.pointsSize | definitions (VSettingsConnectors) |
 | `VSettingsConnectors.showContact` | 1.14.76 | 2029 | contact.show.curves | definitions (VSettingsConnectors) |
 | `VSettingsContact.colorBoundingBoxes` | 1.14.76 | 2029 | contact.color.boundingBoxes | definitions (VSettingsContact) |
@@ -280,8 +283,8 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `VSettingsOpenGL.showLines` | 1.10.80 | 2030 | view0.scene.showLines | definitions (VSettingsOpenGL) |
 | `VSettingsOpenGL.showMeshEdges` | 1.10.80 | 2030 | view0.scene.showMeshEdges | definitions (VSettingsOpenGL) |
 | `VSettingsOpenGL.showMeshFaces` | 1.10.80 | 2030 | view0.scene.showMeshFaces | definitions (VSettingsOpenGL) |
-| `VSettingsOpenGL.textLineSmooth` | 1.10.80 | 2030 | openGL.advanced.textLineSmooth | definitions (VSettingsOpenGL) |
-| `VSettingsOpenGL.textLineWidth` | 1.10.80 | 2030 | openGL.advanced.textLineWidth | definitions (VSettingsOpenGL) |
+| `VSettingsOpenGL.textLineSmooth` | 1.10.80 | 2030 | (no effect) | definitions (VSettingsOpenGL) |
+| `VSettingsOpenGL.textLineWidth` | 1.10.80 | 2030 | (no effect) | definitions (VSettingsOpenGL) |
 | `VSettingsRaytracer.ambientLightColor` | 1.10.80 | 2030 | openGL.lightModelAmbient | definitions (VSettingsRaytracer) |
 | `VSettingsRaytracer.backgroundColorReflections` | 1.10.80 | 2030 | raytracer.advanced.backgroundColorReflections | definitions (VSettingsRaytracer) |
 | `VSettingsRaytracer.enable` | 1.10.80 | 2030 | view0.camera.useRaytracer | definitions (VSettingsRaytracer) |

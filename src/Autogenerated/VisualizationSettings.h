@@ -122,7 +122,6 @@ public: // AUTO:
   bool textHasBackground;                         //!< AUTO: if true, text for item numbers and other item-related text have a background (depending on text color), allowing for better visibility if many numbers are shown; the text itself is black; therefore, dark background colors are ignored and shown as white
   float textOffsetFactor;                         //!< AUTO: must be >= 0; This is an additional out of plane offset for item texts (node number, etc.); the factor is relative to the maximum scene size and is only used, if textAlwaysInFront=False; this factor allows to draw text, e.g., in front of nodes
   bool threadSafeGraphicsUpdate;                  //!< AUTO: true = updating of visualization is threadsafe, but slower for complicated models; deactivate this to speed up computation, but activate for generation of animations; may be improved in future by adding a safe visualizationUpdate state
-  bool useBitmapText;                             //!< AUTO: if true, texts are displayed using pre-defined bitmaps for the text; may increase the complexity of your scene, e.g., if many (>10000) node numbers shown
   bool useGradientBackground;                     //!< AUTO: true = use vertical gradient for background; 
   bool useMultiThreadedRendering;                 //!< AUTO: true = rendering is done in separate thread; false = no separate thread, which may be more stable but has lagging interaction for large models (do not interact with models during simulation); you MUST set this parameter BEFORE call to SC.renderer.Start(); MAC OS: uses always false, because MAC OS does not support multi threaded GLFW
   bool zoomAllUseBoundingBox;                     //!< AUTO: if true, use exact scene bounding box (but not including texts) for zoom; does not include perspective effects!
@@ -163,7 +162,6 @@ public: // AUTO:
     textHasBackground = false;
     textOffsetFactor = 0.005f;
     threadSafeGraphicsUpdate = true;
-    useBitmapText = true;
     useGradientBackground = false;
     useMultiThreadedRendering = true;
     zoomAllUseBoundingBox = true;
@@ -226,6 +224,11 @@ public: // AUTO:
   float PyGetTextSize() const ;
 
   //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use openGL.dummyBool
+  void PySetUseBitmapText(const bool& dummyBoolInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use openGL.dummyBool
+  bool PyGetUseBitmapText() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use openGL.dummyBool
   void PySetUseWindowsDisplayScaleFactor(const bool& dummyBoolInit) ;
   //! AUTO: Read (Copy) access to: DEPRECATED; Instead use openGL.dummyBool
   bool PyGetUseWindowsDisplayScaleFactor() const ;
@@ -268,7 +271,6 @@ public: // AUTO:
     os << "  textHasBackground = " << textHasBackground << "\n";
     os << "  textOffsetFactor = " << textOffsetFactor << "\n";
     os << "  threadSafeGraphicsUpdate = " << threadSafeGraphicsUpdate << "\n";
-    os << "  useBitmapText = " << useBitmapText << "\n";
     os << "  useGradientBackground = " << useGradientBackground << "\n";
     os << "  useMultiThreadedRendering = " << useMultiThreadedRendering << "\n";
     os << "  zoomAllUseBoundingBox = " << zoomAllUseBoundingBox << "\n";
@@ -2740,14 +2742,12 @@ public: // AUTO:
   float initialZoom;                              //!< AUTO: must be >= 0; initial zoom of scene, half the visible height of the view; overwritten/ignored if autoFitScene = True
   bool lightModelLocalViewer;                     //!< AUTO: True: the camera origin is used to compute shininess effects (more realistic); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER,...)
   bool lightModelTwoSide;                         //!< AUTO: enlighten also backside of object; may cause problems on some graphics cards and lead to slower performance; maps to OpenGL glLightModeli(GL_LIGHT_MODEL_TWO_SIDE,...)
-  bool lineSmooth;                                //!< AUTO: draw lines smooth
+  bool lineSmooth;                                //!< AUTO: draw the lines smooth: the modern renderer fades out their edges over one pixel, the OpenGL renderer uses GL_LINE_SMOOTH
   float polygonOffset;                            //!< AUTO: general polygon offset for polygons, except for shadows; use this parameter to draw polygons behind lines to reduce artifacts for very large or small models
   bool shadeModelSmooth;                          //!< AUTO: True: turn on smoothing for shaders, which uses vertex normals to smooth surfaces
   Index shadowMapResolution;                      //!< AUTO: must be > 0; the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of this many pixels in each direction, which covers the scene around the center of the view; a larger map gives sharper shadow edges and costs memory on the graphics card; the OpenGL renderer draws shadow volumes and ignores this setting; range=256..8192
   float shadowPolygonOffset;                      //!< AUTO: must be > 0; some special drawing parameter for shadows which should be handled with care; defines some offset needed by openGL to avoid aritfacts for shadows and depends on maxSceneSize; this value may need to be reduced for larger models in order to achieve more accurate shadows, it may be needed to be increased for thin bodies
   bool showBoundingBox;                           //!< AUTO: show scene bounding box (red), as available in renderState.boundingBox; NOTE that the bounding box is only updated with ZoomAll or at startup; this is a debug flag and it may show reasongs for strange ZoomAll behavior, as ZoomAll should zoom to the bounding box; does only work for perspective=0
-  bool textLineSmooth;                            //!< AUTO: draw lines for representation of text smooth
-  float textLineWidth;                            //!< AUTO: must be >= 0; width of lines used for representation of text
   Float4 vertexNormalsColor;                      //!< AUTO: global RGBA color for vertex normals
 
 private: // AUTO: 
@@ -2778,8 +2778,6 @@ public: // AUTO:
     shadowMapResolution = 2048;
     shadowPolygonOffset = 0.1f;
     showBoundingBox = false;
-    textLineSmooth = false;
-    textLineWidth = 1.f;
     vertexNormalsColor = Float4({0.8f,0.2f,0.2f,1.f});
   };
   void Init(VisualizationSettings* backlinkInit) //!< AUTO: called from parent structure
@@ -2788,6 +2786,16 @@ public: // AUTO:
   }
 
   // AUTO: access functions
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use openGL.dummyBool
+  void PySetTextLineSmooth(const bool& dummyBoolInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use openGL.dummyBool
+  bool PyGetTextLineSmooth() const ;
+
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use openGL.dummy
+  void PySetTextLineWidth(const float& dummyInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use openGL.dummy
+  float PyGetTextLineWidth() const ;
+
   //! AUTO: print function used in ostream operator (print is virtual and can thus be overloaded)
   virtual void Print(std::ostream& os) const
   {
@@ -2813,8 +2821,6 @@ public: // AUTO:
     os << "  shadowMapResolution = " << shadowMapResolution << "\n";
     os << "  shadowPolygonOffset = " << shadowPolygonOffset << "\n";
     os << "  showBoundingBox = " << showBoundingBox << "\n";
-    os << "  textLineSmooth = " << textLineSmooth << "\n";
-    os << "  textLineWidth = " << textLineWidth << "\n";
     os << "  vertexNormalsColor = " << vertexNormalsColor << "\n";
     os << "\n";
   }
@@ -2936,7 +2942,7 @@ public: // AUTO:
   Float4 faceEdgesColor;                          //!< AUTO: global RGBA color for face edges
   float faceTransparencyGlobal;                   //!< AUTO: must be >= 0; in case that facesTransparent=True this represents the max alpha-transparency
   Float4 lightModelAmbient;                       //!< AUTO: global ambient light (needed for faces that are close to orthogonal to light or faces in shadow region); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_AMBIENT,[r,g,b,a]); also used by raytracer
-  float lineWidth;                                //!< AUTO: must be >= 0; width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide
+  float lineWidth;                                //!< AUTO: must be >= 0; width in pixels of the lines, circles, points and edges of the scene
   float materialShininess;                        //!< AUTO: shininess of material
   Float4 materialSpecular;                        //!< AUTO: RGBA specular color of material
   Index multiSampling;                            //!< AUTO: must be > 0; NOTE: this parameter must be set before starting renderer; later changes are not affecting visualization; multi sampling turned off (<=1) or turned on to given values (2, 3, 4, 8 or 16); increases the graphics buffers and might crash due to graphics card memory limitations; only works if supported by hardware; if it does not work, try to change 3D graphics hardware settings!
@@ -3194,14 +3200,14 @@ public: // AUTO:
   //! AUTO: Read (Copy) access to: DEPRECATED; Instead use view0.scene.showMeshFaces
   bool PyGetShowMeshFaces() const ;
 
-  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use openGL.advanced.textLineSmooth
-  void PySetTextLineSmooth(const bool& textLineSmoothInit) ;
-  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use openGL.advanced.textLineSmooth
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use openGL.dummyBool
+  void PySetTextLineSmooth(const bool& dummyBoolInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use openGL.dummyBool
   bool PyGetTextLineSmooth() const ;
 
-  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use openGL.advanced.textLineWidth
-  void PySetTextLineWidth(const float& textLineWidthInit) ;
-  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use openGL.advanced.textLineWidth
+  //! AUTO: Set function (needed in pybind) for: DEPRECATED; Instead use openGL.dummy
+  void PySetTextLineWidth(const float& dummyInit) ;
+  //! AUTO: Read (Copy) access to: DEPRECATED; Instead use openGL.dummy
   float PyGetTextLineWidth() const ;
 
   //! AUTO: print function used in ostream operator (print is virtual and can thus be overloaded)
@@ -3936,6 +3942,17 @@ inline float VSettingsGeneral::PyGetTextSize() const {
     return float(backlink->view0.window.globalFontSize); 
     }
 
+inline void VSettingsGeneral::PySetUseBitmapText(const bool& dummyBoolInit) { 
+    PyDeprecated("visualizationSettings", "general.useBitmapText", "VisualizationSettings parameter general.useBitmapText is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.useBitmapText is deprecated and forwards to openGL.dummyBool, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->openGL.dummyBool= (const bool&)dummyBoolInit; 
+    }
+inline bool VSettingsGeneral::PyGetUseBitmapText() const { 
+    PyDeprecated("visualizationSettings", "general.useBitmapText", "VisualizationSettings parameter general.useBitmapText is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("general.useBitmapText is deprecated and forwards to openGL.dummyBool, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->openGL.dummyBool); 
+    }
+
 inline void VSettingsGeneral::PySetUseWindowsDisplayScaleFactor(const bool& dummyBoolInit) { 
     PyDeprecated("visualizationSettings", "general.useWindowsDisplayScaleFactor", "VisualizationSettings parameter general.useWindowsDisplayScaleFactor is deprecated and has no effect!");
     if (backlink == nullptr) { CHECKandTHROWstring("general.useWindowsDisplayScaleFactor is deprecated and forwards to openGL.dummyBool, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
@@ -4462,6 +4479,28 @@ inline float VSettingsRaytracer::PyGetZOffsetCamera() const {
     return float(backlink->openGL.dummy); 
     }
 
+inline void VSettingsOpenGLAdvanced::PySetTextLineSmooth(const bool& dummyBoolInit) { 
+    PyDeprecated("visualizationSettings", "advanced.textLineSmooth", "VisualizationSettings parameter advanced.textLineSmooth is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("advanced.textLineSmooth is deprecated and forwards to openGL.dummyBool, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->openGL.dummyBool= (const bool&)dummyBoolInit; 
+    }
+inline bool VSettingsOpenGLAdvanced::PyGetTextLineSmooth() const { 
+    PyDeprecated("visualizationSettings", "advanced.textLineSmooth", "VisualizationSettings parameter advanced.textLineSmooth is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("advanced.textLineSmooth is deprecated and forwards to openGL.dummyBool, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->openGL.dummyBool); 
+    }
+
+inline void VSettingsOpenGLAdvanced::PySetTextLineWidth(const float& dummyInit) { 
+    PyDeprecated("visualizationSettings", "advanced.textLineWidth", "VisualizationSettings parameter advanced.textLineWidth is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("advanced.textLineWidth is deprecated and forwards to openGL.dummy, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->openGL.dummy= (const float&)dummyInit; 
+    }
+inline float VSettingsOpenGLAdvanced::PyGetTextLineWidth() const { 
+    PyDeprecated("visualizationSettings", "advanced.textLineWidth", "VisualizationSettings parameter advanced.textLineWidth is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("advanced.textLineWidth is deprecated and forwards to openGL.dummy, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return float(backlink->openGL.dummy); 
+    }
+
 inline void VSettingsOpenGL::PySetClippingPlaneColor(const std::array<float,4>& clippingPlaneColorInit) { 
     PyDeprecated("visualizationSettings", "openGL.clippingPlaneColor", "VisualizationSettings parameter openGL.clippingPlaneColor is deprecated! use openGL.advanced.clippingPlaneColor instead!");
     if (backlink == nullptr) { CHECKandTHROWstring("openGL.clippingPlaneColor is deprecated and forwards to openGL.advanced.clippingPlaneColor, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
@@ -4913,26 +4952,26 @@ inline bool VSettingsOpenGL::PyGetShowMeshFaces() const {
     return bool(backlink->view0.scene.showMeshFaces); 
     }
 
-inline void VSettingsOpenGL::PySetTextLineSmooth(const bool& textLineSmoothInit) { 
-    PyDeprecated("visualizationSettings", "openGL.textLineSmooth", "VisualizationSettings parameter openGL.textLineSmooth is deprecated! use openGL.advanced.textLineSmooth instead!");
-    if (backlink == nullptr) { CHECKandTHROWstring("openGL.textLineSmooth is deprecated and forwards to openGL.advanced.textLineSmooth, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
-    backlink->openGL.advanced.textLineSmooth= (const bool&)textLineSmoothInit; 
+inline void VSettingsOpenGL::PySetTextLineSmooth(const bool& dummyBoolInit) { 
+    PyDeprecated("visualizationSettings", "openGL.textLineSmooth", "VisualizationSettings parameter openGL.textLineSmooth is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("openGL.textLineSmooth is deprecated and forwards to openGL.dummyBool, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->openGL.dummyBool= (const bool&)dummyBoolInit; 
     }
 inline bool VSettingsOpenGL::PyGetTextLineSmooth() const { 
-    PyDeprecated("visualizationSettings", "openGL.textLineSmooth", "VisualizationSettings parameter openGL.textLineSmooth is deprecated! use openGL.advanced.textLineSmooth instead!");
-    if (backlink == nullptr) { CHECKandTHROWstring("openGL.textLineSmooth is deprecated and forwards to openGL.advanced.textLineSmooth, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
-    return bool(backlink->openGL.advanced.textLineSmooth); 
+    PyDeprecated("visualizationSettings", "openGL.textLineSmooth", "VisualizationSettings parameter openGL.textLineSmooth is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("openGL.textLineSmooth is deprecated and forwards to openGL.dummyBool, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return bool(backlink->openGL.dummyBool); 
     }
 
-inline void VSettingsOpenGL::PySetTextLineWidth(const float& textLineWidthInit) { 
-    PyDeprecated("visualizationSettings", "openGL.textLineWidth", "VisualizationSettings parameter openGL.textLineWidth is deprecated! use openGL.advanced.textLineWidth instead!");
-    if (backlink == nullptr) { CHECKandTHROWstring("openGL.textLineWidth is deprecated and forwards to openGL.advanced.textLineWidth, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
-    backlink->openGL.advanced.textLineWidth= (const float&)textLineWidthInit; 
+inline void VSettingsOpenGL::PySetTextLineWidth(const float& dummyInit) { 
+    PyDeprecated("visualizationSettings", "openGL.textLineWidth", "VisualizationSettings parameter openGL.textLineWidth is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("openGL.textLineWidth is deprecated and forwards to openGL.dummy, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    backlink->openGL.dummy= (const float&)dummyInit; 
     }
 inline float VSettingsOpenGL::PyGetTextLineWidth() const { 
-    PyDeprecated("visualizationSettings", "openGL.textLineWidth", "VisualizationSettings parameter openGL.textLineWidth is deprecated! use openGL.advanced.textLineWidth instead!");
-    if (backlink == nullptr) { CHECKandTHROWstring("openGL.textLineWidth is deprecated and forwards to openGL.advanced.textLineWidth, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
-    return float(backlink->openGL.advanced.textLineWidth); 
+    PyDeprecated("visualizationSettings", "openGL.textLineWidth", "VisualizationSettings parameter openGL.textLineWidth is deprecated and has no effect!");
+    if (backlink == nullptr) { CHECKandTHROWstring("openGL.textLineWidth is deprecated and forwards to openGL.dummy, which needs the settings structure it belongs to; this one was constructed on its own and is not linked"); }
+    return float(backlink->openGL.dummy); 
     }
 
 inline void VSettingsInteractive::PySetHighlightColor(const std::array<float,4>& highlightColorInit) { 

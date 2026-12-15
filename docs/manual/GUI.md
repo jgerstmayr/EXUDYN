@@ -26,7 +26,7 @@ be made (a warning says so). `exudyn.special.renderer.useModern = False` before 
 OpenGL 1.x renderer on purpose, `exudyn.special.renderer.hasModernRenderer` says whether the build has the modern
 one and `modernBackend` which backend it draws with. On Windows without a GPU (a remote desktop, a virtual machine)
 the modern renderer draws with the software rasterizer of Direct3D 11 (WARP), which
-`exudyn.special.renderer.useSoftwareDevice = True` also chooses on purpose; it draws lines 1 pixel wide. The settings of
+`exudyn.special.renderer.useSoftwareDevice = True` also chooses on purpose. The settings of
 `visualizationSettings.openGL` apply to both; the modern renderer draws shadows from shadow maps
 (`openGL.advanced.shadowMapResolution`), cuts the clipping plane exactly and exports images of any size
 (`exportImages.imageSize`). The renderer is set up in a minimalistic way, just to ensure that you can check that the

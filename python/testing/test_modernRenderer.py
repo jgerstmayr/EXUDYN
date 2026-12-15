@@ -13,7 +13,8 @@
 #           pixel overlay), the static overlay (coordinate system, computation info), the
 #           highlight of an item and the selection by the mouse (exudyn.special.renderer.SelectAt:
 #           the same item at the same depth as the OpenGL renderer finds) are compared with the
-#           OpenGL renderer, the clipping plane is checked to cut the scene exactly; the shadow of a
+#           OpenGL renderer, the clipping plane is checked to cut the scene exactly; the wide lines (quads
+#           of openGL.lineWidth pixels on every backend) are compared with the OpenGL renderer; the shadow of a
 #           light (a shadow map) and the depth-sorted transparent faces are compared with the OpenGL
 #           renderer; an image of exportImages.imageSize is drawn offscreen at that size and the PNG
 #           of RedrawAndSaveImage is written at that size; the image of a raytraced view shown in the
@@ -114,9 +115,9 @@ def Variants(prefix):
     images[prefix + '_sorted'] = SC.renderer.RedrawAndGetImage()
     vs.openGL.advanced.depthSorting = False
     vs.view0.scene.facesTransparent = False
-    vs.general.useBitmapText = False
-    images[prefix + '_lineText'] = SC.renderer.RedrawAndGetImage()
-    vs.general.useBitmapText = True
+    vs.openGL.lineWidth = 4 #the lines as quads of this width in pixels on every backend
+    images[prefix + '_lineWidth'] = SC.renderer.RedrawAndGetImage()
+    vs.openGL.lineWidth = 1
     vs.openGL.drawFaceNormals = True
     vs.openGL.drawVertexNormals = True
     images[prefix + '_normals'] = SC.renderer.RedrawAndGetImage()
@@ -274,12 +275,12 @@ def testModernRendererImages(tmp_path):
     #the same way
     #the same way, as are the shadow of light0 (shadow volumes against a shadow map), the depth-sorted transparent
     #faces (the spheres of the modern renderer take part in the transparency, those of the OpenGL renderer not), the
-    #line text, the normals of the faces and the flat shading; the image of the raytracer shown in the window is the
+    #wide lines, the normals of the faces and the flat shading; the image of the raytracer shown in the window is the
     #same image with either renderer
     for (legacy, modern) in [('legacy', 'modern'), ('legacyTextured', 'modernTextured'), ('legacy_overlay', 'modern_overlay'),
                              ('legacy_highlight', 'modern_highlight'), ('legacy_selected', 'modern_selected'),
                              ('legacy_shadow', 'modern_shadow'), ('legacy_sorted', 'modern_sorted'),
-                             ('legacy_lineText', 'modern_lineText'), ('legacy_normals', 'modern_normals'), ('legacy_flat', 'modern_flat'),
+                             ('legacy_lineWidth', 'modern_lineWidth'), ('legacy_normals', 'modern_normals'), ('legacy_flat', 'modern_flat'),
                              ('legacy_raytraced', 'modern_raytraced')]:
         assert not IsBackgroundOnly(images[modern]), modern + ' shows nothing'
         assert images[legacy].shape == images[modern].shape
@@ -315,9 +316,9 @@ def testModernRendererImages(tmp_path):
     for name in ['modern_noFaces', 'modern_facesTransparent', 'modern_modified', 'modern_shadow', 'modern_sorted']:
         assert graphicsRegression.ImageDifferences(name, images['modern'], images[name]) != [], \
             name + ' does not change the image'
-    #the line text changes the pixels of the text at the top left, the normals those around the brick and the flat
+    #the wide lines change the pixels of the spring and the edges, the normals those around the brick and the flat
     #shading those of the green sphere: too few for the metric, so the crops are compared
-    for (name, crop) in [('modern_lineText', (slice(30, 60), slice(60, 140))), ('modern_normals', (slice(125, 170), slice(110, 215))),
+    for (name, crop) in [('modern_lineWidth', (slice(0, 240), slice(0, 320))), ('modern_normals', (slice(125, 170), slice(110, 215))),
                          ('modern_flat', (slice(80, 115), slice(90, 125)))]:
         assert not np.array_equal(images['modern'][crop], images[name][crop]), name + ' does not change the image'
 

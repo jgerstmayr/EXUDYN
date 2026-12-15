@@ -2,8 +2,8 @@
 * @brief        The modern renderer (RG28): ModernBackend draws the scene of a view with sokol_gfx on the backend of
 *               the build (Direct3D 11 on Windows, OpenGL on Linux; ModernPlatform.h) - the bodies as instances of
 *               their meshes, the per-frame primitives from stream buffers, four lights per pixel, the gradient
-*               background, the camera of the RenderState, the texts from an atlas of the bitmap font or as line
-*               glyphs, the static overlay and the pixel overlays (scopes, controls, icon bar), the highlight of an
+*               background, the camera of the RenderState, the lines as quads of their width, the texts from an
+*               atlas of the bitmap font, the static overlay and the pixel overlays (scopes, controls, icon bar), the highlight of an
 *               item, the clipping plane cut in the shaders, the shadows of the lights from shadow maps, the depth
 *               sorting of the faces, the normals of the faces, the image of the raytracer in the window of its
 *               view, and picks the item under the mouse from an ID target and draws images into an offscreen
@@ -50,7 +50,7 @@ public:
 	{
 		float projection[16];
 		float modelView[16];
-		float viewportInfo[4];	//!< width, height, 0, 0
+		float viewportInfo[4];	//!< width, height, the width of the lines in pixels, 1 if the lines are smoothed
 	};
 	//! the uniform block of the fragment shaders (std140): the four lights in eye coordinates, the material, the
 	//! flags, the clipping plane and the colors of the contour color bar
@@ -81,7 +81,12 @@ public:
 	//! the vertices of the primitives; the itemID in two halves of 16 bits (exact in floats)
 	struct MeshVertex { float position[3]; float normal[3]; float color[4]; float itemID[2]; };
 	struct TexturedVertex { float position[3]; float normal[3]; float color[4]; float uv[2]; float itemID[2]; };
+	//! a segment of the lines of the frame as they are collected: its two ends
 	struct LineVertex { float position[3]; float color[4]; float itemID[2]; };
+	//! a corner of the quad of a segment as the GPU reads it: the first and the second end, the color of the end of
+	//! the corner and the corner (the side of the quad +1 or -1, the end 0 or 1); four per segment, drawn with the
+	//! indices of quadIndices
+	struct LineQuadVertex { float position[3]; float other[3]; float color[4]; float itemID[2]; float corner[2]; };
 	//! a corner of a character cell: the anchor in the model, the offset in eye coordinates, the atlas coordinates
 	//! (u < 0: the background cell in the color)
 	struct TextVertex { float anchor[3]; float offset[3]; float uv[2]; float color[4]; float itemID[2]; };
@@ -89,13 +94,13 @@ public:
 	//! a vertex of the pixel overlay (u < 0: no texture)
 	struct OverlayVertex { float position[2]; float uv[2]; float color[4]; };
 
-	//! the GPU buffers of a GraphicsMesh: the faces as MeshVertex, the edges as LineVertex (SG_PRIMITIVETYPE_LINES)
+	//! the GPU buffers of a GraphicsMesh: the faces as MeshVertex, the edges as the quads of LineQuadVertex
 	struct GpuMesh
 	{
-		sg_buffer buffer{};						//!< the faces (MeshVertex) followed by the edges (LineVertex); invalid if the buffer pool is exhausted
+		sg_buffer buffer{};						//!< the faces (MeshVertex) followed by the edges (LineQuadVertex); invalid if the buffer pool is exhausted
 		int faceVertices = 0;
 		int edgeOffset = 0;						//!< the byte offset of the edges in the buffer
-		int edgeVertices = 0;
+		int edgeSegments = 0;
 		std::weak_ptr<const GraphicsMesh> mesh;	//!< expired: the mesh died, the buffers are released at the next frame
 	};
 	//! a texture of the TextureStore on the GPU
@@ -123,9 +128,8 @@ public:
 	};
 	//! a range of a stream buffer to draw with one texture
 	struct TexturedRange { Index textureID; int firstVertex; int vertices; };
-	//! the pipelines of the scene: the frame on the swapchain, or the ID pass on the offscreen target; textLine draws
-	//! the line glyphs of general.useBitmapText = False with the text shader
-	struct PipelineSet { sg_pipeline mesh{}, textured{}, line{}, text{}, textLine{}; };
+	//! the pipelines of the scene: the frame on the swapchain, or the ID pass on the offscreen target
+	struct PipelineSet { sg_pipeline mesh{}, textured{}, line{}, text{}; };
 	//! the offscreen target of the ID pass: the itemID and the depth of the nearest primitive per pixel (RGBA32UI)
 	struct IdTarget { sg_image color{}, depth{}; sg_view colorView{}, depthView{}; int width = 0, height = 0; };
 	//! a run of the pixel overlay drawn with one texture
@@ -143,7 +147,8 @@ public:
 	void RenderView(Index viewID, int width, int height) override;
 	//! the resources and sg_shutdown; the context must be current
 	void Shutdown() override;
-	//! the pixel overlay (scopes, controls, icon bar) over the frame, in a pass that keeps the frame
+	//! the pixel overlay (scopes, controls, icon bar) over the frame, in a pass that keeps the frame; its lines are
+	//! quads, smoothed by the multisampling
 	void DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines) override;
 	//! the item under the mouse: the scene drawn into the ID target, the pixels around the mouse read back; the
 	//! nearest to the mouse of the types interactive.advanced.selectionLeftMouseItemTypes, its depth in zDepth
@@ -182,6 +187,10 @@ private:
 	int sphereVertices[maxSphereResolutions] = {};
 	std::vector<GpuTexture> textures;					//!< by the number of the TextureStore
 	sg_buffer identityInstance{};						//!< one instance with the identity, for the primitives of the frame
+	sg_buffer quadIndices{};							//!< the indices of the quads of quadIndexSegments segments: 4k+(0,1,2,0,2,3)
+	int quadIndexSegments = 0;
+	float lineWidth = 1.f;								//!< the width in pixels of the lines drawn next (openGL.lineWidth, sensors.traces.lineWidth)
+	bool lineSmooth = false;							//!< the lines drawn next are smoothed (openGL.advanced.lineSmooth)
 	//the atlas of the bitmap font of the legacy backend: the characters in a grid of fontColumns columns
 	sg_image fontImage{};
 	sg_view fontView{};
@@ -199,8 +208,8 @@ private:
 	std::vector<unsigned char> meshBytes;				//!< the faces and edges of a mesh, concatenated for its buffer
 	std::vector<TexturedVertex> texturedScratch;
 	std::vector<LineVertex> lineScratch;
+	std::vector<LineQuadVertex> lineQuadScratch;		//!< the quads of lineScratch, and of the edges of a mesh
 	std::vector<TextVertex> textScratch;
-	std::vector<TextVertex> textLineScratch;			//!< the line glyphs of general.useBitmapText = False
 	std::vector<OverlayVertex> overlayScratch;
 	std::vector<OverlayBatch> overlayBatches;
 	std::vector<TexturedRange> texturedRanges;
@@ -227,6 +236,12 @@ private:
 	void MakePipelines(PipelineSet& set, int mode);
 	void MakeSphereMeshes();
 	void MakeFontAtlas();
+	//! the index buffer of the quads of at least segments segments, made anew if the one of before is smaller
+	void EnsureQuadIndices(int segments);
+	//! the quads of the segments of lines (pairs of LineVertex) appended to lineQuadScratch
+	void AppendLineQuads(const std::vector<LineVertex>& lines);
+	//! the width and the smoothing of the lines into the vertex uniforms
+	void SetLineUniforms();
 	//! the ID target in the size of the view, made anew if the size changed
 	void EnsureIdTarget(int width, int height);
 	void ReleaseIdTarget();
@@ -291,7 +306,7 @@ private:
 	//! a text of the scene or of the static overlay at anchor, facing the viewer in the size of fontSize pixels at
 	//! the zoom of a view of windowHeight pixels, moved by offsetX and offsetY characters and offsetZ towards the
 	//! viewer, as LegacyGLBackend::DrawString lays it out: the cells of the bitmap font (not transparent: the cells in
-	//! the color, the glyphs black) or, with general.useBitmapText = False, the line glyphs of OpenGLText
+	//! the color, the glyphs black)
 	void AppendText(const char* text, const Float3& anchor, float fontSize, float zoom, float windowHeight,
 		float offsetX, float offsetY, float offsetZ, Float4 color, bool transparent, Index itemID);
 	//! draw the scratch arrays: the instances of a mesh, the triangles, lines and texts of the frame
@@ -299,7 +314,7 @@ private:
 	void DrawTriangleScratch();
 	void DrawTexturedScratch();
 	void DrawLineScratch(const Float4* colorOverride);
-	//! the cells of the bitmap texts, then the line glyphs with openGL.advanced.textLineWidth
+	//! the cells of the bitmap texts
 	void DrawTextScratch();
 	void DrawBackground();
 	//! the triangles of the frame sorted back to front by their depth in the eye frame (openGL.advanced.depthSorting)

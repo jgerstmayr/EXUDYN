@@ -375,6 +375,9 @@ The development versions after 1.14.6, which lead to 1.15.
   the explicit solvers, and the implicit results converge to the explicit ones with the step
   ({ref}`sec-overview-advanced-contact`,
   [generalContactImplicitFrictionTest.py](../../python/TestModels/contact/generalContactImplicitFrictionTest.py)).
+- **`general.useBitmapText`, `openGL.advanced.textLineWidth` and `textLineSmooth` are deprecated and have no effect**
+  (#4212, removed in 2028): the texts are always drawn from the bitmap font; the text of lines, which
+  `useBitmapText = False` chose, is removed from both renderers. Setting them warns; leave them out.
 
 ### What is new to use
 
@@ -1563,8 +1566,8 @@ image of the scene. `exudyn.special.renderer.SelectAt(x, y)` selects the item at
 image export of the modern renderer are still to come.
 
 **The modern renderer is the default on Windows and Linux** (#4194): it draws everything the OpenGL 1.x renderer
-draws, now also the normals of `openGL.drawFaceNormals` and `drawVertexNormals`, the line text of
-`general.useBitmapText = False` and the flat shading of `openGL.advanced.shadeModelSmooth = False`, and is chosen
+draws, now also the normals of `openGL.drawFaceNormals` and `drawVertexNormals` and the flat shading of
+`openGL.advanced.shadeModelSmooth = False`, and is chosen
 unless `exudyn.special.renderer.useModern = False` is set before `Start()`; the OpenGL 1.x renderer stays as the
 fallback, automatically below OpenGL 4.1 and on macOS, which waits for the Metal backend.
 `exudev build --no-modern-renderer` builds without it. The image test of the renderer compares each renderer with
@@ -1574,8 +1577,9 @@ its own references.
 Direct3D 11 instead of OpenGL - on the GPU, or on WARP, the software rasterizer of Windows, where there is no GPU
 (a remote desktop, a virtual machine) or `exudyn.special.renderer.useSoftwareDevice = True` asks for it;
 `exudyn.special.renderer.modernBackend` tells the backend. The OpenGL 1.x renderer stays the fallback and draws
-with `useModern = False` as before. Direct3D 11 draws the lines of the scene 1 pixel wide (`openGL.lineWidth`
-applies on OpenGL). `exudev build --modern-gl` builds the modern renderer with its OpenGL backend on Windows; the
+with `useModern = False` as before. The lines of the scene are quads of their width (`openGL.lineWidth`,
+`sensors.traces.lineWidth`) on every backend, smoothed by `openGL.advanced.lineSmooth` (#4210).
+`exudev build --modern-gl` builds the modern renderer with its OpenGL backend on Windows; the
 shaders are compiled from one source by sokol-shdc, a development tool the build does not need.
 
 **The modern renderer draws shadows, sorts transparent faces and exports images of any size** (#4192, #4193): a light

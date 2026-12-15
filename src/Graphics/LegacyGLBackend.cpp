@@ -1551,43 +1551,30 @@ void LegacyGLBackend::InitFontBitmap(guint fontSize)
 
 }
 
-//! draw a 0-terminated text string with fontSize, including monitor scaling factor; (for line-characters: size=1: height=1; width=0.5 for one character; distance = 0.25)
+//! draw a 0-terminated text string with fontSize, including monitor scaling factor, from the bitmap font
 void LegacyGLBackend::DrawString(Index viewID, const char* text, float fontSizeScaled, const Float3& p, const Float3& offset, 
 	Float4 color, bool transparent)
 {
 	RenderState* state = renderViews.State(viewID);
 
-	if (visSettings->general.useBitmapText)
-	{
-		float scale = 2.f*fontSizeScaled*state->zoom / ((float)state->currentWindowSize[1] * (float)bitmapFont.fontSize);
-		//offset is given relative to character width, height and scene max size
-		Float3 offsetScaled({ scale * bitmapFont.characterWidth * offset[0], 
-			scale * bitmapFont.characterHeight * offset[1],
-			state->maxSceneSize * offset[2] });
+	float scale = 2.f*fontSizeScaled*state->zoom / ((float)state->currentWindowSize[1] * (float)bitmapFont.fontSize);
+	//offset is given relative to character width, height and scene max size
+	Float3 offsetScaled({ scale * bitmapFont.characterWidth * offset[0], 
+		scale * bitmapFont.characterHeight * offset[1],
+		state->maxSceneSize * offset[2] });
 
-		if (!transparent)
-        {
-            float avColor = (3.f)*(color[0] + color[1] + color[2]);
-            if (avColor < 0.5) //very dark colors are not visible
-            {
-                color[0] = EXUstd::Minimum(1.f, color[0] + 1.f - avColor);
-                color[1] = EXUstd::Minimum(1.f, color[1] + 1.f - avColor);
-                color[2] = EXUstd::Minimum(1.f, color[2] + 1.f - avColor);
-            }
-        }
-		DrawStringWithTextures(text, scale, p + offsetScaled, color, bitmapFont,
-			charBuffer, bitmapFontListBase, transparent);
-	}
-	else //old mode with lines used for text
+	if (!transparent)
 	{
-		float scale = 2.f*fontSizeScaled*state->zoom / ((float)state->currentWindowSize[1]);
-		Float3 offsetScaled({ 0.7f * scale * offset[0], 1.4f * scale * offset[1], state->maxSceneSize * offset[2] });
-
-		glLineWidth(visSettings->openGL.advanced.textLineWidth);
-		if (visSettings->openGL.advanced.textLineSmooth) { glEnable(GL_LINE_SMOOTH); }
-		OpenGLText::DrawString(text, scale, p + offsetScaled, color);
-		if (visSettings->openGL.advanced.textLineSmooth) { glDisable(GL_LINE_SMOOTH); }
+		float avColor = (3.f)*(color[0] + color[1] + color[2]);
+		if (avColor < 0.5) //very dark colors are not visible
+		{
+			color[0] = EXUstd::Minimum(1.f, color[0] + 1.f - avColor);
+			color[1] = EXUstd::Minimum(1.f, color[1] + 1.f - avColor);
+			color[2] = EXUstd::Minimum(1.f, color[2] + 1.f - avColor);
+		}
 	}
+	DrawStringWithTextures(text, scale, p + offsetScaled, color, bitmapFont,
+		charBuffer, bitmapFontListBase, transparent);
 }
 
 //! now draw a string with internal (close to) unicode string, with length stringLen

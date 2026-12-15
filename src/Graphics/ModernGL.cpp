@@ -374,12 +374,11 @@ namespace ModernPlatform
 	void BeginPasses() { ModernGL::BeginSokolPass(); }
 	void EndPasses() { ModernGL::EndSokolPass(); }
 
-	void PrepareFrameState(bool smoothLines)
+	void PrepareFrameState()
 	{
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL); //the legacy state the pass needs (ModernGL.h)
 		glDisable(GL_ALPHA_TEST);
 		glDisable(GL_COLOR_LOGIC_OP);
-		SetLineSmooth(smoothLines);
 	}
 
 	void RestoreFrameState()
@@ -390,9 +389,6 @@ namespace ModernPlatform
 		glDepthMask(GL_TRUE);
 		glFrontFace(GL_CCW);
 	}
-
-	void SetLineWidth(float width) { glLineWidth(width > 1.f ? width : 1.f); }
-	void SetLineSmooth(bool smooth) { if (smooth) { glEnable(GL_LINE_SMOOTH); } else { glDisable(GL_LINE_SMOOTH); } }
 
 	bool ReadImageRGB(sg_image image, int width, int height, uint8_t* rgb)
 	{

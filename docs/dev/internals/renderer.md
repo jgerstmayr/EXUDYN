@@ -26,7 +26,7 @@ Metal) are `docs/dev/design/modernRenderer.md`.
 | `src/Graphics/RaytraceBackend.cpp` | `RaytraceBackend`: its `Raytracer`, the image shown through `ViewWindow::PresentImage` |
 | `src/Graphics/OverlayGraphics.h`, `OverlayBuilder.h/.cpp` | `OverlayGraphics` (rectangles, lines, texts, images in pixels of the window); the namespace `OverlayBuilder`: the static overlay in modelview coordinates (`GetGraphicsDataStatic`, `AddRuler`, `ItemColorBarData`), `SensorTraceLines` |
 | `src/Graphics/ScopePlot.h/.cpp`, `RendererControls.h/.cpp`, `IconBar.cpp` | the scopes, the controls and the icons, built on the CPU |
-| `src/Graphics/TextureStore.h`, `GlfwClientText.h`, `GlfwClientBitmapText.h`, `characterBitmap.cpp` | the process-wide textures with versions; the bitmap font |
+| `src/Graphics/TextureStore.h`, `GlfwClientBitmapText.h`, `characterBitmap.cpp` | the process-wide textures with versions; the bitmap font |
 | `src/Main/rendererPythonInterface.cpp` | the queues from the render thread to the Python main thread (dialogs, executable strings, key press user function) |
 | `src/Main/MainSystemContainer.cpp` | `MainRenderer`, the Python side `SC.renderer`: start, stop, the state functions, `RedrawAndGetImage`, `GetGraphicsData`, the zooms without a window |
 | `src/Main/Experimental.h` | `exudyn.special.renderer`: the counts `numberOfMeshes`, `numberOfMeshDisplayLists` and `numberOfModernMeshes` that tests read; `hasModernRenderer`, `useModern`, `ModernRendererSelfTest`, `SelectAt` |
@@ -374,7 +374,7 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   atlas texture (`MakeFontAtlas`, 16 cells per row, white with the glyph in the alpha), a text is a quad per
   character whose corners are the anchor moved in eye coordinates (`TextVertex`), scaled as the legacy renderer
   scales it (`general.textOffsetFactor`, `textAlwaysInFront`, `textHasBackground` as a cell in the color with the
-  glyph in black); the line text of `general.useBitmapText = False` is not drawn. The **static overlay**
+  glyph in black). The **static overlay**
   (`OverlayBuilder::GetGraphicsDataStatic`: the computation info, the coordinate system, the color bar, the
   message) is drawn at the end of the same pass in the orthographic frame, its arrows lit by the one light of the
   legacy overlay, the rest unlit; the **pixel overlays** (scopes, controls, icon bar) come through
@@ -410,14 +410,18 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   window may have no GL context for `ViewWindow::PresentImage`), and `BeginImage(..., presentedImage = true)`
   draws that quad into the image target when the image of the window is asked for. The **normals**
   of `openGL.drawFaceNormals` and `drawVertexNormals` are lines in the colors of the OpenGL renderer, the instances
-  flattened for them; the **line text** of `general.useBitmapText = False` is the strokes of `OpenGLText` as
-  `TextVertex` lines at the anchor (the pipeline `textLine`, the text shader with `u < 0`), with
-  `openGL.advanced.textLineWidth` and `textLineSmooth`; `shadeModelSmooth = False` takes the normal of the face
+  flattened for them; `shadeModelSmooth = False` takes the normal of the face
   from the derivatives of the eye position per pixel (the normal flipped where it faces away, since the direction
-  of the derivatives differs between the backends). The lines of the scene are `SG_PRIMITIVETYPE_LINES`: on the
-  GL backend with the width of `glLineWidth` (`ModernPlatform::SetLineWidth`: `openGL.lineWidth`, the traces with
-  `sensors.traces.lineWidth`, the line text with `textLineWidth`), set before the pass; **Direct3D 11 draws them 1
-  pixel wide** (it has no line width; lines as quads are a later step, #4210). The stream buffers are written
+  of the derivatives differs between the backends). The **lines** of the scene - lines, edges, circles, points,
+  normals, traces, the lines of the static overlay - are **quads of their width** on every backend, as Direct3D 11
+  and the GL core profile have no wide lines: the segments are collected as pairs of `LineVertex`, and
+  `AppendLineQuads` makes four `LineQuadVertex` per segment (both ends, the color of the corner's end, the corner:
+  side and end), drawn with the shared index buffer `quadIndices` (`EnsureQuadIndices`); the edges of a mesh are
+  kept as quads in its GPU buffer. The vertex shader `line_vs` moves each corner perpendicular to the segment on the
+  screen by half of `openGL.lineWidth` (the traces `sensors.traces.lineWidth`; the uniform `viewportInfo.z`) and
+  along it by half the width beyond the end, so that the segments of a polyline join and a segment seen end-on is a
+  square; an end behind the camera is moved to the front along the segment. `openGL.advanced.lineSmooth` adds a
+  pixel on each side, faded out in `line_fs`; the ID pass draws the lines 1 pixel wide without it. The stream buffers are written
   several times per frame between draws, which sokol allows on both backends (the D3D11 backend of sokol appends).
   `openGL.materialAmbientAndDiffuse` and `openGL.shadow` are read by neither renderer.
   `python/testing/test_modernRenderer.py` draws the scene of the image test with both renderers in a child process

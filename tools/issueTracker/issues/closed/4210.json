@@ -2,9 +2,13 @@
   "number": 4210,
   "title": "Modern renderer: the lines of the scene as quads of their width on Direct3D 11",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "description": "The Direct3D 11 backend of the modern renderer draws the lines of the scene (openGL.lineWidth, the sensor traces with sensors.traces.lineWidth, the line text with openGL.advanced.textLineWidth) 1 pixel wide: Direct3D has no line width, and sokol_gfx sets none. The OpenGL backend sets glLineWidth before the pass (ModernPlatform::SetLineWidth). The step: a line of the scene drawn as a quad of its width in pixels, expanded in the vertex shader from the two ends and the width (one pipeline for all backends; also the anti-aliased lines of constant width of the design note, section 8), so that the widths of the settings apply on Direct3D 11 and Metal as well. Found in revision1.15 step RG28.9.",
   "dateRaised": "2026-12-15",
-  "deadline": "2027-06-13"
+  "deadline": "2027-06-13",
+  "dateResolved": "2026-12-15 11:47",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The lines of the scene are quads of their width on every backend of the modern renderer (openGL.lineWidth, sensors.traces.lineWidth), smoothed by openGL.advanced.lineSmooth; Direct3D 11 no longer draws them 1 pixel wide",
+  "resolvedInVersion": "1.14.438"
 }

@@ -231,14 +231,23 @@ void main() {
 @end
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-// the lines: the vertex with the instance; the same outputs as the meshes, so that the ID shader serves both
+// the lines: a quad of the width of the line around each segment, in pixels on the screen, as no backend has
+// wide lines (Direct3D 11 and the GL core profile draw 1 pixel); every corner has both ends of the segment
+// (position, other) and its place (corner: the side +1 or -1, the end 0 or 1); it is moved perpendicular to the
+// segment on the screen by half the width (viewportInfo.z) and along it by half the width beyond its end, so that
+// the segments of a polyline join and a segment seen end-on is a square; smoothed lines (viewportInfo.w = 1) get one
+// more pixel on each side, faded out in the fragment shader. An end behind the camera is moved along the segment to
+// the front, so that the direction on the screen is defined. The outputs of the meshes and the distance from the
+// center line
 @vs line_vs
 @hlsl_options fixup_clipspace
 @msl_options fixup_clipspace
 @include_block vs_uniforms
 in vec3 position;
+in vec3 other;
 in vec4 color;
 in vec2 id;
+in vec2 corner;
 in vec4 r0;
 in vec4 r1;
 in vec4 r2;
@@ -253,17 +262,44 @@ out vec4 vColor;
 out vec2 vUv;
 out vec3 vWorld;
 flat out vec2 vItemID;
+out vec2 vLine;
 void main() {
-    vec4 p = vec4(position, 1.0);
+    bool second = corner.y > 0.5;
+    vec4 p = vec4(second ? other : position, 1.0);
+    vec4 q = vec4(second ? position : other, 1.0);
     vec3 world = vec3(dot(r0, p), dot(r1, p), dot(r2, p));
+    vec3 worldOther = vec3(dot(r0, q), dot(r1, q), dot(r2, q));
     vec4 eye = modelView * vec4(world, 1.0);
+    vec4 clip = projection * eye;
+    vec4 clipOther = projection * (modelView * vec4(worldOther, 1.0));
+    const float wMin = 1e-6;
+    if (clip.w < wMin && clipOther.w >= wMin) { //this end behind the camera: moved to the front along the segment
+        float t = (wMin - clip.w) / (clipOther.w - clip.w);
+        clip = mix(clip, clipOther, t);
+        world = mix(world, worldOther, t);
+        eye = modelView * vec4(world, 1.0);
+    }
+    else if (clipOther.w < wMin && clip.w >= wMin) {
+        clipOther = mix(clipOther, clip, (wMin - clipOther.w) / (clip.w - clipOther.w));
+    }
+    vec2 halfViewport = 0.5 * viewportInfo.xy;
+    vec2 d = (clipOther.xy / max(clipOther.w, wMin) - clip.xy / max(clip.w, wMin)) * halfViewport;
+    float len = length(d);
+    vec2 dir = len > 1e-6 ? d / len : vec2(1.0, 0.0); //from this end to the other one
+    if (second) { dir = -dir; } //from the first end to the second one, the same at all corners
+    float halfWidth = 0.5 * max(viewportInfo.z, 1.0);
+    float extent = halfWidth + viewportInfo.w;
+    float side = corner.x;
+    vec2 offset = vec2(-dir.y, dir.x) * (side * extent) + dir * (second ? halfWidth : -halfWidth);
+    clip.xy += offset / halfViewport * clip.w;
     vPosition = eye.xyz;
     vNormal = vec3(0.0, 0.0, 1.0);
     vColor = instanceParams.x != 0.0 ? instanceColor : color;
     vUv = vec2(0.0, 0.0);
     vWorld = world;
     vItemID = instanceParams.w != 0.0 ? instanceParams.yz : id;
-    gl_Position = projection * eye;
+    vLine = vec2(side * extent, viewportInfo.w > 0.0 ? halfWidth : -1.0);
+    gl_Position = clip;
 }
 @end
 
@@ -275,13 +311,36 @@ in vec4 vColor;
 in vec2 vUv;
 in vec3 vWorld;
 flat in vec2 vItemID;
+in vec2 vLine;
 out vec4 fragColor;
-void main() { Clip(vWorld); fragColor = DecodeColor(vColor); }
+void main() {
+    Clip(vWorld);
+    fragColor = DecodeColor(vColor);
+    if (vLine.y >= 0.0) { fragColor.a *= clamp(vLine.y + 0.5 - abs(vLine.x), 0.0, 1.0); } //smoothed: the edge pixel faded out
+}
+@end
+
+// the ID pass of the lines: as id_fs, with the input of the distance from the center line
+@fs line_id_fs
+@include_block fs_uniforms
+in vec3 vPosition;
+in vec3 vNormal;
+in vec4 vColor;
+in vec2 vUv;
+in vec3 vWorld;
+flat in vec2 vItemID;
+in vec2 vLine;
+out uvec4 fragID;
+void main() {
+    Clip(vWorld);
+    uint id = uint(vItemID.x + 0.5) + (uint(vItemID.y + 0.5) << 16u);
+    fragID = uvec4(id, floatBitsToUint(gl_FragCoord.z), 0u, 1u);
+}
 @end
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 // the texts: the cell corners at the anchor moved in eye coordinates, so that the text faces the viewer in the
-// size of the font pixels; u < 0 marks the background cell in the color (a text with background) or a line glyph
+// size of the font pixels; u < 0 marks the background cell in the color (a text with background)
 @vs text_vs
 @hlsl_options fixup_clipspace
 @msl_options fixup_clipspace
@@ -375,7 +434,7 @@ void main() { fragColor = vUv.x < 0.0 ? vColor : vColor * texture(sampler2D(over
 @program mesh_shadow mesh_vs shadow_fs
 @program mesh_id mesh_vs id_fs
 @program line line_vs line_fs
-@program line_id line_vs id_fs
+@program line_id line_vs line_id_fs
 @program text text_vs text_fs
 @program text_id text_vs text_id_fs
 @program background background_vs background_fs

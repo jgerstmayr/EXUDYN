@@ -21,7 +21,6 @@
 #include "Graphics/VisualizationPrimitives.h"
 #include "Graphics/TextureStore.h"
 #include "Graphics/OverlayBuilder.h"
-#include "Graphics/GlfwClientText.h" //the line glyphs of general.useBitmapText = False
 #include "Graphics/ModernPlatform.h"
 #include "Linalg/Geometry.h"
 #include <algorithm>
@@ -187,6 +186,9 @@ void ModernBackend::Shutdown()
 	instanceStream.Release(); triangleStream.Release(); texturedStream.Release(); lineStream.Release();
 	textStream.Release(); backgroundStream.Release(); overlayStream.Release();
 	sg_destroy_buffer(identityInstance);
+	if (quadIndices.id) { sg_destroy_buffer(quadIndices); }
+	quadIndices = sg_buffer{};
+	quadIndexSegments = 0;
 	for (PipelineSet* set : { &framePipelines, &idPipelines, &shadowPipelines })
 	{
 		sg_destroy_pipeline(set->mesh); sg_destroy_pipeline(set->textured);
@@ -305,16 +307,18 @@ void ModernBackend::MakePipelines(PipelineSet& set, int mode)
 	}
 	if (forShadowPass) { return; } //no lines or texts in a shadow map
 	{
-		sg_pipeline_desc desc{};
+		sg_pipeline_desc desc{}; //the quads of the segments, indexed
 		desc.shader = forIdPass ? lineIdShader : lineShader;
 		desc.label = forIdPass ? "line-id-pipeline" : "line-pipeline";
 		Target(desc);
-		desc.primitive_type = SG_PRIMITIVETYPE_LINES;
-		desc.layout.buffers[0].stride = sizeof(LineVertex);
+		desc.index_type = SG_INDEXTYPE_UINT32;
+		desc.layout.buffers[0].stride = sizeof(LineQuadVertex);
 		desc.layout.attrs[0] = { 0, 0, SG_VERTEXFORMAT_FLOAT3 };
-		desc.layout.attrs[1] = { 0, 12, SG_VERTEXFORMAT_FLOAT4 };
-		desc.layout.attrs[2] = { 0, 28, SG_VERTEXFORMAT_FLOAT2 };
-		Instanced(desc, 3);
+		desc.layout.attrs[1] = { 0, 12, SG_VERTEXFORMAT_FLOAT3 };
+		desc.layout.attrs[2] = { 0, 24, SG_VERTEXFORMAT_FLOAT4 };
+		desc.layout.attrs[3] = { 0, 40, SG_VERTEXFORMAT_FLOAT2 };
+		desc.layout.attrs[4] = { 0, 48, SG_VERTEXFORMAT_FLOAT2 };
+		Instanced(desc, 5);
 		set.line = sg_make_pipeline(&desc);
 	}
 	{
@@ -330,9 +334,6 @@ void ModernBackend::MakePipelines(PipelineSet& set, int mode)
 		desc.layout.attrs[3] = { 0, 32, SG_VERTEXFORMAT_FLOAT4 };
 		desc.layout.attrs[4] = { 0, 48, SG_VERTEXFORMAT_FLOAT2 };
 		set.text = sg_make_pipeline(&desc);
-		desc.primitive_type = SG_PRIMITIVETYPE_LINES; //the line glyphs: the same shader with u < 0, the color alone
-		desc.label = forIdPass ? "text-line-id-pipeline" : "text-line-pipeline";
-		set.textLine = sg_make_pipeline(&desc);
 	}
 	if (forIdPass) { return; }
 	{
@@ -436,6 +437,53 @@ void ModernBackend::MakeFontAtlas()
 	samplerDesc.wrap_u = SG_WRAP_CLAMP_TO_EDGE;
 	samplerDesc.wrap_v = SG_WRAP_CLAMP_TO_EDGE;
 	fontSampler = sg_make_sampler(&samplerDesc);
+}
+
+void ModernBackend::EnsureQuadIndices(int segments)
+{
+	if (segments <= quadIndexSegments) { return; }
+	if (quadIndices.id) { sg_destroy_buffer(quadIndices); }
+	quadIndexSegments = EXUstd::Maximum(segments, EXUstd::Maximum(4096, 2 * quadIndexSegments));
+	std::vector<uint32_t> indices((size_t)quadIndexSegments * 6);
+	const uint32_t corners[6] = { 0, 1, 2, 0, 2, 3 };
+	for (size_t k = 0; k < (size_t)quadIndexSegments; k++)
+	{
+		for (size_t i = 0; i < 6; i++) { indices[6 * k + i] = (uint32_t)(4 * k) + corners[i]; }
+	}
+	sg_buffer_desc desc{};
+	desc.usage.index_buffer = true;
+	desc.data.ptr = indices.data();
+	desc.data.size = indices.size() * sizeof(uint32_t);
+	desc.label = "quad-indices";
+	quadIndices = sg_make_buffer(&desc);
+}
+
+//! the corners of a quad in the order of quadIndices, around it: the first end on the side +1 and -1, the second end
+//! on the side -1 and +1
+void ModernBackend::AppendLineQuads(const std::vector<LineVertex>& lines)
+{
+	const float corners[4][2] = { {1.f, 0.f}, {-1.f, 0.f}, {-1.f, 1.f}, {1.f, 1.f} };
+	for (size_t i = 0; i + 1 < lines.size(); i += 2)
+	{
+		for (int c = 0; c < 4; c++)
+		{
+			const LineVertex& end = lines[i + (size_t)corners[c][1]];
+			LineQuadVertex v;
+			for (Index k = 0; k < 3; k++) { v.position[k] = lines[i].position[k]; v.other[k] = lines[i + 1].position[k]; }
+			for (Index k = 0; k < 4; k++) { v.color[k] = end.color[k]; }
+			v.itemID[0] = end.itemID[0];
+			v.itemID[1] = end.itemID[1];
+			v.corner[0] = corners[c][0];
+			v.corner[1] = corners[c][1];
+			lineQuadScratch.push_back(v);
+		}
+	}
+}
+
+void ModernBackend::SetLineUniforms()
+{
+	vertexUniforms.viewportInfo[2] = lineWidth;
+	vertexUniforms.viewportInfo[3] = (lineSmooth && !idPass) ? 1.f : 0.f;
 }
 
 void ModernBackend::EnsureIdTarget(int width, int height)
@@ -600,6 +648,7 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 	gpuMesh.mesh = instance.mesh;
 	triangleScratch.clear();
 	lineScratch.clear();
+	lineQuadScratch.clear();
 	for (const GLTriangle& trig : instance.mesh->glTriangles)
 	{
 		for (Index i = 0; i < 3; i++)
@@ -621,16 +670,17 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 			}
 		}
 	}
+	AppendLineQuads(lineScratch);
 	gpuMesh.faceVertices = (int)triangleScratch.size();
-	gpuMesh.edgeVertices = (int)lineScratch.size();
+	gpuMesh.edgeSegments = (int)lineScratch.size() / 2;
 	const size_t faceBytes = triangleScratch.size() * sizeof(MeshVertex);
-	const size_t edgeBytes = lineScratch.size() * sizeof(LineVertex);
+	const size_t edgeBytes = lineQuadScratch.size() * sizeof(LineQuadVertex);
 	gpuMesh.edgeOffset = (int)faceBytes;
 	if (faceBytes + edgeBytes > 0)
 	{
 		meshBytes.resize(faceBytes + edgeBytes);
 		if (faceBytes) { memcpy(meshBytes.data(), triangleScratch.data(), faceBytes); }
-		if (edgeBytes) { memcpy(meshBytes.data() + faceBytes, lineScratch.data(), edgeBytes); }
+		if (edgeBytes) { memcpy(meshBytes.data() + faceBytes, lineQuadScratch.data(), edgeBytes); }
 		sg_buffer_desc desc{};
 		desc.data.ptr = meshBytes.data();
 		desc.data.size = meshBytes.size();
@@ -645,6 +695,7 @@ const ModernBackend::GpuMesh& ModernBackend::GpuMeshOf(const GLInstance& instanc
 	}
 	triangleScratch.clear(); //the scratch is the frame's, which must not draw the mesh at the origin
 	lineScratch.clear();
+	lineQuadScratch.clear();
 	return gpuMeshes[instance.mesh->meshID] = gpuMesh;
 }
 
@@ -1050,53 +1101,6 @@ void ModernBackend::LayoutText(const char* text, float scale, TEmit&& emit)
 void ModernBackend::AppendText(const char* text, const Float3& anchor, float fontSize, float zoom, float windowHeight,
 	float offsetX, float offsetY, float offsetZ, Float4 color, bool transparent, Index itemID)
 {
-	if (!visSettings->general.useBitmapText)
-	{
-		//the line glyphs of OpenGLText::DrawString: a character 0.5 wide and 1 high at scale 1, 0.7 per column and
-		//1.4 per line, the strokes of GetCharacterLines scaled by 1/4; the vertices as the corners of the bitmap
-		//cells, the anchor moved in eye coordinates; no background, the color as given
-		const float scale = 2.f * fontSize * zoom / windowHeight;
-		const Float3 offset({ 0.7f * scale * offsetX, 1.4f * scale * offsetY, offsetZ });
-		auto Vertex = [&](float x, float y)
-		{
-			TextVertex v;
-			for (Index k = 0; k < 3; k++) { v.anchor[k] = anchor[k]; v.offset[k] = offset[k]; }
-			v.offset[0] += x;
-			v.offset[1] += y;
-			v.uv[0] = v.uv[1] = -1.f;
-			SetFloat4(v.color, color);
-			SetItemID(v.itemID, itemID);
-			return v;
-		};
-		OpenGLText::Vec lines;
-		bool broken = false;
-		Index line = 0, column = 0;
-		for (Index i = 0; text[i] != (char)0; i++)
-		{
-			if (text[i] == '\n') { line++; column = 0; continue; }
-			OpenGLText::GetCharacterLines(text[i], lines, broken);
-			const Index nPoints = lines.NumberOfItems() / 2;
-			if (!broken && nPoints < 2) { column++; continue; } //a space
-			for (Index j = 0; j < nPoints; j++)
-			{
-				const float x = scale * 0.25f * (float)lines[2 * j] + (float)column * 0.7f * scale;
-				const float y = scale * 0.25f * (float)lines[2 * j + 1] - (float)line * 1.4f * scale;
-				if (broken) //pairs of points
-				{
-					textLineScratch.push_back(Vertex(x, y));
-				}
-				else if (j > 0) //a strip: every point after the first closes a segment and opens the next
-				{
-					textLineScratch.push_back(Vertex(x, y));
-					if (j + 1 < nPoints) { textLineScratch.push_back(Vertex(x, y)); }
-				}
-				else { textLineScratch.push_back(Vertex(x, y)); }
-			}
-			if (broken && (nPoints % 2) != 0) { textLineScratch.pop_back(); } //an odd point has no partner
-			column++;
-		}
-		return;
-	}
 	const BitmapFont& font = service.glBackend.bitmapFont;
 	const float scale = 2.f * fontSize * zoom / (windowHeight * (float)font.fontSize);
 	const Float3 offset({ scale * (float)font.characterWidth * offsetX, scale * (float)font.characterHeight * offsetY, offsetZ });
@@ -1140,8 +1144,9 @@ void ModernBackend::AppendText(const char* text, const Float3& anchor, float fon
 void ModernBackend::DrawInstances(const GpuMesh& mesh, bool edges, const std::vector<InstanceData>& instances)
 {
 	if (instances.empty()) { return; }
-	const int vertices = edges ? mesh.edgeVertices : mesh.faceVertices;
+	const int vertices = edges ? 6 * mesh.edgeSegments : mesh.faceVertices; //the edges: the indices of their quads
 	if (vertices == 0 || mesh.buffer.id == SG_INVALID_ID) { return; }
+	if (edges) { EnsureQuadIndices(mesh.edgeSegments); }
 	instanceStream.Reserve(instanceStream.written + instances.size() * sizeof(InstanceData), "instances");
 	int offset = instanceStream.Write(instances.data(), instances.size() * sizeof(InstanceData));
 	sg_bindings bindings{};
@@ -1149,7 +1154,8 @@ void ModernBackend::DrawInstances(const GpuMesh& mesh, bool edges, const std::ve
 	bindings.vertex_buffer_offsets[0] = edges ? mesh.edgeOffset : 0;
 	bindings.vertex_buffers[1] = instanceStream.buffer;
 	bindings.vertex_buffer_offsets[1] = offset;
-	if (!edges) { BindShadowMaps(bindings); }
+	if (edges) { bindings.index_buffer = quadIndices; }
+	else { BindShadowMaps(bindings); }
 	sg_apply_bindings(&bindings);
 	sg_draw(0, vertices, (int)instances.size());
 }
@@ -1204,55 +1210,46 @@ void ModernBackend::DrawTexturedScratch()
 
 void ModernBackend::DrawLineScratch(const Float4* colorOverride)
 {
-	if (lineScratch.empty()) { return; }
-	const size_t bytes = lineScratch.size() * sizeof(LineVertex);
+	if (lineScratch.size() < 2) { lineScratch.clear(); return; }
+	lineQuadScratch.clear();
+	AppendLineQuads(lineScratch);
+	const int segments = (int)lineScratch.size() / 2;
+	EnsureQuadIndices(segments);
+	const size_t bytes = lineQuadScratch.size() * sizeof(LineQuadVertex);
 	lineStream.Reserve(lineStream.written + bytes, "lines");
-	int offset = lineStream.Write(lineScratch.data(), bytes);
+	int offset = lineStream.Write(lineQuadScratch.data(), bytes);
 	sg_apply_pipeline(pipelines->line);
 	if (colorOverride != nullptr) { SetFloat4(fragmentUniforms.colorOverride, *colorOverride); }
+	SetLineUniforms();
 	ApplyUniforms();
 	fragmentUniforms.colorOverride[3] = -1.f;
 	sg_bindings bindings{};
 	bindings.vertex_buffers[0] = lineStream.buffer;
 	bindings.vertex_buffer_offsets[0] = offset;
 	bindings.vertex_buffers[1] = identityInstance;
+	bindings.index_buffer = quadIndices;
 	sg_apply_bindings(&bindings);
-	sg_draw(0, (int)lineScratch.size(), 1);
+	sg_draw(0, 6 * segments, 1);
 	lineScratch.clear();
+	lineQuadScratch.clear();
 }
 
 void ModernBackend::DrawTextScratch()
 {
-	for (int lines = 0; lines < 2; lines++)
-	{
-		std::vector<TextVertex>& scratch = lines ? textLineScratch : textScratch;
-		if (scratch.empty()) { continue; }
-		const size_t bytes = scratch.size() * sizeof(TextVertex);
-		textStream.Reserve(textStream.written + bytes, "texts");
-		int offset = textStream.Write(scratch.data(), bytes);
-		sg_apply_pipeline(lines ? pipelines->textLine : pipelines->text);
-		ApplyUniforms();
-		sg_bindings bindings{};
-		bindings.vertex_buffers[0] = textStream.buffer;
-		bindings.vertex_buffer_offsets[0] = offset;
-		bindings.views[0] = fontView;
-		bindings.samplers[0] = fontSampler;
-		sg_apply_bindings(&bindings);
-		const bool textSmooth = visSettings->openGL.advanced.textLineSmooth;
-		const bool lineSmooth = visSettings->openGL.advanced.lineSmooth;
-		if (lines)
-		{
-			ModernPlatform::SetLineWidth(visSettings->openGL.advanced.textLineWidth);
-			if (textSmooth != lineSmooth) { ModernPlatform::SetLineSmooth(textSmooth); }
-		}
-		sg_draw(0, (int)scratch.size(), 1);
-		if (lines)
-		{
-			ModernPlatform::SetLineWidth(visSettings->openGL.lineWidth);
-			if (textSmooth != lineSmooth) { ModernPlatform::SetLineSmooth(lineSmooth); }
-		}
-		scratch.clear();
-	}
+	if (textScratch.empty()) { return; }
+	const size_t bytes = textScratch.size() * sizeof(TextVertex);
+	textStream.Reserve(textStream.written + bytes, "texts");
+	int offset = textStream.Write(textScratch.data(), bytes);
+	sg_apply_pipeline(pipelines->text);
+	ApplyUniforms();
+	sg_bindings bindings{};
+	bindings.vertex_buffers[0] = textStream.buffer;
+	bindings.vertex_buffer_offsets[0] = offset;
+	bindings.views[0] = fontView;
+	bindings.samplers[0] = fontSampler;
+	sg_apply_bindings(&bindings);
+	sg_draw(0, (int)textScratch.size(), 1);
+	textScratch.clear();
 }
 
 void ModernBackend::AppendNormals(const ResizableArray<GLTriangle>& triangles)
@@ -1471,6 +1468,7 @@ void ModernBackend::DrawSystem(Index viewID, GraphicsData* data)
 		{
 			sg_apply_pipeline(pipelines->line);
 			if (!highlight) { SetFloat4(fragmentUniforms.colorOverride, edgeColor); } //else the colors of the instances
+			SetLineUniforms();
 			ApplyUniforms();
 			fragmentUniforms.colorOverride[3] = -1.f;
 			fillEdges = true;
@@ -1567,9 +1565,9 @@ void ModernBackend::DrawScene(Index viewID)
 	{
 		OverlayBuilder::SensorTraceLines(basicVisualizationSystemContainer, *visSettings, traceLines, viewID);
 		AppendLines(traceLines);
-		ModernPlatform::SetLineWidth(visSettings->sensors.traces.lineWidth);
+		lineWidth = visSettings->sensors.traces.lineWidth;
 		DrawLineScratch(nullptr);
-		ModernPlatform::SetLineWidth(visSettings->openGL.lineWidth);
+		lineWidth = idPass ? 1.f : visSettings->openGL.lineWidth;
 	}
 	for (Index system = 0; system < graphicsDataList->NumberOfItems(); system++)
 	{
@@ -1806,10 +1804,11 @@ void ModernBackend::RenderFrame(Index viewID, int width, int height)
 	idPass = false;
 	shadowPass = false;
 
-	//the state of the context before the passes (the GL backend: the legacy state a pass needs, the line width of the
-	//context, which sokol does not set; the D3D11 backend draws lines 1 pixel wide)
-	ModernPlatform::SetLineWidth(visSettings->openGL.lineWidth);
-	ModernPlatform::PrepareFrameState(visSettings->openGL.advanced.lineSmooth);
+	//the lines as quads of their width, smoothed in the fragment shader; the state of the context before the passes
+	//(the GL backend: the legacy state a pass needs)
+	lineWidth = visSettings->openGL.lineWidth;
+	lineSmooth = visSettings->openGL.advanced.lineSmooth;
+	ModernPlatform::PrepareFrameState();
 	ModernPlatform::BeginPasses();
 	instanceStream.written = triangleStream.written = texturedStream.written = lineStream.written = textStream.written = backgroundStream.written = 0;
 	RenderShadowMaps(viewID, vertexUniforms.modelView);
@@ -1844,7 +1843,7 @@ bool ModernBackend::BeginImage(Index viewID, int width, int height, bool present
 	imageTarget.active = true;
 	if (presentedImage)
 	{
-		ModernPlatform::PrepareFrameState(false);
+		ModernPlatform::PrepareFrameState();
 		ModernPlatform::BeginPasses();
 		DrawPresentedImage(width, height);
 		ModernPlatform::EndPasses();
@@ -1873,7 +1872,7 @@ void ModernBackend::PresentImage(Index viewID, const ResizableArray<unsigned cha
 {
 	if (!initialized || imageWidth <= 0 || imageHeight <= 0 || pixelsRGBA.NumberOfItems() < imageWidth * imageHeight * 4) { return; }
 	service.MakeContextCurrent(viewID);
-	ModernPlatform::PrepareFrameState(false);
+	ModernPlatform::PrepareFrameState();
 	ModernPlatform::BeginPasses();
 	if (presentImage.id == 0 || presentWidth != (int)imageWidth || presentHeight != (int)imageHeight)
 	{
@@ -1958,7 +1957,7 @@ void ModernBackend::ReleasePresentImage()
 
 //! the pixel overlay as LegacyGLBackend::DrawOverlay draws it: the items in their order over the frame, without
 //! depth test, in pixels from the bottom left; a line as a quad of its width, the texts from the font atlas
-void ModernBackend::DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines)
+void ModernBackend::DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool)
 {
 	if (!initialized || overlay.items.empty() || width <= 0 || height <= 0) { return; }
 	overlayScratch.clear();
@@ -2036,7 +2035,7 @@ void ModernBackend::DrawOverlay(int width, int height, const OverlayGraphics& ov
 	}
 	if (overlayScratch.empty()) { return; }
 
-	ModernPlatform::PrepareFrameState(smoothLines);
+	ModernPlatform::PrepareFrameState();
 	ModernPlatform::BeginPasses();
 	overlayStream.written = 0;
 	const size_t bytes = overlayScratch.size() * sizeof(OverlayVertex);
@@ -2096,8 +2095,8 @@ void ModernBackend::SelectItem(Index viewID, Index mouseX, Index mouseY, Index& 
 	idPass = true;
 	shadowPass = false;
 
-	ModernPlatform::SetLineWidth(1.f);
-	ModernPlatform::PrepareFrameState(false);
+	lineWidth = 1.f; //the lines in the ID target: 1 pixel and its neighbors, not smoothed; the mouse looks around it
+	ModernPlatform::PrepareFrameState();
 	ModernPlatform::BeginPasses();
 	instanceStream.written = triangleStream.written = texturedStream.written = lineStream.written = textStream.written = 0;
 	sg_pass pass{};

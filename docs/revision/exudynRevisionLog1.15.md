@@ -11894,3 +11894,38 @@ tessellation itself and are the same triangles to round-off.
   stage, the windows, the raytraced view, the lines); the design note (the status row M8, sections 1, 2, 5, 6, 9);
   `WORKFLOW.md` (the build options and the shader stage); `GUI.md`; revisions.md #4195; the descriptions of
   `modernBackend`, `useSoftwareDevice`, `ModernRendererSelfTest` and `openGL.lineWidth`.
+
+<a id="rg28-9-1"></a>
+### RG28.9.1 and RG28.9.3 - The lines of the scene as quads of their width; general.useBitmapText deprecated, the line text removed (2026-12-15, #4210, #4212, main session)
+
+- **The lines as quads** (#4210): Direct3D 11 and the GL core profile have no wide lines, so every line of the
+  scene - lines, edges, circles, the points of spheres drawn as lines, normals, sensor traces, the lines of the
+  static overlay - is a quad of its width in pixels on every backend. The segments are still collected as pairs of
+  `LineVertex`; `AppendLineQuads` makes four `LineQuadVertex` per segment (both ends, the color of the end of the
+  corner, the corner as side and end), drawn with one shared index buffer of the quads (`EnsureQuadIndices`, grown by
+  doubling); the edges of a mesh are kept as quads in its GPU buffer (`GpuMesh::edgeSegments`). The vertex shader
+  `line_vs` projects both ends, moves the corner perpendicular to the segment on the screen by half of the width
+  (`viewportInfo.z`: `openGL.lineWidth`, the traces `sensors.traces.lineWidth`) and along it by half the width
+  beyond its end, so that a polyline joins and a segment seen end-on (the edges along the view of a brick) is a
+  square; an end behind the camera is moved to the front along the segment. `openGL.advanced.lineSmooth` adds a
+  pixel on each side, faded out in `line_fs` (`vLine`); the ID pass draws the lines 1 pixel wide, unsmoothed, and
+  has its own fragment shader `line_id_fs` with the same inputs. `ModernPlatform::SetLineWidth` and `SetLineSmooth`
+  are gone, `PrepareFrameState` has no argument.
+- **Found on the way**: the first version gave each corner only its own end and the direction to the other one; the
+  perpendicular then flips between the two ends, which the offsets survive but not the interpolated distance from
+  the center line - the smoothed edges looked twisted. Every corner now carries both ends and the direction runs
+  from the first to the second end at all four corners.
+- **The line text** (#4212, maintainer 2026-12-15): `general.useBitmapText = False` drew the texts as strokes
+  (`OpenGLText`, `GlfwClientText.h`), in both renderers; the file and both branches are removed, the texts are
+  always drawn from the bitmap font. `general.useBitmapText`, `openGL.advanced.textLineWidth` and `textLineSmooth`
+  are deprecated (since 1.14.439, removed in 2028) and have no effect (`openGL.dummyBool`, `openGL.dummy`), as are
+  the older names `openGL.textLineWidth` and `textLineSmooth`, which forwarded to them; `test_guiValues.py` takes
+  `openGL.advanced.lineSmooth` as its leaf three levels down.
+- **Tests**: `test_modernRenderer.py` replaces the variant of the line text by `openGL.lineWidth = 4`, compared with
+  the OpenGL renderer and checked to change the image; on Direct3D 11 (NVIDIA RTX) the renderer tests pass, the
+  images looked at (the edges of the brick and the spring at 1 and 4 pixels; the OpenGL renderer hides the inner
+  half of a wide edge behind the face, the quads show the full width). `parameterConversionReference.txt` is
+  recorded again: the three deprecated settings left the probed parameters.
+- Docs: `docs/dev/internals/renderer.md` section 12 (the lines), the file table; `GUI.md`; revisions.md (#4195
+  without the limitation, the deprecation of #4212); the design note (the status row M8); the descriptions of
+  `openGL.lineWidth` and `openGL.advanced.lineSmooth`.

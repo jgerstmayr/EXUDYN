@@ -1940,8 +1940,6 @@ class VSettingsGeneral:
     """This is an additional out of plane offset for item texts (node number, etc.); the factor is relative to the maximum scene size and is only used, if textAlwaysInFront=False; this factor allows to draw text, e.g., in front of nodes."""
     threadSafeGraphicsUpdate: bool
     """true = updating of visualization is threadsafe, but slower for complicated models; deactivate this to speed up computation, but activate for generation of animations; may be improved in future by adding a safe visualizationUpdate state."""
-    useBitmapText: bool
-    """if true, texts are displayed using pre-defined bitmaps for the text; may increase the complexity of your scene, e.g., if many (>10000) node numbers shown."""
     useGradientBackground: bool
     """true = use vertical gradient for background;."""
     useMultiThreadedRendering: bool
@@ -2671,7 +2669,7 @@ class VSettingsOpenGLAdvanced:
     lightModelTwoSide: bool
     """enlighten also backside of object; may cause problems on some graphics cards and lead to slower performance; maps to OpenGL glLightModeli(GL_LIGHT_MODEL_TWO_SIDE,...)."""
     lineSmooth: bool
-    """draw lines smooth."""
+    """draw the lines smooth: the modern renderer fades out their edges over one pixel, the OpenGL renderer uses GL_LINE_SMOOTH."""
     polygonOffset: float
     """general polygon offset for polygons, except for shadows; use this parameter to draw polygons behind lines to reduce artifacts for very large or small models."""
     shadeModelSmooth: bool
@@ -2682,10 +2680,6 @@ class VSettingsOpenGLAdvanced:
     """some special drawing parameter for shadows which should be handled with care; defines some offset needed by openGL to avoid aritfacts for shadows and depends on maxSceneSize; this value may need to be reduced for larger models in order to achieve more accurate shadows, it may be needed to be increased for thin bodies."""
     showBoundingBox: bool
     """show scene bounding box (red), as available in renderState.boundingBox; NOTE that the bounding box is only updated with ZoomAll or at startup; this is a debug flag and it may show reasongs for strange ZoomAll behavior, as ZoomAll should zoom to the bounding box; does only work for perspective=0."""
-    textLineSmooth: bool
-    """draw lines for representation of text smooth."""
-    textLineWidth: float
-    """width of lines used for representation of text."""
     vertexNormalsColor: Tuple[float,float,float,float]
     """global RGBA color for vertex normals."""
     def GetDictionary(self) -> dict: ...
@@ -2743,7 +2737,7 @@ class VSettingsOpenGL:
     lightModelAmbient: Tuple[float,float,float,float]
     """global ambient light (needed for faces that are close to orthogonal to light or faces in shadow region); maps to OpenGL glLightModeli(GL_LIGHT_MODEL_AMBIENT,[r,g,b,a]); also used by raytracer."""
     lineWidth: float
-    """width of lines used for representation of lines, circles, points, etc.; the modern renderer on Direct3D 11 (Windows) draws lines 1 pixel wide."""
+    """width in pixels of the lines, circles, points and edges of the scene."""
     materialShininess: float
     """shininess of material."""
     materialSpecular: Tuple[float,float,float,float]

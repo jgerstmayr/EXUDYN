@@ -83,13 +83,10 @@ namespace ModernPlatform
 	void BeginPasses();
 	void EndPasses();
 	//! the state of the context a frame needs before its passes (OpenGL: the polygon mode, the alpha test and the
-	//! logic op off, the line smoothing as set) and after them (the state the service expects); D3D11 nothing
-	void PrepareFrameState(bool smoothLines);
+	//! logic op off) and after them (the state the service expects); D3D11 nothing. The lines are quads of their
+	//! width on every backend, so no line state is set
+	void PrepareFrameState();
 	void RestoreFrameState();
-	//! the width of the lines drawn from now on (OpenGL: glLineWidth, 1 at least); D3D11 draws lines 1 pixel wide
-	void SetLineWidth(float width);
-	//! the smoothing of the lines drawn from now on (OpenGL: GL_LINE_SMOOTH); D3D11 nothing (the multisampling)
-	void SetLineSmooth(bool smooth);
 
 	//! the pixels of an RGBA8 image of width x height as RGB, the rows from the bottom (as glReadPixels gives them);
 	//! outside a pass; false if the image cannot be read

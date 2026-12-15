@@ -262,7 +262,7 @@ def testTheLeafListCoversTheWholeStructure():
     assert len(paths) > 400
     assert len(set(paths)) == len(paths)
     assert 'openGL.lineWidth' in paths              #a leaf two levels down
-    assert 'openGL.advanced.textLineWidth' in paths #and one three levels down
+    assert 'openGL.advanced.lineSmooth' in paths #and one three levels down
     assert all('.' in path for path in paths)   #every setting sits in a folder
     #the string is the one the dialog shows in the cell
     (_, value, valueString, leafType, size, _) = leaves[0]

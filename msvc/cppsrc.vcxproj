@@ -680,7 +680,6 @@
     <ClInclude Include="..\src\Graphics\GlfwClient.h" />
     <ClInclude Include="..\src\Graphics\GlfwClientBase.h" />
     <ClInclude Include="..\src\Graphics\GlfwClientBitmapText.h" />
-    <ClInclude Include="..\src\Graphics\GlfwClientText.h" />
     <ClInclude Include="..\src\Graphics\GraphicsData.h" />
     <ClInclude Include="..\src\Graphics\ModernBackend.h" />
     <ClInclude Include="..\src\Graphics\ModernGL.h" />

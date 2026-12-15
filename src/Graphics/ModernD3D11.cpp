@@ -292,10 +292,8 @@ namespace ModernPlatform
 
 	void BeginPasses() {}
 	void EndPasses() {}
-	void PrepareFrameState(bool) {}
+	void PrepareFrameState() {}
 	void RestoreFrameState() {}
-	void SetLineWidth(float) {}
-	void SetLineSmooth(bool) {}
 
 	bool ReadImageRGB(sg_image image, int width, int height, uint8_t* rgb)
 	{
