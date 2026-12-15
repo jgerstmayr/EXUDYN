@@ -2011,7 +2011,7 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 				const float q[3] = { (float)p[0] - eye[0], (float)p[1] - eye[1], (float)p[2] - eye[2] };
 				const float depth = Dot3(forward, q);
 				if (depth < 1e-3f * radius) { tanHalf = 5.f; break; }
-				tanHalf = EXUstd::Maximum(tanHalf, EXUstd::Maximum(fabs(Dot3(right, q)), fabs(Dot3(up, q))) / depth);
+				tanHalf = EXUstd::Maximum(tanHalf, EXUstd::Maximum(fabsf(Dot3(right, q)), fabsf(Dot3(up, q))) / depth);
 			}
 			tanHalf = EXUstd::Clamp(tanHalf * (1.f + 8.f / (float)size), 1e-4f, 5.f);
 			const float halfSize = zNear * tanHalf;
