@@ -2925,6 +2925,8 @@ Done 2026-12-15 (#4210 resolved): every line of the scene is a quad of its width
 
 #4236. Found in the fourth run (2026-12-16), the first that reached the Linux renderer job (all wheels and the Windows renderer job pass): Xvfb gives the windows no multisampling; the scene images of the OpenGL backend on llvmpipe differ from the Direct3D 11 references in up to 2.4% of the pixels (edges, fine details); the failure step wrote into a missing folder. Then exudyn.special.renderer.numberOfSamples, the multisampling check only where the window has it, 3% for the references of the modern renderer on other backends than Direct3D 11, the test files written through CreateDirectoryForFile, the images of the scene and transparency tests in the failure step, test_rendererTransparency.py in the renderer job (maintainer 2026-12-16).
 
+#4238. Proposed by SW (2026-12-16): the Linux build from source - local, the source distribution, the GitLab sanitizer job - still needs the Xrandr headers that #4220 installs for the GitHub wheels only; ModernGL.cpp declares the three GLFW functions of X11 and GLX it uses instead of including glfw3native.h, no new build dependency (maintainer 2026-12-16).
+
 #### **CLOSED_RG28.9.3** general.useBitmapText deprecated, the line text removed
 
 #4212. Maintainer 2026-12-15: the texts are always drawn from the bitmap font; the line text (OpenGLText) goes from both renderers, general.useBitmapText, openGL.advanced.textLineWidth and textLineSmooth are deprecated and ignored. Together with RG28.9.1, whose quads then need no line text. S.

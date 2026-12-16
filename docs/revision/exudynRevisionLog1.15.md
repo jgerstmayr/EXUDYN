@@ -12381,3 +12381,14 @@ tessellation itself and are the same triangles to round-off.
 - Scales 1e-3 and 1e3 now differ from scale 1 alike: lowSideSoft 0.45% of the pixels (before 1.31% at 1e3), the
   others at most 0.06%; the 2% of lowSideSoft removed. The references at scale 1 still pass (no change below a
   scene size of 100 unless zoomed in to 2e-3 of the scene).
+
+<a id="rg28-9-2-xrandr"></a>
+### RG28.9.2 - The Linux build without the Xrandr headers; the macOS fast module (2026-12-16, #4238, #4237, main session)
+
+- Two proposals of SW, raised by apply-proposed. #4238: ModernGL.cpp included GLFW/glfw3native.h with
+  GLFW_EXPOSE_NATIVE_X11, which includes X11/extensions/Xrandr.h; it now includes GLFW/glfw3.h, X11/Xlib.h and
+  GL/glx.h and declares glfwGetX11Display, glfwGetX11Window and glfwGetGLXContext. Checked with g++ 13 in WSL
+  (-fsyntax-only -H): compiles, Xrandr.h no longer among the headers (the file before included it).
+- #4237 (outside the plan, with #3813): explicit instantiations of ComputeCurrentObjectCoordinates<8> and
+  ComputeCurrentObjectVelocities<8> in CObjectANCFCable2D.cpp, called from CContact.cpp and CObjectALEANCFCable2D.cpp;
+  the only size used. Not checked on a Mac here; the Windows build and the suite pass.

@@ -36,9 +36,17 @@
 	#define GLFW_EXPOSE_NATIVE_WGL
 	#include <GLFW/glfw3native.h> //last: windows.h
 #elif defined(__EXUDYN__LINUX__) && !defined(__APPLE__)
-	#define GLFW_EXPOSE_NATIVE_X11
-	#define GLFW_EXPOSE_NATIVE_GLX
-	#include <GLFW/glfw3native.h> //last: Xlib.h defines None, Status, ...
+	//not glfw3native.h, which includes X11/extensions/Xrandr.h (libxrandr-dev) that nothing here needs: the three
+	//functions of it used here are declared below (#4238)
+	#include <GLFW/glfw3.h>
+	#include <X11/Xlib.h>
+	#include <GL/glx.h> //last: Xlib.h defines None, Status, ...
+	extern "C"
+	{
+		Display* glfwGetX11Display(void);
+		Window glfwGetX11Window(GLFWwindow* window);
+		GLXContext glfwGetGLXContext(GLFWwindow* window);
+	}
 #endif
 
 namespace ModernGL

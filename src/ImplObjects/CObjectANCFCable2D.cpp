@@ -155,6 +155,11 @@ void CObjectANCFCable2DBase::ComputeCurrentObjectVelocities(ConstSizeVector<ancf
 	}
 }
 
+//explicit instantiations: CContact.cpp and CObjectALEANCFCable2D.cpp call these without the definition; an inlining
+//compiler (Apple clang in the fast module) would otherwise keep no copy of them (#4237)
+template void CObjectANCFCable2DBase::ComputeCurrentObjectCoordinates<8>(ConstSizeVector<8>& qANCF) const;
+template void CObjectANCFCable2DBase::ComputeCurrentObjectVelocities<8>(ConstSizeVector<8>& qANCF_t) const;
+
 //! Computational function: compute mass matrix
 void CObjectANCFCable2DBase::PreComputeMassTerms() const
 {
