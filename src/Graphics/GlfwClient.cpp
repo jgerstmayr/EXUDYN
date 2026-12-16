@@ -165,6 +165,15 @@ Index RendererService::NumberOfModernMeshes()
 #endif
 }
 
+Index RendererService::NumberOfGpuSortedTriangles()
+{
+#ifdef EXUDYN_MODERN_RENDERER
+	return static_cast<ModernBackend*>(modernBackend.get())->NumberOfGpuSortedTriangles();
+#else
+	return 0;
+#endif
+}
+
 void RendererService::MakeContextCurrent(Index viewID)
 {
 	GLFWwindow* window = renderViews.GetWindow(viewID);

@@ -833,6 +833,8 @@ public:
 	}
 	//! the meshes the modern renderer holds buffers of, for tests; 0 without it
 	Index NumberOfModernMeshes();
+	//! the transparent triangles the last frame of the modern renderer sorted on the graphics card, for the tests
+	Index NumberOfGpuSortedTriangles();
 	//! make the context of a view current: its own, or with the modern renderer the one of the main window on the
 	//! window of the view
 	void MakeContextCurrent(Index viewID);

@@ -118,7 +118,7 @@ stages = [
           ['docs/generated/deprecations.md']),
     #the shaders of the modern renderer for every backend of the build, compiled by sokol-shdc - a development
     #tool, found through SOKOL_SHDC or the PATH; without it the committed header stays (#4195)
-    Stage('tools/generators/shaderEmitter.py', ['src/Graphics/shaders'], [A + 'modernShaders.h'],
+    Stage('tools/generators/shaderEmitter.py', ['src/Graphics/shaders'], [A + 'modernShaders.h', A + 'modernComputeShaders.h'],
           writesOnlyWhenChanged=True),
     ]
 

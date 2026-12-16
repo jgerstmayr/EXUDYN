@@ -449,6 +449,10 @@ pb.DefDataAccess('special.renderer.numberOfModernMeshes','the meshes the modern 
                         dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.modernBackend',"the backend the modern renderer of this build draws with: 'd3d11' (Direct3D 11, the default on Windows), 'metal' (Metal, the default on macOS) or 'opengl' (OpenGL 4.1, Linux and a build with exudev build --modern-gl); '' in a build without the modern renderer",
                         dataType='str', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('special.renderer.sortOnGpu','True: the modern renderer sorts the transparent triangles back to front on the graphics card where its backend has compute shaders (Direct3D 11, Metal), on the CPU with OpenGL; False: on the CPU with every backend; the same order and the same image; read at every frame; default: True',
+                        dataType='bool', isTopLevel = True)
+pb.DefDataAccess('special.renderer.numberOfGpuSortedTriangles','the transparent triangles the last frame of the modern renderer sorted on the graphics card; 0 if it sorted them on the CPU or had none; for tests',
+                        dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.useSoftwareDevice','True: the modern renderer draws with the software rasterizer of the platform instead of the GPU (WARP of Direct3D 11; no effect on Metal and OpenGL), read at renderer.Start(); for tests on machines without a GPU, the same images several times slower; default: False',
                         dataType='bool', isTopLevel = True)
 

@@ -12310,3 +12310,27 @@ tessellation itself and are the same triangles to round-off.
   Jacobian against the numerical one to 2e-6, a rolling disc at v0/(1+I/mR^2) to 7e-6. Open: a planarity check, the
   signed distance of a sharp disc (SphereCurve with radius 0), a wrap contact by ObjectContactCurveCircles on a curve
   marker, an elastic stick.
+
+<a id="rg28-12-2"></a>
+### RG28.12.2 - The transparent triangles sorted on the graphics card (2026-12-16, #4233, main session)
+
+- sokol_gfx has compute passes on Direct3D 11 and Metal; the shaders of OpenGL are GLSL 410 without compute shaders.
+  The compute shaders are a second source, src/Graphics/shaders/modernCompute.glsl, compiled by shaderEmitter.py for
+  hlsl5:metal_macos into modernComputeShaders.h (sokol-shdc refuses a storage buffer of one name declared differently
+  in two programs: each program names its buffers).
+- The frame: DrawSystem with FaceSelection::transparent collects the transparent triangles of every system without
+  drawing (the opaque triangles of a transparent instance kept for the frame), before the pass of the frame and under
+  the same read guard; one upload into a buffer that is vertex and storage buffer; per system a key pass, 4 radix
+  passes (histograms, scan, scatter) and an index pass; the pass of the frame with FaceSelection::opaque draws the
+  opaque faces and then the sorted indices with the indexed mesh pipeline. The keys are those of SortTriangles and the
+  sort is stable: the images of both paths are identical in every renderer test.
+- Measured, 500k transparent triangles in a hidden window: the CPU time of a frame 21 ms -> 14 ms, 32 -> 50 frames/s.
+  The radix passes cost no measurable time (skipping them changed nothing): first with blocks of 256 and a serial
+  scan, then blocks of 4096, then the rank in a chunk from masks per digit instead of a loop over the chunk - the same
+  times. What remains is collecting (7 ms) and uploading 72 MB per frame; keeping the triangles on the GPU while the
+  graphics data do not change would remove both. RedrawAndGetImage of that scene takes 75 ms on both paths, bound
+  by the GPU.
+- test_rendererTransparency.py: three quads at three depths, unlit on white, in both orders; the 7 regions of one, two
+  and three quads in the color of the blending back to front (200 pixels within 4 levels each), GPU against CPU, the
+  count of the triangles sorted on the GPU (20: the quads, a transparent brick, a quad of a graphics user function);
+  passes on the GPU and on WARP.

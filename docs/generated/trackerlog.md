@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.456.dev1
+- Exudyn version = 1.14.457.dev1
 - last change = 2026-12-16
-- Number of issues = 4235
-- Number of resolved issues = 4209 (456 in current version)
+- Number of issues = 4236
+- Number of resolved issues = 4210 (457 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer: the transparent triangles sorted on the graphics card with Direct3D 11 and Metal, a test of transparency (#4233)
-  - description: The modern renderer sorts the transparent triangles every frame on the CPU (31 ms per frame for the Panda scene with 4 robots and facesTransparent, 16 ms opaque). With Direct3D 11 and Metal the sort runs as a compute pass on the GPU: the transparent triangles in a GPU buffer uploaded when the graphics data change, the keys sorted by a stable radix sort, the draw reading the sorted indices (vertex pulling). OpenGL (shaders for 4.1, no compute) keeps the CPU sort; a switch forces the CPU sort. A test of transparency: overlapping transparent quads in two orders against the blending computed in the test, a transparent instance and sphere, the GPU path against the CPU path. Design: docs/dev/design/modernRenderer.md section 13. Maintainer 2026-12-16.
+- `TESTING` `LOW EFF` `raised by: Claude-JG` Renderer image test of scenes with a large aspect ratio, e.g. a long thin scene, at several sizes (#4235)
+  - description: Maintainer 2026-12-16: scenes whose extent is much larger in one direction than in the others (a long rail or beam with small objects on it, 100:1 and more) caused problems in the old renderer, depending on the size of the scene: the near and far planes, the depth resolution, the shadow map and the zoom to the scene's bounding box. test\_rendererScenes.py gets such scenes, long along x and along z, at the three scales, with the view of the whole scene and a close-up of one end, in the modern renderer (with shadows) and in the legacy renderer; the references looked at. The images of large aspect ratio (800x40, 40x800) stay as tests of the projection.
   - date raised: 2026-12-16
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Modern renderer: the soft shadow of a low side light on thin tubes differs with the scale of the scene (#4232)
   - description: Found with RG28.16.5 (the spiral of 5 turns in testRendererLightScenes): under the low positional light at the side with a radius (lowSideSoft), the image at scale 1e3 differs from scale 1 in 1.31% of the pixels by more than 24 levels, at 1e-3 in 0.45%: single pixels on the tubes of the spiral, lit at a grazing angle and in the penumbra of the turns above, and along the edge of the shadow of the box. The turn of the samples depends on the pixel only; the comparisons near the threshold flip with the round-off of the depths. The scale comparison of this variant allows 2% until the cause is found; a fix is proposed to the maintainer first.

@@ -2,11 +2,15 @@
   "number": 4233,
   "title": "Modern renderer: the transparent triangles sorted on the graphics card with Direct3D 11 and Metal, a test of transparency",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "MEDIUM",
   "description": "The modern renderer sorts the transparent triangles every frame on the CPU (31 ms per frame for the Panda scene with 4 robots and facesTransparent, 16 ms opaque). With Direct3D 11 and Metal the sort runs as a compute pass on the GPU: the transparent triangles in a GPU buffer uploaded when the graphics data change, the keys sorted by a stable radix sort, the draw reading the sorted indices (vertex pulling). OpenGL (shaders for 4.1, no compute) keeps the CPU sort; a switch forces the CPU sort. A test of transparency: overlapping transparent quads in two orders against the blending computed in the test, a transparent instance and sphere, the GPU path against the CPU path. Design: docs/dev/design/modernRenderer.md section 13. Maintainer 2026-12-16.",
   "dateRaised": "2026-12-16",
   "deadline": "2027-06-14",
-  "file": "src/Graphics/ModernBackend.cpp"
+  "dateResolved": "2026-12-16 13:19",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/ModernBackend.cpp",
+  "releaseNotes": "The modern renderer sorts the transparent triangles on the graphics card with Direct3D 11 and Metal (compute shaders in src/Graphics/shaders/modernCompute.glsl): collected before the pass of the frame, uploaded once, a stable radix sort per system, drawn through an index buffer; the same images as the CPU sort, which OpenGL keeps; exudyn.special.renderer.sortOnGpu = False forces the CPU. 500k transparent triangles: 50 instead of 32 frames/s. Test: test_rendererTransparency.py.",
+  "resolvedInVersion": "1.14.457"
 }

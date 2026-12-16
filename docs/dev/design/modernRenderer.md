@@ -409,6 +409,12 @@ in the stage of M8, so the infrastructure carries over; the scene buffers of the
 
 ## 13. The transparent triangles sorted on the graphics card (noted 2026-12-16, RG28.12.2)
 
+**Built** (2026-12-16, #4233; how it works: docs/dev/internals/renderer.md section 12). Different from the way below:
+the triangles are collected and uploaded every frame (keeping them on the GPU while the graphics data do not change
+is left: collecting and uploading are the 14 ms of the CPU that remain at 500k triangles); the compute pass writes
+an index buffer, drawn with the mesh pipeline, instead of vertex pulling; the blocks of the radix sort have 4096
+keys, the rank in a chunk of 256 counts the bits of a mask per digit. The radix passes cost no measurable time.
+
 **Now** (RG28.12.1): every frame with a transparent face collects the transparent triangles of the system into one
 vertex list (the instances flattened, `FlattenInstancesIfNeeded`), sorts them back to front on the CPU by a radix
 sort of the depths of their centers, uploads the sorted vertices and draws them in one call. The Panda scene with 4

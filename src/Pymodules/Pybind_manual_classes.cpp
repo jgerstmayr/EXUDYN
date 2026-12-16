@@ -947,6 +947,14 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_property_readonly("hasModernRenderer", [](const PySpecialRenderer&) { return EXUstd::compiledWithModernRenderer; })
 		.def_readwrite("useModern", &PySpecialRenderer::useModern)
 		.def_readwrite("useSoftwareDevice", &PySpecialRenderer::useSoftwareDevice)
+		.def_readwrite("sortOnGpu", &PySpecialRenderer::sortOnGpu)
+		.def_property_readonly("numberOfGpuSortedTriangles", [](const PySpecialRenderer&) -> Index {
+#ifdef USE_GLFW_GRAPHICS
+			return rendererService.NumberOfGpuSortedTriangles();
+#else
+			return 0;
+#endif
+			})
 		.def_property_readonly("modernBackend", [](const PySpecialRenderer&) -> STDstring {
 #ifdef EXUDYN_MODERN_RENDERER
 			return ModernPlatform::BackendName();
