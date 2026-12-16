@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.467.dev1
+- Exudyn version = 1.14.469.dev1
 - last change = 2026-12-16
 - Number of issues = 4244
-- Number of resolved issues = 4220 (467 in current version)
+- Number of resolved issues = 4222 (469 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12687,10 +12687,4 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` OpenGL 1.x renderer: the self-shadow of the shadow volumes depends on the size of the scene (#4242)
   - description: Found by the scene of a large aspect ratio of \#4235: in the OpenGL 1.x renderer the close-up of the end of a rail lying along x at the scale 1e3 lacks the self-shadow on the front face of the rail and along the edges of a box that the scales 1e-3 and 1 show, 2.3 % of the pixels differ; openGL.shadowPolygonOffset is an absolute offset, which a scaled scene does not scale. Also its directional light is a point light at a multiple of maxSceneSize, so its shadows are longer than those of the raytracer and the modern renderer, which agree. The OpenGL 1.x renderer is the fallback; the test of \#4235 compares its scales with a tolerance of 3 %.
-  - date raised: 2026-12-16
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Modern renderer: stripes of self-shadow on a face lit at a grazing angle, depending on the size of the scene (#4241)
-  - description: Found by the scene of a large aspect ratio of \#4235: the rail standing along z (20 x 0.1 x 0.1, a directional light turned with the scene, shadow 0.5), seen as a close-up of its end in a perspective view, shows stripes of shadow on the face of the rail that the light grazes - at the scales 1e-3 and 1, not at 1e3, so that the image of the scale 1e3 differs from the one of the scale 1 by 1.1 % of the pixels. Shadow acne: the bias of the hard shadow (a texel and 1.5 times the slope over a texel, the slope capped at 5 by the cosine floor 0.2) is too small for a face nearly parallel to the light, and some term of it depends on the size of the scene. The images and the test are kept in tmp/rg28\_16\_7 until the fix; a fix is proposed to the maintainer first (shadows).
-  - date raised: 2026-12-16
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` ZoomAll in a perspective view leaves out the near end of a long scene (#4240)
-  - description: Found by the scene of a large aspect ratio of \#4235 (a rail of 20 x 0.1 x 0.1 seen obliquely, camera.perspective = 0.5): ZoomAll fits the box of the scene in the plane of the view (ZoomForBox, the x-y extent of the rotated box) and ignores the depth, so the part of the box towards the eye, magnified by the perspective, leaves the window - the near end of the rail is cut off at the edge, in all renderers. A fit for the perspective takes for each corner of the rotated box zoom \>= max(\|y\|, \|x\|/ratio) + perspective \* z (z towards the eye), as the half height of the view at the depth z is zoom - perspective \* z in the model-centric view; the orthographic view (perspective 0) is unchanged. Changes the fitted view of every perspective scene, so the reference images of the renderer tests with perspective are recorded again.
   - date raised: 2026-12-16

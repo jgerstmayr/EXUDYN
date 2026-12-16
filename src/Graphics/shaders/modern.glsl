@@ -206,7 +206,9 @@ float ShadowOf(int i, vec3 world, vec3 normalWorld, int cascade) {
     float cosine = dot(normalWorld, toLight);
     vec3 n = cosine < 0.0 ? -normalWorld : normalWorld;
     cosine = abs(cosine);
-    float slope = min(sqrt(max(1.0 - cosine * cosine, 0.0)) / max(cosine, 0.2), 5.0);
+    //the slope up to 20 (a face 87 degrees from the light), so that a face lit at a grazing angle shows no stripes of
+    //self-shadow (#4241)
+    float slope = min(sqrt(max(1.0 - cosine * cosine, 0.0)) / max(cosine, 0.05), 20.0);
     float texelLength = l.x * (lightMatrix[k] * vec4(world, 1.0)).w;
     vec3 moved = world + n * texelLength;
     vec4 lc = lightMatrix[k] * vec4(moved, 1.0);

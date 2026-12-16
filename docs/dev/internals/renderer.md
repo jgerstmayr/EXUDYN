@@ -418,13 +418,13 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   box). Its depths along the view are split into up to 3 cascades - one for a shallow part, 3 where the far end is
   16 times as far as the near one, between a geometric and a uniform split - and each cascade gets its tile: a
   directional light with an orthographic box around the cascade in the plane of the light, from the origin of the
-  world, its size in steps of 2^(1/8) and its center snapped to the texels, so that the shadows stand still while
+  world, its size in steps of 2^(1/8) of the size of the scene and its center snapped to the texels, so that the shadows stand still while
   the view moves; a positional light with a frustum around the cascade, a wide one where the cascade lies partly
   behind the light; the depths of both cover the box of the scene from the light, the near plane of the frustum at
   the box or at 1e-3 of its far plane inside the box. The shader picks the cascade by the depth of the fragment
   along the view (`shadowSplits`), moves the point by a texel of the map along its normal towards the light (the
   normal into the model by `eyeToWorld`) and compares at its distance from the light less a texel and the slope of
-  the face over the filter - the bias is a length (`shadowLight`: the length of a texel per depth from the light),
+  the face over the filter, the slope capped at 20 (a face 87 degrees from the light) - the bias is a length (`shadowLight`: the length of a texel per depth from the light),
   the same at every scale, in every cascade and at every distance from a positional light. It samples the map with
   a comparison sampler, 3x3 texels - for a light with `lightRadius` > 0 and `raytracer.lightRadiusVariations` > 1
   as percentage-closer soft shadows. The blockers: after the shadow pass `ReduceShadowAtlas` draws

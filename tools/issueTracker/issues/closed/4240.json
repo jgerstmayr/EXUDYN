@@ -2,11 +2,15 @@
   "number": 4240,
   "title": "ZoomAll in a perspective view leaves out the near end of a long scene",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "Found by the scene of a large aspect ratio of #4235 (a rail of 20 x 0.1 x 0.1 seen obliquely, camera.perspective = 0.5): ZoomAll fits the box of the scene in the plane of the view (ZoomForBox, the x-y extent of the rotated box) and ignores the depth, so the part of the box towards the eye, magnified by the perspective, leaves the window - the near end of the rail is cut off at the edge, in all renderers. A fit for the perspective takes for each corner of the rotated box zoom >= max(|y|, |x|/ratio) + perspective * z (z towards the eye), as the half height of the view at the depth z is zoom - perspective * z in the model-centric view; the orthographic view (perspective 0) is unchanged. Changes the fitted view of every perspective scene, so the reference images of the renderer tests with perspective are recorded again.",
   "dateRaised": "2026-12-16",
-  "deadline": "2027-06-14"
+  "deadline": "2027-06-14",
+  "dateResolved": "2026-12-16 20:39",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ZoomAll and the zoom to an item in a model-centric perspective view fit the zoom and the center to the points of the scene with their depth (the extremes of x -+ r p z and y -+ p z), so the part towards the eye stays in the window; the references of the perspective scenes of test_rendererScenes.py recorded again.",
+  "resolvedInVersion": "1.14.468"
 }

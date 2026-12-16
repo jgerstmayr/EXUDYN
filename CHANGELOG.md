@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 463 | 1.14.467 |
+| 1.14 | Parker | 465 | 1.14.469 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.469** <span class="textred">`BUG`</span> `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: stripes of self-shadow on a face lit at a grazing angle, depending on the size of the scene (#4241)
+  - description: Found by the scene of a large aspect ratio of \#4235: the rail standing along z (20 x 0.1 x 0.1, a directional light turned with the scene, shadow 0.5), seen as a close-up of its end in a perspective view, shows stripes of shadow on the face of the rail that the light grazes - at the scales 1e-3 and 1, not at 1e3, so that the image of the scale 1e3 differs from the one of the scale 1 by 1.1 % of the pixels. Shadow acne: the bias of the hard shadow (a texel and 1.5 times the slope over a texel, the slope capped at 5 by the cosine floor 0.2) is too small for a face nearly parallel to the light, and some term of it depends on the size of the scene. The images and the test are kept in tmp/rg28\_16\_7 until the fix; a fix is proposed to the maintainer first (shadows).
+  - **notes:** The slope of a face in the bias of the shadow capped at 20 instead of 5 (cosine floor 0.05), which removes the stripes on faces lit at a grazing angle; the box of a directional light quantized in steps relative to the scene size, so a scaled scene gets the same texels; the long scenes at three scales agree within 1%.
+  - date resolved: **2026-12-16 20:39**, date raised: 2026-12-16
+- **1.14.468** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ZoomAll in a perspective view leaves out the near end of a long scene (#4240)
+  - description: Found by the scene of a large aspect ratio of \#4235 (a rail of 20 x 0.1 x 0.1 seen obliquely, camera.perspective = 0.5): ZoomAll fits the box of the scene in the plane of the view (ZoomForBox, the x-y extent of the rotated box) and ignores the depth, so the part of the box towards the eye, magnified by the perspective, leaves the window - the near end of the rail is cut off at the edge, in all renderers. A fit for the perspective takes for each corner of the rotated box zoom \>= max(\|y\|, \|x\|/ratio) + perspective \* z (z towards the eye), as the half height of the view at the depth z is zoom - perspective \* z in the model-centric view; the orthographic view (perspective 0) is unchanged. Changes the fitted view of every perspective scene, so the reference images of the renderer tests with perspective are recorded again.
+  - **notes:** ZoomAll and the zoom to an item in a model-centric perspective view fit the zoom and the center to the points of the scene with their depth (the extremes of x -+ r p z and y -+ p z), so the part towards the eye stays in the window; the references of the perspective scenes of test\_rendererScenes.py recorded again.
+  - date resolved: **2026-12-16 20:39**, date raised: 2026-12-16
 - **1.14.467** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` runPerformanceTests.py stops with KeyError when a performance model uses the variable name (#4243)
   - description: The runner executes each model in its own globals and then looks up the reference by the variable name; perfGraphicsRigidBodies.py loops over the renderers with 'for (name, modern) in renderers', so the lookup fails with KeyError: 'modern' and the run stops after test 12, also with the fast module. The runner keeps the file name in a variable of its own and restores name and file after the model.
   - **notes:** runPerformanceTests.py keeps the file name of each model in a variable of its own and restores name and file after the model, so a model may use these names; all 13 performance tests pass, with the fast module and the regular one.

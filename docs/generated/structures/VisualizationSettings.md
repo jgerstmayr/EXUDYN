@@ -73,7 +73,7 @@ VSettingsGeneral has the following items:
 | `threadSafeGraphicsUpdate` | bool | True | true = updating of visualization is threadsafe, but slower for complicated models; deactivate this to speed up computation, but activate for generation of animations; may be improved in future by adding a safe visualizationUpdate state |
 | `useGradientBackground` | bool | False | true = use vertical gradient for background; |
 | `useMultiThreadedRendering` | bool | True | true = rendering is done in separate thread; false = no separate thread, which may be more stable but has lagging interaction for large models (do not interact with models during simulation); you MUST set this parameter BEFORE call to SC.renderer.Start(); MAC OS: uses always false, because MAC OS does not support multi threaded GLFW |
-| `zoomAllUseBoundingBox` | bool | True | if true, use exact scene bounding box (but not including texts) for zoom; does not include perspective effects! |
+| `zoomAllUseBoundingBox` | bool | True | if true, use exact scene bounding box (but not including texts) for zoom; in a model-centric perspective view the zoom and the center fit every point of the scene with its depth, the parts nearer to the eye appearing larger |
 
 
 

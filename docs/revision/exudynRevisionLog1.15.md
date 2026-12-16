@@ -12460,3 +12460,29 @@ tessellation itself and are the same triangles to round-off.
 - runPerformanceTests.py stopped at perfGraphicsRigidBodies.py with `KeyError: 'modern'`: the model's loop variable
   `name` replaced the runner's (#4243); the runner restores `name` and `file` after each model. Then all 13
   performance tests pass, with the fast module and with the regular one.
+
+<a id="rg28-16-7"></a>
+### RG28.16.7 - The renderer test of long scenes; ZoomAll in perspective; the stripes of self-shadow (2026-12-16, #4240, #4241, main session)
+
+- testRendererLongScenes[modern, openGL] in test_rendererScenes.py: the rail of 20 x 0.1 x 0.1 on a strip, small
+  boxes and spheres, a post at its end at the origin, along x and turned to stand along z; the whole as ZoomAll fits it
+  and the close-up of the end (zoom / 15, center at the origin), scales 1e-3, 1, 1e3; the scale comparison 1% for the
+  modern renderer, 3% for the OpenGL 1.x renderer (its self-shadow at 1e3, #4242 open). The references looked at.
+- #4240: ZoomAll fitted the box of the scene in the plane of the view; in a model-centric perspective view the half
+  height at the depth z is zoom - p z (eye at zoom / p), so the part towards the eye left the window. RenderState
+  computes in ComputeMaxSceneSize, for a model-centric perspective view, the extremes min(x - r p z), max(x + r p z),
+  min(y - p z), max(y + p z) over the points (two passes of GraphicsData::ComputeMaxScene with a sheared rotation),
+  kept with the ratio of the window and the perspective they were computed for; ZoomAll and the zoom to an item take
+  the zoom from them and the center so that the points reach the same fraction of the view on both sides in the
+  direction with room to spare (the extremes for the fraction a interpolated between those of the box, a = 0, and
+  the sheared ones, a = 1; exact in the direction that sets the zoom). Checked by projecting the corners of a rail:
+  -1 ... 1 across, -0.5 ... 0.5 up and down. A scene below minSceneSize keeps the fit of the box. The references of
+  the perspective scenes of test_rendererScenes.py recorded again (the scene smaller, whole and centered); the
+  orthographic views unchanged. The first version (the corners of the box in the view) zoomed out far too much for
+  an oblique checkerboard: a corner of the box is far from every point.
+- #4241: the stripes were self-shadow (a bias of 4 + 6 slope removed them): the face of the rail lit at a grazing
+  angle had a slope beyond the cap 5 (cosine floor 0.2); the cap is now 20 (cosine floor 0.05), which removes them.
+  The scale dependence: the box of a directional light was quantized in absolute steps of 2^(1/8), so another scale
+  gave other texels and another pattern of the acne; now in steps relative to the size of the scene (1e3 margin).
+- In the run of all renderer tests testModernRendererImages failed once at the selection of the legacy renderer
+  (nothing selected) and passed alone and in the following full run - not related to the change, noted.

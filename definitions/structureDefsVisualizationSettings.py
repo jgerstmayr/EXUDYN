@@ -170,7 +170,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tbool, 
             pythonName='zoomAllUseBoundingBox',
             defaultValue=True,
-            description=r'if true, use exact scene bounding box (but not including texts) for zoom; does not include perspective effects!'),
+            description=r'if true, use exact scene bounding box (but not including texts) for zoom; in a model-centric perspective view the zoom and the center fit every point of the scene with its depth, the parts nearer to the eye appearing larger'),
         StructureParameter(type=Tfloat(minimum=0), 
             pythonName='boundingBoxZoomAllOffset',
             defaultValue=0.001,

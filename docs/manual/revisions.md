@@ -1637,6 +1637,10 @@ sort on the CPU, which OpenGL keeps; a scene of 500k transparent triangles draws
 
 **A large scene draws with the depth precision of a small one** (#4232): in the model-centric perspective view the near plane is at least 0.001 of the scene, at most half the distance of the eye, instead of at least 0.1 for scenes larger than 100; a scene scaled by 1000 now gives the same image, also its shadows (all renderers and the raytracer).
 
+**ZoomAll fits a perspective view** (#4240): in the model-centric perspective view (`camera.perspective` > 0) ZoomAll and the zoom to an item fit the zoom and the center to the points of the scene with their depth, so that the part towards the eye, drawn larger, stays in the window; before, the fit of the box left the near end of a long or oblique scene out. A perspective scene fitted by ZoomAll, also at the start with `autoFitScene`, appears smaller and centered differently; the orthographic view is unchanged.
+
+**No stripes of shadow on faces lit at a grazing angle** (#4241): the modern renderer caps the slope of a face in the bias of its shadow at 20 instead of 5, so that a face nearly parallel to the light shadows itself no more, and the shadow map of a directional light has its texels in steps relative to the size of the scene, so that a scaled scene gets the same shadows.
+
 **`exudyn.special.renderer.numberOfSamples`** (#4236): the samples per pixel the renderer got at its last start; with OpenGL it may be less than `openGL.multiSampling` asks for, e.g. none in a virtual display such as Xvfb.
 
 **Images of views without a window with the modern renderer** (#4234): `SC.renderer.RedrawAndGetImage(viewID=v)` of a view enabled with `EnableView(v, createWindow=False)` is drawn offscreen at the size of `view*.window.renderWindowSize`, as fast as the main view, e.g. for the cameras of a robot (`robotCamerasTest.py`); before, it waited for the timeout and returned an empty image.

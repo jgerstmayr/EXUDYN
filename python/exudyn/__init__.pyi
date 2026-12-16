@@ -1945,7 +1945,7 @@ class VSettingsGeneral:
     useMultiThreadedRendering: bool
     """true = rendering is done in separate thread; false = no separate thread, which may be more stable but has lagging interaction for large models (do not interact with models during simulation); you MUST set this parameter BEFORE call to SC.renderer.Start(); MAC OS: uses always false, because MAC OS does not support multi threaded GLFW."""
     zoomAllUseBoundingBox: bool
-    """if true, use exact scene bounding box (but not including texts) for zoom; does not include perspective effects!"""
+    """if true, use exact scene bounding box (but not including texts) for zoom; in a model-centric perspective view the zoom and the center fit every point of the scene with its depth, the parts nearer to the eye appearing larger."""
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 

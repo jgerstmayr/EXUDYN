@@ -2524,8 +2524,9 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 			float shadowNear = 0.f, shadowFar = 0.f, shadowHalfSize = 1.f; //of the box or the frustum
 			if (directional)
 			{
-				//the box around the points in the plane of the light; its size in steps of 2^(1/8) with a margin of 4
-				//texels, its center on the texels: a shadow moves only when the size steps
+				//the box around the points in the plane of the light; its size in steps of 2^(1/8) of the size of the
+				//scene (so that a scaled scene gets the same texels, #4241) with a margin of 4 texels, its center on the
+				//texels: a shadow moves only when the size steps
 				float bounds[4] = { 1e30f, -1e30f, 1e30f, -1e30f };
 				for (const Vector3D& p : points)
 				{
@@ -2534,7 +2535,8 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 					bounds[2] = EXUstd::Minimum(bounds[2], Dot3(up, q)); bounds[3] = EXUstd::Maximum(bounds[3], Dot3(up, q));
 				}
 				float extent = EXUstd::Maximum(EXUstd::Maximum(bounds[1] - bounds[0], bounds[3] - bounds[2]), 1e-4f * boxSize) * (1.f + 8.f / (float)size);
-				extent = powf(2.f, ceilf(8.f * log2f(extent)) / 8.f);
+				const float sceneUnit = 1e3f * margin; //the size of the scene, > 0
+				extent = sceneUnit * powf(2.f, ceilf(8.f * log2f(extent / sceneUnit)) / 8.f);
 				const float texel = extent / (float)size;
 				const float x0 = floorf(0.5f * (bounds[0] + bounds[1]) / texel + 0.5f) * texel;
 				const float y0 = floorf(0.5f * (bounds[2] + bounds[3]) / texel + 0.5f) * texel;

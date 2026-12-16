@@ -12,6 +12,11 @@
 #           thin spiral of five turns high above the floor, whose shadow falls far from it, lit by a directional light (hard and
 #           with an angle), a high positional light with a large radius, a low light at the side and a light just
 #           above the spiral.
+#           A third scene of a large aspect ratio: a rail of 20 x 0.1 x 0.1 on a strip, with small boxes and spheres along
+#           it and a post at its end, lying along x and standing along z, each as a whole and as a close-up of its end,
+#           with the hard shadow of a directional light, in the modern renderer and in the OpenGL 1.x renderer - the
+#           near and far planes, the depth resolution, the shadow map and the zoom to the box of the scene are what such
+#           a scene puts to the test.
 #           The images at scale 1 are compared with references by the metric of graphicsRegression.py; the images
 #           at the scales 1e-3 and 1e3 with those at scale 1: the scene is scaled as a whole, with its light, so
 #           the renderer must draw the same image - the depth precision, the shadow maps and their bias, the near
@@ -51,6 +56,10 @@ from test_rendererImages import NoDisplay, Renderers                        # no
 scales = [1e-3, 1., 1e3]
 variants = ['oblique', 'shadowDirectional', 'closeUpSoftShadow', 'grazing', 'wide', 'tall']
 lightVariants = ['directionalHard', 'directionalSoft', 'highSoft', 'lowSideSoft', 'aboveSpiralSoft']
+longVariants = ['xWhole', 'xEnd', 'zWhole', 'zEnd']
+#the OpenGL 1.x renderer: the self-shadow of the shadow volumes on faces lit at a grazing angle depends on the size of
+#the scene (openGL.shadowPolygonOffset), 2.3 % of the pixels of the close-up at the scale 1e3
+legacyScaleFractionTolerance = 0.03
 
 #the script of the child process: argv[1] is the file the images are written to (numpy .npz)
 script = r'''
@@ -59,10 +68,10 @@ import sys
 import numpy as np
 import exudyn as exu
 import exudyn.graphics as graphics
-from exudyn.rigidBodyUtilities import RotationMatrixX, RotationMatrixZ, RotationMatrix2RotationVector
+from exudyn.rigidBodyUtilities import RotationMatrixX, RotationMatrixY, RotationMatrixZ, RotationMatrix2RotationVector
 
 exu.special.userInterface.hiddenRenderWindow = True
-exu.special.renderer.useModern = True
+exu.special.renderer.useModern = sys.argv[5] == 'modern'
 exu.special.renderer.useSoftwareDevice = os.environ.get('EXUDYN_TEST_SOFTWARE_DEVICE', '0') == '1'
 
 #a texture that aliases when it is sampled: stripes of 2 pixels, a grid, a gradient and a ring
@@ -182,20 +191,71 @@ for scale in [float(s) for s in sys.argv[2].split(',')] if sys.argv[4] == 'light
         images[variant + '_s' + format(scale, 'g')] = SC.renderer.RedrawAndGetImage()
     SC.renderer.Stop()
 
+def LongScene(scale, axis):
+    """a rail of 20 x 0.1 x 0.1 on a strip from x = -20 to 0, small boxes and spheres along it and a post at its end at
+    the origin, along x; rotated so that it stands along z; scaled as a whole"""
+    g = [graphics.Quad([[-20.25, -0.15, 0], [0.25, -0.15, 0], [0.25, 0.15, 0], [-20.25, 0.15, 0]], color=graphics.color.lightgrey),
+         graphics.Brick(centerPoint=[-10, 0, 0.05], size=[20, 0.1, 0.1], color=graphics.color.steelblue),
+         graphics.Cylinder(pAxis=[0, 0, 0.1], vAxis=[0, 0, 0.3], radius=0.02, color=graphics.color.red, nTiles=16)]
+    for i in range(10):
+        x = -18 + 2 * i
+        g += [graphics.Brick(centerPoint=[x - 1.3, 0, 0.14], size=[0.08, 0.08, 0.08], color=graphics.color.orange),
+              graphics.Sphere(point=[x - 0.5, 0, 0.14], radius=0.04, color=graphics.color.green, nTiles=16)]
+    rotation = LongRotation(axis)
+    return [graphics.Transform(item, rotation=rotation, scale=scale) for item in g]
+
+def LongRotation(axis):
+    """x of the scene to the axis 'x' or 'z'"""
+    return np.eye(3) if axis == 'x' else RotationMatrixY(-0.5 * np.pi)
+
+for scale in [float(s) for s in sys.argv[2].split(',')] if sys.argv[4] == 'long' else []:
+    for axis in ['x', 'z']:
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        mbs.CreateGround(graphicsDataList=LongScene(scale, axis))
+        mbs.Assemble()
+        vs = SC.visualizationSettings
+        vs.view0.window.renderWindowSize = [320, 240]
+        vs.view0.window.showComputationInfo = False
+        vs.view0.scene.drawCoordinateSystem = 0
+        vs.general.showHelpOnStartup = 0
+        vs.general.autoFitScene = False
+        vs.general.minSceneSize = 1e-9
+        vs.openGL.multiSampling = 4
+        vs.view0.camera.perspective = 0.5
+        vs.openGL.light0.shadow = 0.5
+        vs.openGL.light0.position = list(LongRotation(axis) @ np.array([-0.4, 0.3, 1])) + [0]
+        if not SC.renderer.Start():
+            print('NO_OPENGL_CONTEXT')
+            sys.exit(0)
+        rotation = RotationMatrixX(-1.0) @ RotationMatrixZ(-0.6)
+        rotationVector = list(RotationMatrix2RotationVector(rotation))
+        SC.renderer.SetModelView(zoom=0, rotationVector=rotationVector) #fitted at the next redraw, with its near end
+        whole = SC.renderer.RedrawAndGetImage()
+        zoom = SC.renderer.GetState()['zoom']
+        for variant in [v for v in sys.argv[3].split(',') if v[0] == axis]:
+            if variant[1:] == 'Whole':
+                images[variant + '_s' + format(scale, 'g')] = whole
+            else: #the end with the post at the origin in the middle of the view, the rail going away from the eye
+                SC.renderer.SetModelView(zoom=zoom / 15, rotationVector=rotationVector, centerPoint=[0, 0, 0])
+                images[variant + '_s' + format(scale, 'g')] = SC.renderer.RedrawAndGetImage()
+        SC.renderer.Stop()
+
 np.savez(sys.argv[1], **images)
 print('IMAGES_WRITTEN')
 '''
 
 
-def RenderImages(fileName, scene='medium'):
-    """the images of the scene 'medium' or 'lights' from the child process as {name: array}, or None if no context
-    could be created"""
+def RenderImages(fileName, scene='medium', renderer='modern'):
+    """the images of the scene 'medium', 'lights' or 'long' in the renderer 'modern' or 'openGL' from the child process
+    as {name: array}, or None if no context could be created"""
     environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1',
                        EXUDYN_OUTPUTDIRECTORY=os.path.dirname(os.path.abspath(fileName)))
     environment.pop('PYTHONPATH', None)
     CreateDirectoryForFile(fileName)
     result = subprocess.run([sys.executable, '-c', script, fileName, ','.join(str(s) for s in scales),
-                             ','.join(variants if scene == 'medium' else lightVariants), scene],
+                             ','.join({'medium': variants, 'lights': lightVariants, 'long': longVariants}[scene]),
+                             scene, renderer],
                             env=environment, capture_output=True, text=True, timeout=300)
     output = result.stdout + result.stderr
     if 'NO_OPENGL_CONTEXT' in output or (result.returncode != 0 and 'glfw' in output.lower()):
@@ -236,6 +296,28 @@ def testRendererLightScenes(tmp_path):
         for scale in [1e-3, 1e3]:
             name = variant + '_s' + format(scale, 'g')
             differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name])
+    assert differences == [], '\n'.join(differences)
+
+
+@pytest.mark.skipif(NoDisplay(), reason='no display for an OpenGL context')
+@pytest.mark.parametrize('renderer', ['modern', 'openGL'])
+def testRendererLongScenes(tmp_path, renderer):
+    """the scene of a large aspect ratio in the modern and in the OpenGL 1.x renderer"""
+    if renderer not in Renderers():
+        pytest.skip('renderer ' + renderer + ' not in this build, or not selected')
+    (images, output) = RenderImages(str(tmp_path / 'images.npz'), 'long', renderer)
+    if images is None:
+        pytest.skip('no context could be created:\n' + output[-2000:])
+    differences = []
+    for variant in longVariants:
+        reference = images[variant + '_s1']
+        differences += graphicsRegression.CheckImageAgainstReference(renderer + 'Long_' + variant, reference,
+                                                                     graphicsRegression.ModernReferenceTolerance()
+                                                                     if renderer == 'modern' else None)
+        for scale in [1e-3, 1e3]:
+            name = variant + '_s' + format(scale, 'g')
+            differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name],
+                                                               None if renderer == 'modern' else legacyScaleFractionTolerance)
     assert differences == [], '\n'.join(differences)
 
 
@@ -330,8 +412,9 @@ def testModernRendererImageWithoutStart(tmp_path):
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them
     folder = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-    for (scene, prefix) in [('medium', 'modernScenes_'), ('lights', 'modernLights_')]:
-        (images, output) = RenderImages(os.path.join(folder, 'images.npz'), scene)
+    for (scene, renderer, prefix) in [('medium', 'modern', 'modernScenes_'), ('lights', 'modern', 'modernLights_'),
+                                      ('long', 'modern', 'modernLong_'), ('long', 'openGL', 'openGLLong_')]:
+        (images, output) = RenderImages(os.path.join(folder, 'images.npz'), scene, renderer)
         print(output)
         for (name, image) in (images or {}).items():
             graphicsRegression.WritePNG(os.path.join(folder, prefix + name + '.png'), image)

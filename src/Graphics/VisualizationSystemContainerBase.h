@@ -109,6 +109,9 @@ public:
 	Float3 rotationCenterPoint;	    //!< additional offset for point around which the model view is rotated; standard=[0,0,0]
 
 	Box3DF boundingBox;				//!< bounding box for scene in screen coordinates
+	float perspectiveExtremes[4] = { 0.f, 0.f, 0.f, 0.f }; //!< the extremes of the scene for ZoomAll of a model-centric perspective view, see PerspectiveExtremes
+	float perspectiveExtremesRatio = 0.f;		//!< the ratio of the window of perspectiveExtremes
+	float perspectiveExtremesPerspective = 0.f;	//!< the perspective of perspectiveExtremes, 0 if they were not computed
 	float maxSceneSize;				//!< size given e.g. by initial state of system
 	float zoom;						//!< this is a factor for zoom
 	float displayScaling;			//!< value as retrieved from GLFW glfwGetWindowContentScale
@@ -323,6 +326,14 @@ public:
 
 
 		maxSceneSize = 2.f * box.Radius();
+		perspectiveExtremesPerspective = 0.f;
+		const float perspective = ModelCentricPerspective(GetSettingsView(viewID, visSettings));
+		if (perspective > 0.f && PerspectiveExtremes(graphicsDataList, rotationMV, WindowRatio(), perspective, visSettings, viewID,
+			itemIDinvalidValue, perspectiveExtremes))
+		{
+			perspectiveExtremesRatio = WindowRatio();
+			perspectiveExtremesPerspective = perspective;
+		}
 		if (false) //=> moved to RendererService::ZoomAll; removed as it translates scene just with computation of max scene
 		{
 			centerPoint = box.Center(); //why done?
@@ -332,23 +343,88 @@ public:
 	}
 
 
-	//! the zoom with which a box in the rotation of the view fills the window, with the factor and the offset of ZoomAll
-	float ZoomForBox(const Box3DF& box, float bbFactor, float bbOffset) const
+	//! width / height of the window
+	float WindowRatio() const
 	{
 		Index width = this->currentWindowSize[0];
 		Index height = this->currentWindowSize[1];
-		float ratio = height != 0 ? width / (float)height : (float)width;
+		return height != 0 ? width / (float)height : (float)width;
+	}
 
-		float factorX = bbFactor * box.SizeX();
-		if (box.SizeX() + bbOffset > factorX)
+	//! the perspective of a model-centric perspective view, 0 for any other view
+	static float ModelCentricPerspective(const VSettingsView& settingsView)
+	{
+		return settingsView.camera.modelCentricView ? EXUstd::Maximum(settingsView.camera.perspective, 0.f) : 0.f;
+	}
+
+	//! the extremes for the fit of a model-centric perspective view (#4240), over the points of the scene or of the item
+	//! onlyItemID, in the rotation of the view (z towards the eye): min(x - ratio*p*z), max(x + ratio*p*z),
+	//! min(y - p*z), max(y + p*z). The half height of the view at the depth z is zoom - p*z (the focal plane at z = 0),
+	//! so the center and the zoom of FitToExtremes show every point; false for a scene below the minimum size
+	bool PerspectiveExtremes(ResizableArray<GraphicsData*>* graphicsDataList, const Matrix3DF& rotationMV, float ratio,
+		float perspective, const VisualizationSettings& visSettings, Index viewID, Index onlyItemID, float* extremes) const
+	{
+		if (graphicsDataList == nullptr) { return false; }
+		const float px = ratio * perspective;
+		const Matrix3DF toView = rotationMV.GetTransposed();
+		const Matrix3DF plus = Matrix3DF(3, 3, { 1.f, 0.f, px, 0.f, 1.f, perspective, 0.f, 0.f, 1.f }) * toView;
+		const Matrix3DF minus = Matrix3DF(3, 3, { 1.f, 0.f, -px, 0.f, 1.f, -perspective, 0.f, 0.f, 1.f }) * toView;
+		Box3DF boxPlus, boxMinus;
+		for (Index system = 0; system < graphicsDataList->NumberOfItems(); system++)
 		{
-			factorX = box.SizeX() + bbOffset;
+			if (SystemHiddenInView(viewID, system, visSettings)) { continue; }
+			boxPlus.Add((*graphicsDataList)[system]->ComputeMaxScene(plus, Float3(0.f), true, onlyItemID));
+			boxMinus.Add((*graphicsDataList)[system]->ComputeMaxScene(minus, Float3(0.f), true, onlyItemID));
+		}
+		//an empty scene or one below the minimum size of the scene: the fit of the box
+		if (boxPlus.Empty() || boxMinus.Empty() || 2.f * boxPlus.Radius() < visSettings.general.minSceneSize) { return false; }
+		extremes[0] = boxMinus.PMinX(); extremes[1] = boxPlus.PMaxX();
+		extremes[2] = boxMinus.PMinY(); extremes[3] = boxPlus.PMaxY();
+		return true;
+	}
+
+	//! the center (x, y) and the zoom of a model-centric perspective view from PerspectiveExtremes and the box of the same
+	//! points in the view: the zoom fits the extremes; in a direction with room to spare, the points reach a fraction a
+	//! of the half size of the view on both sides, which needs the extremes of y -+ a*p*z, interpolated between those of
+	//! the box (a = 0) and the extremes (a = 1)
+	void FitToExtremes(const float* extremes, const Box3DF& box, float bbFactor, float bbOffset, Float3& center, float& zoomFit) const
+	{
+		zoomFit = ZoomForSize(extremes[1] - extremes[0], extremes[3] - extremes[2], bbFactor, bbOffset);
+		center = Float3(0.f);
+		for (Index i = 0; i < 2; i++)
+		{
+			const float halfView = zoomFit * (i == 0 ? WindowRatio() : 1.f);
+			const float sizeBox = i == 0 ? box.SizeX() : box.SizeY();
+			const float sizeExtremes = extremes[2 * i + 1] - extremes[2 * i];
+			const float denominator = 2.f * halfView - sizeExtremes + sizeBox;
+			const float a = denominator > 0.f ? EXUstd::Clamp(sizeBox / denominator, 0.f, 1.f) : 1.f;
+			const float low = (1.f - a) * box.PMinC()[i] + a * extremes[2 * i];
+			const float high = (1.f - a) * box.PMaxC()[i] + a * extremes[2 * i + 1];
+			center[i] = 0.5f * (low + high);
+		}
+	}
+
+	//! the zoom with which a box in the rotation of the view fills the window, with the factor and the offset of ZoomAll
+	float ZoomForBox(const Box3DF& box, float bbFactor, float bbOffset) const
+	{
+		return ZoomForSize(box.SizeX(), box.SizeY(), bbFactor, bbOffset);
+	}
+
+	//! the zoom with which a width sizeX and a height sizeY fill the window, with the factor and the offset of ZoomAll
+	float ZoomForSize(float sizeX, float sizeY, float bbFactor, float bbOffset) const
+	{
+		float ratio = WindowRatio();
+
+		float factorX = bbFactor * sizeX;
+		if (sizeX + bbOffset > factorX)
+		{
+			factorX = sizeX + bbOffset;
 		}
 
-		float factorY = bbFactor * box.SizeY();
-		if (box.SizeY() + bbOffset > factorY)
+		float factorY = bbFactor * sizeY;
+		if (sizeY + bbOffset > factorY)
 		{
-			factorY = box.SizeY() + bbOffset;
+			factorY = sizeY + bbOffset;
 		}
 
 		if (factorY * ratio > factorX)
@@ -382,6 +458,15 @@ public:
 
 		centerPoint = Float3({ box.Center()[0] - markerTranslationMV[0], box.Center()[1] - markerTranslationMV[1], 0.f });
 		zoom = ZoomForBox(box, visSettings.general.boundingBoxZoomAllFactor, visSettings.general.boundingBoxZoomAllOffset);
+		float extremes[4];
+		const float perspective = ModelCentricPerspective(GetSettingsView(viewID, visSettings));
+		if (perspective > 0.f && PerspectiveExtremes(graphicsDataList, rotationMV, WindowRatio(), perspective, visSettings, viewID,
+			itemID, extremes))
+		{
+			Float3 center;
+			FitToExtremes(extremes, box, visSettings.general.boundingBoxZoomAllFactor, visSettings.general.boundingBoxZoomAllOffset, center, zoom);
+			centerPoint = Float3({ center[0] - markerTranslationMV[0], center[1] - markerTranslationMV[1], 0.f });
+		}
 
 		const VSettingsView& settingsView = GetSettingsView(viewID, visSettings);
 		if (cameraPosition != nullptr && !settingsView.camera.modelCentricView && settingsView.camera.perspective > 0.f) //as ZoomAll (#3000)
@@ -422,6 +507,15 @@ public:
 				factor = this->maxSceneSize + bbOffset;
 			}
 			this->zoom = 0.5f * factor / 1.41421f; //this is slightly larger zoom-value than original
+		}
+		else if (perspectiveExtremesPerspective > 0.f && perspectiveExtremesPerspective == ModelCentricPerspective(GetSettingsView(viewID, visSettings))
+			&& fabsf(perspectiveExtremesRatio - WindowRatio()) <= 1e-6f * WindowRatio())
+		{
+			//a model-centric perspective view: the part of the scene towards the eye appears larger (#4240)
+			Float3 center;
+			FitToExtremes(perspectiveExtremes, boundingBox, bbFactor, bbOffset, center, this->zoom);
+			centerPoint[0] += center[0] - boundingBox.Center()[0];
+			centerPoint[1] += center[1] - boundingBox.Center()[1];
 		}
 		else
 		{
