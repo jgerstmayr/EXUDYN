@@ -1,0 +1,11 @@
+{
+  "title": "Modern renderer: the Linux build from source fails without the Xrandr headers, which glfw3native.h includes for X11",
+  "description": "On Linux, exudev build and pip install from source stop in src/Graphics/ModernGL.cpp with 'fatal error: X11/extensions/Xrandr.h: No such file or directory': it defines GLFW_EXPOSE_NATIVE_X11 and GLFW_EXPOSE_NATIVE_GLX before GLFW/glfw3native.h, which then includes Xrandr.h from libxrandr-dev (libXrandr-devel on RHEL). #4220 installs it for the Linux wheels of GitHub CI only; local builds, the source distribution and the sanitizers_linux job of .gitlab-ci.yml (libglfw3-dev libgl1-mesa-dev libx11-dev) still fail. macOS and Windows are not affected. ModernGL.cpp uses no Xrandr function, only glfwGetX11Display, glfwGetX11Window and glfwGetGLXContext; with a stand-in Xrandr.h (typedefs of RRCrtc and RROutput) the full build and the import succeed on Linux aarch64 (gcc 12), so the header is the only cause. Fix: in the Linux branch of ModernGL.cpp, X11/Xlib.h and GL/glx.h and the declarations of these three functions instead of glfw3native.h, so that no new build dependency arises. Alternative: libxrandr-dev listed in docs/dev/BUILD.md and installed in .gitlab-ci.yml.",
+  "type": "BUG",
+  "effort": "LOW",
+  "priority": "NORMAL",
+  "file": "src/Graphics/ModernGL.cpp",
+  "line": "41",
+  "author": "SW",
+  "dateProposed": "2026-12-16"
+}
