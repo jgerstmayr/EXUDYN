@@ -12179,3 +12179,41 @@ tessellation itself and are the same triangles to round-off.
   (the next run shows it);
   `convexEdgeContactTest` (4.7e-4, the box tumbling over the edge of the plate, the fast module 9.4e-4) into
   UnresolvedOnMacOS().
+
+<a id="rg28-16-2"></a>
+### RG28.16.2 - The soft shadows under low lights and of thin distant blockers (2026-12-16, #4222, main session)
+
+- **The probe** tmp/rendererTest/lightScenes.py: a floor with a box, a sphere, a post and a spiral of a thin tube
+  1.6-2.4 above the floor; directional lights (hard, angle 0.05, low), positional ones (high with radius 0, 0.3, 1,
+  low at the side, just above the spiral), at the scales 1e-3, 1, 1e3, against the raytracer. The hard shadows were
+  right everywhere; the legacy renderer loses its shadows at scale 1e3 (not changed).
+- **Three faults of the soft path**, the same at every scale: (1) a low light at the side cast no shadow - the bias
+  grew with the slope times the search radius over the texel, meters at a grazing angle; (2) holes, rings and grain
+  under a large light or a thin blocker high above the floor - 16 samples over up to 0.05 of the map miss a tube of
+  a few texels, and a point without a blocker found counted as lit; (3) the penumbra capped at 0.05 of the map.
+- **What was tried on the way**: a receiver plane in the distance from the light gave speckles in wide penumbrae of
+  a perspective light (the distance is not linear on a plane, the depth of the map is); the minimum tiles alone gave
+  the gap to the farthest blocker of a tile (the spiral above the sphere washed the sphere's shadow out); switching
+  per pixel between the fine and the tile estimate gave patches; diagnostic images (the width, the blockers, the
+  plane against the map) showed blockers low beside the point, the base of the post, dominating the harmonic mean
+  once the search radius was large - a blocker counts now only within the region the light disk sees through it.
+- **The result**: the receiver plane in the depth of the map at each sample; the blocker search on the minimum
+  depths of 2^l texels (one pass per level, R32F, two images alternating since sokol refuses to bind the target of
+  a pass) plus 16 depths at geometric distances; the hard shadow where no blocker is found; caps 0.15; 64 points on
+  a spiral turned per pixel for a penumbra over 8 texels. The images agree with the raytracer's in all variants
+  (the directional light with an angle gives a darker ring than the raytracer, whose directional shadows are
+  partial even for the hard light); the scales agree to edge pixels; test_rendererScenes.py and test_rendererImages.py
+  pass on the GPU and on WARP.
+- **The start time**: with a map and a min chain per light the two scene tests timed out at the start under 8
+  pytest workers (5 s). fxc inlines every function, and the 4 copies of the soft path (one per set of textures)
+  took the compile of the fragment shader from 0.5 s to 1.25 s, the start from 1.5 s to 3.75 s. Now one atlas
+  holds a row of 3 tiles per shadow light, one min chain reduces it, and one copy of the soft path runs in a loop
+  over the lights bounded by a uniform: 0.26 s per fragment shader, the start 0.95 s. A dynamic index into a vec4
+  of a uniform array is refused by SPIRV-Cross for GLSL 410, so the row is stored in `shadowParams[i].y`.
+
+<a id="rg28-16-3"></a>
+### RG28.16.3 - The renderer test with soft shadows of thin distant blockers (2026-12-16, #4223, main session)
+
+- test_rendererScenes.py: testRendererLightScenes, the scene of the probe in five lights (directional hard and with
+  an angle, high with radius 1, low at the side, above the spiral), at 1e-3, 1 and 1e3, references
+  modernLights_*.png from the GPU; passes on WARP against them. The child script takes the scene as argument.

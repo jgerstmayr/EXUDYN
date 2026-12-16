@@ -202,8 +202,19 @@ void ModernBackend::Initialize(Index)
 		desc.label = "depth-sampler";
 		depthSampler = sg_make_sampler(&desc);
 	}
+	{
+		sg_pipeline_desc desc{}; //a level of the minimum depths of a shadow map: one triangle, no vertex buffer
+		desc.shader = shadowMinShader;
+		desc.color_count = 1;
+		desc.colors[0].pixel_format = SG_PIXELFORMAT_R32F;
+		desc.depth.pixel_format = SG_PIXELFORMAT_NONE;
+		desc.sample_count = 1;
+		desc.cull_mode = SG_CULLMODE_NONE;
+		desc.label = "shadow-min-pipeline";
+		shadowMinPipeline = sg_make_pipeline(&desc);
+	}
 	UpdateMaterialImage(nullptr); //bound by every draw of the frame; filled by the first frame
-	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++) { EnsureShadowMap(lightID, 16); } //bound by every draw of the frame, used by a light with a shadow
+	EnsureShadowAtlas(16, 1); //bound by every draw of the frame, used by the lights with a shadow
 	InstanceData identity{};
 	identity.r0[0] = identity.r1[1] = identity.r2[2] = 1.f;
 	identity.n0[0] = identity.n1[1] = identity.n2[2] = 1.f;
@@ -224,7 +235,7 @@ void ModernBackend::Shutdown()
 	for (Index i = 0; i < maxSphereResolutions; i++) { sg_destroy_buffer(sphereMeshes[i]); sphereMeshes[i] = sg_buffer{}; }
 	ReleaseTextures();
 	ReleaseIdTarget();
-	ReleaseShadowMaps();
+	ReleaseShadowAtlas();
 	ReleaseImageTarget();
 	sg_destroy_view(fontView); sg_destroy_image(fontImage); sg_destroy_sampler(fontSampler); sg_destroy_sampler(shadowSampler);
 	fontView = sg_view{}; fontImage = sg_image{}; fontSampler = sg_sampler{}; shadowSampler = sg_sampler{};
@@ -244,9 +255,10 @@ void ModernBackend::Shutdown()
 		if (set->text.id) { sg_destroy_pipeline(set->text); }
 		*set = PipelineSet{};
 	}
-	sg_destroy_pipeline(backgroundPipeline); sg_destroy_pipeline(overlayPipeline);
+	sg_destroy_pipeline(backgroundPipeline); sg_destroy_pipeline(overlayPipeline); sg_destroy_pipeline(shadowMinPipeline);
+	shadowMinPipeline = sg_pipeline{};
 	ReleasePresentImage();
-	for (sg_shader* shader : { &meshShader, &texturedShader, &lineShader, &textShader, &backgroundShader, &overlayShader, &meshIdShader, &lineIdShader, &textIdShader, &meshShadowShader })
+	for (sg_shader* shader : { &meshShader, &texturedShader, &lineShader, &textShader, &backgroundShader, &overlayShader, &meshIdShader, &lineIdShader, &textIdShader, &meshShadowShader, &shadowMinShader })
 	{
 		sg_destroy_shader(*shader);
 		*shader = sg_shader{};
@@ -266,6 +278,7 @@ void ModernBackend::MakeShaders()
 	meshShader = sg_make_shader(modern_mesh_shader_desc(backend));
 	texturedShader = sg_make_shader(modern_textured_shader_desc(backend));
 	meshShadowShader = sg_make_shader(modern_mesh_shadow_shader_desc(backend));
+	shadowMinShader = sg_make_shader(modern_shadow_min_shader_desc(backend));
 	lineShader = sg_make_shader(modern_line_shader_desc(backend));
 	textShader = sg_make_shader(modern_text_shader_desc(backend));
 	meshIdShader = sg_make_shader(modern_mesh_id_shader_desc(backend));
@@ -273,7 +286,7 @@ void ModernBackend::MakeShaders()
 	textIdShader = sg_make_shader(modern_text_id_shader_desc(backend));
 	backgroundShader = sg_make_shader(modern_background_shader_desc(backend));
 	overlayShader = sg_make_shader(modern_overlay_shader_desc(backend));
-	for (sg_shader* shader : { &meshShader, &texturedShader, &lineShader, &textShader, &backgroundShader, &overlayShader, &meshIdShader, &lineIdShader, &textIdShader, &meshShadowShader })
+	for (sg_shader* shader : { &meshShader, &texturedShader, &lineShader, &textShader, &backgroundShader, &overlayShader, &meshIdShader, &lineIdShader, &textIdShader, &meshShadowShader, &shadowMinShader })
 	{
 		if (sg_query_shader_state(*shader) != SG_RESOURCESTATE_VALID) { SysError("ModernBackend::MakeShaders: a shader failed to compile; " + ModernGL::SokolLogSummary()); }
 	}
@@ -573,21 +586,18 @@ void ModernBackend::ReleaseIdTarget()
 	idTarget = IdTarget{};
 }
 
-void ModernBackend::EnsureShadowMap(Index lightID, int size)
+void ModernBackend::EnsureShadowAtlas(int size, int rows)
 {
-	ShadowMap& map = shadowMaps[lightID];
-	if (map.size == size && map.image.id != 0) { return; }
-	if (map.attachmentView.id) { sg_destroy_view(map.attachmentView); }
-	if (map.textureView.id) { sg_destroy_view(map.textureView); }
-	if (map.image.id) { sg_destroy_image(map.image); }
-	map = ShadowMap{};
+	ShadowMap& map = shadowAtlas;
+	if (map.size == size && map.rows == rows && map.image.id != 0) { return; }
+	ReleaseShadowAtlas();
 	sg_image_desc imageDesc{};
 	imageDesc.usage.depth_stencil_attachment = true;
-	imageDesc.width = SHADOW_CASCADES * size; //the tiles of the cascades side by side
-	imageDesc.height = size;
+	imageDesc.width = SHADOW_CASCADES * size; //the tiles of the cascades side by side, a row per light
+	imageDesc.height = rows * size;
 	imageDesc.pixel_format = SG_PIXELFORMAT_DEPTH;
 	imageDesc.sample_count = 1;
-	imageDesc.label = "shadow-map";
+	imageDesc.label = "shadow-atlas";
 	map.image = sg_make_image(&imageDesc);
 	sg_view_desc attachmentDesc{};
 	attachmentDesc.depth_stencil_attachment.image = map.image;
@@ -596,16 +606,71 @@ void ModernBackend::EnsureShadowMap(Index lightID, int size)
 	textureDesc.texture.image = map.image;
 	map.textureView = sg_make_view(&textureDesc);
 	map.size = size;
+	map.rows = rows;
+
+	//the minimum depths: the levels whose tiles divide the tile of a cascade, at least 4 tiles across
+	map.levels = 0;
+	while (map.levels < maxMinLevels && size % (2 << map.levels) == 0 && (size >> (map.levels + 1)) >= 4) { map.levels++; }
+	for (int i = 0; i < 2; i++)
+	{
+		sg_image_desc minDesc{};
+		minDesc.usage.color_attachment = true;
+		minDesc.width = EXUstd::Maximum(1, SHADOW_CASCADES * size / 2);
+		minDesc.height = EXUstd::Maximum(1, rows * size / 2);
+		minDesc.num_mipmaps = EXUstd::Maximum(1, map.levels);
+		minDesc.pixel_format = SG_PIXELFORMAT_R32F;
+		minDesc.sample_count = 1;
+		minDesc.label = "shadow-min";
+		map.minImage[i] = sg_make_image(&minDesc);
+		sg_view_desc minTextureDesc{};
+		minTextureDesc.texture.image = map.minImage[i];
+		map.minTexture[i] = sg_make_view(&minTextureDesc);
+		for (int level = 1; level <= map.levels; level++)
+		{
+			if ((level & 1) != (i == 0 ? 1 : 0)) { continue; } //the odd levels in minImage[0], the even ones in minImage[1]
+			sg_view_desc attachment{};
+			attachment.color_attachment.image = map.minImage[i];
+			attachment.color_attachment.mip_level = level - 1;
+			map.minAttachment[i][level - 1] = sg_make_view(&attachment);
+		}
+	}
 }
 
-void ModernBackend::ReleaseShadowMaps()
+void ModernBackend::ReleaseShadowAtlas()
 {
-	for (ShadowMap& map : shadowMaps)
+	ShadowMap& map = shadowAtlas;
+	if (map.attachmentView.id) { sg_destroy_view(map.attachmentView); }
+	if (map.textureView.id) { sg_destroy_view(map.textureView); }
+	if (map.image.id) { sg_destroy_image(map.image); }
+	for (int i = 0; i < 2; i++)
 	{
-		if (map.attachmentView.id) { sg_destroy_view(map.attachmentView); }
-		if (map.textureView.id) { sg_destroy_view(map.textureView); }
-		if (map.image.id) { sg_destroy_image(map.image); }
-		map = ShadowMap{};
+		for (sg_view& view : map.minAttachment[i]) { if (view.id) { sg_destroy_view(view); } }
+		if (map.minTexture[i].id) { sg_destroy_view(map.minTexture[i]); }
+		if (map.minImage[i].id) { sg_destroy_image(map.minImage[i]); }
+	}
+	map = ShadowMap{};
+}
+
+void ModernBackend::ReduceShadowAtlas()
+{
+	const ShadowMap& map = shadowAtlas;
+	for (int level = 1; level <= map.levels; level++)
+	{
+		const int target = (level & 1) ? 0 : 1;
+		sg_pass pass{};
+		pass.action.colors[0].load_action = SG_LOADACTION_DONTCARE;
+		pass.attachments.colors[0] = map.minAttachment[target][level - 1];
+		pass.label = "shadow-min-pass";
+		sg_begin_pass(&pass);
+		sg_apply_pipeline(shadowMinPipeline);
+		sg_bindings bindings{};
+		bindings.views[0] = level == 1 ? map.textureView : map.minTexture[1 - target]; //the level before
+		bindings.samplers[0] = depthSampler;
+		sg_apply_bindings(&bindings);
+		const float params[4] = { level == 1 ? 0.f : (float)(level - 2), 0.f, 0.f, 0.f };
+		sg_apply_uniforms(UB_modern_min_params, SG_RANGE(params));
+		sg_draw(0, 3, 1);
+		sg_end_pass();
 	}
 }
 
@@ -683,11 +748,10 @@ sg_pass ModernBackend::FramePass(int width, int height, bool clear)
 void ModernBackend::BindShadowMaps(sg_bindings& bindings) const
 {
 	if (pipelines != &framePipelines) { return; } //the ID and shadow shaders have no shadow maps and no materials
-	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
-	{
-		bindings.views[1 + lightID] = shadowMaps[lightID].textureView;
-		bindings.views[6 + lightID] = shadowMaps[lightID].textureView; //the depths for the blockers of the soft shadows
-	}
+	bindings.views[1] = shadowAtlas.textureView;
+	bindings.views[2] = shadowAtlas.textureView; //the depths for the blockers of the soft shadows
+	bindings.views[3] = shadowAtlas.minTexture[0]; //their minimum depths, the odd levels
+	bindings.views[4] = shadowAtlas.minTexture[1]; //and the even ones
 	bindings.samplers[1] = shadowSampler;
 	bindings.views[5] = materialView;
 	bindings.samplers[2] = materialSampler;
@@ -2114,6 +2178,26 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 		if (cascades == 1 || !VisibleRegion(cameraProjection, modelView, boxMin, boxMax, depth0, depth1, cascadePoints[c])) { cascadePoints[c] = visiblePoints; }
 	}
 
+	//the lights that cast a shadow, a row of the atlas each, drawn in one pass
+	int rows = 0;
+	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
+	{
+		const VSettingsLight& light = GetSettingsLight(lightID, *visSettings);
+		const bool atOrigin = light.position[3] == 0.f && light.position[0] == 0.f && light.position[1] == 0.f && light.position[2] == 0.f;
+		if (light.enable && light.shadow > 0.f && !atOrigin) { rows++; }
+	}
+	if (rows == 0) { return; }
+	EnsureShadowAtlas(size, rows);
+	sg_pass pass{};
+	pass.action.depth.load_action = SG_LOADACTION_CLEAR;
+	pass.action.depth.clear_value = 1.f;
+	pass.attachments.depth_stencil = shadowAtlas.attachmentView;
+	pass.label = "shadow-pass";
+	sg_begin_pass(&pass);
+	pipelines = &shadowPipelines;
+	shadowPass = true;
+	int row = 0;
+	bool soft = false;
 	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
 	{
 		const VSettingsLight& light = GetSettingsLight(lightID, *visSettings);
@@ -2135,15 +2219,6 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 		}
 		else { for (Index i = 0; i < 3; i++) { eye[i] = position[i] / position[3]; } }
 
-		EnsureShadowMap(lightID, size);
-		sg_pass pass{};
-		pass.action.depth.load_action = SG_LOADACTION_CLEAR;
-		pass.action.depth.clear_value = 1.f;
-		pass.attachments.depth_stencil = shadowMaps[lightID].attachmentView;
-		pass.label = "shadow-pass";
-		sg_begin_pass(&pass);
-		pipelines = &shadowPipelines;
-		shadowPass = true;
 		int drawn = 0;
 		for (int c = 0; c < cascades; c++)
 		{
@@ -2252,22 +2327,31 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 			if (light.lightRadius > 0.f && visSettings->raytracer.lightRadiusVariations > 1)
 			{
 				u.shadowSoft[k][1] = directional ? light.lightRadius / (2.f * shadowHalfSize) : light.lightRadius * shadowNear / (2.f * shadowHalfSize);
+				soft = true;
 			}
 
 			//the depth of the faces from the light, into the tile of the cascade
 			for (int i = 0; i < 16; i++) { vertexUniforms.projection[i] = projection[i]; vertexUniforms.modelView[i] = view[i]; }
-			sg_apply_viewport(c * size, 0, size, size, true);
+			//the rows of the texture coordinate v are those of the image on every backend: the first row at the top
+			//on D3D11 and Metal, at the bottom on OpenGL, as the read-back of the depths sees them
+			sg_apply_viewport(c * size, row * size, size, size, ModernPlatform::OriginTopLeft());
 			DrawScene(viewID);
 			drawn++;
 		}
-		sg_end_pass();
-		shadowPass = false;
-		pipelines = &framePipelines;
 		u.shadowParams[lightID][0] = shadow;
-		u.shadowParams[lightID][1] = drawn == cascades ? 1.f : 0.f; //a light in the middle of a cascade casts no shadow
+		u.shadowParams[lightID][1] = drawn == cascades ? (float)(row + 1) : 0.f; //its row; a light in the middle of a cascade casts no shadow
 		u.shadowParams[lightID][2] = 1.f / (float)size;
 		u.shadowParams[lightID][3] = (float)cascades;
+		row++;
 	}
+	sg_end_pass();
+	shadowPass = false;
+	pipelines = &framePipelines;
+	if (soft) { ReduceShadowAtlas(); } //the blocker search of the soft shadows
+	u.shadowAtlas[0] = (float)rows;
+	u.shadowAtlas[1] = 16.f; //the points of the blocker search
+	u.shadowAtlas[2] = (float)shadowAtlas.levels;
+	u.shadowAtlas[3] = (float)MAX_LIGHTS_GLFW;
 	for (int i = 0; i < 16; i++) { vertexUniforms.projection[i] = cameraProjection[i]; vertexUniforms.modelView[i] = cameraModelView[i]; }
 }
 

@@ -2951,3 +2951,15 @@ Done 2026-12-15 (#4218, #4219 resolved): mipmaps and anisotropic filtering, the 
 #4217. Maintainer 2026-12-15: tmp/rendererTest/rendererScenes.py as python/testing/test_rendererScenes.py - a simple, a medium and a complex scene, scaled by 1e-3, 1 and 1e3, in views, zooms and settings that show the artefacts of the renderer (shadows, textures, depth, transparency), compared with references. graphics.Transform scales Text, Line and Circle (#4217), which the scaled scenes need. S-M.
 
 Done 2026-12-15 (#4217 resolved): test_rendererScenes.py, the medium scene in 4 variants at scale 1 against references and at 1e-3 and 1e3 against scale 1, on the GPU, WARP and llvmpipe; the three scenes of tmp/rendererTest stay as the proposal to look at. [log](exudynRevisionLog1.15.md#rg28-16-1)
+
+#### **CLOSED_RG28.16.2** The soft shadows under low lights and of thin distant blockers
+
+#4222. Maintainer 2026-12-16, found with a spiral above the floor (tmp/rendererTest/lightScenes.py): with a light radius, a low light at the side casts no shadow, a large radius or a thin blocker high above the floor give holes and grain, the penumbra of a large light is capped too sharp. The depth of the receiver's plane at each sample instead of a bias growing with the slope; the blocker search on a chain of maps of the minimum depth, so that no blocker in the region is missed; the hard filter where none is found; the cap of the penumbra set against the raytracer. M.
+
+Done 2026-12-16 (#4222 resolved): the plane of the face in the depth of the map at each sample; the minimum depths of 2^l texels (shadow_min, two R32F images) and 16 depths at geometric distances find the blockers, each counted within the region the light disk sees through it; the hard shadow without a blocker; caps 0.15, 64 points turned per pixel for a wide penumbra; the maps of all lights in one atlas, sampled by one function in a loop, so that the shader compiles in 0.26 s and the renderer starts in 1 s. [log](exudynRevisionLog1.15.md#rg28-16-2)
+
+#### **CLOSED_RG28.16.3** The renderer test with soft shadows of thin distant blockers
+
+#4223. Maintainer 2026-12-16: test_rendererScenes.py gets the scene of the spiral above the floor with a directional light (hard and with an angle), a high positional light with a large radius, a low light at the side and a light just above the spiral, at three scales. S.
+
+Done 2026-12-16 (#4223 resolved): testRendererLightScenes, five lights at three scales, references from the GPU, passes on WARP. [log](exudynRevisionLog1.15.md#rg28-16-3)

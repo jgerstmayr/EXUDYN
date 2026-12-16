@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 445 | 1.14.448 |
+| 1.14 | Parker | 447 | 1.14.450 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.450** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` the renderer test has no scene for soft shadows of distant thin blockers and of low lights (#4223)
+  - description: test\_rendererScenes.py draws one soft shadow, of a positional light close to the scene: a scene with a thin spiral above the floor, lit by a directional light (hard and with an angle), a high positional light with a large radius, a low light at the side and a light just above the spiral, at the scales 1e-3, 1 and 1e3 against the scale 1 and references, finds the faults of the soft shadows.
+  - **notes:** A renderer test of the soft shadows of a spiral above the floor in five lights, at three scales.
+  - date resolved: **2026-12-16 08:34**, date raised: 2026-12-16
+- **1.14.449** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` the soft shadows of the modern renderer vanish under a low light, and thin blockers far from the receiver give holes and grain (#4222)
+  - description: Found with a spiral above a floor (tmp/rendererTest/lightScenes.py), the same at the scales 1e-3, 1 and 1e3: with lightRadius \> 0 a light low at the side casts no shadow at all, because the bias of the comparisons grows with the slope of the receiver times the radius of the blocker search, which reaches meters; a large light radius or a thin blocker high above the floor give holes, rings and grain, because 16 samples of the map over the search region miss a thin blocker and a point without a blocker found counts as fully lit; the radius of the penumbra is capped at 0.05 of the map, sharper than the raytracer's for large lights. The hard shadows (lightRadius 0) are right for every position of the light.
+  - **notes:** The soft shadows of the modern renderer under low and large lights: a light with a radius low at the side casts its shadow, a thin object far above the floor casts a smooth penumbra, the penumbra of a large light is as wide as the raytracer's; the shadow maps of all lights share one atlas, so the renderer starts faster on Windows.
+  - date resolved: **2026-12-16 08:34**, date raised: 2026-12-16
 - **1.14.448** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` six test models fail on the macOS and Linux ARM wheels of GitHub CI, and a quiet run does not say why (#4221)
   - description: On the second Wheels run of release/renderer-ci (2026-12-15) all wheels build and Windows and Linux x86 pass, but the test suite fails on arm64: femRotorMeshTest on macOS and all Linux ARM (1.1e-8 against its tolerance 1e-8), femEnrichedBasisTest on Linux ARM cp314 and cp315, sparseFactorizationTest and ansysTextMeshRotorTest on Linux ARM cp311 (numpy 2.4.6, scipy 1.17.1; they pass on Windows with the same versions), and on macOS cp311 and cp315 abaqusMaterialsMatrixTest (the stiffness matrix read back from one triangle compared exactly with the assembled one, which is not exactly symmetric there) and convexEdgeContactTest (4.7e-4, the box tumbling over the edge of the plate; the fast module differs by 9.4e-4). The Linux runs are quiet and their logs stay in the container, so the console shows only the names of the failed models.
   - **notes:** The test models agree on arm64 (macOS, Linux ARM): the eigensolver results of four models have tolerances above their round-off there, the matrix read back in abaqusMaterialsMatrixTest is compared exactly with the mirrored lower triangle, convexEdgeContactTest is a known difference on macOS. A quiet run of runTestSuite.py prints the log of each failed model after the summary.

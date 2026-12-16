@@ -7,6 +7,10 @@
 #           window (exudyn.special.userInterface.hiddenRenderWindow) in four variants - an oblique view with
 #           multisampling, a hard shadow of a directional light, a close-up with the soft shadow of a positional
 #           light, a view grazing the floor - and read back with SC.renderer.RedrawAndGetImage().
+#           A second scene for the shadows of lights with a radius: a floor with a box, a sphere and a post, and a
+#           thin spiral high above the floor, whose shadow falls far from it, lit by a directional light (hard and
+#           with an angle), a high positional light with a large radius, a low light at the side and a light just
+#           above the spiral.
 #           The images at scale 1 are compared with references by the metric of graphicsRegression.py; the images
 #           at the scales 1e-3 and 1e3 with those at scale 1: the scene is scaled as a whole, with its light, so
 #           the renderer must draw the same image - the depth precision, the shadow maps and their bias, the near
@@ -39,6 +43,7 @@ from test_rendererImages import NoDisplay, Renderers                        # no
 
 scales = [1e-3, 1., 1e3]
 variants = ['oblique', 'shadowDirectional', 'closeUpSoftShadow', 'grazing']
+lightVariants = ['directionalHard', 'directionalSoft', 'highSoft', 'lowSideSoft', 'aboveSpiralSoft']
 
 #the script of the child process: argv[1] is the file the images are written to (numpy .npz)
 script = r'''
@@ -86,8 +91,24 @@ def Scene(scale):
 def Rotation(view):
     return RotationMatrixX(-1.47 if view == 'grazing' else -1.0) @ RotationMatrixZ(-0.6)
 
+def LightScene(scale):
+    """the floor, a box, a sphere, a post and a spiral of a thin tube high above the floor, scaled as a whole"""
+    g = [graphics.CheckerBoard(point=[0, 0, 0], size=6, nTiles=12),
+         graphics.Brick(centerPoint=[-1.2, -0.8, 0.25], size=[0.8, 0.4, 0.5], color=graphics.color.red),
+         graphics.Sphere(point=[1.2, -1.0, 0.3], radius=0.3, color=graphics.color.green, nTiles=32),
+         graphics.Cylinder(pAxis=[0, -1.6, 0], vAxis=[0, 0, 1.0], radius=0.05, color=graphics.color.blue, nTiles=24)]
+    t = np.linspace(0, 2.5 * 2 * np.pi, 151) #2.5 turns of radius 0.8 from z = 1.6 to 2.4, a tube of radius 0.04
+    p = np.stack([0.8 * np.cos(t), 0.6 + 0.8 * np.sin(t), 1.6 + 0.8 * t / t[-1]], axis=1)
+    g += [graphics.Cylinder(pAxis=list(p[i]), vAxis=list(p[i + 1] - p[i]), radius=0.04, color=graphics.color.orange, nTiles=12)
+          for i in range(len(t) - 1)]
+    return [graphics.Transform(item, scale=scale) for item in g]
+
+#the light of each variant: position [x, y, z, w] at scale 1, lightRadius at scale 1 (an angle for a directional light)
+lights = {'directionalHard': ([0.3, 0.2, 1, 0], 0.), 'directionalSoft': ([0.3, 0.2, 1, 0], 0.05),
+          'highSoft': ([1, 1, 6, 1], 1.), 'lowSideSoft': ([4, -1, 1.5, 1], 0.3), 'aboveSpiralSoft': ([0, 0.6, 3.2, 1], 0.3)}
+
 images = {}
-for scale in [float(s) for s in sys.argv[2].split(',')]:
+for scale in [float(s) for s in sys.argv[2].split(',')] if sys.argv[4] == 'medium' else []:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     mbs.CreateGround(graphicsDataList=Scene(scale))
@@ -119,17 +140,49 @@ for scale in [float(s) for s in sys.argv[2].split(',')]:
         images[variant + '_s' + format(scale, 'g')] = SC.renderer.RedrawAndGetImage()
     SC.renderer.Stop()
 
+for scale in [float(s) for s in sys.argv[2].split(',')] if sys.argv[4] == 'lights' else []:
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    mbs.CreateGround(graphicsDataList=LightScene(scale))
+    mbs.Assemble()
+    vs = SC.visualizationSettings
+    vs.view0.window.renderWindowSize = [320, 240]
+    vs.view0.window.showComputationInfo = False
+    vs.view0.scene.drawCoordinateSystem = 0
+    vs.general.showHelpOnStartup = 0
+    vs.general.autoFitScene = False
+    vs.general.minSceneSize = 1e-9
+    vs.raytracer.lightRadiusVariations = 12 #the soft shadows of lights with a radius
+    vs.openGL.multiSampling = 4
+    vs.openGL.light0.shadow = 0.6
+    vs.view0.camera.perspective = 0.5
+    if not SC.renderer.Start():
+        print('NO_OPENGL_CONTEXT')
+        sys.exit(0)
+    rotationVector = list(RotationMatrix2RotationVector(RotationMatrixX(-1.05) @ RotationMatrixZ(-0.6)))
+    for variant in sys.argv[3].split(','):
+        (light, radius) = lights[variant]
+        positional = light[3] != 0
+        vs.openGL.light0.position = [scale * light[0], scale * light[1], scale * light[2], 1] if positional else light
+        vs.openGL.light0.lightRadius = scale * radius if positional else radius
+        SC.renderer.SetModelView(zoom=0, rotationVector=rotationVector) #fitted at the next redraw
+        SC.renderer.RedrawAndGetImage()
+        images[variant + '_s' + format(scale, 'g')] = SC.renderer.RedrawAndGetImage()
+    SC.renderer.Stop()
+
 np.savez(sys.argv[1], **images)
 print('IMAGES_WRITTEN')
 '''
 
 
-def RenderImages(fileName):
-    """the images of the child process as {name: array}, or None if no context could be created"""
+def RenderImages(fileName, scene='medium'):
+    """the images of the scene 'medium' or 'lights' from the child process as {name: array}, or None if no context
+    could be created"""
     environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1',
                        EXUDYN_OUTPUTDIRECTORY=os.path.dirname(os.path.abspath(fileName)))
     environment.pop('PYTHONPATH', None)
-    result = subprocess.run([sys.executable, '-c', script, fileName, ','.join(str(s) for s in scales), ','.join(variants)],
+    result = subprocess.run([sys.executable, '-c', script, fileName, ','.join(str(s) for s in scales),
+                             ','.join(variants if scene == 'medium' else lightVariants), scene],
                             env=environment, capture_output=True, text=True, timeout=300)
     output = result.stdout + result.stderr
     if 'NO_OPENGL_CONTEXT' in output or (result.returncode != 0 and 'glfw' in output.lower()):
@@ -155,10 +208,27 @@ def testRendererScenes(tmp_path):
     assert differences == [], '\n'.join(differences)
 
 
+@pytest.mark.skipif(NoDisplay(), reason='no display for an OpenGL context')
+@pytest.mark.skipif('modern' not in Renderers(), reason='no modern renderer in this build, or not selected')
+def testRendererLightScenes(tmp_path):
+    (images, output) = RenderImages(str(tmp_path / 'images.npz'), 'lights')
+    if images is None:
+        pytest.skip('no context could be created:\n' + output[-2000:])
+    differences = []
+    for variant in lightVariants:
+        reference = images[variant + '_s1']
+        differences += graphicsRegression.CheckImageAgainstReference('modernLights_' + variant, reference)
+        for scale in [1e-3, 1e3]:
+            name = variant + '_s' + format(scale, 'g')
+            differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name])
+    assert differences == [], '\n'.join(differences)
+
+
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them
     folder = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-    (images, output) = RenderImages(os.path.join(folder, 'images.npz'))
-    print(output)
-    for (name, image) in (images or {}).items():
-        graphicsRegression.WritePNG(os.path.join(folder, 'modernScenes_' + name + '.png'), image)
-        print(name, image.shape)
+    for (scene, prefix) in [('medium', 'modernScenes_'), ('lights', 'modernLights_')]:
+        (images, output) = RenderImages(os.path.join(folder, 'images.npz'), scene)
+        print(output)
+        for (name, image) in (images or {}).items():
+            graphicsRegression.WritePNG(os.path.join(folder, prefix + name + '.png'), image)
+            print(name, image.shape)

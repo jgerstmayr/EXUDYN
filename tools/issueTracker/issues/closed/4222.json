@@ -1,0 +1,16 @@
+{
+  "number": 4222,
+  "title": "the soft shadows of the modern renderer vanish under a low light, and thin blockers far from the receiver give holes and grain",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Found with a spiral above a floor (tmp/rendererTest/lightScenes.py), the same at the scales 1e-3, 1 and 1e3: with lightRadius > 0 a light low at the side casts no shadow at all, because the bias of the comparisons grows with the slope of the receiver times the radius of the blocker search, which reaches meters; a large light radius or a thin blocker high above the floor give holes, rings and grain, because 16 samples of the map over the search region miss a thin blocker and a point without a blocker found counts as fully lit; the radius of the penumbra is capped at 0.05 of the map, sharper than the raytracer's for large lights. The hard shadows (lightRadius 0) are right for every position of the light.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "dateResolved": "2026-12-16 08:34",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/shaders/modern.glsl",
+  "releaseNotes": "The soft shadows of the modern renderer under low and large lights: a light with a radius low at the side casts its shadow, a thin object far above the floor casts a smooth penumbra, the penumbra of a large light is as wide as the raytracer's; the shadow maps of all lights share one atlas, so the renderer starts faster on Windows.",
+  "resolvedInVersion": "1.14.449"
+}

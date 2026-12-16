@@ -1,0 +1,16 @@
+{
+  "number": 4223,
+  "title": "the renderer test has no scene for soft shadows of distant thin blockers and of low lights",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "test_rendererScenes.py draws one soft shadow, of a positional light close to the scene: a scene with a thin spiral above the floor, lit by a directional light (hard and with an angle), a high positional light with a large radius, a low light at the side and a light just above the spiral, at the scales 1e-3, 1 and 1e3 against the scale 1 and references, finds the faults of the soft shadows.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "dateResolved": "2026-12-16 08:34",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/test_rendererScenes.py",
+  "releaseNotes": "A renderer test of the soft shadows of a spiral above the floor in five lights, at three scales.",
+  "resolvedInVersion": "1.14.450"
+}

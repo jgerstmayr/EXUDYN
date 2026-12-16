@@ -1617,6 +1617,11 @@ depth of the view, fitted to the part of the scene's box the view sees, so that 
 bias of the map is a length at the surface, so that a model in millimeters or in kilometers is shadowed as one in
 meters; soft shadows stay sharp at a contact.
 
+**The soft shadows of the modern renderer under low and large lights** (#4222): a light with a radius low at the
+side casts its shadow, a thin object far above the floor casts a smooth penumbra instead of holes and grain, and
+the penumbra of a large light is as wide as the raytracer's; the shadow maps of all lights share one atlas, and
+the renderer starts faster on Windows (1 s instead of 1.5 s).
+
 **`graphics.Transform` scales texts, lines and circles** (#4217): `scale` moves the position of a text and the
 points of a `Line` and scales the radius of a circle, as for the other graphics data.
 

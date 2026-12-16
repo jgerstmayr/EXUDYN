@@ -70,7 +70,7 @@ public:
 		float clipPlane[4];							//!< normal and distance of the clipping plane: what lies beyond is cut
 		float contourColors[7][4];					//!< the colors 0-4 of the color bar, below the range, above the range
 		float lightMatrix[MAX_LIGHTS_GLFW * SHADOW_CASCADES][16];	//!< per light and cascade: world to the coordinates of the tile and the depth of the shadow map
-		float shadowParams[MAX_LIGHTS_GLFW][4];		//!< strength of the shadow, 1 if the light casts one, the size of a texel in the tile, the number of cascades
+		float shadowParams[MAX_LIGHTS_GLFW][4];		//!< strength of the shadow, 1 + its row in the shadow atlas if the light casts a shadow (else 0), the size of a texel in the tile, the number of cascades
 		float camera[4];							//!< the eye point in the eye frame (w = 1), or the direction towards the viewer (w = 0, orthographic)
 		float backFaceColor[4];						//!< raytracer.advanced.backFaceColor: rgb; a > 0: the faces seen from their back in it
 		float fogColor[4];							//!< raytracer.globalFogColor rgb, globalFogDensity (0: no fog)
@@ -80,6 +80,7 @@ public:
 		float shadowLight[MAX_LIGHTS_GLFW * SHADOW_CASCADES][4];	//!< per light and cascade: the length of a texel per unit of the depth from the light (w of its clip coordinates); the direction towards a directional light, the position of a positional one
 		float shadowSplits[4];						//!< the depths along the view where cascade 1 and 2 begin
 		float eyeToWorld[3][4];						//!< the rows of the rotation from the eye frame to the model, for the normals
+		float shadowAtlas[4];						//!< the rows of the atlas, the points of the blocker search, the levels of the minimum depths, the number of lights (uniforms, so that the shader keeps its loops)
 	};
 	//! one instance of a mesh as the GPU reads it: the rows of the 3x4 transformation and of the normal matrix,
 	//! the color and the flags
@@ -151,9 +152,18 @@ public:
 	struct IdTarget { sg_image color{}, depth{}; sg_view colorView{}, depthView{}; int width = 0, height = 0; };
 	//! a run of the pixel overlay drawn with one texture
 	struct OverlayBatch { sg_view view; sg_sampler sampler; int first; int count; };
-	//! the shadow map of a light: a depth image drawn from the light, sampled with the comparison sampler; the
-	//! SHADOW_CASCADES tiles of size x size side by side
-	struct ShadowMap { sg_image image{}; sg_view attachmentView{}, textureView{}; int size = 0; };
+	//! the shadow atlas: one depth image drawn from the lights, sampled with the comparison sampler; a row per light
+	//! that casts a shadow, of SHADOW_CASCADES tiles of size x size side by side - one image for all lights, so that
+	//! the shader has one copy of the shadow of a light, which the compiler of HLSL would inline per light. For the
+	//! blocker search of the soft shadows the minimum depths of 2^l x 2^l texels, the levels l = 1..levels: the odd
+	//! levels in the mipmaps l-1 of minImage[0], the even ones in those of minImage[1], so that a level is drawn from
+	//! the image the level before is in
+	static constexpr int maxMinLevels = 8;
+	struct ShadowMap
+	{
+		sg_image image{}; sg_view attachmentView{}, textureView{}; int size = 0, rows = 0;
+		sg_image minImage[2]{}; sg_view minTexture[2]{}; sg_view minAttachment[2][maxMinLevels]{}; int levels = 0;
+	};
 	//! the offscreen target of an image: the color (multisampled as the window), its resolve and the depth
 	struct ImageTarget { sg_image color{}, resolve{}, depth{}; sg_view colorView{}, resolveView{}, depthView{}; int width = 0, height = 0; bool active = false; };
 
@@ -187,9 +197,9 @@ private:
 	static constexpr int maxGpuBuffers = 16384;			//!< the buffer pool of sokol: one buffer per mesh, the streams and the sphere meshes
 	int sampleCount = 1;				//!< of the swapchains, from ModernPlatform::SampleCount
 	sg_shader meshShader{}, texturedShader{}, lineShader{}, textShader{}, backgroundShader{}, overlayShader{};
-	sg_shader meshIdShader{}, lineIdShader{}, textIdShader{}, meshShadowShader{};
+	sg_shader meshIdShader{}, lineIdShader{}, textIdShader{}, meshShadowShader{}, shadowMinShader{};
 	PipelineSet framePipelines, idPipelines, shadowPipelines;	//!< shadowPipelines: mesh and textured only, depth-only
-	ShadowMap shadowMaps[MAX_LIGHTS_GLFW];
+	ShadowMap shadowAtlas;
 	sg_sampler shadowSampler{};							//!< the comparison sampler of the shadow maps
 	sg_sampler depthSampler{};							//!< nearest, for the depths of the shadow maps (the blockers of the soft shadows)
 	sg_image materialImage{};							//!< the materials of the raytracer: a row of 4 RGBA32F texels per material
@@ -198,6 +208,7 @@ private:
 	std::vector<float> materialTexels;					//!< the content of materialImage, to make it anew only when a material changes
 	ImageTarget imageTarget;
 	sg_pipeline backgroundPipeline{}, overlayPipeline{};
+	sg_pipeline shadowMinPipeline{};					//!< a level of the minimum depths of a shadow map from the level before
 	//the image of the raytracer (PresentImage), in the size of the last image
 	sg_image presentImage{};
 	sg_view presentView{};
@@ -276,8 +287,10 @@ private:
 	void EnsureIdTarget(int width, int height);
 	void ReleaseIdTarget();
 	//! the shadow map of a light with tiles of size pixels in each direction, made anew if the size changed
-	void EnsureShadowMap(Index lightID, int size);
-	void ReleaseShadowMaps();
+	void EnsureShadowAtlas(int size, int rows);
+	//! the levels of the minimum depths of the shadow atlas, after its shadow pass
+	void ReduceShadowAtlas();
+	void ReleaseShadowAtlas();
 	//! the offscreen target of an image, made anew if the size changed
 	void EnsureImageTarget(int width, int height);
 	void ReleaseImageTarget();
