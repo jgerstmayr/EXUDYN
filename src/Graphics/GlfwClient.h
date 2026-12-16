@@ -764,6 +764,7 @@ private:
 	bool windowlessModern = false;			//!< the modern renderer is set up in the calling thread for DrawImageWithoutWindow, no renderer runs
 	bool windowlessSoftware = false;		//!< the software device and the samples it was set up with
 	Index windowlessSamples = 0;
+	std::atomic<Index> drawSamples{ 0 };	//!< the samples per pixel of the last start or windowless image; read by NumberOfSamples from the Python thread
 	Index verboseRenderer = 0;        //!< initialized in StartRenderer(bool verbose): output helpful information; 0=False, 1=True (main output), 2=more info, 3=debug
 	bool hiddenWindows = false;           //!< set by StartRenderer: the windows of all views are created hidden and never shown, e.g. for image tests
 	std::atomic_flag renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
@@ -846,6 +847,8 @@ public:
 	Index NumberOfModernMeshes();
 	//! the transparent triangles the last frame of the modern renderer sorted on the graphics card, for the tests
 	Index NumberOfGpuSortedTriangles();
+	//! the samples per pixel the views of the last start were drawn with (1: no multisampling); 0 before the first start
+	Index NumberOfSamples() const { return drawSamples; }
 	//! make the context of a view current: its own, or with the modern renderer the one of the main window on the
 	//! window of the view
 	void MakeContextCurrent(Index viewID);

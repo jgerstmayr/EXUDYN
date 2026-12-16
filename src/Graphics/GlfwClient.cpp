@@ -52,6 +52,9 @@ using namespace std::string_literals; // enables s-suffix for std::string litera
 
 #include "Graphics/GlfwClient.h"
 
+#ifndef GL_SAMPLES
+#define GL_SAMPLES 0x80A9 //OpenGL 1.3; the gl.h of Windows has OpenGL 1.1
+#endif
 
 extern bool globalPyRuntimeErrorFlag; //stored in Stdoutput.cpp; set true by StopRendererOnError() where an error ends a run; this causes to shut down secondary processes, such as graphics, etc.
 
@@ -1010,7 +1013,15 @@ void RendererService::InitCreateWindow()
 				PrintDelayed("WARNING: " + platformError + "; the OpenGL renderer draws");
 			}
 		}
+		if (modernRendererActive) { drawSamples = ModernPlatform::SampleCount(); }
+		else
 #endif
+		{
+			//what the window got, which may be less than asked for: a virtual display (Xvfb) has no multisampling
+			GLint samples = 0;
+			glGetIntegerv(GL_SAMPLES, &samples);
+			drawSamples = samples > 1 ? samples : 1;
+		}
 
 		//+++++++++++++++++++++++++++++++++
 		//depending on flags, do some changes to window
@@ -1401,6 +1412,7 @@ bool RendererService::DrawImageWithoutWindow(Index viewID, bool useSoftwareDevic
 		windowlessSoftware = useSoftwareDevice;
 		windowlessSamples = samples;
 		modernBackend->Initialize(viewID);
+		drawSamples = ModernPlatform::SampleCount();
 		if (verboseRenderer) { PrintDelayed(STDstring("modern renderer without a window (") + ModernPlatform::BackendName() + "): " + info); }
 	}
 	const Index2& size = GetSettingsView(viewID, *visSettings).window.renderWindowSize;

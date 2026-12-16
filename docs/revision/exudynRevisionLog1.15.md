@@ -12351,3 +12351,33 @@ tessellation itself and are the same triangles to round-off.
   Start still shown. OpenGL: an error that names Start() with hiddenRenderWindow or useRaytracer; a context without
   a display (EGL) is not done. Metal is enabled but untested (RG28.10).
 - Test: testModernRendererImageWithoutStart in test_rendererScenes.py.
+
+<a id="rg28-9-2-run4"></a>
+### RG28.9.2 - The fourth CI run: the renderer tests on Linux (2026-12-16, #4236, main session)
+
+- Run 49795553389 (commit aef55dd87): all wheels and the renderer job on windows-2025 (WARP) pass; the job on
+  ubuntu-24.04 (Mesa llvmpipe under Xvfb) fails, the first run that reached it.
+- Multisampling: the OpenGL backend takes the samples of the window (ModernGL Info, GL_SAMPLES), the legacy renderer
+  draws into the window, and Xvfb gives no multisampled visual - the images with multiSampling=4 equal those without.
+  On the GPU with a build of --modern-gl the check passes. exudyn.special.renderer.numberOfSamples now says what the
+  last start got (ModernPlatform::SampleCount, or GL_SAMPLES of the legacy window); test_rendererImages.py checks
+  that multisampling changes the image only where it is above 1.
+- References: the scene images of the OpenGL backend differ from the Direct3D 11 references on the GPU in 0.3 to
+  1.4% of the pixels, on llvmpipe in 1.0 to 2.4%, on edges and the thread of the bolt (looked at: the same image);
+  the scale comparisons all pass on Linux. graphicsRegression.ModernReferenceTolerance gives 3% on backends other
+  than Direct3D 11, for the references of the modern renderer only.
+- The failure step wrote images.npz into a folder that did not exist. The renderer tests and WritePNG create it
+  through exudyn.basicUtilities.CreateDirectoryForFile; the failure step writes the images of test_rendererScenes.py
+  and test_rendererTransparency.py too, and the renderer job runs test_rendererTransparency.py.
+
+<a id="rg28-16-6"></a>
+### RG28.16.6 - The frustum independent of the scale of the scene (2026-12-16, #4232, main session)
+
+- The minimal near plane min(0.1, 1e-3 maxSceneSize) of ComputePerspectiveFrustum is absolute above a scene size of
+  100, so the far/near ratio grew with the scale. In the model-centric view the minimum is now
+  min(1e-3 maxSceneSize, 0.5 distance of the eye): proportional to the scale, and the focal point stays in view when
+  zoomed in closely; the camera-centric view keeps min(0.1, 1e-3 maxSceneSize). The proposal of a 1e-3 of the eye
+  distance as an extra lower bound was not scale-invariant where the eye is nearer than the size of the scene.
+- Scales 1e-3 and 1e3 now differ from scale 1 alike: lowSideSoft 0.45% of the pixels (before 1.31% at 1e3), the
+  others at most 0.06%; the 2% of lowSideSoft removed. The references at scale 1 still pass (no change below a
+  scene size of 100 unless zoomed in to 2e-3 of the scene).

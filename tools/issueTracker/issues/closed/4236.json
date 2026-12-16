@@ -1,0 +1,15 @@
+{
+  "number": 4236,
+  "title": "Renderer tests on Linux CI: no multisampling under Xvfb, references of Direct3D 11, the images of a failed run not written",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Found in the fourth run on release/renderer-ci (2026-12-16), the first that reached the Linux renderer job (Mesa llvmpipe under Xvfb): the windows of Xvfb get no multisampling, so the check that multisampling changes the image fails for both renderers; the scene images of the modern renderer differ from the references, which are images of Direct3D 11, in 1.0 to 2.4% of the pixels (edges and fine details rasterized a pixel apart; OpenGL on a GPU 1.1 to 1.4%); the step writing the images of a failed test writes into a folder that does not exist. Planned: exudyn.special.renderer.numberOfSamples (what the window got) and the check only where it is above 1; the reference comparison of the modern renderer with 3% of the pixels on other backends than Direct3D 11; the files written through CreateDirectoryForFile; the failure step writes the images of the scene and transparency tests too.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "dateResolved": "2026-12-16 16:26",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.special.renderer.numberOfSamples gives the samples per pixel the last start got; the renderer image test checks multisampling only where the window has it (none under Xvfb); the references of the modern renderer, images of Direct3D 11, are compared with 3% of the pixels on other backends; the renderer tests write their files through CreateDirectoryForFile; the CI renderer job runs test_rendererTransparency.py and writes the images of all renderer tests when one fails.",
+  "resolvedInVersion": "1.14.460"
+}

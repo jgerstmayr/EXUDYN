@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.458.dev1
+- Exudyn version = 1.14.460.dev1
 - last change = 2026-12-16
-- Number of issues = 4236
-- Number of resolved issues = 4211 (458 in current version)
+- Number of issues = 4237
+- Number of resolved issues = 4213 (460 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,10 +12612,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `TESTING` `LOW EFF` `raised by: Claude-JG` Renderer image test of scenes with a large aspect ratio, e.g. a long thin scene, at several sizes (#4235)
   - description: Maintainer 2026-12-16: scenes whose extent is much larger in one direction than in the others (a long rail or beam with small objects on it, 100:1 and more) caused problems in the old renderer, depending on the size of the scene: the near and far planes, the depth resolution, the shadow map and the zoom to the scene's bounding box. test\_rendererScenes.py gets such scenes, long along x and along z, at the three scales, with the view of the whole scene and a close-up of one end, in the modern renderer (with shadows) and in the legacy renderer; the references looked at. The images of large aspect ratio (800x40, 40x800) stay as tests of the projection.
-  - date raised: 2026-12-16
-- `CHECK` `LOW EFF` `raised by: Claude-JG` Modern renderer: the soft shadow of a low side light on thin tubes differs with the scale of the scene (#4232)
-  - description: Found with RG28.16.5 (the spiral of 5 turns in testRendererLightScenes): under the low positional light at the side with a radius (lowSideSoft), the image at scale 1e3 differs from scale 1 in 1.31% of the pixels by more than 24 levels, at 1e-3 in 0.45%: single pixels on the tubes of the spiral, lit at a grazing angle and in the penumbra of the turns above, and along the edge of the shadow of the box. The turn of the samples depends on the pixel only; the comparisons near the threshold flip with the round-off of the depths. The scale comparison of this variant allows 2% until the cause is found; a fix is proposed to the maintainer first.
-  - **remarks:** Cause found 2026-12-16: not round-off. Scales 2, 0.5 and 1/1024 give images identical to the bit with scale 1, scale 1024 differs as much as 1000 - and also directionalHard and highSoft differ (0.7%), growing steadily from scale 16 on (16: 7 pixels, 64: 38, 256: 160, 1024: 566). The near plane of a perspective view is at least RenderState::GetProjectionNearMin() = min(0.1, 1e-3 maxSceneSize): above a scene size of 100 the absolute 0.1 holds, the ratio far/near grows with the scale and the depth precision on the thin tubes and at the edges drops. Proposed fix (to the maintainer): in the model-centric view the near plane at least 1e-3 of the distance of the eye, max(min(0.1, 1e-3 maxSceneSize), 1e-3 distance), which keeps the close-up of \#2204 and makes the frustum scale-invariant; affects the legacy renderer and the raytracer (shared function), references with perspective may change.
   - date raised: 2026-12-16
 - `TESTING` `LOW EFF` `raised by: Claude-JG` The 3D curve contacts with 2D bodies: a test of a disc on planar beams, the item pages, a planarity check (#4231)
   - description: The 3D curve contacts (ObjectContactSphereCurve, ObjectJointCurve on MarkerBeamCurve) work with the markers of ANCFCable2D, the geometrically exact 2D beam and RigidBody2D, the z components zero (evaluated in curveMarkers.md section 3): a test model of a disc on planar beams, the item pages naming the 2D bodies, a check that the geometry is planar where a 2D body is used. Maintainer 2026-12-16: after the main work of the renderer.

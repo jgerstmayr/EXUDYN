@@ -1629,6 +1629,10 @@ sort on the CPU, which OpenGL keeps; a scene of 500k transparent triangles draws
 
 **Images without Start() with the modern renderer** (#4230): on Windows (Direct3D 11) and macOS (Metal) `SC.renderer.RedrawAndGetImage()` draws the image in the calling thread without a window and without `Start()`: about 1 ms per image for a simple scene after the first, which sets up the device; the same image as a started hidden window. With OpenGL it raises an error that says to start the renderer.
 
+**A large scene draws with the depth precision of a small one** (#4232): in the model-centric perspective view the near plane is at least 0.001 of the scene, at most half the distance of the eye, instead of at least 0.1 for scenes larger than 100; a scene scaled by 1000 now gives the same image, also its shadows (all renderers and the raytracer).
+
+**`exudyn.special.renderer.numberOfSamples`** (#4236): the samples per pixel the renderer got at its last start; with OpenGL it may be less than `openGL.multiSampling` asks for, e.g. none in a virtual display such as Xvfb.
+
 **Images of views without a window with the modern renderer** (#4234): `SC.renderer.RedrawAndGetImage(viewID=v)` of a view enabled with `EnableView(v, createWindow=False)` is drawn offscreen at the size of `view*.window.renderWindowSize`, as fast as the main view, e.g. for the cameras of a robot (`robotCamerasTest.py`); before, it waited for the timeout and returned an empty image.
 
 **The raytracer finds the shadows of distant objects under a directional light** (#4224): an object far from the surface it shadows, e.g. a spiral high above the floor, casts its full shadow; before, only the part of it close enough to the surface was found.

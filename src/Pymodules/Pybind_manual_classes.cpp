@@ -955,6 +955,13 @@ void Init_Pybind_manual_classes(py::module& m) {
 			return 0;
 #endif
 			})
+		.def_property_readonly("numberOfSamples", [](const PySpecialRenderer&) -> Index {
+#ifdef USE_GLFW_GRAPHICS
+			return rendererService.NumberOfSamples();
+#else
+			return 0;
+#endif
+			})
 		.def_property_readonly("modernBackend", [](const PySpecialRenderer&) -> STDstring {
 #ifdef EXUDYN_MODERN_RENDERER
 			return ModernPlatform::BackendName();

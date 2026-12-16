@@ -34,6 +34,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import graphicsRegression                                                   # noqa: E402
+from exudyn.basicUtilities import CreateDirectoryForFile                    # noqa: E402
 from test_rendererImages import NoDisplay, Renderers                        # noqa: E402
 
 #the quads: color with alpha, the depth z, the center in x and y; side length 2
@@ -112,6 +113,7 @@ def RenderImages(fileName):
     environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1',
                        EXUDYN_OUTPUTDIRECTORY=os.path.dirname(os.path.abspath(fileName)))
     environment.pop('PYTHONPATH', None)
+    CreateDirectoryForFile(fileName)
     result = subprocess.run([sys.executable, '-c', script, fileName, repr(quads)],
                             env=environment, capture_output=True, text=True, timeout=300)
     output = result.stdout + result.stderr

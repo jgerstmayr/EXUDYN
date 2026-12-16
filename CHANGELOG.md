@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 455 | 1.14.458 |
+| 1.14 | Parker | 457 | 1.14.460 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.460** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Renderer tests on Linux CI: no multisampling under Xvfb, references of Direct3D 11, the images of a failed run not written (#4236)
+  - description: Found in the fourth run on release/renderer-ci (2026-12-16), the first that reached the Linux renderer job (Mesa llvmpipe under Xvfb): the windows of Xvfb get no multisampling, so the check that multisampling changes the image fails for both renderers; the scene images of the modern renderer differ from the references, which are images of Direct3D 11, in 1.0 to 2.4% of the pixels (edges and fine details rasterized a pixel apart; OpenGL on a GPU 1.1 to 1.4%); the step writing the images of a failed test writes into a folder that does not exist. Planned: exudyn.special.renderer.numberOfSamples (what the window got) and the check only where it is above 1; the reference comparison of the modern renderer with 3% of the pixels on other backends than Direct3D 11; the files written through CreateDirectoryForFile; the failure step writes the images of the scene and transparency tests too.
+  - **notes:** exudyn.special.renderer.numberOfSamples gives the samples per pixel the last start got; the renderer image test checks multisampling only where the window has it (none under Xvfb); the references of the modern renderer, images of Direct3D 11, are compared with 3% of the pixels on other backends; the renderer tests write their files through CreateDirectoryForFile; the CI renderer job runs test\_rendererTransparency.py and writes the images of all renderer tests when one fails.
+  - date resolved: **2026-12-16 16:26**, date raised: 2026-12-16
+- **1.14.459** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the soft shadow of a low side light on thin tubes differs with the scale of the scene (#4232)
+  - description: Found with RG28.16.5 (the spiral of 5 turns in testRendererLightScenes): under the low positional light at the side with a radius (lowSideSoft), the image at scale 1e3 differs from scale 1 in 1.31% of the pixels by more than 24 levels, at 1e-3 in 0.45%: single pixels on the tubes of the spiral, lit at a grazing angle and in the penumbra of the turns above, and along the edge of the shadow of the box. The turn of the samples depends on the pixel only; the comparisons near the threshold flip with the round-off of the depths. The scale comparison of this variant allows 2% until the cause is found; a fix is proposed to the maintainer first.
+  - **notes:** In the model-centric perspective view the near plane is at least 0.001 of the scene and at most half the distance of the eye, instead of at least 0.1 above a scene size of 100: a scene scaled by 1000 gives the same image and shadows (scales 1e-3 and 1e3 differ from scale 1 in at most 0.45% of the pixels, alike); the scale comparison of the soft shadow back to 1%.
+  - date resolved: **2026-12-16 16:26**, date raised: 2026-12-16
 - **1.14.458** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage without Start(): the modern renderer draws offscreen without a window (#4230)
   - description: SC.renderer.RedrawAndGetImage() needs a started renderer, which opens a (hidden) window and a render thread; the modern renderer could draw the scene offscreen in the calling thread without a window - Direct3D 11 needs no window, OpenGL a hidden context (EGL on Linux without a display) - for images of a simulation in scripts and on servers, as fast as the raytracer or faster. Maintainer 2026-12-16.
   - **notes:** RedrawAndGetImage() without Start(): on Direct3D 11 and Metal the modern renderer draws the image in the calling thread without a window (RendererService::DrawImageWithoutWindow; the device kept until Start()); the same image as a started hidden window, about 1 ms per image after the first; OpenGL raises an error naming Start() with hiddenRenderWindow. Test: testModernRendererImageWithoutStart in test\_rendererScenes.py.

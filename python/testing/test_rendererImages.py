@@ -14,13 +14,15 @@
 #           The images come from a process of its own: a renderer that cannot start ends the process
 #           where no OpenGL context can be created (glfwInit, a machine without a display), and the
 #           test is then skipped. The same process stops and starts the renderer again, closes the
-#           window of a second view while the renderer runs, and starts with multisampling. The graphics
+#           window of a second view while the renderer runs, and starts with multisampling, which must change the image where
+#           the window got it (exudyn.special.renderer.numberOfSamples; a virtual display such as Xvfb has none). The graphics
 #           of a body is modified after the first image, its mesh and the display lists of the old one
 #           then replaced.
 #
 #           The references are images of the maintainer's graphics driver; another driver may draw
 #           edges and lines a pixel apart, which the metric tolerates up to a fraction of the pixels
-#           (graphicsRegression.pixelFractionTolerance) - the settings of the variants change more.
+#           (graphicsRegression.pixelFractionTolerance) - the settings of the variants change more. The references of the
+#           modern renderer are of Direct3D 11; another backend gets graphicsRegression.ModernReferenceTolerance().
 #           New references: EXUDYN_RECORD_GRAPHICS_REFERENCES=1. The modern renderer is tested in a build
 #           with it (exudyn.special.renderer.hasModernRenderer); the OpenGL renderer always.
 #           EXUDYN_TEST_SOFTWARE_DEVICE=1 draws the modern renderer with the software rasterizer of the platform
@@ -47,6 +49,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import graphicsRegression                                                   # noqa: E402
+from exudyn.basicUtilities import CreateDirectoryForFile                    # noqa: E402
 
 referenceImages = ['default', 'noFaces', 'facesTransparent', 'shadow', 'multiSampling4', 'modified']
 
@@ -144,13 +147,14 @@ for (name, multiSampling) in [('restarted', 1), ('multiSampling4', 4)]:
     assert SC.renderer.Start()
     assert VisibleRenderWindows() in [None, 0], 'a render window is visible after the restart'
     images[name] = SC.renderer.RedrawAndGetImage()
+samples = exu.special.renderer.numberOfSamples #with multiSampling=4: 1 where the window got no multisampling (Xvfb)
 #the graphics of the brick modified: its mesh and the display lists of the old one are replaced (#4179)
 mbs.SetObjectParameter(oBrick, 'VgraphicsData', [graphics.Brick(size=[0.8, 0.8, 0.4], color=graphics.color.orange, addEdges=True)])
 images['modified'] = SC.renderer.RedrawAndGetImage()
 counts['modified'] = Counts()
 SC.renderer.Stop()
 
-np.savez(sys.argv[1], **images, counts=np.array([counts['default'], counts['modified']]))
+np.savez(sys.argv[1], **images, counts=np.array([counts['default'], counts['modified']]), samples=np.array(samples))
 print('IMAGES_WRITTEN')
 '''
 
@@ -161,6 +165,7 @@ def RenderImages(fileName, renderer='openGL'):
     environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1',
                        EXUDYN_OUTPUTDIRECTORY=os.path.dirname(os.path.abspath(fileName)))
     environment.pop('PYTHONPATH', None)
+    CreateDirectoryForFile(fileName)
     result = subprocess.run([sys.executable, '-c', script, fileName, renderer], env=environment, capture_output=True,
                             text=True, timeout=120)
     output = result.stdout + result.stderr
@@ -196,7 +201,8 @@ def testRendererImages(tmp_path, renderer):
     for name in ['noFaces', 'facesTransparent', 'shadow']:
         assert graphicsRegression.ImageDifferences(name, images['default'], images[name]) != [], \
             name + ' no longer changes the image'
-    assert not np.array_equal(images['default'], images['multiSampling4']), 'multisampling has no effect' #the edges only
+    if int(images.pop('samples')) > 1: #a window without multisampling (Xvfb) draws the same image
+        assert not np.array_equal(images['default'], images['multiSampling4']), 'multisampling has no effect' #the edges only
     #view 0 draws as before after the window of view 1 was closed and after a restart
     for name in ['afterView1Closed', 'restarted']:
         assert graphicsRegression.ImageDifferences(name, images['default'], images[name]) == [], name
@@ -206,9 +212,11 @@ def testRendererImages(tmp_path, renderer):
     assert np.array_equal(counts[0], counts[1]), 'meshes and GPU meshes before and after the modification: ' + str(counts)
     assert graphicsRegression.ImageDifferences('modified', images['default'], images['modified']) != [], \
         'the modified brick does not change the image'
+    #the references of the modern renderer are of Direct3D 11; another backend rasterizes edges a pixel apart
+    tolerance = graphicsRegression.ModernReferenceTolerance() if renderer == 'modern' else None
     differences = []
     for name in referenceImages:
-        differences += graphicsRegression.CheckImageAgainstReference(renderer + '_' + name, images[name])
+        differences += graphicsRegression.CheckImageAgainstReference(renderer + '_' + name, images[name], tolerance)
     assert differences == [], '\n'.join(differences)
 
 
@@ -218,6 +226,6 @@ if __name__ == '__main__': #the images as PNG files into a folder, to look at th
         (images, output) = RenderImages(os.path.join(folder, 'images.npz'), renderer)
         print(output)
         for (name, image) in (images or {}).items():
-            if name == 'counts': continue
+            if name in ['counts', 'samples']: continue
             graphicsRegression.WritePNG(os.path.join(folder, renderer + '_' + name + '.png'), image)
             print(renderer, name, image.shape)

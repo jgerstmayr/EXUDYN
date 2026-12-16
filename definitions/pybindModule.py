@@ -453,6 +453,8 @@ pb.DefDataAccess('special.renderer.sortOnGpu','True: the modern renderer sorts t
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.renderer.numberOfGpuSortedTriangles','the transparent triangles the last frame of the modern renderer sorted on the graphics card; 0 if it sorted them on the CPU or had none; for tests',
                         dataType='int', isTopLevel = True, readOnly = True)
+pb.DefDataAccess('special.renderer.numberOfSamples','the samples per pixel the renderer drew the views of its last start with, or the images without a window: 1 without multisampling; with OpenGL what the window got, which may be less than openGL.multiSampling asks for (a virtual display such as Xvfb has no multisampling); 0 before the first start; for tests',
+                        dataType='int', isTopLevel = True, readOnly = True)
 pb.DefDataAccess('special.renderer.useSoftwareDevice','True: the modern renderer draws with the software rasterizer of the platform instead of the GPU (WARP of Direct3D 11; no effect on Metal and OpenGL), read at renderer.Start(); for tests on machines without a GPU, the same images several times slower; default: False',
                         dataType='bool', isTopLevel = True)
 

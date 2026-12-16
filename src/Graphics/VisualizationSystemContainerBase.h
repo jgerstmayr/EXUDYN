@@ -152,7 +152,8 @@ public:
 	std::array<ScopeView, 3> scopeViews;	//!< per scope of the view, ScopePlot::numberOfScopes
 
 
-	//! minimal distance of the near plane from the eye in a perspective view: 0.1, and 0.001 of the scene for scenes
+	//! minimal distance of the near plane from the eye in a camera-centric perspective view (the model-centric one: see
+	//! ComputePerspectiveFrustum): 0.1, and 0.001 of the scene for scenes
 	//! smaller than 100 - with a fixed 0.1, a model of a few centimeters disappeared when zoomed in, as the eye came
 	//! nearer than 0.1 (#2204); the ratio of far to near plane stays about 1000 for the depth buffer
 	float GetProjectionNearMin() const { return EXUstd::Minimum(0.1f, 1e-3f * maxSceneSize); }
@@ -166,10 +167,14 @@ public:
 	{
 		const Float3& nearFar = settingsView.camera.nearFarPlaneOffset;
 		const float perspective = settingsView.camera.perspective;
-		const float zNearMin = GetProjectionNearMin();
+		float zNearMin = GetProjectionNearMin();
 		if (settingsView.camera.modelCentricView)
 		{
 			const float distance = EXUstd::Maximum(1e-6f, zoomView / perspective);
+			//relative to the scene without the absolute 0.1, so that a scaled scene gives the same image (the depth
+			//precision of a large scene was that of a smaller one, #4232); at most half the distance of the eye, so that
+			//the focal point stays in view when zoomed in closely
+			zNearMin = EXUstd::Minimum(1e-3f * maxSceneSize, 0.5f * distance);
 			eyeZ = distance;
 			zNear = distance - zMaxSceneFactor * maxSceneSize;
 			zFar = distance + zMaxSceneFactor * maxSceneSize;

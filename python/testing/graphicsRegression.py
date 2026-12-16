@@ -186,8 +186,8 @@ def _ReadOrRecord(case, content):
     path = ReferencePath(case)
     record = os.environ.get('EXUDYN_RECORD_GRAPHICS_REFERENCES', '') not in ['', '0']
     if record or not os.path.exists(path):
-        os.makedirs(os.path.dirname(path), exist_ok=True)   #a case may name a subfolder: 'miniExamples/...'
-        with open(path, 'w', encoding='utf-8', newline='\n') as file:
+        from exudyn.basicUtilities import CreateDirectoryForFile           # noqa: PLC0415
+        with open(CreateDirectoryForFile(path), 'w', encoding='utf-8', newline='\n') as file:
             json.dump(content, file, indent=1, sort_keys=True)
             file.write('\n')
         return (None, ['reference written: ' + os.path.relpath(path) + ' - review it, and run again'])
@@ -228,10 +228,15 @@ def CheckVariantsAgainstReference(case, default, variants):
 #floating point differs between compilers, and a pixel on an edge may flip
 pixelTolerance = 24              #levels of 255 a pixel may differ by without counting
 pixelFractionTolerance = 0.01    #the fraction of pixels that may differ by more
+#the references of the modern renderer are images of Direct3D 11; another backend (OpenGL, also Mesa's llvmpipe,
+#Metal) rasterizes edges and fine details a pixel apart, on up to 2.4% of the pixels of the scene tests
+modernReferenceBackend = 'd3d11'
+otherBackendFractionTolerance = 0.03
 
 
 def WritePNG(fileName, image):
-    """an 8-bit RGB PNG of an array (height, width, 3) of uint8"""
+    """an 8-bit RGB PNG of an array (height, width, 3) of uint8; the directory is created if needed"""
+    from exudyn.basicUtilities import CreateDirectoryForFile               # noqa: PLC0415
     import struct                                                           # noqa: PLC0415
     import zlib                                                             # noqa: PLC0415
     image = np.ascontiguousarray(image, dtype=np.uint8)
@@ -241,7 +246,7 @@ def WritePNG(fileName, image):
     def Chunk(kind, data):
         return (struct.pack('>I', len(data)) + kind + data
                 + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff))
-    with open(fileName, 'wb') as file:
+    with open(CreateDirectoryForFile(fileName), 'wb') as file:
         file.write(b'\x89PNG\r\n\x1a\n'
                    + Chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0))
                    + Chunk(b'IDAT', zlib.compress(raw, 9)) + Chunk(b'IEND', b''))
@@ -283,13 +288,19 @@ def ImageDifferences(name, reference, image, fractionTolerance=None):
     return []
 
 
-def CheckImageAgainstReference(case, image):
-    """the differences of a raytracer image to its reference PNG; writes the reference if it is
-    missing or EXUDYN_RECORD_GRAPHICS_REFERENCES is set, and then reports that it did"""
+def ModernReferenceTolerance():
+    """the fractionTolerance of CheckImageAgainstReference for the images of the modern renderer: None (the default)
+    with the backend of the references, otherBackendFractionTolerance with another one"""
+    import exudyn                                                           # noqa: PLC0415
+    return None if exudyn.special.renderer.modernBackend == modernReferenceBackend else otherBackendFractionTolerance
+
+
+def CheckImageAgainstReference(case, image, fractionTolerance=None):
+    """the differences of an image to its reference PNG; writes the reference if it is missing or
+    EXUDYN_RECORD_GRAPHICS_REFERENCES is set, and then reports that it did; fractionTolerance as in ImageDifferences"""
     path = os.path.join(referenceDirectory, case + '.png')
     record = os.environ.get('EXUDYN_RECORD_GRAPHICS_REFERENCES', '') not in ['', '0']
     if record or not os.path.exists(path):
-        os.makedirs(referenceDirectory, exist_ok=True)
         WritePNG(path, image)
         return ['reference written: ' + os.path.relpath(path) + ' - look at it, and run again']
-    return ImageDifferences(case, ReadPNG(path), image)
+    return ImageDifferences(case, ReadPNG(path), image, fractionTolerance)

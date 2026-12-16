@@ -22,6 +22,8 @@
 #           The test model robotCamerasTest.py runs with the modern renderer: two cameras from a view without a window.
 #           RedrawAndGetImage() without Start(): drawn without a window in the calling thread (Direct3D 11, Metal), the
 #           same image as with a started hidden window; with OpenGL an error.
+#           The references are images of Direct3D 11; another backend (OpenGL, Metal) rasterizes edges a pixel apart and
+#           is compared with graphicsRegression.ModernReferenceTolerance(), the scales with each other as everywhere.
 #           New references: EXUDYN_RECORD_GRAPHICS_REFERENCES=1.
 #
 # Usage:    pytest python/testing/test_rendererScenes.py
@@ -43,14 +45,12 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import graphicsRegression                                                   # noqa: E402
+from exudyn.basicUtilities import CreateDirectoryForFile                    # noqa: E402
 from test_rendererImages import NoDisplay, Renderers                        # noqa: E402
 
 scales = [1e-3, 1., 1e3]
 variants = ['oblique', 'shadowDirectional', 'closeUpSoftShadow', 'grazing', 'wide', 'tall']
 lightVariants = ['directionalHard', 'directionalSoft', 'highSoft', 'lowSideSoft', 'aboveSpiralSoft']
-#the fraction of the pixels that may differ between the scales, where it is not the default of graphicsRegression:
-#the penumbra of the low light on the tubes of the spiral flips with the round-off of the depths (#4232)
-scaleFractionTolerance = {'lowSideSoft': 0.02}
 
 #the script of the child process: argv[1] is the file the images are written to (numpy .npz)
 script = r'''
@@ -193,6 +193,7 @@ def RenderImages(fileName, scene='medium'):
     environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1',
                        EXUDYN_OUTPUTDIRECTORY=os.path.dirname(os.path.abspath(fileName)))
     environment.pop('PYTHONPATH', None)
+    CreateDirectoryForFile(fileName)
     result = subprocess.run([sys.executable, '-c', script, fileName, ','.join(str(s) for s in scales),
                              ','.join(variants if scene == 'medium' else lightVariants), scene],
                             env=environment, capture_output=True, text=True, timeout=300)
@@ -213,7 +214,8 @@ def testRendererScenes(tmp_path):
     differences = []
     for variant in variants:
         reference = images[variant + '_s1']
-        differences += graphicsRegression.CheckImageAgainstReference('modernScenes_' + variant, reference)
+        differences += graphicsRegression.CheckImageAgainstReference('modernScenes_' + variant, reference,
+                                                                     graphicsRegression.ModernReferenceTolerance())
         for scale in [1e-3, 1e3]:
             name = variant + '_s' + format(scale, 'g')
             differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name])
@@ -229,11 +231,11 @@ def testRendererLightScenes(tmp_path):
     differences = []
     for variant in lightVariants:
         reference = images[variant + '_s1']
-        differences += graphicsRegression.CheckImageAgainstReference('modernLights_' + variant, reference)
+        differences += graphicsRegression.CheckImageAgainstReference('modernLights_' + variant, reference,
+                                                                     graphicsRegression.ModernReferenceTolerance())
         for scale in [1e-3, 1e3]:
             name = variant + '_s' + format(scale, 'g')
-            differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name],
-                                                               scaleFractionTolerance.get(variant))
+            differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name])
     assert differences == [], '\n'.join(differences)
 
 

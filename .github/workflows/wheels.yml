@@ -126,7 +126,7 @@ jobs:
           cd python/testing
           RUN=""
           if [ "$RUNNER_OS" = "Linux" ]; then RUN="xvfb-run -a -s '-screen 0 1280x1024x24'"; fi
-          eval $RUN python -m pytest -rs test_modernRendererM0.py test_modernRenderer.py test_rendererImages.py test_rendererScenes.py
+          eval $RUN python -m pytest -rs test_modernRendererM0.py test_modernRenderer.py test_rendererImages.py test_rendererScenes.py test_rendererTransparency.py
 
       - name: The images, if a test failed
         if: failure()
@@ -135,7 +135,9 @@ jobs:
           cd python/testing
           RUN=""
           if [ "$RUNNER_OS" = "Linux" ]; then RUN="xvfb-run -a -s '-screen 0 1280x1024x24'"; fi
-          eval $RUN python test_rendererImages.py "$RUNNER_TEMP/rendererImages" || true
+          for test in test_rendererImages.py test_rendererScenes.py test_rendererTransparency.py; do
+            eval $RUN python $test "$RUNNER_TEMP/rendererImages" || true
+          done
 
       - uses: actions/upload-artifact@v7
         if: failure()
