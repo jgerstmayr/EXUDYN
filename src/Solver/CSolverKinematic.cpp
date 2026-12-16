@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @brief		Implementation of CSolverKinematic
 * @details		Details:
-				- docs/dev/design/kinematicsInverseDynamics.md, section 9.2
+				- docs/dev/internals/solvers.md, section 9
 				- R(x, t) is the residual of the static solver, x = [q, y, lambda]; J = dR/dx its Jacobian
 				- velocities: J xDot = -R_t; accelerations: J xDDot = -d^2/ds^2 R(x + s xDot, t + s);
 				  multipliers: one Newton correction of R with the velocities and the inertia loads M qDDot

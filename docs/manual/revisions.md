@@ -1617,6 +1617,10 @@ depth of the view, fitted to the part of the scene's box the view sees, so that 
 bias of the map is a length at the surface, so that a model in millimeters or in kilometers is shadowed as one in
 meters; soft shadows stay sharp at a contact.
 
+**A transparent scene of large meshes draws twice as fast in the modern renderer** (#4226): the transparent
+triangles are sorted by a radix sort (the Panda performance test with 4 robots, 500k triangles: 29 instead of 13
+frames per second with `facesTransparent`).
+
 **The soft shadows of the modern renderer under low and large lights** (#4222): a light with a radius low at the
 side casts its shadow, a thin object far above the floor casts a smooth penumbra instead of holes and grain, and
 the penumbra of a large light is as wide as the raytracer's; the shadow maps of all lights share one atlas, and

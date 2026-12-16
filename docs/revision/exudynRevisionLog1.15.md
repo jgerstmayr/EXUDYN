@@ -12217,3 +12217,36 @@ tessellation itself and are the same triangles to round-off.
 - test_rendererScenes.py: testRendererLightScenes, the scene of the probe in five lights (directional hard and with
   an angle, high with radius 1, low at the side, above the spiral), at 1e-3, 1 and 1e3, references
   modernLights_*.png from the GPU; passes on WARP against them. The child script takes the scene as argument.
+
+<a id="rg28-12-1"></a>
+### RG28.12.1 - A transparent scene of large meshes: the depth sorting by a radix sort (2026-12-16, #4226, main session)
+
+- **Measured** with tmp/graphicsPerformance/frankaGraphicsPerformance.py, 4 robots, a hidden window: 60 frames/s
+  opaque, 13 with view0.scene.facesTransparent. The scene has 506k triangles (the script counts 169k: the triangles of
+  its Collada meshes are (n,3) arrays, len//3 counts a third). Timers in DrawSystem and RenderFrame: 7 ms to flatten
+  the instances into the triangles to sort, 24 ms in SortTriangles (std::sort of indices by a comparison through the
+  depths, and a new vector of the sorted vertices, 73 MB, every frame), 2 ms upload; the frame 74 ms. MSAA 1 or 4,
+  shadows on or off: the same - the CPU, not the GPU.
+- **The change**: a stable LSD radix sort of the bits of the depths (4 passes of 8 bits, a pass skipped where all keys
+  agree), the sorted vertices in a member buffer. The frame 31 ms, 29 frames/s. test_rendererImages.py and
+  test_rendererScenes.py pass on the GPU and on WARP unchanged (the sort differs from std::sort only for equal depths).
+- **Further, not done**: sort an index buffer instead of moving the vertices (about 10 ms of the 31), or order-
+  independent transparency (weighted blended: no sorting, the instances drawn on the GPU, the image slightly
+  different from the sorted blending).
+
+<a id="design-notes-2026-12-16"></a>
+### The design notes of closed work into the internals (2026-12-16, maintainer's request, agents)
+
+- RG13.18 closed: analysisMethods.md (what is open) and nonlinearDynamicsTools.md (the design of analysis.nonlinear)
+  into docs/dev/internals/analysisPackage.md sections 5 to 7; the notes removed.
+- journalBearing.md into internals/contactPrimitives.md section 6, with the advanced bearing as *Possible, not
+  planned*; kinematicsInverseDynamics.md into internals/solvers.md section 9 (the manual had the user side);
+  materials.md into internals/materials.md section 9 and solidElements.md section 9; systemExport.md (nothing of its
+  section 3 built) into internals/symbolicSystem.md section 7, #3524 remarked. The four notes removed, the links in
+  the C++ comments, internals/README.md and the open plan steps updated.
+- curveMarkers.md section 3 evaluated: the 3D curve contacts accept the markers of 2D bodies today (MarkerBeamCurve on
+  ObjectANCFCable2D and ObjectBeamGeometricallyExact2D, MarkerBodyRigid on ObjectRigidBody2D; the z rows zero).
+  Probed: a disc on a clamped beam (the force mg along y, deflection 0.993 / 0.93 of beam theory), the analytic
+  Jacobian against the numerical one to 2e-6, a rolling disc at v0/(1+I/mR^2) to 7e-6. Open: a planarity check, the
+  signed distance of a sharp disc (SphereCurve with radius 0), a wrap contact by ObjectContactCurveCircles on a curve
+  marker, an elastic stick.

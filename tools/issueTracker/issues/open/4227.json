@@ -1,0 +1,14 @@
+{
+  "number": 4227,
+  "title": "RedrawAndGetImage of a started renderer takes 250 ms per image (modern) and 110 ms (legacy) for a small scene",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "Measured with a hidden render window (special.userInterface.hiddenRenderWindow), 640x480, a checkerboard and a sphere: the raytracer gives an image in 35 ms, the modern renderer in 257 ms, the legacy OpenGL renderer in 110 ms. Two parts for the modern renderer: (1) about 97 ms from the request (RedrawAndSaveImage) until the render thread updates the graphics data: the render loop waits glfwWaitEventsTimeout(general.graphicsUpdateInterval) and is not woken by the request (glfwPostEmptyEvent, or a condition variable as in #4208); (2) 145 ms in SaveSceneToFile, the frame drawn into the offscreen image target and read back through a staging texture (D3D11 Map); to check whether the Map waits for the presents of the hidden window (Present(1,0), which Windows may throttle for a hidden window) or for the creation of resources. The polling of RedrawAndSaveImage in steps of saveImageTimeOut/500 = 60 ms is not the cause (2 ms polling measured the same). With both fixed an image should take a frame or two; the renderer image tests (test_rendererScenes.py, test_modernRenderer.py) spend most of their time in this wait.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "file": "src/Graphics/VisualizationSystemContainer.cpp",
+  "line": "94"
+}

@@ -441,7 +441,9 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   faces** are always sorted, `openGL.advanced.depthSorting` switches the legacy renderer only: a face, sphere or
   instance with an alpha below 1 (all of them with `facesTransparent`, a material by the alpha of the material) is
   collected apart and drawn after the opaque faces, the transparent instances as their triangles, all transparent
-  triangles of a system sorted by their depth in the eye frame, farthest first (`SortTriangles`); a frame without
+  triangles of a system sorted by their depth in the eye frame, farthest first (`SortTriangles`: a stable radix sort of
+  the bits of the depths, 4 passes of 8 bits, into buffers kept between frames - for the hundred thousands of
+  triangles of a transparent scene of meshes several times faster than a comparison sort); a frame without
   a transparent face sorts nothing. The **back faces** (`raytracer.advanced.backFaceColor` with an alpha > 0) and
   the **fog** (`raytracer.globalFogDensity`, `globalFogColor`) follow the raytracer: a face whose normal points
   away from the camera takes the back-face color, and the color is mixed with the fog by the distance from the

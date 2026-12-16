@@ -8,9 +8,9 @@
 *				  and Ft normal to it, positive about the axis, Fr ~ int p cos(theta), Ft ~ int p sin(theta)
 *				- the pressure of both models has the factor a sin(theta) - b cos(theta), whose sign alone changes: it is
 *				  positive on [theta1, theta1 + pi], theta1 = atan2(b, a), the region the forces of ZeroPressure
-*				  integrate in closed form (docs/dev/design/journalBearing.md, section 3.2)
-*				- the results of the asperity contact of the mixed friction (section 5), the side flow and the viscosity
-*				  of a temperature (section 7)
+*				  integrate in closed form (docs/dev/internals/contactPrimitives.md, section 6)
+*				- the results of the asperity contact of the mixed friction, the side flow and the viscosity
+*				  of a temperature
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
 * @AI-use       Implemented by Anthropic Claude Code

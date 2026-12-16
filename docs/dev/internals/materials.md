@@ -203,3 +203,21 @@ several regions, and a material number where they know the `mbs` (M11) - [femPac
 
 The numbers are those the code and the issues cite; groups independent of each other, as the materials of Abaqus,
 CalculiX and Code_Aster have them, because a card per combination of laws (LS-DYNA) combines badly.
+
+## 9. Possible, not planned
+
+Further groups and types that fit the structure of sections 2-4; none is planned.
+
+| group or type | content | user |
+|---|---|---|
+| `MaterialSolidOrthotropic` | 9 constants and the axes | solid elements |
+| `damage` | a scalar isotropic damage law | solid elements |
+| damping of beams and plates by the material | `LawDampingRayleigh` beyond the section helpers | beams, plates |
+| electrical | piezoelectric (the coupling matrix e, 3 x 6, the permittivity at constant strain), electrical conductivity | a piezoelectric solid ([solidElements.md](solidElements.md) section 9) |
+| magnetic | permeability, remanence | a field formulation (not a solid) |
+| fluid | viscosity, bulk modulus, density; a material type without a solid law | hydraulics, a fluid formulation |
+| `GetMaterial` giving the C++ structure (M9) | instead of the copy; needs setters that increment the change counter | - |
+| contact pairings | `frictionPairings` of GeneralContact defined by two materials | GeneralContact |
+
+Not materials: the data of the hydraulic actuator (`oilBulkModulus` and the others are too special) and the inertia of
+a rigid body (the inertia helpers may take a material for the density).

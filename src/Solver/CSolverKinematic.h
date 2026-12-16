@@ -2,7 +2,7 @@
 * @class		CSolverKinematic
 * @brief		The kinematic solver: the motion prescribed by the constraints with time functions
 * @details		Details:
-				- docs/dev/design/kinematicsInverseDynamics.md, section 9.2
+				- docs/dev/internals/solvers.md, section 9
 				- per time point: the positions by the Newton of the static solver, at rest; the velocities, the
 				  accelerations and the Lagrange multipliers with the inertia loads by back-substitutions with the
 				  Jacobian of the static residual, factorized at the converged state

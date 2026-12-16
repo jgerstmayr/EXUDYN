@@ -211,9 +211,20 @@ journal relative to the bearing about the axis; tilt is not considered.
   `maximumEccentricityRatio` (below 1, where the forces are singular). The force acts on the line through the journal
   center. The film in
   src/Utilities/JournalBearingFilm.h (`ExuJournalBearing::FilmForce`).
+- The pressure in the midplane, with $h = c(1 + \varepsilon\cos\theta)$, $\theta$ from the largest gap and the wedge
+  velocity $\varpi = \omega - 2\dot\gamma$ (seen from the bearing; $\omega_J + \omega_B - 2\dot\gamma_0$ with the
+  attitude rate $\dot\gamma_0$ in a fixed frame): the short bearing, parabolic over the length,
+  $p = \frac{3\mu L^2}{4c^2}\,\frac{\varpi\varepsilon\sin\theta - 2\dot\varepsilon\cos\theta}{(1+\varepsilon\cos\theta)^3}$,
+  and the long bearing (Sommerfeld; Alshaer and Lankarani 2023, eq. 12, in the angle and sign convention of the item)
+  $p = \frac{6\mu R^2}{c^2}\left(\frac{\varpi\varepsilon}{2+\varepsilon^2}\sin\theta - \dot\varepsilon\cos\theta\right)
+  \frac{2 + \varepsilon\cos\theta}{(1+\varepsilon\cos\theta)^2}$; each a sum of a squeeze and a wedge part. Their only
+  factor that changes its sign is $a\sin\theta - b\cos\theta$: short $a = \varpi\varepsilon$, $b = 2\dot\varepsilon$;
+  long $a = \varpi\varepsilon/(2+\varepsilon^2)$, $b = \dot\varepsilon$. The formulas of the paper have misprints
+  ($\varpi = \omega - -2\,d\gamma/dt$, $\xi$ for $\varepsilon$), so the integrals are re-derived, not copied.
 - `filmBoundary` (#4114): `ZeroPressure` integrates the positive pressure over $[\theta_1, \theta_1 + \pi]$,
-  $\theta_1 = \mathrm{atan2}(b, a)$ from the factor $a\sin\theta - b\cos\theta$ of the pressure (design note
-  journalBearing.md, section 3.2), in closed form by Sommerfeld's substitution
+  $\theta_1 = \mathrm{atan2}(b, a)$ - the half-Sommerfeld condition with a moving boundary, which contains the steady
+  state ($\dot\varepsilon = 0$: $[0, \pi]$) and the pure squeeze ($\varpi = 0$: the region symmetric about the line of
+  centers) - in closed form by Sommerfeld's substitution
   $\tan(\delta/2) = \sqrt{(1-\varepsilon)/(1+\varepsilon)}\tan(\theta/2)$, written continuous in $\theta$. The
   antiderivatives of the long bearing in $\cos^2$ and $\sin^2$ carry $1/\varepsilon^2$ that cancels; below
   $\varepsilon = 0.15$ a Gauss rule of 16 points integrates the smooth integrand instead (both about 1e-14 against
@@ -223,7 +234,11 @@ journal relative to the bearing about the axis; tilt is not considered.
   converging in the direction of rotation, $w = \omega - 2\dot\gamma > 0$. The wedge term of $F_r$ takes $|w|$, $F_t$
   is unchanged and changes its sign with $w$ (#3345): the steady equilibrium is the exact mirror for the other
   direction, and $F_r$ stays continuous. The exact mirror of the whole force made the squeeze term of $F_t$ jump where
-  $w$ changes its sign, which it does at the start from the center, and Newton failed.
+  $w$ changes its sign, which it does at the start from the center, and Newton failed. The fixed half is right in
+  the steady state and wrong where the squeeze dominates (the start from the center, a load step, an impact): it gives
+  a tangential force from pure squeeze, the term $4\varepsilon\dot\varepsilon/(1-\varepsilon^2)^2$ of $F_t$ of the short
+  bearing, and half the squeeze force; Alshaer and Lankarani find the same for the long bearing (equal steady states,
+  less damping in the transient).
 - The friction torque (#4115) on the journal, `ExuJournalBearing::FilmTorque`:
   $M_J = -\frac{\mu\omega R^3 L}{c}\left(I_f + \kappa\left(\frac{2\pi}{\sqrt{1-\varepsilon^2}} - I_f\right)\right)
   - \frac{e}{2}F_t$, with $I_f = \int R/h\,d\theta$ over the film $[\theta_1, \theta_1 + \pi]$ by the same
@@ -244,7 +259,13 @@ journal relative to the bearing about the axis; tilt is not considered.
   Vogel's `ExuJournalBearing::VogelViscosity` when `viscosityTemperature` has A != 0, and `GetFilm` takes it.
   `ComputeODE1RHS` is the lumped heat balance with the power of film and asperities and the side flow
   `ExuJournalBearing::SideFlow` of the short bearing (0 for the long one); the ODE1 Jacobians are numerical
-  (`GetAvailableJacobians`).
+  (`GetAvailableJacobians`). The power of the film is $-M_J\omega - \mathbf F\cdot\dot{\mathbf e}$ (the film stores
+  no energy; $-M_J\omega$ alone goes negative in a squeeze transient). The side flow, the axial flow
+  $h^3/(12\mu)\,|\partial p/\partial z|$ at both ends integrated over the film, is
+  $Q_s = R c L\sqrt{(\varpi\varepsilon)^2 + (2\dot\varepsilon)^2}$ with `ZeroPressure` and $R c L|\varpi|\varepsilon$
+  with `FixedPiFilm` - in the steady state the mass balance of the Couette flow and the limit $B/D \to 0$ of the side
+  flow of DIN 31652 (not checked against the standard). A temperature not above the Vogel constant $C$ is refused, at
+  Assemble for the parameter, at the evaluation for the node: it is a wrong unit rather than a state of an oil.
 - `OutputVariableType.Info` (#4115) holds the values special to an item; the names of its components are given in the
   definition (`ItemOutputVariable(..., components=[(name, description)])`), from which the generator writes
   `GetOutputVariableComponentNames` of the C object and `outputVariableComponentNames` of `exudyn.types`; a scope takes
@@ -261,6 +282,28 @@ journal relative to the bearing about the axis; tilt is not considered.
   force and the torque on the journal; the bearing gets the negative force and torque with the moment of the offset.
 - Measured: the film force at the closed-form equilibrium of the short bearing is $m g$ to 1e-12; a rigid rotor whirls
   at eccentricity ratios below about 0.8 (oil whip), so the tests run at 0.86 (short) and 0.93 (long).
+
+**Possible, not planned: an advanced bearing.** `ObjectJournalBearing` stays closed-form and fast; as for the hydraulic
+actuator, a second item (working name `ObjectJournalBearingReynolds`) could solve the Reynolds equation of a finite
+length on a grid (e.g. 36 x 8 cells, warm started per evaluation, the Jacobian numerical; some 10-100 µs per
+evaluation, to be measured), with
+- the film thickness with misalignment, $h(\theta, z) = c + \mathbf e(z)\cdot\mathbf u_r(\theta)$, so that the film
+  gives a moment, and the relative motion of 4 (or 5) degrees of freedom;
+- cavitation by the Swift-Stieber (Reynolds) conditions, a projected Gauss-Seidel or an LCP of the grid (Giacopini et
+  al. 2010) without extra states first, the mass-conserving JFO model (Elrod-Adams, an ODE1 state per cell) if needed;
+- the oil supply by a groove or a hole of a supply pressure, which also gives the side flow of any length (the long
+  bearing has none now);
+- mixed lubrication by Greenwood-Tripp asperity contact and the flow factors of Patir and Cheng;
+- the effective temperature as now, later a temperature field (THD) and the thermal expansion of journal and shell.
+
+A prototype goes first in Python through `forceUserFunction`, which gets the full relative motion and the axes and
+returns the moment of a misalignment. Cheaper finite-length closed forms for the simple bearing exist (the combination
+of short and long bearing of Reason and Narang 1982; Vignolo, Barilá and Quinzani 2011), but are not taken before the
+grid solution gives the reference. Further: the 8 rotordynamic stiffness and damping coefficients of the film at an
+operating point by the linearization of the force, for Campbell diagrams and the stability of rotors on journal
+bearings (a Python function); a convenience of Vogel's constants from the ISO VG class and the viscosity index (needs
+the tables of ASTM D2270); the steady locus of the short bearing, $\tan\beta = \pi\sqrt{1-\varepsilon^2}/(4\varepsilon)$,
+on the item page.
 
 ## 7. Checks, Create functions, drawing
 

@@ -9,5 +9,6 @@
   "description": "SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from #3520, which covers the composed form on the CPU.",
   "dateRaised": "2026-11-15",
   "deadline": "2027-05-14",
-  "file": "docs/dev/design/systemExport.md"
+  "file": "docs/dev/design/systemExport.md",
+  "workingRemarks": "2026-12-16: the design note docs/dev/design/systemExport.md is removed; its section 3 (the per-kind form and the open parts of the export) is now in docs/dev/internals/symbolicSystem.md, section 7, end."
 }

@@ -1,0 +1,13 @@
+{
+  "number": 4228,
+  "title": "Renderer image tests: images of large aspect ratios (1:20 and 20:1) and a spiral of more windings and a larger pitch",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-16: the image tests have no image of a large aspect ratio, which can give problems in certain views (the projection, the fitted shadow maps, the cascades, the image target); a test of 1:20 at least, in both directions. The spiral of testRendererLightScenes gets more windings and a larger pitch, so that its shadow shows the effects from close to far. References re-recorded and looked at; test_rendererScenes.py also into the renderer job of the wheels workflow (asked before).",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "file": "python/testing/test_rendererScenes.py"
+}

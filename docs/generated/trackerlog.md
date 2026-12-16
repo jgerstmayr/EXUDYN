@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.450.dev1
+- Exudyn version = 1.14.451.dev1
 - last change = 2026-12-16
-- Number of issues = 4224
-- Number of resolved issues = 4203 (450 in current version)
+- Number of issues = 4229
+- Number of resolved issues = 4204 (451 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `TESTING` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Renderer image tests: images of large aspect ratios (1:20 and 20:1) and a spiral of more windings and a larger pitch (#4228)
+  - description: Maintainer 2026-12-16: the image tests have no image of a large aspect ratio, which can give problems in certain views (the projection, the fitted shadow maps, the cascades, the image target); a test of 1:20 at least, in both directions. The spiral of testRendererLightScenes gets more windings and a larger pitch, so that its shadow shows the effects from close to far. References re-recorded and looked at; test\_rendererScenes.py also into the renderer job of the wheels workflow (asked before).
+  - date raised: 2026-12-16
+- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` RedrawAndGetImage of a started renderer takes 250 ms per image (modern) and 110 ms (legacy) for a small scene (#4227)
+  - description: Measured with a hidden render window (special.userInterface.hiddenRenderWindow), 640x480, a checkerboard and a sphere: the raytracer gives an image in 35 ms, the modern renderer in 257 ms, the legacy OpenGL renderer in 110 ms. Two parts for the modern renderer: (1) about 97 ms from the request (RedrawAndSaveImage) until the render thread updates the graphics data: the render loop waits glfwWaitEventsTimeout(general.graphicsUpdateInterval) and is not woken by the request (glfwPostEmptyEvent, or a condition variable as in \#4208); (2) 145 ms in SaveSceneToFile, the frame drawn into the offscreen image target and read back through a staging texture (D3D11 Map); to check whether the Map waits for the presents of the hidden window (Present(1,0), which Windows may throttle for a hidden window) or for the creation of resources. The polling of RedrawAndSaveImage in steps of saveImageTimeOut/500 = 60 ms is not the cause (2 ms polling measured the same). With both fixed an image should take a frame or two; the renderer image tests (test\_rendererScenes.py, test\_modernRenderer.py) spend most of their time in this wait.
+  - date raised: 2026-12-16
+- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: the grid traversal of a camera ray starts at the near plane, the cells before it are skipped (#4225)
+  - description: A user request: a camera mounted on a robot hand sits right next to the dense STL meshes of the hand and gripper. With the near plane at 5 cm (camera.nearFarPlaneOffset = \[0.05, 30, 1\]) these meshes are not in the image, but they take most of the render time: each camera ray starts TraverseGrid at the camera, and the hits before the near plane are rejected only after the triangle test (IntersectRayWithItem, minDistanceZ), so every pixel tests many triangles for nothing. Start the traversal of a camera ray at the near plane (at the ray parameter where its depth reaches minDistanceZ) and skip the cells before it. The image must not change: the same hits, a test comparing the images with and without the skip, and a performance model of a camera close to a dense mesh.
+  - date raised: 2026-12-16
 - `EXTENSION` `raised by: Claude-JG` Modern renderer: the image tests on CI with WARP (#4211)
   - description: The image tests of the renderer (python/testing/test\_rendererImages.py, test\_modernRenderer.py, test\_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.
   - **remarks:** Prepared 2026-12-15: test\_rendererImages.py reads EXUDYN\_TEST\_SOFTWARE\_DEVICE=1 (the modern renderer on WARP) and EXUDYN\_TEST\_RENDERERS (e.g. modern only on Windows, whose runner has the OpenGL 1.1 of GDI). Locally the WARP images of the modern renderer pass against the references of the GPU (largest difference 8 of 255 in the shadow image, 0 pixels above 8). The job of the workflow drafted in tmp/rg279/ci/rendererImagesJob.yml (Windows WARP, Linux Xvfb and llvmpipe, Python 3.13, images uploaded on failure); the workflow edit and the first run on GitHub are the maintainer's.
@@ -12644,6 +12653,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-11-21
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
+  - **remarks:** 2026-12-16: the design note docs/dev/design/systemExport.md is removed; its section 3 (the per-kind form and the open parts of the export) is now in docs/dev/internals/symbolicSystem.md, section 7, end.
   - date raised: 2026-11-15
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` Solve the systems of one SystemContainer in parallel (#3433)
   - description: A model of independent parts can be split by the user into several MainSystems of one SystemContainer; they are solved one after the other today. Solving them in parallel, each on its own thread with its own solver, needs the shared resources of the SystemContainer (renderer, visualization data, Python user functions and the GIL, output files, the TaskManager) to be sorted out first; a study of what is shared, then a design.
@@ -12684,3 +12694,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Raytracer: the shadows of a directional light are cut off, parts of a shadow far from its caster are missing (#4224)
+  - description: The shadow ray of a directional light (light position w = 0) is limited to lightDistance0 = \|lightDir0 - hitPoint\|, the distance from the hit point to the unit direction vector taken as a point in the camera frame. This length has no meaning for a directional light; a blocker farther from the hit point along the light is not found. In the spiral scene of test\_rendererScenes.py (testRendererLightScenes, directionalHard) the raytracer draws only an arc of the ring the spiral casts on the floor, the modern renderer the full ring. Fix: no limit (or the size of the scene) for the shadow ray of a directional light, the attenuation unchanged.
+  - date raised: 2026-12-16

@@ -262,8 +262,9 @@ private:
 	const PipelineSet* pipelines = nullptr;				//!< framePipelines, idPipelines in the ID pass or shadowPipelines in a shadow pass
 	bool idPass = false;
 	bool shadowPass = false;							//!< the depth of the faces from a light: no lines, edges or texts
-	std::vector<float> depthScratch;					//!< the depths of the triangles of the frame for the depth sorting
-	std::vector<Index> orderScratch;
+	std::vector<uint32_t> depthScratch;				//!< the keys of the depths of the transparent triangles for the depth sorting, twice for the passes
+	std::vector<uint32_t> orderScratch;				//!< their order, twice
+	std::vector<MeshVertex> sortedScratch;			//!< the transparent triangles in their sorted order
 	bool highlight = false;								//!< an item is highlighted: its color and the color of the others, for faces and for lines and texts
 	Index highlightID = 0;
 	Float4 highlightColor, otherColor, highlightColor2, otherColor2;

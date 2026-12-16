@@ -15,10 +15,9 @@ what it builds on, its function interface, and a triage. What is built is descri
 - [internals/reducedStiffening.md](../internals/reducedStiffening.md): the stiffening of reduced bodies (tier 3);
 - [internals/reducedNonlinear.md](../internals/reducedNonlinear.md): the geometrically nonlinear reduced body (tier 4).
 
-The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, continuation) is a separate note,
-[nonlinearDynamicsTools.md](nonlinearDynamicsTools.md). The modal tools on matrices (MAC, effective masses, modal
-damping, mode tracking) and the rotordynamics of any model are in `exudyn.analysis`
-([internals/analysisPackage.md](../internals/analysisPackage.md)).
+The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, continuation), the modal tools on
+matrices (MAC, effective masses, modal damping, mode tracking) and the rotordynamics of any model are in
+`exudyn.analysis` ([internals/analysisPackage.md](../internals/analysisPackage.md)).
 
 **Tiers 1 and 2 are built** (RG15.3.3 and RG15.7, closed 2026-12-13): the functions live in the class `FEMmodel`;
 `FEMinterface` is its deprecated subclass with the old names and arguments, removed in 2031. Sections 2 and 3 say

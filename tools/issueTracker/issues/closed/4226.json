@@ -1,0 +1,17 @@
+{
+  "number": 4226,
+  "title": "Modern renderer: a transparent scene of large meshes draws slowly, the depth sorting of the triangles takes most of the frame",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "Maintainer: the Panda performance test (tmp/graphicsPerformance/frankaGraphicsPerformance.py) gets extremely slow with transparency. Measured with 4 robots (506k triangles): 60 frames/s opaque, 13 with view0.scene.facesTransparent; per frame 7 ms to flatten the instances into the triangles to sort, 24 ms for std::sort of the triangles by depth through an index comparison and a new vector of the sorted vertices every frame (allocated and filled, 73 MB). MSAA and shadows make no difference. Fix: a stable radix sort of the bits of the depths (4 passes of 8 bits) and the sorted vertices in a buffer kept between frames: 31 ms per frame, 29 frames/s. Further, not done: an index buffer sorted instead of the vertices, or order-independent transparency (no sorting, the instances drawn on the GPU, the image slightly different).",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "dateResolved": "2026-12-16 09:26",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/ModernBackend.cpp",
+  "releaseNotes": "The modern renderer draws a transparent scene of large meshes about twice as fast: the transparent triangles are sorted by a radix sort (29 instead of 13 frames per second for 500k triangles).",
+  "resolvedInVersion": "1.14.451"
+}

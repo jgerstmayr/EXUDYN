@@ -5,14 +5,14 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | document | contents |
 |---|---|
 | [symbolic.md](symbolic.md) | exudyn.symbolic inside: the recording, symbolic user functions, the flat program, the copies for the threads, Optimize, the export, exudyn.symbolics.kinematics |
-| [symbolicSystem.md](symbolicSystem.md) | the symbolic system inside: the representation, what is assembled, the composed system, the Jacobians, the interface of the solvers, the solvers, the export (ExportSystem, CompileExport, CompiledSystem) |
+| [symbolicSystem.md](symbolicSystem.md) | the symbolic system inside: the representation, what is assembled, the composed system, the Jacobians, the interface of the solvers, the solvers, the export (ExportSystem, CompileExport, CompiledSystem) and what is open of it |
 | [userFunctions.md](userFunctions.md) | the C++/Python boundary of the user functions: the stored function, the path of a call, the threads, the cost |
 | [userItems.md](userItems.md) | what each kind of item gives the solver, how the user items are built, the rules for built-in items as recorded user items |
 | [systemUtilities.md](systemUtilities.md) | exudyn.systemUtilities: SystemQuantity, the energy, the constraint drift, the system graph |
 | [symmetricBasis.md](symmetricBasis.md) | the frame of two slope vectors, its rotation Jacobian and the variants measured |
 | [systemJacobians.md](systemJacobians.md) | the system Jacobians: the local Jacobians of the items, the connector interface, the parallel assembly, the checks, the arrays of the connector interface (FlatArray) |
-| [solvers.md](solvers.md) | the C++ solvers: the files, the classes, the step loop, the step size control, the output, the solution in memory (SolutionStorage), the Python layer, the implicit Runge-Kutta solvers, the Python solvers on the symbolic system |
-| [contactPrimitives.md](contactPrimitives.md) | the contacts between primitive shapes: GJK and EPA, the contact points of each pair, the force, the data node, the journal bearing |
+| [solvers.md](solvers.md) | the C++ solvers: the files, the classes, the step loop, the step size control, the output, the solution in memory (SolutionStorage), the Python layer, the implicit Runge-Kutta solvers, the Python solvers on the symbolic system, the kinematic solver (velocities, accelerations, transmission ratios, actuator loads, marker accelerations) |
+| [contactPrimitives.md](contactPrimitives.md) | the contacts between primitive shapes: GJK and EPA, the contact points of each pair, the force, the data node, the journal bearing (with the advanced bearing, not planned) |
 | [robotics.md](robotics.md) | exudyn.robotics inside: the files, Robot and its two models, the control, the kinematic chain in C++ and Python, the inverse kinematics, the trajectories, the URDF import and the inertias, the models and their data |
 | [ros2.md](ros2.md) | the ROS 2 interface exudyn.robotics.rosInterface: the decisions, the node and the commanded robots, the three levels of tests (the emulation of rclpy, the message definitions of rosbags, ROS 2 by RoboStack with the manual test of the examples) |
 | [robotPlanning.md](robotPlanning.md) | path planning and navigation of robots: the collision shapes and the check in C++, RRT-Connect, the trajectory along a path, the occupancy grid |

@@ -1,0 +1,14 @@
+{
+  "number": 4224,
+  "title": "Raytracer: the shadows of a directional light are cut off, parts of a shadow far from its caster are missing",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "The shadow ray of a directional light (light position w = 0) is limited to lightDistance0 = |lightDir0 - hitPoint|, the distance from the hit point to the unit direction vector taken as a point in the camera frame. This length has no meaning for a directional light; a blocker farther from the hit point along the light is not found. In the spiral scene of test_rendererScenes.py (testRendererLightScenes, directionalHard) the raytracer draws only an arc of the ring the spiral casts on the floor, the modern renderer the full ring. Fix: no limit (or the size of the scene) for the shadow ray of a directional light, the attenuation unchanged.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "file": "src/Graphics/Raytracing.cpp",
+  "line": "675"
+}

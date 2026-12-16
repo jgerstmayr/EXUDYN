@@ -268,6 +268,20 @@ then be empty.
 - **Checks** at `Assemble`: the node type and size, an active `thermalCapacity` and a density, `heatSource`,
   `convectionFaces` and their coefficients only with the node. `CreateSolidElementsFromFEM` refuses a mesh with the
   heat equation: a single element takes no temperature node.
+- **Not built**:
+  - the thermoelastic heating $-T \beta_T\, \mathrm{tr}(\dot \Em)$ and the plastic dissipation as sources: they make the
+    heat equation depend on the velocities and the history, with the Jacobian blocks ODE1-ODE2 and ODE1-ODE2_t;
+  - a temperature node of the single elements `ObjectSolidTetrahedron` and `ObjectSolidElement`, and one temperature
+    node shared by several `ObjectSolidFEM` on common nodes: each object has its own node, so separate objects conduct
+    no heat across their interface (a mesh of several materials in one object of `CreateSolidFEM` conducts across them);
+  - radiation on faces (nonlinear in $T$), a prescribed surface temperature (a constraint on ODE1 coordinates) and a
+    heat flux load;
+  - a consistent capacity matrix, which needs a mass matrix of ODE1 coordinates in the system;
+  - the cost of the forces evaluated again for `AppendJacobianODE2_ODE1`, and the serial ODE1 right-hand side;
+  - the thermal and the mechanical time scales differ by orders of magnitude: coupled systems with a large step of a
+    thermal subsystem are the alternative to the one monolithic system;
+  - the same route serves a piezoelectric solid (the electric potential as nodal unknowns, the coupling from the
+    material); a field in space around moving bodies is a formulation of its own.
 
 ## 10. The element types beyond the tetrahedra and meshes of several types
 

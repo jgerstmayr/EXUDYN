@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 447 | 1.14.450 |
+| 1.14 | Parker | 448 | 1.14.451 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.451** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: a transparent scene of large meshes draws slowly, the depth sorting of the triangles takes most of the frame (#4226)
+  - description: Maintainer: the Panda performance test (tmp/graphicsPerformance/frankaGraphicsPerformance.py) gets extremely slow with transparency. Measured with 4 robots (506k triangles): 60 frames/s opaque, 13 with view0.scene.facesTransparent; per frame 7 ms to flatten the instances into the triangles to sort, 24 ms for std::sort of the triangles by depth through an index comparison and a new vector of the sorted vertices every frame (allocated and filled, 73 MB). MSAA and shadows make no difference. Fix: a stable radix sort of the bits of the depths (4 passes of 8 bits) and the sorted vertices in a buffer kept between frames: 31 ms per frame, 29 frames/s. Further, not done: an index buffer sorted instead of the vertices, or order-independent transparency (no sorting, the instances drawn on the GPU, the image slightly different).
+  - **notes:** The modern renderer draws a transparent scene of large meshes about twice as fast: the transparent triangles are sorted by a radix sort (29 instead of 13 frames per second for 500k triangles).
+  - date resolved: **2026-12-16 09:26**, date raised: 2026-12-16
 - **1.14.450** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` the renderer test has no scene for soft shadows of distant thin blockers and of low lights (#4223)
   - description: test\_rendererScenes.py draws one soft shadow, of a positional light close to the scene: a scene with a thin spiral above the floor, lit by a directional light (hard and with an angle), a high positional light with a large radius, a low light at the side and a light just above the spiral, at the scales 1e-3, 1 and 1e3 against the scale 1 and references, finds the faults of the soft shadows.
   - **notes:** A renderer test of the soft shadows of a spiral above the floor in five lights, at three scales.
