@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.470.dev1
+- Exudyn version = 1.14.471.dev1
 - last change = 2026-12-16
 - Number of issues = 4244
-- Number of resolved issues = 4223 (470 in current version)
+- Number of resolved issues = 4224 (471 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,10 +12613,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` `LOW EFF` `raised by: Claude-JG` Renderer image test of scenes with a large aspect ratio, e.g. a long thin scene, at several sizes (#4235)
   - description: Maintainer 2026-12-16: scenes whose extent is much larger in one direction than in the others (a long rail or beam with small objects on it, 100:1 and more) caused problems in the old renderer, depending on the size of the scene: the near and far planes, the depth resolution, the shadow map and the zoom to the scene's bounding box. test\_rendererScenes.py gets such scenes, long along x and along z, at the three scales, with the view of the whole scene and a close-up of one end, in the modern renderer (with shadows) and in the legacy renderer; the references looked at. The images of large aspect ratio (800x40, 40x800) stay as tests of the projection.
   - date raised: 2026-12-16
-- `EXTENSION` `raised by: Claude-JG` Modern renderer: the image tests on CI with WARP (#4211)
-  - description: The image tests of the renderer (python/testing/test\_rendererImages.py, test\_modernRenderer.py, test\_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.
-  - **remarks:** Prepared 2026-12-15: test\_rendererImages.py reads EXUDYN\_TEST\_SOFTWARE\_DEVICE=1 (the modern renderer on WARP) and EXUDYN\_TEST\_RENDERERS (e.g. modern only on Windows, whose runner has the OpenGL 1.1 of GDI). Locally the WARP images of the modern renderer pass against the references of the GPU (largest difference 8 of 255 in the shadow image, 0 pixels above 8). The job of the workflow drafted in tmp/rg279/ci/rendererImagesJob.yml (Windows WARP, Linux Xvfb and llvmpipe, Python 3.13, images uploaded on failure); the workflow edit and the first run on GitHub are the maintainer's.
-  - date raised: 2026-12-15
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M10: the legacy renderer removed, cleanup review (#4197)
   - description: The legacy OpenGL 1.x code and EXUDYN\_MODERN\_RENDERER removed at the time decided in RG28.8, exudyn.special.renderer.useModern deprecated, the cleanup review of the group. docs/dev/design/modernRenderer.md sections 2, 7. Plan step revision1.15 step RG28.11.
   - date raised: 2026-12-14

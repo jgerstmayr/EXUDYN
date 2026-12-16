@@ -510,5 +510,6 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   sort on the graphics card against the sort on the CPU; `test_rendererImages.py` compares the
   images of each renderer with its own references (`graphicsReferences/openGL_*.png`, `modern_*.png`);
   `python/PerformanceModels/perfGraphicsRigidBodies.py` measures the frame of 1000 bodies with both;
-  `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes. The image tests do not run on CI: the
-  workflow has no renderer tests yet (#4211).
+  `exudyn.special.renderer.numberOfModernMeshes` counts the GPU meshes. On CI, the job `renderer_images` of
+  `.github/workflows/wheels.yml` runs the image tests on the built wheel: Windows the modern renderer on WARP (the
+  runner has no OpenGL driver), Linux both renderers on Mesa llvmpipe under Xvfb, without multisampling.

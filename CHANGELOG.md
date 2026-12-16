@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 466 | 1.14.470 |
+| 1.14 | Parker | 467 | 1.14.471 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.471** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the image tests on CI with WARP (#4211)
+  - description: The image tests of the renderer (python/testing/test\_rendererImages.py, test\_modernRenderer.py, test\_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.
+  - **notes:** The job renderer\_images of the GitHub wheels workflow runs the renderer image tests on the built wheel: Windows the modern renderer on WARP, Linux both renderers on Mesa llvmpipe under Xvfb.
+  - date resolved: **2026-12-16 22:45**, date raised: 2026-12-15
 - **1.14.470** <span class="textred">`BUG`</span> `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` OpenGL 1.x renderer: the self-shadow of the shadow volumes depends on the size of the scene (#4242)
   - description: Found by the scene of a large aspect ratio of \#4235: in the OpenGL 1.x renderer the close-up of the end of a rail lying along x at the scale 1e3 lacks the self-shadow on the front face of the rail and along the edges of a box that the scales 1e-3 and 1 show, 2.3 % of the pixels differ; openGL.shadowPolygonOffset is an absolute offset, which a scaled scene does not scale. Also its directional light is a point light at a multiple of maxSceneSize, so its shadows are longer than those of the raytracer and the modern renderer, which agree. The OpenGL 1.x renderer is the fallback; the test of \#4235 compares its scales with a tolerance of 3 %.
   - **notes:** openGL.advanced.shadowPolygonOffset is an offset of 10 times its value in units of the depth resolution, no longer multiplied by maxSceneSize, so a scaled scene draws the same shadows (the long scenes at 1e-3 and 1e3 equal to the pixel the scale 1); a directional light extrudes its shadow volumes along its direction instead of from a point at 200 maxSceneSize.

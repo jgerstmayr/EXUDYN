@@ -12382,6 +12382,19 @@ tessellation itself and are the same triangles to round-off.
   others at most 0.06%; the 2% of lowSideSoft removed. The references at scale 1 still pass (no change below a
   scene size of 100 unless zoomed in to 2e-3 of the scene).
 
+<a id="rg28-9-2-run5"></a>
+### RG28.9.2 - The fifth CI run passes; step and RG28.9 closed (2026-12-16, #4211, main session)
+
+- Wheels run 49845975908 of release/renderer-ci at 064b021b6 (with #4236 and #4238), 19 min: the 20 wheels
+  (cp311-cp315 on windows-2025, ubuntu-24.04, ubuntu-24.04-arm, macos-15), mergeArtifacts and both renderer jobs pass.
+- renderer images on ubuntu-24.04: 9 passed, 1 skipped (test_modernRendererM0.py, the build has the modern renderer);
+  testModernRendererImages compares the two renderers there.
+- renderer images on windows-2025: 7 passed, 2 skipped - the M0 test, and testModernRendererImages, whose legacy
+  images need an OpenGL window ("WGL: The driver does not appear to support OpenGL"); the modern renderer is tested on
+  WARP, the legacy one on Linux only.
+- The commits after 064b021b6 (#4240-#4243: new references of the modern scenes, the long scenes) were not in the
+  run; the next run of the pushed branch checks them against llvmpipe.
+
 <a id="rg28-9-2-xrandr"></a>
 ### RG28.9.2 - The Linux build without the Xrandr headers; the macOS fast module (2026-12-16, #4238, #4237, main session)
 
