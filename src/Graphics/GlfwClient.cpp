@@ -479,6 +479,7 @@ bool RendererService::StartRenderer(Index verbose, bool hidden, bool useModern, 
 
 	globalPyRuntimeErrorFlag = false; //if previous renderer crashed, this allows to relase this error even if the old renderer is still running
 
+	if (!rendererActive) { ShutdownWindowless(); } //the render thread sets up the device of the modern renderer anew
 	if (rendererActive)//check that renderer is not already running and that link to SystemContainer exists
 	{
 		PyWarning("renderer.alreadyActive", "OpenGL renderer already active");
@@ -1374,6 +1375,54 @@ void RendererService::Render(GLFWwindow* window)
 
 }
 
+bool RendererService::DrawImageWithoutWindow(Index viewID, bool useSoftwareDevice, STDstring& error)
+{
+#ifdef EXUDYN_MODERN_RENDERER
+	if (rendererActive || modernBackend == nullptr || basicVisualizationSystemContainer == nullptr)
+	{
+		error = "the renderer runs or is not linked to a SystemContainer";
+		return false;
+	}
+	if (!ModernPlatform::WindowsWithoutAPI())
+	{
+		error = STDstring("the modern renderer with ") + ModernPlatform::BackendName() + " needs the context of a window: "
+			"call SC.renderer.Start() with exudyn.special.userInterface.hiddenRenderWindow = True";
+		return false;
+	}
+	SnapshotSettings(); //the settings as Python set them now, as a pass of the render loop reads them (#4184)
+	const Index samples = (Index)visSettings->openGL.multiSampling;
+	if (windowlessModern && (windowlessSoftware != useSoftwareDevice || windowlessSamples != samples)) { ShutdownWindowless(); }
+	if (!windowlessModern)
+	{
+		STDstring info;
+		if (!ModernPlatform::Initialize(nullptr, useSoftwareDevice, (int)samples, info, error)) { return false; }
+		glBackend.InitializeWithoutContext(); //the bitmap font of the texts
+		windowlessModern = true; //before Initialize: the backend draws through RealtimeBackend
+		windowlessSoftware = useSoftwareDevice;
+		windowlessSamples = samples;
+		modernBackend->Initialize(viewID);
+		if (verboseRenderer) { PrintDelayed(STDstring("modern renderer without a window (") + ModernPlatform::BackendName() + "): " + info); }
+	}
+	const Index2& size = GetSettingsView(viewID, *visSettings).window.renderWindowSize;
+	SetRenderStateScreenSize(viewID, (int)EXUstd::Maximum(size[0], (Index)1), (int)EXUstd::Maximum(size[1], (Index)1));
+	SaveSceneToFile(viewID, "");
+	return true;
+#else
+	error = "this build has no modern renderer";
+	return false;
+#endif
+}
+
+void RendererService::ShutdownWindowless()
+{
+#ifdef EXUDYN_MODERN_RENDERER
+	if (!windowlessModern) { return; }
+	modernBackend->Shutdown();
+	ModernPlatform::Shutdown();
+	windowlessModern = false;
+#endif
+}
+
 void RendererService::SetRenderStateScreenSize(Index viewID, int screenWidth, int screenHeight)
 {
 	RenderState* state = renderViews.State(viewID);
@@ -1475,7 +1524,7 @@ void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 {
 	RenderState* state = renderViews.State(viewID);
 
-	MakeContextCurrent(renderViews.IsValidWindow(viewID) ? viewID : mainViewID); //a view without a window: the context of the main window
+	if (!windowlessModern) { MakeContextCurrent(renderViews.IsValidWindow(viewID) ? viewID : mainViewID); } //a view without a window: the context of the main window
 
 #ifdef GlfwRendererUsePNG
 	const bool pngAvailable = true;
@@ -1496,7 +1545,7 @@ void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 	//image fills the window (the window may have no GL context to read); else the window is read
 	ResizableArray<uint8_t> pixelBuffer;
 	bool offscreen = false;
-	if (modernRendererActive)
+	if (modernRendererActive || windowlessModern)
 	{
 		const bool raytraced = GetSettingsView(viewID, *visSettings).camera.useRaytracer;
 		const Index2& size = visSettings->exportImages.imageSize;

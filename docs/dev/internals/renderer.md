@@ -198,7 +198,11 @@ OpenGL backend for a raytraced view), saves the image and swaps the buffers. The
 realtime backend (`SelectItem`: the selection buffer of the OpenGL renderer, the ID target of the modern one), for
 every view, also a raytraced one (the geometry is the same); the read-back of a frame for `SaveImage` and
 `RedrawAndGetImage` (`SaveSceneToFile`) takes the offscreen image of the modern renderer where it draws the view,
-else the back buffer after the overlays.
+else the back buffer after the overlays. Without `Start()`, on a backend whose windows need no API of their own
+(Direct3D 11, Metal), `RedrawAndGetImage` sets up the device and the modern backend in the calling thread
+(`DrawImageWithoutWindow`, `windowlessModern`): the settings snapshot taken, the graphics data built as for the
+raytracer, `SaveSceneToFile` with the offscreen image and no window; the device stays until `Start()`
+(`ShutdownWindowless`, as the render thread sets it up anew) or until `useSoftwareDevice` or the multisampling change.
 
 **`LegacyGLBackend`** reads the views, the settings, the container and the selection of the service by reference
 members. Its drawing of the instances:
@@ -501,6 +505,7 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   fraction of differing pixels, checks the cut of the clipping plane and the size of an offscreen image and its
   PNG, the sorting without `depthSorting`, a transparent body, the back-face color, the fog and three materials
   (one appended to the list) against the image of the raytracer, and on D3D11 draws the scene once more on WARP (`useSoftwareDevice`);
+  `test_rendererScenes.py` also compares `RedrawAndGetImage()` without `Start()` with the image of a started hidden window;
   `test_rendererTransparency.py` checks the blending of overlapping transparent quads created in both orders and the
   sort on the graphics card against the sort on the CPU; `test_rendererImages.py` compares the
   images of each renderer with its own references (`graphicsReferences/openGL_*.png`, `modern_*.png`);

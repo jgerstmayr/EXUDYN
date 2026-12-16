@@ -20,6 +20,8 @@
 #           The images come from a process of its own, as in test_rendererImages.py, which also has the switches
 #           EXUDYN_TEST_SOFTWARE_DEVICE and EXUDYN_TEST_RENDERERS (here: skipped unless 'modern' is selected).
 #           The test model robotCamerasTest.py runs with the modern renderer: two cameras from a view without a window.
+#           RedrawAndGetImage() without Start(): drawn without a window in the calling thread (Direct3D 11, Metal), the
+#           same image as with a started hidden window; with OpenGL an error.
 #           New references: EXUDYN_RECORD_GRAPHICS_REFERENCES=1.
 #
 # Usage:    pytest python/testing/test_rendererScenes.py
@@ -250,6 +252,78 @@ def testModernRendererViewsWithoutWindow(tmp_path):
     if result.returncode != 0 and 'glfw' in output.lower():
         pytest.skip('no context could be created:\n' + output[-2000:])
     assert result.returncode == 0 and 'robotCamerasTest: failed checks: 0' in output, output
+
+
+#the script of the image without Start(): the same scene drawn without a window, then with a hidden window started;
+#argv[1] is the file of the images (numpy .npz)
+scriptWithoutStart = r'''
+import os
+import sys
+import time
+import numpy as np
+import exudyn as exu
+import exudyn.graphics as graphics
+
+exu.special.renderer.useModern = True
+exu.special.renderer.useSoftwareDevice = os.environ.get('EXUDYN_TEST_SOFTWARE_DEVICE', '0') == '1'
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.5], size=4),
+                                   graphics.Brick(centerPoint=[0.5, 0, 0], size=[1, 0.6, 0.4], color=graphics.color.steelblue, addEdges=True),
+                                   graphics.Sphere(point=[-0.6, 0.2, 0], radius=0.4, color=[1, 0.2, 0.2, 0.6], nTiles=32)])
+mbs.CreateMassPoint(referencePosition=[0, -0.8, 0.3], physicsMass=1, gravity=[0, 0, -9.81],
+                    graphicsDataList=[graphics.Sphere(radius=0.15, color=graphics.color.orange, nTiles=16)])
+mbs.Assemble()
+vs = SC.visualizationSettings
+vs.view0.window.renderWindowSize = [320, 240]
+vs.general.drawCoordinateSystem = False
+vs.general.showComputationInfo = False
+vs.general.renderWindowString = 'without Start'
+vs.openGL.light0position = [2, 2, 8, 0]
+vs.openGL.shadow = 0.3
+images = {}
+try:
+    t0 = time.perf_counter()
+    images['withoutStart'] = SC.renderer.RedrawAndGetImage()
+    t1 = time.perf_counter()
+    images['withoutStartSecond'] = SC.renderer.RedrawAndGetImage()
+    t2 = time.perf_counter()
+    print('first image {:.0f} ms, second {:.1f} ms'.format(1000 * (t1 - t0), 1000 * (t2 - t1)))
+except RuntimeError as error:
+    images['error'] = np.array(str(error))
+exu.special.userInterface.hiddenRenderWindow = True
+SC.renderer.Start()
+images['started'] = SC.renderer.RedrawAndGetImage()
+SC.renderer.Stop()
+images['backend'] = np.array(exu.special.renderer.modernBackend)
+np.savez(sys.argv[1], **images)
+print('IMAGES_WRITTEN')
+'''
+
+
+@pytest.mark.skipif(NoDisplay(), reason='no display for an OpenGL context')
+@pytest.mark.skipif('modern' not in Renderers(), reason='no modern renderer in this build, or not selected')
+def testModernRendererImageWithoutStart(tmp_path):
+    """RedrawAndGetImage() without Start(): with Direct3D 11 and Metal the modern renderer draws it in the calling
+    thread without a window, the same image as with a started hidden window; with OpenGL a clear error"""
+    fileName = str(tmp_path / 'images.npz')
+    environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1', EXUDYN_OUTPUTDIRECTORY=str(tmp_path))
+    environment.pop('PYTHONPATH', None)
+    result = subprocess.run([sys.executable, '-c', scriptWithoutStart, fileName], env=environment, capture_output=True,
+                            text=True, timeout=300)
+    output = result.stdout + result.stderr
+    if 'NO_OPENGL_CONTEXT' in output or (result.returncode != 0 and 'glfw' in output.lower()):
+        pytest.skip('no context could be created:\n' + output[-2000:])
+    assert result.returncode == 0 and 'IMAGES_WRITTEN' in output, output
+    with np.load(fileName) as data:
+        images = {name: data[name] for name in data.files}
+    if str(images['backend']) == 'opengl':
+        assert 'error' in images and 'hiddenRenderWindow' in str(images['error']), output
+        return
+    assert 'error' not in images, str(images.get('error'))
+    differences = graphicsRegression.ImageDifferences('without Start against started', images['started'], images['withoutStart'])
+    differences += graphicsRegression.ImageDifferences('second image without Start', images['withoutStart'], images['withoutStartSecond'])
+    assert differences == [], '\n'.join(differences) + '\n' + output
 
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them

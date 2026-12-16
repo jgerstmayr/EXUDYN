@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 454 | 1.14.457 |
+| 1.14 | Parker | 455 | 1.14.458 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.458** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage without Start(): the modern renderer draws offscreen without a window (#4230)
+  - description: SC.renderer.RedrawAndGetImage() needs a started renderer, which opens a (hidden) window and a render thread; the modern renderer could draw the scene offscreen in the calling thread without a window - Direct3D 11 needs no window, OpenGL a hidden context (EGL on Linux without a display) - for images of a simulation in scripts and on servers, as fast as the raytracer or faster. Maintainer 2026-12-16.
+  - **notes:** RedrawAndGetImage() without Start(): on Direct3D 11 and Metal the modern renderer draws the image in the calling thread without a window (RendererService::DrawImageWithoutWindow; the device kept until Start()); the same image as a started hidden window, about 1 ms per image after the first; OpenGL raises an error naming Start() with hiddenRenderWindow. Test: testModernRendererImageWithoutStart in test\_rendererScenes.py.
+  - date resolved: **2026-12-16 13:37**, date raised: 2026-12-16
 - **1.14.457** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the transparent triangles sorted on the graphics card with Direct3D 11 and Metal, a test of transparency (#4233)
   - description: The modern renderer sorts the transparent triangles every frame on the CPU (31 ms per frame for the Panda scene with 4 robots and facesTransparent, 16 ms opaque). With Direct3D 11 and Metal the sort runs as a compute pass on the GPU: the transparent triangles in a GPU buffer uploaded when the graphics data change, the keys sorted by a stable radix sort, the draw reading the sorted indices (vertex pulling). OpenGL (shaders for 4.1, no compute) keeps the CPU sort; a switch forces the CPU sort. A test of transparency: overlapping transparent quads in two orders against the blending computed in the test, a transparent instance and sphere, the GPU path against the CPU path. Design: docs/dev/design/modernRenderer.md section 13. Maintainer 2026-12-16.
   - **notes:** The modern renderer sorts the transparent triangles on the graphics card with Direct3D 11 and Metal (compute shaders in src/Graphics/shaders/modernCompute.glsl): collected before the pass of the frame, uploaded once, a stable radix sort per system, drawn through an index buffer; the same images as the CPU sort, which OpenGL keeps; exudyn.special.renderer.sortOnGpu = False forces the CPU. 500k transparent triangles: 50 instead of 32 frames/s. Test: test\_rendererTransparency.py.

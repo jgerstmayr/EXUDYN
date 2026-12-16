@@ -1627,6 +1627,8 @@ sort on the CPU, which OpenGL keeps; a scene of 500k transparent triangles draws
 
 **`RedrawAndGetImage()` returns in the time of a frame** (#4227): the image of a started renderer, also with a hidden render window (`exudyn.special.userInterface.hiddenRenderWindow`), is drawn at once instead of at the next update of the window: 16 ms instead of 250 ms (modern renderer) or 110 ms (OpenGL renderer) for a simple scene, faster than the raytracer.
 
+**Images without Start() with the modern renderer** (#4230): on Windows (Direct3D 11) and macOS (Metal) `SC.renderer.RedrawAndGetImage()` draws the image in the calling thread without a window and without `Start()`: about 1 ms per image for a simple scene after the first, which sets up the device; the same image as a started hidden window. With OpenGL it raises an error that says to start the renderer.
+
 **Images of views without a window with the modern renderer** (#4234): `SC.renderer.RedrawAndGetImage(viewID=v)` of a view enabled with `EnableView(v, createWindow=False)` is drawn offscreen at the size of `view*.window.renderWindowSize`, as fast as the main view, e.g. for the cameras of a robot (`robotCamerasTest.py`); before, it waited for the timeout and returned an empty image.
 
 **The raytracer finds the shadows of distant objects under a directional light** (#4224): an object far from the surface it shadows, e.g. a spiral high above the floor, casts its full shadow; before, only the part of it close enough to the surface was found.

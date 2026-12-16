@@ -761,6 +761,9 @@ private:
 	bool modernSoftwareDevice = false;	//!< exudyn.special.renderer.useSoftwareDevice at Start: WARP instead of the GPU
 	bool modernRendererActive = false;
 	bool modernWindowsWithoutAPI = false;	//!< the windows of this run have no GL context: the modern renderer draws them through its device
+	bool windowlessModern = false;			//!< the modern renderer is set up in the calling thread for DrawImageWithoutWindow, no renderer runs
+	bool windowlessSoftware = false;		//!< the software device and the samples it was set up with
+	Index windowlessSamples = 0;
 	Index verboseRenderer = 0;        //!< initialized in StartRenderer(bool verbose): output helpful information; 0=False, 1=True (main output), 2=more info, 3=debug
 	bool hiddenWindows = false;           //!< set by StartRenderer: the windows of all views are created hidden and never shown, e.g. for image tests
 	std::atomic_flag renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
@@ -819,8 +822,16 @@ public:
 
 	//! true while the modern renderer draws the views of this run
 	bool ModernRendererActive() const { return modernRendererActive; }
-	//! the backend of the real-time views of this run: the modern renderer while it is active, else the legacy renderer
-	RenderBackend& RealtimeBackend() { return modernRendererActive ? *modernBackend : static_cast<RenderBackend&>(glBackend); }
+	//! the backend of the real-time views of this run: the modern renderer while it is active or draws an image
+	//! without a window, else the legacy renderer
+	RenderBackend& RealtimeBackend() { return (modernRendererActive || windowlessModern) ? *modernBackend : static_cast<RenderBackend&>(glBackend); }
+	//! the image of a view drawn by the modern renderer without Start(), without a window and without the render thread,
+	//! in the calling thread, into the image data of the view (SaveSceneToFile as data): the device is set up at the
+	//! first image and kept until Start() or a change of useSoftwareDevice or openGL.multiSampling. Only where the
+	//! backend needs no window (Direct3D 11, Metal); false with the reason in error
+	bool DrawImageWithoutWindow(Index viewID, bool useSoftwareDevice, STDstring& error);
+	//! the device and the resources of DrawImageWithoutWindow released; in the thread that made them, before Start()
+	void ShutdownWindowless();
 	//! the backend that draws the pixel overlays of a view: the legacy renderer for a raytraced view, else RealtimeBackend
 	RenderBackend& OverlayBackend(Index viewID);
 	//! ask the next frame of a view to select the item at the pixel (x, y) from the top left of the window, as a click

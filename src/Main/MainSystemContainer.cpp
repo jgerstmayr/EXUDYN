@@ -673,6 +673,30 @@ py::array_t<uint8_t> MainRenderer::RedrawAndGetImage(bool useRaytracer, Index vi
 	RenderViewDataVSC& RVD = VSC.GetRenderViewData(viewID);
 
 	//pout << "RedrawAndGetImage: useRaytracer=" << useRaytracer << "\n";
+	if (!useRaytracer && !IsActive() && pySpecial.renderer.useModern) //the modern renderer without Start(): no window, the calling thread
+	{
+		const bool first = !RVD.renderState.validInitialization;
+		VSC.InitializeRenderState(true, true);
+		ViewDisabledError(viewID, "RedrawAndGetImage");
+		if (first) //the scene as Start() fits it
+		{
+			ComputeSceneSizeWithoutWindow(viewID);
+			if (VSC.GetVisualizationSettings().general.autoFitScene)
+			{
+				std::lock_guard<std::recursive_mutex> stateLock(VSC.GetRenderStateMutex(viewID));
+				RVD.renderState.ComputeZoomAll(VSC.GetVisualizationSettings(), &VSC, viewID, &GetSettingsView(viewID, VSC.GetVisualizationSettings()).camera.cameraPosition);
+			}
+		}
+		else { UpdateGraphicsDataWithoutWindow(); }
+		if (VSC.GetVisualizationSettings().interactive.controls.showInImages) { UpdateLabelsWithoutWindow(viewID); }
+		STDstring error;
+		RVD.saveImageAsData = true;
+		const bool drawn = VSC.DrawImageWithoutWindow(viewID, pySpecial.renderer.useSoftwareDevice, error);
+		RVD.saveImageAsData = false;
+		if (!drawn) { PyError("RedrawAndGetImage: the renderer is not started, and " + error + "; or use useRaytracer=True", PyErrorType::runtimeError); }
+		return py::array_t<uint8_t>({ RVD.imageDataSize[1], RVD.imageDataSize[0], 3 }, //height, width, channels
+			RVD.imageData.GetDataPointer());
+	}
 	if (!useRaytracer)
 	{
 		ViewDisabledError(viewID, "RedrawAndGetImage");

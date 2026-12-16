@@ -2673,10 +2673,13 @@ void ModernBackend::RenderView(Index viewID, int width, int height)
 bool ModernBackend::BeginImage(Index viewID, int width, int height, bool presentedImage)
 {
 	if (!initialized || width <= 0 || height <= 0) { return false; }
-	const bool window = renderViews.IsValidWindow(viewID); //without one, the view is drawn with the context of the main window (#4234)
-	if (!window && (presentedImage || !renderViews.IsValidWindow(RendererService::mainViewID))) { return false; }
+	//without a window the view is drawn with the context of the main window (#4234), or with the device alone where the
+	//backend needs no window (Direct3D 11, Metal), also without any window: an image without Start()
+	const bool window = renderViews.IsValidWindow(viewID);
+	const bool mainWindow = renderViews.IsValidWindow(RendererService::mainViewID);
+	if (!window && (presentedImage || !(mainWindow || ModernPlatform::WindowsWithoutAPI()))) { return false; }
 	if (presentedImage && presentImage.id == 0) { return false; }
-	service.MakeContextCurrent(window ? viewID : RendererService::mainViewID);
+	if (window || mainWindow) { service.MakeContextCurrent(window ? viewID : RendererService::mainViewID); }
 	EnsureImageTarget(width, height);
 	imageTarget.active = true;
 	if (presentedImage)

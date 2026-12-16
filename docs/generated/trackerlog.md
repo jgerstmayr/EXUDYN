@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.457.dev1
+- Exudyn version = 1.14.458.dev1
 - last change = 2026-12-16
 - Number of issues = 4236
-- Number of resolved issues = 4210 (457 in current version)
+- Number of resolved issues = 4211 (458 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12615,12 +12615,10 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-16
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Modern renderer: the soft shadow of a low side light on thin tubes differs with the scale of the scene (#4232)
   - description: Found with RG28.16.5 (the spiral of 5 turns in testRendererLightScenes): under the low positional light at the side with a radius (lowSideSoft), the image at scale 1e3 differs from scale 1 in 1.31% of the pixels by more than 24 levels, at 1e-3 in 0.45%: single pixels on the tubes of the spiral, lit at a grazing angle and in the penumbra of the turns above, and along the edge of the shadow of the box. The turn of the samples depends on the pixel only; the comparisons near the threshold flip with the round-off of the depths. The scale comparison of this variant allows 2% until the cause is found; a fix is proposed to the maintainer first.
+  - **remarks:** Cause found 2026-12-16: not round-off. Scales 2, 0.5 and 1/1024 give images identical to the bit with scale 1, scale 1024 differs as much as 1000 - and also directionalHard and highSoft differ (0.7%), growing steadily from scale 16 on (16: 7 pixels, 64: 38, 256: 160, 1024: 566). The near plane of a perspective view is at least RenderState::GetProjectionNearMin() = min(0.1, 1e-3 maxSceneSize): above a scene size of 100 the absolute 0.1 holds, the ratio far/near grows with the scale and the depth precision on the thin tubes and at the edges drops. Proposed fix (to the maintainer): in the model-centric view the near plane at least 1e-3 of the distance of the eye, max(min(0.1, 1e-3 maxSceneSize), 1e-3 distance), which keeps the close-up of \#2204 and makes the frustum scale-invariant; affects the legacy renderer and the raytracer (shared function), references with perspective may change.
   - date raised: 2026-12-16
 - `TESTING` `LOW EFF` `raised by: Claude-JG` The 3D curve contacts with 2D bodies: a test of a disc on planar beams, the item pages, a planarity check (#4231)
   - description: The 3D curve contacts (ObjectContactSphereCurve, ObjectJointCurve on MarkerBeamCurve) work with the markers of ANCFCable2D, the geometrically exact 2D beam and RigidBody2D, the z components zero (evaluated in curveMarkers.md section 3): a test model of a disc on planar beams, the item pages naming the 2D bodies, a check that the geometry is planar where a 2D body is used. Maintainer 2026-12-16: after the main work of the renderer.
-  - date raised: 2026-12-16
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` RedrawAndGetImage without Start(): the modern renderer draws offscreen without a window (#4230)
-  - description: SC.renderer.RedrawAndGetImage() needs a started renderer, which opens a (hidden) window and a render thread; the modern renderer could draw the scene offscreen in the calling thread without a window - Direct3D 11 needs no window, OpenGL a hidden context (EGL on Linux without a display) - for images of a simulation in scripts and on servers, as fast as the raytracer or faster. Maintainer 2026-12-16.
   - date raised: 2026-12-16
 - `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: the grid traversal of a camera ray starts at the near plane, the cells before it are skipped (#4225)
   - description: A user request: a camera mounted on a robot hand sits right next to the dense STL meshes of the hand and gripper. With the near plane at 5 cm (camera.nearFarPlaneOffset = \[0.05, 30, 1\]) these meshes are not in the image, but they take most of the render time: each camera ray starts TraverseGrid at the camera, and the hits before the near plane are rejected only after the triangle test (IntersectRayWithItem, minDistanceZ), so every pixel tests many triangles for nothing. Start the traversal of a camera ray at the near plane (at the ray parameter where its depth reaches minDistanceZ) and skip the cells before it. The image must not change: the same hits, a test comparing the images with and without the skip, and a performance model of a camera close to a dense mesh.

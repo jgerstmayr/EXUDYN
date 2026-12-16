@@ -217,6 +217,16 @@ bool VisualizationSystemContainer::ModernRendererActive() const
 #endif
 }
 
+bool VisualizationSystemContainer::DrawImageWithoutWindow(Index viewID, bool useSoftwareDevice, STDstring& error)
+{
+#ifdef USE_GLFW_GRAPHICS
+	return rendererService.DrawImageWithoutWindow(viewID, useSoftwareDevice, error);
+#else
+	error = "this build has no renderer";
+	return false;
+#endif
+}
+
 //! check GLFW if renderer is running
 bool VisualizationSystemContainer::RendererIsRunning() const
 {

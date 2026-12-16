@@ -12334,3 +12334,20 @@ tessellation itself and are the same triangles to round-off.
   and three quads in the color of the blending back to front (200 pixels within 4 levels each), GPU against CPU, the
   count of the triangles sorted on the GPU (20: the quads, a transparent brick, a quad of a graphics user function);
   passes on the GPU and on WARP.
+
+<a id="rg28-17"></a>
+### RG28.17 - RedrawAndGetImage without Start(), no window (2026-12-16, #4230, main session)
+
+- Direct3D 11 and Metal create their device without a window (ModernPlatform::Initialize(nullptr, ...)), and the image
+  target of BeginImage needs no swapchain. RedrawAndGetImage without Start (and useModern) now calls
+  RendererService::DrawImageWithoutWindow in the calling thread: SnapshotSettings (visSettings of the service is the
+  snapshot the render loop takes; without it the image had the default size 1024x768), the device, the bitmap font
+  and ModernBackend::Initialize at the first image, the render state initialized and the scene fitted as by Start()
+  (maxSceneSize, zoom all with autoFitScene), the graphics data built as for the raytracer, SaveSceneToFile as data
+  through RealtimeBackend; BeginImage draws without any window where the backend needs none. StartRenderer releases
+  the device first (ShutdownWindowless), as the render thread sets it up anew.
+- The same image as a started hidden window (0 levels of difference, GPU and WARP); 0.8 s for the first image, 1 ms
+  (WARP 8 ms) for each further one of a simple scene. After a run the image differs only by the help message of
+  Start still shown. OpenGL: an error that names Start() with hiddenRenderWindow or useRaytracer; a context without
+  a display (EGL) is not done. Metal is enabled but untested (RG28.10).
+- Test: testModernRendererImageWithoutStart in test_rendererScenes.py.

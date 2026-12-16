@@ -198,6 +198,9 @@ public:
 	bool RendererIsRunning() const;
 	//! true if the modern renderer draws the windows; it also draws the images of enabled views without a window (#4234)
 	bool ModernRendererActive() const;
+	//! the image of a view by the modern renderer without Start(), into the image data of the view; false with the
+	//! reason in error where the backend needs a window or the build has no modern renderer
+	bool DrawImageWithoutWindow(Index viewID, bool useSoftwareDevice, STDstring& error);
 
 	//! reset all visualization functions for new system (but keep render engine linked)
 	void Reset()
