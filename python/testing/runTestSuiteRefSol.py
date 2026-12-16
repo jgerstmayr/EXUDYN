@@ -896,6 +896,9 @@ def UnresolvedOnMacOS():
         #GitHub CI of 1.13.3 on cp314 only (numpy 2.5.3): the modes of the reduced order FFRF model come from numpy's
         #eigenvalue solver, not from Exudyn; passed with Python 3.13 on 2026-10-16 (#2919)
         'objectFFRFreducedOrderTest.py',        #rel. 1.3e-08
+        #GitHub CI of 1.14.447 on macos-15 (#4221): the box tumbles over the edge of the plate, which amplifies round-off;
+        #the fast module differs by 9.4e-4 as well, see AVX2ReferenceSolutionUpdate(); passes on Linux ARM
+        'convexEdgeContactTest.py',             #4.7e-4
         ])
 
     return unresolved

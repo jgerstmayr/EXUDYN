@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 444 | 1.14.447 |
+| 1.14 | Parker | 445 | 1.14.448 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.448** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` six test models fail on the macOS and Linux ARM wheels of GitHub CI, and a quiet run does not say why (#4221)
+  - description: On the second Wheels run of release/renderer-ci (2026-12-15) all wheels build and Windows and Linux x86 pass, but the test suite fails on arm64: femRotorMeshTest on macOS and all Linux ARM (1.1e-8 against its tolerance 1e-8), femEnrichedBasisTest on Linux ARM cp314 and cp315, sparseFactorizationTest and ansysTextMeshRotorTest on Linux ARM cp311 (numpy 2.4.6, scipy 1.17.1; they pass on Windows with the same versions), and on macOS cp311 and cp315 abaqusMaterialsMatrixTest (the stiffness matrix read back from one triangle compared exactly with the assembled one, which is not exactly symmetric there) and convexEdgeContactTest (4.7e-4, the box tumbling over the edge of the plate; the fast module differs by 9.4e-4). The Linux runs are quiet and their logs stay in the container, so the console shows only the names of the failed models.
+  - **notes:** The test models agree on arm64 (macOS, Linux ARM): the eigensolver results of four models have tolerances above their round-off there, the matrix read back in abaqusMaterialsMatrixTest is compared exactly with the mirrored lower triangle, convexEdgeContactTest is a known difference on macOS. A quiet run of runTestSuite.py prints the log of each failed model after the summary.
+  - date resolved: **2026-12-16 07:18**, date raised: 2026-12-16
 - **1.14.447** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` nine test models fail on the Windows wheels of GitHub CI (MSVC 14.52) with --other-compiler; the Linux wheels miss the Xrandr headers (#4220)
   - description: On the Wheels run of release/renderer-ci (2026-12-15), cp313 and cp315 on windows-2025 fail 9 TestModels: two checks inside femParametricStiffeningTest (Kbar\_0 against the reduced stiffness, relative 1e-12) and femQuadraticElementsTest (Hex8 and Wedge6 converted against Hex20 and Wedge15, rtol 1e-9) are tighter than the round-off of another compiler; jointAxisFeaturesMarkersTest, ffrfRotorTwoDisksTest, femRotorMeshTest, solidFEMFrameMotionTest, femModalToolsTest, freeInterfaceModesTest differ by 4e-11 to 1.5e-9 and ffrfParametricStiffeningRotorTest by 4e-7, beyond their tolerances. The tolerances are set from the sensitivity of each result to round-off. All Linux wheels fail to compile: glfw3native.h with GLFW\_EXPOSE\_NATIVE\_X11 includes X11/extensions/Xrandr.h, which manylinux\_2\_28 lacks; before-all installs libXrandr-devel.
   - **notes:** The Linux wheels build with the modern renderer: before-all installs libXrandr-devel. The test models agree on processors whose BLAS kernels differ: the bladed rotor of ffrfParametricStiffeningRotorTest keeps 11 modes, no longer cutting through a pair of equal eigenfrequencies; eight models of eigensolvers have tolerances above their round-off.

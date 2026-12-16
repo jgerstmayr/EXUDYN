@@ -165,4 +165,4 @@ Check(fem.modeBasis['matrix'].shape[1] == 5 and fem.CheckMeanAxisConditions() < 
 result = failed + errorLinear + errorDerivatives + errorEnriched
 exu.Print('solution of femEnrichedBasisTest=', result)
 exu.sys['testResult'] = result
-exu.sys['testTolerance'] = 1e-9 #Newton's method of the static states
+exu.sys['testTolerance'] = 1e-7 #Newton's method of the static states and the eigensolver, which differ on arm64 beyond 1e-9

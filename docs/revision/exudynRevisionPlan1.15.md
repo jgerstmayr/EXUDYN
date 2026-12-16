@@ -80,8 +80,8 @@ that they are cleaned up.
 
 1. **Modern renderer M9** (RG28.10): the Metal backend on macOS; built, the test on a Mac is the maintainer's.
 2. **The image tests on CI with WARP** (RG28.9.2): the renderer tests in the workflow; the maintainer's, since it
-   changes `.github/workflows`; the job is in wheels.yml, the first run failed in the wheels before it (#4220, fixed),
-   to be run again.
+   changes `.github/workflows`; the job is in wheels.yml, the first two runs failed in the wheels before it (#4220,
+   #4221, fixed), to be run again.
 
 RG28 is finished before the release 1.15 (maintainer, 2026-12-14): RG1.11, the closing of the plan, comes after it.
 
@@ -2897,6 +2897,8 @@ Done 2026-12-15 (#4210 resolved): every line of the scene is a quad of its width
 #4211. Found in RG28.9: the workflow has no renderer tests; WARP draws on a runner without a GPU. By the maintainer (.github/workflows). S.
 
 #4220. Found in the first run on release/renderer-ci (2026-12-15): the Linux wheels miss the Xrandr headers of glfw3native.h; nine test models fail on the windows-2025 runners with AMD processors, where OpenBLAS takes other kernels than on Intel - one of them (ffrfParametricStiffeningRotorTest) cut through a pair of equal eigenfrequencies, the others have tolerances below the round-off of the eigensolvers.
+
+#4221. Found in the second run (2026-12-15): all wheels build; six test models fail on arm64 (macOS, Linux ARM) - eigensolver results beyond their tolerances, an exact comparison with a stiffness matrix that is symmetric only up to round-off, a contact model that amplifies round-off - and the quiet Linux runs name the failed models without their output.
 
 #### **CLOSED_RG28.9.3** general.useBitmapText deprecated, the line text removed
 

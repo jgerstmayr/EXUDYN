@@ -699,6 +699,22 @@ exu.SetWriteToFile(filename='', flagWriteToFile=False, flagAppend=False) #stop w
 testRunnerTools.HideHomeDirectoryInLog(logFilePath) #the logs are committed (#2923)
 exu.config.outputDirectory = '' #global setting, must not outlive the run (#2418)
 
+#a quiet run shows the log of each failed model on the console: on CI the log may stay inside a container (#4221)
+if quietMode and TSScope.runTestExamples and len(testsFailed) != 0:
+    with open(logFilePath, 'r', encoding='utf-8', errors='replace') as f:
+        logLines = f.read().splitlines()
+    for i in testsFailed:
+        start = '  START TESTMODEL ' + str(i) + ' ('
+        end = '  TESTMODEL ' + str(i) + ' ("' + TSScope.testFileList[i] + '") *FAILED*'
+        first = next((k for k, line in enumerate(logLines) if line.startswith(start)), None)
+        last = next((k for k, line in enumerate(logLines) if line.startswith(end)), None)
+        if first is None or last is None:
+            continue
+        section = logLines[first:last + 4] #the failure block: RESULT and ERROR
+        if len(section) > 60:
+            section = section[:20] + ['  ...'] + section[-40:]
+        print('\n'.join(['', '+++ log of the failed ' + TSScope.testFileList[i] + ':'] + section), flush=True)
+
 #write summary for github actions
 if outputLocal:
     # testSummaryFileName = 'test-exudyn.txt'

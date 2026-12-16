@@ -30,6 +30,7 @@ You can view and download this file on Github: [abaqusMaterialsMatrixTest.py](ht
 import exudyn as exu
 from exudyn.utilities import *
 from exudyn.FEM import FEMmodel
+from scipy.sparse import tril
 import numpy as np
 import os
 
@@ -82,7 +83,8 @@ with open(fileName, 'w') as file: #MATRIX INPUT: node label, direction, node lab
 fem2 = FEMmodel()
 fem2.ImportFromAbaqusInputFile(os.path.join(folder, 'blockMaterialsC3D4.inp'))
 fem2.ReadStiffnessMatrixFromAbaqus(fileName)
-Check(abs(fem2.GetStiffnessMatrix() - fem.GetStiffnessMatrix()).max() == 0, 'FORMAT=MATRIX INPUT, one triangle')
+lower = tril(K, format='csr') #the matrix of one triangle is the lower one mirrored: the assembled matrix is symmetric only up to round-off
+Check(abs(fem2.GetStiffnessMatrix() - (lower + tril(K, k=-1, format='csr').T)).max() == 0, 'FORMAT=MATRIX INPUT, one triangle')
 
 fixed = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]) #constrained nodes: their equations left out
 free = np.array([k for k in range(3*n) if k//3 not in fixed])

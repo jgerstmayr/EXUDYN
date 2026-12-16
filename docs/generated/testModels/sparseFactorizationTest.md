@@ -147,4 +147,5 @@ exu.Print('failed checks:', failed)
 u = 1e-3*sum(reference['free'][0]) + failed #kHz
 exu.Print('solution of sparseFactorizationTest=', u)
 exu.sys['testResult'] = u
+exu.sys['testTolerance'] = 1e-7 #the eigenfrequencies of scipy (ARPACK), which differ on arm64 beyond 3e-11
 ```

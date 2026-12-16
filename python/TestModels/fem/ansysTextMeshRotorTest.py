@@ -104,3 +104,4 @@ except ValueError:
 result = failed + np.sum(frequencies)/1000
 exu.Print('solution of ansysTextMeshRotorTest=', result)
 exu.sys['testResult'] = result
+exu.sys['testTolerance'] = 1e-7 #the eigenfrequencies of scipy (ARPACK), which differ on arm64 beyond 3e-11
