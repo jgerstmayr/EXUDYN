@@ -992,13 +992,14 @@ void LegacyGLBackend::DrawSphere(const GLSphere& item, bool highlight, Index hig
 
 
 //following concepts of https://github.com/joshb/shadowvolumes
-//draw stenciled shadow volume
-void RenderTriangleShadowVolume(const GLTriangle& trig, const Float3& lightPos, float maxDist, float shadow)
+//draw stenciled shadow volume; lightPos is the unit direction towards a directional light, whose volumes are extruded
+//along it as the raytracer and the modern renderer cast its shadows (#4242)
+void RenderTriangleShadowVolume(const GLTriangle& trig, const Float3& lightPos, bool directional, float maxDist, float shadow)
 {
 	const bool computeNormals = false;
 
 	//check if triangle normal is looking in direction of light (otherwise no shadow is produced
-	if (EXUmath::ComputeTriangleNormal(trig.points[0], trig.points[1], trig.points[2]) * (lightPos - trig.points[0]) > 0)
+	if (EXUmath::ComputeTriangleNormal(trig.points[0], trig.points[1], trig.points[2]) * (directional ? lightPos : lightPos - trig.points[0]) > 0)
 	{
 		if (computeNormals) { glNormal3fv(EXUmath::ComputeTriangleNormal(trig.points[0], trig.points[1], trig.points[2]).GetDataPointer()); }
 		glBegin(GL_TRIANGLES);
@@ -1011,9 +1012,9 @@ void RenderTriangleShadowVolume(const GLTriangle& trig, const Float3& lightPos, 
 		if (computeNormals) { glNormal3fv(EXUmath::ComputeTriangleNormal(trig.points[2], trig.points[1], trig.points[0]).GetDataPointer()); }
 		for (Index i = 2; i >= 0; i--)
 		{
-			Float3 vecDist = trig.points[i] - lightPos;
+			Float3 vecDist = directional ? -maxDist * lightPos : trig.points[i] - lightPos;
 			float dist = vecDist.GetL2Norm(); //SumAbs()*0.577 would be cheaper and also on safe side
-			if (dist != 0)
+			if (dist != 0 && !directional)
 			{
 				vecDist *= maxDist / dist; //scale up to maximum distance in scene, will cover all objects
 			}
@@ -1071,8 +1072,8 @@ void DrawShadowPlane(float shadow)
 //! the shadow geometry of the GLSpheres (#2879): per sphere a disc through its center, normal to the direction to the
 //! light, with its radius - the volume it casts is a cylinder, the shadow of the sphere up to a small artefact at its
 //! own back side; a few triangles instead of the many of a sphere
-void SphereShadowTriangles(const ResizableArray<GLSphere>& spheres, const Float3& lightPos, const VisualizationSettings& settings,
-	ResizableArray<GLTriangle>& triangles)
+void SphereShadowTriangles(const ResizableArray<GLSphere>& spheres, const Float3& lightPos, bool directional,
+	const VisualizationSettings& settings, ResizableArray<GLTriangle>& triangles)
 {
 	const Index nSegments = 16;
 	triangles.SetNumberOfItems(0);
@@ -1082,7 +1083,7 @@ void SphereShadowTriangles(const ResizableArray<GLSphere>& spheres, const Float3
 	for (const GLSphere& sphere : spheres)
 	{
 		if (sphere.radius <= 0.f || EXUvis::SphereResolution(sphere, settings) < 1) { continue; } //a point casts no shadow
-		Float3 toLight = lightPos - sphere.point;
+		Float3 toLight = directional ? lightPos : lightPos - sphere.point;
 		float distance = toLight.GetL2Norm();
 		if (distance == 0.f) { continue; }
 		toLight *= 1.f / distance;
@@ -1231,10 +1232,8 @@ void LegacyGLBackend::DrawTrianglesWithShadow(Index viewID, GraphicsData* data, 
 		if (useLightDir)
 		{
 			float lightPosNorm = lightPos.GetL2Norm();
-			if (lightPosNorm > 0.f)
-			{
-				lightPos *= 200.f * state->maxSceneSize / lightPosNorm; //scale light position to 200*maxScene to get position-independent effects
-			}
+			if (lightPosNorm == 0.f) { continue; } //a directional light without a direction casts no shadow
+			lightPos *= 1.f / lightPosNorm; //the unit direction towards the light
 		}
 		if (settingsLight.useCameraFrame)
 		{
@@ -1256,20 +1255,21 @@ void LegacyGLBackend::DrawTrianglesWithShadow(Index viewID, GraphicsData* data, 
 		glEnable(GL_POLYGON_OFFSET_FILL);
 		glEnable(GL_DEPTH_CLAMP); //(#2308)
 
-		//here, we must use the original offset and add a shadow offset ...
+		//the offset of the faces and the shadow offset, in units of the depth resolution, which is relative to the scene:
+		//the same at every size of the scene (#4242)
 		glPolygonOffset(visSettings->openGL.advanced.polygonOffset * factOffset,
 			visSettings->openGL.advanced.polygonOffset * factOffset + 
-			visSettings->openGL.advanced.shadowPolygonOffset * state->maxSceneSize);
+			10.f * visSettings->openGL.advanced.shadowPolygonOffset);
 
-		if (settingsView.scene.showFaces) { SphereShadowTriangles(data->glSpheres, lightPos, *visSettings, sphereShadowTriangles); }
+		if (settingsView.scene.showFaces) { SphereShadowTriangles(data->glSpheres, lightPos, useLightDir, *visSettings, sphereShadowTriangles); }
 		else { sphereShadowTriangles.SetNumberOfItems(0); }
 
 		glCullFace(GL_FRONT);
 		glStencilFunc(GL_ALWAYS, 0x0, 0xff);
 		glStencilOp(GL_KEEP, GL_INCR_WRAP, GL_KEEP); //INCR_WRAP/DECR_WRAP works for > 255 triangles
 
-		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); }
-		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); } }
+		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, useLightDir, maxDist, shadow); }
+		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, useLightDir, maxDist, shadow); } }
 		const ResizableArray<GLTriangle>* triangleLists[] = { &data->glTriangles, &instanceTriangles, &data->triangles6Split }; //with the split 6-node triangles (#2709) and the instances (#4179)
 		for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
 		for (const GLTriangle& trig : *triangleList)
@@ -1277,14 +1277,14 @@ void LegacyGLBackend::DrawTrianglesWithShadow(Index viewID, GraphicsData* data, 
 			if ((settingsView.scene.showFaces && !trig.isFiniteElement)
 				|| (settingsView.scene.showMeshFaces && trig.isFiniteElement))
 			{
-				RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow);
+				RenderTriangleShadowVolume(trig, lightPos, useLightDir, maxDist, shadow);
 			}
 		}
 		glCullFace(GL_BACK);
 		glStencilFunc(GL_ALWAYS, 0x0, 0xff);
 		glStencilOp(GL_KEEP, GL_DECR_WRAP, GL_KEEP);
-		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); }
-		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow); } }
+		for (const GLTriangle& trig : sphereShadowTriangles) { RenderTriangleShadowVolume(trig, lightPos, useLightDir, maxDist, shadow); }
+		if (settingsView.scene.showFaces) { for (const GLTriangle& trig : data->glTexturedTriangles) { RenderTriangleShadowVolume(trig, lightPos, useLightDir, maxDist, shadow); } }
 		//the same lists as above
 		for (const ResizableArray<GLTriangle>* triangleList : triangleLists)
 		for (const GLTriangle& trig : *triangleList)
@@ -1292,7 +1292,7 @@ void LegacyGLBackend::DrawTrianglesWithShadow(Index viewID, GraphicsData* data, 
 			if ((settingsView.scene.showFaces && !trig.isFiniteElement)
 				|| (settingsView.scene.showMeshFaces && trig.isFiniteElement))
 			{
-				RenderTriangleShadowVolume(trig, lightPos, maxDist, shadow);
+				RenderTriangleShadowVolume(trig, lightPos, useLightDir, maxDist, shadow);
 			}
 		}
 

@@ -57,9 +57,6 @@ scales = [1e-3, 1., 1e3]
 variants = ['oblique', 'shadowDirectional', 'closeUpSoftShadow', 'grazing', 'wide', 'tall']
 lightVariants = ['directionalHard', 'directionalSoft', 'highSoft', 'lowSideSoft', 'aboveSpiralSoft']
 longVariants = ['xWhole', 'xEnd', 'zWhole', 'zEnd']
-#the OpenGL 1.x renderer: the self-shadow of the shadow volumes on faces lit at a grazing angle depends on the size of
-#the scene (openGL.shadowPolygonOffset), 2.3 % of the pixels of the close-up at the scale 1e3
-legacyScaleFractionTolerance = 0.03
 
 #the script of the child process: argv[1] is the file the images are written to (numpy .npz)
 script = r'''
@@ -316,8 +313,7 @@ def testRendererLongScenes(tmp_path, renderer):
                                                                      if renderer == 'modern' else None)
         for scale in [1e-3, 1e3]:
             name = variant + '_s' + format(scale, 'g')
-            differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name],
-                                                               None if renderer == 'modern' else legacyScaleFractionTolerance)
+            differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name])
     assert differences == [], '\n'.join(differences)
 
 

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.469.dev1
+- Exudyn version = 1.14.470.dev1
 - last change = 2026-12-16
 - Number of issues = 4244
-- Number of resolved issues = 4222 (469 in current version)
+- Number of resolved issues = 4223 (470 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12685,6 +12685,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` OpenGL 1.x renderer: the self-shadow of the shadow volumes depends on the size of the scene (#4242)
-  - description: Found by the scene of a large aspect ratio of \#4235: in the OpenGL 1.x renderer the close-up of the end of a rail lying along x at the scale 1e3 lacks the self-shadow on the front face of the rail and along the edges of a box that the scales 1e-3 and 1 show, 2.3 % of the pixels differ; openGL.shadowPolygonOffset is an absolute offset, which a scaled scene does not scale. Also its directional light is a point light at a multiple of maxSceneSize, so its shadows are longer than those of the raytracer and the modern renderer, which agree. The OpenGL 1.x renderer is the fallback; the test of \#4235 compares its scales with a tolerance of 3 %.
-  - date raised: 2026-12-16

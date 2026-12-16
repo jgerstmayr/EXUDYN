@@ -12486,3 +12486,12 @@ tessellation itself and are the same triangles to round-off.
   gave other texels and another pattern of the acne; now in steps relative to the size of the scene (1e3 margin).
 - In the run of all renderer tests testModernRendererImages failed once at the selection of the legacy renderer
   (nothing selected) and passed alone and in the following full run - not related to the change, noted.
+- #4242 (after the commit of the step): the OpenGL 1.x renderer passed openGL.advanced.shadowPolygonOffset * maxSceneSize
+  as the units of glPolygonOffset - units of the depth resolution, which is relative to the scene since #4232 - so the
+  offset grew with the scene: at 1e3 the self-shadow of the faces and along the edges vanished (0.5-0.8 % of the
+  pixels of the long scenes, 2.3 % before the new fit of ZoomAll). Now 10 * shadowPolygonOffset units, the same at every
+  scale: the long scenes at 1e-3 and 1e3 equal to the pixel the scale 1, the images at the scale 1 unchanged (also
+  with 1, 100 units; 1000 changes 0.8 %), the legacy tolerance of 3 % of the test removed. The directional light casts
+  its volumes along its direction (the facing test and the extrusion), instead of from a point at 200 maxSceneSize:
+  the images unchanged to the pixel - the longer shadows suspected in #4242 were not from it. The specks on the top of
+  the sphere of the close-up are the same from 1 to 1000 units, so not from the offset; not followed.

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 465 | 1.14.469 |
+| 1.14 | Parker | 466 | 1.14.470 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.470** <span class="textred">`BUG`</span> `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` OpenGL 1.x renderer: the self-shadow of the shadow volumes depends on the size of the scene (#4242)
+  - description: Found by the scene of a large aspect ratio of \#4235: in the OpenGL 1.x renderer the close-up of the end of a rail lying along x at the scale 1e3 lacks the self-shadow on the front face of the rail and along the edges of a box that the scales 1e-3 and 1 show, 2.3 % of the pixels differ; openGL.shadowPolygonOffset is an absolute offset, which a scaled scene does not scale. Also its directional light is a point light at a multiple of maxSceneSize, so its shadows are longer than those of the raytracer and the modern renderer, which agree. The OpenGL 1.x renderer is the fallback; the test of \#4235 compares its scales with a tolerance of 3 %.
+  - **notes:** openGL.advanced.shadowPolygonOffset is an offset of 10 times its value in units of the depth resolution, no longer multiplied by maxSceneSize, so a scaled scene draws the same shadows (the long scenes at 1e-3 and 1e3 equal to the pixel the scale 1); a directional light extrudes its shadow volumes along its direction instead of from a point at 200 maxSceneSize.
+  - date resolved: **2026-12-16 20:57**, date raised: 2026-12-16
 - **1.14.469** <span class="textred">`BUG`</span> `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: stripes of self-shadow on a face lit at a grazing angle, depending on the size of the scene (#4241)
   - description: Found by the scene of a large aspect ratio of \#4235: the rail standing along z (20 x 0.1 x 0.1, a directional light turned with the scene, shadow 0.5), seen as a close-up of its end in a perspective view, shows stripes of shadow on the face of the rail that the light grazes - at the scales 1e-3 and 1, not at 1e3, so that the image of the scale 1e3 differs from the one of the scale 1 by 1.1 % of the pixels. Shadow acne: the bias of the hard shadow (a texel and 1.5 times the slope over a texel, the slope capped at 5 by the cosine floor 0.2) is too small for a face nearly parallel to the light, and some term of it depends on the size of the scene. The images and the test are kept in tmp/rg28\_16\_7 until the fix; a fix is proposed to the maintainer first (shadows).
   - **notes:** The slope of a face in the bias of the shadow capped at 20 instead of 5 (cosine floor 0.05), which removes the stripes on faces lit at a grazing angle; the box of a directional light quantized in steps relative to the scene size, so a scaled scene gets the same texels; the long scenes at three scales agree within 1%.

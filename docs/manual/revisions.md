@@ -1641,6 +1641,8 @@ sort on the CPU, which OpenGL keeps; a scene of 500k transparent triangles draws
 
 **No stripes of shadow on faces lit at a grazing angle** (#4241): the modern renderer caps the slope of a face in the bias of its shadow at 20 instead of 5, so that a face nearly parallel to the light shadows itself no more, and the shadow map of a directional light has its texels in steps relative to the size of the scene, so that a scaled scene gets the same shadows.
 
+**The shadows of the OpenGL 1.x renderer at every size of the scene** (#4242): `openGL.advanced.shadowPolygonOffset` is an offset in units of the depth resolution (10 times the value), no longer multiplied by the size of the scene, so that a scene scaled by 1000 draws the same shadows; before, a large scene lost the shadows of faces on themselves and along edges, a small one showed more of them. A directional light casts its shadow volumes along its direction instead of from a point at 200 times the size of the scene.
+
 **`exudyn.special.renderer.numberOfSamples`** (#4236): the samples per pixel the renderer got at its last start; with OpenGL it may be less than `openGL.multiSampling` asks for, e.g. none in a virtual display such as Xvfb.
 
 **Images of views without a window with the modern renderer** (#4234): `SC.renderer.RedrawAndGetImage(viewID=v)` of a view enabled with `EnableView(v, createWindow=False)` is drawn offscreen at the size of `view*.window.renderWindowSize`, as fast as the main view, e.g. for the cameras of a robot (`robotCamerasTest.py`); before, it waited for the timeout and returned an empty image.

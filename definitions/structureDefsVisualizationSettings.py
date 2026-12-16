@@ -2091,7 +2091,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tfloat(greaterThan=0), 
             pythonName='shadowPolygonOffset',
             defaultValue=0.1,
-            description=r'some special drawing parameter for shadows which should be handled with care; defines some offset needed by openGL to avoid aritfacts for shadows and depends on maxSceneSize; this value may need to be reduced for larger models in order to achieve more accurate shadows, it may be needed to be increased for thin bodies'),
+            description=r'the offset of the shadow volumes of the OpenGL 1.x renderer, in 10 times the depth resolution, the same at every size of the scene; increase it against shadows of a face on itself, reduce it if a shadow starts detached from a thin body; handle with care'),
         StructureParameter(type=Tfloat,
             pythonName='polygonOffset',
             defaultValue=0.05,
