@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.462.dev1
+- Exudyn version = 1.14.463.dev1
 - last change = 2026-12-16
 - Number of issues = 4240
-- Number of resolved issues = 4215 (462 in current version)
+- Number of resolved issues = 4216 (463 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12646,9 +12646,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03
-- `TESTING` `LOW EFF` `raised by: SW` The new RoboticsMobileKinematicsTest fails on macOS (#3828)
-  - description: The test result is 21.793494323119205 and does not met the reference 21.799211501806262 (proposed 2026-12-01 by SW)
-  - date raised: 2026-12-01
 - `EXTENSION` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: SW` MacOS fast module (#3813)
   - description: Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore (proposed 2026-11-30 by SW)
   - date raised: 2026-12-01

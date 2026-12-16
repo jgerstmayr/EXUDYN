@@ -1,0 +1,15 @@
+{
+  "number": 3828,
+  "title": "The new RoboticsMobileKinematicsTest fails on macOS",
+  "author": "SW",
+  "status": "CLOSED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "The test result is 21.793494323119205 and does not met the reference 21.799211501806262 (proposed 2026-12-01 by SW)",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-16 18:01",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "works now: RoboticsMobileKinematicsTest passes on macOS in the test of SW (2026-12-16); fixed along the way by the arm64 changes of the test models (#4221)",
+  "resolvedInVersion": "1.14.463"
+}
