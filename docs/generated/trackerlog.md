@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.462.dev1
 - last change = 2026-12-16
-- Number of issues = 4239
+- Number of issues = 4240
 - Number of resolved issues = 4215 (462 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The time of the gates: an overview of what pytest spends its time on, and the renderer image tests only where a commit touches the rendering (#4239)
+  - description: Maintainer 2026-12-16: every commit waits for the gates (about 6 min: build 1.5, regeneration 0.7, the suite in parallel 1, pytest with 8 workers 3); the renderer image tests, each starting a renderer in a process of its own, are the largest part of pytest. First an overview of the durations by test file and test (pytest --durations, grouped), then measures: faster image tests (fewer renderer starts, one process for several images), and the image tests skipped in the gates when a commit changes none of the files of the rendering (a list of paths, with the full set before a release and on CI).
+  - date raised: 2026-12-16
 - `TESTING` `LOW EFF` `raised by: Claude-JG` Renderer image test of scenes with a large aspect ratio, e.g. a long thin scene, at several sizes (#4235)
   - description: Maintainer 2026-12-16: scenes whose extent is much larger in one direction than in the others (a long rail or beam with small objects on it, 100:1 and more) caused problems in the old renderer, depending on the size of the scene: the near and far planes, the depth resolution, the shadow map and the zoom to the scene's bounding box. test\_rendererScenes.py gets such scenes, long along x and along z, at the three scales, with the view of the whole scene and a close-up of one end, in the modern renderer (with shadows) and in the legacy renderer; the references looked at. The images of large aspect ratio (800x40, 40x800) stay as tests of the projection.
   - date raised: 2026-12-16
