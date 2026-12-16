@@ -12234,6 +12234,31 @@ tessellation itself and are the same triangles to round-off.
   independent transparency (weighted blended: no sorting, the instances drawn on the GPU, the image slightly
   different from the sorted blending).
 
+<a id="rg28-16-4"></a>
+### RG28.16.4 - The raytracer: the shadows of a directional light cut off (2026-12-16, #4224, main session)
+
+- The shadow ray of a directional light ended at |d - p|, the distance between the hit point p and the unit direction d
+  of the light taken as a point, in the coordinates of the view: about the distance of the hit from the camera. A
+  blocker farther along the light was missed, so the raytracer drew only the arc of the ring of the spiral
+  (lightScenes.py) close enough to it. Now the shadow ray of a directional light has no limit; the distance for the
+  attenuation stays as it was.
+- Test: testRaytracerShadowOfADistantBlockerUnderADirectionalLight, a sphere at (20, 0, 20) over a floor seen from
+  above, light (1, 0, 1, 0): no shadow before (also at heights 5 and 100), 996 shadowed pixels now. The raytracer
+  references of test_rendererImages.py unchanged.
+
+<a id="rg28-7-1"></a>
+### RG28.7.1 - RedrawAndGetImage of a started renderer in a frame (2026-12-16, #4227, main session)
+
+- Measured before (640x480, a small scene, a hidden window): 257 ms per image (modern), 110 ms (legacy). Two waits:
+  the render thread sleeps in glfwWaitEventsTimeout(graphicsUpdateInterval) before it sees the request, and
+  RedrawAndSaveImage looked for the result in steps of saveImageTimeOut/500 = 60 ms. The 145 ms first thought to
+  be the read-back were these steps.
+- Now RendererService::WakeRenderThread posts an empty event (glfwPostEmptyEvent), and the wait asks every
+  millisecond until the deadline of saveImageTimeOut: 16.6 ms per image (modern), 16.1 ms (legacy), one frame at
+  60 Hz; with graphicsUpdateInterval 0.002 33 ms (the request lands in a frame). The raytracer takes 30 ms.
+- The renderer image tests: testModernRendererImages 23.7 -> 9.9 s, testRendererLightScenes 11.1 -> 4.4 s,
+  testRendererScenes 9.9 -> 4.0 s, testRendererImages[modern] 7.7 -> 4.6 s.
+
 <a id="design-notes-2026-12-16"></a>
 ### The design notes of closed work into the internals (2026-12-16, maintainer's request, agents)
 

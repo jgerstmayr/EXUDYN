@@ -110,6 +110,8 @@ public:
 	void PollEvents();
 	//! glfwWaitEventsTimeout() with the X error handler kept
 	void WaitEventsTimeout(double seconds);
+	//! glfwPostEmptyEvent(): WaitEventsTimeout() of the render thread returns at once; callable from any thread
+	void PostEmptyEvent();
 
 	//! true while the thread of the call before still runs
 	bool ThreadJoinable() const { return thread.joinable(); }
@@ -984,6 +986,10 @@ public:
 
 	//! check if separate thread used:
 	bool UseMultiThreadedRendering() const { return platform.multiThreaded; }
+
+	//! the render thread draws its next frame now instead of after general.graphicsUpdateInterval, e.g. for an image
+	//! asked for by Python (#4227)
+	void WakeRenderThread() { if (platform.multiThreaded && rendererActive) { platform.PostEmptyEvent(); } }
 
 	//! the user function of the buttons, sliders and labels of the attached SystemContainer (#3400); empty if there is none
 	std::function<void(Index, std::vector<Real>)> GetControlUserFunction()

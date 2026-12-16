@@ -669,6 +669,7 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 			lightDir0 = rotationMV * lightPos - light.position[3] * (RTS.translationView);
 		}
 		RTfloat diskRadius = 0.f; //the angular radius of the disk of the light, seen from the hit
+		RTfloat shadowDistance = lightDistance0; //how far a blocker can be: unlimited for a directional light (#4224)
 		if (light.position[3] == 0.f) //only direction is used!
 		{
 			lightDir0.NormalizeSafe();
@@ -681,6 +682,7 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 			lightDistance0 = EXUstd::Maximum(1e-5f, lightDir0.GetL2Norm());
 			lightDir0 *= 1.f / lightDistance0;
 			diskRadius = light.lightRadius / lightDistance0;
+			shadowDistance = lightDistance0;
 		}
 		if (nLightPoints > 1) { EXUmath::ComputeOrthogonalBasisVectors(lightDir0, basisN1, basisN2); }
 
@@ -706,7 +708,7 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 			auto Trace = [&](Index np)
 			{
 				RTVector3D direction = SampleDirection(np);
-				transmission[np] = ShadowTransmission(hitPoint + direction * RTS.shadowRayOffset, direction, triangles, RTS, lightDistance0, lightID);
+				transmission[np] = ShadowTransmission(hitPoint + direction * RTS.shadowRayOffset, direction, triangles, RTS, shadowDistance, lightID);
 			};
 			Index nProbes = RTS.adaptiveShadowSamples;
 			if (nLightPoints > 1 && nProbes > 1 && nProbes < nLightPoints)

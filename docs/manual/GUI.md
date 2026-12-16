@@ -658,7 +658,7 @@ For single images, you can use
 - `SC.renderer.RedrawAndGetImage()`
 
 to obtain single images at dedicated time instants.
-If the renderer is active, you directly get a snapshot of the current view.
+If the renderer is active, you directly get a snapshot of the current view, in about the time of one frame (16 ms at 60 Hz for a simple scene). With `exudyn.special.userInterface.hiddenRenderWindow = True` set before `SC.renderer.Start()`, the render window is never shown: the fast way to many images in a script, on a computer with a graphics driver.
 
 #### Software rendering
 

@@ -99,9 +99,8 @@ void VisualizationSystemContainer::RedrawAndSaveImage(Index viewID)
 	UpdateGraphicsDataNow();	//if a current redraw is performed, it will also initiate a second redraw operation ...
 
 	globalTimeOutVisualizationContainer = settings.exportImages.saveImageTimeOut; //used in CSystem, as it is not available there!
-	Index timeOut = 500; //max iterations to wait, before frame is redrawn and saved
-	Index timerMilliseconds = settings.exportImages.saveImageTimeOut / timeOut;
-	if (timerMilliseconds == 0) { timerMilliseconds = 1; } //min wait time per iteration
+	//the frame is asked for every millisecond, so that an image costs about the time of a frame (#4227)
+	const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(settings.exportImages.saveImageTimeOut);
 
 #ifdef USE_GLFW_GRAPHICS
 	bool useMultiThreadedRendering = rendererService.UseMultiThreadedRendering();
@@ -116,13 +115,16 @@ void VisualizationSystemContainer::RedrawAndSaveImage(Index viewID)
 		rendererService.DoRendererIdleTasks(0., true); //request immediate redraw
 		//now image should be saved ...
 	}
+	else
+	{
+		rendererService.WakeRenderThread(); //not after graphicsUpdateInterval (#4227)
+	}
 #endif
 
 	//now wait until the saveImage flag has been deleted by the current redraw operation
-	Index i = 0;
-	while (i++ < timeOut && (renderViewDataArray[viewID].saveImageOpenGL || renderViewDataArray[viewID].saveImage)) //wait timeOut*timerMilliseconds seconds for last operation to finish
+	while ((renderViewDataArray[viewID].saveImageOpenGL || renderViewDataArray[viewID].saveImage) && std::chrono::steady_clock::now() < deadline)
 	{
-		std::this_thread::sleep_for(std::chrono::milliseconds(timerMilliseconds));
+		std::this_thread::sleep_for(std::chrono::milliseconds(1));
 #ifdef USE_GLFW_GRAPHICS
 		if (useMultiThreadedRendering) //otherwise, user functions are anyway processed
 		{

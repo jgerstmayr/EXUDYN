@@ -1621,6 +1621,10 @@ meters; soft shadows stay sharp at a contact.
 triangles are sorted by a radix sort (the Panda performance test with 4 robots, 500k triangles: 29 instead of 13
 frames per second with `facesTransparent`).
 
+**`RedrawAndGetImage()` returns in the time of a frame** (#4227): the image of a started renderer, also with a hidden render window (`exudyn.special.userInterface.hiddenRenderWindow`), is drawn at once instead of at the next update of the window: 16 ms instead of 250 ms (modern renderer) or 110 ms (OpenGL renderer) for a simple scene, faster than the raytracer.
+
+**The raytracer finds the shadows of distant objects under a directional light** (#4224): an object far from the surface it shadows, e.g. a spiral high above the floor, casts its full shadow; before, only the part of it close enough to the surface was found.
+
 **The soft shadows of the modern renderer under low and large lights** (#4222): a light with a radius low at the
 side casts its shadow, a thin object far above the floor casts a smooth penumbra instead of holes and grain, and
 the penumbra of a large light is as wide as the raytracer's; the shadow maps of all lights share one atlas, and

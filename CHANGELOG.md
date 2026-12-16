@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 449 | 1.14.452 |
+| 1.14 | Parker | 451 | 1.14.454 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.454** `IMPROVEMENT` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage of a started renderer takes 250 ms per image (modern) and 110 ms (legacy) for a small scene (#4227)
+  - description: Measured with a hidden render window (special.userInterface.hiddenRenderWindow), 640x480, a checkerboard and a sphere: the raytracer gives an image in 35 ms, the modern renderer in 257 ms, the legacy OpenGL renderer in 110 ms. Two parts for the modern renderer: (1) about 97 ms from the request (RedrawAndSaveImage) until the render thread updates the graphics data: the render loop waits glfwWaitEventsTimeout(general.graphicsUpdateInterval) and is not woken by the request (glfwPostEmptyEvent, or a condition variable as in \#4208); (2) 145 ms in SaveSceneToFile, the frame drawn into the offscreen image target and read back through a staging texture (D3D11 Map); to check whether the Map waits for the presents of the hidden window (Present(1,0), which Windows may throttle for a hidden window) or for the creation of resources. The polling of RedrawAndSaveImage in steps of saveImageTimeOut/500 = 60 ms is not the cause (2 ms polling measured the same). With both fixed an image should take a frame or two; the renderer image tests (test\_rendererScenes.py, test\_modernRenderer.py) spend most of their time in this wait.
+  - **notes:** The request of an image wakes the render thread (glfwPostEmptyEvent) and the result is asked for every millisecond until the deadline of saveImageTimeOut: 16 ms per image with the modern and the legacy renderer instead of 257 and 110 ms.
+  - date resolved: **2026-12-16 11:44**, date raised: 2026-12-16
+- **1.14.453** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Raytracer: the shadows of a directional light are cut off, parts of a shadow far from its caster are missing (#4224)
+  - description: The shadow ray of a directional light (light position w = 0) is limited to lightDistance0 = \|lightDir0 - hitPoint\|, the distance from the hit point to the unit direction vector taken as a point in the camera frame. This length has no meaning for a directional light; a blocker farther from the hit point along the light is not found. In the spiral scene of test\_rendererScenes.py (testRendererLightScenes, directionalHard) the raytracer draws only an arc of the ring the spiral casts on the floor, the modern renderer the full ring. Fix: no limit (or the size of the scene) for the shadow ray of a directional light, the attenuation unchanged.
+  - **notes:** The shadow ray of a directional light has no limit of its length (it ended at about the distance of the hit from the camera); the attenuation distance unchanged; a test of a sphere far above the floor.
+  - date resolved: **2026-12-16 11:44**, date raised: 2026-12-16
 - **1.14.452** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` EnrichBasis: the appended columns mass-orthonormal to round-off also for small singular values (#4229)
   - description: The columns appended by FEMmodel.EnrichBasis were normalized in one pass by the eigen-decomposition of their mass Gram matrix; with singular values down to the tolerance (1e-4) they stayed mass-orthogonal only to about 1e-12 (8.5e-13 on Windows, above 1e-12 on Linux ARM, where femEnrichedBasisTest failed in the wheels workflow). A second pass by the Cholesky factor of the Gram matrix keeps the order of the columns and makes them orthonormal to 1e-15.
   - **notes:** A second pass by the Cholesky factor of the mass Gram matrix of the appended columns; mass-orthonormal to 6e-16 instead of 8.5e-13, the results of femEnrichedBasisTest unchanged to 1e-14.

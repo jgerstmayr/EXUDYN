@@ -546,6 +546,34 @@ def testRaytracerTracesInPerspective():
     assert pixels[0.] > 300 and pixels[0.5] > 0.5*pixels[0.], pixels
 
 
+def testRaytracerShadowOfADistantBlockerUnderADirectionalLight():
+    """the raytracer finds the blocker of a directional light at any distance from the receiver (#4224): before, the
+    shadow ray ended after about the distance of the receiver from the camera, so that a sphere far above the floor
+    cast no shadow"""
+    brightness = {}
+    for blocker in [True, False]:
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        g = [graphics.Brick(centerPoint=[0, 0, -0.05], size=[4, 4, 0.1], color=graphics.color.lightgrey)]
+        if blocker:
+            g.append(graphics.Sphere(point=[20, 0, 20], radius=0.5, nTiles=16, color=graphics.color.red))
+        mbs.CreateGround(graphicsDataList=g)
+        mbs.Assemble()
+        vs = SC.visualizationSettings
+        vs.view0.window.renderWindowSize = [120, 120]
+        vs.raytracer.advanced.showText = False
+        vs.view0.scene.drawWorldBasis = False
+        vs.view0.scene.drawCoordinateSystem = 0
+        vs.general.autoFitScene = False
+        vs.openGL.light0.position = [1, 0, 1, 0] #the shadow of the sphere falls on the center of the floor
+        vs.openGL.light0.lightRadius = 0
+        vs.openGL.light0.shadow = 0.6
+        SC.renderer.SetModelView(zoom=2, rotationVector=[0, 0, 0], centerPoint=[0, 0, 0]) #the floor only, the sphere outside
+        brightness[blocker] = SC.renderer.RedrawAndGetImage(useRaytracer=True).astype(int).sum(axis=2)
+    shadow = int((brightness[True] < brightness[False] - 60).sum())
+    assert shadow > 500, shadow
+
+
 @pytest.mark.parametrize('scale', [1., 0.01])
 def testTheCameraCentricViewShowsTheScene(scale):
     """ZoomAll puts the camera of a camera-centric perspective view in front of the scene, and the angle of view does not

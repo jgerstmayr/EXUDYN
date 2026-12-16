@@ -119,6 +119,11 @@ void GlfwPlatform::WaitEventsTimeout(double seconds)
 	KeepXErrorHandler keepXErrorHandler; //(#3778)
 	glfwWaitEventsTimeout(seconds);
 }
+
+void GlfwPlatform::PostEmptyEvent()
+{
+	glfwPostEmptyEvent();
+}
 //++++++++++++++++++++++++++++++++++++++++++
 
 RendererService rendererService;

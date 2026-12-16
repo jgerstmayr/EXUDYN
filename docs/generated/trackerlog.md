@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.452.dev1
+- Exudyn version = 1.14.454.dev1
 - last change = 2026-12-16
 - Number of issues = 4232
-- Number of resolved issues = 4205 (452 in current version)
+- Number of resolved issues = 4207 (454 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12619,9 +12619,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Renderer image tests: images of large aspect ratios (1:20 and 20:1) and a spiral of more windings and a larger pitch (#4228)
   - description: Maintainer 2026-12-16: the image tests have no image of a large aspect ratio, which can give problems in certain views (the projection, the fitted shadow maps, the cascades, the image target); a test of 1:20 at least, in both directions. The spiral of testRendererLightScenes gets more windings and a larger pitch, so that its shadow shows the effects from close to far. References re-recorded and looked at; test\_rendererScenes.py also into the renderer job of the wheels workflow (asked before).
   - date raised: 2026-12-16
-- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` RedrawAndGetImage of a started renderer takes 250 ms per image (modern) and 110 ms (legacy) for a small scene (#4227)
-  - description: Measured with a hidden render window (special.userInterface.hiddenRenderWindow), 640x480, a checkerboard and a sphere: the raytracer gives an image in 35 ms, the modern renderer in 257 ms, the legacy OpenGL renderer in 110 ms. Two parts for the modern renderer: (1) about 97 ms from the request (RedrawAndSaveImage) until the render thread updates the graphics data: the render loop waits glfwWaitEventsTimeout(general.graphicsUpdateInterval) and is not woken by the request (glfwPostEmptyEvent, or a condition variable as in \#4208); (2) 145 ms in SaveSceneToFile, the frame drawn into the offscreen image target and read back through a staging texture (D3D11 Map); to check whether the Map waits for the presents of the hidden window (Present(1,0), which Windows may throttle for a hidden window) or for the creation of resources. The polling of RedrawAndSaveImage in steps of saveImageTimeOut/500 = 60 ms is not the cause (2 ms polling measured the same). With both fixed an image should take a frame or two; the renderer image tests (test\_rendererScenes.py, test\_modernRenderer.py) spend most of their time in this wait.
-  - date raised: 2026-12-16
 - `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: the grid traversal of a camera ray starts at the near plane, the cells before it are skipped (#4225)
   - description: A user request: a camera mounted on a robot hand sits right next to the dense STL meshes of the hand and gripper. With the near plane at 5 cm (camera.nearFarPlaneOffset = \[0.05, 30, 1\]) these meshes are not in the image, but they take most of the render time: each camera ray starts TraverseGrid at the camera, and the hits before the near plane are rejected only after the triangle test (IntersectRayWithItem, minDistanceZ), so every pixel tests many triangles for nothing. Start the traversal of a camera ray at the near plane (at the ray parameter where its depth reaches minDistanceZ) and skip the cells before it. The image must not change: the same hits, a test comparing the images with and without the skip, and a performance model of a camera close to a dense mesh.
   - date raised: 2026-12-16
@@ -12700,6 +12697,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Raytracer: the shadows of a directional light are cut off, parts of a shadow far from its caster are missing (#4224)
-  - description: The shadow ray of a directional light (light position w = 0) is limited to lightDistance0 = \|lightDir0 - hitPoint\|, the distance from the hit point to the unit direction vector taken as a point in the camera frame. This length has no meaning for a directional light; a blocker farther from the hit point along the light is not found. In the spiral scene of test\_rendererScenes.py (testRendererLightScenes, directionalHard) the raytracer draws only an arc of the ring the spiral casts on the floor, the modern renderer the full ring. Fix: no limit (or the size of the scene) for the shadow ray of a directional light, the attenuation unchanged.
-  - date raised: 2026-12-16
