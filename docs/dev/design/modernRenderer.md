@@ -406,3 +406,33 @@ in the stage of M8, so the infrastructure carries over; the scene buffers of the
 - The BVH and the GPU buffers are shared with the acceleration of the future contact module (RG18), which needs the
   same structures; the raytracer on the GPU follows that work. Possibly Windows first.
 - The user switches as today, `view*.camera.useRaytracer`, with a setting whether it runs on the GPU.
+
+## 13. The transparent triangles sorted on the graphics card (noted 2026-12-16, RG28.12.2)
+
+**Now** (RG28.12.1): every frame with a transparent face collects the transparent triangles of the system into one
+vertex list (the instances flattened, `FlattenInstancesIfNeeded`), sorts them back to front on the CPU by a radix
+sort of the depths of their centers, uploads the sorted vertices and draws them in one call. The Panda scene with 4
+robots and `facesTransparent` (506k triangles): 31 ms per frame, of which about 7 ms collect, 10 ms sort and move
+the vertices, the rest upload and draw; the opaque scene 16 ms.
+
+**The way** (maintainer 2026-12-16): the renderer sorts by itself where the graphics API offers compute shaders -
+Direct3D 11 (feature level 11, WARP too) and Metal - and keeps the CPU sort on OpenGL, whose shaders are compiled
+for 4.1 (the level of macOS), which has no compute shaders.
+
+- The transparent triangles stay in a GPU buffer that is uploaded when the graphics data change, not every frame.
+- A compute pass per frame computes the key of each triangle (the depth of its center in the view, the bits of the
+  float made monotone as in `SortTriangles`) and sorts the keys with the triangle indices by a stable radix sort
+  (8 bits per pass, a histogram and a prefix sum per pass in storage buffers).
+- The draw reads the sorted indices: the vertex shader takes the triangle and the corner from `gl_VertexIndex`
+  and the vertices from the storage buffer (vertex pulling), so that no index buffer is written on the CPU.
+- Stable like the CPU sort, so that both give the same order for equal depths and the same image: the image tests
+  run on both paths and compare them with each other.
+- The CPU sort stays the path of OpenGL, and of Direct3D 11 if the device refuses the compute pass; a switch in
+  `exudyn.special.renderer` forces it, for the tests and to compare.
+- Order-independent transparency (section 8) is not this step: it changes the image where transparent layers of
+  different colors overlap.
+
+**The test** of transparency, on both paths: three overlapping transparent quads of different colors and alphas at
+different depths, created in two orders, the colors at their overlaps checked against the back-to-front blending
+computed in the test; a transparent instance and a transparent sphere between them; the GPU path against the CPU
+path to the pixel tolerance of graphicsRegression.

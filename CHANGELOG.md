@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 452 | 1.14.455 |
+| 1.14 | Parker | 453 | 1.14.456 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.456** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage of an enabled view without a window with the modern renderer, e.g. for the cameras of a robot; a test model of two cameras (#4234)
+  - description: SC.renderer.RedrawAndGetImage(viewID=v) of a view enabled with EnableView(v, False) waited for saveImageTimeOut (30 s) and returned an empty image: the render loop saves images of open windows only; the raytracer drew such views. The modern renderer draws them offscreen with the context of the main window, at the size of view\*.window.renderWindowSize (or exportImages.imageSize), as fast as the main view; with the legacy renderer, or with camera.useRaytracer of the view, a clear error. A test model of two cameras that share one view (the view set before each image): a camera on a rotating body and a fixed one, the objects each sees checked at two times; in the test suite by the raytracer, in test\_rendererScenes.py by the modern renderer. Maintainer 2026-12-16.
+  - **notes:** The render loop draws the requested image of an enabled view without a window offscreen with the context of the main window, at view\*.window.renderWindowSize (17 ms for 1024x768 instead of a 30 s timeout); the legacy renderer and a view with camera.useRaytracer raise a clear error; robotCamerasTest.py: two robot cameras as markers followed by one view, by the raytracer in the suite and by the modern renderer in test\_rendererScenes.py; GUI.md and the description of EnableView.
+  - date resolved: **2026-12-16 12:31**, date raised: 2026-12-16
 - **1.14.455** `TESTING` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Renderer image tests: images of large aspect ratios (1:20 and 20:1) and a spiral of more windings and a larger pitch (#4228)
   - description: Maintainer 2026-12-16: the image tests have no image of a large aspect ratio, which can give problems in certain views (the projection, the fitted shadow maps, the cascades, the image target); a test of 1:20 at least, in both directions. The spiral of testRendererLightScenes gets more windings and a larger pitch, so that its shadow shows the effects from close to far. References re-recorded and looked at; test\_rendererScenes.py also into the renderer job of the wheels workflow (asked before).
   - **notes:** testRendererScenes: images of 800x40 (a strip zoomed in 4 times) and 40x800 through exportImages.imageSize at three scales; testRendererLightScenes: the spiral of 5 turns from z = 1 to 4, the light above it at 4.6; references re-recorded and looked at; the scale comparison of lowSideSoft at 2% (\#4232).

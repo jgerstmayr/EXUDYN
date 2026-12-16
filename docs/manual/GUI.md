@@ -660,6 +660,8 @@ For single images, you can use
 to obtain single images at dedicated time instants.
 If the renderer is active, you directly get a snapshot of the current view, in about the time of one frame (16 ms at 60 Hz for a simple scene). With `exudyn.special.userInterface.hiddenRenderWindow = True` set before `SC.renderer.Start()`, the render window is never shown: the fast way to many images in a script, on a computer with a graphics driver.
 
+**Camera images from further views.** A view enabled without a window, `SC.renderer.EnableView(3, createWindow=False)`, gives images with `SC.renderer.RedrawAndGetImage(viewID=3)` while view 0 is on the screen or hidden: the modern renderer draws them offscreen at the size of `view3.window.renderWindowSize`, as fast as the main view (the OpenGL renderer needs `useRaytracer=True` for them). For the cameras of a robot, each camera is a marker on its body, and the view sits at the marker with `view3.camera.modelCentricView = False`, `trackMarkerPosition = [1,1,1]` and `trackMarkerOrientation = [1,1,1]`, looking along the -z axis of the marker frame with its y axis up; setting `view3.camera.trackMarker` before each image lets one view serve several cameras, and `camera.nearFarPlaneOffset` leaves out the parts of the robot closer than the near plane. See python/TestModels/graphics/robotCamerasTest.py.
+
 #### Software rendering
 
 Setting the flag `useRaytracer=True` in `RedrawAndGetImage`, the software raytracer will be used; without a started renderer it is the only way to get an image, and the view is set before with `ZoomAll` or `SetModelView` - see {ref}`sec-raytracer-usage`.

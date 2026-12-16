@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.455.dev1
+- Exudyn version = 1.14.456.dev1
 - last change = 2026-12-16
-- Number of issues = 4233
-- Number of resolved issues = 4208 (455 in current version)
+- Number of issues = 4235
+- Number of resolved issues = 4209 (456 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer: the transparent triangles sorted on the graphics card with Direct3D 11 and Metal, a test of transparency (#4233)
+  - description: The modern renderer sorts the transparent triangles every frame on the CPU (31 ms per frame for the Panda scene with 4 robots and facesTransparent, 16 ms opaque). With Direct3D 11 and Metal the sort runs as a compute pass on the GPU: the transparent triangles in a GPU buffer uploaded when the graphics data change, the keys sorted by a stable radix sort, the draw reading the sorted indices (vertex pulling). OpenGL (shaders for 4.1, no compute) keeps the CPU sort; a switch forces the CPU sort. A test of transparency: overlapping transparent quads in two orders against the blending computed in the test, a transparent instance and sphere, the GPU path against the CPU path. Design: docs/dev/design/modernRenderer.md section 13. Maintainer 2026-12-16.
+  - date raised: 2026-12-16
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Modern renderer: the soft shadow of a low side light on thin tubes differs with the scale of the scene (#4232)
   - description: Found with RG28.16.5 (the spiral of 5 turns in testRendererLightScenes): under the low positional light at the side with a radius (lowSideSoft), the image at scale 1e3 differs from scale 1 in 1.31% of the pixels by more than 24 levels, at 1e-3 in 0.45%: single pixels on the tubes of the spiral, lit at a grazing angle and in the penumbra of the turns above, and along the edge of the shadow of the box. The turn of the samples depends on the pixel only; the comparisons near the threshold flip with the round-off of the depths. The scale comparison of this variant allows 2% until the cause is found; a fix is proposed to the maintainer first.
   - date raised: 2026-12-16
@@ -12621,6 +12624,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-16
 - `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: the grid traversal of a camera ray starts at the near plane, the cells before it are skipped (#4225)
   - description: A user request: a camera mounted on a robot hand sits right next to the dense STL meshes of the hand and gripper. With the near plane at 5 cm (camera.nearFarPlaneOffset = \[0.05, 30, 1\]) these meshes are not in the image, but they take most of the render time: each camera ray starts TraverseGrid at the camera, and the hits before the near plane are rejected only after the triangle test (IntersectRayWithItem, minDistanceZ), so every pixel tests many triangles for nothing. Start the traversal of a camera ray at the near plane (at the ray parameter where its depth reaches minDistanceZ) and skip the cells before it. The image must not change: the same hits, a test comparing the images with and without the skip, and a performance model of a camera close to a dense mesh.
+  - **remarks:** 2026-12-16: built and measured - TraverseGrid skips the cells that end before the near plane (startDistance from minDistanceZ), the images identical bit for bit; no gain in three synthetic scenes (25 spheres of 51k triangles, a sphere of 1.6M triangles in front of the camera cut away by nearFarPlaneOffset: 17 ms per image at 800x600 before and after) - the uniform grid keeps the cells small, so the tests before the near plane cost little. Patch kept in C:/DATA/cpp/ClaudeTemp\_nosync/rg527/rg527\_nearplane.patch; the scene of the user is needed to show the gain.
   - date raised: 2026-12-16
 - `EXTENSION` `raised by: Claude-JG` Modern renderer: the image tests on CI with WARP (#4211)
   - description: The image tests of the renderer (python/testing/test\_rendererImages.py, test\_modernRenderer.py, test\_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.

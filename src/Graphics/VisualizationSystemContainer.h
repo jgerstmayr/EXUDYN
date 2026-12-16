@@ -196,6 +196,8 @@ public:
 
 	//! check GLFW if renderer is running
 	bool RendererIsRunning() const;
+	//! true if the modern renderer draws the windows; it also draws the images of enabled views without a window (#4234)
+	bool ModernRendererActive() const;
 
 	//! reset all visualization functions for new system (but keep render engine linked)
 	void Reset()

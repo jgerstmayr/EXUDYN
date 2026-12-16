@@ -2433,9 +2433,11 @@ void ModernBackend::RenderView(Index viewID, int width, int height)
 //! which the overlays drawn until EndImage join
 bool ModernBackend::BeginImage(Index viewID, int width, int height, bool presentedImage)
 {
-	if (!initialized || width <= 0 || height <= 0 || !renderViews.IsValidWindow(viewID)) { return false; }
+	if (!initialized || width <= 0 || height <= 0) { return false; }
+	const bool window = renderViews.IsValidWindow(viewID); //without one, the view is drawn with the context of the main window (#4234)
+	if (!window && (presentedImage || !renderViews.IsValidWindow(RendererService::mainViewID))) { return false; }
 	if (presentedImage && presentImage.id == 0) { return false; }
-	service.MakeContextCurrent(viewID);
+	service.MakeContextCurrent(window ? viewID : RendererService::mainViewID);
 	EnsureImageTarget(width, height);
 	imageTarget.active = true;
 	if (presentedImage)

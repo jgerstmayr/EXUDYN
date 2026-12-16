@@ -10,5 +10,6 @@
   "dateRaised": "2026-12-16",
   "deadline": "2027-06-14",
   "file": "src/Graphics/Raytracing.cpp",
-  "line": "515"
+  "line": "515",
+  "workingRemarks": "2026-12-16: built and measured - TraverseGrid skips the cells that end before the near plane (startDistance from minDistanceZ), the images identical bit for bit; no gain in three synthetic scenes (25 spheres of 51k triangles, a sphere of 1.6M triangles in front of the camera cut away by nearFarPlaneOffset: 17 ms per image at 800x600 before and after) - the uniform grid keeps the cells small, so the tests before the near plane cost little. Patch kept in C:/DATA/cpp/ClaudeTemp_nosync/rg527/rg527_nearplane.patch; the scene of the user is needed to show the gain."
 }

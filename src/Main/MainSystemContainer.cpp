@@ -677,6 +677,19 @@ py::array_t<uint8_t> MainRenderer::RedrawAndGetImage(bool useRaytracer, Index vi
 	{
 		ViewDisabledError(viewID, "RedrawAndGetImage");
 		RendererInActiveError("RedrawAndGetImage");
+		if (!RVD.renderState.windowOpen) //an enabled view without a window: drawn offscreen by the modern renderer (#4234)
+		{
+			if (!VSC.ModernRendererActive())
+			{
+				PyError("RedrawAndGetImage: view " + EXUstd::ToString(viewID) + " has no window; the image of a view without a window "
+					"needs the modern renderer (exudyn.special.renderer.useModern = True) or useRaytracer=True", PyErrorType::modelError);
+			}
+			if (GetSettingsView(viewID, VSC.GetVisualizationSettings()).camera.useRaytracer)
+			{
+				PyError("RedrawAndGetImage: view " + EXUstd::ToString(viewID) + " has no window and its camera.useRaytracer is True; "
+					"use RedrawAndGetImage(useRaytracer=True, viewID=" + EXUstd::ToString(viewID) + ")", PyErrorType::modelError);
+			}
+		}
 		RVD.saveImageAsData = true;
 		VSC.RedrawAndSaveImage(viewID);
 		RVD.saveImageAsData = false;

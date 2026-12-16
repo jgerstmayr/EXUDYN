@@ -19,6 +19,7 @@
 #
 #           The images come from a process of its own, as in test_rendererImages.py, which also has the switches
 #           EXUDYN_TEST_SOFTWARE_DEVICE and EXUDYN_TEST_RENDERERS (here: skipped unless 'modern' is selected).
+#           The test model robotCamerasTest.py runs with the modern renderer: two cameras from a view without a window.
 #           New references: EXUDYN_RECORD_GRAPHICS_REFERENCES=1.
 #
 # Usage:    pytest python/testing/test_rendererScenes.py
@@ -232,6 +233,23 @@ def testRendererLightScenes(tmp_path):
             differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name],
                                                                scaleFractionTolerance.get(variant))
     assert differences == [], '\n'.join(differences)
+
+
+@pytest.mark.skipif(NoDisplay(), reason='no display for an OpenGL context')
+@pytest.mark.skipif('modern' not in Renderers(), reason='no modern renderer in this build, or not selected')
+def testModernRendererViewsWithoutWindow(tmp_path):
+    """the test model robotCamerasTest.py with the modern renderer: the images of two cameras from a view without a
+    window, drawn offscreen with the context of the hidden main window (#4234)"""
+    model = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'TestModels', 'graphics', 'robotCamerasTest.py')
+    environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1', EXUDYN_OUTPUTDIRECTORY=str(tmp_path),
+                       EXUDYN_TEST_MODERN_VIEWS='1')
+    environment.pop('PYTHONPATH', None)
+    code = "import exudyn as exu; exu.sys['testIsActive'] = True; exec(open(r'" + model + "').read())"
+    result = subprocess.run([sys.executable, '-c', code], env=environment, capture_output=True, text=True, timeout=300)
+    output = result.stdout + result.stderr
+    if result.returncode != 0 and 'glfw' in output.lower():
+        pytest.skip('no context could be created:\n' + output[-2000:])
+    assert result.returncode == 0 and 'robotCamerasTest: failed checks: 0' in output, output
 
 
 if __name__ == '__main__': #the images as PNG files into a folder, to look at them

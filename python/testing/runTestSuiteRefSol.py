@@ -611,6 +611,7 @@ def TestExamplesReferenceSolution():
         'materialHandlesTest.py':-0.012251956197463804, #new 2026-12-04: the material handles, mSteel.youngsModulus, mSteel.damping.beta, dict(mSteel), the parameter IDs of the material paths, a block solved with Young's modulus doubled through the handle (#3883)
         'caughtErrorRendererTest.py':22, #new 2026-12-12: an Exudyn error caught by the script does not stop the render window, the number of errors caught (#4082)
         'viewHideMbsTest.py':0.0, #new 2026-11-11: view0.scene.hideMbs, the number of failed checks (#3442)
+        'robotCamerasTest.py':0.0, #new 2026-12-16: the images of two cameras from one view without a window, the number of failed checks (#4234)
         'objectFFRFsparseMassMatrixTest.py':0.0030218806901878416, #new 2026-11-12: ObjectFFRF.sparseMassMatrix, the mass matrix as triplets (#2183, #3449)
         'linearSolverDropThresholdTest.py':0.8802969138878017, #new 2026-11-12: linearSolver.dropThreshold, the near-zero entries of the sparse Newton Jacobian left out (#3448)
         'objectFFRFtaitBryanTest.py':0.4519951374422514, #new 2026-12-11: ObjectFFRF on Tait-Bryan angles, the free rotor spinning and tilting against the rigid body and Euler parameters, the Jacobian with the terms of dG/dt theta_t (#4045)

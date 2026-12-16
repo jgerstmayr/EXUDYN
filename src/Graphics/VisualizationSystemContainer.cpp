@@ -208,6 +208,15 @@ void VisualizationSystemContainer::SwitchPauseSimulation()
 //	}
 //}
 
+bool VisualizationSystemContainer::ModernRendererActive() const
+{
+#ifdef USE_GLFW_GRAPHICS
+	return rendererService.ModernRendererActive();
+#else
+	return false;
+#endif
+}
+
 //! check GLFW if renderer is running
 bool VisualizationSystemContainer::RendererIsRunning() const
 {

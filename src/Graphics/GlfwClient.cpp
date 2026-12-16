@@ -1178,6 +1178,17 @@ void RendererService::DoRendererTasks(bool graphicsUpdateAndRender)
 				}
 				Render(window); //saves the frame to an image file, in case of the flag
 				});
+			//an enabled view without a window: its image drawn offscreen by the modern renderer when asked for, at the
+			//size of its window settings, e.g. the cameras of a robot (#4234)
+			if (modernRendererActive)
+			{
+				ForEachEnabledView([&](Index viewID) {
+					if (renderViews.IsWindowOpen(viewID) || !basicVisualizationSystemContainer->SaveImageRequest(viewID)) { return; }
+					const auto& size = GetSettingsView(viewID, *visSettings).window.renderWindowSize;
+					SetRenderStateScreenSize(viewID, (int)size[0], (int)size[1]);
+					SaveImage(viewID);
+					});
+			}
 		}
 
 		lastGraphicsUpdate = time;
@@ -1455,7 +1466,7 @@ void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 {
 	RenderState* state = renderViews.State(viewID);
 
-	MakeContextCurrent(viewID); //in order to read from correct openGL data
+	MakeContextCurrent(renderViews.IsValidWindow(viewID) ? viewID : mainViewID); //a view without a window: the context of the main window
 
 #ifdef GlfwRendererUsePNG
 	const bool pngAvailable = true;
@@ -1484,15 +1495,15 @@ void RendererService::SaveSceneToFile(Index viewID, const STDstring& filename)
 		const Index height = size[1] > 0 && !raytraced ? size[1] : windowHeight;
 		if (RealtimeBackend().BeginImage(viewID, (int)width, (int)height, raytraced))
 		{
-			GLFWwindow* window = renderViews.GetWindow(viewID);
+			GLFWwindow* window = renderViews.GetWindow(viewID, false); //nullptr for a view without a window: no controls, no icon bar
 			windowWidth = width;
 			windowHeight = height;
 			if (visSettings->interactive.controls.showInImages)
 			{
 				if (!raytraced) { RenderScopes(viewID, (int)width, (int)height); } //the raytracer draws them into its image
-				DrawControls(window, viewID, (int)width, (int)height);
+				if (window) { DrawControls(window, viewID, (int)width, (int)height); }
 			}
-			if (visSettings->general.iconBar.showInImages) { DrawIconBar(window, viewID, (int)width, (int)height); }
+			if (window && visSettings->general.iconBar.showInImages) { DrawIconBar(window, viewID, (int)width, (int)height); }
 			offscreen = RealtimeBackend().EndImage(pixelBuffer);
 		}
 	}

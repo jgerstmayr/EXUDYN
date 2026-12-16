@@ -12274,6 +12274,26 @@ tessellation itself and are the same triangles to round-off.
   round-off of the depths flips comparisons near the threshold. 2% for this comparison, #4232 (RG28.16.6) for the
   cause, a fix to be proposed first.
 
+<a id="rg28-7-2"></a>
+### RG28.7.2 - RedrawAndGetImage of a view without a window, two robot cameras (2026-12-16, #4234, main session)
+
+- A view enabled by EnableView(v, createWindow=False) timed out with the modern renderer (30 s, an empty image): the
+  render loop saves the images of open windows only. Now DoRendererTasks draws the requested image of each enabled
+  view without a window through SaveImage, BeginImage making the context of the main window current (the image
+  target needs no swapchain), at view*.window.renderWindowSize; no buttons or icon bar without a window. View 1 at
+  1024x768 in 17 ms, the same picture as the raytracer. The legacy renderer, or camera.useRaytracer of the view,
+  raise a ModelError instead of the timeout.
+- SetModelView cannot put the eye of a view at a point: the translation of the view drops the z of centerPoint, the
+  eye lies at zoom/perspective from the plane through the origin. The cameras are markers followed by the view
+  (camera.trackMarker, modelCentricView=False, the camera looking along -z of the marker frame), the marker set
+  before each image; documented in GUI.md and in the description of EnableView.
+- robotCamerasTest.py: camera 1 on a body turning half a revolution, camera 2 fixed; the colors each sees checked at
+  the start and the end (ratios of the channels, as the front of the brick is in shadow); the raytracer in the suite,
+  EXUDYN_TEST_MODERN_VIEWS=1 for the modern renderer (testModernRendererViewsWithoutWindow), the shares of both within
+  0.002. Run alone: 640x480 images shown by matplotlib.
+- The single-threaded renderer (general.useMultiThreadedRendering=False) needs no handshake: 15.8 ms per image
+  against 17.4 ms multi-threaded since RG28.7.1, both one frame.
+
 <a id="design-notes-2026-12-16"></a>
 ### The design notes of closed work into the internals (2026-12-16, maintainer's request, agents)
 

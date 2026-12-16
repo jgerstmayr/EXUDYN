@@ -1,0 +1,16 @@
+{
+  "number": 4234,
+  "title": "RedrawAndGetImage of an enabled view without a window with the modern renderer, e.g. for the cameras of a robot; a test model of two cameras",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "SC.renderer.RedrawAndGetImage(viewID=v) of a view enabled with EnableView(v, False) waited for saveImageTimeOut (30 s) and returned an empty image: the render loop saves images of open windows only; the raytracer drew such views. The modern renderer draws them offscreen with the context of the main window, at the size of view*.window.renderWindowSize (or exportImages.imageSize), as fast as the main view; with the legacy renderer, or with camera.useRaytracer of the view, a clear error. A test model of two cameras that share one view (the view set before each image): a camera on a rotating body and a fixed one, the objects each sees checked at two times; in the test suite by the raytracer, in test_rendererScenes.py by the modern renderer. Maintainer 2026-12-16.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "dateResolved": "2026-12-16 12:31",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/GlfwClient.cpp",
+  "releaseNotes": "The render loop draws the requested image of an enabled view without a window offscreen with the context of the main window, at view*.window.renderWindowSize (17 ms for 1024x768 instead of a 30 s timeout); the legacy renderer and a view with camera.useRaytracer raise a clear error; robotCamerasTest.py: two robot cameras as markers followed by one view, by the raytracer in the suite and by the modern renderer in test_rendererScenes.py; GUI.md and the description of EnableView.",
+  "resolvedInVersion": "1.14.456"
+}
