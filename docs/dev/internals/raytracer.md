@@ -46,12 +46,14 @@ intersects (`AddItemTriangle`), a sphere in those of its box; spheres have the i
 triangles as `compactTriangles` (v0 and the two edges, 36 bytes), the input of the intersection test; the
 `GLTriangle` (128 bytes) is read only to shade a hit (#3474).
 
-`TraverseGrid(origin, direction, cutOff, visit)` walks the cells along the ray (3D-DDA) and calls `visit(item)` for
+`TraverseGrid(origin, direction, cutOff, visit, tStart)` walks the cells along the ray (3D-DDA) and calls `visit(item)` for
 each item until it returns true. It is the one traversal of closest-hit and shadow rays:
 
 - **Mailbox**: the last 32 items by index modulo 32; an item that lies in several cells is tested once per ray.
 - **Cut-off**: it stops when the next cell begins beyond `cutOff` (the closest hit so far, or the distance of the
   light), with a relative margin of 1e-4 for the round-off of t.
+- **Start**: a camera ray begins at the near plane (`tStart` from `minDistanceZ`), so that the cells before it are not
+  visited: a camera next to a dense mesh before its near plane tests none of its triangles (#4225).
 - The **triangle test** (`IntersectRayWithTriangleGeometry`, Moeller-Trumbore) gives t, u, v only; `ShadeTriangleHit`
   (interpolated normal and colour, material, side) and the texture follow only for a hit closer than the closest one
   (#3468). A texture of type mask cuts the hit out where its alpha is < 0.5. Spheres have a closed form

@@ -432,19 +432,25 @@ RTVector3D Raytracer::Refract(const RTVector3D& I, const RTVector3D& N, RTfloat 
 
 template<class TVisit>
 void Raytracer::TraverseGrid(const RTVector3D& rayOrigin, const RTVector3D& rayDirection, const RaytracingSettings& RTS,
-	const RTfloat& cutOffDistance, const TVisit& visit) const
+	const RTfloat& cutOffDistance, const TVisit& visit, RTfloat tStart) const
 {
 	Index stepX = 0, stepY = 0, stepZ = 0;
 	RTfloat tDeltaX = 0, tDeltaY = 0, tDeltaZ = 0;
 	Index ix = 0, iy = 0, iz = 0;
 	RTfloat tMaxX = 0, tMaxY = 0, tMaxZ = 0;
+	RTfloat cutOffMargin = 20.f*RTS.epsilon;
 
+	//the traversal starts at tStart, a little before it for the round-off of t, so that the cells before it are not
+	//visited: a camera next to a dense mesh before the near plane tests none of its triangles (#4225)
+	RTfloat tSkip = EXUstd::Maximum(tStart * (1.f - 1e-4f) - cutOffMargin, 0.f);
+	RTVector3D start = (tSkip > 0.f) ? rayOrigin + tSkip * rayDirection : rayOrigin;
 	RTfloat tEntry = 0; //the ray enters the grid at rayOrigin + tEntry*rayDirection
-	bool search = RTS.searchTree.GetBinsCrossedByLineInit(rayOrigin, rayDirection, RTS.tempSearchTreeBins[raytracerThreadIndex],
+	bool search = RTS.searchTree.GetBinsCrossedByLineInit(start, rayDirection, RTS.tempSearchTreeBins[raytracerThreadIndex],
 		stepX, stepY, stepZ,
 		tDeltaX, tDeltaY, tDeltaZ,
 		ix, iy, iz,
 		tMaxX, tMaxY, tMaxZ, &tEntry);
+	tEntry += tSkip;
 
 	Index sx = RTS.searchTree.SizeX();
 	Index sy = RTS.searchTree.SizeY();
@@ -457,7 +463,6 @@ void Raytracer::TraverseGrid(const RTVector3D& rayOrigin, const RTVector3D& rayD
 	for (Index& item : mailbox) { item = -1; }
 
 	RTfloat tCell = 0; //the cell is entered at tEntry + tCell
-	RTfloat cutOffMargin = 20.f*RTS.epsilon;
 	const Index* items = RTS.binItems.GetDataPointer();
 	const Index* offsets = RTS.binOffsets.GetDataPointer();
 
@@ -492,6 +497,8 @@ void Raytracer::IntersectRayWithTriangles(const RTVector3D& rayOrigin, const RTV
 	IntersectionResult hit;
 	closestHit.Init();
 	closestHit.distance = rayLength; //for lights, we do not look for anything beyond rayLength
+	//a hit counts from t * (-rayDirection[2]) >= minDistanceZ on (the near plane): the cells before it are skipped
+	RTfloat tStart = (minDistanceZ > 0.f && rayDirection[2] < 0.f) ? minDistanceZ / (-rayDirection[2]) : 0.f;
 
 	TraverseGrid(rayOrigin, rayDirection, RTS, closestHit.distance, [&](Index iInd)
 		{
@@ -502,7 +509,7 @@ void Raytracer::IntersectRayWithTriangles(const RTVector3D& rayOrigin, const RTV
 				if (returnOnSingleHit || IsStaticTriangle(closestHit.triangleIndex)) { return true; }
 			}
 			return false;
-		});
+		}, tStart);
 }
 
 

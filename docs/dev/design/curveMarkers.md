@@ -72,7 +72,7 @@ in the repository):
 
 | | effort |
 |---|---|
-| the point contacts with 2D bodies: a test model (disc on `ObjectANCFCable2D` and `ObjectBeamGeometricallyExact2D`, resting and rolling), the sentences on the item pages (`ObjectContactSphereCurve` as the planar disc), the planarity check or `planar` | S |
+| the point contacts with 2D bodies: a test model (disc on `ObjectANCFCable2D` and `ObjectBeamGeometricallyExact2D`, resting and rolling), the sentences on the item pages (`ObjectContactSphereCurve` as the planar disc), the planarity check or `planar` | S, done (#4231): contactCurvePlanarBodiesTest.py, the check at Assemble |
 | `ObjectContactCurveCircles` on a curve marker: regions, coordinates and Jacobian of the flexible curve | L |
 | the elastic stick per region, on top of it | M |
 

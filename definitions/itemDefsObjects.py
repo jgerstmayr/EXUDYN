@@ -16385,7 +16385,7 @@ definitions.append(ItemDefinition(
 """,
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A penalty contact between a sphere (marker 0) and a tube, a curve marker (marker 1) with a radius: the sphere touches the tube at the point of the curve closest to its center, found by a local Newton iteration; rigid and deformable curves. Contact law and friction as for ObjectContactSphereCylinder.',
+    overallDescription=r'A penalty contact between a sphere (marker 0) and a tube, a curve marker (marker 1) with a radius: the sphere touches the tube at the point of the curve closest to its center, found by a local Newton iteration; rigid and deformable curves. Contact law and friction as for ObjectContactSphereCylinder. With the markers of planar bodies - ObjectRigidBody2D, MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D - it is the contact of a disc in the plane z = 0, with a signed gap.',
     classType=ClassTypeObject,
     miniExample=r"""    #a ball dropped onto a tube along a circular arc in the x-y plane (radius 1, the tube radius 0.05), fixed to the ground
     import exudyn.curves as curves
@@ -16903,7 +16903,7 @@ definitions.append(ItemDefinition(
 """,
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A penalty contact between a circle of a rigid marker (marker 0) - a wheel, a roller, a pulley, with a sharp or a round rim - and a tube, a curve marker (marker 1) with a radius: the point of the curve closest to the circle, found by a local Newton iteration, and the point of the circle closest to it; rigid and deformable curves. Contact law, friction and user function as for ObjectContactSphereCurve.',
+    overallDescription=r'A penalty contact between a circle of a rigid marker (marker 0) - a wheel, a roller, a pulley, with a sharp or a round rim - and a tube, a curve marker (marker 1) with a radius: the point of the curve closest to the circle, found by a local Newton iteration, and the point of the circle closest to it; rigid and deformable curves. Contact law, friction and user function as for ObjectContactSphereCurve. With both markers on planar bodies (ObjectRigidBody2D, MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D) the circle lies in their plane, circleAxis along z; a disc with a sharp rim on a curve in the plane is ObjectContactSphereCurve, as the distance from the rim is unsigned.',
     classType=ClassTypeObject,
     miniExample=r"""    #a wheel of radius 0.2 with its axis along y, dropped onto a fixed tube along x (the tube radius 0.02); the wheel
     #moves only vertically

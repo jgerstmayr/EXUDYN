@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  00:54:03 (last modified)
+* @date         2026-12-16  19:42:51 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -73,7 +73,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectContactCircleCurve
-* @brief        A penalty contact between a circle of a rigid marker (marker 0) - a wheel, a roller, a pulley, with a sharp or a round rim - and a tube, a curve marker (marker 1) with a radius: the point of the curve closest to the circle, found by a local Newton iteration, and the point of the circle closest to it; rigid and deformable curves. Contact law, friction and user function as for ObjectContactSphereCurve.
+* @brief        A penalty contact between a circle of a rigid marker (marker 0) - a wheel, a roller, a pulley, with a sharp or a round rim - and a tube, a curve marker (marker 1) with a radius: the point of the curve closest to the circle, found by a local Newton iteration, and the point of the circle closest to it; rigid and deformable curves. Contact law, friction and user function as for ObjectContactSphereCurve. With both markers on planar bodies (ObjectRigidBody2D, MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D) the circle lies in their plane, circleAxis along z; a disc with a sharp rim on a curve in the plane is ObjectContactSphereCurve, as the distance from the rim is unsigned.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)

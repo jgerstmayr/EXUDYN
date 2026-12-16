@@ -656,7 +656,42 @@ bool MainMarkerNodeUser::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	return true;
 }
 
-//! the marker underneath is a rigid marker (position and orientation) and no curve marker; the segments give a curve
+bool MarkerIsPlanar(const CSystemData& data, Index markerNumber)
+{
+	if (!EXUstd::IndexIsInRange(markerNumber, 0, data.GetCMarkers().NumberOfItems())) { return false; }
+	const CMarker& marker = data.GetCMarker(markerNumber);
+	if (const CMarkerRigidCurve* rigidCurve = dynamic_cast<const CMarkerRigidCurve*>(&marker))
+	{
+		return MarkerIsPlanar(data, rigidCurve->GetParameters().markerNumber);
+	}
+	if (const CMarkerBeamCurve* beamCurve = dynamic_cast<const CMarkerBeamCurve*>(&marker))
+	{
+		for (Index body : beamCurve->GetParameters().bodyNumbers)
+		{
+			if (!EXUstd::IndexIsInRange(body, 0, data.GetCObjects().NumberOfItems())) { return false; }
+			const CObject* object = data.GetCObjects()[body];
+			if (!dynamic_cast<const CObjectANCFCable2D*>(object) && !dynamic_cast<const CObjectBeamGeometricallyExact2D*>(object)) { return false; }
+		}
+		return beamCurve->GetParameters().bodyNumbers.NumberOfItems() != 0;
+	}
+	Marker::Type type = marker.GetType();
+	auto Planar = [&](Index node) { return EXUstd::IndexIsInRange(node, 0, data.GetCNodes().NumberOfItems()) &&
+		EXUstd::IsOfType(data.GetCNode(node).GetType(), Node::Position2D); };
+	if (EXUstd::IsOfType(type, Marker::Body) && !EXUstd::IsOfType(type, Marker::Curve) && !EXUstd::IsOfType(type, Marker::Surface))
+	{
+		Index objectNumber = marker.GetObjectNumber();
+		if (!EXUstd::IndexIsInRange(objectNumber, 0, data.GetCObjects().NumberOfItems())) { return false; }
+		const CObject* object = data.GetCObjects()[objectNumber];
+		if (object->GetNumberOfNodes() == 0) { return false; }
+		for (Index i = 0; i < object->GetNumberOfNodes(); i++) { if (!Planar(object->GetNodeNumber(i))) { return false; } }
+		return true;
+	}
+	if (EXUstd::IsOfType(type, Marker::Node)) { return Planar(marker.GetNodeNumber()); }
+	return false;
+}
+
+//! the marker underneath is a rigid marker (position and orientation) and no curve marker; the segments give a curve,
+//! which lies in the plane z = 0 of the marker if the marker is on a planar body
 bool MainMarkerRigidCurve::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
 	const CMarkerRigidCurve* cMarker = (const CMarkerRigidCurve*)GetCMarker();
@@ -684,6 +719,25 @@ bool MainMarkerRigidCurve::CheckPreAssembleConsistency(const MainSystem& mainSys
 	{
 		errorString = "MarkerRigidCurve: segments: " + error;
 		return false;
+	}
+	if (MarkerIsPlanar(data, markerNumber)) //the curve of a planar body in its plane: the z part of a force would be lost
+	{
+		const Real tolerance = 1e-10 * EXUstd::Maximum(curve.Length(), 1.);
+		for (Index i = 0; i < curve.NumberOfSegments(); i++)
+		{
+			const EGeometry::CurveSegment& segment = curve.GetSegment(i);
+			for (Index k = 0; k <= 4; k++)
+			{
+				EGeometry::CurvePoint point;
+				curve.Evaluate(i, segment.sStart + 0.25 * k * segment.length, point);
+				if (fabs(point.position[0][2]) > tolerance)
+				{
+					errorString = "MarkerRigidCurve: markerNumber " + EXUstd::ToString(markerNumber) + " is on a planar body, but segment " +
+						EXUstd::ToString(i) + " leaves the plane z = 0 of the marker (z = " + EXUstd::ToString(point.position[0][2]) + ")";
+					return false;
+				}
+			}
+		}
 	}
 	return true;
 }
@@ -929,9 +983,15 @@ bool MainMarkerBeamCurve::CheckPreAssembleConsistency(const MainSystem& mainSyst
 	}
 	bool cable = firstType <= 1;
 	bool pointsOfNodes = cable || firstType == 4; //the curve of the node positions, no cross section
-	if (!(cMarker->GetParameters().director.GetL2Norm() > 0.))
+	const Vector3D& director = cMarker->GetParameters().director;
+	if (!(director.GetL2Norm() > 0.))
 	{
 		errorString = "MarkerBeamCurve: director must not be zero";
+		return false;
+	}
+	if ((firstType == 1 || firstType == 4) && sqrt(director[0] * director[0] + director[1] * director[1]) > 1e-12 * director.GetL2Norm())
+	{
+		errorString = "MarkerBeamCurve: on ObjectANCFCable2D and ObjectBeamGeometricallyExact2D, director must be along z, the normal of their plane";
 		return false;
 	}
 	if (cable && cMarker->GetParameters().sectionOffset.GetL2Norm() != 0.)

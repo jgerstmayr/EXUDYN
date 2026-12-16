@@ -6,7 +6,7 @@
 (sec-item-objectcontactspherecurve)=
 # ObjectContactSphereCurve
 
-A penalty contact between a sphere (marker 0) and a tube, a curve marker (marker 1) with a radius: the sphere touches the tube at the point of the curve closest to its center, found by a local Newton iteration; rigid and deformable curves. Contact law and friction as for ObjectContactSphereCylinder.
+A penalty contact between a sphere (marker 0) and a tube, a curve marker (marker 1) with a radius: the sphere touches the tube at the point of the curve closest to its center, found by a local Newton iteration; rigid and deformable curves. Contact law and friction as for ObjectContactSphereCylinder. With the markers of planar bodies - ObjectRigidBody2D, MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D - it is the contact of a disc in the plane z = 0, with a signed gap.
 
 Author: Gerstmayr Johannes
 
@@ -191,4 +191,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(ball, exu.OutputVariableType.Pos
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/curveMarkersDemo.py) (Ex), [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveCurveFrictionTest.py) (TM), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py) (TM), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curveMarkersDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/curveMarkersDemo.py) (Ex), [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`contactCurveCurveFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveCurveFrictionTest.py) (TM), [`contactCurvePlanarBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurvePlanarBodiesTest.py) (TM), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py) (TM), [`contactSphereCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereCurveTest.py) (TM)

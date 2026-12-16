@@ -381,6 +381,7 @@ def TestExamplesReferenceSolution():
         'contactCurveCurveFrictionTest.py':10.169895, #new 2026-11-23: ObjectContactCurveCurve with friction at point and line contact, the impact model against ObjectContactSphereSphere, contactForceUserFunction; the user function of ObjectContactSphereCurve (#3669)
         'contactBeamImpactTest.py':8.700463, #2026-11-29: shorter (#3798) and the Newton round-off level (#3792), before 8.700245; 2026-11-26: the numerical Jacobian of the tube contacts with the coordinates of their new segment (#3757), before 8.700244; 2026-11-25: fewer step reductions with the exact Jacobian of ObjectANCFBeam, steps halved (#3213), before 8.710623; new 2026-11-23: flexible beams (ObjectANCFBeam, ObjectBeamGeometricallyExact) hitting a rod and each other through ObjectContactCurveCurve, energy and momentum (#3671)
         'contactCircleCurveTest.py':13.333289, #new 2026-11-24: ObjectContactCircleCurve, a wheel at rest, a disc thrown along a tube rolling with 2/3 v0, the user function, a wheel on a flexible rail, a tilted wheel (#3674); 2026-11-25: the analytic Jacobian against the numerical one (#3698)
+        'contactCurvePlanarBodiesTest.py':18.333246, #new 2026-12-16: the 3D curve contacts with planar bodies, a disc on ObjectANCFCable2D and ObjectBeamGeometricallyExact2D at rest and rolling, the geometry out of the plane refused (#4231)
         'contactCircleCable2DTest.py':1.999191631789848, #new 2026-11-25: the frictionless and the friction circle-cable contact with an offset agree at rest (#3695)
         'contactCurveTriangleTest.py':0.01985441, #new 2026-11-24: ObjectContactCurveTriangle, a rigid rod at rest on a quad and sliding on a tilted triangle with friction, a flexible beam at rest on the floor (#3699)
         'markerBeamCurveElementShapeTest.py':10.47771844, #new 2026-11-24: MarkerBeamCurve with elementShape, the curve of the cable, ObjectANCFBeam and ObjectBeamGeometricallyExact elements, ObjectJointCurve on it as ObjectJointSliding (#3700)
@@ -1210,7 +1211,6 @@ def AVX2ReferenceSolutionUpdate():
         'journalBearingTorqueTest.py':             12.99999416162628,         #drift 3.1e-11
         'geometricallyExactBeamRightAngleFrame.py': 3.3061810769871256,        #drift 3.0e-11
         'constraintScalingStiffTest.py':           -0.013202363569774653,     #drift 2.2e-11
-        'solidFEMFrameMotionTest.py':              0.07140476742256832,       #drift 2.2e-11
         'ObjectJointSpherical.py':                 -0.0037861920752665108,    #drift 1.8e-11
         'fourBarMechanismIftomm.py':               0.17216652708895938,       #drift 8.9e-12
         'userConnectorContactTest.py':             26.27076970982698,         #drift 4.7e-12
@@ -1220,6 +1220,7 @@ def AVX2ReferenceSolutionUpdate():
         'sphereCylinderContactTest.py':            8.613788897723134,         #drift 1.9e-12
         'genericODE2matrixFormatsTest.py':         2.089237240674427,         #drift 1.9e-12
         'femConvertToTetrahedraTest.py':           -0.6735576582865885,       #drift 1.8e-12
+        'generalContactImplicitFrictionTest.py':   31.265037387676585,        #drift 1.8e-12
         'ballBearingTest.py':                      0.036756018775660454,      #drift 1.8e-12
         'bricardMechanism.py':                     4.172189592782869,         #drift 1.6e-12
         'userMarkerTest.py':                       -0.35693486535366314,      #drift 1.4e-12

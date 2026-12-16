@@ -1496,6 +1496,12 @@ The development versions after 1.14.6, which lead to 1.15.
   active and ignored it; a mesh of several types without tetrahedra gives inactive `ObjectSolidElement` as before.
 - **The exception of a failing user function keeps its traceback on Python 3.11** (#4038): the `__cause__` of the
   `ModelError` shows the line of the user function that failed, as on Python 3.12 and later.
+- **The curve contacts with planar bodies check their plane at Assemble** (#4231): `ObjectContactCircleCurve` with both
+  markers on planar bodies (`ObjectRigidBody2D`, `MarkerBeamCurve` on `ObjectANCFCable2D` or
+  `ObjectBeamGeometricallyExact2D`) refuses a `circleAxis` not along z, `MarkerBeamCurve` on the planar beams a
+  `director` not along z, and `MarkerRigidCurve` on a planar body a curve that leaves z = 0; before, the gap was wrong
+  and the force along z was dropped without notice. A disc on planar beams is
+  [contactCurvePlanarBodiesTest.py](../../python/TestModels/contact/contactCurvePlanarBodiesTest.py).
 
 ### What changed behind the scenes
 
@@ -1648,6 +1654,11 @@ points of a `Line` and scales the radius of a circle, as for the other graphics 
 **The modern renderer draws with Metal on macOS** (#4196): the default build on macOS has the modern renderer and
 draws through Metal, as Windows draws through Direct3D 11 (`exudyn.special.renderer.modernBackend` is `'metal'`);
 `exudyn.special.renderer.useModern = False` brings back the OpenGL 1.x renderer.
+
+**The raytracer skips what lies before the near plane** (#4225): a camera ray starts at the near plane, so that dense
+meshes between the camera and its near plane (`camera.nearFarPlaneOffset`), e.g. the gripper next to a camera on a
+robot hand, cost no time: 0.05 instead of 3 s for an image with four tori of 256 x 64 tiles before the near plane
+([raytracerNearPlaneBenchmark.py](../../python/PerformanceModels/raytracerNearPlaneBenchmark.py)); the image is the same.
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

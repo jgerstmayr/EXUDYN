@@ -124,6 +124,7 @@ The test models of [contact](https://github.com/jgerstmayr/EXUDYN/tree/master/py
 | {doc}`contactCurveCurveFrictionTest.py <contactCurveCurveFrictionTest>` | ObjectContactCurveCurve with friction, impact model and user function |
 | {doc}`contactCurveCurveTest.py <contactCurveCurveTest>` | ObjectContactCurveCurve: two tubes, curve markers with a radius each: (a) crossing tubes: a rod resting crosswise on a ... |
 | {doc}`contactCurveExample.py <contactCurveExample>` | Simple test for ObjectContactCurveCircles |
+| {doc}`contactCurvePlanarBodiesTest.py <contactCurvePlanarBodiesTest>` | The 3D curve contacts with planar bodies: a disc, an ObjectRigidBody2D, on MarkerBeamCurve of planar beams, whose curve ... |
 | {doc}`contactCurveSurfaceTest.py <contactCurveSurfaceTest>` | ObjectContactCurveSurface (#3833), a tube along a curve against a surface marker, a line contact: (1) a flexible beam ... |
 | {doc}`contactCurveTriangleTest.py <contactCurveTriangleTest>` | ObjectContactCurveTriangle (#3699), a tube against a triangle or a quad, as a floor: (1) a rigid rod - a ... |
 | {doc}`contactCylinderCylinderRollingTest.py <contactCylinderCylinderRollingTest>` | Rolling resistance and the bristle stiffness of ObjectContactCylinderCylinder (#3548), and the bristle of ... |

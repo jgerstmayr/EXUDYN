@@ -99,8 +99,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
-  - RG5.27 Raytracer: the grid traversal of a camera ray starts at the near plane
-  - RG5.28 The time of the gates: where pytest spends it, the image tests only where the rendering changed
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -123,8 +121,6 @@ when there is more time; RG14 is done by someone else.
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
-- **RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
-  - RG17.16 The 3D curve contacts with 2D bodies: a test of a disc on planar beams, the item pages, a planarity check
 - **RG18** MultiContact: the future contact module
   - RG18.3 The design of the contact module decided: the open questions of docs/dev/design/futureContactModule.md
 - **RG28** The modern renderer: sokol_gfx on OpenGL first, then Direct3D 11 and Metal
@@ -143,7 +139,7 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 3 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
-| RG5 | OPEN | 5 | Performance |
+| RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
@@ -154,7 +150,7 @@ when there is more time; RG14 is done by someone else.
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | CLOSED | 0 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | CLOSED | 0 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
-| RG17 | OPEN | 1 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
+| RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
 | RG26 | CLOSED | 0 | The journal bearing: the simple bearing of journalBearing.md sections 3 to 8 |
 | RG27 | CLOSED | 0 | The renderer refactoring: graphics data, GLFW client and a renderer interface |
@@ -956,13 +952,17 @@ Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 #3890. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. From about 4.5 s the explicit solver warns of memory allocations in every step, from the convex contacts. Done 2026-12-04: not the contacts - the Euler-parameter term of the explicit solvers allocated in every evaluation; members of the solver now. [log](exudynRevisionLog1.15.md#rg5-26)
 
 
-### **OPEN_RG5.27** Raytracer: the grid traversal of a camera ray starts at the near plane
+### **CLOSED_RG5.27** Raytracer: the grid traversal of a camera ray starts at the near plane
 
 #4225. A user request (maintainer 2026-12-16): a camera on a robot hand sits right next to the dense STL meshes of the hand and gripper; with the near plane at 5 cm (camera.nearFarPlaneOffset = [0.05, 30, 1]) these meshes are not in the image, but each camera ray starts TraverseGrid at the camera and rejects the hits before the near plane only after the triangle test (IntersectRayWithItem, minDistanceZ). Start the traversal at the near plane and skip the cells before it; the image unchanged (a test comparing the images), a performance model of a camera close to a dense mesh. S-M.
 
-### **OPEN_RG5.28** The time of the gates: where pytest spends it, the image tests only where the rendering changed
+Done 2026-12-16 (#4225 resolved): TraverseGrid starts at tStart, the parameter of the near plane of a camera ray (from minDistanceZ), a little before it for the round-off; PerformanceModels/raytracerNearPlaneBenchmark.py (four tori of 256 x 64 tiles between the eye and the near plane): 3.0 s before, 0.053 s after, without the tori 0.009 s, the images the same MD5 in both builds; test_raytracerNearPlane.py: the image with the meshes before the near plane is the image without them, and they are in the image with a near plane in front of them. [log](exudynRevisionLog1.15.md#rg5-27)
+
+### **CLOSED_RG5.28** The time of the gates: where pytest spends it, the image tests only where the rendering changed
 
 #4239. Maintainer 2026-12-16: every commit waits for the gates, about 6 min (build 1.5, regeneration 0.7, the suite in parallel 1, pytest with 8 workers 3); the renderer image tests, each starting a renderer in a process of its own, dominate pytest. First an overview of the durations by file and test, shown to the maintainer; then measures - fewer renderer starts, several images per process, and the image tests skipped in the gates when a commit touches none of the files of the rendering (a list of paths; the full set before a release and on CI). M.
+
+Done 2026-12-16 (#4239 resolved): the overview (pytest -n 8 --durations): 733 s of test time, of it 541 s test_testModels.py, which runs the 431 test models and mini examples of runTestSuite.py once more; the renderer image tests 46 s, about 6 s of the wall time. The measure: the pytest of the gates is `exudev pytest`, which leaves test_testModels.py out (as WORKFLOW.md says): 47 s instead of 165 s; the image tests stay in the gates, skipping them would save about 6 s. [log](exudynRevisionLog1.15.md#rg5-28)
 ## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
@@ -2571,11 +2571,13 @@ Closed 2026-12-14: #4104 resolved, the two-interface link done in RG16.17.4.1, t
 
 #4161. Found in the cleanup review of RG15.7 (2026-12-13): 0.0647331 in venvP315 against 0.0672166 in venvExuP313, the same source. M. Done 2026-12-13: the NNLS of TrainECSW took one of two mirror elements of a symmetric mesh by round-off (ties of 1e-11, real gaps 1e-2); it now takes the first within 1e-6 of the best; venvP315 and venvExuP313 agree to 3e-13, the reference 0.0672166 -> 0.0647331. [log](exudynRevisionLog1.15.md#rg16-17-6-done)
 
-## **OPEN_RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
+## **CLOSED_RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
 
 From revision2026c group RG23, revision2026c group RG24 and revision2026c step RG9.7: the markers and contacts of 3D curves and surfaces (docs/dev/design/curveMarkers.md, surfaceMarkers.md).
 
 2026-12-03: the cleanup review of the group done; four findings proposed as issues. [log](exudynRevisionLog1.15.md#rg17-cleanup)
+
+Closed 2026-12-16 with RG17.16, which came after the cleanup review and added a check at Assemble, a test model and texts of the item pages; the suite and the performance tests with the fast module and the performance tests with the regular module: [log](exudynRevisionLog1.15.md#rg17-closed).
 
 ### **CLOSED_RG17.6** The removal of ObjectJointSliding and MarkerBodyBeamShape in 1.15
 
@@ -2686,9 +2688,11 @@ Done 2026-12-03: contact.show, contact.color, the renamed settings deprecated un
 
 Done 2026-12-03: removed from MarkerRigidSurface, MarkerShellSurface and MarkerSuperElementSurface. [log](exudynRevisionLog1.15.md#rg17-15-1)
 
-### **OPEN_RG17.16** The 3D curve contacts with 2D bodies: a test of a disc on planar beams, the item pages, a planarity check
+### **CLOSED_RG17.16** The 3D curve contacts with 2D bodies: a test of a disc on planar beams, the item pages, a planarity check
 
 #4231. Maintainer 2026-12-16, from the evaluation in docs/dev/design/curveMarkers.md section 3: the curve contacts work with the markers of ANCFCable2D, the geometrically exact 2D beam and RigidBody2D; a test model, the item pages, a check of the planar geometry. After the main work of the renderer (RG28). S.
+
+Done 2026-12-16 (#4231 resolved): contactCurvePlanarBodiesTest.py - a disc (ObjectRigidBody2D) at rest on beams clamped at both ends of 8 ObjectANCFCable2D and 32 ObjectBeamGeometricallyExact2D (ObjectContactCircleCurve; the force m g along y, zero along z, the deflection to 0.7 % and 0.4 %, the analytic Jacobian to 1e-10 and 1e-8), the disc thrown along a track of ObjectANCFCable2D rolling at 2/3 v0 (ObjectContactSphereCurve), the geometry out of the plane refused; the check at Assemble (MarkerIsPlanar: circleAxis along z when both markers are planar, the director of MarkerBeamCurve along z on the planar beams, the curve of MarkerRigidCurve on a planar body in z = 0); the item pages of the two contacts and the two markers. [log](exudynRevisionLog1.15.md#rg17-16)
 
 ## **OPEN_RG18** MultiContact: the future contact module
 
@@ -3029,6 +3033,8 @@ Done 2026-12-16 (#4232 resolved): the cause the absolute 0.1 of the minimal near
 #### **OPEN_RG28.16.7** The renderer image test of scenes with a large aspect ratio
 
 #4235. Maintainer 2026-12-16: a scene much longer in one direction than in the others (a rail or beam with small objects, 100:1 and more) gave problems in the old renderer depending on its size - the near and far planes, the depth resolution, the shadow map, the zoom to the box of the scene. test_rendererScenes.py gets such scenes, long along x and along z, at three scales, the whole scene and a close-up of one end, in the modern renderer with shadows and in the legacy renderer; the references looked at. S.
+
+State 2026-12-16: the test written (the rail of 20 x 0.1 x 0.1 on a strip with small boxes and spheres and a post at its end, along x and along z, the whole and a close-up of the end, three scales, both renderers), parked in tmp/rg28_16_7 (patch and images) until three findings are settled: #4240 ZoomAll in a perspective view leaves out the near end of the long scene (the test zooms out by 1.3); #4241 stripes of self-shadow in the modern renderer on the face of the rail standing along z that the light grazes, at the scales 1e-3 and 1, not at 1e3 (1.1 %) - a fix to be proposed; #4242 the OpenGL 1.x renderer: its self-shadow at the scale 1e3 differs by 2.3 % (the test allows 3 % there), its directional light a point light far away. The modern renderer and the raytracer agree on the shadows of the close-up.
 
 ### **CLOSED_RG28.17** RedrawAndGetImage without Start(): the modern renderer draws offscreen without a window
 

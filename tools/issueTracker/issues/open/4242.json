@@ -1,0 +1,12 @@
+{
+  "number": 4242,
+  "title": "OpenGL 1.x renderer: the self-shadow of the shadow volumes depends on the size of the scene",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "Found by the scene of a large aspect ratio of #4235: in the OpenGL 1.x renderer the close-up of the end of a rail lying along x at the scale 1e3 lacks the self-shadow on the front face of the rail and along the edges of a box that the scales 1e-3 and 1 show, 2.3 % of the pixels differ; openGL.shadowPolygonOffset is an absolute offset, which a scaled scene does not scale. Also its directional light is a point light at a multiple of maxSceneSize, so its shadows are longer than those of the raytracer and the modern renderer, which agree. The OpenGL 1.x renderer is the fallback; the test of #4235 compares its scales with a tolerance of 3 %.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14"
+}

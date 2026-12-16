@@ -2,14 +2,17 @@
   "number": 4225,
   "title": "Raytracer: the grid traversal of a camera ray starts at the near plane, the cells before it are skipped",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "A user request: a camera mounted on a robot hand sits right next to the dense STL meshes of the hand and gripper. With the near plane at 5 cm (camera.nearFarPlaneOffset = [0.05, 30, 1]) these meshes are not in the image, but they take most of the render time: each camera ray starts TraverseGrid at the camera, and the hits before the near plane are rejected only after the triangle test (IntersectRayWithItem, minDistanceZ), so every pixel tests many triangles for nothing. Start the traversal of a camera ray at the near plane (at the ray parameter where its depth reaches minDistanceZ) and skip the cells before it. The image must not change: the same hits, a test comparing the images with and without the skip, and a performance model of a camera close to a dense mesh.",
   "dateRaised": "2026-12-16",
   "deadline": "2027-06-14",
+  "dateResolved": "2026-12-16 19:42",
+  "resolvedAuthor": "Claude-JG",
   "file": "src/Graphics/Raytracing.cpp",
   "line": "515",
-  "workingRemarks": "2026-12-16: built and measured - TraverseGrid skips the cells that end before the near plane (startDistance from minDistanceZ), the images identical bit for bit; no gain in three synthetic scenes (25 spheres of 51k triangles, a sphere of 1.6M triangles in front of the camera cut away by nearFarPlaneOffset: 17 ms per image at 800x600 before and after) - the uniform grid keeps the cells small, so the tests before the near plane cost little. Patch kept in C:/DATA/cpp/ClaudeTemp_nosync/rg527/rg527_nearplane.patch; the scene of the user is needed to show the gain."
+  "releaseNotes": "revision1.15 step RG5.27: a camera ray of the raytracer starts its grid traversal at the near plane (TraverseGrid with tStart from minDistanceZ), so that dense meshes between the camera and the near plane cost no time; raytracerNearPlaneBenchmark.py: 3.0 s before, 0.053 s after, the image the same; test_raytracerNearPlane.py checks the image.",
+  "resolvedInVersion": "1.14.464"
 }

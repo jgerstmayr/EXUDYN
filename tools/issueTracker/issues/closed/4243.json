@@ -1,0 +1,17 @@
+{
+  "number": 4243,
+  "title": "runPerformanceTests.py stops with KeyError when a performance model uses the variable name",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "The runner executes each model in its own globals and then looks up the reference by the variable name; perfGraphicsRigidBodies.py loops over the renderers with 'for (name, modern) in renderers', so the lookup fails with KeyError: 'modern' and the run stops after test 12, also with the fast module. The runner keeps the file name in a variable of its own and restores name and file after the model.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "dateResolved": "2026-12-16 19:58",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/runPerformanceTests.py",
+  "releaseNotes": "runPerformanceTests.py keeps the file name of each model in a variable of its own and restores name and file after the model, so a model may use these names; all 13 performance tests pass, with the fast module and the regular one.",
+  "resolvedInVersion": "1.14.467"
+}

@@ -9418,7 +9418,7 @@ class VObjectContactSphereCurve:
 class ObjectContactSphereCurve:
     r"""A penalty contact between a sphere (marker 0) and a tube, a curve marker (marker 1) with a radius: the sphere touches the tube at the point of the curve closest to its center, found by a local Newton iteration; rigid and deformable curves.
     
-    Contact law and friction as for ObjectContactSphereCylinder.
+    Contact law and friction as for ObjectContactSphereCylinder. With the markers of planar bodies - ObjectRigidBody2D, MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D - it is the contact of a disc in the plane z = 0, with a signed gap.
     
     Args:
         name: connector's unique name; type: str
@@ -9648,7 +9648,7 @@ class VObjectContactCircleCurve:
 class ObjectContactCircleCurve:
     r"""A penalty contact between a circle of a rigid marker (marker 0) - a wheel, a roller, a pulley, with a sharp or a round rim - and a tube, a curve marker (marker 1) with a radius: the point of the curve closest to the circle, found by a local Newton iteration, and the point of the circle closest to it; rigid and deformable curves.
     
-    Contact law, friction and user function as for ObjectContactSphereCurve.
+    Contact law, friction and user function as for ObjectContactSphereCurve. With both markers on planar bodies (ObjectRigidBody2D, MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D) the circle lies in their plane, circleAxis along z; a disc with a sharp rim on a curve in the plane is ObjectContactSphereCurve, as the distance from the rim is unsigned.
     
     Args:
         name: connector's unique name; type: str
@@ -13731,7 +13731,7 @@ class VMarkerRigidCurve:
         return str(dict(self))
 
 class MarkerRigidCurve:
-    """A curve in 3D on a rigid marker: the curve, of polynomial and screw segments as exudyn.cUtilities.Curve and the functions of exudyn.curves give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it.
+    """A curve in 3D on a rigid marker: the curve, of polynomial and screw segments as exudyn.cUtilities.Curve and the functions of exudyn.curves give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it; on a planar body (ObjectRigidBody2D, NodeRigidBody2D) the curve lies in the plane z = 0 of the marker.
     
     The marker is evaluated at a curve parameter s and a segment, which its user gives: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the joints and contacts on curves. From Python, mbs.GetMarkerCurveOutput evaluates it.
     
@@ -13997,7 +13997,7 @@ class MarkerBeamCurve:
 
         elementShape: false: the curvature continuous B-spline of the nodes; true: the curve of each segment is the shape of its element - on the cables their cubic Hermite polynomial, continuous with the tangent at the nodes, on the other beams the polynomial through the points of the nodes of the element -, so that a load on the curve acts on the nodes of its element only; type: bool
 
-        director: on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections; type: [float,float,float]
+        director: on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal, along z on ObjectANCFCable2D and ObjectBeamGeometricallyExact2D; not used on the 3D beams, whose frame follows the cross sections; type: [float,float,float]
 
         sectionOffset: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point :math:`[y,\, z]` of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables and on ObjectBeamGeometricallyExact2D; type: [float,float]
 

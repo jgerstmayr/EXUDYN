@@ -12392,3 +12392,71 @@ tessellation itself and are the same triangles to round-off.
 - #4237 (outside the plan, with #3813): explicit instantiations of ComputeCurrentObjectCoordinates<8> and
   ComputeCurrentObjectVelocities<8> in CObjectANCFCable2D.cpp, called from CContact.cpp and CObjectALEANCFCable2D.cpp;
   the only size used. Not checked on a Mac here; the Windows build and the suite pass.
+
+<a id="rg5-28"></a>
+### RG5.28 - Where pytest spends the time of the gates (2026-12-16, #4239, main session)
+
+- `pytest -n 8 --durations=0` over python/testing, 165 s wall: 733 s of test time over the tests of at least 0.5 s,
+  541 s of it in test_testModels.py (431 tests), which runs the test models and mini examples of runTestSuite.py
+  once more - the gates ran every model twice; then test_checkDeprecations.py 31 s, test_symbolicSystemExportRobots.py
+  25 s, test_issueTracker.py 18 s, test_rendererScenes.py 18 s, test_modelsUseCurrentNames.py 16 s,
+  test_modernRenderer.py 12 s, test_rendererImages.py 9 s. The rendering tests together 46 s, about 6 s of the wall
+  time with 8 workers; the slowest single tests are testAYearThatHasComeFails (20 s) and the kinematic tree models
+  (18, 15, 12 s).
+- The measure: the pytest of the gates is `exudev pytest`, which leaves test_testModels.py out (WORKFLOW.md says so;
+  the gate script of the sessions ran plain pytest): 47 s instead of 165 s, the gates about 4 min instead of 6.
+  Skipping the image tests where no rendering file changed would save about 6 s more - not done, they stay in.
+
+<a id="rg5-27"></a>
+### RG5.27 - The camera rays of the raytracer start at the near plane (2026-12-16, #4225, main session)
+
+- IntersectRayWithTriangles computes tStart = minDistanceZ / (-rayDirection[2]) for a ray towards -z with a positive
+  minDistanceZ (the near plane of a camera ray, of the perspective frustum or of camera.nearFarPlaneOffset);
+  TraverseGrid initializes the 3D-DDA at the point of tStart (less 1e-4 relative and 20 epsilon for the round-off) and
+  adds it to the entry parameter, so that the cut-off at the closest hit stays in the parameter of the ray. The hit
+  test with minDistanceZ is unchanged; shadow rays and secondary rays start at 0 as before.
+- PerformanceModels/raytracerNearPlaneBenchmark.py: a perspective view 2.5 from the center, the near plane 0.5 from
+  the eye, four tori of 256 x 64 tiles 0.25 from the eye, a floor with boxes behind; 640 x 480, best of 5: without the
+  tori 0.009 s, with them 3.0 s before and 0.053 s after (the rest is building the grid of the 131 000 triangles); the
+  images have the same MD5 before and after; one pixel differs between the scene with and without the tori in both
+  builds (the grid of another size).
+- test_raytracerNearPlane.py uses the scene of the benchmark at 320 x 240: the image with the tori before the near
+  plane against the one without (the metric of graphicsRegression.py), and with the near plane at 0.01 more than 20 %
+  of the pixels change. On the way: in a camera-centric view the eye is not at camera.cameraPosition as given in the
+  world; the benchmark uses the model-centric view, whose eye is at rotation.T @ [0, 0, zoom/perspective].
+
+<a id="rg17-16"></a>
+### RG17.16 - The 3D curve contacts with planar bodies (2026-12-16, #4231, main session)
+
+- contactCurvePlanarBodiesTest.py: (a), (b) a disc of ObjectRigidBody2D (its rotation fixed for the static
+  solution, which the contact without friction does not hold) at rest on the middle of a beam clamped at both ends,
+  8 ObjectANCFCable2D and 32 ObjectBeamGeometricallyExact2D, EI = 100 (with EI = 10 the axial force of the deflection
+  stiffened the cable by 6 %; 8 linear elements of the geometrically exact beam are 6.6 % too stiff), through
+  ObjectContactCircleCurve with circleAxis z: the force [0, m g, 0] to round-off, the deflection against
+  F L^3/(192 EI) (+ F L/(4 GA)) to 0.7 % and 0.4 %, the analytic Jacobian against the numerical one 2e-11 to 1e-10 and
+  6e-9 to 1e-8; (c) the disc thrown with 2 m/s along 16 ObjectANCFCable2D with fixed nodes through
+  ObjectContactSphereCurve with friction 0.3: v = 1.333246 against 4/3, -omega R/v - 1 = 1e-4, over 6 segments;
+  (d) three geometries out of the plane refused at Assemble. Result 18.333246; the raytraced images at the start and
+  the end looked at (the disc on the beam, the rolling disc at x = 1.9 on the track).
+- The check at Assemble: MarkerIsPlanar (checkPreAssembleConsistenciesMarkers.cpp, declared in
+  checkPreAssembleConsistencies.h) - a body marker whose nodes all have Node::Position2D, a node marker of such a node,
+  MarkerBeamCurve of ObjectANCFCable2D or ObjectBeamGeometricallyExact2D, MarkerRigidCurve on such a marker.
+  ObjectContactCircleCurve with both markers planar refuses a circleAxis with x or y part; MarkerBeamCurve on the
+  planar beams a director with x or y part (relative 1e-12); MarkerRigidCurve on a planar marker a curve with z
+  beyond 1e-10 of its length at 5 points per segment. A mixed contact (a 3D body on planar beams) is not checked.
+- The item pages: ObjectContactSphereCurve (the disc in the plane, signed gap), ObjectContactCircleCurve (circleAxis
+  along z, the sharp disc is ObjectContactSphereCurve), MarkerRigidCurve (in z = 0 on a planar body), the director of
+  MarkerBeamCurve (along z on the planar beams).
+
+<a id="rg17-closed"></a>
+### RG17 closed (2026-12-16, main session)
+
+- RG17.16 came after the cleanup review of the group (anchor `rg17-cleanup`); its changes - MarkerIsPlanar and the
+  three checks at Assemble, contactCurvePlanarBodiesTest.py, the texts of four item pages - read once more: nothing
+  dead or duplicated.
+- The fast module (`exudev build --fast`, `exudev test --fast --parallel`): 610 of 611 test models and all 134 mini
+  examples pass; generalContactImplicitFrictionTest.py (#4206) differs by 1.8e-12 and got its AVX2 reference
+  (`tools/recordAVX2References.py --write`; solidFEMFrameMotionTest.py left the list, now within its tolerance).
+- runPerformanceTests.py stopped at perfGraphicsRigidBodies.py with `KeyError: 'modern'`: the model's loop variable
+  `name` replaced the runner's (#4243); the runner restores `name` and `file` after each model. Then all 13
+  performance tests pass, with the fast module and with the regular one.

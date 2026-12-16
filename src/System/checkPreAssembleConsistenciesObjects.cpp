@@ -2710,7 +2710,8 @@ bool MainObjectContactCircleCurve::CheckPreAssembleConsistency(const MainSystem&
 		errorString = "ObjectContactCircleCurve: marker m0 must be a rigid marker (Position and Orientation), the frame of the circle";
 		return false;
 	}
-	if (!(cObject->GetParameters().circleAxis.GetL2Norm() > 0.))
+	const Vector3D& circleAxis = cObject->GetParameters().circleAxis;
+	if (!(circleAxis.GetL2Norm() > 0.))
 	{
 		errorString = "ObjectContactCircleCurve: circleAxis must not be zero";
 		return false;
@@ -2718,6 +2719,13 @@ bool MainObjectContactCircleCurve::CheckPreAssembleConsistency(const MainSystem&
 	if (!EXUstd::IsOfType(data.GetCMarker(markers[1]).GetType(), Marker::Curve))
 	{
 		errorString = "ObjectContactCircleCurve: marker m1 must be a curve marker, e.g. MarkerRigidCurve";
+		return false;
+	}
+	//a disc of a planar body on a planar curve: the circle in the plane, else its gap and the force along z are wrong
+	if (MarkerIsPlanar(data, markers[0]) && MarkerIsPlanar(data, markers[1]) &&
+		sqrt(circleAxis[0] * circleAxis[0] + circleAxis[1] * circleAxis[1]) > 1e-12 * circleAxis.GetL2Norm())
+	{
+		errorString = "ObjectContactCircleCurve: both markers are on planar bodies: circleAxis must be along z, the normal of their plane";
 		return false;
 	}
 	//the segment of the forces and of the coordinates, before the lists of the coordinates are built

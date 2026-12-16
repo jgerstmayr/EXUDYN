@@ -265,6 +265,7 @@ exu.Print(coverageText)
 testExamplesCnt = 0
 for file in testFileList:
     name = file #.split('.')[0] #without '.py'
+    runnerTestFile = file
     exu.Print('\n\n****************************************************')
     exu.Print('  START PERFORMANCE TEST ' + str(testExamplesCnt) + ' ("' + file + '"):')
     exu.Print('****************************************************')
@@ -289,6 +290,7 @@ for file in testFileList:
         print('PERFORMANCE TEST ' + str(testExamplesCnt) + ' ("' + file + '") raised exception:\n'+str(e))
 
     globals()['__file__'] = runnerFile
+    file = name = runnerTestFile #a model may use these names itself (#4243)
     timeStart += time.time()
 
     #a package of the [tests] extra is missing: skipped, not failed, and not in the times, as in runTestSuite.py (#3466)

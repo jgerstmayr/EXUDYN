@@ -34,6 +34,12 @@ bool IsInRange(STDstring& errorString, TValue parameter, TValue minValue, TValue
 	return true;
 }
 
+class CSystemData;
+//! true if the marker lies on planar items only, whose positions lie in the plane z = 0 and whose coordinates take
+//! no force along z: a body or node marker whose nodes have 2D positions (Node::Position2D), a MarkerBeamCurve of
+//! ObjectANCFCable2D or ObjectBeamGeometricallyExact2D, a MarkerRigidCurve on such a marker (#4231)
+bool MarkerIsPlanar(const CSystemData& data, Index markerNumber);
+
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 #endif

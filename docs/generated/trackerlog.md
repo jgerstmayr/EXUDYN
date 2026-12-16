@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.463.dev1
+- Exudyn version = 1.14.467.dev1
 - last change = 2026-12-16
-- Number of issues = 4240
-- Number of resolved issues = 4216 (463 in current version)
+- Number of issues = 4244
+- Number of resolved issues = 4220 (467 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,18 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The time of the gates: an overview of what pytest spends its time on, and the renderer image tests only where a commit touches the rendering (#4239)
-  - description: Maintainer 2026-12-16: every commit waits for the gates (about 6 min: build 1.5, regeneration 0.7, the suite in parallel 1, pytest with 8 workers 3); the renderer image tests, each starting a renderer in a process of its own, are the largest part of pytest. First an overview of the durations by test file and test (pytest --durations, grouped), then measures: faster image tests (fewer renderer starts, one process for several images), and the image tests skipped in the gates when a commit changes none of the files of the rendering (a list of paths, with the full set before a release and on CI).
-  - date raised: 2026-12-16
 - `TESTING` `LOW EFF` `raised by: Claude-JG` Renderer image test of scenes with a large aspect ratio, e.g. a long thin scene, at several sizes (#4235)
   - description: Maintainer 2026-12-16: scenes whose extent is much larger in one direction than in the others (a long rail or beam with small objects on it, 100:1 and more) caused problems in the old renderer, depending on the size of the scene: the near and far planes, the depth resolution, the shadow map and the zoom to the scene's bounding box. test\_rendererScenes.py gets such scenes, long along x and along z, at the three scales, with the view of the whole scene and a close-up of one end, in the modern renderer (with shadows) and in the legacy renderer; the references looked at. The images of large aspect ratio (800x40, 40x800) stay as tests of the projection.
-  - date raised: 2026-12-16
-- `TESTING` `LOW EFF` `raised by: Claude-JG` The 3D curve contacts with 2D bodies: a test of a disc on planar beams, the item pages, a planarity check (#4231)
-  - description: The 3D curve contacts (ObjectContactSphereCurve, ObjectJointCurve on MarkerBeamCurve) work with the markers of ANCFCable2D, the geometrically exact 2D beam and RigidBody2D, the z components zero (evaluated in curveMarkers.md section 3): a test model of a disc on planar beams, the item pages naming the 2D bodies, a check that the geometry is planar where a 2D body is used. Maintainer 2026-12-16: after the main work of the renderer.
-  - date raised: 2026-12-16
-- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: the grid traversal of a camera ray starts at the near plane, the cells before it are skipped (#4225)
-  - description: A user request: a camera mounted on a robot hand sits right next to the dense STL meshes of the hand and gripper. With the near plane at 5 cm (camera.nearFarPlaneOffset = \[0.05, 30, 1\]) these meshes are not in the image, but they take most of the render time: each camera ray starts TraverseGrid at the camera, and the hits before the near plane are rejected only after the triangle test (IntersectRayWithItem, minDistanceZ), so every pixel tests many triangles for nothing. Start the traversal of a camera ray at the near plane (at the ray parameter where its depth reaches minDistanceZ) and skip the cells before it. The image must not change: the same hits, a test comparing the images with and without the skip, and a performance model of a camera close to a dense mesh.
-  - **remarks:** 2026-12-16: built and measured - TraverseGrid skips the cells that end before the near plane (startDistance from minDistanceZ), the images identical bit for bit; no gain in three synthetic scenes (25 spheres of 51k triangles, a sphere of 1.6M triangles in front of the camera cut away by nearFarPlaneOffset: 17 ms per image at 800x600 before and after) - the uniform grid keeps the cells small, so the tests before the near plane cost little. Patch kept in C:/DATA/cpp/ClaudeTemp\_nosync/rg527/rg527\_nearplane.patch; the scene of the user is needed to show the gain.
   - date raised: 2026-12-16
 - `EXTENSION` `raised by: Claude-JG` Modern renderer: the image tests on CI with WARP (#4211)
   - description: The image tests of the renderer (python/testing/test\_rendererImages.py, test\_modernRenderer.py, test\_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.
@@ -12695,3 +12685,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` OpenGL 1.x renderer: the self-shadow of the shadow volumes depends on the size of the scene (#4242)
+  - description: Found by the scene of a large aspect ratio of \#4235: in the OpenGL 1.x renderer the close-up of the end of a rail lying along x at the scale 1e3 lacks the self-shadow on the front face of the rail and along the edges of a box that the scales 1e-3 and 1 show, 2.3 % of the pixels differ; openGL.shadowPolygonOffset is an absolute offset, which a scaled scene does not scale. Also its directional light is a point light at a multiple of maxSceneSize, so its shadows are longer than those of the raytracer and the modern renderer, which agree. The OpenGL 1.x renderer is the fallback; the test of \#4235 compares its scales with a tolerance of 3 %.
+  - date raised: 2026-12-16
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Modern renderer: stripes of self-shadow on a face lit at a grazing angle, depending on the size of the scene (#4241)
+  - description: Found by the scene of a large aspect ratio of \#4235: the rail standing along z (20 x 0.1 x 0.1, a directional light turned with the scene, shadow 0.5), seen as a close-up of its end in a perspective view, shows stripes of shadow on the face of the rail that the light grazes - at the scales 1e-3 and 1, not at 1e3, so that the image of the scale 1e3 differs from the one of the scale 1 by 1.1 % of the pixels. Shadow acne: the bias of the hard shadow (a texel and 1.5 times the slope over a texel, the slope capped at 5 by the cosine floor 0.2) is too small for a face nearly parallel to the light, and some term of it depends on the size of the scene. The images and the test are kept in tmp/rg28\_16\_7 until the fix; a fix is proposed to the maintainer first (shadows).
+  - date raised: 2026-12-16
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` ZoomAll in a perspective view leaves out the near end of a long scene (#4240)
+  - description: Found by the scene of a large aspect ratio of \#4235 (a rail of 20 x 0.1 x 0.1 seen obliquely, camera.perspective = 0.5): ZoomAll fits the box of the scene in the plane of the view (ZoomForBox, the x-y extent of the rotated box) and ignores the depth, so the part of the box towards the eye, magnified by the perspective, leaves the window - the near end of the rail is cut off at the edge, in all renderers. A fit for the perspective takes for each corner of the rotated box zoom \>= max(\|y\|, \|x\|/ratio) + perspective \* z (z towards the eye), as the half height of the view at the depth z is zoom - perspective \* z in the model-centric view; the orthographic view (perspective 0) is unchanged. Changes the fitted view of every perspective scene, so the reference images of the renderer tests with perspective are recorded again.
+  - date raised: 2026-12-16

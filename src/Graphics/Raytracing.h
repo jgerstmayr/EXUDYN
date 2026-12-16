@@ -337,10 +337,11 @@ public:
 		bool returnOnSingleHit = false, RTfloat minDistanceZ = std::numeric_limits<RTfloat>::lowest());
 
 	//! the cells of the grid crossed by a ray, in their order, until visit(item) returns true or the next cell begins
-	//! beyond cutOffDistance, which visit may decrease; each item once per ray as far as the mailbox remembers (#3468, #3474)
+	//! beyond cutOffDistance, which visit may decrease; each item once per ray as far as the mailbox remembers (#3468, #3474);
+	//! the cells before the parameter tStart of the ray are skipped, e.g. those before the near plane (#4225)
 	template<class TVisit>
 	void TraverseGrid(const RTVector3D& rayOrigin, const RTVector3D& rayDirection, const RaytracingSettings& RTS,
-		const RTfloat& cutOffDistance, const TVisit& visit) const;
+		const RTfloat& cutOffDistance, const TVisit& visit, RTfloat tStart = 0.f) const;
 
 	//! the fraction of light lightID that reaches point: 0 behind an opaque item, the product of (1 - alpha) of the
 	//! transparent items in between, 1 without any; the item that blocked the last shadow ray of this thread and light is

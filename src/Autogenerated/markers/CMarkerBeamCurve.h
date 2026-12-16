@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  23:05:30 (last modified)
+* @date         2026-12-16  19:42:51 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -32,7 +32,7 @@ public: // AUTO:
     ArrayIndex bodyNumbers;                       //!< AUTO: the elements of the chain, in their order along it, all of one type: ObjectANCFCable, ObjectANCFCable2D, ObjectANCFBeam (2 or 3 nodes), ObjectBeamGeometricallyExact or ObjectBeamGeometricallyExact2D (2 or 3 nodes)
     bool closed;                                  //!< AUTO: true for a closed chain (a belt), whose last element ends at the first node
     bool elementShape;                            //!< AUTO: false: the curvature continuous B-spline of the nodes; true: the curve of each segment is the shape of its element - on the cables their cubic Hermite polynomial, continuous with the tangent at the nodes, on the other beams the polynomial through the points of the nodes of the element -, so that a load on the curve acts on the nodes of its element only
-    Vector3D director;                            //!< AUTO: on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections
+    Vector3D director;                            //!< AUTO: on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal, along z on ObjectANCFCable2D and ObjectBeamGeometricallyExact2D; not used on the 3D beams, whose frame follows the cross sections
     Vector2D sectionOffset;                       //!< AUTO: on ObjectANCFBeam and ObjectBeamGeometricallyExact, the point \f$[y,\, z]\f$ of the cross section the curve passes, in the local coordinates of the section; zero for the axis, and on the cables and on ObjectBeamGeometricallyExact2D
     Matrix referenceSegments;                     //!< AUTO: the segments of a reference curve, as exudyn.curves writes them, through the reference positions of the nodes at their curve parameters (the cumulated reference lengths of the elements); the curve is then this reference curve plus the B-spline of the nodal displacements; empty for the B-spline of the nodal positions
     //! AUTO: default constructor with parameter initialization

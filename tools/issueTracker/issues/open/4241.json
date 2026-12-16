@@ -1,0 +1,12 @@
+{
+  "number": 4241,
+  "title": "Modern renderer: stripes of self-shadow on a face lit at a grazing angle, depending on the size of the scene",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "Found by the scene of a large aspect ratio of #4235: the rail standing along z (20 x 0.1 x 0.1, a directional light turned with the scene, shadow 0.5), seen as a close-up of its end in a perspective view, shows stripes of shadow on the face of the rail that the light grazes - at the scales 1e-3 and 1, not at 1e3, so that the image of the scale 1e3 differs from the one of the scale 1 by 1.1 % of the pixels. Shadow acne: the bias of the hard shadow (a texel and 1.5 times the slope over a texel, the slope capped at 5 by the cosine floor 0.2) is too small for a face nearly parallel to the light, and some term of it depends on the size of the scene. The images and the test are kept in tmp/rg28_16_7 until the fix; a fix is proposed to the maintainer first (shadows).",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14"
+}

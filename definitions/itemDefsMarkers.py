@@ -2892,7 +2892,7 @@ definitions.append(ItemDefinition(
 definitions.append(ItemDefinition(
     className='MarkerRigidCurve',
     cParentClass=ParentClassCMarker,
-    overallDescription=r"""A curve in 3D on a rigid marker: the curve, of polynomial and screw segments as exudyn.cUtilities.Curve and the functions of exudyn.curves give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it. The marker is evaluated at a curve parameter s and a segment, which its user gives: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the joints and contacts on curves. From Python, mbs.GetMarkerCurveOutput evaluates it.""",
+    overallDescription=r"""A curve in 3D on a rigid marker: the curve, of polynomial and screw segments as exudyn.cUtilities.Curve and the functions of exudyn.curves give it, is fixed in the frame of the marker markerNumber - a rigid body, a rigid node, a link of an ObjectKinematicTree, the frame of a superelement - and moves with it; on a planar body (ObjectRigidBody2D, NodeRigidBody2D) the curve lies in the plane z = 0 of the marker. The marker is evaluated at a curve parameter s and a segment, which its user gives: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, all from the marker underneath. It has no position of its own for connectors and loads of a point; its users are the joints and contacts on curves. From Python, mbs.GetMarkerCurveOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #a circle of radius 0.5 in the frame of a rigid body, which is turned by 90 degrees about z
     import exudyn.curves as curves
@@ -3508,7 +3508,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
             pythonName='director',
             defaultValue=CppValue('Vector3D({0.,0.,1.})', '[0.,0.,1.]'),
-            description=r'on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal; not used on the 3D beams, whose frame follows the cross sections'),
+            description=r'on the cables and on ObjectBeamGeometricallyExact2D, a global vector whose part normal to the tangent is the normal of the frame; for a curve in a plane its normal, along z on ObjectANCFCable2D and ObjectBeamGeometricallyExact2D; not used on the 3D beams, whose frame follows the cross sections'),
         ItemParameter(type=TVectorND(2), destination=DestComp+DestParam,
             pythonName='sectionOffset',
             defaultValue='Vector2D({0.,0.})',

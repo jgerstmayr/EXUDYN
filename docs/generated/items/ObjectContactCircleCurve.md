@@ -6,7 +6,7 @@
 (sec-item-objectcontactcirclecurve)=
 # ObjectContactCircleCurve
 
-A penalty contact between a circle of a rigid marker (marker 0) - a wheel, a roller, a pulley, with a sharp or a round rim - and a tube, a curve marker (marker 1) with a radius: the point of the curve closest to the circle, found by a local Newton iteration, and the point of the circle closest to it; rigid and deformable curves. Contact law, friction and user function as for ObjectContactSphereCurve.
+A penalty contact between a circle of a rigid marker (marker 0) - a wheel, a roller, a pulley, with a sharp or a round rim - and a tube, a curve marker (marker 1) with a radius: the point of the curve closest to the circle, found by a local Newton iteration, and the point of the circle closest to it; rigid and deformable curves. Contact law, friction and user function as for ObjectContactSphereCurve. With both markers on planar bodies (ObjectRigidBody2D, MarkerBeamCurve on ObjectANCFCable2D or ObjectBeamGeometricallyExact2D) the circle lies in their plane, circleAxis along z; a disc with a sharp rim on a curve in the plane is ObjectContactSphereCurve, as the distance from the rim is unsigned.
 
 Author: Gerstmayr Johannes
 
@@ -193,4 +193,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(wheel, exu.OutputVariableType.Po
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/rollerCoasterFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/rollerCoasterFlexible.py) (Ex), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCircleCurveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/rollerCoasterFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/rollerCoasterFlexible.py) (Ex), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCircleCurveTest.py) (TM), [`contactCurvePlanarBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurvePlanarBodiesTest.py) (TM)
