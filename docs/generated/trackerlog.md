@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.451.dev1
+- Exudyn version = 1.14.452.dev1
 - last change = 2026-12-16
-- Number of issues = 4229
-- Number of resolved issues = 4204 (451 in current version)
+- Number of issues = 4232
+- Number of resolved issues = 4205 (452 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `TESTING` `LOW EFF` `raised by: Claude-JG` The 3D curve contacts with 2D bodies: a test of a disc on planar beams, the item pages, a planarity check (#4231)
+  - description: The 3D curve contacts (ObjectContactSphereCurve, ObjectJointCurve on MarkerBeamCurve) work with the markers of ANCFCable2D, the geometrically exact 2D beam and RigidBody2D, the z components zero (evaluated in curveMarkers.md section 3): a test model of a disc on planar beams, the item pages naming the 2D bodies, a check that the geometry is planar where a 2D body is used. Maintainer 2026-12-16: after the main work of the renderer.
+  - date raised: 2026-12-16
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` RedrawAndGetImage without Start(): the modern renderer draws offscreen without a window (#4230)
+  - description: SC.renderer.RedrawAndGetImage() needs a started renderer, which opens a (hidden) window and a render thread; the modern renderer could draw the scene offscreen in the calling thread without a window - Direct3D 11 needs no window, OpenGL a hidden context (EGL on Linux without a display) - for images of a simulation in scripts and on servers, as fast as the raytracer or faster. Maintainer 2026-12-16.
+  - date raised: 2026-12-16
 - `TESTING` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Renderer image tests: images of large aspect ratios (1:20 and 20:1) and a spiral of more windings and a larger pitch (#4228)
   - description: Maintainer 2026-12-16: the image tests have no image of a large aspect ratio, which can give problems in certain views (the projection, the fitted shadow maps, the cascades, the image target); a test of 1:20 at least, in both directions. The spiral of testRendererLightScenes gets more windings and a larger pitch, so that its shadow shows the effects from close to far. References re-recorded and looked at; test\_rendererScenes.py also into the renderer job of the wheels workflow (asked before).
   - date raised: 2026-12-16

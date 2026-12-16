@@ -1,0 +1,11 @@
+{
+  "number": 4231,
+  "title": "The 3D curve contacts with 2D bodies: a test of a disc on planar beams, the item pages, a planarity check",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "The 3D curve contacts (ObjectContactSphereCurve, ObjectJointCurve on MarkerBeamCurve) work with the markers of ANCFCable2D, the geometrically exact 2D beam and RigidBody2D, the z components zero (evaluated in curveMarkers.md section 3): a test model of a disc on planar beams, the item pages naming the 2D bodies, a check that the geometry is planar where a 2D body is used. Maintainer 2026-12-16: after the main work of the renderer.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14"
+}

@@ -470,7 +470,9 @@ class _ReducedNonlinearMixin:
             order = order[values[order] > tolerance**2*values[order[0]]]
             added = Outside(X @ vectors[:, order])
             [values, vectors] = np.linalg.eigh(added.T @ np.asarray(M @ added)) #mass-orthonormal after the second projection
-            added = _ModeSigns(added @ (vectors[:, ::-1]/np.sqrt(values[::-1])))
+            added = added @ (vectors[:, ::-1]/np.sqrt(values[::-1]))
+            L = np.linalg.cholesky(added.T @ np.asarray(M @ added)) #a second pass for the round-off of the small singular values, keeps the order
+            added = _ModeSigns(np.linalg.solve(L, added.T).T)
         if added.shape[1]:
             self.modeBasis = dict(self.modeBasis, matrix=np.hstack([Psi, added])) #clears the stiffening matrices of the former basis
         return added

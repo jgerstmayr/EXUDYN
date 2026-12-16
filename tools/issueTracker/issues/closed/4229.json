@@ -1,0 +1,16 @@
+{
+  "number": 4229,
+  "title": "EnrichBasis: the appended columns mass-orthonormal to round-off also for small singular values",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The columns appended by FEMmodel.EnrichBasis were normalized in one pass by the eigen-decomposition of their mass Gram matrix; with singular values down to the tolerance (1e-4) they stayed mass-orthogonal only to about 1e-12 (8.5e-13 on Windows, above 1e-12 on Linux ARM, where femEnrichedBasisTest failed in the wheels workflow). A second pass by the Cholesky factor of the Gram matrix keeps the order of the columns and makes them orthonormal to 1e-15.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14",
+  "dateResolved": "2026-12-16 11:22",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/reducedNonlinear.py",
+  "releaseNotes": "A second pass by the Cholesky factor of the mass Gram matrix of the appended columns; mass-orthonormal to 6e-16 instead of 8.5e-13, the results of femEnrichedBasisTest unchanged to 1e-14.",
+  "resolvedInVersion": "1.14.452"
+}

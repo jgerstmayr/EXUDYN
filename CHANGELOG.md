@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 448 | 1.14.451 |
+| 1.14 | Parker | 449 | 1.14.452 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.452** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` EnrichBasis: the appended columns mass-orthonormal to round-off also for small singular values (#4229)
+  - description: The columns appended by FEMmodel.EnrichBasis were normalized in one pass by the eigen-decomposition of their mass Gram matrix; with singular values down to the tolerance (1e-4) they stayed mass-orthogonal only to about 1e-12 (8.5e-13 on Windows, above 1e-12 on Linux ARM, where femEnrichedBasisTest failed in the wheels workflow). A second pass by the Cholesky factor of the Gram matrix keeps the order of the columns and makes them orthonormal to 1e-15.
+  - **notes:** A second pass by the Cholesky factor of the mass Gram matrix of the appended columns; mass-orthonormal to 6e-16 instead of 8.5e-13, the results of femEnrichedBasisTest unchanged to 1e-14.
+  - date resolved: **2026-12-16 11:22**, date raised: 2026-12-16
 - **1.14.451** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: a transparent scene of large meshes draws slowly, the depth sorting of the triangles takes most of the frame (#4226)
   - description: Maintainer: the Panda performance test (tmp/graphicsPerformance/frankaGraphicsPerformance.py) gets extremely slow with transparency. Measured with 4 robots (506k triangles): 60 frames/s opaque, 13 with view0.scene.facesTransparent; per frame 7 ms to flatten the instances into the triangles to sort, 24 ms for std::sort of the triangles by depth through an index comparison and a new vector of the sorted vertices every frame (allocated and filled, 73 MB). MSAA and shadows make no difference. Fix: a stable radix sort of the bits of the depths (4 passes of 8 bits) and the sorted vertices in a buffer kept between frames: 31 ms per frame, 29 frames/s. Further, not done: an index buffer sorted instead of the vertices, or order-independent transparency (no sorting, the instances drawn on the GPU, the image slightly different).
   - **notes:** The modern renderer draws a transparent scene of large meshes about twice as fast: the transparent triangles are sorted by a radix sort (29 instead of 13 frames per second for 500k triangles).

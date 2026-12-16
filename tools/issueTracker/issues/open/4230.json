@@ -1,0 +1,11 @@
+{
+  "number": 4230,
+  "title": "RedrawAndGetImage without Start(): the modern renderer draws offscreen without a window",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "SC.renderer.RedrawAndGetImage() needs a started renderer, which opens a (hidden) window and a render thread; the modern renderer could draw the scene offscreen in the calling thread without a window - Direct3D 11 needs no window, OpenGL a hidden context (EGL on Linux without a display) - for images of a simulation in scripts and on servers, as fast as the raytracer or faster. Maintainer 2026-12-16.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14"
+}
