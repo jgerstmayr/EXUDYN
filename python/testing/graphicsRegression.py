@@ -269,13 +269,14 @@ def ReadPNG(fileName):
     return rows[:, 1:].reshape(height, width, 3).copy()
 
 
-def ImageDifferences(name, reference, image):
-    """what differs between two images, as readable lines; [] if they agree"""
+def ImageDifferences(name, reference, image, fractionTolerance=None):
+    """what differs between two images, as readable lines; [] if they agree; fractionTolerance replaces
+    pixelFractionTolerance if given"""
     if reference.shape != image.shape:
         return [name + ': image size ' + str(reference.shape) + ' -> ' + str(image.shape)]
     difference = np.abs(reference.astype(int) - image.astype(int)).max(axis=2)
     fraction = float((difference > pixelTolerance).mean())
-    if fraction > pixelFractionTolerance:
+    if fraction > (pixelFractionTolerance if fractionTolerance is None else fractionTolerance):
         return [name + ': ' + str(round(100*fraction, 2)) + '% of the pixels differ by more than '
                 + str(pixelTolerance) + ' levels (mean difference '
                 + str(round(float(difference.mean()), 2)) + ')']

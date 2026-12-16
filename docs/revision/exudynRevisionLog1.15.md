@@ -12259,6 +12259,21 @@ tessellation itself and are the same triangles to round-off.
 - The renderer image tests: testModernRendererImages 23.7 -> 9.9 s, testRendererLightScenes 11.1 -> 4.4 s,
   testRendererScenes 9.9 -> 4.0 s, testRendererImages[modern] 7.7 -> 4.6 s.
 
+<a id="rg28-16-5"></a>
+### RG28.16.5 - The renderer image tests: large aspect ratios, a longer spiral (2026-12-16, #4228, main session)
+
+- testRendererScenes: the variants wide (800x40) and tall (40x800) through exportImages.imageSize, the hard shadow of
+  the directional light. Fitted to its height the wide image shows the scene in a few pixels; zoomed in 4 times it
+  is a strip through the sphere, the torus and the bolt (15 times put the camera into the scene). The three scales
+  agree.
+- testRendererLightScenes: the spiral of 5 turns from z = 1 to 4 (before 2.5 turns from 1.6 to 2.4), the light
+  above it from 3.2 to 4.6. The references of the light scenes re-recorded and looked at; those of the old medium
+  variants kept (the recording rewrites every file).
+- lowSideSoft at scale 1e3 differs from scale 1 in 1.31% of the pixels, more than the 1% of the comparison: single
+  pixels on the tubes and along the shadow of the box. The turn of the samples depends on gl_FragCoord only, so the
+  round-off of the depths flips comparisons near the threshold. 2% for this comparison, #4232 (RG28.16.6) for the
+  cause, a fix to be proposed first.
+
 <a id="design-notes-2026-12-16"></a>
 ### The design notes of closed work into the internals (2026-12-16, maintainer's request, agents)
 

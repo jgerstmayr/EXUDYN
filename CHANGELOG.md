@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 451 | 1.14.454 |
+| 1.14 | Parker | 452 | 1.14.455 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.455** `TESTING` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Renderer image tests: images of large aspect ratios (1:20 and 20:1) and a spiral of more windings and a larger pitch (#4228)
+  - description: Maintainer 2026-12-16: the image tests have no image of a large aspect ratio, which can give problems in certain views (the projection, the fitted shadow maps, the cascades, the image target); a test of 1:20 at least, in both directions. The spiral of testRendererLightScenes gets more windings and a larger pitch, so that its shadow shows the effects from close to far. References re-recorded and looked at; test\_rendererScenes.py also into the renderer job of the wheels workflow (asked before).
+  - **notes:** testRendererScenes: images of 800x40 (a strip zoomed in 4 times) and 40x800 through exportImages.imageSize at three scales; testRendererLightScenes: the spiral of 5 turns from z = 1 to 4, the light above it at 4.6; references re-recorded and looked at; the scale comparison of lowSideSoft at 2% (\#4232).
+  - date resolved: **2026-12-16 11:56**, date raised: 2026-12-16
 - **1.14.454** `IMPROVEMENT` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage of a started renderer takes 250 ms per image (modern) and 110 ms (legacy) for a small scene (#4227)
   - description: Measured with a hidden render window (special.userInterface.hiddenRenderWindow), 640x480, a checkerboard and a sphere: the raytracer gives an image in 35 ms, the modern renderer in 257 ms, the legacy OpenGL renderer in 110 ms. Two parts for the modern renderer: (1) about 97 ms from the request (RedrawAndSaveImage) until the render thread updates the graphics data: the render loop waits glfwWaitEventsTimeout(general.graphicsUpdateInterval) and is not woken by the request (glfwPostEmptyEvent, or a condition variable as in \#4208); (2) 145 ms in SaveSceneToFile, the frame drawn into the offscreen image target and read back through a staging texture (D3D11 Map); to check whether the Map waits for the presents of the hidden window (Present(1,0), which Windows may throttle for a hidden window) or for the creation of resources. The polling of RedrawAndSaveImage in steps of saveImageTimeOut/500 = 60 ms is not the cause (2 ms polling measured the same). With both fixed an image should take a frame or two; the renderer image tests (test\_rendererScenes.py, test\_modernRenderer.py) spend most of their time in this wait.
   - **notes:** The request of an image wakes the render thread (glfwPostEmptyEvent) and the result is asked for every millisecond until the deadline of saveImageTimeOut: 16 ms per image with the modern and the legacy renderer instead of 257 and 110 ms.

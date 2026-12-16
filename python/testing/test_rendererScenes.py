@@ -6,9 +6,10 @@
 #           cylinder, a torus, a transparent sphere, a threaded bolt, lines and a text are drawn into a HIDDEN render
 #           window (exudyn.special.userInterface.hiddenRenderWindow) in four variants - an oblique view with
 #           multisampling, a hard shadow of a directional light, a close-up with the soft shadow of a positional
-#           light, a view grazing the floor - and read back with SC.renderer.RedrawAndGetImage().
+#           light, a view grazing the floor, and images of the aspect ratios 20:1 and 1:20 (exportImages.imageSize)
+#           with the hard shadow - and read back with SC.renderer.RedrawAndGetImage().
 #           A second scene for the shadows of lights with a radius: a floor with a box, a sphere and a post, and a
-#           thin spiral high above the floor, whose shadow falls far from it, lit by a directional light (hard and
+#           thin spiral of five turns high above the floor, whose shadow falls far from it, lit by a directional light (hard and
 #           with an angle), a high positional light with a large radius, a low light at the side and a light just
 #           above the spiral.
 #           The images at scale 1 are compared with references by the metric of graphicsRegression.py; the images
@@ -42,8 +43,11 @@ import graphicsRegression                                                   # no
 from test_rendererImages import NoDisplay, Renderers                        # noqa: E402
 
 scales = [1e-3, 1., 1e3]
-variants = ['oblique', 'shadowDirectional', 'closeUpSoftShadow', 'grazing']
+variants = ['oblique', 'shadowDirectional', 'closeUpSoftShadow', 'grazing', 'wide', 'tall']
 lightVariants = ['directionalHard', 'directionalSoft', 'highSoft', 'lowSideSoft', 'aboveSpiralSoft']
+#the fraction of the pixels that may differ between the scales, where it is not the default of graphicsRegression:
+#the penumbra of the low light on the tubes of the spiral flips with the round-off of the depths (#4232)
+scaleFractionTolerance = {'lowSideSoft': 0.02}
 
 #the script of the child process: argv[1] is the file the images are written to (numpy .npz)
 script = r'''
@@ -97,16 +101,17 @@ def LightScene(scale):
          graphics.Brick(centerPoint=[-1.2, -0.8, 0.25], size=[0.8, 0.4, 0.5], color=graphics.color.red),
          graphics.Sphere(point=[1.2, -1.0, 0.3], radius=0.3, color=graphics.color.green, nTiles=32),
          graphics.Cylinder(pAxis=[0, -1.6, 0], vAxis=[0, 0, 1.0], radius=0.05, color=graphics.color.blue, nTiles=24)]
-    t = np.linspace(0, 2.5 * 2 * np.pi, 151) #2.5 turns of radius 0.8 from z = 1.6 to 2.4, a tube of radius 0.04
-    p = np.stack([0.8 * np.cos(t), 0.6 + 0.8 * np.sin(t), 1.6 + 0.8 * t / t[-1]], axis=1)
+    t = np.linspace(0, 5 * 2 * np.pi, 301) #5 turns of radius 0.8 from z = 1 to 4, a tube of radius 0.04
+    p = np.stack([0.8 * np.cos(t), 0.6 + 0.8 * np.sin(t), 1 + 3 * t / t[-1]], axis=1)
     g += [graphics.Cylinder(pAxis=list(p[i]), vAxis=list(p[i + 1] - p[i]), radius=0.04, color=graphics.color.orange, nTiles=12)
           for i in range(len(t) - 1)]
     return [graphics.Transform(item, scale=scale) for item in g]
 
 #the light of each variant: position [x, y, z, w] at scale 1, lightRadius at scale 1 (an angle for a directional light)
 lights = {'directionalHard': ([0.3, 0.2, 1, 0], 0.), 'directionalSoft': ([0.3, 0.2, 1, 0], 0.05),
-          'highSoft': ([1, 1, 6, 1], 1.), 'lowSideSoft': ([4, -1, 1.5, 1], 0.3), 'aboveSpiralSoft': ([0, 0.6, 3.2, 1], 0.3)}
+          'highSoft': ([1, 1, 6, 1], 1.), 'lowSideSoft': ([4, -1, 1.5, 1], 0.3), 'aboveSpiralSoft': ([0, 0.6, 4.6, 1], 0.3)}
 
+imageSizes = {'wide': [800, 40], 'tall': [40, 800]} #the size of the offscreen image of these variants; else the window
 images = {}
 for scale in [float(s) for s in sys.argv[2].split(',')] if sys.argv[4] == 'medium' else []:
     SC = exu.SystemContainer()
@@ -126,6 +131,7 @@ for scale in [float(s) for s in sys.argv[2].split(',')] if sys.argv[4] == 'mediu
         print('NO_OPENGL_CONTEXT')
         sys.exit(0)
     for variant in sys.argv[3].split(','):
+        vs.exportImages.imageSize = imageSizes.get(variant, [0, 0])
         positional = variant == 'closeUpSoftShadow'
         vs.openGL.light0.shadow = 0. if variant == 'oblique' else 0.5
         vs.openGL.light0.position = [scale * 1.5, -scale, scale * 3, 1] if positional else [0.4, 0.4, 1, 0]
@@ -137,6 +143,9 @@ for scale in [float(s) for s in sys.argv[2].split(',')] if sys.argv[4] == 'mediu
             zoom = SC.renderer.GetState()['zoom']
             SC.renderer.SetModelView(zoom=0.12 * zoom, rotationVector=rotationVector,
                                      centerPoint=list(Rotation(variant) @ (scale * np.array([0., 0.3, 0.1]))))
+        if variant == 'wide': #fitted to its height the scene is a few pixels: a strip through it at the scale of the others
+            zoom = SC.renderer.GetState()['zoom']
+            SC.renderer.SetModelView(zoom=zoom / 4, rotationVector=rotationVector, centerPoint=[0, 0, 0])
         images[variant + '_s' + format(scale, 'g')] = SC.renderer.RedrawAndGetImage()
     SC.renderer.Stop()
 
@@ -220,7 +229,8 @@ def testRendererLightScenes(tmp_path):
         differences += graphicsRegression.CheckImageAgainstReference('modernLights_' + variant, reference)
         for scale in [1e-3, 1e3]:
             name = variant + '_s' + format(scale, 'g')
-            differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name])
+            differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name],
+                                                               scaleFractionTolerance.get(variant))
     assert differences == [], '\n'.join(differences)
 
 

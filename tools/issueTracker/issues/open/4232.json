@@ -1,0 +1,11 @@
+{
+  "number": 4232,
+  "title": "Modern renderer: the soft shadow of a low side light on thin tubes differs with the scale of the scene",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "Found with RG28.16.5 (the spiral of 5 turns in testRendererLightScenes): under the low positional light at the side with a radius (lowSideSoft), the image at scale 1e3 differs from scale 1 in 1.31% of the pixels by more than 24 levels, at 1e-3 in 0.45%: single pixels on the tubes of the spiral, lit at a grazing angle and in the penumbra of the turns above, and along the edge of the shadow of the box. The turn of the samples depends on the pixel only; the comparisons near the threshold flip with the round-off of the depths. The scale comparison of this variant allows 2% until the cause is found; a fix is proposed to the maintainer first.",
+  "dateRaised": "2026-12-16",
+  "deadline": "2027-06-14"
+}

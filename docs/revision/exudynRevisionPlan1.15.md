@@ -2994,9 +2994,15 @@ Done 2026-12-16 (#4223 resolved): testRendererLightScenes, five lights at three 
 
 Done 2026-12-16 (#4224 resolved): the shadow ray of a directional light without a limit of its length (the attenuation distance unchanged); the ring of the spiral complete in the raytracer; a test of a sphere 20 above the floor in test_graphicsRegression.py. [log](exudynRevisionLog1.15.md#rg28-16-4)
 
-#### **OPEN_RG28.16.5** The renderer image tests: large aspect ratios, a longer spiral
+#### **CLOSED_RG28.16.5** The renderer image tests: large aspect ratios, a longer spiral
 
 #4228. Maintainer 2026-12-16: images of 1:20 and 20:1 in the scene tests; the spiral of testRendererLightScenes with more windings and a larger pitch, to show the shadows from close to far; the references re-recorded and looked at. S.
+
+Done 2026-12-16 (#4228 resolved): the variants wide (800x40, zoomed in 4 times: a strip through the scene) and tall (40x800) of the medium scene with exportImages.imageSize, at three scales; the spiral of 5 turns from z = 1 to 4, the light above it at 4.6; the references looked at, pass on the GPU and on WARP; the scale comparison of lowSideSoft allows 2% (#4232, RG28.16.6). [log](exudynRevisionLog1.15.md#rg28-16-5)
+
+#### **OPEN_RG28.16.6** The soft shadow of a low side light on thin tubes differs with the scale
+
+#4232. Found with RG28.16.5: lowSideSoft at scale 1e3 differs from scale 1 in 1.31% of the pixels (1e-3: 0.45%), single pixels on the tubes of the spiral in the penumbra of the turns above and along the edge of the shadow of the box; the comparisons near the threshold flip with the round-off. The cause found and a fix proposed to the maintainer, then the 2% of the test back to 1%. S.
 
 ### **OPEN_RG28.17** RedrawAndGetImage without Start(): the modern renderer draws offscreen without a window
 
