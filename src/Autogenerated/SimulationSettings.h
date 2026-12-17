@@ -772,6 +772,7 @@ public: // AUTO:
   Index maxModifiedNewtonRestartIterations;       //!< AUTO: must be >= 0; maximum number of iterations for modified Newton after a Jacobian update; after that number of iterations, the full Newton method is started for this step
   Real modifiedNewtonContractivity;               //!< AUTO: must be > 0; maximum contractivity (=reduction of error in every Newton iteration) accepted by modified Newton; if contractivity is greater, a Jacobian update is computed
   bool modifiedNewtonJacUpdatePerStep;            //!< AUTO: True: compute Jacobian at every time step (or static step), but not in every Newton iteration (except for bad convergence ==> switch to full Newton)
+  bool modifiedNewtonLocalFrame;                  //!< AUTO: True: modified Newton in the local frame - the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed; switches the solver to modified Newton, independently of useModifiedNewton; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, not by the implicit Runge-Kutta solvers
   Real relativeTolerance;                         //!< AUTO: must be >= 0; relative tolerance of residual for Newton (general goal of Newton is to decrease the residual by this factor)
   Index residualMode;                             //!< AUTO: must be >= 0; 0 ... use residual for computation of error (standard); 1 ... use ABRV:ODE2 and ABRV:ODE1 newton increment for error (set relTol and absTol to same values!) ==> may be advantageous if residual is zero, e.g., in kinematic analysis; TAKE CARE with this flag
   Real roundOffFactor;                            //!< AUTO: must be >= 0; a Newton iteration that stagnates at the round-off level of the residual is accepted as converged: with a Jacobian computed in this iteration, the residual reduced by no more than stagnationContraction in this and the previous iteration, and the largest increment of the ABRV:ODE2 and ABRV:ODE1 coordinates not larger than roundOffFactor times the machine epsilon times the largest absolute value of the coordinates (reference plus current); then the increment cannot be resolved by the coordinates and the residual is the round-off of its evaluation, e.g. of a stiff contact at a position far from the origin; 0 switches this off; counted as the event newtonRoundOff in exudyn.diagnostics.solver
@@ -797,6 +798,7 @@ public: // AUTO:
     maxModifiedNewtonRestartIterations = 7;
     modifiedNewtonContractivity = 0.5;
     modifiedNewtonJacUpdatePerStep = false;
+    modifiedNewtonLocalFrame = false;
     relativeTolerance = 1e-8;
     residualMode = 0;
     roundOffFactor = 100.;
@@ -840,6 +842,7 @@ public: // AUTO:
     os << indent << "maxModifiedNewtonRestartIterations = " << maxModifiedNewtonRestartIterations << "\n";
     os << indent << "modifiedNewtonContractivity = " << modifiedNewtonContractivity << "\n";
     os << indent << "modifiedNewtonJacUpdatePerStep = " << modifiedNewtonJacUpdatePerStep << "\n";
+    os << indent << "modifiedNewtonLocalFrame = " << modifiedNewtonLocalFrame << "\n";
     os << indent << "relativeTolerance = " << relativeTolerance << "\n";
     os << indent << "residualMode = " << residualMode << "\n";
     os << indent << "roundOffFactor = " << roundOffFactor << "\n";

@@ -226,6 +226,19 @@ Matrix3D CNodeRigidBodyRxyz::GetRotationMatrix(ConfigurationType configuration) 
 	return RigidBodyMath::RotXYZ2RotationMatrix(rot);
 }
 
+//! the positions take the rotation matrix, the angles Glocal^-1, which maps the rotation in the body frame to the angles
+//! and is not orthogonal; the angles none near the singularity of Glocal (the second angle near +-90 degrees)
+bool CNodeRigidBodyRxyz::GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& frame) const
+{
+	frame.AddBlock(0, nDisplacementCoordinates, GetRotationMatrix(configuration), true);
+	ConstSizeVector<maxRotationCoordinates> rot(GetRotationParameters(configuration));
+	if (fabs(EM::Cos(rot[1])) < 0.05) { return true; }
+	ConstSizeMatrix<maxRotationCoordinates * nDim3D> Glocal;
+	GetGlocal(Glocal, configuration);
+	frame.AddBlock(nDisplacementCoordinates, nRotationCoordinates, Glocal.GetInverse(), false);
+	return true;
+}
+
 //! return configuration dependent angular velocity of node; returns always a 3D Vector
 Vector3D CNodeRigidBodyRxyz::GetAngularVelocity(ConfigurationType configuration) const
 {

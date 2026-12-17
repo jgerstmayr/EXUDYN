@@ -1,0 +1,15 @@
+{
+  "number": 2110,
+  "title": "solver",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates",
+  "dateRaised": "2025-06-24",
+  "deadline": "2025-12-21",
+  "dateResolved": "2026-12-17 17:02",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "newton.modifiedNewtonLocalFrame: modified Newton with the kept Jacobian turned with the local frames of the nodes and of the joint equations; a rotating structure needs far fewer Jacobians (a robot spinning at 5 rev/s: 125 -> 3 per 500 steps, an ANCF pendulum over the top: 675 -> 5 per 1000 steps)",
+  "resolvedInVersion": "1.14.485"
+}

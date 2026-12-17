@@ -255,6 +255,12 @@ nodeFunctions = [
         args='ConfigurationType configuration = ConfigurationType::Current',
         description='return configuration dependent rotation matrix of node; returns always a 3D matrix'),
 
+    ItemFunctionLib(classType='Node', pythonName='GetLocalNewtonFrame',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        args='ConfigurationType configuration, LocalNewtonFrame& frame',
+        description='the local frame of the node for the modified Newton in the local frame; false: the node has none'),
+
     ItemFunctionLib(classType='Node', pythonName='GetRotationParameters',
         type='ConstSizeVector<maxRotationCoordinates>', destination=DestComp,
         cFlags=CFConst,
@@ -663,6 +669,12 @@ objectFunctions = [
         type=TBool, destination=DestComp,
         cFlags=CFConst,
         description='connector is time dependent if user functions are defined'),
+
+    ItemFunctionLib(classType='Object', pythonName='GetLocalNewtonFrameEquations',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        args='Index& firstRow, Index& numberOfRows',
+        description='the algebraic equations that form a vector in the global frame, for the modified Newton in the local frame; false: none'),
 
     ItemFunctionLib(classType='Object', pythonName='ParametersHaveChanged',
         type=Tvoid, destination=DestComp,

@@ -2,10 +2,14 @@
   "number": 4260,
   "title": "Modified Newton in the local frame: ANCF slope nodes and Tait-Bryan nodes",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "GetLocalNewtonFrame of NodePoint2DSlope1, NodePointSlope1, NodePointSlope12, NodePointSlope23 and NodeRigidBodyRxyz (the non-orthogonal GLocal^-1, none near the singularity); test models: the ANCF pendulum, the Tait-Bryan robot.",
   "dateRaised": "2026-12-17",
-  "deadline": "2027-06-15"
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 17:03",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "In modified Newton in the local frame, the ANCF slope nodes (NodePoint2DSlope1, NodePointSlope1, NodePointSlope12, NodePointSlope23) and the Tait-Bryan nodes (NodeRigidBodyRxyz) give their frames",
+  "resolvedInVersion": "1.14.489"
 }

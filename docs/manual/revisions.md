@@ -481,6 +481,14 @@ The development versions after 1.14.6, which lead to 1.15.
   `exudev build --fast`) builds `exudynCPPfast` on macOS as well, without range checks and without vector extensions;
   it gives the same results as the regular module and is about 1.25 times faster on Apple silicon. The macOS wheels do
   not contain it.
+- **Modified Newton in the local frame** (#2110): `newton.modifiedNewtonLocalFrame = True` (of
+  `simulationSettings.timeIntegration` or `staticSolver`) keeps the Jacobian of the modified Newton turned with the
+  nodes, so that a rotating structure - a spinning or tumbling chain, a robot, a flexible pendulum - needs far fewer
+  Jacobians and somewhat fewer iterations: 0.25 -> 0.006 Jacobians per step for a redundant robot spinning at 5
+  rev/s, 0.67 -> 0.005 for an ANCF pendulum over the top. The frames come from the rigid-body nodes, the ANCF slope
+  nodes and the global vector equations of ObjectJointRevoluteZ, ObjectJointSpherical, ObjectJointGeneric and
+  ObjectJointRevolute2D; point nodes are not transformed. It switches to modified Newton by itself
+  ({ref}`sec-solver-newton-iteration`, item 6).
 - **Sensors that measure a rotation over several turns** (#3824): the output variable
   `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
   relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,

@@ -12655,3 +12655,42 @@ tessellation itself and are the same triangles to round-off.
 - Beside: #3813 (SW's patch) integrated - exudynCPPfast on macOS without range checks only, built when asked for by
   name (setup.py fastModuleAskedFor), not in the GitHub wheels (D22); RG1.15 (#4257): the macOS jobs on GitHub on one
   runner.
+
+<a id="rg28-10-4"></a>
+### RG28.10 - closed (2026-12-17, main session)
+
+- The maintainer: no Retina display at hand, the check is cancelled; the Metal backend draws with shadows and the
+  renderer tests pass on the Mac (RG28.10.1, RG28.10.2). #4196 resolved.
+
+<a id="rg29-1"></a>
+### RG29.1-RG29.3 - modified Newton in the local frame (2026-12-17, main session)
+
+- Setting `newton.modifiedNewtonLocalFrame` (NewtonSettings, timeIntegration and staticSolver); in CSolverBase::Newton
+  a local `useModifiedNewton` (the flag or the setting), so that the implicit Runge-Kutta solvers, with their own Newton,
+  stay as they are.
+- CSolverBase::LocalFrameStartOfStep at the start of Newton: the blocks of the nodes (CNode::GetLocalNewtonFrame,
+  configuration Current = the start of the step) and of the constraints (CObjectConnector::GetLocalNewtonFrameEquations
+  with the marker rotations, the average of two by the normalized sum of their Euler parameters, sign-aligned);
+  dR = T T0^-1 if the blocks equal those of the last update, else a Jacobian update is requested.
+  LocalFrameJacobianUpdated after every factorization: T0^-1 (transpose, or Invert for a non-orthogonal block),
+  dR = identity for the rest of the step. Around Solve: the residual copied and turned by dR^T, the increment by dR;
+  the AE scaling commutes.
+- LocalNewtonFrame (CNode.h): up to three blocks of at most 4x4, start, orthogonal flag; the position block first, as
+  the marker frame is taken from it.
+- Nodes: NodeRigidBodyEP R and L(p); NodeRigidBody2D R(phi) 2x2; NodeRigidBodyRotVecLG positions; NodeRigidBodyRxyz R
+  and Glocal^-1 (none for abs(cos theta_1) < 0.05); NodePoint2DSlope1 R(psi) for position and slope; NodePointSlope1
+  the smallest rotation of the reference slope (none if a.b < -0.9); NodePointSlope12/23 GetRotationMatrix for the
+  position and both slopes.
+- Joints: RevoluteZ rows 0-2; Spherical and Generic rows 0-2 if all translations are constrained; Revolute2D rows 0-1;
+  PrismaticX none (translations in J0, scalar).
+- The counts: the scripts cppChainCheck.py, cppRobotCheck.py, cppRG293Check.py, cpp3DSlopeCheck.py (tmp/RG13.15)
+  reproduce the Python evaluation exactly where the model is the same - chain 2e-3 7855/167, 1e-3 13260/28, lasso
+  5717/1, RBSD 7313/52, 13557/5, 5286/1; robot 6904/23, 1776/22, 2502/3; ANCF 2D with Revolute2D 5425/5 (evaluation
+  5423/5), 2823/27. New: Lie group robot 395 -> 20, 244 -> 21, 494 -> 1 Jacobians; Tait-Bryan robot 341 -> 19 (the
+  evaluation 17 with the joints of marker 1); ANCF cable 3D 181 -> 1, ANCF beam 3D 254 -> 1; ANCF 2D hinged by two
+  CoordinateConstraints 675 -> 105. Joint chains (4 links, 2 rev/s, gravity): RevoluteZ 63 -> 5, Spherical 63 -> 6,
+  Generic 63 -> 2, PrismaticX 19 -> 15. scaleConstraints does not change the counts.
+- python/testing/test_localFrameNewton.py (12 tests): spinning chains per node type (one Jacobian), joint chains,
+  ANCF pendulums 2D/3D, a point-mass chain unchanged, the switch to modified Newton.
+- Docs: the design note (2.1 the C++ counts, 3.1-3.3 as implemented, the node table), solver.md item 6 of the Newton
+  iteration, revisions.md.

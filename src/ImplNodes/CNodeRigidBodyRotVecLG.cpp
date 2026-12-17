@@ -230,6 +230,13 @@ Matrix3D CNodeRigidBodyRotVecLG::GetRotationMatrix(ConfigurationType configurati
 	return RigidBodyMath::RotationVector2RotationMatrix(rot);
 }
 
+//! the positions take the rotation matrix; the rotation increments are already in the body frame
+bool CNodeRigidBodyRotVecLG::GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& frame) const
+{
+	frame.AddBlock(0, nDisplacementCoordinates, GetRotationMatrix(configuration), true);
+	return true;
+}
+
 //! return configuration dependent angular velocity of node; returns always a 3D Vector
 Vector3D CNodeRigidBodyRotVecLG::GetAngularVelocity(ConfigurationType configuration) const
 {

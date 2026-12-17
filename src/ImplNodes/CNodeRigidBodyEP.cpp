@@ -231,6 +231,23 @@ Matrix3D CNodeRigidBodyEP::GetRotationMatrix(ConfigurationType configuration) co
 	return RigidBodyMath::EP2RotationMatrix(ep);
 }
 
+//! the positions take the rotation matrix, the Euler parameters the left multiplication L(p) of the unit quaternions, both orthogonal
+bool CNodeRigidBodyEP::GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& frame) const
+{
+	frame.AddBlock(0, nDisplacementCoordinates, GetRotationMatrix(configuration), true);
+
+	ConstSizeVector<maxRotationCoordinates> ep = GetRotationParameters(configuration);
+	Real norm = ep.GetL2Norm();
+	if (norm == 0.) { return true; } //no frame of the rotation parameters, which are invalid anyway
+	ep *= 1. / norm;
+	Matrix4D L(4, 4, { ep[0], -ep[1], -ep[2], -ep[3],
+		ep[1], ep[0], -ep[3], ep[2],
+		ep[2], ep[3], ep[0], -ep[1],
+		ep[3], -ep[2], ep[1], ep[0] });
+	frame.AddBlock(nDisplacementCoordinates, nRotationCoordinates, L, true);
+	return true;
+}
+
 //! return configuration dependent angular velocity of node; returns always a 3D Vector
 Vector3D CNodeRigidBodyEP::GetAngularVelocity(ConfigurationType configuration) const
 {

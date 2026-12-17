@@ -4,8 +4,8 @@ A design note of the implicit solvers' modified Newton with the Jacobian kept in
 evaluation of RG13.15 (in scripts, 2026-12-17, three rounds) showed that rotating structures need far fewer Jacobian
 updates. The maintainer decided on 2026-12-17 to follow this way. This note gives the design and the questions of the
 design with the maintainer's decisions (section 4). Stages 1-3 of section 6 are the steps RG29.1-RG29.3 of the plan,
-followed by RG29.4 (the test models into the regular tests) and RG29.5 (the performance models); stages 4-6 are decided
-after RG29.3.
+implemented on 2026-12-17 (section 2.1); RG29.4 (the test models into the regular tests) and RG29.5 (the performance
+models) follow, and stages 4-6 are decided after the evaluation of RG29.3.
 
 The evaluation scripts and their outputs are in `tmp/RG13.15` (untracked, Q12): `lfHelper.py` is a Python Newton for
 the C++ generalized-alpha solver (through `SetUserFunctionNewton`), with the counts of the C++ modified Newton
@@ -83,6 +83,39 @@ a few more Jacobian updates for fewer iterations; this is evaluated with stage 5
 The falling chains are chaotic at h = 2e-3. The modified and the full Newton differ there by 0.6 mm at the tip, and
 the local frame by 1.4 mm. At h = 1e-3 the differences are 5e-5 and 3e-5 m.
 
+### 2.1 The C++ implementation (RG29.1-RG29.3)
+
+`newton.modifiedNewtonLocalFrame = True` against the C++ modified Newton, Newton iterations / Jacobians of the run
+(scripts `cppChainCheck.py`, `cppRobotCheck.py`, `cppRG293Check.py`, `cpp3DSlopeCheck.py` in `tmp/RG13.15`). The
+counts of the evaluation (T at the start of the step, joints with the average of the moving markers) are reproduced
+exactly where the model is the same:
+
+| model | h | modified | local frame | evaluation |
+|---|---|---|---|---|
+| falling chain, SpringDamper | 2e-3 | 7727 / 178 | 7855 / 167 | 7855 / 167 |
+| falling chain, SpringDamper | 1e-3 | 14190 / 84 | 13260 / 28 | 13260 / 28 |
+| spinning chain, SpringDamper | 1e-3 | 6711 / 25 | 5717 / 1 | 5717 / 1 |
+| falling chain, RigidBodySpringDamper | 2e-3 | 7268 / 108 | 7313 / 52 | 7313 / 52 |
+| falling chain, RigidBodySpringDamper | 1e-3 | 13863 / 103 | 13557 / 5 | 13557 / 5 |
+| spinning chain, RigidBodySpringDamper | 1e-3 | 6931 / 58 | 5286 / 1 | 5286 / 1 |
+| robot, Euler parameters, 2 rev/s | 1e-3 | 7822 / 125 | 6904 / 23 | 6904 / 23 |
+| the same | 4e-3 | 2309 / 187 | 1776 / 22 | 1776 / 22 |
+| the same, 5 rev/s, no gravity | 1e-3 | 4244 / 125 | 2502 / 3 | 2502 / 3 |
+| robot, Lie group nodes, 2 rev/s | 1e-3 | 5380 / 395 | 6466 / 20 | - |
+| the same | 4e-3 | 1275 / 244 | 1702 / 21 | - |
+| the same, 5 rev/s, no gravity | 1e-3 | 2506 / 494 | 2000 / 1 | - |
+| robot, Tait-Bryan nodes, 2 rev/s | 1e-3 | 6717 / 341 | 6698 / 19 | 6815 / 17 (joints: marker 1) |
+| the same | 4e-3 | 1706 / 266 | 1801 / 16 | 1775 / 17 (joints: marker 1) |
+| ANCF pendulum 2D, hinge ObjectJointRevolute2D | 2e-3 | 7195 / 675 | 5425 / 5 | 5423 / 5 |
+| the same | 5e-3 | 3040 / 447 | 2823 / 27 | 2823 / 27 |
+| ANCF pendulum 2D, hinge by two CoordinateConstraints | 2e-3 | 7195 / 675 | 7496 / 105 | - |
+| ANCF cable 3D (NodePointSlope1), spherical joint, gravity | 1e-3 | 7264 / 181 | 4492 / 1 | - |
+| ANCF beam 3D (NodePointSlope23), spherical joint, gravity | 1e-3 | 7142 / 254 | 4903 / 1 | - |
+
+The scaling of the algebraic equations (`linearSolver.scaleConstraints`) does not change the counts. The Lie group
+nodes, with their positions transformed only (Q11), gain the most: their modified Newton needs many Jacobians in the
+fixed frame. The hinge by two CoordinateConstraints keeps a part of the gain (Q5).
+
 ## 3. Design
 
 ### 3.1 The solver
@@ -103,6 +136,10 @@ after Solve:                                  dq_k <- dR_k dq_k
 - The update and restart rules stay as they are.
 - `scaleConstraints` scales all algebraic rows by one scalar, so it commutes with the blocks.
 - The static solver uses the same `Newton` and gets the method through its own Newton settings (Q10).
+- Implemented as `CSolverBase::LocalFrameStartOfStep` (the blocks of the nodes and the joints, `dR`),
+  `LocalFrameJacobianUpdated` (`T0^-1`) and `LocalFrameTransform`. If the blocks differ from those of the last Jacobian
+  update - a node near a singularity returns fewer blocks - a Jacobian update is requested.
+- The implicit Runge-Kutta solvers have a Newton of their own and do not use it.
 
 ### 3.2 The node: its transformation
 
@@ -113,17 +150,18 @@ virtual bool GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFra
 ```
 
 `LocalNewtonFrame` holds up to three blocks. Each block is a range of the node's ODE2 coordinates and a
-square matrix of at most 4x4, with a flag saying whether it is orthogonal.
+square matrix of at most 4x4, with a flag saying whether it is orthogonal. A node with a position gives the block of its
+position first; the frame of a marker on the node (3.3) is taken from it.
 
 | node | blocks | stage |
 |---|---|---|
 | NodeRigidBodyEP | positions `R(p)`; Euler parameters `L(p)` (4x4, orthogonal: the left multiplication of the unit quaternions) | 1 |
 | NodeRigidBody2D | positions `R(phi)` (2x2) | 1 |
 | NodeRigidBodyRotVecLG | positions `R`; the rotation increments are already local: none | 1 |
-| NodeRigidBodyRxyz | positions `R`; angles `GLocal(theta)^-1` (not orthogonal); none near the singularity | 3 |
+| NodeRigidBodyRxyz | positions `R`; angles `GLocal(theta)^-1` (not orthogonal); the angles none for abs(cos theta_1) < 0.05 | 3 |
 | NodePoint2DSlope1 | position and slope `R(psi)`, psi the angle of the slope | 3 |
-| NodePointSlope1 | position and slope: the minimal rotation from the reference slope to the current one | 3 |
-| NodePointSlope12, NodePointSlope23 | position and slopes: the frame of the two slopes (Gram-Schmidt) | 3 |
+| NodePointSlope1 | position and slope: the minimal rotation from the reference slope to the current one; none for a slope turned by more than about 154 degrees | 3 |
+| NodePointSlope12, NodePointSlope23 | position and slopes: the frame of the two slopes (the node's rotation matrix, the symmetric frame of the slopes) | 3 |
 | NodePoint, NodePoint2D | none of its own; a frame assigned by an object (3.5) | 4 |
 | NodeGenericODE2, NodeGenericData, NodeGenericAE | none | - |
 
@@ -133,15 +171,20 @@ Three position equations of a joint form a vector. If they are written in the gl
 structure, and their rows and multipliers need the transformation as well. Without it the robot loses the gain
 (0.131 instead of 0.023), and so does most of the ANCF pendulum.
 
-- **Marker**: a virtual function returning the rotation of its body or node at the marker, and none for a marker on
-  the ground (a ground object or ground node). Rigid-body markers have it already (`MarkerData.frame`). For a
-  position marker on a rigid body it is the body's rotation. For a marker on a point node it is the node's assigned
-  frame, if there is one.
-- **Connector**: a virtual function giving, per block of three rows that form a vector, the transformation
-  `A_e^T R_m`. Here `A_e` is the frame the equations are written in: the identity for global equations, or marker 0's
-  frame for `ObjectJointGeneric`. `R_m` is the average frame of the markers on moving bodies: one of them alone, or
-  for two the normalized sum of their quaternions. If no marker moves, the rows get none. Equations written in a
-  moving frame therefore get nearly the identity, without a special case.
+- **Marker**: the solver takes the rotation of a marker from the marker's node, or from the single node of its body,
+  as the block of the node's position (3.2); none for a marker on the ground (a ground object or ground node), on a
+  body with several nodes, or on a node without a frame.
+- **Connector**: `CObjectConnector::GetLocalNewtonFrameEquations(firstRow, numberOfRows)` gives the rows of the
+  equations that form a vector in the global frame, 2 or 3 rows. They and their Lagrange multipliers take `R_m`, the
+  average frame of the markers on moving bodies: one of them alone, or for two the normalized sum of their Euler
+  parameters. If no marker moves, the rows get none. The joints write their translations in the global frame when all
+  three are constrained (`JointRelativeFrameEquations`), else per axis of the frame of marker 0; those are scalars and
+  need nothing, as do the rotation equations, scalar products of the axes. So the frame of the equations is always the
+  identity here:
+  - ObjectJointRevoluteZ: rows 0-2;
+  - ObjectJointSpherical and ObjectJointGeneric: rows 0-2, if all translations are constrained;
+  - ObjectJointRevolute2D: rows 0-1;
+  - ObjectJointPrismaticX: none, its two translations are in the frame of marker 0.
 - Default none. That is right for scalar equations (distance constraint, CoordinateConstraint, the Euler parameter
   constraint).
 - The second round measured the rule for joints to the ground. Counting the ground in the average as the identity
@@ -270,8 +313,10 @@ commit them, because the test models take their place.
 
 ## 6. The stages
 
-Stages 1-3 are RG29.1-RG29.3; after them RG29.4 moves their test models into the regular tests and RG29.5 checks which
-performance models gain and switches the flag on there. Stages 4-6 are decided after RG29.3.
+Stages 1-3 are RG29.1-RG29.3, implemented on 2026-12-17; after them RG29.4 moves their test models into the regular
+tests and RG29.5 checks which performance models gain and switches the flag on there. Stages 4-6 are decided after
+RG29.3. The pytest `python/testing/test_localFrameNewton.py` covers each node type and joint of stages 1-3 until the
+test models of RG29.4.
 
 
 1. **The solver and the rigid bodies**: the setting (Q9) and the transformation in `CSolverBase::Newton`, the node

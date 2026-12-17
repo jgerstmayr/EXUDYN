@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-12-17  16:39:23 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -141,6 +141,9 @@ public: // AUTO:
 
     //! AUTO:  return configuration dependent rotation matrix of node; returns always a 3D matrix
     virtual Matrix3D GetRotationMatrix(ConfigurationType configuration = ConfigurationType::Current) const override;
+
+    //! AUTO:  the local frame of the node for the modified Newton in the local frame; false: the node has none
+    virtual bool GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& frame) const override;
 
     //! AUTO:  return configuration dependent angular velocity of node; returns always a 3D Vector
     virtual Vector3D GetAngularVelocity(ConfigurationType configuration = ConfigurationType::Current) const override;

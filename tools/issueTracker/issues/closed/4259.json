@@ -2,10 +2,14 @@
   "number": 4259,
   "title": "Modified Newton in the local frame: the joints",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "The frame of the algebraic equations that are vectors: the marker returns the rotation of its body (none on the ground), the connector the transformation of its 3-row vector blocks with the average frame of its moving markers; ObjectJointRevoluteZ, PrismaticX, Spherical, Generic, Revolute2D; test model: the redundant robot.",
   "dateRaised": "2026-12-17",
-  "deadline": "2027-06-15"
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 17:03",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "In modified Newton in the local frame, the global vector equations of ObjectJointRevoluteZ, ObjectJointSpherical, ObjectJointGeneric and ObjectJointRevolute2D turn with the rotation of their markers",
+  "resolvedInVersion": "1.14.488"
 }

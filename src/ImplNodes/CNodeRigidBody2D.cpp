@@ -64,6 +64,13 @@ Matrix3D CNodeRigidBody2D::GetRotationMatrix(ConfigurationType configuration) co
 	return Matrix3D(3,3,{ EM::Cos(phi),-EM::Sin(phi),0.,  EM::Sin(phi),EM::Cos(phi),0., 0.,0.,1.});
 }
 
+//! the positions take the rotation; the angle needs none
+bool CNodeRigidBody2D::GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& frame) const
+{
+	frame.AddBlock(0, 2, GetRotationMatrix(configuration), true); //the upper left 2x2 part
+	return true;
+}
+
 //! AUTO:  return configuration dependent angular velocity of node; returns always a 3D Vector
 Vector3D CNodeRigidBody2D::GetAngularVelocity(ConfigurationType configuration) const
 {

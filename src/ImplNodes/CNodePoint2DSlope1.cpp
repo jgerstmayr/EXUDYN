@@ -80,6 +80,15 @@ Matrix3D CNodePoint2DSlope1::GetRotationMatrix(ConfigurationType configuration) 
 	return Matrix3D(3,3,{ Cos(phi),-Sin(phi),0.,  Sin(phi),Cos(phi),0., 0.,0.,1.});
 }
 
+//! the position and the slope take the rotation of the slope
+bool CNodePoint2DSlope1::GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& frame) const
+{
+	Matrix3D A = GetRotationMatrix(configuration);
+	frame.AddBlock(0, 2, A, true);
+	frame.AddBlock(2, 2, A, true);
+	return true;
+}
+
 //! AUTO:  return configuration dependent velocity of node; returns always a 3D Vector
 Vector3D CNodePoint2DSlope1::GetAngularVelocity(ConfigurationType configuration) const
 {

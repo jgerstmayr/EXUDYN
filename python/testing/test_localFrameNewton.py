@@ -1,0 +1,192 @@
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# This is an EXUDYN test file
+#
+# Details:  newton.modifiedNewtonLocalFrame, the modified Newton with the kept Jacobian turned with the
+#           local frames of the nodes and of the joints' equations: per node type and per joint, a chain
+#           spins about the ground; in the local frame the kept Jacobian fits (nearly) all steps, so the run
+#           needs far fewer Jacobians, with the same solution within the Newton tolerance. A node without a
+#           frame is not transformed: the result is the same as with modified Newton.
+#
+# Usage:    pytest python/testing/test_localFrameNewton.py
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
+# Date:     2026-12-17
+# Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
+#
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+import numpy as np
+import pytest
+
+import exudyn as exu
+from exudyn.utilities import (ObjectGround, NodeRigidBody2D, ObjectRigidBody2D, InertiaCuboid, NodePoint2DSlope1,
+                              ObjectANCFCable2D, NodePointSlope1, ObjectANCFCable, NodePointSlope23, ObjectANCFBeam,
+                              MarkerBodyPosition, MarkerNodePosition, ObjectJointRevolute2D, ObjectJointSpherical,
+                              Force)
+
+
+def Solve(mbs, localFrame, tEnd=0.5, stepSize=1e-3):
+    """solve with generalized-alpha and modified Newton; returns the Newton iterations, the Jacobians and the final
+    coordinates"""
+    mbs.Assemble()
+    settings = exu.SimulationSettings()
+    settings.timeIntegration.endTime = tEnd
+    settings.timeIntegration.numberOfSteps = int(round(tEnd/stepSize))
+    settings.timeIntegration.verboseMode = 0
+    settings.solution.file.write = False
+    settings.timeIntegration.newton.modifiedNewtonLocalFrame = localFrame
+    mbs.SolveDynamic(settings)
+    solver = mbs.sys['dynamicSolver']
+    return solver.it.newtonStepsCount, solver.it.newtonJacobiCount, mbs.systemData.GetODE2Coordinates()
+
+
+def SpinningChain(nodeType, localFrame, nLinks=6, length=0.2, omega=2*np.pi):
+    """a chain of nLinks bodies with springs at their ends, started straight and spinning about z around the
+    ground point"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    oGround = mbs.AddObject(ObjectGround())
+    w = np.array([0, 0, omega])
+    bodies = []
+    for i in range(nLinks):
+        com = np.array([(i+0.5)*length, 0, 0])
+        if nodeType == 'RigidBody2D':
+            node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[com[0], 0, 0],
+                                               initialVelocities=[0, omega*com[0], omega]))
+            bodies.append(mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=0.4, inertia=0.4*length**2/12)))
+        elif nodeType == 'Point':
+            bodies.append(mbs.CreateMassPoint(referencePosition=com, mass=0.4, initialVelocity=np.cross(w, com)))
+        else:
+            bodies.append(mbs.CreateRigidBody(referencePosition=com, inertia=InertiaCuboid(1000., [length, 0.02, 0.02]),
+                                              nodeType=nodeType, initialVelocity=np.cross(w, com),
+                                              initialAngularVelocity=w))
+    for i in range(nLinks):
+        if nodeType == 'Point': #springs between the mass points; the first from the origin, half a link long
+            mbs.CreateSpringDamper(itemNumbers=[oGround if i == 0 else bodies[i-1], bodies[i]],
+                                   referenceLength=0.5*length if i == 0 else length, stiffness=1e4, damping=1.)
+        else:
+            mbs.CreateSpringDamper(itemNumbers=[oGround if i == 0 else bodies[i-1], bodies[i]],
+                                   localPosition0=[0, 0, 0] if i == 0 else [0.5*length, 0, 0],
+                                   localPosition1=[-0.5*length, 0, 0], referenceLength=0, stiffness=1e4, damping=1.)
+    return Solve(mbs, localFrame)
+
+
+def JointChain(joint, localFrame, nLinks=4, length=0.3, omega=4*np.pi):
+    """a chain of nLinks rigid bodies (Euler parameters) connected by joints, spinning about z under gravity"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    previous = mbs.AddObject(ObjectGround())
+    w = np.array([0, 0, omega])
+    axes = [[0, 0, 1], [0, 1, 0], [1, 0, 0], [0, 1, 0]]
+    for i in range(nLinks):
+        com = np.array([(i+0.5)*length, 0, 0])
+        body = mbs.CreateRigidBody(referencePosition=com, inertia=InertiaCuboid(2000., [length, 0.06, 0.06]),
+                                   nodeType=exu.NodeType.RotationEulerParameters, initialVelocity=np.cross(w, com),
+                                   initialAngularVelocity=w, gravity=[0, 0, -9.81])
+        position = [i*length, 0, 0]
+        if joint == 'RevoluteZ':
+            mbs.CreateRevoluteJoint(itemNumbers=[previous, body], position=position, axis=axes[i], useGlobalFrame=True)
+        elif joint == 'Spherical':
+            mbs.CreateSphericalJoint(itemNumbers=[previous, body], position=position, useGlobalFrame=True)
+        elif joint == 'Generic': #the free rotation about z at the ground, then about y
+            mbs.CreateGenericJoint(itemNumbers=[previous, body], position=position, useGlobalFrame=True,
+                                   constrainedAxes=[1, 1, 1, 1, 1, 0] if i == 0 else [1, 1, 1, 1, 0, 1])
+        previous = body
+    return Solve(mbs, localFrame)
+
+
+def SlopeChain(nodeType, localFrame, nElements=8, length=1., omega=2*np.pi):
+    """a flexible ANCF pendulum, hinged at its first node, spinning about z, under gravity in -y (2D) or -z (3D)"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    lElement = length/nElements
+    nodes = []
+    for i in range(nElements+1):
+        x = i*lElement
+        if nodeType == 'Point2DSlope1':
+            nodes.append(mbs.AddNode(NodePoint2DSlope1(referenceCoordinates=[x, 0, 1, 0],
+                                                       initialVelocities=[0, omega*x, 0, omega])))
+        elif nodeType == 'PointSlope1':
+            nodes.append(mbs.AddNode(NodePointSlope1(referenceCoordinates=[x, 0, 0, 1, 0, 0],
+                                                     initialVelocities=[0, omega*x, 0, 0, omega, 0])))
+        else:
+            nodes.append(mbs.AddNode(NodePointSlope23(referenceCoordinates=[x, 0, 0, 0, 1, 0, 0, 0, 1],
+                                                      initialVelocities=[0, omega*x, 0, -omega, 0, 0, 0, 0, 0])))
+    for i in range(nElements):
+        nodePair = [nodes[i], nodes[i+1]]
+        if nodeType == 'Point2DSlope1':
+            mbs.AddObject(ObjectANCFCable2D(nodeNumbers=nodePair, length=lElement, massPerLength=1.,
+                                            bendingStiffness=2., axialStiffness=1e5))
+        elif nodeType == 'PointSlope1':
+            mbs.AddObject(ObjectANCFCable(nodeNumbers=nodePair, length=lElement, massPerLength=1.,
+                                          bendingStiffness=2., axialStiffness=1e5))
+        else:
+            section = exu.BeamSection()
+            section.stiffnessMatrix = np.diag([1e5, 1e4, 1e4, 5., 2., 2.])
+            section.massPerLength = 1
+            section.inertia = 1e-4*np.eye(3)
+            mbs.AddObject(ObjectANCFBeam(nodeNumbers=nodePair, length=lElement, sectionData=section))
+    oGround = mbs.AddObject(ObjectGround())
+    markers = [mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround)), mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[0]))]
+    if nodeType == 'Point2DSlope1':
+        mbs.AddObject(ObjectJointRevolute2D(markerNumbers=markers))
+    else:
+        mbs.AddObject(ObjectJointSpherical(markerNumbers=markers))
+    gravity = [0, -9.81*lElement, 0] if nodeType == 'Point2DSlope1' else [0, 0, -9.81*lElement]
+    for node in nodes:
+        mbs.AddLoad(Force(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=node)), loadVector=gravity))
+    return Solve(mbs, localFrame, tEnd=1.)
+
+
+@pytest.mark.parametrize('nodeType', ['RigidBody2D', exu.NodeType.RotationEulerParameters,
+                                      exu.NodeType.RotationRotationVector, exu.NodeType.RotationRxyz])
+def test_theLocalFrameKeepsTheJacobianOfASpinningChain(nodeType):
+    iterationsModified, jacobiansModified, qModified = SpinningChain(nodeType, localFrame=False)
+    iterations, jacobians, q = SpinningChain(nodeType, localFrame=True)
+    assert jacobians == 1
+    assert jacobians <= jacobiansModified
+    assert iterations < 0.9*iterationsModified
+    assert np.max(np.abs(q - qModified)) < 1e-6
+
+
+@pytest.mark.parametrize('joint', ['RevoluteZ', 'Spherical', 'Generic'])
+def test_theJointEquationsTurnWithTheirMarkers(joint):
+    iterationsModified, jacobiansModified, qModified = JointChain(joint, localFrame=False)
+    iterations, jacobians, q = JointChain(joint, localFrame=True)
+    assert jacobians <= 0.2*jacobiansModified
+    assert np.max(np.abs(q - qModified)) < 1e-6
+
+
+@pytest.mark.parametrize('nodeType', ['Point2DSlope1', 'PointSlope1', 'PointSlope23'])
+def test_theSlopeNodesTurnWithTheirSlopes(nodeType):
+    iterationsModified, jacobiansModified, qModified = SlopeChain(nodeType, localFrame=False)
+    iterations, jacobians, q = SlopeChain(nodeType, localFrame=True)
+    assert jacobians <= 0.1*jacobiansModified
+    assert iterations < iterationsModified
+    assert np.max(np.abs(q - qModified)) < 1e-6
+
+
+def test_aNodeWithoutAFrameIsNotTransformed():
+    iterationsModified, jacobiansModified, qModified = SpinningChain('Point', localFrame=False)
+    iterations, jacobians, q = SpinningChain('Point', localFrame=True)
+    assert (iterations, jacobians) == (iterationsModified, jacobiansModified)
+    assert np.array_equal(q, qModified)
+
+
+def test_theLocalFrameSwitchesToModifiedNewton():
+    """with useModifiedNewton=False the local frame still keeps the Jacobian"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0.1, 0, 0], initialVelocities=[0, 1, 10]))
+    mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=1, inertia=0.1))
+    mbs.Assemble()
+    settings = exu.SimulationSettings()
+    settings.timeIntegration.endTime = 0.1
+    settings.timeIntegration.numberOfSteps = 100
+    settings.timeIntegration.verboseMode = 0
+    settings.solution.file.write = False
+    settings.timeIntegration.newton.useModifiedNewton = False
+    settings.timeIntegration.newton.modifiedNewtonLocalFrame = True
+    mbs.SolveDynamic(settings)
+    assert mbs.sys['dynamicSolver'].it.newtonJacobiCount == 1

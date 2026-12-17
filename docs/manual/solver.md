@@ -412,6 +412,18 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    {ref}`sec-solveriterationdata`.
    A step size changed by the solver does not request a Jacobian; the contraction does when the Jacobian no longer
    fits.
+
+   With `modifiedNewtonLocalFrame`, modified Newton is used whatever `useModifiedNewton` says, and the kept Jacobian
+   $\Jm_0$ is turned with the structure: each node gives a transformation $\Tm$ of its coordinates, the rotation of its
+   position and of its slopes, the left multiplication $\Lm(\pv)$ of its Euler parameters or $\Gm_{local}^{-1}$ of its
+   Tait-Bryan angles; a joint whose equations form a vector in the global frame gives it the rotation of its markers on
+   moving bodies (their average for two). With $\Tm$ at the start of the step and $\Tm_0$ at the last Jacobian update,
+   the increment is
+   $$
+   \Delta \qv = \Delta\Rm\, \Jm_0^{-1} \Delta\Rm\tp \rv , \quad \Delta\Rm = \Tm \Tm_0^{-1} ,
+   $$
+   exact for a rigid rotation of the whole system, so that the Jacobian is computed only for the deformation and
+   the change of the forces. The implicit Runge-Kutta solvers do not use it.
 7. **Failure.** After `maxIterations` (25, including those after restarts), or when the iteration was stopped, the
    step has failed: with `adaptiveStep` the solver repeats it with a smaller step size, down to `minimumStepSize`,
    otherwise it stops.

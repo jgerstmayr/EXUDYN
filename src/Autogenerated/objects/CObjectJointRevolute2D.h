@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-12  23:18:54 (last modified)
+* @date         2026-12-17  16:46:35 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -82,6 +82,12 @@ public: // AUTO:
     virtual ArrayIndex& GetMarkerNumbers() override
     {
         return parameters.markerNumbers;
+    }
+
+    //! AUTO:  the relative position, global
+    virtual bool GetLocalNewtonFrameEquations(Index& firstRow, Index& numberOfRows) const override
+    {
+        firstRow = 0; numberOfRows = 2; return true;
     }
 
     //! AUTO:  true if the connector uses a penalty formulation; false if the constraint uses Lagrange multipliers

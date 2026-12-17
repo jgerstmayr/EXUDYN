@@ -82,6 +82,16 @@ Matrix3D CNodePointSlope12::GetRotationMatrix(ConfigurationType configuration) c
 	return AccessFunctionsAD::SlopesRotationMatrix<AccessFunctionsAD::SlopesFrame::XY>(s);
 }
 
+//! the position and the two slopes take the rotation of the frame of the slopes
+bool CNodePointSlope12::GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& frame) const
+{
+	Matrix3D A = GetRotationMatrix(configuration);
+	frame.AddBlock(0, 3, A, true);
+	frame.AddBlock(3, 3, A, true);
+	frame.AddBlock(6, 3, A, true);
+	return true;
+}
+
 //! A_t = skew(omega) A, consistent with GetRotationMatrix and GetAngularVelocity
 Matrix3D CNodePointSlope12::GetRotationMatrix_t(ConfigurationType configuration) const
 {

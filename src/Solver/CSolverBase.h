@@ -85,6 +85,24 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	ArrayIndex outputLieGroupNodes; //!< the Lie group nodes, whose rotations are interpolated in the Lie algebra in the output within the step (#3389)
 	ExuThreading::WorkersAcquired workersAcquired = ExuThreading::workersNotAcquired; //!< the threads this solver took and gives back in StopThreadsAndCloseFiles (#3437)
 	Index workersTicket = 0; //!< identifies the threads taken, so that only they are given back (#2237, #3437)
+
+	//! a block of a node's local frame for the modified Newton in the local frame (newton.modifiedNewtonLocalFrame, #2110)
+	struct LocalFrameBlock
+	{
+		Index globalIndex = 0;				//!< the global index of the block's first ODE2 coordinate
+		bool isOrthogonal = true;
+		ConstSizeMatrix<16> T;				//!< the transformation at the start of the step
+		ConstSizeMatrix<16> T0inverse;		//!< the inverse of T at the last Jacobian update
+		ConstSizeMatrix<16> dR;				//!< T T0^-1, which turns the kept Jacobian into the current frame
+	};
+	//! the local frames of the nodes: the kept Jacobian J0 is used as dq = dR J0^-1 dR^T r (design note localFrameNewton.md)
+	struct LocalFrameData
+	{
+		std::vector<LocalFrameBlock> blocks; //!< the blocks of all nodes with a frame
+		bool T0valid = false;				//!< T0inverse is set by a Jacobian update with the same blocks
+		bool transformed = false;			//!< dR is applied; false after a Jacobian update within the step, where dR is the identity
+		Vector residual;					//!< the transformed residual; the residual itself stays for the error measures
+	} localFrame;
 public:
 	CSolverBase()
 	{
@@ -232,6 +250,16 @@ public:
 	//! static solver with constraintReactionDerivative, where the Jacobian depends on them: those of the start of the
 	//! step, so that a mechanism keeps the stiffness of its reaction forces from one load step to the next (#3822)
 	void StartLagrangeMultipliers(CSystem& computationalSystem);
+
+	//! the modified Newton in the local frame: the frames of the nodes at the start of the step, dR = T T0^-1; a Jacobian
+	//! update is requested if the blocks differ from those of the last update, such as with a node near a singularity
+	void LocalFrameStartOfStep(CSystem& computationalSystem);
+	//! the modified Newton in the local frame: add a block with the matrix T at the global index of the system coordinates
+	void LocalFrameAddBlock(Index& nBlocks, bool& sameBlocks, Index globalIndex, const ConstSizeMatrix<16>& T, bool isOrthogonal);
+	//! the modified Newton in the local frame: the frames of the step become those of the kept Jacobian, dR the identity
+	void LocalFrameJacobianUpdated();
+	//! the modified Newton in the local frame: v_k <- dR_k^T v_k (transposed) or v_k <- dR_k v_k for every block k
+	void LocalFrameTransform(Vector& v, bool transposed) const;
 
 	//! compute residual for Newton method (e.g. static or time step); store result vector in systemResidual and return scalar residual
 	//! +++++ TO BE IMPLEMENTED IN DERIVED CLASS +++++

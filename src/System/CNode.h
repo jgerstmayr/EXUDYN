@@ -27,6 +27,7 @@
 #include "Utilities/BasicDefinitions.h" //defines Real
 #include "Utilities/ResizableArray.h" 
 #include "Linalg/LinkedDataVector.h"	//includes Vector.h and SlimVector.h
+#include "Linalg/ConstSizeMatrix.h"
 
 //#include "System/CSystem.h" 
 
@@ -47,6 +48,36 @@ enum class CNodeGroup {
     _None=0, ODE1variables=1, ODE2variables=2, AEvariables=4, DataVariables=8
 //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 //keep these lists synchronized with PybindModule.cpp lists
+};
+
+//! the local frame of a node for the modified Newton in the local frame (newton.modifiedNewtonLocalFrame, #2110): up to
+//! three blocks, each a range of the node's ODE2 coordinates and a square matrix T, relating the increments of the
+//! coordinates to those in the local frame, dq = T dx; T is the tangent map of a global rotation acting on the coordinates
+class LocalNewtonFrame
+{
+public:
+	static const Index maxBlocks = 3;
+	static const Index maxBlockSize = 4;
+	Index numberOfBlocks = 0;
+	Index blockStart[maxBlocks];	//!< the first coordinate of a block, counted in the node's ODE2 coordinates
+	bool blockIsOrthogonal[maxBlocks]; //!< true: the inverse of the block matrix is its transpose
+	ConstSizeMatrix<maxBlockSize*maxBlockSize> blockMatrix[maxBlocks];
+
+	//! add a block of the size x size matrix m, starting at the node's ODE2 coordinate start
+	template<class TMatrix>
+	void AddBlock(Index start, Index size, const TMatrix& m, bool isOrthogonal)
+	{
+		CHECKandTHROW(numberOfBlocks < maxBlocks && size <= maxBlockSize, "LocalNewtonFrame::AddBlock: too many blocks or block too large");
+		blockStart[numberOfBlocks] = start;
+		blockIsOrthogonal[numberOfBlocks] = isOrthogonal;
+		ConstSizeMatrix<maxBlockSize*maxBlockSize>& b = blockMatrix[numberOfBlocks];
+		b.SetNumberOfRowsAndColumns(size, size);
+		for (Index i = 0; i < size; i++)
+		{
+			for (Index j = 0; j < size; j++) { b(i, j) = m(i, j); }
+		}
+		numberOfBlocks++;
+	}
 };
 
 // allow only ODE1 or ODE2 or AE coordinates 
@@ -138,6 +169,8 @@ public:
 	//! the user functions of the item, for the lists of the parallel loops (#2978); the generated items with user functions list them
 	virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const {}
     virtual Node::Type GetType() const { CHECKandTHROWstring("CNode::GetType"); return Node::_None; }
+	//! the local frame of the node's ODE2 coordinates for the modified Newton in the local frame; false: the node has none
+	virtual bool GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& frame) const { return false; }
 
     friend std::ostream& operator<<(std::ostream& os, const CNode& object) {
         object.Print(os);

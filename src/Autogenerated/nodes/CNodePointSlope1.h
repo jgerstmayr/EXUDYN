@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-12-17  16:50:35 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -82,6 +82,9 @@ public: // AUTO:
     {
         return (Node::Type)((Index)Node::Position + (Index)Node::PointSlope1);
     }
+
+    //! AUTO:  the local frame of the node for the modified Newton in the local frame; false: the node has none
+    virtual bool GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& frame) const override;
 
     //! AUTO:  return configuration dependent position of node; returns always a 3D Vector
     virtual Vector3D GetPosition(ConfigurationType configuration = ConfigurationType::Current) const override;

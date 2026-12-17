@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 480 | 1.14.484 |
+| 1.14 | Parker | 485 | 1.14.489 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.489** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: ANCF slope nodes and Tait-Bryan nodes (#4260)
+  - description: GetLocalNewtonFrame of NodePoint2DSlope1, NodePointSlope1, NodePointSlope12, NodePointSlope23 and NodeRigidBodyRxyz (the non-orthogonal GLocal^-1, none near the singularity); test models: the ANCF pendulum, the Tait-Bryan robot.
+  - **notes:** In modified Newton in the local frame, the ANCF slope nodes (NodePoint2DSlope1, NodePointSlope1, NodePointSlope12, NodePointSlope23) and the Tait-Bryan nodes (NodeRigidBodyRxyz) give their frames
+  - date resolved: **2026-12-17 17:03**, date raised: 2026-12-17
+- **1.14.488** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: the joints (#4259)
+  - description: The frame of the algebraic equations that are vectors: the marker returns the rotation of its body (none on the ground), the connector the transformation of its 3-row vector blocks with the average frame of its moving markers; ObjectJointRevoluteZ, PrismaticX, Spherical, Generic, Revolute2D; test model: the redundant robot.
+  - **notes:** In modified Newton in the local frame, the global vector equations of ObjectJointRevoluteZ, ObjectJointSpherical, ObjectJointGeneric and ObjectJointRevolute2D turn with the rotation of their markers
+  - date resolved: **2026-12-17 17:03**, date raised: 2026-12-17
+- **1.14.487** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: the solver, the setting and the rigid body nodes (#4258)
+  - description: The local-frame modified Newton of the design note localFrameNewton.md: the setting newton.modifiedNewtonLocalFrame (switches to modified Newton independently of useModifiedNewton), the relative transformation of residual and increment around the solve in CSolverBase::Newton, the node function CNode::GetLocalNewtonFrame with NodeRigidBodyEP, NodeRigidBody2D and the positions of the Lie group nodes; test model: falling and spinning chains of rigid bodies with springs.
+  - **notes:** newton.modifiedNewtonLocalFrame switches to modified Newton in the local frame; the frames of the rigid body nodes with Euler parameters, of NodeRigidBody2D and of the positions of the Lie group nodes
+  - date resolved: **2026-12-17 17:03**, date raised: 2026-12-17
+- **1.14.486** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M9: the Metal backend on macOS (#4196)
+  - description: The Objective-C glue with a CAMetalLayer per window, the shaders of sokol-shdc. docs/dev/design/modernRenderer.md sections 1, 5. Plan step revision1.15 step RG28.10.
+  - **notes:** The modern renderer draws with Metal on macOS, with shadows; the renderer tests pass on a Mac
+  - date resolved: **2026-12-17 17:03**, date raised: 2026-12-14
+- **1.14.485** `EXTENSION` `HIGH EFF` `resolved by: Claude-JG` solver (#2110)
+  - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
+  - **notes:** newton.modifiedNewtonLocalFrame: modified Newton with the kept Jacobian turned with the local frames of the nodes and of the joint equations; a rotating structure needs far fewer Jacobians (a robot spinning at 5 rev/s: 125 -\> 3 per 500 steps, an ANCF pendulum over the top: 675 -\> 5 per 1000 steps)
+  - date resolved: **2026-12-17 17:02**, date raised: 2025-06-24
 - **1.14.484** `EXTENSION` `LOW` `MEDIUM EFF` `raised by: SW` `resolved by: Claude-JG` MacOS fast module (#3813)
   - description: Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore (proposed 2026-11-30 by SW)
   - **notes:** macOS: exudynCPPfast without range checks only (no vector extensions; the same results, 1.24x on Apple silicon), built when asked for by name (exudev build --fast, setup.py --fast, EXUDYN\_COMPILE\_EXUDYN\_FAST=1); the macOS wheels built on GitHub do not contain it (D22). Patch by SW.

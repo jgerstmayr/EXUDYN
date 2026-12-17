@@ -728,6 +728,14 @@ inline py::dict GetDictionaryWithTypeInfo(const NewtonSettings& data) {
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.modifiedNewtonLocalFrame;
+    d["type"] = "bool";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "True: modified Newton in the local frame - the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed; switches the solver to modified Newton, independently of useModifiedNewton; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, not by the implicit Runge-Kutta solvers";
+    structureDict["modifiedNewtonLocalFrame"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = data.relativeTolerance;
     d["type"] = "UReal";
     d["size"] = std::vector<int>{1};
@@ -790,6 +798,7 @@ inline py::dict GetDictionary(const NewtonSettings& data) {
     structureDict["maxModifiedNewtonRestartIterations"] = data.maxModifiedNewtonRestartIterations;
     structureDict["modifiedNewtonContractivity"] = data.modifiedNewtonContractivity;
     structureDict["modifiedNewtonJacUpdatePerStep"] = data.modifiedNewtonJacUpdatePerStep;
+    structureDict["modifiedNewtonLocalFrame"] = data.modifiedNewtonLocalFrame;
     structureDict["relativeTolerance"] = data.relativeTolerance;
     structureDict["residualMode"] = data.residualMode;
     structureDict["roundOffFactor"] = data.roundOffFactor;
@@ -811,6 +820,7 @@ inline void SetDictionary(NewtonSettings& data, const py::dict& d) {
     EPyUtils::FromPython(d["maxModifiedNewtonRestartIterations"], data.maxModifiedNewtonRestartIterations, EPyUtils::RangeCheck::nonNegative, "NewtonSettings.maxModifiedNewtonRestartIterations");
     EPyUtils::FromPython(d["modifiedNewtonContractivity"], data.modifiedNewtonContractivity, EPyUtils::RangeCheck::positive, "NewtonSettings.modifiedNewtonContractivity");
     EPyUtils::FromPython(d["modifiedNewtonJacUpdatePerStep"], data.modifiedNewtonJacUpdatePerStep, "NewtonSettings.modifiedNewtonJacUpdatePerStep");
+    EPyUtils::FromPython(d["modifiedNewtonLocalFrame"], data.modifiedNewtonLocalFrame, "NewtonSettings.modifiedNewtonLocalFrame");
     EPyUtils::FromPython(d["relativeTolerance"], data.relativeTolerance, EPyUtils::RangeCheck::nonNegative, "NewtonSettings.relativeTolerance");
     EPyUtils::FromPython(d["residualMode"], data.residualMode, EPyUtils::RangeCheck::nonNegative, "NewtonSettings.residualMode");
     EPyUtils::FromPython(d["roundOffFactor"], data.roundOffFactor, EPyUtils::RangeCheck::nonNegative, "NewtonSettings.roundOffFactor");

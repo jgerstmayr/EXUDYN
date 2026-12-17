@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.484.dev1
+- Exudyn version = 1.14.489.dev1
 - last change = 2026-12-17
 - Number of issues = 4263
-- Number of resolved issues = 4237 (484 in current version)
+- Number of resolved issues = 4242 (489 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12616,15 +12616,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` `LOW EFF` `raised by: Claude-JG` The test models of the local-frame modified Newton into the regular tests (#4261)
   - description: After the evaluation of the third stage, the test models of the local-frame modified Newton move into the regular test models of the suite, with the count of Jacobians in the checked result.
   - date raised: 2026-12-17
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modified Newton in the local frame: ANCF slope nodes and Tait-Bryan nodes (#4260)
-  - description: GetLocalNewtonFrame of NodePoint2DSlope1, NodePointSlope1, NodePointSlope12, NodePointSlope23 and NodeRigidBodyRxyz (the non-orthogonal GLocal^-1, none near the singularity); test models: the ANCF pendulum, the Tait-Bryan robot.
-  - date raised: 2026-12-17
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modified Newton in the local frame: the joints (#4259)
-  - description: The frame of the algebraic equations that are vectors: the marker returns the rotation of its body (none on the ground), the connector the transformation of its 3-row vector blocks with the average frame of its moving markers; ObjectJointRevoluteZ, PrismaticX, Spherical, Generic, Revolute2D; test model: the redundant robot.
-  - date raised: 2026-12-17
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modified Newton in the local frame: the solver, the setting and the rigid body nodes (#4258)
-  - description: The local-frame modified Newton of the design note localFrameNewton.md: the setting newton.modifiedNewtonLocalFrame (switches to modified Newton independently of useModifiedNewton), the relative transformation of residual and increment around the solve in CSolverBase::Newton, the node function CNode::GetLocalNewtonFrame with NodeRigidBodyEP, NodeRigidBody2D and the positions of the Lie group nodes; test model: falling and spinning chains of rigid bodies with springs.
-  - date raised: 2026-12-17
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` The macOS wheels on GitHub on a single runner (#4257)
   - description: The wheel workflow runs one macOS job per Python version; macOS runners on GitHub are scarce and a macOS build takes about 10 minutes. All macOS jobs (wheels of all Python versions, their tests, the renderer images) shall run on one macOS runner, in sequence, so that a release waits for one runner instead of five.
   - date raised: 2026-12-17
@@ -12636,10 +12627,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-16
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M10: the legacy renderer removed, cleanup review (#4197)
   - description: The legacy OpenGL 1.x code and EXUDYN\_MODERN\_RENDERER removed at the time decided in RG28.8, exudyn.special.renderer.useModern deprecated, the cleanup review of the group. docs/dev/design/modernRenderer.md sections 2, 7. Plan step revision1.15 step RG28.11.
-  - date raised: 2026-12-14
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` Modern renderer M9: the Metal backend on macOS (#4196)
-  - description: The Objective-C glue with a CAMetalLayer per window, the shaders of sokol-shdc. docs/dev/design/modernRenderer.md sections 1, 5. Plan step revision1.15 step RG28.10.
-  - **remarks:** 2026-12-15: built - src/Graphics/ModernMetal.mm, the shaders in MSL, setup.py adds the file and EXUDYN\_MODERN\_METAL on macOS; compiled on Windows and Linux only. Open: the build and the tests on a Mac (the maintainer): exudev build, test\_modernRendererM0.py, test\_modernRenderer.py, test\_rendererImages.py, a visible window with resizing, two views, a Retina display.; Mac test 2026-12-15 (maintainer, arm64, Apple clang, Python 3.13): the build stopped in every file including GlfwClient.h: 'using std::thread::operator=' in RendererThread fails with Apple's libc++, which declares the copy assignment of std::thread private; the move assignment is written out instead (the maintainer's fix, committed). Then built, a rollercoaster demo rendered without problems; whether through Metal is to be checked (exudyn.special.renderer.modernBackend), and the renderer tests are open.
   - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
@@ -12692,10 +12679,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: The maintainer, 2026-09-29: CObject::ComputeODE2LHS (bodies, not connectors) getting the coordinates directly instead of retrieving them from the nodes, which enables simpler automatic differentiation. A real performance question with several cases: objects with one node (MassPoint, RigidBody, ...) can use linked data, while finite elements etc. would get displacement and velocity coordinates from the interface. First an evaluation step - what is there now, what are the best options. revision2026b group RG15.
   - **remarks:** revision2026c step RG11.7 closed 2026-11-09: a remark in group RG5, a measured performance step only
   - date raised: 2026-09-29
-- `EXTENSION` `HIGH EFF` solver (#2110)
-  - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18); The evaluation is revision1.15 step RG13.15 (closed), the implementation group RG29 (design note docs/dev/design/localFrameNewton.md); resolved with RG29.1 (\#4258).
-  - date raised: 2025-06-24
 
 ## Known bugs
 
