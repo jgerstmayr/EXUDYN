@@ -4,7 +4,7 @@
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -59,12 +59,17 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "SolutionFileExportSettings" << ":\n";
-    os << "  accelerations = " << accelerations << "\n";
-    os << "  algebraicCoordinates = " << algebraicCoordinates << "\n";
-    os << "  dataCoordinates = " << dataCoordinates << "\n";
-    os << "  ODE1Velocities = " << ODE1Velocities << "\n";
-    os << "  velocities = " << velocities << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "accelerations = " << accelerations << "\n";
+    os << indent << "algebraicCoordinates = " << algebraicCoordinates << "\n";
+    os << indent << "dataCoordinates = " << dataCoordinates << "\n";
+    os << indent << "ODE1Velocities = " << ODE1Velocities << "\n";
+    os << indent << "velocities = " << velocities << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const SolutionFileExportSettings& object)
@@ -82,7 +87,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -135,18 +140,24 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "SolutionFileSettings" << ":\n";
-    os << "  export = " << exportSettings << "\n";
-    os << "  append = " << append << "\n";
-    os << "  binary = " << binary << "\n";
-    os << "  flushAboveCoordinates = " << flushAboveCoordinates << "\n";
-    os << "  information = " << information << "\n";
-    os << "  name = " << name << "\n";
-    os << "  write = " << write << "\n";
-    os << "  writeFooter = " << writeFooter << "\n";
-    os << "  writeHeader = " << writeHeader << "\n";
-    os << "  writeInitialValues = " << writeInitialValues << "\n";
-    os << "  writePeriod = " << writePeriod << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "append = " << append << "\n";
+    os << indent << "binary = " << binary << "\n";
+    os << indent << "flushAboveCoordinates = " << flushAboveCoordinates << "\n";
+    os << indent << "information = " << information << "\n";
+    os << indent << "name = " << name << "\n";
+    os << indent << "write = " << write << "\n";
+    os << indent << "writeFooter = " << writeFooter << "\n";
+    os << indent << "writeHeader = " << writeHeader << "\n";
+    os << indent << "writeInitialValues = " << writeInitialValues << "\n";
+    os << indent << "writePeriod = " << writePeriod << "\n";
+    os << indent << "export:\n";
+    (exportSettings).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const SolutionFileSettings& object)
@@ -164,7 +175,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -206,12 +217,17 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "SolutionSensorsSettings" << ":\n";
-    os << "  active = " << active << "\n";
-    os << "  append = " << append << "\n";
-    os << "  writeFooter = " << writeFooter << "\n";
-    os << "  writeHeader = " << writeHeader << "\n";
-    os << "  writePeriod = " << writePeriod << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "active = " << active << "\n";
+    os << indent << "append = " << append << "\n";
+    os << indent << "writeFooter = " << writeFooter << "\n";
+    os << indent << "writeHeader = " << writeHeader << "\n";
+    os << indent << "writePeriod = " << writePeriod << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const SolutionSensorsSettings& object)
@@ -229,7 +245,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -269,11 +285,16 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "SolutionRestartSettings" << ":\n";
-    os << "  continueIfAvailable = " << continueIfAvailable << "\n";
-    os << "  name = " << name << "\n";
-    os << "  write = " << write << "\n";
-    os << "  writePeriod = " << writePeriod << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "continueIfAvailable = " << continueIfAvailable << "\n";
+    os << indent << "name = " << name << "\n";
+    os << indent << "write = " << write << "\n";
+    os << indent << "writePeriod = " << writePeriod << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const SolutionRestartSettings& object)
@@ -291,7 +312,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -341,16 +362,24 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "SolutionSettings" << ":\n";
-    os << "  file = " << file << "\n";
-    os << "  restart = " << restart << "\n";
-    os << "  sensors = " << sensors << "\n";
-    os << "  flushFilesImmediately = " << flushFilesImmediately << "\n";
-    os << "  internalSizeLimit = " << internalSizeLimit << "\n";
-    os << "  precision = " << precision << "\n";
-    os << "  recordImagesInterval = " << recordImagesInterval << "\n";
-    os << "  solverInformationFileName = " << solverInformationFileName << "\n";
-    os << "  storeInternal = " << storeInternal << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "flushFilesImmediately = " << flushFilesImmediately << "\n";
+    os << indent << "internalSizeLimit = " << internalSizeLimit << "\n";
+    os << indent << "precision = " << precision << "\n";
+    os << indent << "recordImagesInterval = " << recordImagesInterval << "\n";
+    os << indent << "solverInformationFileName = " << solverInformationFileName << "\n";
+    os << indent << "storeInternal = " << storeInternal << "\n";
+    os << indent << "file:\n";
+    (file).PrintMembers(os, indent + "  ");
+    os << indent << "restart:\n";
+    (restart).PrintMembers(os, indent + "  ");
+    os << indent << "sensors:\n";
+    (sensors).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const SolutionSettings& object)
@@ -368,7 +397,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -533,7 +562,12 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "SolutionSettingsDeprecated" << ":\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
   }
 
   friend std::ostream& operator<<(std::ostream& os, const SolutionSettingsDeprecated& object)
@@ -551,7 +585,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -617,14 +651,19 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "NumericalDifferentiationSettings" << ":\n";
-    os << "  addReferenceCoordinatesToEpsilon = " << addReferenceCoordinatesToEpsilon << "\n";
-    os << "  constraintReactionDerivative = " << constraintReactionDerivative << "\n";
-    os << "  doSystemWideDifferentiation = " << doSystemWideDifferentiation << "\n";
-    os << "  dummyBool = " << dummyBool << "\n";
-    os << "  jacobianConnectorDerivative = " << jacobianConnectorDerivative << "\n";
-    os << "  minimumCoordinateSize = " << minimumCoordinateSize << "\n";
-    os << "  relativeEpsilon = " << relativeEpsilon << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "addReferenceCoordinatesToEpsilon = " << addReferenceCoordinatesToEpsilon << "\n";
+    os << indent << "constraintReactionDerivative = " << constraintReactionDerivative << "\n";
+    os << indent << "doSystemWideDifferentiation = " << doSystemWideDifferentiation << "\n";
+    os << indent << "dummyBool = " << dummyBool << "\n";
+    os << indent << "jacobianConnectorDerivative = " << jacobianConnectorDerivative << "\n";
+    os << indent << "minimumCoordinateSize = " << minimumCoordinateSize << "\n";
+    os << indent << "relativeEpsilon = " << relativeEpsilon << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const NumericalDifferentiationSettings& object)
@@ -642,7 +681,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -684,12 +723,17 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "DiscontinuousSettings" << ":\n";
-    os << "  ignoreMaxIterations = " << ignoreMaxIterations << "\n";
-    os << "  iterationTolerance = " << iterationTolerance << "\n";
-    os << "  maxIterations = " << maxIterations << "\n";
-    os << "  updateJacobianAfterSwitch = " << updateJacobianAfterSwitch << "\n";
-    os << "  useRecommendedStepSize = " << useRecommendedStepSize << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "ignoreMaxIterations = " << ignoreMaxIterations << "\n";
+    os << indent << "iterationTolerance = " << iterationTolerance << "\n";
+    os << indent << "maxIterations = " << maxIterations << "\n";
+    os << indent << "updateJacobianAfterSwitch = " << updateJacobianAfterSwitch << "\n";
+    os << indent << "useRecommendedStepSize = " << useRecommendedStepSize << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const DiscontinuousSettings& object)
@@ -707,7 +751,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -781,23 +825,29 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "NewtonSettings" << ":\n";
-    os << "  numericalDifferentiation = " << numericalDifferentiation << "\n";
-    os << "  absoluteTolerance = " << absoluteTolerance << "\n";
-    os << "  active = " << active << "\n";
-    os << "  adaptInitialResidual = " << adaptInitialResidual << "\n";
-    os << "  maximumSolutionNorm = " << maximumSolutionNorm << "\n";
-    os << "  maxIterations = " << maxIterations << "\n";
-    os << "  maxModifiedNewtonIterations = " << maxModifiedNewtonIterations << "\n";
-    os << "  maxModifiedNewtonRestartIterations = " << maxModifiedNewtonRestartIterations << "\n";
-    os << "  modifiedNewtonContractivity = " << modifiedNewtonContractivity << "\n";
-    os << "  modifiedNewtonJacUpdatePerStep = " << modifiedNewtonJacUpdatePerStep << "\n";
-    os << "  relativeTolerance = " << relativeTolerance << "\n";
-    os << "  residualMode = " << residualMode << "\n";
-    os << "  roundOffFactor = " << roundOffFactor << "\n";
-    os << "  stagnationContraction = " << stagnationContraction << "\n";
-    os << "  useModifiedNewton = " << useModifiedNewton << "\n";
-    os << "  weightTolerancePerCoordinate = " << weightTolerancePerCoordinate << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "absoluteTolerance = " << absoluteTolerance << "\n";
+    os << indent << "active = " << active << "\n";
+    os << indent << "adaptInitialResidual = " << adaptInitialResidual << "\n";
+    os << indent << "maximumSolutionNorm = " << maximumSolutionNorm << "\n";
+    os << indent << "maxIterations = " << maxIterations << "\n";
+    os << indent << "maxModifiedNewtonIterations = " << maxModifiedNewtonIterations << "\n";
+    os << indent << "maxModifiedNewtonRestartIterations = " << maxModifiedNewtonRestartIterations << "\n";
+    os << indent << "modifiedNewtonContractivity = " << modifiedNewtonContractivity << "\n";
+    os << indent << "modifiedNewtonJacUpdatePerStep = " << modifiedNewtonJacUpdatePerStep << "\n";
+    os << indent << "relativeTolerance = " << relativeTolerance << "\n";
+    os << indent << "residualMode = " << residualMode << "\n";
+    os << indent << "roundOffFactor = " << roundOffFactor << "\n";
+    os << indent << "stagnationContraction = " << stagnationContraction << "\n";
+    os << indent << "useModifiedNewton = " << useModifiedNewton << "\n";
+    os << indent << "weightTolerancePerCoordinate = " << weightTolerancePerCoordinate << "\n";
+    os << indent << "numericalDifferentiation:\n";
+    (numericalDifferentiation).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const NewtonSettings& object)
@@ -815,7 +865,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -879,23 +929,28 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "GeneralizedAlphaSettings" << ":\n";
-    os << "  checkConstraintDrift = " << checkConstraintDrift << "\n";
-    os << "  checkInitialConstraints = " << checkInitialConstraints << "\n";
-    os << "  computeInitialAccelerations = " << computeInitialAccelerations << "\n";
-    os << "  constraintDriftCheckPeriod = " << constraintDriftCheckPeriod << "\n";
-    os << "  constraintDriftTolerance = " << constraintDriftTolerance << "\n";
-    os << "  initialConstraintsTolerance = " << initialConstraintsTolerance << "\n";
-    os << "  lieGroupAddTangentOperator = " << lieGroupAddTangentOperator << "\n";
-    os << "  lieGroupSimplifiedKinematicRelations = " << lieGroupSimplifiedKinematicRelations << "\n";
-    os << "  newmarkBeta = " << newmarkBeta << "\n";
-    os << "  newmarkGamma = " << newmarkGamma << "\n";
-    os << "  projectInitialVelocities = " << projectInitialVelocities << "\n";
-    os << "  resetAccelerations = " << resetAccelerations << "\n";
-    os << "  spectralRadius = " << spectralRadius << "\n";
-    os << "  storeInitialAlgebraicCoordinates = " << storeInitialAlgebraicCoordinates << "\n";
-    os << "  useIndex2Constraints = " << useIndex2Constraints << "\n";
-    os << "  useNewmark = " << useNewmark << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "checkConstraintDrift = " << checkConstraintDrift << "\n";
+    os << indent << "checkInitialConstraints = " << checkInitialConstraints << "\n";
+    os << indent << "computeInitialAccelerations = " << computeInitialAccelerations << "\n";
+    os << indent << "constraintDriftCheckPeriod = " << constraintDriftCheckPeriod << "\n";
+    os << indent << "constraintDriftTolerance = " << constraintDriftTolerance << "\n";
+    os << indent << "initialConstraintsTolerance = " << initialConstraintsTolerance << "\n";
+    os << indent << "lieGroupAddTangentOperator = " << lieGroupAddTangentOperator << "\n";
+    os << indent << "lieGroupSimplifiedKinematicRelations = " << lieGroupSimplifiedKinematicRelations << "\n";
+    os << indent << "newmarkBeta = " << newmarkBeta << "\n";
+    os << indent << "newmarkGamma = " << newmarkGamma << "\n";
+    os << indent << "projectInitialVelocities = " << projectInitialVelocities << "\n";
+    os << indent << "resetAccelerations = " << resetAccelerations << "\n";
+    os << indent << "spectralRadius = " << spectralRadius << "\n";
+    os << indent << "storeInitialAlgebraicCoordinates = " << storeInitialAlgebraicCoordinates << "\n";
+    os << indent << "useIndex2Constraints = " << useIndex2Constraints << "\n";
+    os << indent << "useNewmark = " << useNewmark << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const GeneralizedAlphaSettings& object)
@@ -913,7 +968,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -953,11 +1008,16 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "ExplicitIntegrationSettings" << ":\n";
-    os << "  computeEndOfStepAccelerations = " << computeEndOfStepAccelerations << "\n";
-    os << "  computeMassMatrixInversePerBody = " << computeMassMatrixInversePerBody << "\n";
-    os << "  eliminateConstraints = " << eliminateConstraints << "\n";
-    os << "  useLieGroupIntegration = " << useLieGroupIntegration << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "computeEndOfStepAccelerations = " << computeEndOfStepAccelerations << "\n";
+    os << indent << "computeMassMatrixInversePerBody = " << computeMassMatrixInversePerBody << "\n";
+    os << indent << "eliminateConstraints = " << eliminateConstraints << "\n";
+    os << indent << "useLieGroupIntegration = " << useLieGroupIntegration << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const ExplicitIntegrationSettings& object)
@@ -975,7 +1035,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1030,7 +1090,12 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "ExplicitIntegrationSettingsDeprecated" << ":\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
   }
 
   friend std::ostream& operator<<(std::ostream& os, const ExplicitIntegrationSettingsDeprecated& object)
@@ -1048,7 +1113,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1086,10 +1151,15 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "RealtimeSettings" << ":\n";
-    os << "  active = " << active << "\n";
-    os << "  factor = " << factor << "\n";
-    os << "  waitMicroseconds = " << waitMicroseconds << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "active = " << active << "\n";
+    os << indent << "factor = " << factor << "\n";
+    os << indent << "waitMicroseconds = " << waitMicroseconds << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const RealtimeSettings& object)
@@ -1107,7 +1177,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1211,34 +1281,44 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "TimeIntegrationSettings" << ":\n";
-    os << "  discontinuous = " << discontinuous << "\n";
-    os << "  explicit = " << explicitSettings << "\n";
-    os << "  generalizedAlpha = " << generalizedAlpha << "\n";
-    os << "  newton = " << newton << "\n";
-    os << "  realtime = " << realtime << "\n";
-    os << "  absoluteTolerance = " << absoluteTolerance << "\n";
-    os << "  adaptiveStep = " << adaptiveStep << "\n";
-    os << "  adaptiveStepDecrease = " << adaptiveStepDecrease << "\n";
-    os << "  adaptiveStepIncrease = " << adaptiveStepIncrease << "\n";
-    os << "  adaptiveStepRecoveryIterations = " << adaptiveStepRecoveryIterations << "\n";
-    os << "  adaptiveStepRecoverySteps = " << adaptiveStepRecoverySteps << "\n";
-    os << "  automaticStepSize = " << automaticStepSize << "\n";
-    os << "  computeLoadsJacobian = " << computeLoadsJacobian << "\n";
-    os << "  endTime = " << endTime << "\n";
-    os << "  errorEstimate = " << errorEstimate << "\n";
-    os << "  initialStepSize = " << initialStepSize << "\n";
-    os << "  minimumStepSize = " << minimumStepSize << "\n";
-    os << "  numberOfSteps = " << numberOfSteps << "\n";
-    os << "  relativeTolerance = " << relativeTolerance << "\n";
-    os << "  reuseConstantMassMatrix = " << reuseConstantMassMatrix << "\n";
-    os << "  solverType = " << solverType << "\n";
-    os << "  startTime = " << startTime << "\n";
-    os << "  stepInformation = " << stepInformation << "\n";
-    os << "  stepSizeMaxIncrease = " << stepSizeMaxIncrease << "\n";
-    os << "  stepSizeSafety = " << stepSizeSafety << "\n";
-    os << "  verboseMode = " << verboseMode << "\n";
-    os << "  verboseModeFile = " << verboseModeFile << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "absoluteTolerance = " << absoluteTolerance << "\n";
+    os << indent << "adaptiveStep = " << adaptiveStep << "\n";
+    os << indent << "adaptiveStepDecrease = " << adaptiveStepDecrease << "\n";
+    os << indent << "adaptiveStepIncrease = " << adaptiveStepIncrease << "\n";
+    os << indent << "adaptiveStepRecoveryIterations = " << adaptiveStepRecoveryIterations << "\n";
+    os << indent << "adaptiveStepRecoverySteps = " << adaptiveStepRecoverySteps << "\n";
+    os << indent << "automaticStepSize = " << automaticStepSize << "\n";
+    os << indent << "computeLoadsJacobian = " << computeLoadsJacobian << "\n";
+    os << indent << "endTime = " << endTime << "\n";
+    os << indent << "errorEstimate = " << errorEstimate << "\n";
+    os << indent << "initialStepSize = " << initialStepSize << "\n";
+    os << indent << "minimumStepSize = " << minimumStepSize << "\n";
+    os << indent << "numberOfSteps = " << numberOfSteps << "\n";
+    os << indent << "relativeTolerance = " << relativeTolerance << "\n";
+    os << indent << "reuseConstantMassMatrix = " << reuseConstantMassMatrix << "\n";
+    os << indent << "solverType = " << solverType << "\n";
+    os << indent << "startTime = " << startTime << "\n";
+    os << indent << "stepInformation = " << stepInformation << "\n";
+    os << indent << "stepSizeMaxIncrease = " << stepSizeMaxIncrease << "\n";
+    os << indent << "stepSizeSafety = " << stepSizeSafety << "\n";
+    os << indent << "verboseMode = " << verboseMode << "\n";
+    os << indent << "verboseModeFile = " << verboseModeFile << "\n";
+    os << indent << "discontinuous:\n";
+    (discontinuous).PrintMembers(os, indent + "  ");
+    os << indent << "explicit:\n";
+    (explicitSettings).PrintMembers(os, indent + "  ");
+    os << indent << "generalizedAlpha:\n";
+    (generalizedAlpha).PrintMembers(os, indent + "  ");
+    os << indent << "newton:\n";
+    (newton).PrintMembers(os, indent + "  ");
+    os << indent << "realtime:\n";
+    (realtime).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const TimeIntegrationSettings& object)
@@ -1256,7 +1336,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1333,27 +1413,34 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "StaticSolverSettings" << ":\n";
-    os << "  discontinuous = " << discontinuous << "\n";
-    os << "  newton = " << newton << "\n";
-    os << "  adaptiveStep = " << adaptiveStep << "\n";
-    os << "  adaptiveStepDecrease = " << adaptiveStepDecrease << "\n";
-    os << "  adaptiveStepIncrease = " << adaptiveStepIncrease << "\n";
-    os << "  adaptiveStepRecoveryIterations = " << adaptiveStepRecoveryIterations << "\n";
-    os << "  adaptiveStepRecoverySteps = " << adaptiveStepRecoverySteps << "\n";
-    os << "  computeLoadsJacobian = " << computeLoadsJacobian << "\n";
-    os << "  constrainODE1Coordinates = " << constrainODE1Coordinates << "\n";
-    os << "  loadStepDuration = " << loadStepDuration << "\n";
-    os << "  loadStepGeometric = " << loadStepGeometric << "\n";
-    os << "  loadStepGeometricRange = " << loadStepGeometricRange << "\n";
-    os << "  loadStepStart = " << loadStepStart << "\n";
-    os << "  minimumStepSize = " << minimumStepSize << "\n";
-    os << "  numberOfLoadSteps = " << numberOfLoadSteps << "\n";
-    os << "  stabilizerODE2term = " << stabilizerODE2term << "\n";
-    os << "  stepInformation = " << stepInformation << "\n";
-    os << "  useLoadFactor = " << useLoadFactor << "\n";
-    os << "  verboseMode = " << verboseMode << "\n";
-    os << "  verboseModeFile = " << verboseModeFile << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "adaptiveStep = " << adaptiveStep << "\n";
+    os << indent << "adaptiveStepDecrease = " << adaptiveStepDecrease << "\n";
+    os << indent << "adaptiveStepIncrease = " << adaptiveStepIncrease << "\n";
+    os << indent << "adaptiveStepRecoveryIterations = " << adaptiveStepRecoveryIterations << "\n";
+    os << indent << "adaptiveStepRecoverySteps = " << adaptiveStepRecoverySteps << "\n";
+    os << indent << "computeLoadsJacobian = " << computeLoadsJacobian << "\n";
+    os << indent << "constrainODE1Coordinates = " << constrainODE1Coordinates << "\n";
+    os << indent << "loadStepDuration = " << loadStepDuration << "\n";
+    os << indent << "loadStepGeometric = " << loadStepGeometric << "\n";
+    os << indent << "loadStepGeometricRange = " << loadStepGeometricRange << "\n";
+    os << indent << "loadStepStart = " << loadStepStart << "\n";
+    os << indent << "minimumStepSize = " << minimumStepSize << "\n";
+    os << indent << "numberOfLoadSteps = " << numberOfLoadSteps << "\n";
+    os << indent << "stabilizerODE2term = " << stabilizerODE2term << "\n";
+    os << indent << "stepInformation = " << stepInformation << "\n";
+    os << indent << "useLoadFactor = " << useLoadFactor << "\n";
+    os << indent << "verboseMode = " << verboseMode << "\n";
+    os << indent << "verboseModeFile = " << verboseModeFile << "\n";
+    os << indent << "discontinuous:\n";
+    (discontinuous).PrintMembers(os, indent + "  ");
+    os << indent << "newton:\n";
+    (newton).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const StaticSolverSettings& object)
@@ -1371,7 +1458,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1409,10 +1496,15 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "PardisoSettings" << ":\n";
-    os << "  fallback = " << fallback << "\n";
-    os << "  maximumFallbacks = " << maximumFallbacks << "\n";
-    os << "  parameters = " << parameters << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "fallback = " << fallback << "\n";
+    os << indent << "maximumFallbacks = " << maximumFallbacks << "\n";
+    os << indent << "parameters = " << parameters << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const PardisoSettings& object)
@@ -1430,7 +1522,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1486,19 +1578,25 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "LinearSolverSettings" << ":\n";
-    os << "  pardiso = " << pardiso << "\n";
-    os << "  dropThreshold = " << dropThreshold << "\n";
-    os << "  ignoreSingularJacobian = " << ignoreSingularJacobian << "\n";
-    os << "  numberOfThreads = " << numberOfThreads << "\n";
-    os << "  pivotThreshold = " << pivotThreshold << "\n";
-    os << "  refinementSteps = " << refinementSteps << "\n";
-    os << "  residualCheckPeriod = " << residualCheckPeriod << "\n";
-    os << "  residualTolerance = " << residualTolerance << "\n";
-    os << "  reuseAnalyzedPattern = " << reuseAnalyzedPattern << "\n";
-    os << "  scaleConstraints = " << scaleConstraints << "\n";
-    os << "  showCausingItems = " << showCausingItems << "\n";
-    os << "  solverType = " << solverType << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "dropThreshold = " << dropThreshold << "\n";
+    os << indent << "ignoreSingularJacobian = " << ignoreSingularJacobian << "\n";
+    os << indent << "numberOfThreads = " << numberOfThreads << "\n";
+    os << indent << "pivotThreshold = " << pivotThreshold << "\n";
+    os << indent << "refinementSteps = " << refinementSteps << "\n";
+    os << indent << "residualCheckPeriod = " << residualCheckPeriod << "\n";
+    os << indent << "residualTolerance = " << residualTolerance << "\n";
+    os << indent << "reuseAnalyzedPattern = " << reuseAnalyzedPattern << "\n";
+    os << indent << "scaleConstraints = " << scaleConstraints << "\n";
+    os << indent << "showCausingItems = " << showCausingItems << "\n";
+    os << indent << "solverType = " << solverType << "\n";
+    os << indent << "pardiso:\n";
+    (pardiso).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const LinearSolverSettings& object)
@@ -1516,7 +1614,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1566,7 +1664,12 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "LinearSolverSettingsDeprecated" << ":\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
   }
 
   friend std::ostream& operator<<(std::ostream& os, const LinearSolverSettingsDeprecated& object)
@@ -1584,7 +1687,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1656,17 +1759,22 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "Parallel" << ":\n";
-    os << "  multithreadedLowerLimitJacobians = " << multithreadedLowerLimitJacobians << "\n";
-    os << "  multithreadedLowerLimitLoads = " << multithreadedLowerLimitLoads << "\n";
-    os << "  multithreadedLowerLimitMassMatrices = " << multithreadedLowerLimitMassMatrices << "\n";
-    os << "  multithreadedLowerLimitResiduals = " << multithreadedLowerLimitResiduals << "\n";
-    os << "  numberOfThreads = " << numberOfThreads << "\n";
-    os << "  suspendWorkersDuringFactorization = " << suspendWorkersDuringFactorization << "\n";
-    os << "  suspendWorkersMinimumSize = " << suspendWorkersMinimumSize << "\n";
-    os << "  taskSplitMinItems = " << taskSplitMinItems << "\n";
-    os << "  taskSplitTasksPerThread = " << taskSplitTasksPerThread << "\n";
-    os << "  useLoadBalancing = " << useLoadBalancing << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "multithreadedLowerLimitJacobians = " << multithreadedLowerLimitJacobians << "\n";
+    os << indent << "multithreadedLowerLimitLoads = " << multithreadedLowerLimitLoads << "\n";
+    os << indent << "multithreadedLowerLimitMassMatrices = " << multithreadedLowerLimitMassMatrices << "\n";
+    os << indent << "multithreadedLowerLimitResiduals = " << multithreadedLowerLimitResiduals << "\n";
+    os << indent << "numberOfThreads = " << numberOfThreads << "\n";
+    os << indent << "suspendWorkersDuringFactorization = " << suspendWorkersDuringFactorization << "\n";
+    os << indent << "suspendWorkersMinimumSize = " << suspendWorkersMinimumSize << "\n";
+    os << indent << "taskSplitMinItems = " << taskSplitMinItems << "\n";
+    os << indent << "taskSplitTasksPerThread = " << taskSplitTasksPerThread << "\n";
+    os << indent << "useLoadBalancing = " << useLoadBalancing << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const Parallel& object)
@@ -1684,7 +1792,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1722,10 +1830,15 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "ShowSettings" << ":\n";
-    os << "  computationTime = " << computationTime << "\n";
-    os << "  globalTimers = " << globalTimers << "\n";
-    os << "  statistics = " << statistics << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "computationTime = " << computationTime << "\n";
+    os << indent << "globalTimers = " << globalTimers << "\n";
+    os << indent << "statistics = " << statistics << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const ShowSettings& object)
@@ -1743,7 +1856,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1797,17 +1910,24 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "KinematicSolverSettings" << ":\n";
-    os << "  discontinuous = " << discontinuous << "\n";
-    os << "  newton = " << newton << "\n";
-    os << "  computeAccelerations = " << computeAccelerations << "\n";
-    os << "  differenceTimeStep = " << differenceTimeStep << "\n";
-    os << "  endTime = " << endTime << "\n";
-    os << "  numberOfSteps = " << numberOfSteps << "\n";
-    os << "  startTime = " << startTime << "\n";
-    os << "  stepInformation = " << stepInformation << "\n";
-    os << "  verboseMode = " << verboseMode << "\n";
-    os << "  verboseModeFile = " << verboseModeFile << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "computeAccelerations = " << computeAccelerations << "\n";
+    os << indent << "differenceTimeStep = " << differenceTimeStep << "\n";
+    os << indent << "endTime = " << endTime << "\n";
+    os << indent << "numberOfSteps = " << numberOfSteps << "\n";
+    os << indent << "startTime = " << startTime << "\n";
+    os << indent << "stepInformation = " << stepInformation << "\n";
+    os << indent << "verboseMode = " << verboseMode << "\n";
+    os << indent << "verboseModeFile = " << verboseModeFile << "\n";
+    os << indent << "discontinuous:\n";
+    (discontinuous).PrintMembers(os, indent + "  ");
+    os << indent << "newton:\n";
+    (newton).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const KinematicSolverSettings& object)
@@ -1825,7 +1945,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-12 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1944,18 +2064,30 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "SimulationSettings" << ":\n";
-    os << "  kinematicSolver = " << kinematicSolver << "\n";
-    os << "  linearSolver = " << linearSolver << "\n";
-    os << "  parallel = " << parallel << "\n";
-    os << "  show = " << show << "\n";
-    os << "  solution = " << solution << "\n";
-    os << "  staticSolver = " << staticSolver << "\n";
-    os << "  timeIntegration = " << timeIntegration << "\n";
-    os << "  cleanUpMemory = " << cleanUpMemory << "\n";
-    os << "  consolePrecision = " << consolePrecision << "\n";
-    os << "  convergenceWarnings = " << convergenceWarnings << "\n";
-    os << "  pauseAfterEachStep = " << pauseAfterEachStep << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "cleanUpMemory = " << cleanUpMemory << "\n";
+    os << indent << "consolePrecision = " << consolePrecision << "\n";
+    os << indent << "convergenceWarnings = " << convergenceWarnings << "\n";
+    os << indent << "pauseAfterEachStep = " << pauseAfterEachStep << "\n";
+    os << indent << "kinematicSolver:\n";
+    (kinematicSolver).PrintMembers(os, indent + "  ");
+    os << indent << "linearSolver:\n";
+    (linearSolver).PrintMembers(os, indent + "  ");
+    os << indent << "parallel:\n";
+    (parallel).PrintMembers(os, indent + "  ");
+    os << indent << "show:\n";
+    (show).PrintMembers(os, indent + "  ");
+    os << indent << "solution:\n";
+    (solution).PrintMembers(os, indent + "  ");
+    os << indent << "staticSolver:\n";
+    (staticSolver).PrintMembers(os, indent + "  ");
+    os << indent << "timeIntegration:\n";
+    (timeIntegration).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const SimulationSettings& object)

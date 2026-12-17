@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-28  19:11:00 (last modified)
+* @date         2026-12-17  10:32:54 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -36,6 +36,7 @@ public: // AUTO:
     Vector3D axialShearStiffness;                 //!< AUTO:  [SI:N] axial and shear stiffness;
     Vector3D torsionalBendingDamping;             //!< AUTO:  [SI:Nm\f$^2\f$/s] viscous damping of the torsion and the bending, of the rates of the curvatures
     Vector3D axialShearDamping;                   //!< AUTO:  [SI:N/s] viscous damping of the axial and shear strain rates
+    bool lumpedMass;                              //!< AUTO: True: the lumped mass of the nodes and their quadratic velocity vector, for comparisons; False: the mass matrix of the interpolated velocity field, which represents a rigid motion exactly
     //! AUTO: default constructor with parameter initialization
     CObjectBeamGeometricallyExactParameters()
     {
@@ -47,6 +48,7 @@ public: // AUTO:
         axialShearStiffness = 0.;
         torsionalBendingDamping = Vector3D({0.,0.,0.});
         axialShearDamping = Vector3D({0.,0.,0.});
+        lumpedMass = false;
     };
 };
 

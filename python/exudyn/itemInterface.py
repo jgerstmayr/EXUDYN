@@ -5983,6 +5983,8 @@ class ObjectBeamGeometricallyExact:
 
         sectionData: the mass, inertia, stiffness and damping of the beam section, a BeamSection
 
+        lumpedMass: True: the lumped mass of the nodes and their quadratic velocity vector, for comparisons; False: the mass matrix of the interpolated velocity field, which represents a rigid motion exactly; type: bool
+
         physicsLength: DEPRECATED (since 1.12.258, removed in 2031): use length
 
         visualization: visualization data, see VObjectBeamGeometricallyExact
@@ -5994,13 +5996,14 @@ class ObjectBeamGeometricallyExact:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumbers, length, sectionData, Vshow, VsectionGeometry, Vcolor,) = range(37888, 37895)
+        (name, nodeNumbers, length, sectionData, lumpedMass, Vshow, VsectionGeometry, Vcolor,) = range(37888, 37896)
 
-    def __init__(self, name = '', nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex()], length = 0., sectionData = exudyn.BeamSection(), physicsLength = None, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [exudyn.InvalidIndex(), exudyn.InvalidIndex()], length = 0., sectionData = exudyn.BeamSection(), lumpedMass = False, physicsLength = None, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.length = length
         self.sectionData = sectionData
+        self.lumpedMass = lumpedMass
         self.physicsLength = physicsLength
         self.visualization = _ItemVisualization(visualization, VObjectBeamGeometricallyExact)
 
@@ -6010,6 +6013,7 @@ class ObjectBeamGeometricallyExact:
         yield 'nodeNumbers', self.nodeNumbers
         yield 'length', self.length
         yield 'sectionData', self.sectionData
+        yield 'lumpedMass', self.lumpedMass
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'VsectionGeometry', dict(self.visualization)["sectionGeometry"]
         yield 'Vcolor', dict(self.visualization)["color"]

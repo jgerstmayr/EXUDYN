@@ -1,0 +1,15 @@
+{
+  "number": 4248,
+  "title": "Warnings of the documentation build: ros2.md in no toctree, links from the internals to the unpublished design note FEMredesign.md",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "sphinx: docs/dev/internals/ros2.md is not included in any toctree; reducedNonlinear.md and reducedStiffening.md link docs/dev/design/FEMredesign.md, which is excluded from the build (myst.xref_missing). Found by the maintainer 2026-12-17.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 10:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The documentation builds without the warnings of ros2.md and of the links to FEMredesign.md.",
+  "resolvedInVersion": "1.14.476"
+}

@@ -415,12 +415,6 @@ pb.DefDataAccess('special.exceptions.stopRendererFlag','True after an error ende
 pb.DefDataAccess('special.exceptions.parameterRangeChecks','if True (=default), writing an item or settings parameter outside its range (e.g. a negative mass or a non-positive number of steps) raises an error, on every write path (item classes, dictionaries, SetObjectParameter, ...); set False to accept any value, e.g. if a range limit turns out to be wrong',
                         dataType='bool', isTopLevel = True)
 
-pb.AddDocu('', section='exudyn.special.beams', sectionLevel=2, sectionLabel='sec-exudyn-special-beams')
-pb.DefDataAccess('special.beams','switches of the beam elements, for tests and comparisons; a model keeps the defaults; for available features, see the C++ code class PySpecialBeams',
-                        dataType='SpecialBeams', isTopLevel = True)
-pb.DefDataAccess('special.beams.geometricallyExactLumpedMass','if True, ObjectBeamGeometricallyExact uses the lumped mass matrix of its nodes and their quadratic velocity vector instead of the element-consistent ones (default False); for comparisons and tests',
-                        dataType='bool', isTopLevel = True)
-
 pb.AddDocu('', section='exudyn.special.userInterface', sectionLevel=2, sectionLabel='sec-exudyn-special-userinterface')
 pb.DefDataAccess('special.userInterface','flags that stop Exudyn from opening windows; meant for automated runs (test runners, CI, AI-assisted development), where a window that waits for a human stops everything; not intended for regular users; for available features, see the C++ code class PySpecialUserInterface',
                         dataType='SpecialUserInterface', isTopLevel = True)

@@ -79,11 +79,11 @@ for order in ['backToFront', 'frontToBack']:
     vs.general.useGradientBackground = False
     vs.general.backgroundColor = [1, 1, 1, 1]
     vs.openGL.advanced.enableLighting = False
-    vs.openGL.showFaceEdges = False
+    vs.view0.scene.showFaceEdges = False
     vs.openGL.multiSampling = 1
-    vs.general.drawWorldBasis = False
-    vs.general.drawCoordinateSystem = False
-    vs.general.showComputationInfo = False
+    vs.view0.scene.drawWorldBasis = False
+    vs.view0.scene.drawCoordinateSystem = False
+    vs.view0.window.showComputationInfo = False
     vs.general.showSolverInformation = False
     vs.general.showSolverTime = False
     vs.general.renderWindowString = ''

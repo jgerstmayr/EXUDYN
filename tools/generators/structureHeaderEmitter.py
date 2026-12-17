@@ -683,10 +683,15 @@ def StructureCppHeader(parseInfo):
     s+='  {\n'
     s+='    os << "' + Header(parseInfo, 'class') + '" << ":\\n";\n'
     if len(Header(parseInfo, 'parentClass')) != 0:
-        s+='    os << ":"; \n'
         s+='    ' + Header(parseInfo, 'parentClass') + '::Print(os);\n'
-        
-    #output each parameter
+    s+='    PrintMembers(os, "  ");\n'
+    s+='  }\n\n'
+
+    #the members, then the substructures with their members indented below their names (#4244)
+    s+='  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name\n'
+    s+='  void PrintMembers(std::ostream& os, const STDstring& indent) const\n'
+    s+='  {\n'
+    printable = []
     for parameter in parameterListSorted:
         if ((IsVariable(parameter)) and (not IsLinked(parameter)) and 
         (parameter['type']!='TemporaryComputationData') and (parameter['type']!='TemporaryComputationDataArray') and 
@@ -694,6 +699,8 @@ def StructureCppHeader(parseInfo):
         (parameter['type'].find('std::vector<Vector2D>')==-1) and (parameter['type'].find('CrossSectionType')==-1) and
         (parameter['type'].find('userFunction')==-1) and (parameter['type'].find('UserFunction')==-1) and
         not IsDeprecatedParameter(parameter)): #only if it is a member variable; some types not printable
+            printable.append(parameter)
+    for parameter in ([p for p in printable if not IsStructureParameter(p)] + [p for p in printable if IsStructureParameter(p)]):
             paramStr = parameter['cplusplusName']
             typeStr = tm.Render(parameter['type'], 'cppStorage', 'structures')
             refChar = ''
@@ -712,18 +719,21 @@ def StructureCppHeader(parseInfo):
                 s += '#ifndef __APPLE__\n' #does not compile currently
 
             label = parameter['pythonName'] if paramStr.find('.') == -1 else paramStr #the Python name, also where the C++ one differs (#2813)
+            if IsStructureParameter(parameter):
+                s+='    os << indent << "' + label + ':\\n";\n'
+                s+='    (' + refChar + paramStr + ').PrintMembers(os, indent + "  ");\n'
+                continue
             if parameter['type'] == 'StdArray22F': #a 2x2 matrix, printed as Python writes it (#3251)
                 value = refChar + paramStr
-                s+=('    os << "  ' + label + ' = [[" << ' + value + '[0][0] << ", " << ' + value + '[0][1] << "], [" << '
+                s+=('    os << indent << "' + label + ' = [[" << ' + value + '[0][0] << ", " << ' + value + '[0][1] << "], [" << '
                     + value + '[1][0] << ", " << ' + value + '[1][1] << "]]\\n";\n')
                 continue
-            s+='    os << "  ' + label + ' = " << ' + preStr + refChar + paramStr + postStr + ' << "\\n";\n'
+            s+='    os << indent << "' + label + ' = " << ' + preStr + refChar + paramStr + postStr + ' << "\\n";\n'
 
             if parameter['type'] == 'StdArray33F': #special case of 3x3 Matrix, which is not printable
                 s += '#endif\n' #does not compile currently
          
-    s+='    os << "\\n";\n'
-    s+='  }\n\n' # end ostream operator
+    s+='  }\n\n' # end PrintMembers
 
     if len(Header(parseInfo, 'parentClass')) == 0:
         s+=('  friend std::ostream& operator<<(std::ostream& os, const ' + Header(parseInfo, 'class') + '& object)\n')
@@ -870,7 +880,7 @@ def CreatePybindHeaders(parseInfo):
                         s += ', py::arg("' + argName + '")' + defaultVal
             s+=')\n' 
     
-    s += spaces2 + '.def("__repr__", [](const ' + Header(parseInfo, 'class') + ' &item) { return "<' + Header(parseInfo, 'class') + ':\\n" + EXUstd::ToString(item) + " >"; } ) //!< AUTO: add representation for object based on ostream operator\n'
+    s += spaces2 + '.def("__repr__", [](const ' + Header(parseInfo, 'class') + ' &item) { STDstring s = EXUstd::ToString(item); while (s.size() && s.back() == \'\\n\') { s.pop_back(); } return s; } ) //!< AUTO: add representation for object based on ostream operator\n'
     
     if Header(parseInfo, 'addDictionaryAccess') == 'True':
         s += spaces2 + '.def("GetDictionaryWithTypeInfo", [](const ' + Header(parseInfo, 'class') + ' &item) { return EPyUtils::GetDictionaryWithTypeInfo(item); }) //!< AUTO: add read as dictionary with type information access\n'

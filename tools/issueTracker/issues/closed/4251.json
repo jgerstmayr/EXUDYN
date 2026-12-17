@@ -1,0 +1,15 @@
+{
+  "number": 4251,
+  "title": "test_rendererTransparency.py uses deprecated names of settings",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The test on a Mac (SW 2026-12-17) shows 4 DeprecationWarnings of test_rendererTransparency.py; a test uses the current names.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 10:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The renderer tests use the current names of the settings.",
+  "resolvedInVersion": "1.14.478"
+}

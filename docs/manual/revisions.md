@@ -21,6 +21,9 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What can break a script
 
+- **`exudyn.special.beams` is removed** (#4246): the lumped mass of `ObjectBeamGeometricallyExact` is its parameter
+  `lumpedMass`, stored with the model and chosen per beam, instead of `exu.special.beams.geometricallyExactLumpedMass`
+  for all beams.
 - **`ObjectJointSliding` and `MarkerBodyBeamShape` are removed** (#3786), deprecated since 1.14: the sliding joint on
   a chain of beam elements is `ObjectJointCurve` on one `MarkerBeamCurve` over the elements; with `elementShape=True`
   the curve is the shape of the elements and the results are those of `ObjectJointSliding` to round-off. The data node
@@ -1642,6 +1645,11 @@ sort on the CPU, which OpenGL keeps; a scene of 500k transparent triangles draws
 **No stripes of shadow on faces lit at a grazing angle** (#4241): the modern renderer caps the slope of a face in the bias of its shadow at 20 instead of 5, so that a face nearly parallel to the light shadows itself no more, and the shadow map of a directional light has its texels in steps relative to the size of the scene, so that a scaled scene gets the same shadows.
 
 **The shadows of the OpenGL 1.x renderer at every size of the scene** (#4242): `openGL.advanced.shadowPolygonOffset` is an offset in units of the depth resolution (10 times the value), no longer multiplied by the size of the scene, so that a scene scaled by 1000 draws the same shadows; before, a large scene lost the shadows of faces on themselves and along edges, a small one showed more of them. A directional light casts its shadow volumes along its direction instead of from a point at 200 times the size of the scene.
+
+**The representations of the settings and of `exudyn.special`** (#4244, #4245): `print(simulationSettings.solution)`,
+of every settings structure, lists the members first and then each substructure with its members indented below its
+name; `print(exudyn.special)` indents the groups of `special.solver`, and `print(exudyn.special.renderer)` also shows
+its read-only values (`hasModernRenderer`, `modernBackend`, `numberOfSamples` and the counts of meshes).
 
 **`exudyn.special.renderer.numberOfSamples`** (#4236): the samples per pixel the renderer got at its last start; with OpenGL it may be less than `openGL.multiSampling` asks for, e.g. none in a virtual display such as Xvfb.
 

@@ -1,0 +1,11 @@
+{
+  "number": 4249,
+  "title": "Modern renderer on Metal: every point of the scene is drawn in the shadow",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "The test on a Mac (macOS 27.2, M5 Ultra, 1.14.471, by SW 2026-12-17): modernBackend metal, the modern renderer draws, the self-test passes; but with a shadow every face is darkened by the full strength of the shadow and no shadow is cast (modern_shadow against legacy_shadow 49 percent of the pixels, the scene and light references 9-84 percent, the long scenes 8-18 percent), with hard and soft shadows alike. The comparison with the shadow atlas fails everywhere: the atlas not written or read as 0 on Metal, the comparison sampler, or the depth format. Everything without shadows passes (images, views without a window, transparency sorted on the GPU).",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15"
+}

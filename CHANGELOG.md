@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 467 | 1.14.471 |
+| 1.14 | Parker | 474 | 1.14.478 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,34 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.478** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` test\_rendererTransparency.py uses deprecated names of settings (#4251)
+  - description: The test on a Mac (SW 2026-12-17) shows 4 DeprecationWarnings of test\_rendererTransparency.py; a test uses the current names.
+  - **notes:** The renderer tests use the current names of the settings.
+  - date resolved: **2026-12-17 10:41**, date raised: 2026-12-17
+- **1.14.477** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The long scenes of the OpenGL 1.x renderer on macOS differ from the references in 1.0-1.4 percent of the pixels (#4250)
+  - description: The test on a Mac (SW 2026-12-17): openGLLong\_\* against the references recorded on Windows by up to 1.4 percent, above the limit of 1 percent; the driver of Apple rasterizes edges and lines differently. Either a tolerance for the OpenGL 1.x references on other platforms, as for the modern renderer on other backends, or a closer look at what differs.
+  - **notes:** The image tests compare the OpenGL 1.x renderer outside Windows with the tolerance of the other backends (3 percent).
+  - date resolved: **2026-12-17 10:41**, date raised: 2026-12-17
+- **1.14.476** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Warnings of the documentation build: ros2.md in no toctree, links from the internals to the unpublished design note FEMredesign.md (#4248)
+  - description: sphinx: docs/dev/internals/ros2.md is not included in any toctree; reducedNonlinear.md and reducedStiffening.md link docs/dev/design/FEMredesign.md, which is excluded from the build (myst.xref\_missing). Found by the maintainer 2026-12-17.
+  - **notes:** The documentation builds without the warnings of ros2.md and of the links to FEMredesign.md.
+  - date resolved: **2026-12-17 10:41**, date raised: 2026-12-17
+- **1.14.475** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The manual on the renderer: not minimalistic any more, and many triangles are drawn (#4247)
+  - description: The section on the renderer and 3D graphics says the renderer is set up minimalistically, only to check the model, and warns against many triangles in STL files or complex objects; the modern renderer draws more than 10 million triangles with enough graphics memory. Maintainer 2026-12-17.
+  - **notes:** The manual says what the renderer is for and that it draws large scenes; fewer triangles still draw faster.
+  - date resolved: **2026-12-17 10:41**, date raised: 2026-12-17
+- **1.14.474** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` special.beams.geometricallyExactLumpedMass becomes a parameter of ObjectBeamGeometricallyExact (#4246)
+  - description: The global flag selects the lumped mass for every ObjectBeamGeometricallyExact of all systems; as a parameter of the object it is stored with the model and can differ between beams. The flag is removed without deprecation (a switch for comparisons and tests). Maintainer 2026-12-17.
+  - **notes:** The lumped mass of ObjectBeamGeometricallyExact is its parameter lumpedMass; exudyn.special.beams is removed.
+  - date resolved: **2026-12-17 10:41**, date raised: 2026-12-17
+- **1.14.473** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.special: the representation of special.renderer misses its read-only values, special.solver does not indent its groups (#4245)
+  - description: print(exu.special.renderer) shows useModern, useSoftwareDevice and sortOnGpu, but not hasModernRenderer, modernBackend, numberOfSamples and the counts of meshes; special.solver writes the members of multithreading and eigenSparse without indentation and starts with an empty line. Found by the maintainer 2026-12-17.
+  - **notes:** print(exudyn.special) indents the groups of special.solver; print(exudyn.special.renderer) also shows its read-only values.
+  - date resolved: **2026-12-17 10:41**, date raised: 2026-12-17
+- **1.14.472** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The representation of the settings structures: the members of a nested structure not indented, the class name written twice (#4244)
+  - description: repr(simulationSettings.solution) and of every settings structure with substructures writes the substructures first, their members with the same indentation as those of the parent, so that one cannot see where a group ends; the representation starts with '\<SolutionSettings:' and 'SolutionSettings:'. Wanted: the members of the structure first, then each substructure with its members indented below its name. Found by the maintainer 2026-12-17.
+  - **notes:** print() of a settings structure lists its members, then each substructure with its members indented below its name; the representation names the class once.
+  - date resolved: **2026-12-17 10:41**, date raised: 2026-12-17
 - **1.14.471** `EXTENSION` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer: the image tests on CI with WARP (#4211)
   - description: The image tests of the renderer (python/testing/test\_rendererImages.py, test\_modernRenderer.py, test\_modernRendererM0.py) run only on the developer machines: the GitHub workflow has no renderer tests. With the Direct3D 11 backend (revision1.15 step RG28.9) WARP draws on a Windows runner without a GPU (exudyn.special.renderer.useSoftwareDevice = True, or automatically where the hardware gives no device) in a hidden window, so the tests can run there; on Linux runners Mesa llvmpipe draws under Xvfb. The step: the renderer tests in the workflow (.github/workflows, by the maintainer), with the references of the software rasterizers where they differ beyond the tolerances.
   - **notes:** The job renderer\_images of the GitHub wheels workflow runs the renderer image tests on the built wheel: Windows the modern renderer on WARP, Linux both renderers on Mesa llvmpipe under Xvfb.

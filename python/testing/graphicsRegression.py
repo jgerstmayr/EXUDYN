@@ -33,6 +33,7 @@
 
 import json
 import os
+import sys
 
 import numpy as np
 
@@ -228,8 +229,9 @@ def CheckVariantsAgainstReference(case, default, variants):
 #floating point differs between compilers, and a pixel on an edge may flip
 pixelTolerance = 24              #levels of 255 a pixel may differ by without counting
 pixelFractionTolerance = 0.01    #the fraction of pixels that may differ by more
-#the references of the modern renderer are images of Direct3D 11; another backend (OpenGL, also Mesa's llvmpipe,
-#Metal) rasterizes edges and fine details a pixel apart, on up to 2.4% of the pixels of the scene tests
+#the references of the modern renderer are images of Direct3D 11, those of the OpenGL 1.x renderer of OpenGL on
+#Windows; another backend or driver (OpenGL, also Mesa's llvmpipe, Metal, the OpenGL of macOS) rasterizes edges and
+#fine details a pixel apart, on up to 2.4% of the pixels of the scene tests
 modernReferenceBackend = 'd3d11'
 otherBackendFractionTolerance = 0.03
 
@@ -288,11 +290,16 @@ def ImageDifferences(name, reference, image, fractionTolerance=None):
     return []
 
 
-def ModernReferenceTolerance():
-    """the fractionTolerance of CheckImageAgainstReference for the images of the modern renderer: None (the default)
-    with the backend of the references, otherBackendFractionTolerance with another one"""
+def ReferenceTolerance(renderer):
+    """the fractionTolerance of CheckImageAgainstReference for the images of renderer ('modern' or 'openGL'): None
+    (the default) where the references were drawn - the modern renderer on Direct3D 11, the OpenGL 1.x renderer on
+    Windows -, otherBackendFractionTolerance elsewhere"""
     import exudyn                                                           # noqa: PLC0415
-    return None if exudyn.special.renderer.modernBackend == modernReferenceBackend else otherBackendFractionTolerance
+    if renderer == 'modern':
+        same = exudyn.special.renderer.modernBackend == modernReferenceBackend
+    else:
+        same = sys.platform == 'win32'
+    return None if same else otherBackendFractionTolerance
 
 
 def CheckImageAgainstReference(case, image, fractionTolerance=None):

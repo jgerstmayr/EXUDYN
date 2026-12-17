@@ -10,7 +10,7 @@ and hereafter you can access all data and functions via 'solver'.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-06 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -74,13 +74,17 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const override
   {
     os << "MainSolverStatic" << ":\n";
-    os << ":"; 
     MainSolverBase::Print(os);
-    os << "  cSolver = " << cSolver << "\n";
-    os << "  initializedSystemSizes = " << initializedSystemSizes << "\n";
-    os << "  isInitialized = " << isInitialized << "\n";
-    os << "  cSolver.loadStepGeometricFactor = " << cSolver.loadStepGeometricFactor << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "cSolver = " << cSolver << "\n";
+    os << indent << "initializedSystemSizes = " << initializedSystemSizes << "\n";
+    os << indent << "isInitialized = " << isInitialized << "\n";
+    os << indent << "cSolver.loadStepGeometricFactor = " << cSolver.loadStepGeometricFactor << "\n";
   }
 
 };
@@ -99,7 +103,7 @@ and hereafter you can access all data and functions via 'solver'.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-06 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -236,17 +240,21 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const override
   {
     os << "MainSolverImplicitSecondOrder" << ":\n";
-    os << ":"; 
     MainSolverBase::Print(os);
-    os << "  GetCSolverImplicitSecondOrder().alphaF = " << GetCSolverImplicitSecondOrder().alphaF << "\n";
-    os << "  GetCSolverImplicitSecondOrder().alphaM = " << GetCSolverImplicitSecondOrder().alphaM << "\n";
-    os << "  GetCSolverImplicitSecondOrder().factJacAlgorithmic = " << GetCSolverImplicitSecondOrder().factJacAlgorithmic << "\n";
-    os << "  initializedSystemSizes = " << initializedSystemSizes << "\n";
-    os << "  isInitialized = " << isInitialized << "\n";
-    os << "  GetCSolverImplicitSecondOrder().newmarkBeta = " << GetCSolverImplicitSecondOrder().newmarkBeta << "\n";
-    os << "  GetCSolverImplicitSecondOrder().newmarkGamma = " << GetCSolverImplicitSecondOrder().newmarkGamma << "\n";
-    os << "  GetCSolverImplicitSecondOrder().spectralRadius = " << GetCSolverImplicitSecondOrder().spectralRadius << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "GetCSolverImplicitSecondOrder().alphaF = " << GetCSolverImplicitSecondOrder().alphaF << "\n";
+    os << indent << "GetCSolverImplicitSecondOrder().alphaM = " << GetCSolverImplicitSecondOrder().alphaM << "\n";
+    os << indent << "GetCSolverImplicitSecondOrder().factJacAlgorithmic = " << GetCSolverImplicitSecondOrder().factJacAlgorithmic << "\n";
+    os << indent << "initializedSystemSizes = " << initializedSystemSizes << "\n";
+    os << indent << "isInitialized = " << isInitialized << "\n";
+    os << indent << "GetCSolverImplicitSecondOrder().newmarkBeta = " << GetCSolverImplicitSecondOrder().newmarkBeta << "\n";
+    os << indent << "GetCSolverImplicitSecondOrder().newmarkGamma = " << GetCSolverImplicitSecondOrder().newmarkGamma << "\n";
+    os << indent << "GetCSolverImplicitSecondOrder().spectralRadius = " << GetCSolverImplicitSecondOrder().spectralRadius << "\n";
   }
 
 };
@@ -265,7 +273,7 @@ and hereafter you can access all data and functions via 'solver'.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-06 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -320,12 +328,16 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const override
   {
     os << "MainSolverExplicit" << ":\n";
-    os << ":"; 
     MainSolverBase::Print(os);
-    os << "  cSolver = " << cSolver << "\n";
-    os << "  initializedSystemSizes = " << initializedSystemSizes << "\n";
-    os << "  isInitialized = " << isInitialized << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "cSolver = " << cSolver << "\n";
+    os << indent << "initializedSystemSizes = " << initializedSystemSizes << "\n";
+    os << indent << "isInitialized = " << isInitialized << "\n";
   }
 
 };
@@ -343,7 +355,7 @@ and hereafter you can access all data and functions via 'solver'.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-06 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -386,12 +398,16 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const override
   {
     os << "MainSolverKinematic" << ":\n";
-    os << ":"; 
     MainSolverBase::Print(os);
-    os << "  cSolver = " << cSolver << "\n";
-    os << "  initializedSystemSizes = " << initializedSystemSizes << "\n";
-    os << "  isInitialized = " << isInitialized << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "cSolver = " << cSolver << "\n";
+    os << indent << "initializedSystemSizes = " << initializedSystemSizes << "\n";
+    os << indent << "isInitialized = " << isInitialized << "\n";
   }
 
 };

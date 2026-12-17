@@ -1,11 +1,10 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN test file
 #
-# Details:  exu.special.beams.geometricallyExactLumpedMass (#2761): ObjectBeamGeometricallyExact
-#           uses the element-consistent mass matrix by default and the lumped one of its nodes when
-#           the switch is set - so that tests and comparisons can use both. Checked on the system
-#           mass matrix of one element: the consistent one couples the positions of the two nodes
-#           (rho A L / 6), the lumped one does not.
+# Details:  ObjectBeamGeometricallyExact uses the element-consistent mass matrix by default and the
+#           lumped one of its nodes with lumpedMass=True - so that tests and comparisons can use both.
+#           Checked on the system mass matrix of one element: the consistent one couples the positions
+#           of the two nodes (rho A L / 6), the lumped one does not.
 #
 # Usage:    pytest python/testing/test_specialBeams.py
 #
@@ -26,7 +25,7 @@ L = 2.
 rhoA = 3.
 
 
-def MassMatrix():
+def MassMatrix(lumpedMass=None):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     n0 = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, 0, 0] + eulerParameters0))
@@ -35,7 +34,8 @@ def MassMatrix():
     section.stiffnessMatrix = np.eye(6)
     section.inertia = np.eye(3) * 1e-3
     section.massPerLength = rhoA
-    mbs.AddObject(ObjectBeamGeometricallyExact(nodeNumbers=[n0, n1], length=L, sectionData=section))
+    options = {} if lumpedMass is None else {'lumpedMass': lumpedMass}
+    mbs.AddObject(ObjectBeamGeometricallyExact(nodeNumbers=[n0, n1], length=L, sectionData=section, **options))
     mbs.Assemble()
     solver = exu.MainSolverImplicitSecondOrder()
     settings = exu.SimulationSettings()
@@ -45,18 +45,13 @@ def MassMatrix():
 
 
 def test_theDefaultIsTheConsistentMass():
-    assert exu.special.beams.geometricallyExactLumpedMass is False
     M = MassMatrix()
     #x of node 0 (coordinate 0) and x of node 1 (coordinate 7, after 3 + 4 Euler parameters)
     assert M[0, 0] == pytest.approx(rhoA * L / 3)
     assert M[0, 7] == pytest.approx(rhoA * L / 6)
 
 
-def test_theSwitchGivesTheLumpedMass():
-    exu.special.beams.geometricallyExactLumpedMass = True
-    try:
-        M = MassMatrix()
-    finally:
-        exu.special.beams.geometricallyExactLumpedMass = False
+def test_lumpedMassGivesTheLumpedMass():
+    M = MassMatrix(lumpedMass=True)
     assert M[0, 0] == pytest.approx(rhoA * L / 2)
     assert M[0, 7] == 0.

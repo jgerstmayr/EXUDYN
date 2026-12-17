@@ -1,0 +1,15 @@
+{
+  "number": 4245,
+  "title": "exudyn.special: the representation of special.renderer misses its read-only values, special.solver does not indent its groups",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "print(exu.special.renderer) shows useModern, useSoftwareDevice and sortOnGpu, but not hasModernRenderer, modernBackend, numberOfSamples and the counts of meshes; special.solver writes the members of multithreading and eigenSparse without indentation and starts with an empty line. Found by the maintainer 2026-12-17.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 10:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "print(exudyn.special) indents the groups of special.solver; print(exudyn.special.renderer) also shows its read-only values.",
+  "resolvedInVersion": "1.14.473"
+}

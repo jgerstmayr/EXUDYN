@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.471.dev1
-- last change = 2026-12-16
-- Number of issues = 4244
-- Number of resolved issues = 4224 (471 in current version)
+- Exudyn version = 1.14.478.dev1
+- last change = 2026-12-17
+- Number of issues = 4253
+- Number of resolved issues = 4231 (478 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IDEA` `HIGH EFF` `raised by: Claude-JG` One source for the C++ items, the symbolic user items and their documentation (#4252)
+  - description: The equations of an item are written up to three times: the C++ item, the user item of exudyn.symbolics.userItems and the description of the reference manual. Three ways were considered (revision1.15 step RG12.71, closed without being done, maintainer 2026-12-17): recording the functions of some C++ items into exudyn.symbolic by templates on the scalar type; deriving C++ item implementations from the symbolic user items, readable and in sync; exporting the equations of the reference manual from the implementation of the user items. Where the C++ and the symbolic versions both stay, they are checked against each other numerically.
+  - date raised: 2026-12-17
 - `TESTING` `LOW EFF` `raised by: Claude-JG` Renderer image test of scenes with a large aspect ratio, e.g. a long thin scene, at several sizes (#4235)
   - description: Maintainer 2026-12-16: scenes whose extent is much larger in one direction than in the others (a long rail or beam with small objects on it, 100:1 and more) caused problems in the old renderer, depending on the size of the scene: the near and far planes, the depth resolution, the shadow map and the zoom to the scene's bounding box. test\_rendererScenes.py gets such scenes, long along x and along z, at the three scales, with the view of the whole scene and a close-up of one end, in the modern renderer (with shadows) and in the legacy renderer; the references looked at. The images of large aspect ratio (800x40, 40x800) stay as tests of the projection.
   - date raised: 2026-12-16
@@ -12681,3 +12684,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Modern renderer on Metal: every point of the scene is drawn in the shadow (#4249)
+  - description: The test on a Mac (macOS 27.2, M5 Ultra, 1.14.471, by SW 2026-12-17): modernBackend metal, the modern renderer draws, the self-test passes; but with a shadow every face is darkened by the full strength of the shadow and no shadow is cast (modern\_shadow against legacy\_shadow 49 percent of the pixels, the scene and light references 9-84 percent, the long scenes 8-18 percent), with hard and soft shadows alike. The comparison with the shadow atlas fails everywhere: the atlas not written or read as 0 on Metal, the comparison sampler, or the depth format. Everything without shadows passes (images, views without a window, transparency sorted on the GPU).
+  - date raised: 2026-12-17

@@ -1,0 +1,15 @@
+{
+  "number": 4246,
+  "title": "special.beams.geometricallyExactLumpedMass becomes a parameter of ObjectBeamGeometricallyExact",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "The global flag selects the lumped mass for every ObjectBeamGeometricallyExact of all systems; as a parameter of the object it is stored with the model and can differ between beams. The flag is removed without deprecation (a switch for comparisons and tests). Maintainer 2026-12-17.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 10:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The lumped mass of ObjectBeamGeometricallyExact is its parameter lumpedMass; exudyn.special.beams is removed.",
+  "resolvedInVersion": "1.14.474"
+}

@@ -12508,3 +12508,71 @@ tessellation itself and are the same triangles to round-off.
   its volumes along its direction (the facing test and the extrusion), instead of from a point at 200 maxSceneSize:
   the images unchanged to the pixel - the longer shadows suspected in #4242 were not from it. The specks on the top of
   the sphere of the close-up are the same from 1 to 1000 units, so not from the offset; not followed.
+
+<a id="rg1-12-2"></a>
+### RG1.12.2, RG1.12.3 - The representations of the settings and of exudyn.special; the renderer text, the doc warnings (2026-12-17, #4244-#4248, main session)
+
+- #4244: the structure emitter wrote the substructures first and with the indentation of the parent, so that the
+  members of `solution.file.export` ran into those of `solution.file`; the old flat structures (before RG12.34) had
+  no substructures, so nothing showed it then. Print now writes the class name and calls PrintMembers(os, indent):
+  the plain members first, then each substructure as `name:` with PrintMembers(indent + 2 spaces); __repr__ is the
+  text of Print without the trailing line breaks (it was '<Class:' + 'Class:' ... ' >').
+- #4245: special.solver indents its groups (Print with an indent argument), the groups of special end without an
+  empty line, special.renderer adds the seven read-only properties, read through Python in its __repr__ as only
+  the properties compute them; special's __repr__ joins the representations of its groups.
+- #4246: ObjectBeamGeometricallyExact.lumpedMass (default False) replaces special.beams.geometricallyExactLumpedMass,
+  removed with the class PySpecialBeams, without deprecation as the maintainer asked; test_specialBeams.py tests the
+  parameter (the file keeps its name).
+- #4247: GUI.md: the renderer serves to check and present a model, the modern renderer keeps the meshes on the
+  graphics card (more than 10 million triangles with enough memory); fewer triangles still draw faster.
+- #4248: ros2.md into the toctree of the internals; reducedNonlinear.md and reducedStiffening.md cite
+  docs/dev/design/FEMredesign.md as a path, as the other internals cite design notes (the design notes are not built).
+
+<a id="rg28-10-2"></a>
+### RG28.10 - The test of the Metal backend on a Mac (2026-12-17, #4249-#4251, main session)
+
+- SW on macOS 27.2.1, M5 Ultra, two 2560x1440 displays without Retina, 1.14.471: modernBackend 'metal',
+  numberOfModernMeshes > 0 after Start() (no fallback), the M0 self-test passes; the renderer tests 6 failed, 5
+  passed, 1 skipped; by hand everything works.
+- All failures of the modern renderer have shadows: modern_shadow against legacy_shadow 49%, against the references
+  modern_shadow 51%, the scenes 9-84% (closeUpSoftShadow), the lights about 17%, the long scenes 8-18%. The images
+  show every face darkened by the full strength of the shadow and no cast shadow, hard and soft alike: the comparison
+  with the shadow atlas fails everywhere (#4249, RG28.10.1; the atlas not written or read as 0 on Metal, the
+  comparison sampler, the depth format). Needs the Mac.
+- The OpenGL 1.x long scenes differ from the Windows references by 1.0-1.4% (#4250): graphicsRegression.ReferenceTolerance
+  (renderer) replaces ModernReferenceTolerance and gives otherBackendFractionTolerance (3%) also to the OpenGL 1.x
+  renderer outside Windows. test_rendererTransparency.py and the image without Start() of test_rendererScenes.py used
+  four deprecated settings names (#4251).
+
+<a id="rg13-11-1"></a>
+### RG13.11.1 - The discrete adjoint of TrapezoidalGGL, prototyped in scripts (2026-12-17, sub-agent)
+
+- Scripts only (tmp/RG13.11, untracked): the constant-step TrapezoidalGGL as one residual in (q, v, a, z, mu) with
+  the exact step matrix (the constraint Hessians from SystemJacobian with unit multipliers), the backward sweep, the
+  objective as an esym.Function, controls as clamped cubic B-splines acting as forces.
+- Model A (a mass point on a distance constraint of symbolic length L, a second mass on a spring-damper; m, k, d, L;
+  100 steps): the forward run equals SolveTrapezoidalGGL to 6e-12 in q; adjoint = forward sensitivities to 1e-13,
+  central differences to their truncation error; backward sweep 2 ms against 0.14 s forward.
+- L-BFGS-B: identification of m, k, d, L from a start 30% off in 41 evaluations (8e-8) against 230 with differences
+  (1.2e-6); a rest-to-rest cart (energy 1.4997, exact 1.5, the penalty) and a crane with 3 constraints.
+- Missing in the symbolic system: the derivatives of the constraints by p (dJ/dL is 0 without them; differences with
+  SetParameterValues in the script), an exact (C_q v)_q in TrapezoidalGGL and _InitialAccelerations, inputs as
+  parameters, the initial state as a function of p, the storage of the steps. Design note advancedSolvers.md 1.1-1.3:
+  the findings, the API (exudyn.symbolics.adjoint: Objective, SplineInput, AdjointTrapezoidalGGL, Optimize) and six
+  test cases.
+
+<a id="rg13-15"></a>
+### RG13.15 - The implicit solver in the local frame, evaluated in scripts (2026-12-17, sub-agent)
+
+- A Python Newton through MainSolverImplicitSecondOrder.SetUserFunctionNewton with the C++ predictor, residual,
+  Jacobian and update formulas (scipy splu); in the fixed frame it reproduces the counts of the C++ modified Newton.
+- Method: dq = T dx and T^T on the residual give A0 = T0^T J0 T0, so dq = dR J0^-1 dR^T r with dR = T T0^T per node:
+  J0 is factorized as now, only residual and increment are rotated. invarianceCheck: J(Rq) = dR J(q) dR^T to 1e-15
+  for the geometrically exact beam 2D, ANCF cable 2D, Hex8 and the robot with Euler parameters.
+- Jacobian updates per step (fixed -> local frame): Hex8 rotor 243 unknowns, 50 rad/s, h = 1e-3: 0.50 -> 0.002;
+  ANCF pendulum over the top 0.67 -> 0.002-0.005; redundant 7-DOF robot 0.125 -> 0.023 (h = 4e-3: 0.75 -> 0.08);
+  hinged L-beam 0.58 -> 0.14-0.22, as its Newton matrix is dominated by the mass; the rotor at 200 rad/s with 25%
+  strain gains nothing. Results within 6e-7 m of full Newton. Without the rotation of the global constraint equations
+  the robot and the pendulum lose the gain. Lie group nodes with modified Newton: 0.395 Jacobians per step.
+- Not tested: 3D beams and plates, non-orthogonal rotation parameters, contact, springs to ground, index-2
+  constraints. Details: tmp/RG13.15/RG13.15_evaluation.md (untracked).

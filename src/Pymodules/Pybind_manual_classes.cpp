@@ -588,6 +588,13 @@ static void ResetUserTypeNames()
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//! the text of a representation without the line breaks at its end, which the console would show as empty lines (#4245)
+static STDstring ReprText(STDstring text)
+{
+	while (text.size() && text.back() == '\n') { text.pop_back(); }
+	return text;
+}
+
 void Init_Pybind_manual_classes(py::module& m) {
 	py::dict exudynVariables; //!< global dictionary which can be used by the user to store local variables
 	py::dict exudynSystemVariables; //!< global dictionary which is used by system functions to store local variables
@@ -620,7 +627,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 
 		//representation:
 		.def("__repr__", [](const ExudynConfig& item) {
-		return STDstring(EXUstd::ToString(item));
+		return ReprText(EXUstd::ToString(item));
 			}, "return the string representation of Config class")
 		;
 
@@ -659,7 +666,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 
 		//representation:
 		.def("__repr__", [](const PyExperimental& item) {
-		return STDstring(EXUstd::ToString(item));
+		return ReprText(EXUstd::ToString(item));
 			}, "return the string representation of Experimental class")
 		;
 
@@ -684,7 +691,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_static("PersistentThreads", []() { return ExuThreading::TaskManager::PersistentWorkers(); },
 			"the number of persistent threads, main thread included; 0: none (#3437)")
 		.def("__repr__", [](const PySpecialSolverMultithreading& item) {
-		return STDstring(EXUstd::ToString(item));
+		return ReprText(EXUstd::ToString(item));
 			}, "return the string representation of SpecialSolverMultithreading class")
 		;
 
@@ -698,7 +705,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_readwrite("levelSubstitution", &PySpecialSolverEigenSparse::levelSubstitution)
 		.def_readwrite("levelSubstitutionMinimumWork", &PySpecialSolverEigenSparse::levelSubstitutionMinimumWork)
 		.def("__repr__", [](const PySpecialSolverEigenSparse& item) {
-		return STDstring(EXUstd::ToString(item));
+		return ReprText(EXUstd::ToString(item));
 			}, "return the string representation of SpecialSolverEigenSparse class")
 		;
 
@@ -729,7 +736,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 
 		//representation:
 		.def("__repr__", [](const PySpecialSolver& item) {
-		return STDstring(EXUstd::ToString(item));
+		return ReprText(EXUstd::ToString(item));
 			}, "return the string representation of SpecialSolver class")
 		;
 
@@ -755,7 +762,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 
 		//representation:
 		.def("__repr__", [](const PySpecialExceptions& item) {
-		return STDstring(EXUstd::ToString(item));
+		return ReprText(EXUstd::ToString(item));
 			}, "return the string representation of SpecialExceptions class")
 		;
 
@@ -773,17 +780,8 @@ void Init_Pybind_manual_classes(py::module& m) {
 
 		//representation:
 		.def("__repr__", [](const PySpecialUserInterface& item) {
-		return STDstring(EXUstd::ToString(item));
+		return ReprText(EXUstd::ToString(item));
 			}, "return the string representation of SpecialUserInterface class")
-		;
-
-	//Python version of SpecialBeams class
-	py::class_<PySpecialBeams>(m, "SpecialBeams", "switches of the beam elements, for tests and comparisons")
-		.def(py::init<>())
-		.def_readwrite("geometricallyExactLumpedMass", &PySpecialBeams::geometricallyExactLumpedMass)
-		.def("__repr__", [](const PySpecialBeams& item) {
-		return STDstring(EXUstd::ToString(item));
-			}, "return the string representation of SpecialBeams class")
 		;
 
 	//Python version of SpecialDeprecations class
@@ -800,7 +798,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 			}, "report the use of a deprecated name from Python: a DeprecationWarning, once per session unless warnOnce is False, and a count in exudyn.diagnostics.deprecation as 'source.name'; stackLevel=2 attributes it to the caller of the function that calls Warn",
 			py::arg("source"), py::arg("name"), py::arg("message"), py::arg("stackLevel") = 2)
 		.def("__repr__", [](const PySpecialDeprecations& item) {
-		return STDstring(EXUstd::ToString(item));
+		return ReprText(EXUstd::ToString(item));
 			}, "return the string representation of SpecialDeprecations class")
 		;
 
@@ -818,7 +816,7 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def("Reset", [](const PySpecialUserTypes&) { ResetUserTypeNames(); },
 			"remove all names and aliases of the user types")
 		.def("__repr__", [](const PySpecialUserTypes& item) {
-		return STDstring(EXUstd::ToString(item));
+		return ReprText(EXUstd::ToString(item));
 			}, "return the string representation of SpecialUserTypes class")
 		;
 
@@ -995,8 +993,17 @@ void Init_Pybind_manual_classes(py::module& m) {
 #endif
 			}, "select the item at the pixel of the window at the next frame, as a click does; the result in renderer.GetState()",
 			py::arg("x"), py::arg("y"), py::arg("viewID") = 0)
-		.def("__repr__", [](const PySpecialRenderer& item) {
-		return STDstring(EXUstd::ToString(item));
+		.def("__repr__", [](py::object self) {
+			//the switches, then the read-only values of the renderer, which only the properties compute (#4245)
+			STDstring s = EXUstd::ToString(self.cast<const PySpecialRenderer&>());
+			for (const char* name : { "hasModernRenderer", "modernBackend", "numberOfSamples", "numberOfMeshes",
+				"numberOfMeshDisplayLists", "numberOfModernMeshes", "numberOfGpuSortedTriangles" })
+			{
+				py::object value = self.attr(name);
+				STDstring text = py::isinstance<py::bool_>(value) ? (value.cast<bool>() ? "1" : "0") : py::str(value).cast<STDstring>();
+				s += STDstring("  ") + name + " = " + text + " (read-only)\n";
+			}
+			return ReprText(s);
 			}, "return the string representation of SpecialRenderer class")
 		;
 
@@ -1008,7 +1015,6 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_readwrite("exceptions", &PySpecial::exceptions)
 		.def_readwrite("userInterface", &PySpecial::userInterface)
 		.def_readwrite("renderer", &PySpecial::renderer)
-		.def_readwrite("beams", &PySpecial::beams)
 		.def_readwrite("deprecations", &PySpecial::deprecations)
 		.def_readwrite("userTypes", &PySpecial::userTypes)
 		.def_property_readonly("currentRendererSystemContainer", [](const PySpecial&) -> py::object {
@@ -1045,9 +1051,15 @@ void Init_Pybind_manual_classes(py::module& m) {
 #endif
 
 		//representation:
-		.def("__repr__", [](const PySpecial& item) {
-		return STDstring(EXUstd::ToString(item)) + "overrideSettings: "
-			+ EXUstd::ToString((Index)EPyUtils::OverrideSettings().size()) + " section(s)\n";
+		.def("__repr__", [](py::object self) {
+			//the representations of the groups, each below its name (#4245)
+			STDstring s;
+			for (const char* name : { "solver", "exceptions", "userInterface", "renderer", "deprecations", "userTypes" })
+			{
+				STDstring group = ReprText(py::repr(self.attr(name)).cast<STDstring>());
+				s += STDstring(name) + ":" + (group.size() ? "\n" + group : STDstring(" -")) + "\n";
+			}
+			return s + "overrideSettings: " + EXUstd::ToString((Index)EPyUtils::OverrideSettings().size()) + " section(s)";
 			}, "return the string representation of Special class")
 		;
 

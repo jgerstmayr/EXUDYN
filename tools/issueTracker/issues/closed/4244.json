@@ -1,0 +1,15 @@
+{
+  "number": 4244,
+  "title": "The representation of the settings structures: the members of a nested structure not indented, the class name written twice",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "repr(simulationSettings.solution) and of every settings structure with substructures writes the substructures first, their members with the same indentation as those of the parent, so that one cannot see where a group ends; the representation starts with '<SolutionSettings:' and 'SolutionSettings:'. Wanted: the members of the structure first, then each substructure with its members indented below its name. Found by the maintainer 2026-12-17.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 10:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "print() of a settings structure lists its members, then each substructure with its members indented below its name; the representation names the class once.",
+  "resolvedInVersion": "1.14.472"
+}

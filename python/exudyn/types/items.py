@@ -773,6 +773,7 @@ items = {
       'nodeNumbers': {'type': 'NodeIndex2', 'size': '2', 'range': '', 'default': '[exudyn.InvalidIndex(), exudyn.InvalidIndex()]', 'mustBeGiven': False, 'description': 'two node numbers for beam element'},
       'length': {'type': 'PReal', 'size': '', 'range': '> 0', 'default': '0.', 'mustBeGiven': True, 'description': '[SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives :math:`\\rho A L`; must be positive'},
       'sectionData': {'type': 'BeamSection', 'size': '', 'range': '', 'default': 'exudyn.BeamSection()', 'mustBeGiven': False, 'description': 'the mass, inertia, stiffness and damping of the beam section, a BeamSection'},
+      'lumpedMass': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'True: the lumped mass of the nodes and their quadratic velocity vector, for comparisons; False: the mass matrix of the interpolated velocity field, which represents a rigid motion exactly'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; geometry is defined by sectionGeometry'},

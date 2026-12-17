@@ -27,8 +27,9 @@
 #           The test model robotCamerasTest.py runs with the modern renderer: two cameras from a view without a window.
 #           RedrawAndGetImage() without Start(): drawn without a window in the calling thread (Direct3D 11, Metal), the
 #           same image as with a started hidden window; with OpenGL an error.
-#           The references are images of Direct3D 11; another backend (OpenGL, Metal) rasterizes edges a pixel apart and
-#           is compared with graphicsRegression.ModernReferenceTolerance(), the scales with each other as everywhere.
+#           The references are images of Direct3D 11 (those of the OpenGL 1.x renderer of OpenGL on Windows); another
+#           backend or driver rasterizes edges a pixel apart and is compared with graphicsRegression.ReferenceTolerance(),
+#           the scales with each other as everywhere.
 #           New references: EXUDYN_RECORD_GRAPHICS_REFERENCES=1.
 #
 # Usage:    pytest python/testing/test_rendererScenes.py
@@ -272,7 +273,7 @@ def testRendererScenes(tmp_path):
     for variant in variants:
         reference = images[variant + '_s1']
         differences += graphicsRegression.CheckImageAgainstReference('modernScenes_' + variant, reference,
-                                                                     graphicsRegression.ModernReferenceTolerance())
+                                                                     graphicsRegression.ReferenceTolerance('modern'))
         for scale in [1e-3, 1e3]:
             name = variant + '_s' + format(scale, 'g')
             differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name])
@@ -289,7 +290,7 @@ def testRendererLightScenes(tmp_path):
     for variant in lightVariants:
         reference = images[variant + '_s1']
         differences += graphicsRegression.CheckImageAgainstReference('modernLights_' + variant, reference,
-                                                                     graphicsRegression.ModernReferenceTolerance())
+                                                                     graphicsRegression.ReferenceTolerance('modern'))
         for scale in [1e-3, 1e3]:
             name = variant + '_s' + format(scale, 'g')
             differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name])
@@ -309,8 +310,7 @@ def testRendererLongScenes(tmp_path, renderer):
     for variant in longVariants:
         reference = images[variant + '_s1']
         differences += graphicsRegression.CheckImageAgainstReference(renderer + 'Long_' + variant, reference,
-                                                                     graphicsRegression.ModernReferenceTolerance()
-                                                                     if renderer == 'modern' else None)
+                                                                     graphicsRegression.ReferenceTolerance(renderer))
         for scale in [1e-3, 1e3]:
             name = variant + '_s' + format(scale, 'g')
             differences += graphicsRegression.ImageDifferences(name + ' against scale 1', reference, images[name])
@@ -356,8 +356,8 @@ mbs.CreateMassPoint(referencePosition=[0, -0.8, 0.3], physicsMass=1, gravity=[0,
 mbs.Assemble()
 vs = SC.visualizationSettings
 vs.view0.window.renderWindowSize = [320, 240]
-vs.general.drawCoordinateSystem = False
-vs.general.showComputationInfo = False
+vs.view0.scene.drawCoordinateSystem = False
+vs.view0.window.showComputationInfo = False
 vs.general.renderWindowString = 'without Start'
 vs.openGL.light0position = [2, 2, 8, 0]
 vs.openGL.shadow = 0.3

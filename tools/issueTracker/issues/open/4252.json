@@ -1,0 +1,11 @@
+{
+  "number": 4252,
+  "title": "One source for the C++ items, the symbolic user items and their documentation",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IDEA",
+  "effort": "HIGH",
+  "description": "The equations of an item are written up to three times: the C++ item, the user item of exudyn.symbolics.userItems and the description of the reference manual. Three ways were considered (revision1.15 step RG12.71, closed without being done, maintainer 2026-12-17): recording the functions of some C++ items into exudyn.symbolic by templates on the scalar type; deriving C++ item implementations from the symbolic user items, readable and in sync; exporting the equations of the reference manual from the implementation of the user items. Where the C++ and the symbolic versions both stay, they are checked against each other numerically.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15"
+}

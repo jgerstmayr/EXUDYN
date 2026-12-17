@@ -4,7 +4,7 @@
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -59,12 +59,17 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsIconBar" << ":\n";
-    os << "  foldDistance = " << foldDistance << "\n";
-    os << "  scaling = " << scaling << "\n";
-    os << "  showInImages = " << showInImages << "\n";
-    os << "  startTime = " << startTime << "\n";
-    os << "  timeout = " << timeout << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "foldDistance = " << foldDistance << "\n";
+    os << indent << "scaling = " << scaling << "\n";
+    os << indent << "showInImages = " << showInImages << "\n";
+    os << indent << "startTime = " << startTime << "\n";
+    os << indent << "timeout = " << timeout << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsIconBar& object)
@@ -82,7 +87,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -242,39 +247,45 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsGeneral" << ":\n";
-    os << "  iconBar = " << iconBar << "\n";
-    os << "  autoFitScene = " << autoFitScene << "\n";
-    os << "  axesTiling = " << axesTiling << "\n";
-    os << "  backgroundColor = " << backgroundColor << "\n";
-    os << "  backgroundColorBottom = " << backgroundColorBottom << "\n";
-    os << "  boundingBoxZoomAllFactor = " << boundingBoxZoomAllFactor << "\n";
-    os << "  boundingBoxZoomAllOffset = " << boundingBoxZoomAllOffset << "\n";
-    os << "  circleTiling = " << circleTiling << "\n";
-    os << "  coordinateSystemSize = " << coordinateSystemSize << "\n";
-    os << "  cylinderTiling = " << cylinderTiling << "\n";
-    os << "  displayScaleFactor = " << displayScaleFactor << "\n";
-    os << "  graphicsUpdateInterval = " << graphicsUpdateInterval << "\n";
-    os << "  limitWindowToScreenSize = " << limitWindowToScreenSize << "\n";
-    os << "  minSceneSize = " << minSceneSize << "\n";
-    os << "  pointSize = " << pointSize << "\n";
-    os << "  reallyQuitTimeLimit = " << reallyQuitTimeLimit << "\n";
-    os << "  rendererPrecision = " << rendererPrecision << "\n";
-    os << "  rendererStartupTimeout = " << rendererStartupTimeout << "\n";
-    os << "  renderWindowString = " << renderWindowString << "\n";
-    os << "  showHelpOnStartup = " << showHelpOnStartup << "\n";
-    os << "  showSolutionInformation = " << showSolutionInformation << "\n";
-    os << "  showSolverInformation = " << showSolverInformation << "\n";
-    os << "  showSolverTime = " << showSolverTime << "\n";
-    os << "  sphereTiling = " << sphereTiling << "\n";
-    os << "  textAlwaysInFront = " << textAlwaysInFront << "\n";
-    os << "  textColor = " << textColor << "\n";
-    os << "  textHasBackground = " << textHasBackground << "\n";
-    os << "  textOffsetFactor = " << textOffsetFactor << "\n";
-    os << "  threadSafeGraphicsUpdate = " << threadSafeGraphicsUpdate << "\n";
-    os << "  useGradientBackground = " << useGradientBackground << "\n";
-    os << "  useMultiThreadedRendering = " << useMultiThreadedRendering << "\n";
-    os << "  zoomAllUseBoundingBox = " << zoomAllUseBoundingBox << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "autoFitScene = " << autoFitScene << "\n";
+    os << indent << "axesTiling = " << axesTiling << "\n";
+    os << indent << "backgroundColor = " << backgroundColor << "\n";
+    os << indent << "backgroundColorBottom = " << backgroundColorBottom << "\n";
+    os << indent << "boundingBoxZoomAllFactor = " << boundingBoxZoomAllFactor << "\n";
+    os << indent << "boundingBoxZoomAllOffset = " << boundingBoxZoomAllOffset << "\n";
+    os << indent << "circleTiling = " << circleTiling << "\n";
+    os << indent << "coordinateSystemSize = " << coordinateSystemSize << "\n";
+    os << indent << "cylinderTiling = " << cylinderTiling << "\n";
+    os << indent << "displayScaleFactor = " << displayScaleFactor << "\n";
+    os << indent << "graphicsUpdateInterval = " << graphicsUpdateInterval << "\n";
+    os << indent << "limitWindowToScreenSize = " << limitWindowToScreenSize << "\n";
+    os << indent << "minSceneSize = " << minSceneSize << "\n";
+    os << indent << "pointSize = " << pointSize << "\n";
+    os << indent << "reallyQuitTimeLimit = " << reallyQuitTimeLimit << "\n";
+    os << indent << "rendererPrecision = " << rendererPrecision << "\n";
+    os << indent << "rendererStartupTimeout = " << rendererStartupTimeout << "\n";
+    os << indent << "renderWindowString = " << renderWindowString << "\n";
+    os << indent << "showHelpOnStartup = " << showHelpOnStartup << "\n";
+    os << indent << "showSolutionInformation = " << showSolutionInformation << "\n";
+    os << indent << "showSolverInformation = " << showSolverInformation << "\n";
+    os << indent << "showSolverTime = " << showSolverTime << "\n";
+    os << indent << "sphereTiling = " << sphereTiling << "\n";
+    os << indent << "textAlwaysInFront = " << textAlwaysInFront << "\n";
+    os << indent << "textColor = " << textColor << "\n";
+    os << indent << "textHasBackground = " << textHasBackground << "\n";
+    os << indent << "textOffsetFactor = " << textOffsetFactor << "\n";
+    os << indent << "threadSafeGraphicsUpdate = " << threadSafeGraphicsUpdate << "\n";
+    os << indent << "useGradientBackground = " << useGradientBackground << "\n";
+    os << indent << "useMultiThreadedRendering = " << useMultiThreadedRendering << "\n";
+    os << indent << "zoomAllUseBoundingBox = " << zoomAllUseBoundingBox << "\n";
+    os << indent << "iconBar:\n";
+    (iconBar).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsGeneral& object)
@@ -292,7 +303,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -346,18 +357,23 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsContourAdvanced" << ":\n";
-    os << "  colorBarPrecision = " << colorBarPrecision << "\n";
-    os << "  colorBarTiling = " << colorBarTiling << "\n";
-    os << "  contourColor0 = " << contourColor0 << "\n";
-    os << "  contourColor1 = " << contourColor1 << "\n";
-    os << "  contourColor2 = " << contourColor2 << "\n";
-    os << "  contourColor3 = " << contourColor3 << "\n";
-    os << "  contourColor4 = " << contourColor4 << "\n";
-    os << "  contourColorMax = " << contourColorMax << "\n";
-    os << "  contourColorMin = " << contourColorMin << "\n";
-    os << "  minimumRelativeRange = " << minimumRelativeRange << "\n";
-    os << "  showColorBar = " << showColorBar << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "colorBarPrecision = " << colorBarPrecision << "\n";
+    os << indent << "colorBarTiling = " << colorBarTiling << "\n";
+    os << indent << "contourColor0 = " << contourColor0 << "\n";
+    os << indent << "contourColor1 = " << contourColor1 << "\n";
+    os << indent << "contourColor2 = " << contourColor2 << "\n";
+    os << indent << "contourColor3 = " << contourColor3 << "\n";
+    os << indent << "contourColor4 = " << contourColor4 << "\n";
+    os << indent << "contourColorMax = " << contourColorMax << "\n";
+    os << indent << "contourColorMin = " << contourColorMin << "\n";
+    os << indent << "minimumRelativeRange = " << minimumRelativeRange << "\n";
+    os << indent << "showColorBar = " << showColorBar << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsContourAdvanced& object)
@@ -375,7 +391,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -442,17 +458,23 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsContour" << ":\n";
-    os << "  advanced = " << advanced << "\n";
-    os << "  alphaTransparency = " << alphaTransparency << "\n";
-    os << "  automaticRange = " << automaticRange << "\n";
-    os << "  maxValue = " << maxValue << "\n";
-    os << "  minValue = " << minValue << "\n";
-    os << "  nodesColored = " << nodesColored << "\n";
-    os << "  outputVariable = " << GetOutputVariableTypeString(outputVariable) << "\n";
-    os << "  outputVariableComponent = " << outputVariableComponent << "\n";
-    os << "  reduceRange = " << reduceRange << "\n";
-    os << "  rigidBodiesColored = " << rigidBodiesColored << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "alphaTransparency = " << alphaTransparency << "\n";
+    os << indent << "automaticRange = " << automaticRange << "\n";
+    os << indent << "maxValue = " << maxValue << "\n";
+    os << indent << "minValue = " << minValue << "\n";
+    os << indent << "nodesColored = " << nodesColored << "\n";
+    os << indent << "outputVariable = " << GetOutputVariableTypeString(outputVariable) << "\n";
+    os << indent << "outputVariableComponent = " << outputVariableComponent << "\n";
+    os << indent << "reduceRange = " << reduceRange << "\n";
+    os << indent << "rigidBodiesColored = " << rigidBodiesColored << "\n";
+    os << indent << "advanced:\n";
+    (advanced).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsContour& object)
@@ -470,7 +492,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -525,16 +547,21 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsNodes" << ":\n";
-    os << "  basisSize = " << basisSize << "\n";
-    os << "  defaultColor = " << defaultColor << "\n";
-    os << "  defaultSize = " << defaultSize << "\n";
-    os << "  drawSimplified = " << drawSimplified << "\n";
-    os << "  show = " << show << "\n";
-    os << "  showBasis = " << showBasis << "\n";
-    os << "  showNodalSlopes = " << showNodalSlopes << "\n";
-    os << "  showNumbers = " << showNumbers << "\n";
-    os << "  tiling = " << tiling << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "basisSize = " << basisSize << "\n";
+    os << indent << "defaultColor = " << defaultColor << "\n";
+    os << indent << "defaultSize = " << defaultSize << "\n";
+    os << indent << "drawSimplified = " << drawSimplified << "\n";
+    os << indent << "show = " << show << "\n";
+    os << indent << "showBasis = " << showBasis << "\n";
+    os << indent << "showNodalSlopes = " << showNodalSlopes << "\n";
+    os << indent << "showNumbers = " << showNumbers << "\n";
+    os << indent << "tiling = " << tiling << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsNodes& object)
@@ -552,7 +579,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -604,17 +631,22 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsBeams" << ":\n";
-    os << "  axialTiling = " << axialTiling << "\n";
-    os << "  crossSectionFilled = " << crossSectionFilled << "\n";
-    os << "  crossSectionTiling = " << crossSectionTiling << "\n";
-    os << "  drawVertical = " << drawVertical << "\n";
-    os << "  drawVerticalColor = " << drawVerticalColor << "\n";
-    os << "  drawVerticalFactor = " << drawVerticalFactor << "\n";
-    os << "  drawVerticalLines = " << drawVerticalLines << "\n";
-    os << "  drawVerticalOffset = " << drawVerticalOffset << "\n";
-    os << "  drawVerticalValues = " << drawVerticalValues << "\n";
-    os << "  reducedAxialInterploation = " << reducedAxialInterploation << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "axialTiling = " << axialTiling << "\n";
+    os << indent << "crossSectionFilled = " << crossSectionFilled << "\n";
+    os << indent << "crossSectionTiling = " << crossSectionTiling << "\n";
+    os << indent << "drawVertical = " << drawVertical << "\n";
+    os << indent << "drawVerticalColor = " << drawVerticalColor << "\n";
+    os << indent << "drawVerticalFactor = " << drawVerticalFactor << "\n";
+    os << indent << "drawVerticalLines = " << drawVerticalLines << "\n";
+    os << indent << "drawVerticalOffset = " << drawVerticalOffset << "\n";
+    os << indent << "drawVerticalValues = " << drawVerticalValues << "\n";
+    os << indent << "reducedAxialInterploation = " << reducedAxialInterploation << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsBeams& object)
@@ -632,7 +664,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -682,16 +714,21 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsShells" << ":\n";
-    os << "  contourZeta = " << contourZeta << "\n";
-    os << "  drawNormal = " << drawNormal << "\n";
-    os << "  drawNormalColor = " << drawNormalColor << "\n";
-    os << "  drawNormalFactor = " << drawNormalFactor << "\n";
-    os << "  drawNormalLines = " << drawNormalLines << "\n";
-    os << "  drawSolid = " << drawSolid << "\n";
-    os << "  inPlaneTiling = " << inPlaneTiling << "\n";
-    os << "  reducedInterpolation = " << reducedInterpolation << "\n";
-    os << "  thicknessFactor = " << thicknessFactor << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "contourZeta = " << contourZeta << "\n";
+    os << indent << "drawNormal = " << drawNormal << "\n";
+    os << indent << "drawNormalColor = " << drawNormalColor << "\n";
+    os << indent << "drawNormalFactor = " << drawNormalFactor << "\n";
+    os << indent << "drawNormalLines = " << drawNormalLines << "\n";
+    os << indent << "drawSolid = " << drawSolid << "\n";
+    os << indent << "inPlaneTiling = " << inPlaneTiling << "\n";
+    os << indent << "reducedInterpolation = " << reducedInterpolation << "\n";
+    os << indent << "thicknessFactor = " << thicknessFactor << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsShells& object)
@@ -709,7 +746,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -749,11 +786,16 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsKinematicTree" << ":\n";
-    os << "  frameSize = " << frameSize << "\n";
-    os << "  showCOMframes = " << showCOMframes << "\n";
-    os << "  showFramesNumbers = " << showFramesNumbers << "\n";
-    os << "  showJointFrames = " << showJointFrames << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "frameSize = " << frameSize << "\n";
+    os << indent << "showCOMframes = " << showCOMframes << "\n";
+    os << indent << "showFramesNumbers = " << showFramesNumbers << "\n";
+    os << indent << "showJointFrames = " << showJointFrames << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsKinematicTree& object)
@@ -771,7 +813,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -819,15 +861,23 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsBodies" << ":\n";
-    os << "  beams = " << beams << "\n";
-    os << "  kinematicTree = " << kinematicTree << "\n";
-    os << "  shells = " << shells << "\n";
-    os << "  defaultColor = " << defaultColor << "\n";
-    os << "  defaultSize = " << defaultSize << "\n";
-    os << "  deformationScaleFactor = " << deformationScaleFactor << "\n";
-    os << "  show = " << show << "\n";
-    os << "  showNumbers = " << showNumbers << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "defaultColor = " << defaultColor << "\n";
+    os << indent << "defaultSize = " << defaultSize << "\n";
+    os << indent << "deformationScaleFactor = " << deformationScaleFactor << "\n";
+    os << indent << "show = " << show << "\n";
+    os << indent << "showNumbers = " << showNumbers << "\n";
+    os << indent << "beams:\n";
+    (beams).PrintMembers(os, indent + "  ");
+    os << indent << "kinematicTree:\n";
+    (kinematicTree).PrintMembers(os, indent + "  ");
+    os << indent << "shells:\n";
+    (shells).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsBodies& object)
@@ -845,7 +895,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -897,17 +947,22 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsJournalBearings" << ":\n";
-    os << "  alphaTransparency = " << alphaTransparency << "\n";
-    os << "  basisSize = " << basisSize << "\n";
-    os << "  gapMagnification = " << gapMagnification << "\n";
-    os << "  pressureScale = " << pressureScale << "\n";
-    os << "  pressureTiling = " << pressureTiling << "\n";
-    os << "  showBasisBearing = " << showBasisBearing << "\n";
-    os << "  showBasisJournal = " << showBasisJournal << "\n";
-    os << "  showFilm = " << showFilm << "\n";
-    os << "  showPressure = " << showPressure << "\n";
-    os << "  surfaceGap = " << surfaceGap << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "alphaTransparency = " << alphaTransparency << "\n";
+    os << indent << "basisSize = " << basisSize << "\n";
+    os << indent << "gapMagnification = " << gapMagnification << "\n";
+    os << indent << "pressureScale = " << pressureScale << "\n";
+    os << indent << "pressureTiling = " << pressureTiling << "\n";
+    os << indent << "showBasisBearing = " << showBasisBearing << "\n";
+    os << indent << "showBasisJournal = " << showBasisJournal << "\n";
+    os << indent << "showFilm = " << showFilm << "\n";
+    os << indent << "showPressure = " << showPressure << "\n";
+    os << indent << "surfaceGap = " << surfaceGap << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsJournalBearings& object)
@@ -925,7 +980,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -989,18 +1044,24 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsConnectors" << ":\n";
-    os << "  journalBearings = " << journalBearings << "\n";
-    os << "  curveTiling = " << curveTiling << "\n";
-    os << "  defaultColor = " << defaultColor << "\n";
-    os << "  defaultSize = " << defaultSize << "\n";
-    os << "  drawSimplified = " << drawSimplified << "\n";
-    os << "  jointAxesLength = " << jointAxesLength << "\n";
-    os << "  jointAxesRadius = " << jointAxesRadius << "\n";
-    os << "  show = " << show << "\n";
-    os << "  showJointAxes = " << showJointAxes << "\n";
-    os << "  showNumbers = " << showNumbers << "\n";
-    os << "  springNumberOfWindings = " << springNumberOfWindings << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "curveTiling = " << curveTiling << "\n";
+    os << indent << "defaultColor = " << defaultColor << "\n";
+    os << indent << "defaultSize = " << defaultSize << "\n";
+    os << indent << "drawSimplified = " << drawSimplified << "\n";
+    os << indent << "jointAxesLength = " << jointAxesLength << "\n";
+    os << indent << "jointAxesRadius = " << jointAxesRadius << "\n";
+    os << indent << "show = " << show << "\n";
+    os << indent << "showJointAxes = " << showJointAxes << "\n";
+    os << indent << "showNumbers = " << showNumbers << "\n";
+    os << indent << "springNumberOfWindings = " << springNumberOfWindings << "\n";
+    os << indent << "journalBearings:\n";
+    (journalBearings).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsConnectors& object)
@@ -1018,7 +1079,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1064,14 +1125,19 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsMarkers" << ":\n";
-    os << "  basisSize = " << basisSize << "\n";
-    os << "  defaultColor = " << defaultColor << "\n";
-    os << "  defaultSize = " << defaultSize << "\n";
-    os << "  drawSimplified = " << drawSimplified << "\n";
-    os << "  show = " << show << "\n";
-    os << "  showBasis = " << showBasis << "\n";
-    os << "  showNumbers = " << showNumbers << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "basisSize = " << basisSize << "\n";
+    os << indent << "defaultColor = " << defaultColor << "\n";
+    os << indent << "defaultSize = " << defaultSize << "\n";
+    os << indent << "drawSimplified = " << drawSimplified << "\n";
+    os << indent << "show = " << show << "\n";
+    os << indent << "showBasis = " << showBasis << "\n";
+    os << indent << "showNumbers = " << showNumbers << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsMarkers& object)
@@ -1089,7 +1155,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1139,16 +1205,21 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsLoads" << ":\n";
-    os << "  defaultColor = " << defaultColor << "\n";
-    os << "  defaultRadius = " << defaultRadius << "\n";
-    os << "  defaultSize = " << defaultSize << "\n";
-    os << "  drawSimplified = " << drawSimplified << "\n";
-    os << "  drawWithUserFunction = " << drawWithUserFunction << "\n";
-    os << "  fixedLoadSize = " << fixedLoadSize << "\n";
-    os << "  loadSizeFactor = " << loadSizeFactor << "\n";
-    os << "  show = " << show << "\n";
-    os << "  showNumbers = " << showNumbers << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "defaultColor = " << defaultColor << "\n";
+    os << indent << "defaultRadius = " << defaultRadius << "\n";
+    os << indent << "defaultSize = " << defaultSize << "\n";
+    os << indent << "drawSimplified = " << drawSimplified << "\n";
+    os << indent << "drawWithUserFunction = " << drawWithUserFunction << "\n";
+    os << indent << "fixedLoadSize = " << fixedLoadSize << "\n";
+    os << indent << "loadSizeFactor = " << loadSizeFactor << "\n";
+    os << indent << "show = " << show << "\n";
+    os << indent << "showNumbers = " << showNumbers << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsLoads& object)
@@ -1166,7 +1237,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1239,25 +1310,30 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsTraces" << ":\n";
-    os << "  lineWidth = " << lineWidth << "\n";
-    os << "  listOfPositionSensors = " << listOfPositionSensors << "\n";
-    os << "  listOfTriadSensors = " << listOfTriadSensors << "\n";
-    os << "  listOfVectorSensors = " << listOfVectorSensors << "\n";
-    os << "  positionsShowEvery = " << positionsShowEvery << "\n";
-    os << "  sensorsMbsNumber = " << sensorsMbsNumber << "\n";
-    os << "  showCurrent = " << showCurrent << "\n";
-    os << "  showFuture = " << showFuture << "\n";
-    os << "  showPast = " << showPast << "\n";
-    os << "  showPositionTrace = " << showPositionTrace << "\n";
-    os << "  showTriads = " << showTriads << "\n";
-    os << "  showVectors = " << showVectors << "\n";
-    os << "  timeSpan = " << timeSpan << "\n";
-    os << "  traceColors = " << traceColors << "\n";
-    os << "  triadSize = " << triadSize << "\n";
-    os << "  triadsShowEvery = " << triadsShowEvery << "\n";
-    os << "  vectorScaling = " << vectorScaling << "\n";
-    os << "  vectorsShowEvery = " << vectorsShowEvery << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "lineWidth = " << lineWidth << "\n";
+    os << indent << "listOfPositionSensors = " << listOfPositionSensors << "\n";
+    os << indent << "listOfTriadSensors = " << listOfTriadSensors << "\n";
+    os << indent << "listOfVectorSensors = " << listOfVectorSensors << "\n";
+    os << indent << "positionsShowEvery = " << positionsShowEvery << "\n";
+    os << indent << "sensorsMbsNumber = " << sensorsMbsNumber << "\n";
+    os << indent << "showCurrent = " << showCurrent << "\n";
+    os << indent << "showFuture = " << showFuture << "\n";
+    os << indent << "showPast = " << showPast << "\n";
+    os << indent << "showPositionTrace = " << showPositionTrace << "\n";
+    os << indent << "showTriads = " << showTriads << "\n";
+    os << indent << "showVectors = " << showVectors << "\n";
+    os << indent << "timeSpan = " << timeSpan << "\n";
+    os << indent << "traceColors = " << traceColors << "\n";
+    os << indent << "triadSize = " << triadSize << "\n";
+    os << indent << "triadsShowEvery = " << triadsShowEvery << "\n";
+    os << indent << "vectorScaling = " << vectorScaling << "\n";
+    os << indent << "vectorsShowEvery = " << vectorsShowEvery << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsTraces& object)
@@ -1275,7 +1351,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1317,12 +1393,17 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsScopes" << ":\n";
-    os << "  axesColor = " << axesColor << "\n";
-    os << "  backgroundColor = " << backgroundColor << "\n";
-    os << "  fontSizeFactor = " << fontSizeFactor << "\n";
-    os << "  frameColor = " << frameColor << "\n";
-    os << "  lineWidth = " << lineWidth << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "axesColor = " << axesColor << "\n";
+    os << indent << "backgroundColor = " << backgroundColor << "\n";
+    os << indent << "fontSizeFactor = " << fontSizeFactor << "\n";
+    os << indent << "frameColor = " << frameColor << "\n";
+    os << indent << "lineWidth = " << lineWidth << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsScopes& object)
@@ -1340,7 +1421,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1386,14 +1467,21 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsSensors" << ":\n";
-    os << "  scopes = " << scopes << "\n";
-    os << "  traces = " << traces << "\n";
-    os << "  defaultColor = " << defaultColor << "\n";
-    os << "  defaultSize = " << defaultSize << "\n";
-    os << "  drawSimplified = " << drawSimplified << "\n";
-    os << "  show = " << show << "\n";
-    os << "  showNumbers = " << showNumbers << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "defaultColor = " << defaultColor << "\n";
+    os << indent << "defaultSize = " << defaultSize << "\n";
+    os << indent << "drawSimplified = " << drawSimplified << "\n";
+    os << indent << "show = " << show << "\n";
+    os << indent << "showNumbers = " << showNumbers << "\n";
+    os << indent << "scopes:\n";
+    (scopes).PrintMembers(os, indent + "  ");
+    os << indent << "traces:\n";
+    (traces).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsSensors& object)
@@ -1411,7 +1499,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1473,22 +1561,27 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsContactShow" << ":\n";
-    os << "  boundingBoxes = " << boundingBoxes << "\n";
-    os << "  circles = " << circles << "\n";
-    os << "  cones = " << cones << "\n";
-    os << "  curves = " << curves << "\n";
-    os << "  cylinders = " << cylinders << "\n";
-    os << "  forces = " << forces << "\n";
-    os << "  forceValues = " << forceValues << "\n";
-    os << "  points = " << points << "\n";
-    os << "  searchTree = " << searchTree << "\n";
-    os << "  searchTreeCells = " << searchTreeCells << "\n";
-    os << "  spheres = " << spheres << "\n";
-    os << "  surfaceNormals = " << surfaceNormals << "\n";
-    os << "  surfaces = " << surfaces << "\n";
-    os << "  tori = " << tori << "\n";
-    os << "  triangles = " << triangles << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "boundingBoxes = " << boundingBoxes << "\n";
+    os << indent << "circles = " << circles << "\n";
+    os << indent << "cones = " << cones << "\n";
+    os << indent << "curves = " << curves << "\n";
+    os << indent << "cylinders = " << cylinders << "\n";
+    os << indent << "forces = " << forces << "\n";
+    os << indent << "forceValues = " << forceValues << "\n";
+    os << indent << "points = " << points << "\n";
+    os << indent << "searchTree = " << searchTree << "\n";
+    os << indent << "searchTreeCells = " << searchTreeCells << "\n";
+    os << indent << "spheres = " << spheres << "\n";
+    os << indent << "surfaceNormals = " << surfaceNormals << "\n";
+    os << indent << "surfaces = " << surfaces << "\n";
+    os << indent << "tori = " << tori << "\n";
+    os << indent << "triangles = " << triangles << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsContactShow& object)
@@ -1506,7 +1599,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1556,16 +1649,21 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsContactColor" << ":\n";
-    os << "  boundingBoxes = " << boundingBoxes << "\n";
-    os << "  cones = " << cones << "\n";
-    os << "  curves = " << curves << "\n";
-    os << "  cylinders = " << cylinders << "\n";
-    os << "  searchTree = " << searchTree << "\n";
-    os << "  spheres = " << spheres << "\n";
-    os << "  surfaces = " << surfaces << "\n";
-    os << "  tori = " << tori << "\n";
-    os << "  triangles = " << triangles << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "boundingBoxes = " << boundingBoxes << "\n";
+    os << indent << "cones = " << cones << "\n";
+    os << indent << "curves = " << curves << "\n";
+    os << indent << "cylinders = " << cylinders << "\n";
+    os << indent << "searchTree = " << searchTree << "\n";
+    os << indent << "spheres = " << spheres << "\n";
+    os << indent << "surfaces = " << surfaces << "\n";
+    os << indent << "tori = " << tori << "\n";
+    os << indent << "triangles = " << triangles << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsContactColor& object)
@@ -1583,7 +1681,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1718,16 +1816,23 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsContact" << ":\n";
-    os << "  color = " << color << "\n";
-    os << "  show = " << show << "\n";
-    os << "  forcesFactor = " << forcesFactor << "\n";
-    os << "  forcesRadius = " << forcesRadius << "\n";
-    os << "  pointsSize = " << pointsSize << "\n";
-    os << "  surfaceMinTiling = " << surfaceMinTiling << "\n";
-    os << "  surfaceNormalsLength = " << surfaceNormalsLength << "\n";
-    os << "  tilingCurves = " << tilingCurves << "\n";
-    os << "  tilingSpheres = " << tilingSpheres << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "forcesFactor = " << forcesFactor << "\n";
+    os << indent << "forcesRadius = " << forcesRadius << "\n";
+    os << indent << "pointsSize = " << pointsSize << "\n";
+    os << indent << "surfaceMinTiling = " << surfaceMinTiling << "\n";
+    os << indent << "surfaceNormalsLength = " << surfaceNormalsLength << "\n";
+    os << indent << "tilingCurves = " << tilingCurves << "\n";
+    os << indent << "tilingSpheres = " << tilingSpheres << "\n";
+    os << indent << "color:\n";
+    (color).PrintMembers(os, indent + "  ");
+    os << indent << "show:\n";
+    (show).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsContact& object)
@@ -1745,7 +1850,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1799,18 +1904,23 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsCamera" << ":\n";
-    os << "  cameraPosition = " << cameraPosition << "\n";
-    os << "  clippingPlaneDistance = " << clippingPlaneDistance << "\n";
-    os << "  clippingPlaneNormal = " << clippingPlaneNormal << "\n";
-    os << "  modelCentricView = " << modelCentricView << "\n";
-    os << "  nearFarPlaneOffset = " << nearFarPlaneOffset << "\n";
-    os << "  perspective = " << perspective << "\n";
-    os << "  trackMarker = " << trackMarker << "\n";
-    os << "  trackMarkerMbsNumber = " << trackMarkerMbsNumber << "\n";
-    os << "  trackMarkerOrientation = " << trackMarkerOrientation << "\n";
-    os << "  trackMarkerPosition = " << trackMarkerPosition << "\n";
-    os << "  useRaytracer = " << useRaytracer << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "cameraPosition = " << cameraPosition << "\n";
+    os << indent << "clippingPlaneDistance = " << clippingPlaneDistance << "\n";
+    os << indent << "clippingPlaneNormal = " << clippingPlaneNormal << "\n";
+    os << indent << "modelCentricView = " << modelCentricView << "\n";
+    os << indent << "nearFarPlaneOffset = " << nearFarPlaneOffset << "\n";
+    os << indent << "perspective = " << perspective << "\n";
+    os << indent << "trackMarker = " << trackMarker << "\n";
+    os << indent << "trackMarkerMbsNumber = " << trackMarkerMbsNumber << "\n";
+    os << indent << "trackMarkerOrientation = " << trackMarkerOrientation << "\n";
+    os << indent << "trackMarkerPosition = " << trackMarkerPosition << "\n";
+    os << indent << "useRaytracer = " << useRaytracer << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsCamera& object)
@@ -1828,7 +1938,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1880,17 +1990,22 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsScene" << ":\n";
-    os << "  drawCoordinateSystem = " << drawCoordinateSystem << "\n";
-    os << "  drawWorldBasis = " << drawWorldBasis << "\n";
-    os << "  facesTransparent = " << facesTransparent << "\n";
-    os << "  hideMbs = " << hideMbs << "\n";
-    os << "  showFaceEdges = " << showFaceEdges << "\n";
-    os << "  showFaces = " << showFaces << "\n";
-    os << "  showLines = " << showLines << "\n";
-    os << "  showMeshEdges = " << showMeshEdges << "\n";
-    os << "  showMeshFaces = " << showMeshFaces << "\n";
-    os << "  worldBasisSize = " << worldBasisSize << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "drawCoordinateSystem = " << drawCoordinateSystem << "\n";
+    os << indent << "drawWorldBasis = " << drawWorldBasis << "\n";
+    os << indent << "facesTransparent = " << facesTransparent << "\n";
+    os << indent << "hideMbs = " << hideMbs << "\n";
+    os << indent << "showFaceEdges = " << showFaceEdges << "\n";
+    os << indent << "showFaces = " << showFaces << "\n";
+    os << indent << "showLines = " << showLines << "\n";
+    os << indent << "showMeshEdges = " << showMeshEdges << "\n";
+    os << indent << "showMeshFaces = " << showMeshFaces << "\n";
+    os << indent << "worldBasisSize = " << worldBasisSize << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsScene& object)
@@ -1908,7 +2023,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1963,19 +2078,24 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsScope" << ":\n";
-    os << "  location = [[" << location[0][0] << ", " << location[0][1] << "], [" << location[1][0] << ", " << location[1][1] << "]]\n";
-    os << "  logX = " << logX << "\n";
-    os << "  logY = " << logY << "\n";
-    os << "  minMaxX = " << minMaxX << "\n";
-    os << "  minMaxY = " << minMaxY << "\n";
-    os << "  sensors = " << sensors << "\n";
-    os << "  showLegend = " << showLegend << "\n";
-    os << "  timeHistory = " << timeHistory << "\n";
-    os << "  useGrid = " << useGrid << "\n";
-    os << "  xLabel = " << xLabel << "\n";
-    os << "  xResolution = " << xResolution << "\n";
-    os << "  yLabel = " << yLabel << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "location = [[" << location[0][0] << ", " << location[0][1] << "], [" << location[1][0] << ", " << location[1][1] << "]]\n";
+    os << indent << "logX = " << logX << "\n";
+    os << indent << "logY = " << logY << "\n";
+    os << indent << "minMaxX = " << minMaxX << "\n";
+    os << indent << "minMaxY = " << minMaxY << "\n";
+    os << indent << "sensors = " << sensors << "\n";
+    os << indent << "showLegend = " << showLegend << "\n";
+    os << indent << "timeHistory = " << timeHistory << "\n";
+    os << indent << "useGrid = " << useGrid << "\n";
+    os << indent << "xLabel = " << xLabel << "\n";
+    os << indent << "xResolution = " << xResolution << "\n";
+    os << indent << "yLabel = " << yLabel << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsScope& object)
@@ -1993,7 +2113,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2061,24 +2181,32 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsWindow" << ":\n";
-    os << "  scope0 = " << scope0 << "\n";
-    os << "  scope1 = " << scope1 << "\n";
-    os << "  scope2 = " << scope2 << "\n";
-    os << "  alwaysOnTop = " << alwaysOnTop << "\n";
-    os << "  globalFontSize = " << globalFontSize << "\n";
-    os << "  lockModelView = " << lockModelView << "\n";
-    os << "  maximize = " << maximize << "\n";
-    os << "  renderWindowPosition = " << renderWindowPosition << "\n";
-    os << "  renderWindowSize = " << renderWindowSize << "\n";
-    os << "  showComputationInfo = " << showComputationInfo << "\n";
-    os << "  showIconBar = " << showIconBar << "\n";
-    os << "  showMouseCoordinates = " << showMouseCoordinates << "\n";
-    os << "  showRenderStateInfo = " << showRenderStateInfo << "\n";
-    os << "  showRuler = " << showRuler << "\n";
-    os << "  showScopes = " << showScopes << "\n";
-    os << "  showWindow = " << showWindow << "\n";
-    os << "  storeRenderWindowGeometry = " << storeRenderWindowGeometry << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "alwaysOnTop = " << alwaysOnTop << "\n";
+    os << indent << "globalFontSize = " << globalFontSize << "\n";
+    os << indent << "lockModelView = " << lockModelView << "\n";
+    os << indent << "maximize = " << maximize << "\n";
+    os << indent << "renderWindowPosition = " << renderWindowPosition << "\n";
+    os << indent << "renderWindowSize = " << renderWindowSize << "\n";
+    os << indent << "showComputationInfo = " << showComputationInfo << "\n";
+    os << indent << "showIconBar = " << showIconBar << "\n";
+    os << indent << "showMouseCoordinates = " << showMouseCoordinates << "\n";
+    os << indent << "showRenderStateInfo = " << showRenderStateInfo << "\n";
+    os << indent << "showRuler = " << showRuler << "\n";
+    os << indent << "showScopes = " << showScopes << "\n";
+    os << indent << "showWindow = " << showWindow << "\n";
+    os << indent << "storeRenderWindowGeometry = " << storeRenderWindowGeometry << "\n";
+    os << indent << "scope0:\n";
+    (scope0).PrintMembers(os, indent + "  ");
+    os << indent << "scope1:\n";
+    (scope1).PrintMembers(os, indent + "  ");
+    os << indent << "scope2:\n";
+    (scope2).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsWindow& object)
@@ -2096,7 +2224,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2134,10 +2262,18 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsView" << ":\n";
-    os << "  camera = " << camera << "\n";
-    os << "  scene = " << scene << "\n";
-    os << "  window = " << window << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "camera:\n";
+    (camera).PrintMembers(os, indent + "  ");
+    os << indent << "scene:\n";
+    (scene).PrintMembers(os, indent + "  ");
+    os << indent << "window:\n";
+    (window).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsView& object)
@@ -2155,7 +2291,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2240,7 +2376,12 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsWindowDeprecated" << ":\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsWindowDeprecated& object)
@@ -2258,7 +2399,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2313,16 +2454,21 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsDialogs" << ":\n";
-    os << "  alphaTransparency = " << alphaTransparency << "\n";
-    os << "  alwaysTopmost = " << alwaysTopmost << "\n";
-    os << "  columnWidthName = " << columnWidthName << "\n";
-    os << "  columnWidthType = " << columnWidthType << "\n";
-    os << "  columnWidthValue = " << columnWidthValue << "\n";
-    os << "  fontScaling = " << fontScaling << "\n";
-    os << "  multiThreadedDialogs = " << multiThreadedDialogs << "\n";
-    os << "  openTreeView = " << openTreeView << "\n";
-    os << "  storeDialogPositions = " << storeDialogPositions << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "alphaTransparency = " << alphaTransparency << "\n";
+    os << indent << "alwaysTopmost = " << alwaysTopmost << "\n";
+    os << indent << "columnWidthName = " << columnWidthName << "\n";
+    os << indent << "columnWidthType = " << columnWidthType << "\n";
+    os << indent << "columnWidthValue = " << columnWidthValue << "\n";
+    os << indent << "fontScaling = " << fontScaling << "\n";
+    os << indent << "multiThreadedDialogs = " << multiThreadedDialogs << "\n";
+    os << indent << "openTreeView = " << openTreeView << "\n";
+    os << indent << "storeDialogPositions = " << storeDialogPositions << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsDialogs& object)
@@ -2340,7 +2486,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2390,16 +2536,21 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsMaterial" << ":\n";
-    os << "  alpha = " << alpha << "\n";
-    os << "  baseColor = " << baseColor << "\n";
-    os << "  emission = " << emission << "\n";
-    os << "  ior = " << ior << "\n";
-    os << "  name = " << name << "\n";
-    os << "  reflectivity = " << reflectivity << "\n";
-    os << "  roughness = " << roughness << "\n";
-    os << "  shininess = " << shininess << "\n";
-    os << "  specular = " << specular << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "alpha = " << alpha << "\n";
+    os << indent << "baseColor = " << baseColor << "\n";
+    os << indent << "emission = " << emission << "\n";
+    os << indent << "ior = " << ior << "\n";
+    os << indent << "name = " << name << "\n";
+    os << indent << "reflectivity = " << reflectivity << "\n";
+    os << indent << "roughness = " << roughness << "\n";
+    os << indent << "shininess = " << shininess << "\n";
+    os << indent << "specular = " << specular << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsMaterial& object)
@@ -2417,7 +2568,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2469,17 +2620,22 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsRaytracerAdvanced" << ":\n";
-    os << "  adaptiveShadowSamples = " << adaptiveShadowSamples << "\n";
-    os << "  backFaceColor = " << backFaceColor << "\n";
-    os << "  backgroundColorReflections = " << backgroundColorReflections << "\n";
-    os << "  minimumShadowWeight = " << minimumShadowWeight << "\n";
-    os << "  searchTreeFactor = " << searchTreeFactor << "\n";
-    os << "  shadowScalingFactor = " << shadowScalingFactor << "\n";
-    os << "  shadowSmoothingSteps = " << shadowSmoothingSteps << "\n";
-    os << "  showText = " << showText << "\n";
-    os << "  tilesPerThread = " << tilesPerThread << "\n";
-    os << "  zBiasLines = " << zBiasLines << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "adaptiveShadowSamples = " << adaptiveShadowSamples << "\n";
+    os << indent << "backFaceColor = " << backFaceColor << "\n";
+    os << indent << "backgroundColorReflections = " << backgroundColorReflections << "\n";
+    os << indent << "minimumShadowWeight = " << minimumShadowWeight << "\n";
+    os << indent << "searchTreeFactor = " << searchTreeFactor << "\n";
+    os << indent << "shadowScalingFactor = " << shadowScalingFactor << "\n";
+    os << indent << "shadowSmoothingSteps = " << shadowSmoothingSteps << "\n";
+    os << indent << "showText = " << showText << "\n";
+    os << indent << "tilesPerThread = " << tilesPerThread << "\n";
+    os << indent << "zBiasLines = " << zBiasLines << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsRaytracerAdvanced& object)
@@ -2497,7 +2653,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2678,29 +2834,45 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsRaytracer" << ":\n";
-    os << "  advanced = " << advanced << "\n";
-    os << "  material0 = " << material0 << "\n";
-    os << "  material1 = " << material1 << "\n";
-    os << "  material2 = " << material2 << "\n";
-    os << "  material3 = " << material3 << "\n";
-    os << "  material4 = " << material4 << "\n";
-    os << "  material5 = " << material5 << "\n";
-    os << "  material6 = " << material6 << "\n";
-    os << "  material7 = " << material7 << "\n";
-    os << "  material8 = " << material8 << "\n";
-    os << "  material9 = " << material9 << "\n";
-    os << "  globalFogColor = " << globalFogColor << "\n";
-    os << "  globalFogDensity = " << globalFogDensity << "\n";
-    os << "  imageSizeFactor = " << imageSizeFactor << "\n";
-    os << "  keepWindowActive = " << keepWindowActive << "\n";
-    os << "  lightRadiusVariations = " << lightRadiusVariations << "\n";
-    os << "  maxReflectionDepth = " << maxReflectionDepth << "\n";
-    os << "  maxTransparencyDepth = " << maxTransparencyDepth << "\n";
-    os << "  multiSampling = " << multiSampling << "\n";
-    os << "  numberOfThreads = " << numberOfThreads << "\n";
-    os << "  reflectionSamples = " << reflectionSamples << "\n";
-    os << "  verbose = " << verbose << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "globalFogColor = " << globalFogColor << "\n";
+    os << indent << "globalFogDensity = " << globalFogDensity << "\n";
+    os << indent << "imageSizeFactor = " << imageSizeFactor << "\n";
+    os << indent << "keepWindowActive = " << keepWindowActive << "\n";
+    os << indent << "lightRadiusVariations = " << lightRadiusVariations << "\n";
+    os << indent << "maxReflectionDepth = " << maxReflectionDepth << "\n";
+    os << indent << "maxTransparencyDepth = " << maxTransparencyDepth << "\n";
+    os << indent << "multiSampling = " << multiSampling << "\n";
+    os << indent << "numberOfThreads = " << numberOfThreads << "\n";
+    os << indent << "reflectionSamples = " << reflectionSamples << "\n";
+    os << indent << "verbose = " << verbose << "\n";
+    os << indent << "advanced:\n";
+    (advanced).PrintMembers(os, indent + "  ");
+    os << indent << "material0:\n";
+    (material0).PrintMembers(os, indent + "  ");
+    os << indent << "material1:\n";
+    (material1).PrintMembers(os, indent + "  ");
+    os << indent << "material2:\n";
+    (material2).PrintMembers(os, indent + "  ");
+    os << indent << "material3:\n";
+    (material3).PrintMembers(os, indent + "  ");
+    os << indent << "material4:\n";
+    (material4).PrintMembers(os, indent + "  ");
+    os << indent << "material5:\n";
+    (material5).PrintMembers(os, indent + "  ");
+    os << indent << "material6:\n";
+    (material6).PrintMembers(os, indent + "  ");
+    os << indent << "material7:\n";
+    (material7).PrintMembers(os, indent + "  ");
+    os << indent << "material8:\n";
+    (material8).PrintMembers(os, indent + "  ");
+    os << indent << "material9:\n";
+    (material9).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsRaytracer& object)
@@ -2718,7 +2890,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2800,29 +2972,34 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsOpenGLAdvanced" << ":\n";
-    os << "  clippingPlaneColor = " << clippingPlaneColor << "\n";
-    os << "  curvedTriangleContourMinTiling = " << curvedTriangleContourMinTiling << "\n";
-    os << "  curvedTriangleMaxTiling = " << curvedTriangleMaxTiling << "\n";
-    os << "  curvedTriangleTilingAngle = " << curvedTriangleTilingAngle << "\n";
-    os << "  depthSorting = " << depthSorting << "\n";
-    os << "  enableLighting = " << enableLighting << "\n";
-    os << "  faceNormalsColor = " << faceNormalsColor << "\n";
-    os << "  initialCenterPoint = " << initialCenterPoint << "\n";
-    os << "  initialMaxSceneSize = " << initialMaxSceneSize << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "clippingPlaneColor = " << clippingPlaneColor << "\n";
+    os << indent << "curvedTriangleContourMinTiling = " << curvedTriangleContourMinTiling << "\n";
+    os << indent << "curvedTriangleMaxTiling = " << curvedTriangleMaxTiling << "\n";
+    os << indent << "curvedTriangleTilingAngle = " << curvedTriangleTilingAngle << "\n";
+    os << indent << "depthSorting = " << depthSorting << "\n";
+    os << indent << "enableLighting = " << enableLighting << "\n";
+    os << indent << "faceNormalsColor = " << faceNormalsColor << "\n";
+    os << indent << "initialCenterPoint = " << initialCenterPoint << "\n";
+    os << indent << "initialMaxSceneSize = " << initialMaxSceneSize << "\n";
 #ifndef __APPLE__
-    os << "  initialModelRotation = " << Matrix3DF(initialModelRotation) << "\n";
+    os << indent << "initialModelRotation = " << Matrix3DF(initialModelRotation) << "\n";
 #endif
-    os << "  initialZoom = " << initialZoom << "\n";
-    os << "  lightModelLocalViewer = " << lightModelLocalViewer << "\n";
-    os << "  lightModelTwoSide = " << lightModelTwoSide << "\n";
-    os << "  lineSmooth = " << lineSmooth << "\n";
-    os << "  polygonOffset = " << polygonOffset << "\n";
-    os << "  shadeModelSmooth = " << shadeModelSmooth << "\n";
-    os << "  shadowMapResolution = " << shadowMapResolution << "\n";
-    os << "  shadowPolygonOffset = " << shadowPolygonOffset << "\n";
-    os << "  showBoundingBox = " << showBoundingBox << "\n";
-    os << "  vertexNormalsColor = " << vertexNormalsColor << "\n";
-    os << "\n";
+    os << indent << "initialZoom = " << initialZoom << "\n";
+    os << indent << "lightModelLocalViewer = " << lightModelLocalViewer << "\n";
+    os << indent << "lightModelTwoSide = " << lightModelTwoSide << "\n";
+    os << indent << "lineSmooth = " << lineSmooth << "\n";
+    os << indent << "polygonOffset = " << polygonOffset << "\n";
+    os << indent << "shadeModelSmooth = " << shadeModelSmooth << "\n";
+    os << indent << "shadowMapResolution = " << shadowMapResolution << "\n";
+    os << indent << "shadowPolygonOffset = " << shadowPolygonOffset << "\n";
+    os << indent << "showBoundingBox = " << showBoundingBox << "\n";
+    os << indent << "vertexNormalsColor = " << vertexNormalsColor << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsOpenGLAdvanced& object)
@@ -2840,7 +3017,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -2892,17 +3069,22 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsLight" << ":\n";
-    os << "  constantAttenuation = " << constantAttenuation << "\n";
-    os << "  diffuse = " << diffuse << "\n";
-    os << "  enable = " << enable << "\n";
-    os << "  lightRadius = " << lightRadius << "\n";
-    os << "  linearAttenuation = " << linearAttenuation << "\n";
-    os << "  position = " << position << "\n";
-    os << "  quadraticAttenuation = " << quadraticAttenuation << "\n";
-    os << "  shadow = " << shadow << "\n";
-    os << "  specular = " << specular << "\n";
-    os << "  useCameraFrame = " << useCameraFrame << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "constantAttenuation = " << constantAttenuation << "\n";
+    os << indent << "diffuse = " << diffuse << "\n";
+    os << indent << "enable = " << enable << "\n";
+    os << indent << "lightRadius = " << lightRadius << "\n";
+    os << indent << "linearAttenuation = " << linearAttenuation << "\n";
+    os << indent << "position = " << position << "\n";
+    os << indent << "quadraticAttenuation = " << quadraticAttenuation << "\n";
+    os << indent << "shadow = " << shadow << "\n";
+    os << indent << "specular = " << specular << "\n";
+    os << indent << "useCameraFrame = " << useCameraFrame << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsLight& object)
@@ -2920,7 +3102,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3214,26 +3396,36 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsOpenGL" << ":\n";
-    os << "  advanced = " << advanced << "\n";
-    os << "  light0 = " << light0 << "\n";
-    os << "  light1 = " << light1 << "\n";
-    os << "  light2 = " << light2 << "\n";
-    os << "  light3 = " << light3 << "\n";
-    os << "  drawFaceNormals = " << drawFaceNormals << "\n";
-    os << "  drawNormalsLength = " << drawNormalsLength << "\n";
-    os << "  drawVertexNormals = " << drawVertexNormals << "\n";
-    os << "  dummy = " << dummy << "\n";
-    os << "  dummyBool = " << dummyBool << "\n";
-    os << "  faceEdgesColor = " << faceEdgesColor << "\n";
-    os << "  faceTransparencyGlobal = " << faceTransparencyGlobal << "\n";
-    os << "  lightModelAmbient = " << lightModelAmbient << "\n";
-    os << "  lineWidth = " << lineWidth << "\n";
-    os << "  materialShininess = " << materialShininess << "\n";
-    os << "  materialSpecular = " << materialSpecular << "\n";
-    os << "  multiSampling = " << multiSampling << "\n";
-    os << "  showTextures = " << showTextures << "\n";
-    os << "  zMaxSceneFactor = " << zMaxSceneFactor << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "drawFaceNormals = " << drawFaceNormals << "\n";
+    os << indent << "drawNormalsLength = " << drawNormalsLength << "\n";
+    os << indent << "drawVertexNormals = " << drawVertexNormals << "\n";
+    os << indent << "dummy = " << dummy << "\n";
+    os << indent << "dummyBool = " << dummyBool << "\n";
+    os << indent << "faceEdgesColor = " << faceEdgesColor << "\n";
+    os << indent << "faceTransparencyGlobal = " << faceTransparencyGlobal << "\n";
+    os << indent << "lightModelAmbient = " << lightModelAmbient << "\n";
+    os << indent << "lineWidth = " << lineWidth << "\n";
+    os << indent << "materialShininess = " << materialShininess << "\n";
+    os << indent << "materialSpecular = " << materialSpecular << "\n";
+    os << indent << "multiSampling = " << multiSampling << "\n";
+    os << indent << "showTextures = " << showTextures << "\n";
+    os << indent << "zMaxSceneFactor = " << zMaxSceneFactor << "\n";
+    os << indent << "advanced:\n";
+    (advanced).PrintMembers(os, indent + "  ");
+    os << indent << "light0:\n";
+    (light0).PrintMembers(os, indent + "  ");
+    os << indent << "light1:\n";
+    (light1).PrintMembers(os, indent + "  ");
+    os << indent << "light2:\n";
+    (light2).PrintMembers(os, indent + "  ");
+    os << indent << "light3:\n";
+    (light3).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsOpenGL& object)
@@ -3251,7 +3443,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3299,15 +3491,20 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsExportImages" << ":\n";
-    os << "  heightAlignment = " << heightAlignment << "\n";
-    os << "  imageSize = " << imageSize << "\n";
-    os << "  saveImageFileCounter = " << saveImageFileCounter << "\n";
-    os << "  saveImageFileName = " << saveImageFileName << "\n";
-    os << "  saveImageFormat = " << saveImageFormat << "\n";
-    os << "  saveImageSingleFile = " << saveImageSingleFile << "\n";
-    os << "  saveImageTimeOut = " << saveImageTimeOut << "\n";
-    os << "  widthAlignment = " << widthAlignment << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "heightAlignment = " << heightAlignment << "\n";
+    os << indent << "imageSize = " << imageSize << "\n";
+    os << indent << "saveImageFileCounter = " << saveImageFileCounter << "\n";
+    os << indent << "saveImageFileName = " << saveImageFileName << "\n";
+    os << indent << "saveImageFormat = " << saveImageFormat << "\n";
+    os << indent << "saveImageSingleFile = " << saveImageSingleFile << "\n";
+    os << indent << "saveImageTimeOut = " << saveImageTimeOut << "\n";
+    os << indent << "widthAlignment = " << widthAlignment << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsExportImages& object)
@@ -3325,7 +3522,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3377,17 +3574,22 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsControls" << ":\n";
-    os << "  backgroundColor = " << backgroundColor << "\n";
-    os << "  columnWidth = " << columnWidth << "\n";
-    os << "  fontSize = " << fontSize << "\n";
-    os << "  left = " << left << "\n";
-    os << "  offset = " << offset << "\n";
-    os << "  rowGap = " << rowGap << "\n";
-    os << "  rowHeight = " << rowHeight << "\n";
-    os << "  showInImages = " << showInImages << "\n";
-    os << "  textColor = " << textColor << "\n";
-    os << "  top = " << top << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "backgroundColor = " << backgroundColor << "\n";
+    os << indent << "columnWidth = " << columnWidth << "\n";
+    os << indent << "fontSize = " << fontSize << "\n";
+    os << indent << "left = " << left << "\n";
+    os << indent << "offset = " << offset << "\n";
+    os << indent << "rowGap = " << rowGap << "\n";
+    os << indent << "rowHeight = " << rowHeight << "\n";
+    os << indent << "showInImages = " << showInImages << "\n";
+    os << indent << "textColor = " << textColor << "\n";
+    os << indent << "top = " << top << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsControls& object)
@@ -3405,7 +3607,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3467,22 +3669,27 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsInteractiveAdvanced" << ":\n";
-    os << "  highlightColor = " << highlightColor << "\n";
-    os << "  highlightOtherColor = " << highlightOtherColor << "\n";
-    os << "  joystickScaleRotation = " << joystickScaleRotation << "\n";
-    os << "  joystickScaleTranslation = " << joystickScaleTranslation << "\n";
-    os << "  keypressRotationStep = " << keypressRotationStep << "\n";
-    os << "  keypressTranslationStep = " << keypressTranslationStep << "\n";
-    os << "  mouseMoveRotationFactor = " << mouseMoveRotationFactor << "\n";
-    os << "  pauseWithSpacebar = " << pauseWithSpacebar << "\n";
-    os << "  selectionDoubleClick = " << selectionDoubleClick << "\n";
-    os << "  selectionHighlights = " << selectionHighlights << "\n";
-    os << "  selectionLeftMouse = " << selectionLeftMouse << "\n";
-    os << "  selectionLeftMouseItemTypes = " << selectionLeftMouseItemTypes << "\n";
-    os << "  selectionRightMouse = " << selectionRightMouse << "\n";
-    os << "  selectionRightMouseGraphicsData = " << selectionRightMouseGraphicsData << "\n";
-    os << "  zoomStepFactor = " << zoomStepFactor << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "highlightColor = " << highlightColor << "\n";
+    os << indent << "highlightOtherColor = " << highlightOtherColor << "\n";
+    os << indent << "joystickScaleRotation = " << joystickScaleRotation << "\n";
+    os << indent << "joystickScaleTranslation = " << joystickScaleTranslation << "\n";
+    os << indent << "keypressRotationStep = " << keypressRotationStep << "\n";
+    os << indent << "keypressTranslationStep = " << keypressTranslationStep << "\n";
+    os << indent << "mouseMoveRotationFactor = " << mouseMoveRotationFactor << "\n";
+    os << indent << "pauseWithSpacebar = " << pauseWithSpacebar << "\n";
+    os << indent << "selectionDoubleClick = " << selectionDoubleClick << "\n";
+    os << indent << "selectionHighlights = " << selectionHighlights << "\n";
+    os << indent << "selectionLeftMouse = " << selectionLeftMouse << "\n";
+    os << indent << "selectionLeftMouseItemTypes = " << selectionLeftMouseItemTypes << "\n";
+    os << indent << "selectionRightMouse = " << selectionRightMouse << "\n";
+    os << indent << "selectionRightMouseGraphicsData = " << selectionRightMouseGraphicsData << "\n";
+    os << indent << "zoomStepFactor = " << zoomStepFactor << "\n";
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsInteractiveAdvanced& object)
@@ -3500,7 +3707,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3654,17 +3861,24 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VSettingsInteractive" << ":\n";
-    os << "  advanced = " << advanced << "\n";
-    os << "  controls = " << controls << "\n";
-    os << "  autoRotateModelView = " << autoRotateModelView << "\n";
-    os << "  autoRotationVelocity = " << autoRotationVelocity << "\n";
-    os << "  highlightItemIndex = " << highlightItemIndex << "\n";
-    os << "  highlightItemType = " << highlightItemType << "\n";
-    os << "  highlightMbsNumber = " << highlightMbsNumber << "\n";
-    os << "  ignoreKeys = " << ignoreKeys << "\n";
-    os << "  logMouseCoordinates = " << logMouseCoordinates << "\n";
-    os << "  useJoystickInput = " << useJoystickInput << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "autoRotateModelView = " << autoRotateModelView << "\n";
+    os << indent << "autoRotationVelocity = " << autoRotationVelocity << "\n";
+    os << indent << "highlightItemIndex = " << highlightItemIndex << "\n";
+    os << indent << "highlightItemType = " << highlightItemType << "\n";
+    os << indent << "highlightMbsNumber = " << highlightMbsNumber << "\n";
+    os << indent << "ignoreKeys = " << ignoreKeys << "\n";
+    os << indent << "logMouseCoordinates = " << logMouseCoordinates << "\n";
+    os << indent << "useJoystickInput = " << useJoystickInput << "\n";
+    os << indent << "advanced:\n";
+    (advanced).PrintMembers(os, indent + "  ");
+    os << indent << "controls:\n";
+    (controls).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VSettingsInteractive& object)
@@ -3682,7 +3896,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-16 (last modfied)
+* @date         AUTO: 2026-12-17 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -3800,25 +4014,48 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "VisualizationSettings" << ":\n";
-    os << "  bodies = " << bodies << "\n";
-    os << "  connectors = " << connectors << "\n";
-    os << "  contact = " << contact << "\n";
-    os << "  contour = " << contour << "\n";
-    os << "  dialogs = " << dialogs << "\n";
-    os << "  exportImages = " << exportImages << "\n";
-    os << "  general = " << general << "\n";
-    os << "  interactive = " << interactive << "\n";
-    os << "  loads = " << loads << "\n";
-    os << "  markers = " << markers << "\n";
-    os << "  nodes = " << nodes << "\n";
-    os << "  openGL = " << openGL << "\n";
-    os << "  raytracer = " << raytracer << "\n";
-    os << "  sensors = " << sensors << "\n";
-    os << "  view0 = " << view0 << "\n";
-    os << "  view1 = " << view1 << "\n";
-    os << "  view2 = " << view2 << "\n";
-    os << "  view3 = " << view3 << "\n";
-    os << "\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "bodies:\n";
+    (bodies).PrintMembers(os, indent + "  ");
+    os << indent << "connectors:\n";
+    (connectors).PrintMembers(os, indent + "  ");
+    os << indent << "contact:\n";
+    (contact).PrintMembers(os, indent + "  ");
+    os << indent << "contour:\n";
+    (contour).PrintMembers(os, indent + "  ");
+    os << indent << "dialogs:\n";
+    (dialogs).PrintMembers(os, indent + "  ");
+    os << indent << "exportImages:\n";
+    (exportImages).PrintMembers(os, indent + "  ");
+    os << indent << "general:\n";
+    (general).PrintMembers(os, indent + "  ");
+    os << indent << "interactive:\n";
+    (interactive).PrintMembers(os, indent + "  ");
+    os << indent << "loads:\n";
+    (loads).PrintMembers(os, indent + "  ");
+    os << indent << "markers:\n";
+    (markers).PrintMembers(os, indent + "  ");
+    os << indent << "nodes:\n";
+    (nodes).PrintMembers(os, indent + "  ");
+    os << indent << "openGL:\n";
+    (openGL).PrintMembers(os, indent + "  ");
+    os << indent << "raytracer:\n";
+    (raytracer).PrintMembers(os, indent + "  ");
+    os << indent << "sensors:\n";
+    (sensors).PrintMembers(os, indent + "  ");
+    os << indent << "view0:\n";
+    (view0).PrintMembers(os, indent + "  ");
+    os << indent << "view1:\n";
+    (view1).PrintMembers(os, indent + "  ");
+    os << indent << "view2:\n";
+    (view2).PrintMembers(os, indent + "  ");
+    os << indent << "view3:\n";
+    (view3).PrintMembers(os, indent + "  ");
   }
 
   friend std::ostream& operator<<(std::ostream& os, const VisualizationSettings& object)

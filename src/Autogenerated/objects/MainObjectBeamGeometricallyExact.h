@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:58 (last modified)
+* @date         2026-12-17  10:32:54 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -116,6 +116,7 @@ public: // AUTO:
     {
         if (EPyUtils::DictItemExists(d, "nodeNumbers")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["nodeNumbers"], cObjectBeamGeometricallyExact->GetParameters().nodeNumbers); }
         if (EPyUtils::DictItemExists(d, "length") && (!EPyUtils::DictItemExists(d, "physicsLength") || d["physicsLength"].is_none())) { EPyUtils::RequireGiven(d["length"], 0., "ObjectBeamGeometricallyExact.length"); EPyUtils::FromPython(d["length"], cObjectBeamGeometricallyExact->GetParameters().length, EPyUtils::RangeCheck::positive, "ObjectBeamGeometricallyExact.length"); } else { if (!EPyUtils::DictItemExists(d, "physicsLength") || d["physicsLength"].is_none()) EPyUtils::RequireGiven(py::cast(cObjectBeamGeometricallyExact->GetParameters().length), 0., "ObjectBeamGeometricallyExact.length"); }
+        if (EPyUtils::DictItemExists(d, "lumpedMass")) { EPyUtils::FromPython(d["lumpedMass"], cObjectBeamGeometricallyExact->GetParameters().lumpedMass, "ObjectBeamGeometricallyExact.lumpedMass"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "sectionData")) { SetInternalBeamSection(d["sectionData"]); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectBeamGeometricallyExact->GetShow(), "ObjectBeamGeometricallyExact.Vshow"); }
@@ -132,6 +133,7 @@ public: // AUTO:
         d["objectType"] = (std::string)GetTypeName();
         d["nodeNumbers"] = EPyUtils::ItemIndexToPython<NodeIndex>((ArrayIndex)cObjectBeamGeometricallyExact->GetParameters().nodeNumbers);
         d["length"] = (Real)cObjectBeamGeometricallyExact->GetParameters().length;
+        d["lumpedMass"] = (bool)cObjectBeamGeometricallyExact->GetParameters().lumpedMass;
         d["name"] = (std::string)name;
         d["sectionData"] = GetInternalBeamSection();
         d["Vshow"] = (bool)visualizationObjectBeamGeometricallyExact->GetShow();
@@ -143,11 +145,12 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vcolor", 6}, {"VsectionGeometry", 5}, {"Vshow", 4}, {"length", 2}, {"name", 0}, {"nodeNumbers", 1},
+            {"Vcolor", 7}, {"VsectionGeometry", 6}, {"Vshow", 5}, {"length", 2}, {"lumpedMass", 4}, {"name", 0},
+            {"nodeNumbers", 1},
             {"physicsLength", 2, "ObjectBeamGeometricallyExact: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"},
             {"sectionData", 3},
         };
-        static const ParameterIDTable table = {37, "ObjectBeamGeometricallyExact", 7, 4, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {37, "ObjectBeamGeometricallyExact", 8, 5, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -160,9 +163,10 @@ public: // AUTO:
         case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>((ArrayIndex)cObjectBeamGeometricallyExact->GetParameters().nodeNumbers)); //nodeNumbers
         case 2: return py::cast((Real)cObjectBeamGeometricallyExact->GetParameters().length); //length
         case 3: return py::cast(GetInternalBeamSection()); //sectionData
-        case 4: return py::cast((bool)visualizationObjectBeamGeometricallyExact->GetShow()); //Vshow
-        case 5: return py::cast((BeamSectionGeometry)visualizationObjectBeamGeometricallyExact->GetSectionGeometry()); //VsectionGeometry
-        case 6: return py::cast(EPyUtils::ToPythonMember(visualizationObjectBeamGeometricallyExact->GetColor())); //Vcolor
+        case 4: return py::cast((bool)cObjectBeamGeometricallyExact->GetParameters().lumpedMass); //lumpedMass
+        case 5: return py::cast((bool)visualizationObjectBeamGeometricallyExact->GetShow()); //Vshow
+        case 6: return py::cast((BeamSectionGeometry)visualizationObjectBeamGeometricallyExact->GetSectionGeometry()); //VsectionGeometry
+        case 7: return py::cast(EPyUtils::ToPythonMember(visualizationObjectBeamGeometricallyExact->GetColor())); //Vcolor
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -177,9 +181,10 @@ public: // AUTO:
         case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectBeamGeometricallyExact->GetParameters().nodeNumbers); break; //nodeNumbers
         case 2: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact->GetParameters().length, EPyUtils::RangeCheck::positive, "ObjectBeamGeometricallyExact.length"); break; //length
         case 3: SetInternalBeamSection(value); break; //sectionData
-        case 4: EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact->GetShow(), "ObjectBeamGeometricallyExact.Vshow"); break; //Vshow
-        case 5: visualizationObjectBeamGeometricallyExact->GetSectionGeometry() = py::cast<BeamSectionGeometry>(value); break; //VsectionGeometry
-        case 6: EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact->GetColor(), "ObjectBeamGeometricallyExact.Vcolor"); break; //Vcolor
+        case 4: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact->GetParameters().lumpedMass, "ObjectBeamGeometricallyExact.lumpedMass"); break; //lumpedMass
+        case 5: EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact->GetShow(), "ObjectBeamGeometricallyExact.Vshow"); break; //Vshow
+        case 6: visualizationObjectBeamGeometricallyExact->GetSectionGeometry() = py::cast<BeamSectionGeometry>(value); break; //VsectionGeometry
+        case 7: EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact->GetColor(), "ObjectBeamGeometricallyExact.Vcolor"); break; //Vcolor
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

@@ -30,14 +30,16 @@ the modern renderer draws with the software rasterizer of Direct3D 11 (WARP), wh
 `visualizationSettings.openGL` apply to both; the modern renderer draws shadows from shadow maps
 (`openGL.advanced.shadowMapResolution`), soft with the light's `lightRadius`, always sorts the transparent faces,
 draws the materials, the fog and the back-face color of the raytracer, cuts the clipping plane exactly and exports
-images of any size (`exportImages.imageSize`). The renderer is set up in a minimalistic way, just to ensure that you can check that the
-modeling is correct.
+images of any size (`exportImages.imageSize`). The renderer serves to check a model and to present its motion: the
+modern renderer keeps the meshes of the bodies on the graphics card, so that scenes of more than ten million triangles
+are drawn interactively, given enough graphics memory.
 
  **Note**:
 
 - For closing the render window, press key 'Q' or Escape or just close the window.
 - There is no way to contruct models inside the renderer (no 'GUI').
-- Try to avoid huge number of triangles in STL files or by creating large number of complex objects, such as spheres or cylinders.
+- Fewer triangles still draw faster: coarser STL meshes, fewer segments of spheres and cylinders (`general.sphereTiling`,
+  `general.cylinderTiling`), in particular with the OpenGL 1.x renderer.
 - After `visualizationSettings.general.reallyQuitTimeLimit` seconds a 'do you really want to quit' dialog opens for safety on pressing 'Q' or Escape while a simulation runs; pressing the key a second time within 2 seconds quits without it, also without tkinter. To close the window with its close button while a simulation runs, you need to click a second time after `reallyQuitTimeLimit` seconds (usually 900 seconds).
 
  Here are the **main features of the renderer**, using keyboard and mouse, for details see {ref}`sec-graphicsvisualization`:

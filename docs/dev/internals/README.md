@@ -59,6 +59,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/contactPrimitives
 /docs/dev/internals/robotics
 /docs/dev/internals/robotPlanning
+/docs/dev/internals/ros2
 /docs/dev/internals/linearAlgebra
 /docs/dev/internals/sparseSolvers
 /docs/dev/internals/parallelRegions

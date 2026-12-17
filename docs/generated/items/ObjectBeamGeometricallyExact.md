@@ -27,6 +27,7 @@ The parameters of the item; in a dictionary, its type is 'BeamGeometricallyExact
 | **nodeNumbers** | NodeIndex2 | 2 | [invalid (-1), invalid (-1)] | two node numbers for beam element |
 | **length** | PReal |  | 0. | (symbol: $L$) [SI:m] reference length of beam; such that the total volume (e.g. for volume load) gives $\rho A L$; must be positive; **must be given**: the default is only a placeholder |
 | **sectionData** | BeamSection |  | BeamSection() | the mass, inertia, stiffness and damping of the beam section, a [BeamSection](#sec-beamsection) |
+| **lumpedMass** | Bool |  | False | True: the lumped mass of the nodes and their quadratic velocity vector, for comparisons; False: the mass matrix of the interpolated velocity field, which represents a rigid motion exactly |
 | **visualization** | VObjectBeamGeometricallyExact |  |  | parameters for visualization of item |
 
 
@@ -129,8 +130,8 @@ $S_0 = (L/2 - x)/L$ and $S_1 = (L/2 + x)/L$. The mass matrix is the one of this 
 $\rho A L [1/3,\ 1/6;\ 1/6,\ 1/3]$ for the positions, and for the rotations
 $\Gm_i\tp \int S_i S_j\, \Rot(x) \Jm \Rot(x)\tp dx\ \Gm_j$ with the cross section inertia $\Jm$ per unit length,
 integrated with two Gauss points; the quadratic velocity vector is formed the same way. A rigid motion is
-therefore represented exactly by any number of elements. `exu.special.beams.geometricallyExactLumpedMass = True`
-switches to the lumped mass of the nodes, for comparison.
+therefore represented exactly by any number of elements. `lumpedMass = True` switches to the lumped mass of the
+nodes, for comparison.
 
 ### Marker interfaces
 `MarkerBodyPosition`, `MarkerBodyRigid` and `MarkerBodyMass` attach at a local position; their Jacobians

@@ -22,7 +22,8 @@
 #           The references are images of the maintainer's graphics driver; another driver may draw
 #           edges and lines a pixel apart, which the metric tolerates up to a fraction of the pixels
 #           (graphicsRegression.pixelFractionTolerance) - the settings of the variants change more. The references of the
-#           modern renderer are of Direct3D 11; another backend gets graphicsRegression.ModernReferenceTolerance().
+#           modern renderer are of Direct3D 11, those of the OpenGL renderer of Windows; elsewhere
+#           graphicsRegression.ReferenceTolerance() tolerates more.
 #           New references: EXUDYN_RECORD_GRAPHICS_REFERENCES=1. The modern renderer is tested in a build
 #           with it (exudyn.special.renderer.hasModernRenderer); the OpenGL renderer always.
 #           EXUDYN_TEST_SOFTWARE_DEVICE=1 draws the modern renderer with the software rasterizer of the platform
@@ -213,7 +214,7 @@ def testRendererImages(tmp_path, renderer):
     assert graphicsRegression.ImageDifferences('modified', images['default'], images['modified']) != [], \
         'the modified brick does not change the image'
     #the references of the modern renderer are of Direct3D 11; another backend rasterizes edges a pixel apart
-    tolerance = graphicsRegression.ModernReferenceTolerance() if renderer == 'modern' else None
+    tolerance = graphicsRegression.ReferenceTolerance(renderer)
     differences = []
     for name in referenceImages:
         differences += graphicsRegression.CheckImageAgainstReference(renderer + '_' + name, images[name], tolerance)

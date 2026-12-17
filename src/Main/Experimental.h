@@ -53,7 +53,6 @@ public:
     {
         os << "  eigenFullPivotLUsolverDebugLevel = " << eigenFullPivotLUsolverDebugLevel << "\n";
         os << "  markerSuperElementRigidTexpSO3 = " << markerSuperElementRigidTexpSO3 << "\n";
-        os << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PyExperimental& item)
@@ -82,10 +81,11 @@ public:
         workersIdleSpinTime = 1e-3;
     }
 
-    virtual void Print(std::ostream& os) const
+    //! the members, each line starting with indent
+    virtual void Print(std::ostream& os, const STDstring& indent = "  ") const
     {
-        os << "  pinThreadsToCores = " << pinThreadsToCores << "\n";
-        os << "  workersIdleSpinTime = " << workersIdleSpinTime << "\n";
+        os << indent << "pinThreadsToCores = " << pinThreadsToCores << "\n";
+        os << indent << "workersIdleSpinTime = " << workersIdleSpinTime << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialSolverMultithreading& item)
@@ -121,14 +121,15 @@ public:
         levelSubstitutionMinimumWork = 2000.;
     }
 
-    virtual void Print(std::ostream& os) const
+    //! the members, each line starting with indent
+    virtual void Print(std::ostream& os, const STDstring& indent = "  ") const
     {
-        os << "  parallelSubstitution = " << parallelSubstitution << "\n";
-        os << "  parallelSubstitutionPivotThreshold = " << parallelSubstitutionPivotThreshold << "\n";
-        os << "  parallelSubstitutionTreeDepth = " << parallelSubstitutionTreeDepth << "\n";
-        os << "  solveByRows = " << solveByRows << "\n";
-        os << "  levelSubstitution = " << levelSubstitution << "\n";
-        os << "  levelSubstitutionMinimumWork = " << levelSubstitutionMinimumWork << "\n";
+        os << indent << "parallelSubstitution = " << parallelSubstitution << "\n";
+        os << indent << "parallelSubstitutionPivotThreshold = " << parallelSubstitutionPivotThreshold << "\n";
+        os << indent << "parallelSubstitutionTreeDepth = " << parallelSubstitutionTreeDepth << "\n";
+        os << indent << "solveByRows = " << solveByRows << "\n";
+        os << indent << "levelSubstitution = " << levelSubstitution << "\n";
+        os << indent << "levelSubstitutionMinimumWork = " << levelSubstitutionMinimumWork << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialSolverEigenSparse& item)
@@ -168,14 +169,13 @@ public:
     //! to get representation:
     virtual void Print(std::ostream& os) const
     {
-        os << "\n";
         os << "  timeout = " << timeout << "\n";
         os << "  throwErrorWithCtrlC = " << throwErrorWithCtrlC << "\n";
         os << "  multiThreadingLoadBalancing = " << multiThreadingLoadBalancing << "\n";
-        os << "  multithreading:\n" << multithreading;
-        os << "  eigenSparse:\n" << eigenSparse;
-
-        os << "\n";
+        os << "  multithreading:\n";
+        multithreading.Print(os, "    ");
+        os << "  eigenSparse:\n";
+        eigenSparse.Print(os, "    ");
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialSolver& item)
@@ -217,7 +217,6 @@ public:
         os << "  parameterRangeChecks = " << parameterRangeChecks << "\n";
         os << "  writeErrorsToLogFile = " << writeErrorsToLogFile << "\n";
         os << "  stopRendererFlag = " << globalPyRuntimeErrorFlag << "\n";
-        os << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialExceptions& item)
@@ -276,7 +275,6 @@ public:
         os << "  suppressPlots = " << suppressPlots << "\n";
         os << "  suppressDialogs = " << suppressDialogs << "\n";
         os << "  hiddenRenderWindow = " << hiddenRenderWindow << "\n";
-        os << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialUserInterface& item)
@@ -319,37 +317,6 @@ public:
     }
 };
 
-//!switches of the beam elements that tests and comparisons use; a model keeps the defaults
-class PySpecialBeams
-{
-public:
-    bool geometricallyExactLumpedMass;  //!< ObjectBeamGeometricallyExact: the lumped mass per node instead of the element-consistent one (#1273, #2761)
-
-    PySpecialBeams()
-    {
-        Initialize();
-    }
-
-    void Initialize()
-    {
-        geometricallyExactLumpedMass = false;
-    }
-
-    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    virtual void Print(std::ostream& os) const
-    {
-        os << "  geometricallyExactLumpedMass = " << geometricallyExactLumpedMass << "\n";
-        os << "\n";
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const PySpecialBeams& item)
-    {
-        item.Print(os);
-        return os;
-    }
-
-};
-
 //!how a deprecated name is reported (#2804, #2806): every deprecation of Exudyn - settings, item parameters,
 //!functions - goes through PyDeprecated(source, name, message), which reads these flags
 class PySpecialDeprecations
@@ -388,7 +355,6 @@ public:
         os << "  userFunctionListArguments = " << userFunctionListArguments << "\n";
         os << "  symbolicStarProduct = " << symbolicStarProduct << "\n";
         os << "  names warned about = " << warned.size() << "\n";
-        os << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialDeprecations& item)
@@ -438,7 +404,6 @@ public:
     PySpecialExceptions exceptions;
     PySpecialUserInterface userInterface;
     PySpecialRenderer renderer;
-    PySpecialBeams beams;
     PySpecialDeprecations deprecations;
     PySpecialUserTypes userTypes;
 
@@ -453,7 +418,6 @@ public:
         exceptions.Initialize();
         userInterface.Initialize();
         renderer.Initialize();
-        beams.Initialize();
         deprecations.Initialize();
         userTypes.Initialize();
     }
@@ -478,11 +442,8 @@ public:
         os << "exceptions:\n" << exceptions;
         os << "userInterface:\n" << userInterface;
         os << "renderer:\n" << renderer;
-        os << "beams:\n" << beams;
         os << "deprecations:\n" << deprecations;
         os << "userTypes:\n" << userTypes;
-        //os << "  InfoStat() = " << InfoStat(false) << "\n";
-        os << "\n";
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecial& item)

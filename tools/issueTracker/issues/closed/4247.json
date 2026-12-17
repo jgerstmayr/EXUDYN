@@ -1,0 +1,15 @@
+{
+  "number": 4247,
+  "title": "The manual on the renderer: not minimalistic any more, and many triangles are drawn",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The section on the renderer and 3D graphics says the renderer is set up minimalistically, only to check the model, and warns against many triangles in STL files or complex objects; the modern renderer draws more than 10 million triangles with enough graphics memory. Maintainer 2026-12-17.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 10:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The manual says what the renderer is for and that it draws large scenes; fewer triangles still draw faster.",
+  "resolvedInVersion": "1.14.475"
+}

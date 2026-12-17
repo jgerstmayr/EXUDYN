@@ -7,7 +7,7 @@ diagram. What a user does, with the measurements, is in the manual, {ref}`sec-th
 the object are on its item page, {ref}`sec-objectffrfreducedorder-geometricstiffening` and the section after it. The
 element formulas the tangents come from are `MeshEvaluator` of [solidElements.md](solidElements.md), the package
 around it is [femPackage.md](femPackage.md); what is still open is in section 5 of the design note
-[FEMredesign.md](../design/FEMredesign.md).
+`docs/dev/design/FEMredesign.md`.
 
 ## 1. The files
 

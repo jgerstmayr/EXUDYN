@@ -140,12 +140,6 @@ The class **exudyn** has the following **functions and structures**:
 - **`special.exceptions.stopRendererFlag`**: True after an error ended a run - an exception that ended a solver, an error in a user function or an Exudyn error that ended the script - which closes the render window; an error raised by a function the script calls and caught by the script leaves it False; set False by SC.renderer.Start(); for tests, which may also reset it
 - **`special.exceptions.parameterRangeChecks`**: if True (=default), writing an item or settings parameter outside its range (e.g. a negative mass or a non-positive number of steps) raises an error, on every write path (item classes, dictionaries, SetObjectParameter, ...); set False to accept any value, e.g. if a range limit turns out to be wrong
 
-(sec-exudyn-special-beams)=
-### exudyn.special.beams
-
-- **`special.beams`**: switches of the beam elements, for tests and comparisons; a model keeps the defaults; for available features, see the C++ code class PySpecialBeams
-- **`special.beams.geometricallyExactLumpedMass`**: if True, ObjectBeamGeometricallyExact uses the lumped mass matrix of its nodes and their quadratic velocity vector instead of the element-consistent ones (default False); for comparisons and tests
-
 (sec-exudyn-special-userinterface)=
 ### exudyn.special.userInterface
 

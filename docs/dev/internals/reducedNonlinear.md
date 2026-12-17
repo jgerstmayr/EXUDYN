@@ -8,7 +8,7 @@ measurements, is in the manual, {ref}`sec-theory-cms-enrichedbasis` and {ref}`se
 equations of the item are on its page, {ref}`sec-item-objectreducedsolidforces`. The element formulas come from
 `MeshEvaluator` of [solidElements.md](solidElements.md), the package around it is [femPackage.md](femPackage.md), the
 stiffening of a prestress, which the hyper-reduced force replaces, is [reducedStiffening.md](reducedStiffening.md);
-what is still open is in section 6 of the design note [FEMredesign.md](../design/FEMredesign.md).
+what is still open is in section 6 of the design note `docs/dev/design/FEMredesign.md`.
 
 ## 1. The files
 

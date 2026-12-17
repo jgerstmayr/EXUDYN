@@ -240,7 +240,7 @@ $\mathbf T_1 = \mathbf T_{SE3}^{-1}(\mathbf h)$, mapped by $\mathbf A_i$ and $\m
 velocities and Jacobians the linear interpolation of the nodal ones (`GetPositionJacobian`). Mass matrix
 element-consistent (#1273): translational $\rho A L[\frac13,\frac16;\frac16,\frac13]$, rotational
 $\mathbf G_i\tp\int S_iS_j\mathbf R\mathbf J\mathbf R\tp\,dx\,\mathbf G_j$ by 2 Gauss points, depending on the
-configuration; or lumped by the global flag `exu.special.beams.geometricallyExactLumpedMass`; the quadratic velocity
+configuration; or lumped by the parameter `lumpedMass`; the quadratic velocity
 vector accordingly. The Jacobian analytic for the stiffness with central differences of $\mathbf T_{SE3}^{-1}$.
 
 **User item**: ObjectUserBody on the two rigid nodes, as the user ANCF beam and cable (userANCFBeam3DTest.py,

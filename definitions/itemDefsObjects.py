@@ -6878,8 +6878,8 @@ definitions.append(ItemDefinition(
     $\rho A L [1/3,\ 1/6;\ 1/6,\ 1/3]$ for the positions, and for the rotations
     $\Gm_i\tp \int S_i S_j\, \Rot(x) \Jm \Rot(x)\tp dx\ \Gm_j$ with the cross section inertia $\Jm$ per unit length,
     integrated with two Gauss points; the quadratic velocity vector is formed the same way. A rigid motion is
-    therefore represented exactly by any number of elements. `exu.special.beams.geometricallyExactLumpedMass = True`
-    switches to the lumped mass of the nodes, for comparison.
+    therefore represented exactly by any number of elements. `lumpedMass = True` switches to the lumped mass of the
+    nodes, for comparison.
 
     #### Marker interfaces
     `MarkerBodyPosition`, `MarkerBodyRigid` and `MarkerBodyMass` attach at a local position; their Jacobians
@@ -6963,6 +6963,10 @@ definitions.append(ItemDefinition(
             pythonName='axialShearDamping',
             defaultValue=DVZeroVector3D,
             description=r"""$D_{as} = [d_{EA}, \, d_{GAy}, \, d_{GAz}]\tp$ [SI:N/s] viscous damping of the axial and shear strain rates"""),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='lumpedMass',
+            defaultValue=False,
+            description=r'True: the lumped mass of the nodes and their quadratic velocity vector, for comparisons; False: the mass matrix of the interpolated velocity field, which represents a rigid motion exactly'),
         ItemFunctionDef('ComputeMassMatrix'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('ComputeJacobianODE2_ODE2'),
