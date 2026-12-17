@@ -58,9 +58,9 @@ toolPoint = [0.17, 0, 0]    #the center of the payload in the frame of the wrist
 g = [0, 0, -9.81]
 
 #the pick-and-place motion: the joint angles of the pick and the place pose, the lift in between
-qPick = np.array([-0.8, -0.85, 2.55])   #base, shoulder (negative: the upper arm up), elbow
-qPlace = np.array([0.8, -0.85, 2.55])
-qLift = np.array([0, -0.15, -0.45])     #added in the middle of the motion: the tool lifts
+qPick = np.array([-0.8, -0.5, 1.9])    #base, shoulder (negative: the upper arm up), elbow
+qPlace = np.array([0.8, -0.5, 1.9])
+qLift = np.array([0, -0.2, -0.35])      #added in the middle of the motion: the tool lifts
 (tStart, tMove, endTime) = (0.1, 2.0, 3.0)
 stepSize = 0.002
 
@@ -90,6 +90,8 @@ def Kinematics(q):
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the links: OCC geometry, TET10 mesh, the flange faces named flangeA (x = 0) and flangeB (x = length)
 def LinkMesh(length):
+    """the NGsolve mesh of a link of the length between its flange faces: tube and flanges with fillets, chamfers and
+    bolt holes, along x"""
     def CylinderX(x0, radius, height, y=0, z=0):
         return occ.Cylinder(occ.Axes(p=(x0, y, z), n=occ.X, h=occ.Y), radius, height)
     body = CylinderX(0, radiusTube, length) + CylinderX(0, radiusFlange, thicknessFlange) + CylinderX(length - thicknessFlange, radiusFlange, thicknessFlange)
@@ -164,10 +166,10 @@ def RobotModel(SC, flexibleInterfaces):
     #the floor, the pedestal with its base plate and flange
     textureFile = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'CommonData_git',
                                'data', 'Exudyn', 'textures', 'OpenGameArt', 'concrete516.png')
-    floorPoints = [[-1.5, -1.5, 0], [1.5, -1.5, 0], [1.5, 1.5, 0], [-1.5, 1.5, 0]]
+    floorPoints = [[-3, -3, 0], [3, -3, 0], [3, 3, 0], [-3, 3, 0]]
     if os.path.isfile(textureFile):
         SC.renderer.AddTexture('concrete', graphics.ImageFromFile(textureFile), interpretation=exu.TextureInterpretation.RGB)
-        floor = graphics.Quad(floorPoints, texture='concrete', textureTiles=[3, 3])
+        floor = graphics.Quad(floorPoints, texture='concrete', textureTiles=[6, 6])
     else: #the textured floor needs concrete516.png of the CommonData repository
         floor = graphics.Quad(floorPoints, color=[0.55, 0.54, 0.50, 1])
     groundList = [floor,
@@ -176,7 +178,7 @@ def RobotModel(SC, flexibleInterfaces):
                   graphics.Cylinder(pAxis=[0, 0, zPedestal - 0.025], vAxis=[0, 0, 0.025], radius=0.11, color=colorCap, nTiles=64)]
     for (q, color) in [(qPick, [0.25, 0.32, 0.45, 1]), (qPlace, [0.45, 0.30, 0.22, 1])]: #the stands of the pick and the place pose
         p = Kinematics(q)['wrist'] @ np.array(toolPoint + [1])
-        groundList += [graphics.Brick(centerPoint=[p[0], p[1], 0.5*(p[2] - 0.05)], size=[0.24, 0.24, p[2] - 0.05], color=color)]
+        groundList += [graphics.Brick(centerPoint=[p[0], p[1], 0.5*(p[2] - 0.05)], size=[0.16, 0.16, p[2] - 0.05], color=color, roundness=0.05)]
     ground = mbs.CreateGround(graphicsDataList=groundList)
 
     #the rigid bodies: turret with the fixed half of the shoulder, shoulder hub, elbow housing, elbow hub, wrist with tool and payload
@@ -309,13 +311,15 @@ v.general.autoFitScene = False
 v.general.showSolverInformation = False
 v.view0.scene.drawWorldBasis = False
 v.view0.window.renderWindowSize = [1280, 800]
-v.openGL.advanced.initialCenterPoint = [0.2, 0.1, 0.55]
-v.openGL.advanced.initialZoom = 0.75
-v.openGL.advanced.initialModelRotation = RotationMatrixZ(0.35) @ RotationMatrixX(-0.5*np.pi + 0.35) #looking from the front, slightly from above
+viewRotation = RotationMatrixZ(-1.9) @ RotationMatrixX(0.5*np.pi - 0.45) #z up, seen from the front, slightly from above
+v.openGL.advanced.initialModelRotation = viewRotation
+v.openGL.advanced.initialCenterPoint = viewRotation.T @ [0.25, 0, 0.55] #the center point in the rotated frame of the view
+v.openGL.advanced.initialZoom = 0.7
 v.openGL.light0.position = [2, -3, 5, 0]
 v.openGL.light0.shadow = 0.25
 v.openGL.lightModelAmbient = [0.45, 0.45, 0.45, 1]
 v.openGL.multiSampling = 4
+v.view0.scene.showMeshEdges = False
 v.nodes.show = False
 v.markers.show = False
 v.loads.show = False

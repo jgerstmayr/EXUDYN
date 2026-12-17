@@ -12760,3 +12760,19 @@ tessellation itself and are the same triangles to round-off.
 - Beside (the maintainer): solver.md, section of the Jacobian of a constraint, showed stray dollars - a continuation
   line of inline math starting with "+ " is a list item in Markdown; the same in theoryContact.md,
   internals/analysisPackage.md and internals/contactPrimitives.md, the operator moved to the end of the line before.
+
+<a id="rg29-6"></a>
+### RG29.6 - no local frame for a block with a coordinate held by CoordinateConstraint (2026-12-17, main session)
+
+- The maintainer: such a node gets no frame (rather not change the behaviour than move it the wrong way).
+- First the whole node: the ANCF pendulum hinged by two CoordinateConstraints became 105 -> 257 Jacobians, as the
+  slope of the first node lost its frame; therefore per block: the coordinates on which a constraint acts by a node
+  coordinate marker are marked (MarkerNodeCoordinate: its coordinate, by GetCoordinateNumber; MarkerNodeCoordinates,
+  MarkerNodeRotationCoordinate and the other node coordinate markers: the whole node), a block with a marked
+  coordinate is skipped.
+- Counts, modified -> local before -> local now: ffrfSpinUpSolidTest.py reduced body 1 -> 356 -> 1, beam with the
+  hub driven by CoordinateConstraint 2476 -> 470 -> 164, hyper-reduced body 37 -> 365 -> 37 (the RG29.5 entry and
+  #4265 assigned the first two the other way round: the second solve is the reduced body, the third the beam);
+  ANCF 2D hinged by CoordinateConstraint, h = 2e-3: 675 -> 105 -> 8, h = 5e-3: 447 -> 236 -> 27.
+- test_localFrameNewton.py: the ANCF pendulum hinged by CoordinateConstraint (43 -> 1 Jacobians), a hub driven by
+  CoordinateConstraint with a spinning chain (not more than modified Newton).

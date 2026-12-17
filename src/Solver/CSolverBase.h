@@ -99,6 +99,7 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	struct LocalFrameData
 	{
 		std::vector<LocalFrameBlock> blocks; //!< the blocks of all nodes with a frame
+		std::vector<bool> coordinateWithoutFrame; //!< per ODE2 coordinate: a constraint acts on it as a single coordinate, its block gets no frame (#4265)
 		bool T0valid = false;				//!< T0inverse is set by a Jacobian update with the same blocks
 		bool transformed = false;			//!< dR is applied; false after a Jacobian update within the step, where dR is the identity
 		Vector residual;					//!< the transformed residual; the residual itself stays for the error measures

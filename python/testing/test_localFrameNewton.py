@@ -23,7 +23,7 @@ import exudyn as exu
 from exudyn.utilities import (ObjectGround, NodeRigidBody2D, ObjectRigidBody2D, InertiaCuboid, NodePoint2DSlope1,
                               ObjectANCFCable2D, NodePointSlope1, ObjectANCFCable, NodePointSlope23, ObjectANCFBeam,
                               MarkerBodyPosition, MarkerNodePosition, ObjectJointRevolute2D, ObjectJointSpherical,
-                              Force)
+                              Force, NodePointGround, MarkerNodeCoordinate, CoordinateConstraint)
 
 
 def Solve(mbs, localFrame, tEnd=0.5, stepSize=1e-3):
@@ -96,7 +96,7 @@ def JointChain(joint, localFrame, nLinks=4, length=0.3, omega=4*np.pi):
     return Solve(mbs, localFrame)
 
 
-def SlopeChain(nodeType, localFrame, nElements=4, length=1., omega=2*np.pi):
+def SlopeChain(nodeType, localFrame, nElements=4, length=1., omega=2*np.pi, hingeByCoordinates=False):
     """a flexible ANCF pendulum, hinged at its first node, spinning about z, under gravity in -y (2D) or -z (3D)"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -129,7 +129,11 @@ def SlopeChain(nodeType, localFrame, nElements=4, length=1., omega=2*np.pi):
             mbs.AddObject(ObjectANCFBeam(nodeNumbers=nodePair, length=lElement, sectionData=section))
     oGround = mbs.AddObject(ObjectGround())
     markers = [mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround)), mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[0]))]
-    if nodeType == 'Point2DSlope1':
+    if hingeByCoordinates: #the position coordinates of the first node held by CoordinateConstraint, its slope free
+        mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+        for k in range(2 if nodeType == 'Point2DSlope1' else 3):
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[0], coordinate=k))]))
+    elif nodeType == 'Point2DSlope1':
         mbs.AddObject(ObjectJointRevolute2D(markerNumbers=markers))
     else:
         mbs.AddObject(ObjectJointSpherical(markerNumbers=markers))
@@ -190,3 +194,40 @@ def test_theLocalFrameSwitchesToModifiedNewton():
     settings.timeIntegration.newton.modifiedNewtonLocalFrame = True
     mbs.SolveDynamic(settings)
     assert mbs.sys['dynamicSolver'].it.newtonJacobiCount == 1
+
+
+def test_aCoordinateConstraintKeepsOnlyTheBlocksItActsOn():
+    """the position of the first node held by CoordinateConstraint: its position block gets no frame, its slope and
+    the other nodes keep theirs (#4265)"""
+    iterationsModified, jacobiansModified, qModified = SlopeChain('Point2DSlope1', localFrame=False, hingeByCoordinates=True)
+    iterations, jacobians, q = SlopeChain('Point2DSlope1', localFrame=True, hingeByCoordinates=True)
+    assert jacobians <= 0.1*jacobiansModified
+    assert np.max(np.abs(q - qModified)) < 1e-6
+
+
+def test_aNodeDrivenByCoordinateConstraintsGetsNoFrame():
+    """a hub body turned by CoordinateConstraint on its angle, a spinning chain attached: not more Jacobians than
+    modified Newton (#4265)"""
+    def Model(localFrame):
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+        omega = 2*np.pi
+        hub = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0, 0, 0], initialVelocities=[0, 0, omega]))
+        oHub = mbs.AddObject(ObjectRigidBody2D(nodeNumber=hub, mass=1, inertia=0.1))
+        for k in range(3):
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=hub, coordinate=k))],
+                                               offsetUserFunction=(lambda mbs, t, itemNumber, lOffset: omega*t) if k == 2 else 0))
+        previous, length = oHub, 0.2
+        for i in range(4):
+            x = (i + 0.5)*length
+            node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[x, 0, 0], initialVelocities=[0, omega*x, omega]))
+            body = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=0.4, inertia=0.4*length**2/12))
+            mbs.CreateSpringDamper(itemNumbers=[previous, body], localPosition0=[0 if i == 0 else 0.5*length, 0, 0],
+                                   localPosition1=[-0.5*length, 0, 0], referenceLength=0, stiffness=1e4, damping=1.)
+            previous = body
+        return Solve(mbs, localFrame)
+    iterationsModified, jacobiansModified, qModified = Model(False)
+    iterations, jacobians, q = Model(True)
+    assert jacobians <= jacobiansModified
+    assert np.max(np.abs(q - qModified)) < 1e-6

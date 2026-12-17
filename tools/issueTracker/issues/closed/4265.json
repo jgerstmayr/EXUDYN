@@ -2,11 +2,14 @@
   "number": 4265,
   "title": "The local-frame modified Newton with CoordinateConstraint on the coordinates of a node with a frame",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "MEDIUM",
   "description": "Found in revision1.15 step RG29.5: a CoordinateConstraint (or another constraint on single coordinates) acting on a node that gives a local frame does not turn with the node; its rows of the kept Jacobian then no longer fit, and the run needs more Jacobians than plain modified Newton: ffrfSpinUpSolidTest.py, the hub of the beam of ObjectBeamGeometricallyExact2D with its rotation prescribed by CoordinateConstraint 1 -> 356 Jacobians, the hyper-reduced body with its Rxyz frame prescribed by six CoordinateConstraints 37 -> 365 (0.35 -> 0.76 s); also the ANCF pendulum hinged by two CoordinateConstraints 675 -> 105 instead of 5 with ObjectJointRevolute2D. Possible remedies: no frame for a node with a coordinate constrained this way, or the constraint rows transformed with the node.",
   "dateRaised": "2026-12-17",
   "deadline": "2027-06-15",
-  "workingRemarks": "Maintainer 2026-12-17: revision1.15 step RG29.6; no frame for a node with a coordinate constrained this way - rather not change the behaviour than move it into the wrong direction."
+  "dateResolved": "2026-12-17 22:21",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A block of a node with a coordinate held by a constraint on a node coordinate marker gets no local frame; the other blocks keep theirs (ANCF pendulum hinged by CoordinateConstraint 675 -> 8 Jacobians, the frames held by CoordinateConstraint as with modified Newton)",
+  "resolvedInVersion": "1.14.494"
 }

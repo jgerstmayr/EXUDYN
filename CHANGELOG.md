@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 488 | 1.14.493 |
+| 1.14 | Parker | 489 | 1.14.494 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.494** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The local-frame modified Newton with CoordinateConstraint on the coordinates of a node with a frame (#4265)
+  - description: Found in revision1.15 step RG29.5: a CoordinateConstraint (or another constraint on single coordinates) acting on a node that gives a local frame does not turn with the node; its rows of the kept Jacobian then no longer fit, and the run needs more Jacobians than plain modified Newton: ffrfSpinUpSolidTest.py, the hub of the beam of ObjectBeamGeometricallyExact2D with its rotation prescribed by CoordinateConstraint 1 -\> 356 Jacobians, the hyper-reduced body with its Rxyz frame prescribed by six CoordinateConstraints 37 -\> 365 (0.35 -\> 0.76 s); also the ANCF pendulum hinged by two CoordinateConstraints 675 -\> 105 instead of 5 with ObjectJointRevolute2D. Possible remedies: no frame for a node with a coordinate constrained this way, or the constraint rows transformed with the node.
+  - **notes:** A block of a node with a coordinate held by a constraint on a node coordinate marker gets no local frame; the other blocks keep theirs (ANCF pendulum hinged by CoordinateConstraint 675 -\> 8 Jacobians, the frames held by CoordinateConstraint as with modified Newton)
+  - date resolved: **2026-12-17 22:21**, date raised: 2026-12-17
 - **1.14.493** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The performance models with the local-frame modified Newton (#4262)
   - description: Check which performance models gain from newton.modifiedNewtonLocalFrame and switch it on in those.
   - **notes:** perfObjectFFRFreducedOrder.py with the local-frame modified Newton (5526 -\> 1 Jacobians, 2.3 times faster); the other performance models measured; limitation \#4265

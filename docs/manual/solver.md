@@ -439,9 +439,10 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    The time is saved where the Jacobian is expensive: in the small chain the residuals dominate. A reduced flexible
    body (`ObjectFFRFreducedOrder`) turning with its reference node needs a single Jacobian, as its flexible
    coordinates are in the body frame. Where the kept Jacobian fits anyway, the transformation costs a little per
-   iteration (about 20 percent for 1000 bodies at one iteration per step). A `CoordinateConstraint` on a coordinate
-   of a node with a frame does not turn with the node, so that its rows of the kept Jacobian fit worse and the run
-   may need more Jacobians than plain modified Newton (#4265).
+   iteration (about 20 percent for 1000 bodies at one iteration per step). A block of a node with a coordinate held
+   by a constraint on single coordinates (`CoordinateConstraint` on `MarkerNodeCoordinate`, or another coordinate
+   marker of the node) is not transformed, as such a constraint does not turn with the node; the other blocks of the
+   node keep their frame.
 7. **Failure.** After `maxIterations` (25, including those after restarts), or when the iteration was stopped, the
    step has failed: with `adaptiveStep` the solver repeats it with a smaller step size, down to `minimumStepSize`,
    otherwise it stops.
