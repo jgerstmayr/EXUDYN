@@ -12642,3 +12642,16 @@ tessellation itself and are the same triangles to round-off.
 - docs/dev/design/localFrameNewton.md: the method in the general (invertible) form, the results, the design (solver,
   node function, marker and connector functions, frames assigned by objects, setting, tests), questions Q1-Q12 with
   recommendations, the proposed steps of a new group.
+
+<a id="rg13-15-4"></a>
+### RG13.15 - the decisions; group RG29 (2026-12-17, main session)
+
+- The maintainer: Q4 CNode::GetLocalNewtonFrame, Q9 newton.modifiedNewtonLocalFrame switches to modified Newton
+  independently of useModifiedNewton, the other questions as recommended; stages 1-3 of the design note are
+  RG29.1-RG29.3 (#4258-#4260) and will be made; RG29.4 the test models into the regular tests after RG29.3 (#4261),
+  RG29.5 the performance models checked and switched (#4262). RG13.15 closed, #2110 resolved with RG29.1.
+- The design note's table with the Newton iterations and the CPU time of the C++ solver for the counts; the limits of
+  the update rules (maxModifiedNewtonIterations, modifiedNewtonContractivity) noted for stage 5.
+- Beside: #3813 (SW's patch) integrated - exudynCPPfast on macOS without range checks only, built when asked for by
+  name (setup.py fastModuleAskedFor), not in the GitHub wheels (D22); RG1.15 (#4257): the macOS jobs on GitHub on one
+  runner.

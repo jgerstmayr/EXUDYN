@@ -181,8 +181,9 @@ What is different on macOS, and is not a build problem:
   ```
 
 - **multiprocessing** and the progress bars that use it do not work in all cases;
-- the **fast module is not built** on macOS (`universal2` compiles both architectures in one pass,
-  and AVX2 does not exist on ARM); `exudev build --fast` says so and continues.
+- the **fast module is built only when asked for by name** on macOS (`exudev build --fast`,
+  `setup.py --fast`, `EXUDYN_COMPILE_EXUDYN_FAST=1`), so the wheels of the CI have none; it has no
+  vector extensions and only drops the range checks.
 
 ## When the build works and the import does not
 

@@ -1,0 +1,16 @@
+{
+  "number": 3813,
+  "title": "MacOS fast module",
+  "author": "SW",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "LOW",
+  "effort": "MEDIUM",
+  "description": "Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore (proposed 2026-11-30 by SW)",
+  "dateRaised": "2026-12-01",
+  "deadline": "2027-05-30",
+  "dateResolved": "2026-12-17 16:04",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "macOS: exudynCPPfast without range checks only (no vector extensions; the same results, 1.24x on Apple silicon), built when asked for by name (exudev build --fast, setup.py --fast, EXUDYN_COMPILE_EXUDYN_FAST=1); the macOS wheels built on GitHub do not contain it (D22). Patch by SW.",
+  "resolvedInVersion": "1.14.484"
+}

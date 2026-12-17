@@ -1,10 +1,11 @@
-# Modified Newton in the local frame (revision1.15 step RG13.15, #2110)
+# Modified Newton in the local frame (revision1.15 group RG29, #2110)
 
 A design note of the implicit solvers' modified Newton with the Jacobian kept in a local, co-rotated frame. The
 evaluation of RG13.15 (in scripts, 2026-12-17, three rounds) showed that rotating structures need far fewer Jacobian
-updates. The maintainer decided on 2026-12-17 to follow this way. This note gives the design and the open questions,
-each with a recommendation. Once the maintainer has confirmed the answers, the steps of section 6 go into the plan as a
-new group.
+updates. The maintainer decided on 2026-12-17 to follow this way. This note gives the design and the questions of the
+design with the maintainer's decisions (section 4). Stages 1-3 of section 6 are the steps RG29.1-RG29.3 of the plan,
+followed by RG29.4 (the test models into the regular tests) and RG29.5 (the performance models); stages 4-6 are decided
+after RG29.3.
 
 The evaluation scripts and their outputs are in `tmp/RG13.15` (untracked, Q12): `lfHelper.py` is a Python Newton for
 the C++ generalized-alpha solver (through `SetUserFunctionNewton`), with the counts of the C++ modified Newton
@@ -43,25 +44,41 @@ So the rotation is removed from the drift of the kept Jacobian, and only the dri
 
 ## 2. What the evaluation showed
 
-Jacobian updates per step: C++ modified Newton -> local frame (T at the start of the step). The solution changes
-only within the Newton tolerance.
+Newton iterations per step, Jacobian updates per step and CPU time, each as C++ modified Newton -> local frame (T at
+the start of the step). The CPU time is that of the C++ solver for the counts of the run: the counts times the costs per
+Jacobian (computation and factorization) and per Newton iteration (residual and back substitution), measured by the
+solver timer of the C++ runs; the Python Newton of the evaluation is slower by its overhead and is not timed here.
+The solution changes only within the Newton tolerance.
 
-| model | fixed frame | local frame | remark |
-|---|---|---|---|
-| Hex8 rotor (ObjectSolidFEM, 243 unknowns), 50 rad/s, h = 1e-3 | 0.50 | 0.002 | one best-fit rotation for the whole mesh |
-| Hex8 rotor, h = 5e-3 | 5.47 | 0.53 | |
-| Hex8 rotor, 200 rad/s, 25 % strain | 1.76 | 1.52 | deformation dominates: neutral |
-| ANCF cable 2D pendulum over the top, h = 2e-3 / 5e-3 | 0.67 / 1.12 | 0.005 / 0.068 | node frame from the slope |
-| robot, 7 rigid bodies (Euler parameters) + 7 revolute joints, 2 rev/s, h = 1e-3 / 4e-3 | 0.125 / 0.745 | 0.023 / 0.080 | joint equations rotated (without: 0.131) |
-| the same robot with Tait-Bryan nodes, h = 1e-3 / 4e-3 | 0.341 / 1.06 | 0.017 / 0.068 | angles with `GLocal^-1`; angles untransformed: 0.201 / 0.972 |
-| hinged L-shaped GE beam 2D | 0.58 | 0.14-0.22 | Newton matrix dominated by the mass |
-| falling chain, 10 rigid bodies + SpringDamper, h = 2e-3 / 1e-3 | 0.178 / 0.042 | 0.167 / 0.014 | the spring tension changes the Jacobian |
-| the same chain spinning (lasso), no gravity | 0.025 | 0.001 | |
-| falling chain, 10 rigid bodies + RigidBodySpringDamper, h = 2e-3 / 1e-3 | 0.108 / 0.051 | 0.052 / 0.003 | |
-| the same chain spinning, no gravity | 0.058 | 0.001 | |
+| model | h | it./step | Jac./step | CPU time [s] | remark |
+|---|---|---|---|---|---|
+| Hex8 rotor (ObjectSolidFEM, 243 unknowns), 50 rad/s | 1e-3 | 8.82 -> 5.96 | 0.499 -> 0.002 | 0.917 -> 0.399 | one best-fit rotation for the whole mesh |
+| Hex8 rotor, 50 rad/s | 5e-3 | 11.6 -> 7.37 | 5.47 -> 0.530 | 0.749 -> 0.142 | |
+| Hex8 rotor, 200 rad/s, 25 % strain | 1e-3 | 8.97 -> 8.91 | 1.76 -> 1.52 | 1.24 -> 1.12 | deformation dominates: neutral |
+| ANCF cable 2D pendulum over the top | 2e-3 | 7.19 -> 5.42 | 0.674 -> 0.005 | 0.107 -> 0.045 | node frame from the slope |
+| ANCF cable 2D pendulum over the top | 5e-3 | 7.58 -> 7.06 | 1.12 -> 0.068 | 0.085 -> 0.037 | |
+| robot, 7 rigid bodies (Euler parameters) + 7 revolute joints, 2 rev/s | 1e-3 | 7.81 -> 6.90 | 0.125 -> 0.023 | 0.045 -> 0.037 | joint equations rotated (without: 0.131) |
+| the same robot | 4e-3 | 9.20 -> 7.20 | 0.745 -> 0.080 | 0.032 -> 0.017 | |
+| the same robot, 5 rev/s, no gravity | 1e-3 | 8.47 -> 5.00 | 0.250 -> 0.006 | 0.029 -> 0.015 | |
+| the robot with Tait-Bryan nodes | 1e-3 | 6.71 -> 6.82 | 0.341 -> 0.017 | 0.067 -> 0.045 | angles with `GLocal^-1`; untransformed: 0.201 Jac./step |
+| the robot with Tait-Bryan nodes | 4e-3 | 6.80 -> 7.10 | 1.06 -> 0.068 | 0.030 -> 0.013 | untransformed: 0.972 Jac./step |
+| hinged L-shaped GE beam 2D | 2e-3 | 7.64 -> 7.97 | 0.580 -> 0.216 | 0.051 -> 0.039 | Newton matrix dominated by the mass |
+| falling chain, 10 rigid bodies + SpringDamper | 2e-3 | 7.72 -> 7.86 | 0.178 -> 0.167 | 0.062 -> 0.062 | the spring tension changes the Jacobian |
+| falling chain, 10 rigid bodies + SpringDamper | 1e-3 | 7.09 -> 6.63 | 0.042 -> 0.014 | 0.142 -> 0.132 | |
+| the same chain spinning (lasso), no gravity | 1e-3 | 6.70 -> 5.72 | 0.025 -> 0.001 | 0.057 -> 0.048 | |
+| falling chain, 10 rigid bodies + RigidBodySpringDamper | 2e-3 | 7.26 -> 7.31 | 0.108 -> 0.052 | 0.071 -> 0.064 | |
+| falling chain, 10 rigid bodies + RigidBodySpringDamper | 1e-3 | 6.93 -> 6.78 | 0.051 -> 0.003 | 0.125 -> 0.108 | |
+| the same chain spinning, no gravity | 1e-3 | 6.92 -> 5.29 | 0.058 -> 0.001 | 0.055 -> 0.037 | |
 
-The Newton iterations drop by up to 40 %, because the kept Jacobian is the better one. The projected C++ time
-falls by 10 % to 80 % against the standard modified Newton, and the gain grows with the size of the system.
+The Newton iterations drop by up to 40 % where the Jacobian updates drop most, because the kept Jacobian is the
+better one; where few updates remain anyway, they stay about the same. The CPU time falls by 0 % to 80 % against the
+standard modified Newton, and the gain grows with the size of the system, as the cost of a Jacobian grows faster than
+that of an iteration (cost ratio 12.5 for 243 and 16 for 816 unknowns of the rotor, 6-25 for the small models). Against
+full Newton the local frame is faster by 1.5 to 6.5 times in every case.
+
+The iterations per step stay at 5 to 8, as modified Newton converges linearly. With the more accurate Jacobian, the
+limits of the update rules (`maxModifiedNewtonIterations`, `modifiedNewtonContractivity`) could be tightened, trading
+a few more Jacobian updates for fewer iterations; this is evaluated with stage 5.
 
 The falling chains are chaotic at h = 2e-3. The modified and the full Newton differ there by 0.6 mm at the tip, and
 the local frame by 1.4 mm. At h = 1e-3 the differences are 5e-5 and 3e-5 m.
@@ -92,10 +109,10 @@ after Solve:                                  dq_k <- dR_k dq_k
 A virtual function of `CNode` (src/System/CNode.h), with the default "none" (Q4 on name and shape):
 
 ```
-virtual bool GetCoordinateTransformation(ConfigurationType configuration, CoordinateTransformation& t) const { return false; }
+virtual bool GetLocalNewtonFrame(ConfigurationType configuration, LocalNewtonFrame& t) const { return false; }
 ```
 
-`CoordinateTransformation` holds up to three blocks. Each block is a range of the node's ODE2 coordinates and a
+`LocalNewtonFrame` holds up to three blocks. Each block is a range of the node's ODE2 coordinates and a
 square matrix of at most 4x4, with a flag saying whether it is orthogonal.
 
 | node | blocks | stage |
@@ -148,8 +165,8 @@ A point node of a solid has no frame. An object may assign one to its point node
 
 ### 3.6 The setting
 
-`NewtonSettings.modifiedNewtonLocalFrame = False`, which acts only together with `useModifiedNewton` (Q9). The existing
-`newtonJacobiCount` shows the effect.
+`NewtonSettings.modifiedNewtonLocalFrame = False` (Q9). True switches the solver to modified Newton in the local frame,
+independently of `useModifiedNewton`. The existing `newtonJacobiCount` shows the effect.
 
 ### 3.7 Tests
 
@@ -160,7 +177,9 @@ A point node of a solid has no frame. An object may assign one to its point node
   - the Hex8 rotor (stage 4).
 - A pytest per node type: the equivariance `J(Qq) = T J(q) T^T` of the transformation.
 
-## 4. Questions, with recommendations
+## 4. Questions, with recommendations and the decisions
+
+Decided by the maintainer on 2026-12-17: Q4 and Q9 as written under *Decision*, all others as recommended.
 
 **Q1. Is the transformation always a rotation, or could it be a Lie-group operator?** In general it is the tangent
 map of the global rotation acting on the node's coordinates: `T(q')` = `(dq'/dq) T(q)` for `q' = Q q`.
@@ -186,9 +205,9 @@ sparse triple product, the sparsity stays the same, and it works with every line
 step's iterations.
 
 **Q4. The node function: name and shape.** **Recommendation**:
-`CNode::GetCoordinateTransformation(configuration, CoordinateTransformation&)`, returning false for none.
-`CoordinateTransformation` holds at most three blocks, each a coordinate range, a matrix of at most 4x4 and an
-orthogonal flag. Alternative names: `GetLocalFrame`, `GetNewtonFrame`.
+`CNode::GetCoordinateTransformation(configuration, ...)`, returning false for none.
+`LocalNewtonFrame` holds at most three blocks, each a coordinate range, a matrix of at most 4x4 and an
+orthogonal flag. **Decision**: the function is `CNode::GetLocalNewtonFrame(configuration, LocalNewtonFrame&)`.
 
 **Q5. Joints: which rows, which frame?** **Recommendation**:
 - the marker returns its body's rotation, and none on the ground;
@@ -223,8 +242,9 @@ of 3.5: one best-fit rotation per body first, the polar factor per node patch se
   `modifiedNewtonJacUpdatePerStep`, and it is used by both `timeIntegration.newton` and `staticSolver.newton`.
 - The name follows that family.
 
-**Recommendation**: `newton.modifiedNewtonLocalFrame` (bool, default False). Decide the default True after stage 5.
-Alternatives: `useLocalFrame`, `localFrameJacobian`.
+**Recommendation**: `newton.modifiedNewtonLocalFrame` (bool, default False), acting together with `useModifiedNewton`.
+Decide the default True after stage 5. **Decision**: `newton.modifiedNewtonLocalFrame`; True switches the solver to
+modified Newton in the local frame by itself, independently of `useModifiedNewton`.
 
 **Q10. The static solver.** It shares `CSolverBase::Newton`, and a static solve with large rotations over load steps
 gains in the same way. **Recommendation**: enable it through `staticSolver.newton` as well. Test it in stage 5 with a
@@ -235,7 +255,7 @@ beam rolled up into a circle.
 stage 2.
 
 **Q12. The evaluation scripts.** They are the reference for the counts the C++ has to reproduce. **Recommendation**:
-keep them untracked in `tmp/RG13.15` until stage 4 reproduces the counts in test models, then delete them. Do not
+keep them untracked in `tmp/RG13.15` until the test models of RG29.4 reproduce the counts, then delete them. Do not
 commit them, because the test models take their place.
 
 ## 5. Risks
@@ -248,7 +268,11 @@ commit them, because the test models take their place.
 - **Not yet tested**: index-2 constraints, ODE1 and data coordinates, adaptive steps, contact, 3D beams and plates,
   the static solver. These go into stage 5.
 
-## 6. Proposed steps (a new group of the plan after confirmation)
+## 6. The stages
+
+Stages 1-3 are RG29.1-RG29.3; after them RG29.4 moves their test models into the regular tests and RG29.5 checks which
+performance models gain and switches the flag on there. Stages 4-6 are decided after RG29.3.
+
 
 1. **The solver and the rigid bodies**: the setting (Q9) and the transformation in `CSolverBase::Newton`, the node
    function (Q4) with NodeRigidBodyEP, NodeRigidBody2D and the positions of the Lie-group nodes. Test model: the falling
@@ -258,5 +282,5 @@ commit them, because the test models take their place.
 4. **Frames assigned by objects**: ObjectSolidFEM, a best-fit rotation per body, then per node. Test model: the Hex8
    rotor. M.
 5. **The open cases**: fixed global springs, dampers and contact (Q6, Q7), the static solver (Q10), index-2
-   constraints, adaptive steps; then the decision on the default. M.
-6. **Documentation and cleanup**: the manual (solver.md, the theory), a performance model, the cleanup review. S.
+   constraints, adaptive steps, the limits of the update rules (section 2); then the decision on the default. M.
+6. **Documentation and cleanup**: the manual (solver.md, the theory), the cleanup review. S.

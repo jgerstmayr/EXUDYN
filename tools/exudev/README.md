@@ -54,7 +54,7 @@ the printed line and the executed line are built by the same code.
 `compileExudynFast = true`, so a plain `pip wheel .` builds `exudynCPPfast` as well; `exudev build`
 sets `EXUDYN_COMPILE_EXUDYN_FAST=0` unless you ask for `--fast`. Two silent gates remain, and the
 driver warns about both: on a `.dev` version `setup.py` builds the fast module for **Python 3.13
-only**, and on macOS not at all. `--fastmath` adds `exudynCPPfastmath` for any Python version and
+only**, and on macOS only when asked for by name - `--fast` does, so the CI wheels have none. `--fastmath` adds `exudynCPPfastmath` for any Python version and
 platform: the fast module with fast floating point, whose results differ (`EXUDYN_MODULE=fastmath`).
 
 **`exudev env` is the first thing to run when a test fails "only here".** A stale exudyn install or

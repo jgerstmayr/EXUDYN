@@ -155,7 +155,7 @@ A rehearsal costs one manual run and no version number. Everything it finds woul
 |---|---|
 | GitHub shows `README.md` before `README.rst` | there is no `README.md` in the repository root; `README.rst` is the landing page of GitHub and Read the Docs |
 | the PyPI description is the inline text of `[project.readme]` in `pyproject.toml`, part of every wheel | check it, and its links, before the wheels are built - a wrong text needs a new version |
-| `exudynCPPfast` exists only on x86-64 Windows and Linux (no macOS, no Linux ARM) | its compiler options are x86-64 ones; setup.py decides where it is built |
+| `exudynCPPfast` is in the wheels of x86-64 Windows and Linux only (not macOS, not Linux ARM) | on Linux ARM its compiler options are x86-64 ones; on macOS setup.py builds it only when asked for by name, as it would double the build time on the scarce macOS runners - a fast macOS wheel for PyPI may be built on a local Mac |
 | the test suite in CI runs with `--exit-code`; the reference values are the Windows ones | known platform differences are in `UnresolvedOnLinux()` and `UnresolvedOnMacOS()`, the latter also for Linux ARM ([WORKFLOW.md](WORKFLOW.md) §5) |
 | the Python of the cibuildwheel tests on Windows has no tkinter | a test that needs the dialogs skips them where tkinter is missing |
 | the fast-module suite has a reference set of its own (`AVX2ReferenceSolutionUpdate()`) | renew it whenever the regular values move ([WORKFLOW.md](WORKFLOW.md) §8, *What is in a log*); the weekly `exudev build --complete --fast` and `exudev test --fast` show it |

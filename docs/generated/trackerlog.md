@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.483.dev1
+- Exudyn version = 1.14.484.dev1
 - last change = 2026-12-17
-- Number of issues = 4257
-- Number of resolved issues = 4236 (483 in current version)
+- Number of issues = 4263
+- Number of resolved issues = 4237 (484 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,24 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHECK` `LOW EFF` `raised by: Claude-JG` The performance models with the local-frame modified Newton (#4262)
+  - description: Check which performance models gain from newton.modifiedNewtonLocalFrame and switch it on in those.
+  - date raised: 2026-12-17
+- `TESTING` `LOW EFF` `raised by: Claude-JG` The test models of the local-frame modified Newton into the regular tests (#4261)
+  - description: After the evaluation of the third stage, the test models of the local-frame modified Newton move into the regular test models of the suite, with the count of Jacobians in the checked result.
+  - date raised: 2026-12-17
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modified Newton in the local frame: ANCF slope nodes and Tait-Bryan nodes (#4260)
+  - description: GetLocalNewtonFrame of NodePoint2DSlope1, NodePointSlope1, NodePointSlope12, NodePointSlope23 and NodeRigidBodyRxyz (the non-orthogonal GLocal^-1, none near the singularity); test models: the ANCF pendulum, the Tait-Bryan robot.
+  - date raised: 2026-12-17
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modified Newton in the local frame: the joints (#4259)
+  - description: The frame of the algebraic equations that are vectors: the marker returns the rotation of its body (none on the ground), the connector the transformation of its 3-row vector blocks with the average frame of its moving markers; ObjectJointRevoluteZ, PrismaticX, Spherical, Generic, Revolute2D; test model: the redundant robot.
+  - date raised: 2026-12-17
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modified Newton in the local frame: the solver, the setting and the rigid body nodes (#4258)
+  - description: The local-frame modified Newton of the design note localFrameNewton.md: the setting newton.modifiedNewtonLocalFrame (switches to modified Newton independently of useModifiedNewton), the relative transformation of residual and increment around the solve in CSolverBase::Newton, the node function CNode::GetLocalNewtonFrame with NodeRigidBodyEP, NodeRigidBody2D and the positions of the Lie group nodes; test model: falling and spinning chains of rigid bodies with springs.
+  - date raised: 2026-12-17
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` The macOS wheels on GitHub on a single runner (#4257)
+  - description: The wheel workflow runs one macOS job per Python version; macOS runners on GitHub are scarce and a macOS build takes about 10 minutes. All macOS jobs (wheels of all Python versions, their tests, the renderer images) shall run on one macOS runner, in sequence, so that a release waits for one runner instead of five.
+  - date raised: 2026-12-17
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` One source for the C++ items, the symbolic user items and their documentation (#4252)
   - description: The equations of an item are written up to three times: the C++ item, the user item of exudyn.symbolics.userItems and the description of the reference manual. Three ways were considered (revision1.15 step RG12.71, closed without being done, maintainer 2026-12-17): recording the functions of some C++ items into exudyn.symbolic by templates on the scalar type; deriving C++ item implementations from the symbolic user items, readable and in sync; exporting the equations of the reference manual from the implementation of the user items. Where the C++ and the symbolic versions both stay, they are checked against each other numerically.
   - date raised: 2026-12-17
@@ -12635,9 +12653,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03
-- `EXTENSION` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: SW` MacOS fast module (#3813)
-  - description: Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore (proposed 2026-11-30 by SW)
-  - date raised: 2026-12-01
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21
@@ -12679,7 +12694,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-09-29
 - `EXTENSION` `HIGH EFF` solver (#2110)
   - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
+  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18); The evaluation is revision1.15 step RG13.15 (closed), the implementation group RG29 (design note docs/dev/design/localFrameNewton.md); resolved with RG29.1 (\#4258).
   - date raised: 2025-06-24
 
 ## Known bugs

@@ -1,0 +1,11 @@
+{
+  "number": 4258,
+  "title": "Modified Newton in the local frame: the solver, the setting and the rigid body nodes",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The local-frame modified Newton of the design note localFrameNewton.md: the setting newton.modifiedNewtonLocalFrame (switches to modified Newton independently of useModifiedNewton), the relative transformation of residual and increment around the solve in CSolverBase::Newton, the node function CNode::GetLocalNewtonFrame with NodeRigidBodyEP, NodeRigidBody2D and the positions of the Lie group nodes; test model: falling and spinning chains of rigid bodies with springs.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15"
+}

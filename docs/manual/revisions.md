@@ -477,6 +477,10 @@ The development versions after 1.14.6, which lead to 1.15.
   math functions of the C++ library, loaded with `EXUDYN_MODULE=fastmath`; its results differ from the other modules
   and have to be checked by the user ({ref}`sec-overview-basics-speedup`). The implicit solvers stop at nan values in it
   as in the other modules (#3848).
+- **A fast module on macOS for a build from the sources** (#3813): `EXUDYN_COMPILE_EXUDYN_FAST=1` (`setup.py --fast`,
+  `exudev build --fast`) builds `exudynCPPfast` on macOS as well, without range checks and without vector extensions;
+  it gives the same results as the regular module and is about 1.25 times faster on Apple silicon. The macOS wheels do
+  not contain it.
 - **Sensors that measure a rotation over several turns** (#3824): the output variable
   `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
   relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,

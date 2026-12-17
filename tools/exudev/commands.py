@@ -89,19 +89,18 @@ def ExtraArguments(options):
 
 #%%******************************************************************************************************
 def WarnAboutFastModule(pythonTags):
-    """The two ways a requested fast module silently does not appear. Both are decisions in setup.py,
-    not failures, but without a word here the wheel simply lacks exudynCPPfast."""
+    """What a requested fast module is on macOS, and when it silently does not appear: a development version
+    builds it for Python 3.13 only. Decisions of setup.py, not failures, but without a word here the wheel simply
+    lacks exudynCPPfast."""
     if sys.platform == 'darwin':
-        print('exudev: NOTE --fast has no effect on macOS; setup.py:272 disables the fast module '
-              'there (universal2 compiles both architectures in one pass and AVX2 does not exist '
-              'on ARM)')
-        return
+        print('exudev: NOTE on macOS, exudynCPPfast only drops the range checks; it gets no compiler '
+              'options of its own (no vector extensions)')
 
     if runner.IsDevelopmentVersion():
         others = [tag for tag in pythonTags if tag != 'P313']
         if others:
             print('exudev: NOTE version.txt is ' + runner.RepositoryVersion() + ' (a development '
-                  'version); setup.py:440-445 then builds the fast module for Python 3.13 ONLY, so '
+                  'version); setup.py then builds the fast module for Python 3.13 ONLY, so '
                   'the wheel(s) for ' + ', '.join(others) + ' will NOT contain exudynCPPfast')
 
 

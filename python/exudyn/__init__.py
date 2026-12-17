@@ -108,7 +108,8 @@ def _CpuHasAVX2():
 #which one was loaded, and why, has to be answerable.
 def _ImportCompiledModule(useExudynFast, useExudynFastMath=False):
     """Import the compiled module: exudynCPPfastmath or exudynCPPfast if it was asked for AND this CPU reports
-    AVX2 (asked of exudynCPPfastmath on x86-64 only; on ARM it has no vector extensions), otherwise exudynCPP.
+    AVX2 (not asked on macOS, where the fast modules have no vector extensions, nor of exudynCPPfastmath on ARM),
+    otherwise exudynCPP.
     Each candidate is tried as a package module first and then as a top-level module, which is the Visual Studio
     layout (exudynCPP lies in Release or Debug).
 
@@ -121,7 +122,10 @@ def _ImportCompiledModule(useExudynFast, useExudynFastMath=False):
     fastName = 'exudynCPPfastmath' if useExudynFastMath else 'exudynCPPfast'
     if useExudynFast:
         import platform
-        if _CpuHasAVX2() or (useExudynFastMath and platform.machine().lower() not in ('x86_64', 'amd64')):
+        import sys as _sys #exudyn.sys, the dict of the module, replaces the name sys once the module is loaded
+        #the fast modules have no vector extensions on macOS (#3813), nor exudynCPPfastmath on ARM: no AVX2 needed there
+        if (_CpuHasAVX2() or _sys.platform == 'darwin'
+            or (useExudynFastMath and platform.machine().lower() not in ('x86_64', 'amd64'))):
             candidates.append(fastName)
         else:
             attempts.append((fastName, 'skipped: this CPU does not report AVX2'))

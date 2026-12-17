@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 479 | 1.14.483 |
+| 1.14 | Parker | 480 | 1.14.484 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.484** `EXTENSION` `LOW` `MEDIUM EFF` `raised by: SW` `resolved by: Claude-JG` MacOS fast module (#3813)
+  - description: Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore (proposed 2026-11-30 by SW)
+  - **notes:** macOS: exudynCPPfast without range checks only (no vector extensions; the same results, 1.24x on Apple silicon), built when asked for by name (exudev build --fast, setup.py --fast, EXUDYN\_COMPILE\_EXUDYN\_FAST=1); the macOS wheels built on GitHub do not contain it (D22). Patch by SW.
+  - date resolved: **2026-12-17 16:04**, date raised: 2026-12-01
 - **1.14.483** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer on Metal: every point of the scene is drawn in the shadow (#4249)
   - description: The test on a Mac (macOS 27.2, M5 Ultra, 1.14.471, by SW 2026-12-17): modernBackend metal, the modern renderer draws, the self-test passes; but with a shadow every face is darkened by the full strength of the shadow and no shadow is cast (modern\_shadow against legacy\_shadow 49 percent of the pixels, the scene and light references 9-84 percent, the long scenes 8-18 percent), with hard and soft shadows alike. The comparison with the shadow atlas fails everywhere: the atlas not written or read as 0 on Metal, the comparison sampler, or the depth format. Everything without shadows passes (images, views without a window, transparency sorted on the GPU).
   - **notes:** The shadow pass of the modern renderer stores its depths (store action STORE): sokol's default DONTCARE left them in the tile memory of Apple silicon, so the shadow atlas held none on Metal. Found and fixed by SW on the Mac; all renderer tests pass on Metal.
