@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 474 | 1.14.478 |
+| 1.14 | Parker | 478 | 1.14.482 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.482** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A new parameter of exudyn.special, exudyn.experimental, exudyn.config or the simulation and visualization settings is evaluated, proposed and approved first (#4256)
+  - description: Where a setting goes and how it is named is hard to change once released (\#4246, the EigenSparse settings). CLAUDE.md and CODING\_STYLE.md say that such a parameter needs an evaluation of the place and the name, a proposal and the approval of the maintainer before it is added. Maintainer 2026-12-17.
+  - **notes:** A new parameter of the settings, exudyn.config, exudyn.special or exudyn.experimental is evaluated, proposed and approved before it is added (CLAUDE.md, CODING\_STYLE.md).
+  - date resolved: **2026-12-17 12:14**, date raised: 2026-12-17
+- **1.14.481** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The test of the lumped mass of ObjectBeamGeometricallyExact is named after it (#4255)
+  - description: python/testing/test\_specialBeams.py tests the parameter lumpedMass since exudyn.special.beams was removed (\#4246); renamed to test\_geometricallyExactBeamLumpedMass.py. Maintainer 2026-12-17.
+  - **notes:** The test of the lumped mass of ObjectBeamGeometricallyExact is python/testing/test\_geometricallyExactBeamLumpedMass.py.
+  - date resolved: **2026-12-17 12:14**, date raised: 2026-12-17
+- **1.14.480** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.special.GetDictionary and SetDictionary, as exudyn.config has them (#4254)
+  - description: The settable flags of exudyn.special (solver, exceptions, userInterface, renderer, deprecations) as a nested dictionary, to store them with a run and to set them again, as exu.config.GetDictionary/SetDictionary do; the attributes stay (typed, range-checked, read from C++). Maintainer 2026-12-17.
+  - **notes:** exudyn.special.GetDictionary() and SetDictionary(d): the settable flags of exudyn.special as a nested dictionary by group, as exudyn.config has them.
+  - date resolved: **2026-12-17 12:14**, date raised: 2026-12-17
+- **1.14.479** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The settings of EigenSparse move from exudyn.special.solver.eigenSparse into simulationSettings.linearSolver.eigenSparse (#4253)
+  - description: solveByRows, parallelSubstitution, levelSubstitution and their parameters act on one solve and change how it is computed; in simulationSettings they are stored and copied with the settings of the run, so a run can be reproduced from them. exudyn.special.solver.eigenSparse is removed without deprecation, as forwarding the names of the global object into the settings of a solve is not possible in a sensible way; revisions.md says so. Maintainer 2026-12-17.
+  - **notes:** The settings of EigenSparse (solveByRows, parallelSubstitution, parallelSubstitutionPivotThreshold, parallelSubstitutionTreeDepth, levelSubstitution, levelSubstitutionMinimumWork) are in simulationSettings.linearSolver.eigenSparse; exudyn.special.solver.eigenSparse is removed.
+  - date resolved: **2026-12-17 12:14**, date raised: 2026-12-17
 - **1.14.478** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` test\_rendererTransparency.py uses deprecated names of settings (#4251)
   - description: The test on a Mac (SW 2026-12-17) shows 4 DeprecationWarnings of test\_rendererTransparency.py; a test uses the current names.
   - **notes:** The renderer tests use the current names of the settings.

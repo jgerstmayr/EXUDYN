@@ -17,14 +17,14 @@ the Newton loop that calls the solver [solvers.md](solvers.md).
 | `src/Solver/CSolver.cpp` | `SolverLocalData::SetLinearSolverType`: `UsePardiso` for the Jacobian, the mass matrix and the AE Jacobian |
 | `src/Solver/CSolverBase.cpp` | the structural groups for the parallel substitution, `AcquireWorkers` / `ReleaseWorkers` |
 | `src/Utilities/Threading.h/.cpp` | `TaskManager::SuspendWorkers`, `ResumeWorkers`, the persistent workers |
-| `src/Main/Experimental.h` | the settings of `exudyn.special.solver` (`multithreading`, `eigenSparse`) |
-| `definitions/structureDefsSimulationSettings.py` | `linearSolver`, `linearSolver.pardiso`, `parallel`; the sparse matrices read them through `SetSparseSolverSettings` at each factorization and solve, so a change during a simulation acts |
+| `src/Main/Experimental.h` | the settings of `exudyn.special.solver.multithreading` |
+| `definitions/structureDefsSimulationSettings.py` | `linearSolver`, `linearSolver.eigenSparse`, `linearSolver.pardiso`, `parallel`; the sparse matrices read them through `SetSparseSolverSettings` at each factorization and solve, so a change during a simulation acts |
 
 `FactorizeNew` of `GeneralMatrixEigenSparse` takes the first that applies:
 
 ```
 PardisoActive() (PardisoMKL, not fallen back, not symmetric)  ->  PardisoSolver::Factorize; failed: fallback, SparseLU
-special.solver.eigenSparse.parallelSubstitution, not symm.    ->  SparseLUParallel; failed: SparseLU
+linearSolver.eigenSparse.parallelSubstitution, not symm.      ->  SparseLUParallel; failed: SparseLU
 not symmetric                                                 ->  SparseLURows<COLAMDOrdering>, ExtractRows if solveByRows
 symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 ```
@@ -34,9 +34,9 @@ symmetric (EigenSparseSymmetric)                              ->  SimplicialLDLT
 | `linearSolver.solverType` | `EXUdense` | `EigenSparse`, `PardisoMKL` (experimental), `EigenSparseSymmetric`; `PardisoMKL` assembles as `EigenSparse` |
 | `linearSolver.reuseAnalyzedPattern` | True | SparseLU keeps its analysis (COLAMD ordering, elimination tree) while the index arrays of the matrix are the same; the factors are those of a new analysis |
 | `linearSolver.dropThreshold` | 0 | entries left out relative to the largest of their row and column (#3448) |
-| `special.solver.eigenSparse.solveByRows` | True | the substitution by rows (section 4.1) |
-| `special.solver.eigenSparse.parallelSubstitution` | False | experimental: nested dissection and the substitution on the threads (section 4.2) |
-| `special.solver.eigenSparse.parallelSubstitutionPivotThreshold` | 1e-6 | diagonal pivot threshold of that factorization |
+| `linearSolver.eigenSparse.solveByRows` | True | the substitution by rows (section 4.1) |
+| `linearSolver.eigenSparse.parallelSubstitution` | False | experimental: nested dissection and the substitution on the threads (section 4.2) |
+| `linearSolver.eigenSparse.parallelSubstitutionPivotThreshold` | 1e-6 | diagonal pivot threshold of that factorization |
 | `linearSolver.numberOfThreads` | 0 | threads of MKL; 0: those of the TaskManager |
 | `linearSolver.residualCheckPeriod` | 1 | the residual is checked after every n-th factorization of an analysis, the first always; 0: never |
 | `linearSolver.residualTolerance` | 1e-6 | relative residual above which the solve is refined, then the matrix falls back to SparseLU |

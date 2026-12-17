@@ -109,7 +109,7 @@ simulationSettingsClasses = ['SolutionFileExportSettings', 'SolutionFileSettings
                              'RealtimeSettings', 'LinearSolverSettingsDeprecated', 'ShowSettings',
                              'SolutionSettings', 'NumericalDifferentiationSettings', 'DiscontinuousSettings',
                              'NewtonSettings', 'GeneralizedAlphaSettings', 'ExplicitIntegrationSettings',
-                             'TimeIntegrationSettings', 'StaticSolverSettings', 'KinematicSolverSettings', 'LinearSolverSettings', 'PardisoSettings', 'Parallel',
+                             'TimeIntegrationSettings', 'StaticSolverSettings', 'KinematicSolverSettings', 'LinearSolverSettings', 'EigenSparseSettings', 'PardisoSettings', 'Parallel',
                              'SimulationSettings']
 
 def ClassHasBackLink(className):

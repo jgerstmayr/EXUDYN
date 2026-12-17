@@ -21,6 +21,10 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What can break a script
 
+- **The settings of EigenSparse are in `simulationSettings.linearSolver.eigenSparse`** (#4253), stored with the
+  settings of a run: `solveByRows`, `parallelSubstitution`, `parallelSubstitutionPivotThreshold`,
+  `parallelSubstitutionTreeDepth`, `levelSubstitution` and `levelSubstitutionMinimumWork`. `exu.special.solver.eigenSparse`
+  is removed without deprecation; a script that set one of them sets it in the simulation settings instead.
 - **`exudyn.special.beams` is removed** (#4246): the lumped mass of `ObjectBeamGeometricallyExact` is its parameter
   `lumpedMass`, stored with the model and chosen per beam, instead of `exu.special.beams.geometricallyExactLumpedMass`
   for all beams.
@@ -1650,6 +1654,10 @@ sort on the CPU, which OpenGL keeps; a scene of 500k transparent triangles draws
 of every settings structure, lists the members first and then each substructure with its members indented below its
 name; `print(exudyn.special)` indents the groups of `special.solver`, and `print(exudyn.special.renderer)` also shows
 its read-only values (`hasModernRenderer`, `modernBackend`, `numberOfSamples` and the counts of meshes).
+
+**`exudyn.special` as a dictionary** (#4254): `exu.special.GetDictionary()` returns the flags that can be set, by
+group (`solver`, `exceptions`, `userInterface`, `renderer`, `deprecations`), as a nested dictionary, and
+`exu.special.SetDictionary(d)` sets those named in `d`, as `exu.config` does.
 
 **`exudyn.special.renderer.numberOfSamples`** (#4236): the samples per pixel the renderer got at its last start; with OpenGL it may be less than `openGL.multiSampling` asks for, e.g. none in a virtual display such as Xvfb.
 

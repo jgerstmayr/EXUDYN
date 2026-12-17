@@ -95,50 +95,6 @@ public:
     }
 };
 
-//!experimental variants of the solver of EigenSparse: exudyn.special.solver.eigenSparse
-class PySpecialSolverEigenSparse
-{
-public:
-    bool parallelSubstitution;              //!< a nested-dissection ordering and the substitution on the threads (#3432)
-    Real parallelSubstitutionPivotThreshold; //!< the diagonal pivot threshold of that factorization (#3432)
-    Index parallelSubstitutionTreeDepth;    //!< levels of the nested dissection; 0: from the number of threads (#3632)
-    bool solveByRows;                       //!< solve with the rows of the factors instead of Eigen's supernodal solve (#3441)
-    bool levelSubstitution;                 //!< the substitution by rows by the levels of the factors of COLAMD, large levels on the threads (#3632)
-    Real levelSubstitutionMinimumWork;      //!< nonzeros of a level from which it is solved on the threads (#3632)
-
-    PySpecialSolverEigenSparse()
-    {
-        Initialize();
-    }
-
-    void Initialize()
-    {
-        parallelSubstitution = false;
-        parallelSubstitutionPivotThreshold = 1e-6;
-        parallelSubstitutionTreeDepth = 0;
-        solveByRows = true;
-        levelSubstitution = false;
-        levelSubstitutionMinimumWork = 2000.;
-    }
-
-    //! the members, each line starting with indent
-    virtual void Print(std::ostream& os, const STDstring& indent = "  ") const
-    {
-        os << indent << "parallelSubstitution = " << parallelSubstitution << "\n";
-        os << indent << "parallelSubstitutionPivotThreshold = " << parallelSubstitutionPivotThreshold << "\n";
-        os << indent << "parallelSubstitutionTreeDepth = " << parallelSubstitutionTreeDepth << "\n";
-        os << indent << "solveByRows = " << solveByRows << "\n";
-        os << indent << "levelSubstitution = " << levelSubstitution << "\n";
-        os << indent << "levelSubstitutionMinimumWork = " << levelSubstitutionMinimumWork << "\n";
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const PySpecialSolverEigenSparse& item)
-    {
-        item.Print(os);
-        return os;
-    }
-};
-
 //!class with according structure in PybindModule.cpp which can be accessed from Python and inside C++
 //!used for special features and global settings
 class PySpecialSolver
@@ -149,7 +105,6 @@ public:
     bool throwErrorWithCtrlC;               //!< switches behavior for CTRL-C; both works in console, but not in Spyder's iPython
     bool multiThreadingLoadBalancing;       //!< internal: simulationSettings.parallel.useLoadBalancing of the last solve; the Python attribute is deprecated (#3627)
     PySpecialSolverMultithreading multithreading; //!< the threads of the TaskManager (#3627)
-    PySpecialSolverEigenSparse eigenSparse; //!< experimental variants of EigenSparse (#3627)
 
     PySpecialSolver()
     {
@@ -162,7 +117,6 @@ public:
         timeout = -1.; //means no timeout
         throwErrorWithCtrlC = false; //false works cleaner in Windows-console
         multithreading.Initialize();
-        eigenSparse.Initialize();
     }
 
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -174,8 +128,6 @@ public:
         os << "  multiThreadingLoadBalancing = " << multiThreadingLoadBalancing << "\n";
         os << "  multithreading:\n";
         multithreading.Print(os, "    ");
-        os << "  eigenSparse:\n";
-        eigenSparse.Print(os, "    ");
     }
 
     friend std::ostream& operator<<(std::ostream& os, const PySpecialSolver& item)

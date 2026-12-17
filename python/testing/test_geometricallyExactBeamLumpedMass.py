@@ -6,7 +6,7 @@
 #           Checked on the system mass matrix of one element: the consistent one couples the positions
 #           of the two nodes (rho A L / 6), the lumped one does not.
 #
-# Usage:    pytest python/testing/test_specialBeams.py
+# Usage:    pytest python/testing/test_geometricallyExactBeamLumpedMass.py
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code

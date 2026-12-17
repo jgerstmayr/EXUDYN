@@ -584,7 +584,7 @@ The test models of [solvers](https://github.com/jgerstmayr/EXUDYN/tree/master/py
 | {doc}`newtonRoundOffTest.py <newtonRoundOffTest>` | The Newton iteration at the round-off level of its residual: a mass hangs on three stiff springs (10^9 N/m) far from ... |
 | {doc}`outputInterpolationOrderTest.py <outputInterpolationOrderTest>` | The order of the sensor output within the step (#3379): a linear oscillator with a write period which is no multiple of ... |
 | {doc}`parallelResidualTest.py <parallelResidualTest>` | The residual on several threads (#3494): with parallel.numberOfThreads > 1, the objects, the loads, the reaction forces ... |
-| {doc}`parallelSubstitutionTest.py <parallelSubstitutionTest>` | exu.special.solver.eigenSparse.parallelSubstitution (#3432): EigenSparse with a nested-dissection ordering and the ... |
+| {doc}`parallelSubstitutionTest.py <parallelSubstitutionTest>` | simulationSettings.linearSolver.eigenSparse.parallelSubstitution (#3432): EigenSparse with a nested-dissection ordering ... |
 | {doc}`pardisoSolverTest.py <pardisoSolverTest>` | LinearSolverType.PardisoMKL (#3431) and the workers that sleep during a factorization (#3428) |
 | {doc}`persistentThreadsTest.py <persistentThreadsTest>` | Persistent threads (#3437): exu.special.solver.multithreading.StartPersistentThreads(4) starts 4 threads, which sleep ... |
 | {doc}`realtimeFactorChangeTest.py <realtimeFactorChangeTest>` | The real-time mode with timeIntegration.realtime.factor changed during the simulation by a pre-step user function, as a ... |

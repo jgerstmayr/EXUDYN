@@ -367,9 +367,29 @@ class PardisoSettings:
     def GetDictionary(self) -> dict: ...
     def SetDictionary(self, d: dict) -> None: ...
 
+#information for EigenSparseSettings
+class EigenSparseSettings:
+    """The settings of the sparse LU factorization of Eigen, linearSolver.solverType = exu.LinearSolverType.EigenSparse: the solve by rows and the experimental substitutions on the threads."""
+    levelSubstitution: bool
+    """experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization."""
+    levelSubstitutionMinimumWork: float
+    """the nonzeros of the rows of a level from which levelSubstitution solves it on the threads."""
+    parallelSubstitution: bool
+    """experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU."""
+    parallelSubstitutionPivotThreshold: float
+    """the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; the entries are not scaled, so the fraction depends on the coordinates: the slopes of ANCF elements of length h have diagonals about h times the entries of their positions."""
+    parallelSubstitutionTreeDepth: int
+    """experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0: about two subtrees per thread."""
+    solveByRows: bool
+    """if True, EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen."""
+    def GetDictionary(self) -> dict: ...
+    def SetDictionary(self, d: dict) -> None: ...
+
 #information for LinearSolverSettings
 class LinearSolverSettings:
     """Settings for linear solver, both dense and sparse (Eigen)."""
+    eigenSparse: EigenSparseSettings
+    """the settings of the sparse LU factorization of Eigen, solverType = exu.LinearSolverType.EigenSparse."""
     pardiso: PardisoSettings
     """the settings of Intel MKL PARDISO, solverType = exu.LinearSolverType.PardisoMKL."""
     dropThreshold: float

@@ -1738,8 +1738,28 @@ class PardisoSettings:
     def SetDictionary(self, d: dict) -> None: ...
 
 
+class EigenSparseSettings:
+    """The settings of the sparse LU factorization of Eigen, linearSolver.solverType = exu.LinearSolverType.EigenSparse: the solve by rows and the experimental substitutions on the threads."""
+    levelSubstitution: bool
+    """experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization."""
+    levelSubstitutionMinimumWork: float
+    """the nonzeros of the rows of a level from which levelSubstitution solves it on the threads."""
+    parallelSubstitution: bool
+    """experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU."""
+    parallelSubstitutionPivotThreshold: float
+    """the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; the entries are not scaled, so the fraction depends on the coordinates: the slopes of ANCF elements of length h have diagonals about h times the entries of their positions."""
+    parallelSubstitutionTreeDepth: int
+    """experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0: about two subtrees per thread."""
+    solveByRows: bool
+    """if True, EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen."""
+    def GetDictionary(self) -> dict: ...
+    def SetDictionary(self, d: dict) -> None: ...
+
+
 class LinearSolverSettings:
     """Settings for linear solver, both dense and sparse (Eigen)."""
+    eigenSparse: EigenSparseSettings
+    """the settings of the sparse LU factorization of Eigen, solverType = exu.LinearSolverType.EigenSparse."""
     pardiso: PardisoSettings
     """the settings of Intel MKL PARDISO, solverType = exu.LinearSolverType.PardisoMKL."""
     dropThreshold: float
@@ -5378,21 +5398,6 @@ class SpecialSolverMultithreading:
         """The number of threads of StartPersistentThreads, the main thread included; 0: none."""
         ...
 
-class SpecialSolverEigenSparse:
-    """experimental variants of the solver of LinearSolverType.EigenSparse"""
-    parallelSubstitution:bool
-    """experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU; default=False."""
-    parallelSubstitutionPivotThreshold:float
-    """the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; the entries are not scaled, so the fraction depends on the coordinates: the slopes of ANCF elements of length h have diagonals about h times the entries of their positions; default=1e-6."""
-    parallelSubstitutionTreeDepth:int
-    """experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0 (=default): about two subtrees per thread."""
-    solveByRows:bool
-    """if True (=default), EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen."""
-    levelSubstitution:bool
-    """experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization; default=False."""
-    levelSubstitutionMinimumWork:float
-    """the nonzeros of the rows of a level from which levelSubstitution solves it on the threads; default=2000."""
-
 class SpecialSolver:
     """special solver attributes and functions; not intended for regular users; for available features, see the C++ code class PySpecialSolver"""
     timeout:float
@@ -5403,8 +5408,6 @@ class SpecialSolver:
     """every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting."""
     multithreading:SpecialSolverMultithreading
     """the threads of the solvers, which outlive a simulation: where they run, how they wait, and the persistent threads; the number of threads of a simulation is simulationSettings.parallel.numberOfThreads."""
-    eigenSparse:SpecialSolverEigenSparse
-    """experimental variants of the solver of LinearSolverType.EigenSparse."""
     @overload
     def PardisoInfo(self) -> dict: 
         """Whether Intel MKL PARDISO, LinearSolverType.PardisoMKL, is available: the MKL runtime library is searched in the environment variable EXUDYN_MKL_LIBRARY (a full path), in the environment of Python (sys.prefix, sys.base_prefix) and in the system search path, and loaded once; returns a dict with available (bool), library (the path or name loaded), version (of MKL) and message (why it is not available); the settings of PARDISO are in simulationSettings.linearSolver."""
@@ -5568,6 +5571,14 @@ class Special:
     @overload
     def RunLinalgBenchmark(self, minimumTime=0.05, numberOfThreads=1) -> List[dict]: 
         """The linear algebra micro-benchmark of this build: the time per call in ns of the operations of the computation functions of objects, markers and connectors and of the assembly, with Eigen as the reference: vector add, scale and MultAdd over sizes 3 to 500 and across the threading limit (group vector), Matrix3D, 6 x 6 and transformations (small), J^T f and J^T K J of a 3 x n Jacobian (jacobian), matrix times vector and the dense factorization and solve (dense), local Jacobians into the sparse triplets (assembly), AutoDiff<12> (autodiff), and a matrix of compile-time size as prototype; returns a list of dictionaries with group, library, operation, size, threads, nsPerCall and checkSum; each operation runs for at least minimumTime seconds; numberOfThreads > 1 adds the multithreaded vectors above the threading limit; tools/benchmarks/avx2Benchmark.py is the counterpart on the level of the solvers."""
+        ...
+    @overload
+    def GetDictionary(self) -> dict: 
+        """The flags of `exudyn.special` that can be set, as a nested dictionary by group: `solver` (with `multithreading`), `exceptions`, `userInterface`, `renderer` and `deprecations`; the read-only values and the functions are not in it."""
+        ...
+    @overload
+    def SetDictionary(self, values) -> None: 
+        """Set the flags named in the nested dictionary, as `GetDictionary` gives it, and leave the others; a name that `exudyn.special` does not have is ignored, as by `exudyn.config.SetDictionary`."""
         ...
     @property
     def currentRendererSystemContainer(self) -> Any:

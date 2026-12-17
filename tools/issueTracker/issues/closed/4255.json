@@ -1,0 +1,15 @@
+{
+  "number": 4255,
+  "title": "The test of the lumped mass of ObjectBeamGeometricallyExact is named after it",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "python/testing/test_specialBeams.py tests the parameter lumpedMass since exudyn.special.beams was removed (#4246); renamed to test_geometricallyExactBeamLumpedMass.py. Maintainer 2026-12-17.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 12:14",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The test of the lumped mass of ObjectBeamGeometricallyExact is python/testing/test_geometricallyExactBeamLumpedMass.py.",
+  "resolvedInVersion": "1.14.481"
+}

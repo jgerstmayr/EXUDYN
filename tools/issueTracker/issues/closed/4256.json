@@ -1,0 +1,15 @@
+{
+  "number": 4256,
+  "title": "A new parameter of exudyn.special, exudyn.experimental, exudyn.config or the simulation and visualization settings is evaluated, proposed and approved first",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "Where a setting goes and how it is named is hard to change once released (#4246, the EigenSparse settings). CLAUDE.md and CODING_STYLE.md say that such a parameter needs an evaluation of the place and the name, a proposal and the approval of the maintainer before it is added. Maintainer 2026-12-17.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 12:14",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A new parameter of the settings, exudyn.config, exudyn.special or exudyn.experimental is evaluated, proposed and approved before it is added (CLAUDE.md, CODING_STYLE.md).",
+  "resolvedInVersion": "1.14.482"
+}

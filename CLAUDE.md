@@ -156,6 +156,9 @@ of CODING_STYLE.md, *Working principles*. Details and the commit tiers: [docs/de
 ### Ask before
 
 - a minor or major version bump (`exudev issue bump`); micro bumps come with `resolve`;
+- a new parameter of `simulationSettings`, `visualizationSettings`, `exudyn.config`, `exudyn.special` or
+  `exudyn.experimental`: evaluate whether it is the right place and the right name, propose both, and add it only
+  after approval (CODING_STYLE.md §1);
 - deleting or moving tracked files;
 - anything under `.github/workflows/`, and anything that would reach the public GitHub remote;
 - work outside the current plan step.

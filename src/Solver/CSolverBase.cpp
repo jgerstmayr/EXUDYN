@@ -511,7 +511,7 @@ void CSolverBase::InitializeSolverData(CSystem& computationalSystem, const Simul
 	data.systemMassMatrix->SetNumberOfRowsAndColumns(data.nODE2, data.nODE2);
 	data.systemJacobian->SetNumberOfRowsAndColumns(data.nSys, data.nSys);
 	data.jacobianAE->SetNumberOfRowsAndColumns(data.nODE2, data.nAE);
-	if (pySpecial.solver.eigenSparse.parallelSubstitution) //the coordinates of each object may be coupled: the structural pattern (#3432)
+	if (simulationSettings.linearSolver.eigenSparse.parallelSubstitution) //the coordinates of each object may be coupled: the structural pattern (#3432)
 	{
 		const CSystemData& systemData = computationalSystem.GetSystemData();
 		std::vector<std::vector<int>> groups;
@@ -574,7 +574,7 @@ void CSolverBase::InitializeSolverData(CSystem& computationalSystem, const Simul
 	pySpecial.solver.multiThreadingLoadBalancing = simulationSettings.parallel.useLoadBalancing;
 	//a model in which no parallel loop would run: the threads would only start, wait and stop (#3494); the linear
 	//solvers that use the threads themselves keep them
-	if (nThreads > 1 && !computationalSystem.HasParallelWork() && !pySpecial.solver.eigenSparse.parallelSubstitution &&
+	if (nThreads > 1 && !computationalSystem.HasParallelWork() && !simulationSettings.linearSolver.eigenSparse.parallelSubstitution &&
 		simulationSettings.linearSolver.solverType != LinearSolverType::PardisoMKL)
 	{
 		VerboseWrite(1, "parallel.numberOfThreads = " + EXUstd::ToString(nThreads) + ": the model has too few items for parallel loops, the solver runs serially\n");

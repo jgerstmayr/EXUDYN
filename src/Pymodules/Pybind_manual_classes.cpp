@@ -504,6 +504,74 @@ void EPyUtils::SetConfigFromDictionary(ExudynConfig& config, const py::dict& val
 
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//exudyn.special as a dictionary (#4254): the flags that can be set, by their path below exudyn.special; the
+//read-only values, the functions, the deprecated multiThreadingLoadBalancing and the runtime flag
+//exceptions.stopRendererFlag are not in it
+static const std::vector<STDstring> specialSettings = {
+	"solver.timeout", "solver.throwErrorWithCtrlC",
+	"solver.multithreading.pinThreadsToCores", "solver.multithreading.workersIdleSpinTime",
+	"exceptions.dictionaryNonCopyable", "exceptions.dictionaryVersionMismatch", "exceptions.parameterRangeChecks",
+	"exceptions.writeErrorsToLogFile",
+	"userInterface.suppressRenderer", "userInterface.suppressSolutionViewer", "userInterface.suppressPlots",
+	"userInterface.suppressDialogs", "userInterface.hiddenRenderWindow",
+	"renderer.useModern", "renderer.useSoftwareDevice", "renderer.sortOnGpu",
+	"deprecations.warnOnce", "deprecations.userFunctionListArguments", "deprecations.symbolicStarProduct",
+};
+
+//! the names of a path "a.b.c"
+static std::vector<STDstring> SpecialPathNames(const STDstring& path)
+{
+	std::vector<STDstring> names;
+	size_t start = 0;
+	for (size_t i = 0; i <= path.size(); i++)
+	{
+		if (i == path.size() || path[i] == '.') { names.push_back(path.substr(start, i - start)); start = i + 1; }
+	}
+	return names;
+}
+
+//! the settable flags of exudyn.special as a nested dictionary
+static py::dict SpecialDictionary(const py::object& special)
+{
+	py::dict values;
+	for (const STDstring& path : specialSettings)
+	{
+		std::vector<STDstring> names = SpecialPathNames(path);
+		py::object item = special;
+		py::dict group = values;
+		for (size_t i = 0; i + 1 < names.size(); i++)
+		{
+			item = item.attr(names[i].c_str());
+			if (!group.contains(names[i])) { group[names[i].c_str()] = py::dict(); }
+			group = group[names[i].c_str()].cast<py::dict>();
+		}
+		group[names.back().c_str()] = item.attr(names.back().c_str());
+	}
+	return values;
+}
+
+//! set the flags of exudyn.special named in the nested dictionary values; other names are ignored, as by exudyn.config
+static void SetSpecialFromDictionary(const py::object& special, const py::dict& values)
+{
+	for (const STDstring& path : specialSettings)
+	{
+		std::vector<STDstring> names = SpecialPathNames(path);
+		py::object item = special;
+		py::object group = values;
+		bool found = true;
+		for (size_t i = 0; i + 1 < names.size() && found; i++)
+		{
+			found = py::isinstance<py::dict>(group) && group.cast<py::dict>().contains(names[i]);
+			if (found) { group = group.cast<py::dict>()[names[i].c_str()]; item = item.attr(names[i].c_str()); }
+		}
+		if (found && py::isinstance<py::dict>(group) && group.cast<py::dict>().contains(names.back()))
+		{
+			item.attr(names.back().c_str()) = group.cast<py::dict>()[names.back().c_str()];
+		}
+	}
+}
+
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //the user types (#2989)
 
 //! the Python class of each kind of user type
@@ -695,20 +763,6 @@ void Init_Pybind_manual_classes(py::module& m) {
 			}, "return the string representation of SpecialSolverMultithreading class")
 		;
 
-	//Python version of SpecialSolverEigenSparse class
-	py::class_<PySpecialSolverEigenSparse>(m, "SpecialSolverEigenSparse", "experimental variants of the solver of EigenSparse")
-		.def(py::init<>())
-		.def_readwrite("parallelSubstitution", &PySpecialSolverEigenSparse::parallelSubstitution)
-		.def_readwrite("parallelSubstitutionPivotThreshold", &PySpecialSolverEigenSparse::parallelSubstitutionPivotThreshold)
-		.def_readwrite("parallelSubstitutionTreeDepth", &PySpecialSolverEigenSparse::parallelSubstitutionTreeDepth)
-		.def_readwrite("solveByRows", &PySpecialSolverEigenSparse::solveByRows)
-		.def_readwrite("levelSubstitution", &PySpecialSolverEigenSparse::levelSubstitution)
-		.def_readwrite("levelSubstitutionMinimumWork", &PySpecialSolverEigenSparse::levelSubstitutionMinimumWork)
-		.def("__repr__", [](const PySpecialSolverEigenSparse& item) {
-		return ReprText(EXUstd::ToString(item));
-			}, "return the string representation of SpecialSolverEigenSparse class")
-		;
-
 	//Python version of SpecialSolver class
 	py::class_<PySpecialSolver>(m, "SpecialSolver", "SpecialSolver features, to be handled with care")
 		.def(py::init<>())
@@ -722,7 +776,6 @@ void Init_Pybind_manual_classes(py::module& m) {
 				PyDeprecated("settings", "special.solver.multiThreadingLoadBalancing", "exudyn.special.solver.multiThreadingLoadBalancing is deprecated and removed in 2031: every solve sets it from simulationSettings.parallel.useLoadBalancing, which is the setting");
 				item.multiThreadingLoadBalancing = value; })
 		.def_readwrite("multithreading", &PySpecialSolver::multithreading)
-		.def_readwrite("eigenSparse", &PySpecialSolver::eigenSparse)
 		.def_static("PardisoInfo", []() {
 			std::string message;
 			bool available = PardisoLibrary::Load(message);
@@ -1024,6 +1077,11 @@ void Init_Pybind_manual_classes(py::module& m) {
 			return py::cast(MainSystemContainer::currentRendererContainer);
 			},
 			"the SystemContainer the renderer is attached to, or None; GLFW can hold one at a time, so this is module-wide. It is set when a SystemContainer attaches to the render engine and cleared when it detaches or is destroyed, and it is what the dialogs of exudyn.misc.GUI ask for; not intended for regular users")
+		.def("GetDictionary", [](py::object self) { return SpecialDictionary(self); },
+			"the flags of exudyn.special that can be set, as a nested dictionary by group: solver, exceptions, userInterface, renderer and deprecations")
+		.def("SetDictionary", [](py::object self, const py::dict& values) { SetSpecialFromDictionary(self, values); },
+			"set the flags named in the nested dictionary, as GetDictionary gives it, and leave the others; a name that exudyn.special does not have is ignored",
+			py::arg("values"))
 		.def_property_readonly("overrideSettings", [](const PySpecial&) { return EPyUtils::OverrideSettings(); },
 			"the settings read from ~/.exudyn/config.json by 'import exudyn', as a dictionary with one key per section ('config', 'visualizationSettings', 'dialogs', 'resultsMonitor'); it is empty unless a user has stored something, and EXUDYN_NO_USER_SETTINGS=1 keeps it empty; the same dictionary is read by the C++ side; use exudyn.misc.overrideSettings for reading and writing the file")
 		.def_static("RunLinalgBenchmark", [](Real minimumTime, Index numberOfThreads) {

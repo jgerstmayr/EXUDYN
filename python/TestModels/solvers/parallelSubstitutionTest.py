@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  exu.special.solver.eigenSparse.parallelSubstitution (#3432): EigenSparse with a nested-dissection ordering and the
+# Details:  simulationSettings.linearSolver.eigenSparse.parallelSubstitution (#3432): EigenSparse with a nested-dissection ordering and the
 #           forward and backward substitution by the subtrees of the ordering on the threads. A chain of 40 rigid
 #           bodies on revolute joints (index 3, with zero diagonals of the multipliers and of an Euler parameter) and
 #           a chain of 200 mass points on springs (an ODE system) are solved with modified and with full Newton on 1
@@ -64,11 +64,8 @@ def Solve(kind, parallel, numberOfThreads=1, modifiedNewton=True, show=False):
     simulationSettings.solution.file.write = False
     simulationSettings.solution.storeInternal = show #for the SolutionViewer
     simulationSettings.solution.sensors.writePeriod = 0.2
-    exu.special.solver.eigenSparse.parallelSubstitution = parallel
-    try:
-        mbs.SolveDynamic(simulationSettings)
-    finally:
-        exu.special.solver.eigenSparse.parallelSubstitution = False
+    simulationSettings.linearSolver.eigenSparse.parallelSubstitution = parallel
+    mbs.SolveDynamic(simulationSettings)
     global serial
     serial += mbs.sys['dynamicSolver'].GetLinearSolverInfo()['parallelSubstitutionSerial']
     if show:

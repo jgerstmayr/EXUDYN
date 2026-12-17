@@ -1038,6 +1038,45 @@ definitions.append(StructureDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   EigenSparseSettings   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(StructureDefinition(
+    className='EigenSparseSettings',
+    writeFile='SimulationSettings.h',
+    addDictionaryAccess=False,
+    appendToFile=True,
+    classDescription=r'The settings of the sparse LU factorization of Eigen, linearSolver.solverType = exu.LinearSolverType.EigenSparse: the solve by rows and the experimental substitutions on the threads.',
+    typicalPaths='simulationSettings.linearSolver',
+    writePybindIncludes=True,
+    members=[
+        StructureParameter(type=Tbool,
+            pythonName='solveByRows',
+            defaultValue=True,
+            description=r'if True, EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen'),
+        StructureParameter(type=Tbool,
+            pythonName='parallelSubstitution',
+            defaultValue=False,
+            description=r'experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU'),
+        StructureParameter(type=TReal(minimum=0),
+            pythonName='parallelSubstitutionPivotThreshold',
+            defaultValue=1e-6,
+            description=r'the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; the entries are not scaled, so the fraction depends on the coordinates: the slopes of ANCF elements of length h have diagonals about h times the entries of their positions'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='parallelSubstitutionTreeDepth',
+            defaultValue=0,
+            description=r'experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0: about two subtrees per thread'),
+        StructureParameter(type=Tbool,
+            pythonName='levelSubstitution',
+            defaultValue=False,
+            description=r'experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization'),
+        StructureParameter(type=TReal(minimum=0),
+            pythonName='levelSubstitutionMinimumWork',
+            defaultValue=2000,
+            description=r'the nonzeros of the rows of a level from which levelSubstitution solves it on the threads'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   LinearSolverSettings   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(StructureDefinition(
@@ -1093,6 +1132,10 @@ definitions.append(StructureDefinition(
             pythonName='refinementSteps',
             defaultValue=3,
             description=r'[ONLY used by PardisoMKL so far] the steps of iterative refinement on the factorization (a solve with the residual each) when a checked solve is above residualTolerance; they stop when the residual is below the tolerance; a factorization with perturbed pivots typically gains a factor 50 per step; 0: none'),
+        StructureParameter(type='EigenSparseSettings',
+            pythonName='eigenSparse',
+            defaultValue=NoDefaultValue,
+            description=r'the settings of the sparse LU factorization of Eigen, solverType = exu.LinearSolverType.EigenSparse'),
         StructureParameter(type='PardisoSettings',
             pythonName='pardiso',
             defaultValue=NoDefaultValue,

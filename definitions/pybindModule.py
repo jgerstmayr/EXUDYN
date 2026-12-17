@@ -330,6 +330,15 @@ pb.DefPyFunctionAccess(cClass='', pyName='special.RunLinalgBenchmark', cName='un
                         argTypes=['', ''],
                         returnType='List[dict]',
                         )
+pb.DefPyFunctionAccess(cClass='', pyName='special.GetDictionary', cName='unused',
+                        description='the flags of `exudyn.special` that can be set, as a nested dictionary by group: `solver` (with `multithreading`), `exceptions`, `userInterface`, `renderer` and `deprecations`; the read-only values and the functions are not in it',
+                        returnType='dict',
+                        )
+pb.DefPyFunctionAccess(cClass='', pyName='special.SetDictionary', cName='unused',
+                        argList=['values'],
+                        description='set the flags named in the nested dictionary, as `GetDictionary` gives it, and leave the others; a name that `exudyn.special` does not have is ignored, as by `exudyn.config.SetDictionary`',
+                        returnType='None',
+                        )
 pb.EndCppWrittenByHand()
 
 pb.DefDataAccess('special.currentRendererSystemContainer',r'the `SystemContainer` the renderer is attached to, or `None`; the render engine can hold one at a time, which is why this is module-wide. It is set when a container attaches to the render engine and cleared when it detaches or is destroyed, and it is what the dialogs of `exudyn.misc.GUI` ask for; not intended for regular users',
@@ -354,20 +363,6 @@ pb.DefDataAccess('special.solver.multithreading','the threads of the solvers, wh
 pb.DefDataAccess('special.solver.multithreading.pinThreadsToCores','if True (=default), the threads of a multithreaded simulation (parallel.numberOfThreads > 1) run each on a physical core of their own while it computes, the cores sharing the L3 cache of the main thread first; the main thread keeps its core and gets its previous affinity back at the end; a thread on the second logical processor of the main thread\'s core would slow the main thread by up to half; only on Windows (processor group 0) and Linux, and only if there are at least as many cores as threads; set False if several processes compute with threads at the same time',
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.solver.multithreading.workersIdleSpinTime','the time in seconds that a worker thread waits for its next task by spinning, then it sleeps until the next task wakes it; this keeps waiting threads from slowing the main thread and other processes during long serial parts, e.g. a factorization or Python user functions; < 0: the workers never sleep; default=1e-3',
-                        dataType='float', isTopLevel = True)
-pb.DefDataAccess('special.solver.eigenSparse','experimental variants of the solver of LinearSolverType.EigenSparse',
-                        dataType='SpecialSolverEigenSparse', isTopLevel = True)
-pb.DefDataAccess('special.solver.eigenSparse.parallelSubstitution','experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU; default=False',
-                        dataType='bool', isTopLevel = True)
-pb.DefDataAccess('special.solver.eigenSparse.parallelSubstitutionPivotThreshold','the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; the entries are not scaled, so the fraction depends on the coordinates: the slopes of ANCF elements of length h have diagonals about h times the entries of their positions; default=1e-6',
-                        dataType='float', isTopLevel = True)
-pb.DefDataAccess('special.solver.eigenSparse.parallelSubstitutionTreeDepth','experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0 (=default): about two subtrees per thread',
-                        dataType='int', isTopLevel = True)
-pb.DefDataAccess('special.solver.eigenSparse.solveByRows','if True (=default), EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen',
-                        dataType='bool', isTopLevel = True)
-pb.DefDataAccess('special.solver.eigenSparse.levelSubstitution','experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization; default=False',
-                        dataType='bool', isTopLevel = True)
-pb.DefDataAccess('special.solver.eigenSparse.levelSubstitutionMinimumWork','the nonzeros of the rows of a level from which levelSubstitution solves it on the threads; default=2000',
                         dataType='float', isTopLevel = True)
 pb.BeginCppWrittenByHand() #bound in Pybind_manual_classes.cpp
 pb.DefPyFunctionAccess(cClass='', pyName='special.solver.PardisoInfo', cName='unused',

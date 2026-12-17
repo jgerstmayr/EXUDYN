@@ -12576,3 +12576,40 @@ tessellation itself and are the same triangles to round-off.
   the robot and the pendulum lose the gain. Lie group nodes with modified Newton: 0.395 Jacobians per step.
 - Not tested: 3D beams and plates, non-orthogonal rotation parameters, contact, springs to ground, index-2
   constraints. Details: tmp/RG13.15/RG13.15_evaluation.md (untracked).
+
+<a id="rg1-12-4"></a>
+### RG1.12.4 - The settings of EigenSparse into simulationSettings; exudyn.special as a dictionary (2026-12-17, #4253-#4256, main session)
+
+- #4253: EigenSparseSettings (definitions/structureDefsSimulationSettings.py, a backlink class of the simulation
+  settings in structureModel.py) as simulationSettings.linearSolver.eigenSparse: solveByRows, parallelSubstitution,
+  its pivot threshold and tree depth, levelSubstitution and its minimum work, the defaults unchanged.
+  GeneralMatrixEigenSparse::FactorizeNew reads them through LinearSolverSettingsOrDefault, CSolverBase through the
+  settings of the solve; PySpecialSolverEigenSparse and its binding removed, without deprecation (revisions.md).
+  parallelSubstitutionTest.py sets them in its simulation settings.
+- #4254: exu.special.GetDictionary/SetDictionary in Pybind_manual_classes.cpp on a list of the paths of the 19
+  settable flags (solver with multithreading, exceptions, userInterface, renderer, deprecations); not in it: the
+  deprecated multiThreadingLoadBalancing and the runtime flag exceptions.stopRendererFlag; unknown names are ignored
+  as by exudyn.config. test_specialDictionary.py compares the list with the writable properties of the groups.
+- #4255: test_specialBeams.py renamed to test_geometricallyExactBeamLumpedMass.py.
+- #4256: CLAUDE.md (Ask before) and CODING_STYLE.md section 1: a new parameter of the settings structures,
+  exudyn.config, exudyn.special or exudyn.experimental is evaluated (place, name), proposed and approved first.
+- parameterConversionReference.txt re-recorded for the new settings.
+
+<a id="rg13-15-2"></a>
+### RG13.15 - second round of the evaluation after the maintainer's review (2026-12-17, main session)
+
+- The review: the kept matrix should be the local Jacobian, which stays nearly constant; the frame of the
+  constraints could be the average of the two markers; the interface only a function of the node (or marker).
+- reEvaluation.py in tmp/RG13.15: the local Jacobian A0 = T0^T J0 T0 formed and factorized (splu) against the
+  factorized J0 with dq = dR J0^-1 dR^T r: identical iterations and Jacobian updates in all eight cases (one
+  iteration in 5424 for the ANCF pendulum, round-off) - A0^-1 = T0^T J0^-1 T0, so the relative rotation is the
+  cheaper form of the same local Jacobian, without a sparse triple product.
+- The frame of the three position equations of the joints of the robot, Jacobians per step at 2 rev/s, h = 1e-3:
+  marker 1 (the moving body) 0.023, marker 0 0.125, the average of both markers with the ground as identity 0.064,
+  the average of the markers on moving bodies 0.023, not transformed 0.131; the hinges to the ground of the beams:
+  averaged with the ground 0.218 (L-beam, = node) and 0.055 (ANCF, against 0.005). The decisive joint is the one to
+  the ground: a ground marker gives no frame.
+- The agent changed nothing in the library; its scripts used node rotations and the rotation of the marker's body,
+  except the Hex8 rotor (best fit of the whole mesh, outside a node function) and the pair of CoordinateConstraint
+  of a hinge (known from the model). The evaluation note's interface is now: the node's transformation, the marker's
+  frame, and the connector saying which of its rows are a global vector.

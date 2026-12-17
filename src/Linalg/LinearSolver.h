@@ -151,8 +151,8 @@ struct LinearSolverStatistics
 	Index pardisoFallenBack = 0;        //!< 1: the simulation continued with SparseLU
 	Index pardisoNonzerosInFactors = 0; //!< nonzeros in the factors of the last factorization (iparm[17])
 	Index pardisoPeakMemoryKB = 0;      //!< largest memory of PARDISO in KB (iparm[14], iparm[15] + iparm[16])
-	Index parallelSubstitutionSerial = 0; //!< factorizations of special.solver.eigenSparse.parallelSubstitution solved serially (#3432)
-	Index levelsForward = 0;            //!< special.solver.eigenSparse.levelSubstitution: levels of L of the last factorization (#3632)
+	Index parallelSubstitutionSerial = 0; //!< factorizations of linearSolver.eigenSparse.parallelSubstitution solved serially (#3432)
+	Index levelsForward = 0;            //!< linearSolver.eigenSparse.levelSubstitution: levels of L of the last factorization (#3632)
 	Index levelsBackward = 0;           //!< levels of U of the last factorization (#3632)
 	Index levelsParallel = 0;           //!< levels of L and U of the last factorization solved on the threads (#3632)
 	void Reset() { *this = LinearSolverStatistics(); }
@@ -525,7 +525,7 @@ private:
 	bool pardisoCheckNextSolve;     //!< true: the next Solve checks the residual of PARDISO (#3431)
 	Index pardisoFactorizations;    //!< factorizations by PARDISO since its last analysis (#3431)
 	std::shared_ptr<PardisoSolver> pardisoSolver; //!< created at the first factorization with PARDISO (#3431)
-	std::shared_ptr<SparseLUParallel> solverParallel; //!< SparseLU with nested dissection, special.solver.eigenSparse.parallelSubstitution (#3432)
+	std::shared_ptr<SparseLUParallel> solverParallel; //!< SparseLU with nested dissection, linearSolver.eigenSparse.parallelSubstitution (#3432)
 	const LinearSolverSettings* linearSolverSettings = nullptr; //!< the settings of the solve, set by the solver; nullptr: the defaults (#3633)
 	const Parallel* parallelSettings = nullptr; //!< the same for simulationSettings.parallel (#3633)
 	bool parallelSubstitutionActive = false; //!< the last factorization is the one of solverParallel (#3432)

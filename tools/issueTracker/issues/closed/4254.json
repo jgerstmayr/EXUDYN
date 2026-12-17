@@ -1,0 +1,15 @@
+{
+  "number": 4254,
+  "title": "exudyn.special.GetDictionary and SetDictionary, as exudyn.config has them",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "The settable flags of exudyn.special (solver, exceptions, userInterface, renderer, deprecations) as a nested dictionary, to store them with a run and to set them again, as exu.config.GetDictionary/SetDictionary do; the attributes stay (typed, range-checked, read from C++). Maintainer 2026-12-17.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 12:14",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.special.GetDictionary() and SetDictionary(d): the settable flags of exudyn.special as a nested dictionary by group, as exudyn.config has them.",
+  "resolvedInVersion": "1.14.480"
+}

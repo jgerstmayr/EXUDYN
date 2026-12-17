@@ -69,6 +69,10 @@ These hold for every change, and they are what keeps a growing code readable for
   removed once decided) and for settings that act **outside the solver routines** or across simulations - for example
   the persistent threads or the tests of the linear algebra. A setting that is put into `exudyn.special` for another
   reason says why in its description (#3446).
+- **A new parameter is proposed before it is added** - in the settings structures, `exudyn.config`, `exudyn.special`
+  or `exudyn.experimental`: an evaluation whether this is the right place (the rule above; an item parameter where it
+  belongs to one item, as `lumpedMass` of the geometrically exact beam) and the right name, a proposal, and the
+  approval of the maintainer. Once released, a setting is hard to move or to rename (#4256).
 
 The code follows four principles, in this order of priority (what follows from it for the C++ side:
 [ARCHITECTURE.md](ARCHITECTURE.md), *Why it looks like this*):

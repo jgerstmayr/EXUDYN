@@ -1,0 +1,15 @@
+{
+  "number": 4253,
+  "title": "The settings of EigenSparse move from exudyn.special.solver.eigenSparse into simulationSettings.linearSolver.eigenSparse",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "solveByRows, parallelSubstitution, levelSubstitution and their parameters act on one solve and change how it is computed; in simulationSettings they are stored and copied with the settings of the run, so a run can be reproduced from them. exudyn.special.solver.eigenSparse is removed without deprecation, as forwarding the names of the global object into the settings of a solve is not possible in a sensible way; revisions.md says so. Maintainer 2026-12-17.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 12:14",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The settings of EigenSparse (solveByRows, parallelSubstitution, parallelSubstitutionPivotThreshold, parallelSubstitutionTreeDepth, levelSubstitution, levelSubstitutionMinimumWork) are in simulationSettings.linearSolver.eigenSparse; exudyn.special.solver.eigenSparse is removed.",
+  "resolvedInVersion": "1.14.479"
+}

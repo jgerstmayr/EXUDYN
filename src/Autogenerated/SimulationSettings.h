@@ -1517,6 +1517,79 @@ public: // AUTO:
 
 
 /** ***********************************************************************************************
+* @class        EigenSparseSettings
+* @brief        The settings of the sparse LU factorization of Eigen, linearSolver.solverType = exu.LinearSolverType.EigenSparse: the solve by rows and the experimental substitutions on the threads.
+*
+* @author       AUTO: Gerstmayr Johannes
+* @date         AUTO: 2019-07-01 (generated)
+* @date         AUTO: 2026-12-17 (last modfied)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: missing
+                
+************************************************************************************************ **/
+class EigenSparseSettings // AUTO: 
+{
+public: // AUTO: 
+  bool levelSubstitution;                         //!< AUTO: experimental: if True, EigenSparse solves forward and backward with the rows of the factors of SparseLU (COLAMD) by their levels - the rows of a level depend only on rows of lower levels -, a level with at least levelSubstitutionMinimumWork nonzeros on the threads of parallel.numberOfThreads and the others serially; needs solveByRows; the solver statistics give levelsForward, levelsBackward and levelsParallel of the last factorization
+  Real levelSubstitutionMinimumWork;              //!< AUTO: must be >= 0; the nonzeros of the rows of a level from which levelSubstitution solves it on the threads
+  bool parallelSubstitution;                      //!< AUTO: experimental: if True, EigenSparse factorizes with a nested-dissection ordering (on the coordinates of the objects and the pattern of the Jacobian) and a diagonal pivot threshold of parallelSubstitutionPivotThreshold, and the forward and backward substitution run by the subtrees of the ordering on the threads of parallel.numberOfThreads; the substitution is 2-4 times faster than that of SparseLU, the factorization slower on several threads, so it pays with modified Newton and many solves per factorization; the solver statistics count the factorizations solved serially as parallelSubstitutionSerial, as a pivot coupled two subtrees or the factorization fell back to SparseLU
+  Real parallelSubstitutionPivotThreshold;        //!< AUTO: must be >= 0; the diagonal pivot threshold of the factorization with parallelSubstitution: a diagonal entry is taken as pivot if its magnitude is at least this fraction of the largest in its column, which keeps the subtrees independent; the entries are not scaled, so the fraction depends on the coordinates: the slopes of ANCF elements of length h have diagonals about h times the entries of their positions
+  Index parallelSubstitutionTreeDepth;            //!< AUTO: must be >= 0; experimental: the levels of the nested dissection of parallelSubstitution, at most 16; deeper levels give smaller subtrees and less fill for meshes; 0: about two subtrees per thread
+  bool solveByRows;                               //!< AUTO: if True, EigenSparse copies the factors of SparseLU into rows after each factorization and solves forward and backward with them, which is about twice as fast as the supernodal solve of Eigen for the small supernodes of multibody systems; False: the solve of Eigen
+
+private: // AUTO: 
+  SimulationSettings* backlink; //!< AUTO: backlink for global access of structure
+
+
+public: // AUTO: 
+  //! AUTO: default constructor with parameter initialization
+  EigenSparseSettings()
+  {
+    backlink=nullptr;
+    levelSubstitution = false;
+    levelSubstitutionMinimumWork = 2000;
+    parallelSubstitution = false;
+    parallelSubstitutionPivotThreshold = 1e-6;
+    parallelSubstitutionTreeDepth = 0;
+    solveByRows = true;
+  };
+  void Init(SimulationSettings* backlinkInit) //!< AUTO: called from parent structure
+  {
+    backlink = backlinkInit;
+  }
+
+  // AUTO: access functions
+  //! AUTO: print function used in ostream operator (print is virtual and can thus be overloaded)
+  virtual void Print(std::ostream& os) const
+  {
+    os << "EigenSparseSettings" << ":\n";
+    PrintMembers(os, "  ");
+  }
+
+  //! AUTO: print the members with the indentation indent, then each substructure with its members indented below its name
+  void PrintMembers(std::ostream& os, const STDstring& indent) const
+  {
+    os << indent << "levelSubstitution = " << levelSubstitution << "\n";
+    os << indent << "levelSubstitutionMinimumWork = " << levelSubstitutionMinimumWork << "\n";
+    os << indent << "parallelSubstitution = " << parallelSubstitution << "\n";
+    os << indent << "parallelSubstitutionPivotThreshold = " << parallelSubstitutionPivotThreshold << "\n";
+    os << indent << "parallelSubstitutionTreeDepth = " << parallelSubstitutionTreeDepth << "\n";
+    os << indent << "solveByRows = " << solveByRows << "\n";
+  }
+
+  friend std::ostream& operator<<(std::ostream& os, const EigenSparseSettings& object)
+  {
+    object.Print(os);
+    return os;
+  }
+
+};
+
+
+/** ***********************************************************************************************
 * @class        LinearSolverSettings
 * @brief        Settings for linear solver, both dense and sparse (Eigen).
 *
@@ -1533,6 +1606,7 @@ public: // AUTO:
 class LinearSolverSettings // AUTO: 
 {
 public: // AUTO: 
+  EigenSparseSettings eigenSparse;                //!< AUTO: the settings of the sparse LU factorization of Eigen, solverType = exu.LinearSolverType.EigenSparse
   PardisoSettings pardiso;                        //!< AUTO: the settings of Intel MKL PARDISO, solverType = exu.LinearSolverType.PardisoMKL
   Real dropThreshold;                             //!< AUTO: must be >= 0; [ONLY for the sparse solvers] relative threshold for the entries of the Newton Jacobian: an entry whose magnitude is at most dropThreshold times the smaller of the largest magnitudes in its row and in its column is left out before the factorization; such entries are round-off of rotations and of numerical derivatives and cost fill-in; the solution is not changed, as the residual is computed exactly, only the convergence of the Newton iteration can be; 0: only exact zeros are left out
   bool ignoreSingularJacobian;                    //!< AUTO: [ONLY implemented for dense, Eigen matrix mode] False: standard way, fails if jacobian is singular; True: use Eigen's FullPivLU (thus only works with LinearSolverType.EigenDense) which handles over- and underdetermined systems; can often resolve redundant constraints, but MAY ALSO LEAD TO ERRONEOUS RESULTS!
@@ -1570,6 +1644,7 @@ public: // AUTO:
   void Init(SimulationSettings* backlinkInit) //!< AUTO: called from parent structure
   {
     backlink = backlinkInit;
+    eigenSparse.Init(backlinkInit);
     pardiso.Init(backlinkInit);
   }
 
@@ -1595,6 +1670,8 @@ public: // AUTO:
     os << indent << "scaleConstraints = " << scaleConstraints << "\n";
     os << indent << "showCausingItems = " << showCausingItems << "\n";
     os << indent << "solverType = " << solverType << "\n";
+    os << indent << "eigenSparse:\n";
+    (eigenSparse).PrintMembers(os, indent + "  ");
     os << indent << "pardiso:\n";
     (pardiso).PrintMembers(os, indent + "  ");
   }
