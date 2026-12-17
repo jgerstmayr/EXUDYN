@@ -12626,3 +12626,19 @@ tessellation itself and are the same triangles to round-off.
   not stored, but does not use it.
 - With the fix on macOS 27.2.1, M5 Ultra, Metal: the five renderer test files 11 passed, 1 skipped (before: 6
   failed); modern_shadow looked at. Retina still not checked (no Retina display).
+
+<a id="rg13-15-3"></a>
+### RG13.15 - third round, and the design note (2026-12-17, main session)
+
+- chainTest.py (tmp/RG13.15): 10 rigid bodies (Euler parameters) falling from the horizontal, connected by
+  SpringDamper (small gap) or RigidBodySpringDamper, to the ground by the same connector; only the node
+  transformation. Jacobians per step, C++ modified -> local frame: SpringDamper h = 2e-3 0.178 -> 0.167 (the spring
+  tension changes the Jacobian), h = 1e-3 0.042 -> 0.014, spinning 0.025 -> 0.001; RigidBodySpringDamper 0.108 ->
+  0.052, 0.051 -> 0.003, spinning 0.058 -> 0.001. The falling chains are chaotic at h = 2e-3 (tip differences of
+  modified and full Newton 0.6 mm).
+- taitBryanTest.py: the robot with RotationRxyz nodes; the angles transformed with GLocal(theta)^-1, the tangent map of
+  a global rotation (not orthogonal, by congruence): 0.341 -> 0.017 (h = 1e-3), 1.06 -> 0.068 (h = 4e-3); angles
+  untransformed 0.201 and 0.972.
+- docs/dev/design/localFrameNewton.md: the method in the general (invertible) form, the results, the design (solver,
+  node function, marker and connector functions, frames assigned by objects, setting, tests), questions Q1-Q12 with
+  recommendations, the proposed steps of a new group.
