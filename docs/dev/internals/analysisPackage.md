@@ -163,8 +163,8 @@ python/exudyn/analysis/
     algebraic coordinates. At each sample the coordinates, velocities and the time $\theta_j/\omega$ are set, and the
     residual is the static residual plus $\mathbf{M}\mathbf{A}_j$; the projection is
     $\boldsymbol{\Gamma}^T\mathbf{R}/N$. The Jacobian by the coefficients is
-    $\frac{1}{N}\sum_j \boldsymbol{\Gamma}_j^T(\mathbf{K}_j\boldsymbol{\Gamma}_j + \omega\mathbf{D}_j\boldsymbol{\Gamma}'_j
-    + \omega^2\mathbf{M}_j\boldsymbol{\Gamma}''_j)$, dense, with $\mathbf{K}_j$ the Newton Jacobian,
+    $\frac{1}{N}\sum_j \boldsymbol{\Gamma}_j^T(\mathbf{K}_j\boldsymbol{\Gamma}_j + \omega\mathbf{D}_j\boldsymbol{\Gamma}'_j +
+    \omega^2\mathbf{M}_j\boldsymbol{\Gamma}''_j)$, dense, with $\mathbf{K}_j$ the Newton Jacobian,
     $\mathbf{D}_j$ from `ComputeJacobianODE2RHS` and the velocity-level rows of `ComputeJacobianAE`, without the
     derivative of the mass matrix; the columns of $\omega$ and $p$ by central differences. An autonomous system adds
     the row $b_1 = 0$ of `phaseCoordinate`. The stability uses a `_ShootingSystem` over one period from the state of

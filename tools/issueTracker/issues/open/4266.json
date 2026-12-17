@@ -1,0 +1,11 @@
+{
+  "number": 4266,
+  "title": "The local-frame modified Newton for the implicit Runge-Kutta solvers: a pre-evaluation",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "HIGH",
+  "description": "The implicit Runge-Kutta solvers (LobattoIIIA4, RadauIIA3/5 and the others) compute and factorize the stage Jacobian - s times larger than that of generalized-alpha - in every step, while they are accurate enough for larger steps; near their largest stable step size rotating models need many Jacobian updates. Pre-evaluation: keep the stage Jacobian over the steps (constant step size first) with a contraction check, and turn it with the rotations of the nodes as in newton.modifiedNewtonLocalFrame - options: one rotation per node for all stages (at the start of the step), a rotation per stage (at the stage configurations), the Lie group nodes with their tangent operator; measured on the existing test models extended for this case; the variable step size later.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15"
+}

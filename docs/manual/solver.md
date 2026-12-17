@@ -230,8 +230,8 @@ $\Cm_{\qv}$. On Euler parameters, the derivative along the parameters is added t
 relative frame of their joint frames J1 in J0, and their derivatives are analytic. With the axes
 $\tv_{i0}$ of J0 (the columns of $\Am_0$), $\tv_{j1}$ of J1, and $\dv = \pv_1 - \pv_0$:
 
-- a translation constrained in J0, $g = \tv_{i0}\tp \dv$: $\delta g = \tv_{i0}\tp(\delta\pv_1 - \delta\pv_0)
-  + (\tv_{i0}\times\dv)\tp \delta\ttheta_0$; if all three translations are constrained, $\gv = \dv$ in global
+- a translation constrained in J0, $g = \tv_{i0}\tp \dv$: $\delta g = \tv_{i0}\tp(\delta\pv_1 - \delta\pv_0) +
+  (\tv_{i0}\times\dv)\tp \delta\ttheta_0$; if all three translations are constrained, $\gv = \dv$ in global
   coordinates;
 - a rotation, $g = \tv_{i0}\tp \tv_{j1}$, an entry of $\Am_0\tp\Am_1$: $\delta g = (\tv_{i0}\times\tv_{j1})\tp
   (\delta\ttheta_0 - \delta\ttheta_1)$;
@@ -436,7 +436,12 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    | ANCF cable, 64 elements, hinged, spinning, gravity | 2011 / 2011 / 1.71 s | 6242 / 311 / 0.47 s | 6009 / 2 / 0.23 s |
    | ANCF cable, 64 elements, clamped, large deformation | 2633 / 2633 / 2.24 s | 7226 / 867 / 0.96 s | 6441 / 535 / 0.68 s |
 
-   The time is saved where the Jacobian is expensive: in the small chain the residuals dominate.
+   The time is saved where the Jacobian is expensive: in the small chain the residuals dominate. A reduced flexible
+   body (`ObjectFFRFreducedOrder`) turning with its reference node needs a single Jacobian, as its flexible
+   coordinates are in the body frame. Where the kept Jacobian fits anyway, the transformation costs a little per
+   iteration (about 20 percent for 1000 bodies at one iteration per step). A `CoordinateConstraint` on a coordinate
+   of a node with a frame does not turn with the node, so that its rows of the kept Jacobian fit worse and the run
+   may need more Jacobians than plain modified Newton (#4265).
 7. **Failure.** After `maxIterations` (25, including those after restarts), or when the iteration was stopped, the
    step has failed: with `adaptiveStep` the solver repeats it with a smaller step size, down to `minimumStepSize`,
    otherwise it stops.

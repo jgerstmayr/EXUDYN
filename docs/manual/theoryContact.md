@@ -352,9 +352,9 @@ $$
 $$
 
 - $\LU{0}{\vv_t} = \LU{0}{\vv_{c,j}} - \LU{0}{\vv_{c,i}} - v_n \cdot \LU{0}{\nv_0}=
-\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left( \LU{0}{\vv_j} -\LU{0}{\vv_i} \right)
-        + r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{j}
-        + r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{i}$:
+\left( \Im - \LU{0}{\nv_0} \otimes \LU{0}{\nv_0}\right) \left( \LU{0}{\vv_j} -\LU{0}{\vv_i} \right) +
+        r_j^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{j} +
+        r_i^* \cdot \LU{0}{\tilde \nv_0} \LU{0}{\tomega}_{i}$:
 
 $$
 \begin{aligned}

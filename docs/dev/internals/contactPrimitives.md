@@ -240,8 +240,8 @@ journal relative to the bearing about the axis; tilt is not considered.
   bearing, and half the squeeze force; Alshaer and Lankarani find the same for the long bearing (equal steady states,
   less damping in the transient).
 - The friction torque (#4115) on the journal, `ExuJournalBearing::FilmTorque`:
-  $M_J = -\frac{\mu\omega R^3 L}{c}\left(I_f + \kappa\left(\frac{2\pi}{\sqrt{1-\varepsilon^2}} - I_f\right)\right)
-  - \frac{e}{2}F_t$, with $I_f = \int R/h\,d\theta$ over the film $[\theta_1, \theta_1 + \pi]$ by the same
+  $M_J = -\frac{\mu\omega R^3 L}{c}\left(I_f + \kappa\left(\frac{2\pi}{\sqrt{1-\varepsilon^2}} - I_f\right)\right) -
+  \frac{e}{2}F_t$, with $I_f = \int R/h\,d\theta$ over the film $[\theta_1, \theta_1 + \pi]$ by the same
   substitution, $\kappa$ = `cavitatedShear`, $\omega$ the angular velocity relative to the bearing and $F_t$ the
   tangential film force; the bearing gets $-M_J$ about the axis with the moment of the offset, so the angular momentum is
   conserved. `ExuJournalBearing::MidplanePressure` is the pressure the force integrates; `MaximumPressure` samples the

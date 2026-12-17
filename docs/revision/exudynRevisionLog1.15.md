@@ -12731,3 +12731,32 @@ tessellation itself and are the same triangles to round-off.
   modifiedNewtonLocalFrame: a smaller maxModifiedNewtonIterations may lower the iterations; revisions.md.
 - The evaluation scripts set EXUDYN_SUPPRESS_UI_WINDOW_OPEN with os.environ.setdefault in lfHelper.py: in a
   persistent console the variable stayed for the later runs; removed, the variables are set by the command of a run.
+
+<a id="rg29-5"></a>
+### RG29.5 - the performance models with the local-frame modified Newton (2026-12-17, main session)
+
+- C:/DATA/cpp/ClaudeTemp_nosync/rg295/runPerfLF.py patches MainSystem.SolveDynamic to force
+  newton.modifiedNewtonLocalFrame on or off and runs a model with runpy; per solve steps / iterations / Jacobians / time,
+  off -> on:
+  - perfObjectFFRFreducedOrder.py: 162936/5526/0.90 s -> 79790/1/0.38 s; the result 21.00863102425483 ->
+    21.008631024412047 (Newton tolerance); the flag switched on, guarded by hasattr for the versions before it
+    (exudev perf --env);
+  - perfRigidPendulum.py (Rigid2D): 5714119/71291/4.8 s -> 3125206/2067/3.2 s; not switched on - the model of the
+    group 'small' measures the overhead of a step;
+  - perf3DRigidBodies.py (400 bodies with revolute joints, falling from rest): 4381/51/0.89 s -> 4129/59/1.07 s;
+  - perfLargeMassSpringChain.py, TrapezoidalIndex2, 1000 Rxyz bodies: 450/1/0.43 s -> 450/1/0.52 s, 5000 bodies
+    65/1/0.38 -> 65/1/0.46 s: the transformation, about 0.2 microseconds per node and iteration, where the
+    Jacobian fits anyway;
+  - perfAccessFunctionsAD.py, perfConnectorInterface.py: small runs, 12 -> 1 and 2 -> 1 Jacobians, times equal or
+    lower.
+- FFRF test models: ffrfRotorTwoDisksTest.py 134697/7458/1.44 s -> 74433/1/0.57 s and 139034/7500/1.35 s ->
+  55896/1/0.41 s; objectFFRFreducedOrderTest.py 29 -> 1; ffrfSpinUpSolidTest.py: the reduced body with stiffening
+  2476 -> 470 (0.19 -> 0.08 s), but the beam with its hub prescribed by CoordinateConstraint 1 -> 356 and the
+  hyper-reduced body, its Rxyz frame held by six CoordinateConstraints, 37 -> 365 (0.35 -> 0.76 s): the constraint
+  rows on single coordinates do not turn with the node (#4265); interface and hyper-reduced link tests unchanged.
+- solver.md item 6: the reduced flexible body, the overhead and the limitation of #4265.
+- The maintainer: #4265 becomes RG29.6 with no frame for a node with a coordinate constrained by CoordinateConstraint;
+  the implicit Runge-Kutta solvers get the pre-evaluation RG29.7 (#4266), constant step size first.
+- Beside (the maintainer): solver.md, section of the Jacobian of a constraint, showed stray dollars - a continuation
+  line of inline math starting with "+ " is a list item in Markdown; the same in theoryContact.md,
+  internals/analysisPackage.md and internals/contactPrimitives.md, the operator moved to the end of the line before.

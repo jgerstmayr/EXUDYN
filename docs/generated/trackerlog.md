@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.491.dev1
+- Exudyn version = 1.14.493.dev1
 - last change = 2026-12-17
-- Number of issues = 4263
-- Number of resolved issues = 4244 (491 in current version)
+- Number of issues = 4267
+- Number of resolved issues = 4246 (493 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHECK` `LOW EFF` `raised by: Claude-JG` The performance models with the local-frame modified Newton (#4262)
-  - description: Check which performance models gain from newton.modifiedNewtonLocalFrame and switch it on in those.
+- `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` The local-frame modified Newton for the implicit Runge-Kutta solvers: a pre-evaluation (#4266)
+  - description: The implicit Runge-Kutta solvers (LobattoIIIA4, RadauIIA3/5 and the others) compute and factorize the stage Jacobian - s times larger than that of generalized-alpha - in every step, while they are accurate enough for larger steps; near their largest stable step size rotating models need many Jacobian updates. Pre-evaluation: keep the stage Jacobian over the steps (constant step size first) with a contraction check, and turn it with the rotations of the nodes as in newton.modifiedNewtonLocalFrame - options: one rotation per node for all stages (at the start of the step), a rotation per stage (at the stage configurations), the Lie group nodes with their tangent operator; measured on the existing test models extended for this case; the variable step size later.
+  - date raised: 2026-12-17
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The local-frame modified Newton with CoordinateConstraint on the coordinates of a node with a frame (#4265)
+  - description: Found in revision1.15 step RG29.5: a CoordinateConstraint (or another constraint on single coordinates) acting on a node that gives a local frame does not turn with the node; its rows of the kept Jacobian then no longer fit, and the run needs more Jacobians than plain modified Newton: ffrfSpinUpSolidTest.py, the hub of the beam of ObjectBeamGeometricallyExact2D with its rotation prescribed by CoordinateConstraint 1 -\> 356 Jacobians, the hyper-reduced body with its Rxyz frame prescribed by six CoordinateConstraints 37 -\> 365 (0.35 -\> 0.76 s); also the ANCF pendulum hinged by two CoordinateConstraints 675 -\> 105 instead of 5 with ObjectJointRevolute2D. Possible remedies: no frame for a node with a coordinate constrained this way, or the constraint rows transformed with the node.
+  - **remarks:** Maintainer 2026-12-17: revision1.15 step RG29.6; no frame for a node with a coordinate constrained this way - rather not change the behaviour than move it into the wrong direction.
+  - date raised: 2026-12-17
+- `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` Reduced-FEM demos: a wind turbine with speed-dependent stiffening of the rotor and a lightweight robot arm with flexible flange interfaces (#4263)
+  - description: Two demos of the reduced flexible bodies for the release 1.15, with near real-life geometry built by netgen.occ: (1) a small wind turbine - three twisted blades with hub and spinner cap as one ObjectFFRFreducedOrder with geometric stiffening, a nacelle (box with an opening for the rotor and hollow bearing plates inside) and a steel tower (hexahedra by the internal mesh function, or conical), as two or three reduced bodies; a sinusoidal wind load as an additional gravity load, so that the tower deforms; textured ground; the Campbell diagram optional. (2) a lightweight robot arm on a ground mount - hollow cast links with fillets and chamfers, FlexibleIE interface modes and ObjectJointInterface at the flange faces, compared with a rigid interface. Realistic look; the images checked before the maintainer records animations.
   - date raised: 2026-12-17
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` One source for the C++ items, the symbolic user items and their documentation (#4252)
   - description: The equations of an item are written up to three times: the C++ item, the user item of exudyn.symbolics.userItems and the description of the reference manual. Three ways were considered (revision1.15 step RG12.71, closed without being done, maintainer 2026-12-17): recording the functions of some C++ items into exudyn.symbolic by templates on the scalar type; deriving C++ item implementations from the symbolic user items, readable and in sync; exporting the equations of the reference manual from the implementation of the user items. Where the C++ and the symbolic versions both stay, they are checked against each other numerically.

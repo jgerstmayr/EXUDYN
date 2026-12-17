@@ -1,0 +1,15 @@
+{
+  "number": 4264,
+  "title": "Gain of the performance models, and of ObjectFFRFreducedOrder, from the local-frame modified Newton",
+  "author": "Claude-JG",
+  "status": "CLOSED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "Which performance models gain from newton.modifiedNewtonLocalFrame, measured, and the flag switched on in those; in particular ObjectFFRFreducedOrder, whose flexible coordinates are in the body frame already while its rigid-body node can turn the Jacobian.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 21:57",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "duplicate of #4262 (revision1.15 step RG29.5), raised by mistake; the FFRF question went into #4262",
+  "resolvedInVersion": "1.14.492"
+}

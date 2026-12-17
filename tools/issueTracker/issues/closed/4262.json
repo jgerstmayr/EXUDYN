@@ -1,0 +1,15 @@
+{
+  "number": 4262,
+  "title": "The performance models with the local-frame modified Newton",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "Check which performance models gain from newton.modifiedNewtonLocalFrame and switch it on in those.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 22:06",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "perfObjectFFRFreducedOrder.py with the local-frame modified Newton (5526 -> 1 Jacobians, 2.3 times faster); the other performance models measured; limitation #4265",
+  "resolvedInVersion": "1.14.493"
+}

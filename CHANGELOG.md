@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 487 | 1.14.491 |
+| 1.14 | Parker | 488 | 1.14.493 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.493** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The performance models with the local-frame modified Newton (#4262)
+  - description: Check which performance models gain from newton.modifiedNewtonLocalFrame and switch it on in those.
+  - **notes:** perfObjectFFRFreducedOrder.py with the local-frame modified Newton (5526 -\> 1 Jacobians, 2.3 times faster); the other performance models measured; limitation \#4265
+  - date resolved: **2026-12-17 22:06**, date raised: 2026-12-17
 - **1.14.491** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The test models of the local-frame modified Newton into the regular tests (#4261)
   - description: After the evaluation of the third stage, the test models of the local-frame modified Newton move into the regular test models of the suite, with the count of Jacobians in the checked result.
   - **notes:** modifiedNewtonLocalFrameTest.py: four 3D models (rigid chain, robot, hinged and clamped ANCF cable) with the count of Jacobians checked; timings in solver.md

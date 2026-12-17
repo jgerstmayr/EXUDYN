@@ -1069,7 +1069,7 @@ def PerformanceTestsReferenceSolution():
         #the value is unchanged, because the copy keeps the branch the performance run took
         'generalContactSpheresPerf.py': -1.779402864432933, #2026-09-16: performance run shortened to tEnd*0.2; before: -5.98425321234168
         'perf3DRigidBodies.py':4.541173417942123, #2026-09-16: tEnd 1 -> 0.7; before: 5.307943301446709
-        'perfObjectFFRFreducedOrder.py':21.00863102425483, 
+        'perfObjectFFRFreducedOrder.py':21.008631024412047, #2026-12-17: modified Newton in the local frame (#4262), within the Newton tolerance, before 21.00863102425483
         'perfRigidPendulum.py':2.4735499258576223, #2026-12-04: the constraints scaled by the stiffness of the coordinates in the implicit solvers, within the Newton tolerance 1e-6 of the model (#3867), before 2.4735499221669413; 2026-11-06: the initial accelerations, the differences of fourth order summed in another order (#303), found by the performance tests at the checkpoint of #3299, before 2.4735499208275304; 2026-11-06: the term of the initial velocities in the initial accelerations by a central difference of fourth order (#3289), a long implicit run with inconsistent initial velocities, before 2.473544662086979; 2026-10-10: the portable math functions (#2954), a long implicit run that amplifies one ULP of sin/cos; before 2.473549926393305; 2026-10-08: modified Newton is the default of timeIntegration.newton since 2026-10-03 (#2815, #2900); before: 2.4735499200766586; changed to some analytic Connector jacobians (CartSpringDamper), implicit solver(modified Newton restart, etc.); before 2022-01-18: 2.4745344452543323,
         'perfSpringDamperExplicit.py':0.52,
         'perfSpringDamperUserFunction.py':0.5065575310983877,
