@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 489 | 1.14.494 |
+| 1.14 | Parker | 491 | 1.14.496 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.496** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` openGL.advanced.shadowMapResolution other than a multiple of 256 loses the soft shadows (#4270)
+  - description: The search of the blockers of the soft shadows reads a pyramid of minimum depths whose levels must divide the tile of a cascade; a size such as 4000 has 5 levels instead of 8, the search misses the blockers of a wide penumbra and the shadow stays hard. The size is rounded to the nearest multiple of 256 (256..4096); the description said up to 8192.
+  - **notes:** openGL.advanced.shadowMapResolution is rounded to the nearest multiple of 256 in 256..4096, the sizes on which the soft shadows work; description corrected.
+  - date resolved: **2026-12-18 00:47**, date raised: 2026-12-18
+- **1.14.495** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.ComputePostProcessingModes gives zero stresses for a material per element set (#4269)
+  - description: The native backend took a dict {elementSet: material}, as the ngsolve backend takes it, for a dict of the material parameters without any of them, a material of zero stiffness: all stresses zero, no message (the rotor of windTurbineFlexible.py). The native backend now takes the dict per element set, which must cover all elements, and a dict of unknown parameters raises.
+  - **notes:** The native backend of ComputePostProcessingModes takes {elementSet: material}, which must cover all elements; a dict of unknown material parameters raises; FEMmaterialArgumentsTest.py extended; the wind turbine demo shows the stresses of its rotor.
+  - date resolved: **2026-12-18 00:47**, date raised: 2026-12-18
 - **1.14.494** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The local-frame modified Newton with CoordinateConstraint on the coordinates of a node with a frame (#4265)
   - description: Found in revision1.15 step RG29.5: a CoordinateConstraint (or another constraint on single coordinates) acting on a node that gives a local frame does not turn with the node; its rows of the kept Jacobian then no longer fit, and the run needs more Jacobians than plain modified Newton: ffrfSpinUpSolidTest.py, the hub of the beam of ObjectBeamGeometricallyExact2D with its rotation prescribed by CoordinateConstraint 1 -\> 356 Jacobians, the hyper-reduced body with its Rxyz frame prescribed by six CoordinateConstraints 37 -\> 365 (0.35 -\> 0.76 s); also the ANCF pendulum hinged by two CoordinateConstraints 675 -\> 105 instead of 5 with ObjectJointRevolute2D. Possible remedies: no frame for a node with a coordinate constrained this way, or the constraint rows transformed with the node.
   - **notes:** A block of a node with a coordinate held by a constraint on a node coordinate marker gets no local frame; the other blocks keep theirs (ANCF pendulum hinged by CoordinateConstraint 675 -\> 8 Jacobians, the frames held by CoordinateConstraint as with modified Newton)

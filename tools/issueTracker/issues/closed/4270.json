@@ -1,0 +1,16 @@
+{
+  "number": 4270,
+  "title": "openGL.advanced.shadowMapResolution other than a multiple of 256 loses the soft shadows",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The search of the blockers of the soft shadows reads a pyramid of minimum depths whose levels must divide the tile of a cascade; a size such as 4000 has 5 levels instead of 8, the search misses the blockers of a wide penumbra and the shadow stays hard. The size is rounded to the nearest multiple of 256 (256..4096); the description said up to 8192.",
+  "dateRaised": "2026-12-18",
+  "deadline": "2027-06-16",
+  "dateResolved": "2026-12-18 00:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/ModernBackend.cpp",
+  "releaseNotes": "openGL.advanced.shadowMapResolution is rounded to the nearest multiple of 256 in 256..4096, the sizes on which the soft shadows work; description corrected.",
+  "resolvedInVersion": "1.14.496"
+}

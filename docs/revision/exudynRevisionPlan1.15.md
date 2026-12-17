@@ -486,6 +486,14 @@ Done 2026-12-17 (#4257 resolved): wheels.yml builds macOS in the job build_wheel
 
 #4268. Found by the robot arm demo: with initialModelRotation not the identity, openGL.advanced.initialCenterPoint acts in the rotated frame, the description says the scene. S.
 
+#### **CLOSED_RG1.16.3** Zero stresses of ComputePostProcessingModes with a material per element set
+
+#4269. Found by the wind turbine demo: the native backend took {elementSet: material} for a dict of material parameters, a material of zero stiffness. S.
+
+#### **CLOSED_RG1.16.4** shadowMapResolution rounded to a multiple of 256
+
+#4270. Found by the wind turbine demo (maintainer 2026-12-18): a size such as 4000 loses the soft shadows; the size is rounded to the nearest multiple of 256. S.
+
 ## **CLOSED_RG2** Testing and verification
 
 What the test suite, the examples and pytest do not cover.

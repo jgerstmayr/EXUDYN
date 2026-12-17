@@ -409,8 +409,8 @@ smoothing), which the tests measure. The OpenGL renderer stays as the fallback a
   the `GL_SELECT` area of the legacy renderer; `exudyn.special.renderer.SelectAt(x, y)` asks the next frame for the
   selection of a pixel, for tests. The **shadows** of the lights with `light*.shadow > 0` come from one shadow
   atlas (`RenderShadowMaps`, before the pass of the frame: one depth-only pass of the faces from each light into
-  its row of `SHADOW_CASCADES` = 3 tiles side by side, each of `openGL.advanced.shadowMapResolution` pixels, at most
-  4096; `shadowParams[i].y` holds 1 + the row, `shadowAtlas` the number of rows). One atlas lets the shader sample
+  its row of `SHADOW_CASCADES` = 3 tiles side by side, each of `openGL.advanced.shadowMapResolution` pixels, rounded
+  to a multiple of 256 in 256..4096, so that the minimum depths of the soft shadows get all their levels; `shadowParams[i].y` holds 1 + the row, `shadowAtlas` the number of rows). One atlas lets the shader sample
   all lights by one function in a loop: fxc inlines every call, and a copy per light made the compile of the
   fragment shader take 1.25 s instead of 0.26 s. The part of the scene the view sees is the intersection of the frustum of the view with the box of the
   scene (`SceneBox`: the faces, spheres and lines of the frame, the boxes of the meshes of the instances;

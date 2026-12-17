@@ -25,7 +25,9 @@ You can view and download this file on Github: [windTurbineFlexible.py](https://
 #           generator between rotor and nacelle; a gusty wind loads tower and nacelle by a mass-proportional load and
 #           the blades by their thrust (both sinusoidal in time, load vector user functions of time only); gravity on.
 #           The wind is that of a strong storm, so that the tower deflects by some centimeters
-#           (visualizationSettings.bodies.deformationScaleFactor shows it larger). The console prints the rotor speed,
+#           (visualizationSettings.bodies.deformationScaleFactor shows it larger). The bodies are colored by their Mises
+#           stress, from the stress modes of the materials of each body (ComputePostProcessingModes, 0 to 40 MPa,
+#           above it dark red: the tower in the gusts). The console prints the rotor speed,
 #           the tower top and blade tip deflections. The ground is drawn with grass and concrete textures of
 #           CommonData_git (OpenGameArt, CC0) beside the Exudyn repository, in plain colors without them.
 #
@@ -170,6 +172,8 @@ femRotor.ComputeHurtyCraigBamptonModes([femRotor.GetInterface(seat, weights=np.o
                                        computationMode=RBE2, backend='ngsolve')
 femRotor.ComputeStaticResponseModes(femRotor.GetInertiaLoadVectors()[:, 0], seats[0]) #the stretch of the spin about x
 femRotor.ComputeGeometricStiffeningMatrices()  #the front seat clamped, as the frame
+femRotor.ComputePostProcessingModes(outputVariableType=exu.OutputVariableType.StressLocal) #the stresses, by the materials stored
+
 exu.Print('rotor:', femRotor.NumberOfNodes(), 'nodes,', rotorMesh.ne, 'TET10,', len(femRotor.GetSolidElementsByType()['Hex20'][0]),
           'HEX20, mass', round(np.sum(femRotor.GetMassMatrix())/3, 1), 'kg,', femRotor.modeBasis['matrix'].shape[1], 'modes;',
           round(time.time() - timer, 1), 's')
@@ -200,11 +204,14 @@ femNacelle = FEMmodel()
 femNacelle.ImportMeshFromNGsolve(nacelleMesh, material={'cover': composite, 'steel': steel}, meshOrder=2)
 femNacelle.SetMaterial(composite, 'cover', color=white)
 femNacelle.SetMaterial(steel, 'steel', color=darkGrey)
+
 StraightenCurvedElements(femNacelle)
 femNacelle.ComputeMassAndStiffnessMatrices()
 (yawNodes, bearingNodes) = (femNacelle.GetNodeSet('yaw'), [femNacelle.GetNodeSet('bearing' + str(k)) for k in range(2)])
 femNacelle.ComputeHurtyCraigBamptonModes([femNacelle.GetInterface(nodes) for nodes in [yawNodes] + bearingNodes], nModesNacelle,
                                          computationMode=RBE2, backend='ngsolve')
+femNacelle.ComputePostProcessingModes(outputVariableType=exu.OutputVariableType.StressLocal)
+
 exu.Print('nacelle:', femNacelle.NumberOfNodes(), 'nodes,', nacelleMesh.ne, 'TET10, mass', round(np.sum(femNacelle.GetMassMatrix())/3, 1), 'kg;',
           round(time.time() - timer, 1), 's')
 
@@ -221,6 +228,8 @@ femTower.SetMaterial(steel, color=[0.85, 0.86, 0.88, 1])
 femTower.ComputeMassAndStiffnessMatrices()
 (towerBase, towerTop) = (femTower.GetNodeSet('start'), femTower.GetNodeSet('end'))
 femTower.ComputeHurtyCraigBamptonModes([femTower.GetInterface(towerBase), femTower.GetInterface(towerTop)], nModesTower, computationMode=RBE2, backend='ngsolve')
+femTower.ComputePostProcessingModes(outputVariableType=exu.OutputVariableType.StressLocal)
+
 exu.Print('tower:', femTower.NumberOfNodes(), 'nodes,', len(femTower.GetSolidElements()), 'HEX20, mass',
           round(np.sum(femTower.GetMassMatrix())/3, 1), 'kg;', round(time.time() - timer, 1), 's')
 
@@ -319,8 +328,8 @@ simulationSettings.solution.file.write = False
 simulationSettings.timeIntegration.newton.modifiedNewtonLocalFrame = True #the Jacobian turned with the rotor
 simulationSettings.timeIntegration.newton.maxModifiedNewtonIterations = 6
 simulationSettings.solution.storeInternal = True
-simulationSettings.solution.file.writePeriod = 0.02
-simulationSettings.solution.sensors.writePeriod = 0.01
+simulationSettings.solution.file.writePeriod = 0.005
+simulationSettings.solution.sensors.writePeriod = 0.005
 
 v = SC.visualizationSettings
 v.general.autoFitScene = False
@@ -336,15 +345,21 @@ v.loads.show = False
 v.connectors.show = False
 v.view0.window.renderWindowSize = [1600, 1200]
 v.openGL.multiSampling = 4
-v.openGL.light0.position = [8, -6, 12, 1]
-v.openGL.light0.shadow = 0.4
+v.openGL.light0.position = [5, 3, 15, 1]
+v.openGL.light0.shadow = 0.25
+v.openGL.light0.lightRadius = 0.2
 v.openGL.lightModelAmbient = [0.45, 0.45, 0.45, 1]
 v.view0.camera.perspective = 0.4
 viewRotation = RotationMatrixX(-0.42*np.pi) @ RotationMatrixZ(-0.3*np.pi) #the view from upwind and aside
 v.openGL.advanced.initialModelRotation = viewRotation.T.tolist()
 v.openGL.advanced.initialCenterPoint = (viewRotation @ [0, 0, 4.7]).tolist() #in the coordinates of the view
 v.openGL.advanced.initialZoom = 5.3
-v.raytracer.multiSampling = 2
+v.contour.outputVariable = exu.OutputVariableType.StressLocal
+v.contour.outputVariableComponent = -1 #the Mises stress
+v.contour.automaticRange = False #the range of the stresses of the structure; above it, at the thin trailing edges, red
+(v.contour.minValue, v.contour.maxValue) = (0, 40e6)
+v.contour.advanced.colorBarPrecision = 3
+v.contour.advanced.contourColorMax = [0.6, 0.05, 0.05, 1]
 
 SC.renderer.Start()
 SC.renderer.DoIdleTasks()

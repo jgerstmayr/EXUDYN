@@ -1327,7 +1327,7 @@ class VSettingsOpenGLAdvanced:
     shadeModelSmooth: bool
     """True: turn on smoothing for shaders, which uses vertex normals to smooth surfaces."""
     shadowMapResolution: int
-    """the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of up to 3 cascades of this many pixels in each direction (at most 4096), which cover the part of the scene the view sees, split along the depth of the view, so that zooming in sharpens the shadows and the near shadows are as sharp as the far ones; a larger map gives sharper shadow edges and costs 12 bytes per pixel and light on the graphics card; the OpenGL renderer draws shadow volumes and ignores this setting; range=256..8192."""
+    """the modern renderer (exudyn.special.renderer.useModern) draws the shadow of a light with light*.shadow > 0 from a shadow map of up to 3 cascades of this many pixels in each direction (at most 4096), which cover the part of the scene the view sees, split along the depth of the view, so that zooming in sharpens the shadows and the near shadows are as sharp as the far ones; a larger map gives sharper shadow edges and costs 12 bytes per pixel and light on the graphics card; the value is rounded to the nearest multiple of 256 in 256..4096, the sizes on which the soft shadows of light*.lightRadius work; the OpenGL renderer draws shadow volumes and ignores this setting."""
     shadowPolygonOffset: float
     """the offset of the shadow volumes of the OpenGL 1.x renderer, in 10 times the depth resolution, the same at every size of the scene; increase it against shadows of a face on itself, reduce it if a shadow starts detached from a thin body; handle with care."""
     showBoundingBox: bool

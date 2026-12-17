@@ -307,6 +307,45 @@ stage 2.
 keep them untracked in `tmp/RG13.15` until the test models of RG29.4 reproduce the counts, then delete them. Do not
 commit them, because the test models take their place.
 
+## 4a. The implicit Runge-Kutta solvers: the pre-evaluation (RG29.7.1, constant step size)
+
+`CSolverImplicitRungeKutta` has a Newton of its own over all implicit stages: it computes and factorizes the stage
+Jacobian once per step, at the predicted state of the last stage, and never again within the step; a step whose Newton
+does not converge in `newton.maxIterations` fails (or halves with `automaticStepSize`). An experiment, switched by the
+environment variable `EXUDYN_IRK_KEEP` in an uncommitted build, tried two options on the models of
+`modifiedNewtonLocalFrameTest.py` (chain of 20 links, robot, spinning cable and clamped cable of 32 elements), all five
+methods, h = 1e-3 ... 1e-2, end time 1 s, `maxModifiedNewtonIterations` = 8, `automaticStepSize = False`:
+
+- **keep**: the factorization kept over the steps of the same h; a new one when the residual does not contract by
+  `modifiedNewtonContractivity` or after `maxModifiedNewtonIterations`, also within a step;
+- **keep + turn**: in addition the blocks of `LocalFrameStartOfStep` at the predicted end of the step and at the state
+  of each Jacobian, the residual of each implicit stage turned by dR^T and the increment by dR, block by block for the
+  ODE2 unknowns, the algebraic unknowns and the GGL multipliers.
+
+The tips agree with those of the method as it is to 1e-8 or better. Jacobians and time (s), 1000 or 500 steps:
+
+| model, method, h | as it is | keep | keep + turn |
+|---|---|---|---|
+| chain, Radau5, 2e-3 | 500 / 0.46 | 42 / 0.50 | 13 / 0.29 |
+| chain, LobattoIIIA4, 2e-3 | 500 / 0.25 | 46 / 0.20 | 18 / 0.19 |
+| robot, Radau5, 1e-3 | 1000 / 0.80 | 336 / 0.41 | 15 / 0.28 |
+| robot, LobattoIIIC4GGL, 1e-3 | 1000 / 2.02 | 382 / 1.16 | 175 / 0.95 |
+| cable, Radau5, 2e-3 | 500 / 1.07 | 168 / 1.00 | 2 / 0.41 |
+| cable, RadauIIA3, 1e-3 | 1000 / 1.86 | 180 / 1.00 | 8 / 0.45 |
+| clamped, Radau5, 1e-3 | 1000 / 3.13 | 532 / 2.78 | 286 / 1.84 |
+
+- **Keep + turn** gains a factor of 1.5 to 3 in time on the rotating models, the Jacobians drop to a few; the
+  factorization is cheap at these sizes (up to about 1000 unknowns), so the time gains less than the count.
+- **Keep alone** gains little: the frame of a rotating model turns away from the Jacobian within a few steps.
+- **Worse** in a few cases near the largest step: robot with LobattoIIIC4GGL or Radau5 at h = 1e-2 (560 and 145
+  Jacobians against 100), cable with LobattoIIIA4 at 2e-3 (411 against 500, 1.05 s against 0.80 s).
+- **The largest step is set by the Newton, not by the stability**: the cables fail at h >= 5e-3 in the second step with
+  every method and option, the chain at 1e-2, the clamped cable at 2e-3 - the stage predictor is too far from the
+  solution. A new Jacobian when the residual grows extends the range in some cases (the chain with TrapezoidalGGL and
+  LobattoIIIC4GGL, the cable with Radau5 at 5e-3), which the method as it is lacks.
+- With `automaticStepSize` (the default) a Newton that does not converge halves the step again and again: the cable
+  with TrapezoidalGGL took 4087 s for 1 s of simulation and 3.4 million Jacobians.
+
 ## 5. Risks
 
 - **Deformation-dominated motion** gains nothing (the rotor at 25 % strain, the falling SpringDamper chain at

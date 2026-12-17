@@ -12776,3 +12776,25 @@ tessellation itself and are the same triangles to round-off.
   ANCF 2D hinged by CoordinateConstraint, h = 2e-3: 675 -> 105 -> 8, h = 5e-3: 447 -> 236 -> 27.
 - test_localFrameNewton.py: the ANCF pendulum hinged by CoordinateConstraint (43 -> 1 Jacobians), a hub driven by
   CoordinateConstraint with a spinning chain (not more than modified Newton).
+
+### RG1.16.3 - zero stresses with a material per element set (2026-12-18, main session)
+
+- The maintainer: the stresses of the rotor of windTurbineFlexible.py did not show. The rotor called
+  `ComputePostProcessingModes(material={'steel': ..., 'spinner': ...})` with the native backend, which took the dict for
+  one of material parameters without any of them: a material of zero stiffness, all 114 columns zero, no message. Not
+  the stiffening modes.
+- The native backend takes `{elementSet: material}` (a dict without materialType whose values are no numbers, as
+  `MeshEvaluator` and the ngsolve backend), the sets must cover all elements, else a ValueError; a dict of unknown
+  material parameters raises in `_SolidMaterialOf`. FEMmaterialArgumentsTest.py: per element set against the stored
+  materials, two that raise; same result.
+- The demo takes the stored materials of all three bodies (the blades were in no set of the dict); the contour 0 to
+  40 MPa Mises, above it dark red. The trailing edges of the blades, one Hex20 thick, reach 300-570 MPa at a few nodes
+  where the median of the blades is 1.3 MPa: the fit of the nodal values to the integration points of thin
+  distorted Hex20, an open question.
+
+### RG1.16.4 - shadowMapResolution rounded to a multiple of 256 (2026-12-18, main session)
+
+- The maintainer: 4000 drops the soft shadows. The levels of the minimum depths of the blocker search must divide the
+  tile of a cascade (`EnsureShadowAtlas`): 4000 gets 5 instead of 8, the search clamps to them, misses the blockers of
+  a wide penumbra and the shadow stays hard. The size is rounded to the nearest multiple of 256 in 256..4096; the
+  description said up to 8192. Not checked on screen (session without the window).

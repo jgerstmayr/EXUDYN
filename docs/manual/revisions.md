@@ -565,7 +565,7 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Stress and strain modes in C++** (#3939): `FEMmodel.ComputePostProcessingModes` computes with the element
   formulas of `ObjectSolidFEM`, parallel over the modes, through `exudyn.cFEM.MeshNodalOutputs`, which gives
   the nodal strains or stresses of any displacement fields of a tetrahedral mesh; `material=None` (the new default)
-  takes the materials stored per element set, and `numberOfThreads=0` (the new default) all cores, on threads instead
+  takes the materials stored per element set, a dict `{elementSet: material}` gives them per element set (#4269), and `numberOfThreads=0` (the new default) all cores, on threads instead
   of a multiprocessing pool, so the `if __name__ == '__main__'` guard is no longer needed. The values agree with the
   earlier Python code to 1e-15 ([postProcessingModesTest.py](../../python/TestModels/ffrf/postProcessingModesTest.py)).
 - **NGsolve as a backend of the FEMmodel functions** (#3988): `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes` and
@@ -1609,7 +1609,8 @@ with `useModern = False` as before. The lines of the scene are quads of their wi
 shaders are compiled from one source by sokol-shdc, a development tool the build does not need.
 
 **The modern renderer draws shadows, sorts transparent faces and exports images of any size** (#4192, #4193): a light
-with `shadow > 0` casts its shadow from a shadow map of `openGL.advanced.shadowMapResolution` pixels; the
+with `shadow > 0` casts its shadow from a shadow map of `openGL.advanced.shadowMapResolution` pixels, rounded to a
+multiple of 256 up to 4096, on which the soft shadows work (#4270); the
 transparent faces of a system are sorted including the bodies; `exportImages.imageSize` sets the size of an exported image and of
 `RedrawAndGetImage()` independent of the window. The PNG of an exported image is written in a worker thread by both
 renderers, so a recording slows the simulation less.

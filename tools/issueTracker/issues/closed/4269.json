@@ -1,0 +1,16 @@
+{
+  "number": 4269,
+  "title": "FEMmodel.ComputePostProcessingModes gives zero stresses for a material per element set",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The native backend took a dict {elementSet: material}, as the ngsolve backend takes it, for a dict of the material parameters without any of them, a material of zero stiffness: all stresses zero, no message (the rotor of windTurbineFlexible.py). The native backend now takes the dict per element set, which must cover all elements, and a dict of unknown parameters raises.",
+  "dateRaised": "2026-12-18",
+  "deadline": "2027-06-16",
+  "dateResolved": "2026-12-18 00:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "The native backend of ComputePostProcessingModes takes {elementSet: material}, which must cover all elements; a dict of unknown material parameters raises; FEMmaterialArgumentsTest.py extended; the wind turbine demo shows the stresses of its rotor.",
+  "resolvedInVersion": "1.14.495"
+}

@@ -2397,7 +2397,9 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 	for (Index i = 0; i < 3; i++) { boxSize = EXUstd::Maximum(boxSize, boxMax[i] - boxMin[i]); }
 	const float margin = 1e-3f * EXUstd::Maximum(boxSize, renderViews.State(viewID)->maxSceneSize);
 	for (Index i = 0; i < 3; i++) { boxMin[i] -= margin; boxMax[i] += margin; }
-	const int size = EXUstd::Clamp((int)visSettings->openGL.advanced.shadowMapResolution, 256, 4096);
+	//a multiple of 256, so that the minimum depths of the soft shadows get all their levels; with fewer levels their
+	//search misses the blockers of a wide penumbra and the shadow stays hard (#4270)
+	const int size = EXUstd::Clamp(256 * (((int)visSettings->openGL.advanced.shadowMapResolution + 128) / 256), 256, 4096);
 
 	float cameraProjection[16], cameraModelView[16];
 	for (int i = 0; i < 16; i++) { cameraProjection[i] = vertexUniforms.projection[i]; cameraModelView[i] = vertexUniforms.modelView[i]; }

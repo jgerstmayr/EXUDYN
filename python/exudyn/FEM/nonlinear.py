@@ -325,8 +325,18 @@ def _SolidMaterialOf(material, functionName):
         return dict(eii.MaterialSolidBasic(youngsModulus=material.youngsModulus, poissonsRatio=material.poissonsRatio,
                                            density=material.density))
     if isinstance(material, dict) and 'materialType' not in material:
+        unknown = [str(key) for key in material if key not in ['youngsModulus', 'poissonsRatio', 'density']]
+        if len(unknown) != 0: #e.g. a dict {elementSet: material}, which would give a material of zero stiffness
+            raise ValueError(functionName + ': material is neither a material nor a dict of youngsModulus, poissonsRatio and '
+                             'density; unknown keys ' + ', '.join(unknown))
         return dict(eii.MaterialSolidBasic(**{key: material[key] for key in ['youngsModulus', 'poissonsRatio', 'density'] if key in material}))
     return material
+
+
+def _IsMaterialPerSet(material):
+    """True for a dict {elementSet: material}: a dict without materialType whose values are no numbers"""
+    return (isinstance(material, dict) and 'materialType' not in material and len(material) != 0
+            and not any(isinstance(value, (int, float, np.number)) for value in material.values()))
 
 
 def _MaterialsOfElements(fem, material, nElements, where):

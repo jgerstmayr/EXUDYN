@@ -2147,7 +2147,8 @@ class _CMSMixin:
         shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 
         Args:
-            material: the material of the stresses: a MaterialSolidBasic item or its dict, or a (deprecated) KirchhoffMaterial; None: the
+            material: the material of the stresses: a MaterialSolidBasic item or its dict, or a (deprecated) KirchhoffMaterial; a dict
+                {elementSet: material} with the names or indices of the element sets, which cover all elements; None: the
                 materials stored with SetMaterial (or ComputeMassAndStiffnessMatrices), per element set; not needed for strains
             outputVariableType: exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal
             numberOfThreads: the threads over the modes, 0 (or -1) for all cores; not used by backend='ngsolve'
@@ -2162,7 +2163,7 @@ class _CMSMixin:
             Voigt components xx, yy, zz, yz, xz, xy of mode j in the columns 6j to 6j+5) and 'outputVariableType'
         """
         from .linearAlgebra import _CheckBackend
-        from .nonlinear import _SolidMaterialOf
+        from .nonlinear import _SolidMaterialOf, _IsMaterialPerSet, _MaterialsOfElements
         where = 'FEMmodel.ComputePostProcessingModes'
         if str(outputVariableType) not in ('OutputVariableType.StressLocal', 'OutputVariableType.StrainLocal'):
             raise ValueError(where + ': outputVariableType must be StressLocal or StrainLocal')
@@ -2193,6 +2194,12 @@ class _CMSMixin:
             else: #a material per element set; the elements of no set have none
                 (entries, elementMaterials) = self._ElementMaterials(where)
                 material = [entry['material'] for entry in entries]
+        elif _IsMaterialPerSet(material): #{elementSet: material}
+            nElements = sum(len(numbers) for (numbers, elements) in byType.values())
+            (material, elementMaterials) = _MaterialsOfElements(self, material, nElements, where)
+            if np.any(elementMaterials < 0):
+                raise ValueError(where + ': ' + str(int(np.sum(elementMaterials < 0))) + ' elements are in none of the element '
+                                 'sets of material; give a material for each element set, or material=None for the stored materials')
         else:
             material = _SolidMaterialOf(material, where)
         nodes = self.GetNodePositionsAsArray()

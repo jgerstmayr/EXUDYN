@@ -3,7 +3,7 @@
 #
 # Details:  The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes (also with
 #           backend='ngsolve') and CreateNonlinearFEMObjectGenericODE2NGsolve take a material item, its
-#           dict or, for the regions of an NGsolve mesh, {name: material}, with the same results as the old arguments
+#           dict or, for the regions of an NGsolve mesh or the element sets, {name: material}, with the same results as the old arguments
 #           (density, youngsModulus, poissonsRatio, materials, the deprecated KirchhoffMaterial, each use counted); a
 #           material that is not linear elastic and two ways at once raise a ValueError. The nonlinear object of second
 #           order elements has the linearized stiffness of ImportMeshFromNGsolve; an unknown keyword argument of
@@ -113,6 +113,14 @@ Check(Equal(fem2.postProcessingModes['matrix'], modesOld), "ComputePostProcessin
 fem2.ComputePostProcessingModes(backend='ngsolve')
 Check(Equal(fem2.postProcessingModes['matrix'], modesOld), "ComputePostProcessingModes(backend='ngsolve') with the materials stored by the import")
 Check(KirchhoffMaterialUses() == used + 2, 'each KirchhoffMaterial() is counted')
+#the native backend: a material per element set (the regions of the import) as the materials stored; a dict that does
+#not cover all elements or is no material raises, instead of the zero stresses of a material without stiffness (#4269)
+fem2.ComputePostProcessingModes()
+modesStored = fem2.postProcessingModes['matrix']
+fem2.ComputePostProcessingModes(material={'steel': MaterialSolidBasic(**steel), 'aluminium': MaterialSolidBasic(**aluminium)})
+Check(Equal(fem2.postProcessingModes['matrix'], modesStored), 'ComputePostProcessingModes with a material per element set')
+Raises(lambda: fem2.ComputePostProcessingModes(material={'steel': MaterialSolidBasic(**steel)}), 'a material for a part of the elements')
+Raises(lambda: fem2.ComputePostProcessingModes(material={'E': 2.1e11}), 'a dict of unknown material parameters')
 
 #the nonlinear NGsolve object: a material number of mbs against the old arguments
 def LinearizedStiffness(**arguments):
