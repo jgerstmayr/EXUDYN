@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.482.dev1
+- Exudyn version = 1.14.483.dev1
 - last change = 2026-12-17
 - Number of issues = 4257
-- Number of resolved issues = 4235 (482 in current version)
+- Number of resolved issues = 4236 (483 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12684,6 +12684,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Modern renderer on Metal: every point of the scene is drawn in the shadow (#4249)
-  - description: The test on a Mac (macOS 27.2, M5 Ultra, 1.14.471, by SW 2026-12-17): modernBackend metal, the modern renderer draws, the self-test passes; but with a shadow every face is darkened by the full strength of the shadow and no shadow is cast (modern\_shadow against legacy\_shadow 49 percent of the pixels, the scene and light references 9-84 percent, the long scenes 8-18 percent), with hard and soft shadows alike. The comparison with the shadow atlas fails everywhere: the atlas not written or read as 0 on Metal, the comparison sampler, or the depth format. Everything without shadows passes (images, views without a window, transparency sorted on the GPU).
-  - date raised: 2026-12-17

@@ -12613,3 +12613,16 @@ tessellation itself and are the same triangles to round-off.
   except the Hex8 rotor (best fit of the whole mesh, outside a node function) and the pair of CoordinateConstraint
   of a hinge (known from the model). The evaluation note's interface is now: the node's transformation, the marker's
   frame, and the connector saying which of its rows are a global vector.
+
+<a id="rg28-10-3"></a>
+### RG28.10.1 - The shadows of the modern renderer on Metal (2026-12-17, #4249, SW on the Mac, integrated in the main session)
+
+- Cause: the shadow pass (ModernBackend::RenderShadowMaps) cleared the depth but set no store action; sokol's default
+  for depth is SG_STOREACTION_DONTCARE, which Direct3D 11 and desktop OpenGL ignore and Metal maps to
+  MTLStoreActionDontCare: on Apple silicon (tile based) the depths stay in tile memory and never reach the atlas, so
+  every comparison reads "in shadow". The fix: pass.action.depth.store_action = SG_STOREACTION_STORE.
+- Checked by SW: the v flip and the depth range of the shadow coordinates are those of Direct3D 11, the MSL
+  sample_compare and the sampler's compareFunction (LESS_EQUAL) are right. The overlay pass loads a depth that was
+  not stored, but does not use it.
+- With the fix on macOS 27.2.1, M5 Ultra, Metal: the five renderer test files 11 passed, 1 skipped (before: 6
+  failed); modern_shadow looked at. Retina still not checked (no Retina display).

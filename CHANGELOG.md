@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 478 | 1.14.482 |
+| 1.14 | Parker | 479 | 1.14.483 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.483** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer on Metal: every point of the scene is drawn in the shadow (#4249)
+  - description: The test on a Mac (macOS 27.2, M5 Ultra, 1.14.471, by SW 2026-12-17): modernBackend metal, the modern renderer draws, the self-test passes; but with a shadow every face is darkened by the full strength of the shadow and no shadow is cast (modern\_shadow against legacy\_shadow 49 percent of the pixels, the scene and light references 9-84 percent, the long scenes 8-18 percent), with hard and soft shadows alike. The comparison with the shadow atlas fails everywhere: the atlas not written or read as 0 on Metal, the comparison sampler, or the depth format. Everything without shadows passes (images, views without a window, transparency sorted on the GPU).
+  - **notes:** The shadow pass of the modern renderer stores its depths (store action STORE): sokol's default DONTCARE left them in the tile memory of Apple silicon, so the shadow atlas held none on Metal. Found and fixed by SW on the Mac; all renderer tests pass on Metal.
+  - date resolved: **2026-12-17 14:23**, date raised: 2026-12-17
 - **1.14.482** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A new parameter of exudyn.special, exudyn.experimental, exudyn.config or the simulation and visualization settings is evaluated, proposed and approved first (#4256)
   - description: Where a setting goes and how it is named is hard to change once released (\#4246, the EigenSparse settings). CLAUDE.md and CODING\_STYLE.md say that such a parameter needs an evaluation of the place and the name, a proposal and the approval of the maintainer before it is added. Maintainer 2026-12-17.
   - **notes:** A new parameter of the settings, exudyn.config, exudyn.special or exudyn.experimental is evaluated, proposed and approved before it is added (CLAUDE.md, CODING\_STYLE.md).
