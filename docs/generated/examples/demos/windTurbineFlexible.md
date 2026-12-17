@@ -231,13 +231,14 @@ mbs = SC.AddSystem()
 #the ground: a field of grass and a concrete foundation; textures of CommonData_git, plain colors without it
 textureFolder = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'CommonData_git', 'data', 'Exudyn',
                              'textures', 'OpenGameArt')
-(grassFile, concreteFile) = (os.path.join(textureFolder, 'grass1_0.png'), os.path.join(textureFolder, 'concrete516.png'))
-field = [[-200, -200, 0], [200, -200, 0], [200, 200, 0], [-200, 200, 0]]
+(grassFile, concreteFile) = (os.path.join(textureFolder, 'grass1_0.jpg'), os.path.join(textureFolder, 'concrete468.jpg'))
+fs = 50
+field = [[-fs, -fs, 0], [fs, -fs, 0], [fs, fs, 0], [-fs, fs, 0]]
 foundation = graphics.Cylinder(pAxis=[0, 0, -0.1], vAxis=[0, 0, zFoundation + 0.1], radius=0.75, nTiles=48, color=[0.6, 0.6, 0.58, 1])
 if os.path.isfile(grassFile) and os.path.isfile(concreteFile): #the textured look needs these files
     SC.renderer.AddTexture('grass', graphics.ImageFromFile(grassFile), interpretation=exu.TextureInterpretation.RGB)
     SC.renderer.AddTexture('concrete', graphics.ImageFromFile(concreteFile), interpretation=exu.TextureInterpretation.RGB)
-    groundGraphics = [graphics.Quad(field, texture='grass', textureTiles=[130, 130]),
+    groundGraphics = [graphics.Quad(field, texture='grass', textureTiles=[10, 10]),
                       graphics.ProjectTexture(foundation, 'concrete', projection='cylindrical', size=0.6, tiles=4)]
 else:
     groundGraphics = [graphics.Quad(field, color=[0.3, 0.5, 0.2, 1]), foundation]
@@ -335,7 +336,7 @@ v.loads.show = False
 v.connectors.show = False
 v.view0.window.renderWindowSize = [1600, 1200]
 v.openGL.multiSampling = 4
-v.openGL.light0.position = [8, -6, 12, 0]
+v.openGL.light0.position = [8, -6, 12, 1]
 v.openGL.light0.shadow = 0.4
 v.openGL.lightModelAmbient = [0.45, 0.45, 0.45, 1]
 v.view0.camera.perspective = 0.4
@@ -343,7 +344,6 @@ viewRotation = RotationMatrixX(-0.42*np.pi) @ RotationMatrixZ(-0.3*np.pi) #the v
 v.openGL.advanced.initialModelRotation = viewRotation.T.tolist()
 v.openGL.advanced.initialCenterPoint = (viewRotation @ [0, 0, 4.7]).tolist() #in the coordinates of the view
 v.openGL.advanced.initialZoom = 5.3
-v.raytracer.numberOfThreads = 8
 v.raytracer.multiSampling = 2
 
 SC.renderer.Start()

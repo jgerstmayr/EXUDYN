@@ -15,7 +15,7 @@ This section includes the demos: larger models that show what Exudyn can do - co
 | {doc}`flexBodyDemoSlidingRails.py <flexBodyDemoSlidingRails>` | A carriage sliding through a valley on two flexible rails: each rail is a bar of TET10 elements bent to a circular arc, ... |
 | {doc}`flexBodyDemoTiedBodies.py <flexBodyDemoTiedBodies>` | A flexible pendulum of three parts tied at their interfaces: a box-section bar of TET10 elements in three pieces, the ... |
 | {doc}`flexibleBoomNGsolve.py <flexibleBoomNGsolve>` | A hydraulic crane boom: a slender aluminium plate of 2 m - tapered, with rounded ends, a lug for the cylinder and ... |
-| {doc}`flexibleRobotArmFlanges.py <flexibleRobotArmFlanges>` | A lightweight robot arm of three axes with two flexible links: hollow cast-aluminium tubes with end flanges, fillets, ... |
+| {doc}`flexibleRobotArmFlanges.py <flexibleRobotArmFlanges>` | A lightweight six-axis robot arm with two flexible plastic links: hollow tubes with end flanges, fillets, chamfers and ... |
 | {doc}`hydraulicTipper.py <hydraulicTipper>` | A truck on a quay tilts its bed with a hydraulic cylinder and tips four crates into a pit, then lowers the bed |
 | {doc}`involuteGearGraphics.py <involuteGearGraphics>` | Test bearing model with two ball bearings on rigid shaft |
 | {doc}`journalBearingDemo.py <journalBearingDemo>` | A hydrodynamic journal bearing in the render window, for teaching: a journal of 50 mm diameter in a bearing of 25 mm ... |

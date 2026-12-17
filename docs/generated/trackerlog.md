@@ -9,7 +9,7 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 General information on current version:
 
 - Exudyn version = 1.14.494.dev1
-- last change = 2026-12-17
+- last change = 2026-12-18
 - Number of issues = 4269
 - Number of resolved issues = 4247 (494 in current version)
 
@@ -12615,6 +12615,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-17
 - `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` Reduced-FEM demos: a wind turbine with speed-dependent stiffening of the rotor and a lightweight robot arm with flexible flange interfaces (#4263)
   - description: Two demos of the reduced flexible bodies for the release 1.15, with near real-life geometry built by netgen.occ: (1) a small wind turbine - three twisted blades with hub and spinner cap as one ObjectFFRFreducedOrder with geometric stiffening, a nacelle (box with an opening for the rotor and hollow bearing plates inside) and a steel tower (hexahedra by the internal mesh function, or conical), as two or three reduced bodies; a sinusoidal wind load as an additional gravity load, so that the tower deforms; textured ground; the Campbell diagram optional. (2) a lightweight robot arm on a ground mount - hollow cast links with fillets and chamfers, FlexibleIE interface modes and ObjectJointInterface at the flange faces, compared with a rigid interface. Realistic look; the images checked before the maintainer records animations.
+  - **remarks:** Robot arm reworked (maintainer 2026-12-18): plastic links with the stress contour, six axes with a UR-type wrist, the pick-and-place by a Trajectory of exudyn.robotics (Cartesian lift and set-down by the analytic inverse kinematics, the transfer with the forearm about horizontal), the static sag of 44 mm compensated by the inverse kinematics to 0.001 mm; the rounded edges of the housings were concave.
   - date raised: 2026-12-17
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` One source for the C++ items, the symbolic user items and their documentation (#4252)
   - description: The equations of an item are written up to three times: the C++ item, the user item of exudyn.symbolics.userItems and the description of the reference manual. Three ways were considered (revision1.15 step RG12.71, closed without being done, maintainer 2026-12-17): recording the functions of some C++ items into exudyn.symbolic by templates on the scalar type; deriving C++ item implementations from the symbolic user items, readable and in sync; exporting the equations of the reference manual from the implementation of the user items. Where the C++ and the symbolic versions both stay, they are checked against each other numerically.
