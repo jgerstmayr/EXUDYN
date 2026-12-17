@@ -2449,6 +2449,9 @@ void ModernBackend::RenderShadowMaps(Index viewID, const float* modelView)
 	sg_pass pass{};
 	pass.action.depth.load_action = SG_LOADACTION_CLEAR;
 	pass.action.depth.clear_value = 1.f;
+	//sokol's default for depth is DONTCARE, which Metal takes literally: on Apple silicon the depths stay in tile memory
+	//and never reach the atlas, so every comparison reads 'in shadow'; D3D11 and desktop OpenGL ignore it (#4249)
+	pass.action.depth.store_action = SG_STOREACTION_STORE;
 	pass.attachments.depth_stencil = shadowAtlas.attachmentView;
 	pass.label = "shadow-pass";
 	sg_begin_pass(&pass);
