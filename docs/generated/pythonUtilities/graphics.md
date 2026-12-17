@@ -1045,7 +1045,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCb
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`demos/flexibleRobotArmFlanges.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleRobotArmFlanges.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/textureGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`demos/flexibleRobotArmFlanges.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleRobotArmFlanges.py) (Ex), [`demos/windTurbineFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/windTurbineFlexible.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/textureGraphicsTest.py) (TM)
 
 
 (sec-graphics-projecttexture)=
@@ -1074,7 +1074,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExa
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/textureGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`demos/windTurbineFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/windTurbineFlexible.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/textureGraphicsTest.py) (TM)
 
 
 (sec-graphics-fromstlfileascii)=

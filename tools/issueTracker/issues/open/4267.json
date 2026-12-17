@@ -1,0 +1,12 @@
+{
+  "number": 4267,
+  "title": "ImportMeshFromNGsolve twice on the same NGsolve mesh adds unused nodes and makes the HCB modes singular",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in revision1.15 step RG1.16 (the robot arm demo): a second FEMmodel.ImportMeshFromNGsolve(mesh, meshOrder=2) on the same NGsolve mesh calls mesh.ngmesh.SecondOrder() again; the mesh gets more nodes than the elements use (21227 -> 29652), and the FlexibleIE Hurty-Craig-Bampton modes fail with 'Factor is exactly singular' (native) or an ARPACK error (ngsolve). Either do not raise the order of a mesh that is second order already, or refuse with a clear message.",
+  "dateRaised": "2026-12-17",
+  "deadline": "2027-06-15",
+  "file": "python/exudyn/FEM/ngsolveInterface.py"
+}

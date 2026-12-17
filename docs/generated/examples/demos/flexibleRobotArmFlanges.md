@@ -174,11 +174,11 @@ def RobotModel(SC, flexibleInterfaces):
 
     #the floor, the pedestal with its base plate and flange
     textureFile = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'CommonData_git',
-                               'data', 'Exudyn', 'textures', 'OpenGameArt', 'concrete516.png')
+                               'data', 'Exudyn', 'textures', 'OpenGameArt', 'light_tile.jpg')
     floorPoints = [[-3, -3, 0], [3, -3, 0], [3, 3, 0], [-3, 3, 0]]
     if os.path.isfile(textureFile):
-        SC.renderer.AddTexture('concrete', graphics.ImageFromFile(textureFile), interpretation=exu.TextureInterpretation.RGB)
-        floor = graphics.Quad(floorPoints, texture='concrete', textureTiles=[6, 6])
+        SC.renderer.AddTexture('light_tile', graphics.ImageFromFile(textureFile), interpretation=exu.TextureInterpretation.RGB)
+        floor = graphics.Quad(floorPoints, texture='light_tile', textureTiles=[6, 6])
     else: #the textured floor needs concrete516.png of the CommonData repository
         floor = graphics.Quad(floorPoints, color=[0.55, 0.54, 0.50, 1])
     groundList = [floor,

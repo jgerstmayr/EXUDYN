@@ -560,4 +560,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 - **class function description**: exudyn.Twist - Twist
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/curveBuilderBeamsTest.py) (TM), [`symbolicUserFunctionSignaturesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicUserFunctionSignaturesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/windTurbineFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/windTurbineFlexible.py) (Ex), [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/curveBuilderBeamsTest.py) (TM), [`symbolicUserFunctionSignaturesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicUserFunctionSignaturesTest.py) (TM)

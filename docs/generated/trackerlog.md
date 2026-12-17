@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.494.dev1
 - last change = 2026-12-17
-- Number of issues = 4267
+- Number of issues = 4269
 - Number of resolved issues = 4247 (494 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12679,3 +12679,10 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` openGL.advanced.initialCenterPoint acts in the rotated frame when initialModelRotation is not the identity (#4268)
+  - description: Found in revision1.15 step RG1.16 (the robot arm demo): with initialModelRotation not the identity, openGL.advanced.initialCenterPoint (and renderState centerPoint) is applied in the rotated frame; a sphere at P is centred only with R.T @ P. The description says centerpoint of the scene (3D); either the behaviour follows it (world coordinates) or the description says the frame.
+  - **remarks:** Also found by the wind turbine demo: initialModelRotation acts as the transpose of the view rotation of SetModelView, and initialCenterPoint in view coordinates; a raytraced image without a started renderer clips near objects (no scene size computed).
+  - date raised: 2026-12-17
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ImportMeshFromNGsolve twice on the same NGsolve mesh adds unused nodes and makes the HCB modes singular (#4267)
+  - description: Found in revision1.15 step RG1.16 (the robot arm demo): a second FEMmodel.ImportMeshFromNGsolve(mesh, meshOrder=2) on the same NGsolve mesh calls mesh.ngmesh.SecondOrder() again; the mesh gets more nodes than the elements use (21227 -\> 29652), and the FlexibleIE Hurty-Craig-Bampton modes fail with 'Factor is exactly singular' (native) or an ARPACK error (ngsolve). Either do not raise the order of a mesh that is second order already, or refuse with a clear message.
+  - date raised: 2026-12-17

@@ -24,3 +24,4 @@ This section includes the demos: larger models that show what Exudyn can do - co
 | {doc}`robotsDrawing.py <robotsDrawing>` | Two UR5 robots draw the same figure on their tables at the same time: a square with rounded corners and a circle inside ... |
 | {doc}`rollerCoaster.py <rollerCoaster>` | A roller coaster: a car, a rigid body, runs around a closed track with a drop, a vertical loop and two banked turns, ... |
 | {doc}`rollerCoasterFlexible.py <rollerCoasterFlexible>` | The roller coaster of rollerCoaster.py on a flexible track: the track is a closed chain of geometrically exact beam ... |
+| {doc}`windTurbineFlexible.py <windTurbineFlexible>` | A small wind turbine (rotor diameter 3.4 m, hub height 7.3 m) of three reduced flexible bodies (ObjectFFRFreducedOrder) ... |
