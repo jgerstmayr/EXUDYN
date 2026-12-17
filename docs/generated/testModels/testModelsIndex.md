@@ -579,6 +579,7 @@ The test models of [solvers](https://github.com/jgerstmayr/EXUDYN/tree/master/py
 | {doc}`linearSolverDropThresholdTest.py <linearSolverDropThresholdTest>` | simulationSettings.linearSolver.dropThreshold (#3448): a chain of 20 rigid bodies on rigid body spring-dampers, falling ... |
 | {doc}`manualExplicitIntegrator.py <manualExplicitIntegrator>` | ANCF Cable2D cantilever bent with manual explicit integrator |
 | {doc}`modelLibraryTest.py <modelLibraryTest>` | The models of modelLibrary.py, each by GetModel and simulated with the settings of its fast run (generalized-alpha), ... |
+| {doc}`modifiedNewtonLocalFrameTest.py <modifiedNewtonLocalFrameTest>` | Modified Newton in the local frame (newton.modifiedNewtonLocalFrame): the kept Jacobian is turned with the rotations of ... |
 | {doc}`multithreadingUserFunctionTest.py <multithreadingUserFunctionTest>` | Multithreading with connectors that have user functions (#3093): a chain of 100 mass points and spring-dampers, the ... |
 | {doc}`newtonRoundOffFloorTest.py <newtonRoundOffFloorTest>` | The Newton iteration at the round-off level of its residual (#3792), with the default tolerances: (a) the two-link ... |
 | {doc}`newtonRoundOffTest.py <newtonRoundOffTest>` | The Newton iteration at the round-off level of its residual: a mass hangs on three stiff springs (10^9 N/m) far from ... |

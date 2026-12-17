@@ -731,7 +731,7 @@ inline py::dict GetDictionaryWithTypeInfo(const NewtonSettings& data) {
     d["value"] = data.modifiedNewtonLocalFrame;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: modified Newton in the local frame - the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed; switches the solver to modified Newton, independently of useModifiedNewton; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, not by the implicit Runge-Kutta solvers";
+    d["description"] = "True: modified Newton in the local frame - the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed; switches the solver to modified Newton, independently of useModifiedNewton; a smaller maxModifiedNewtonIterations, such as 6, may lower the number of iterations at the cost of a few more Jacobians, which pays where the iterations are costly; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, not by the implicit Runge-Kutta solvers";
     structureDict["modifiedNewtonLocalFrame"] = d;
 
     d = py::dict(); //reset local dict

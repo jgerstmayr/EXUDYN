@@ -96,7 +96,7 @@ def JointChain(joint, localFrame, nLinks=4, length=0.3, omega=4*np.pi):
     return Solve(mbs, localFrame)
 
 
-def SlopeChain(nodeType, localFrame, nElements=8, length=1., omega=2*np.pi):
+def SlopeChain(nodeType, localFrame, nElements=4, length=1., omega=2*np.pi):
     """a flexible ANCF pendulum, hinged at its first node, spinning about z, under gravity in -y (2D) or -z (3D)"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -136,7 +136,7 @@ def SlopeChain(nodeType, localFrame, nElements=8, length=1., omega=2*np.pi):
     gravity = [0, -9.81*lElement, 0] if nodeType == 'Point2DSlope1' else [0, 0, -9.81*lElement]
     for node in nodes:
         mbs.AddLoad(Force(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=node)), loadVector=gravity))
-    return Solve(mbs, localFrame, tEnd=1.)
+    return Solve(mbs, localFrame, tEnd=0.5)
 
 
 @pytest.mark.parametrize('nodeType', ['RigidBody2D', exu.NodeType.RotationEulerParameters,

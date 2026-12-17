@@ -487,8 +487,9 @@ The development versions after 1.14.6, which lead to 1.15.
   Jacobians and somewhat fewer iterations: 0.25 -> 0.006 Jacobians per step for a redundant robot spinning at 5
   rev/s, 0.67 -> 0.005 for an ANCF pendulum over the top. The frames come from the rigid-body nodes, the ANCF slope
   nodes and the global vector equations of ObjectJointRevoluteZ, ObjectJointSpherical, ObjectJointGeneric and
-  ObjectJointRevolute2D; point nodes are not transformed. It switches to modified Newton by itself
-  ({ref}`sec-solver-newton-iteration`, item 6).
+  ObjectJointRevolute2D; point nodes are not transformed. It switches to modified Newton by itself; with
+  `maxModifiedNewtonIterations = 6` it needs fewer iterations ({ref}`sec-solver-newton-iteration`, item 6, with
+  the timings).
 - **Sensors that measure a rotation over several turns** (#3824): the output variable
   `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
   relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,

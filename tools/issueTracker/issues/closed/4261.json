@@ -2,10 +2,14 @@
   "number": 4261,
   "title": "The test models of the local-frame modified Newton into the regular tests",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "LOW",
   "description": "After the evaluation of the third stage, the test models of the local-frame modified Newton move into the regular test models of the suite, with the count of Jacobians in the checked result.",
   "dateRaised": "2026-12-17",
-  "deadline": "2027-06-15"
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 21:31",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "modifiedNewtonLocalFrameTest.py: four 3D models (rigid chain, robot, hinged and clamped ANCF cable) with the count of Jacobians checked; timings in solver.md",
+  "resolvedInVersion": "1.14.491"
 }

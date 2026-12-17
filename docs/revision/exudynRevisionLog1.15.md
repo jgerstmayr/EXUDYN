@@ -12705,3 +12705,29 @@ tessellation itself and are the same triangles to round-off.
 - RELEASE.md: 16 build jobs, one of them for macOS.
 - Open: the job has not run on GitHub yet; whether the macOS runner has a usable Metal device shows at the first run
   (the maintainer pushes to the branch renderer-ci). #4257 resolved.
+
+<a id="rg29-4"></a>
+### RG29.4 - the test models of the local-frame modified Newton (2026-12-17, main session)
+
+- The maintainer: a preselection of a few 3D models instead of the many evaluation scripts, the computation times,
+  a variation of maxModifiedNewtonIterations; the fourth model (clamped cable, large deformation) is the
+  maintainer's, as the others all spin; maxModifiedNewtonIterations = 6 as the good choice for the local frame.
+- tmp/RG13.15/benchRG294.py, 1000 steps of 1e-3, iterations / Jacobians / time (best of three), modified -> local:
+  - chain of 40 bodies: max 4 4408/54/0.133 -> 4438/17/0.139 s; max 6 5514/27/0.154 -> 5177/8/0.153 s;
+    max 8 6462/19/0.174 -> 6079/2/0.175 s; full Newton 2000/2000/0.43 s;
+  - robot, 7 revolute joints: max 4 5997/1000/0.070 -> 4743/98/0.036 s; max 6 6745/250/0.047 -> 5806/41/0.039 s;
+    max 8 7822/125/0.048 -> 6904/23/0.045 s; full 2992/2992/0.13 s;
+  - ANCF cable 64 elements spinning: max 4 5471/505/0.60 -> 4414/11/0.19 s; max 6 6242/311/0.47 -> 6008/2/0.23 s;
+    max 8 6731/250/0.44 -> 6008/2/0.23 s; full 2011/2011/1.70 s;
+  - ANCF cable 64 elements clamped: max 4 5909/1111/1.11 -> 5498/853/0.91 s; max 6 7220/866/0.95 -> 6445/534/0.68 s;
+    max 8 8033/718/0.86 -> 7208/405/0.60 s; full 2629/2629/2.22 s;
+  - max 2 is too small: the robot needs a Jacobian in nearly every step with the local frame as well (957).
+- python/TestModels/solvers/modifiedNewtonLocalFrameTest.py: the four models; in the suite 200 steps, 10 links, 8
+  elements, local frame only, Jacobians 1 / 8 / 1 / 29 against the bounds 3 / 15 / 3 / 60; run directly the full
+  models with a view onto the rotation plane and the SolutionViewer. The clamped cable starts with its clamped node at
+  rest (the benchmark violated the clamp in the first step). Raytraced at 0, 0.5 and 1 s and looked at.
+- test_localFrameNewton.py: the slope chains with 4 elements and 0.5 s (0.9 -> 0.3 s for the file).
+- solver.md item 6: maxModifiedNewtonIterations = 6 and the table of the full runs; the description of
+  modifiedNewtonLocalFrame: a smaller maxModifiedNewtonIterations may lower the iterations; revisions.md.
+- The evaluation scripts set EXUDYN_SUPPRESS_UI_WINDOW_OPEN with os.environ.setdefault in lfHelper.py: in a
+  persistent console the variable stayed for the later runs; removed, the variables are set by the command of a run.

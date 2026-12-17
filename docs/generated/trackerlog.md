@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.490.dev1
+- Exudyn version = 1.14.491.dev1
 - last change = 2026-12-17
 - Number of issues = 4263
-- Number of resolved issues = 4243 (490 in current version)
+- Number of resolved issues = 4244 (491 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,9 +12612,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `CHECK` `LOW EFF` `raised by: Claude-JG` The performance models with the local-frame modified Newton (#4262)
   - description: Check which performance models gain from newton.modifiedNewtonLocalFrame and switch it on in those.
-  - date raised: 2026-12-17
-- `TESTING` `LOW EFF` `raised by: Claude-JG` The test models of the local-frame modified Newton into the regular tests (#4261)
-  - description: After the evaluation of the third stage, the test models of the local-frame modified Newton move into the regular test models of the suite, with the count of Jacobians in the checked result.
   - date raised: 2026-12-17
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` One source for the C++ items, the symbolic user items and their documentation (#4252)
   - description: The equations of an item are written up to three times: the C++ item, the user item of exudyn.symbolics.userItems and the description of the reference manual. Three ways were considered (revision1.15 step RG12.71, closed without being done, maintainer 2026-12-17): recording the functions of some C++ items into exudyn.symbolic by templates on the scalar type; deriving C++ item implementations from the symbolic user items, readable and in sync; exporting the equations of the reference manual from the implementation of the user items. Where the C++ and the symbolic versions both stay, they are checked against each other numerically.

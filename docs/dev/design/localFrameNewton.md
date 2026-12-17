@@ -85,6 +85,12 @@ the local frame by 1.4 mm. At h = 1e-3 the differences are 5e-5 and 3e-5 m.
 
 ### 2.1 The C++ implementation (RG29.1-RG29.3)
 
+The four models of the test model `python/TestModels/solvers/modifiedNewtonLocalFrameTest.py` (RG29.4), with the
+computation times and maxModifiedNewtonIterations = 6, are in solver.md, item 6 of the Newton iteration; the
+variation of maxModifiedNewtonIterations (4, 6, 8) is in `tmp/RG13.15/benchRG294.py`: 6 lowers the iterations
+against 8, the Jacobians stay few; 4 lowers them further, but the robot then needs a Jacobian in many steps with
+modified Newton.
+
 `newton.modifiedNewtonLocalFrame = True` against the C++ modified Newton, Newton iterations / Jacobians of the run
 (scripts `cppChainCheck.py`, `cppRobotCheck.py`, `cppRG293Check.py`, `cpp3DSlopeCheck.py` in `tmp/RG13.15`). The
 counts of the evaluation (T at the start of the step, joints with the average of the moving markers) are reproduced

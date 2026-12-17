@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 486 | 1.14.490 |
+| 1.14 | Parker | 487 | 1.14.491 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.491** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The test models of the local-frame modified Newton into the regular tests (#4261)
+  - description: After the evaluation of the third stage, the test models of the local-frame modified Newton move into the regular test models of the suite, with the count of Jacobians in the checked result.
+  - **notes:** modifiedNewtonLocalFrameTest.py: four 3D models (rigid chain, robot, hinged and clamped ANCF cable) with the count of Jacobians checked; timings in solver.md
+  - date resolved: **2026-12-17 21:31**, date raised: 2026-12-17
 - **1.14.490** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The macOS wheels on GitHub on a single runner (#4257)
   - description: The wheel workflow runs one macOS job per Python version; macOS runners on GitHub are scarce and a macOS build takes about 10 minutes. All macOS jobs (wheels of all Python versions, their tests, the renderer images) shall run on one macOS runner, in sequence, so that a release waits for one runner instead of five.
   - **notes:** wheels.yml builds the macOS wheels of all Python versions on one macos-15 runner, with their tests and the renderer tests on macOS

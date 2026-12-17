@@ -424,6 +424,19 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    $$
    exact for a rigid rotation of the whole system, so that the Jacobian is computed only for the deformation and
    the change of the forces. The implicit Runge-Kutta solvers do not use it.
+   A smaller `maxModifiedNewtonIterations`, such as 6, may lower the number of iterations at the cost of a few more
+   Jacobians, which pays where the iterations are costly. The models of `modifiedNewtonLocalFrameTest.py` (run
+   directly), 1000 steps of 1 ms, `maxModifiedNewtonIterations` = 6, iterations / Jacobians / computation time on a
+   desktop PC:
+
+   | model | full Newton | modified Newton | local frame |
+   |---|---|---|---|
+   | chain of 40 rigid bodies with springs, spinning | 2000 / 2000 / 0.44 s | 5514 / 27 / 0.15 s | 5177 / 8 / 0.15 s |
+   | robot, 7 links with revolute joints, 2 rev/s, gravity | 2992 / 2992 / 0.13 s | 6745 / 250 / 0.048 s | 5806 / 41 / 0.039 s |
+   | ANCF cable, 64 elements, hinged, spinning, gravity | 2011 / 2011 / 1.71 s | 6242 / 311 / 0.47 s | 6009 / 2 / 0.23 s |
+   | ANCF cable, 64 elements, clamped, large deformation | 2633 / 2633 / 2.24 s | 7226 / 867 / 0.96 s | 6441 / 535 / 0.68 s |
+
+   The time is saved where the Jacobian is expensive: in the small chain the residuals dominate.
 7. **Failure.** After `maxIterations` (25, including those after restarts), or when the iteration was stopped, the
    step has failed: with `adaptiveStep` the solver repeats it with a smaller step size, down to `minimumStepSize`,
    otherwise it stops.
