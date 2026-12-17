@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 485 | 1.14.489 |
+| 1.14 | Parker | 486 | 1.14.490 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.490** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The macOS wheels on GitHub on a single runner (#4257)
+  - description: The wheel workflow runs one macOS job per Python version; macOS runners on GitHub are scarce and a macOS build takes about 10 minutes. All macOS jobs (wheels of all Python versions, their tests, the renderer images) shall run on one macOS runner, in sequence, so that a release waits for one runner instead of five.
+  - **notes:** wheels.yml builds the macOS wheels of all Python versions on one macos-15 runner, with their tests and the renderer tests on macOS
+  - date resolved: **2026-12-17 19:50**, date raised: 2026-12-17
 - **1.14.489** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: ANCF slope nodes and Tait-Bryan nodes (#4260)
   - description: GetLocalNewtonFrame of NodePoint2DSlope1, NodePointSlope1, NodePointSlope12, NodePointSlope23 and NodeRigidBodyRxyz (the non-orthogonal GLocal^-1, none near the singularity); test models: the ANCF pendulum, the Tait-Bryan robot.
   - **notes:** In modified Newton in the local frame, the ANCF slope nodes (NodePoint2DSlope1, NodePointSlope1, NodePointSlope12, NodePointSlope23) and the Tait-Bryan nodes (NodeRigidBodyRxyz) give their frames

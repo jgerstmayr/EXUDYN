@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false        # CHANGED: don't cancel siblings on first failure
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025]   # macOS: build_wheels_macos, one runner (#4257)
         python-version: ['11', '12', '13', '14', '15']   # 3.15 since cibuildwheel 4.3.0 (#2928)
 
     steps:
@@ -77,6 +77,71 @@ jobs:
           path: |                           # runTestSuite.py writes logs/tmp/ if the log exists already
             python/logs/testmodels/testSuiteLog_V*.txt
             python/logs/tmp/testSuiteLog_V*.txt
+          if-no-files-found: ignore
+
+  # macOS: the wheels of all Python versions, their tests and the renderer images on one runner, one after the other,
+  # as macOS runners are scarce and a macOS build takes about 10 minutes (#4257); the same steps as build_wheels
+  build_wheels_macos:
+    name: cp311-cp315 on macos-15
+    runs-on: macos-15
+    env:
+      EXUDYN_SUPPRESS_UI_WINDOW_OPEN: '1'
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up host Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install cibuildwheel
+        run: python -m pip install "cibuildwheel==4.3.0"
+
+      - name: Build wheels
+        run: python -m cibuildwheel --output-dir wheelhouse .
+        env:
+          CIBW_BUILD: "cp311-* cp312-* cp313-* cp314-* cp315-*"
+          EXUDYN_RELEASE_BUILD: ${{ inputs.releaseBuild && '1' || '0' }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: uploaddata-wheels-macos-15
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+      - name: Upload tests
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: uploaddata-tests-macos-15
+          path: |
+            python/logs/testmodels/testSuiteLog_V*.txt
+            python/logs/tmp/testSuiteLog_V*.txt
+          if-no-files-found: ignore
+
+      # the renderer images on Metal (the modern renderer) and OpenGL, on the wheel of the host Python
+      - name: Renderer tests
+        env:
+          EXUDYN_OUTPUTDIRECTORY: ${{ runner.temp }}/exudynOutput
+          EXUDYN_TEST_RENDERERS: openGL,modern
+        run: |
+          python -m pip install wheelhouse/*cp313*.whl pytest numpy
+          cd python/testing
+          python -m pytest -rs test_modernRendererM0.py test_modernRenderer.py test_rendererImages.py test_rendererScenes.py test_rendererTransparency.py
+
+      - name: The images, if a renderer test failed
+        if: failure()
+        run: |
+          cd python/testing
+          for test in test_rendererImages.py test_rendererScenes.py test_rendererTransparency.py; do
+            python $test "$RUNNER_TEMP/rendererImages" || true
+          done
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: renderer-images-macos-15
+          path: ${{ runner.temp }}/rendererImages
           if-no-files-found: ignore
 
   # the image tests of the renderers on runners without a GPU: Windows draws the modern renderer with WARP, Linux both
@@ -147,7 +212,7 @@ jobs:
           if-no-files-found: ignore
 
   mergeArtifacts:
-    needs: [build_wheels]                   # CHANGED: single build job now
+    needs: [build_wheels, build_wheels_macos]
     runs-on: ubuntu-24.04                   # CHANGED: pinned label
     steps:
       - name: Merge All Artifacts

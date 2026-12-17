@@ -2,10 +2,14 @@
   "number": 4257,
   "title": "The macOS wheels on GitHub on a single runner",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "The wheel workflow runs one macOS job per Python version; macOS runners on GitHub are scarce and a macOS build takes about 10 minutes. All macOS jobs (wheels of all Python versions, their tests, the renderer images) shall run on one macOS runner, in sequence, so that a release waits for one runner instead of five.",
   "dateRaised": "2026-12-17",
-  "deadline": "2027-06-15"
+  "deadline": "2027-06-15",
+  "dateResolved": "2026-12-17 19:50",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "wheels.yml builds the macOS wheels of all Python versions on one macos-15 runner, with their tests and the renderer tests on macOS",
+  "resolvedInVersion": "1.14.490"
 }

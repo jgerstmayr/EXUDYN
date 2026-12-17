@@ -12694,3 +12694,14 @@ tessellation itself and are the same triangles to round-off.
   ANCF pendulums 2D/3D, a point-mass chain unchanged, the switch to modified Newton.
 - Docs: the design note (2.1 the C++ counts, 3.1-3.3 as implemented, the node table), solver.md item 6 of the Newton
   iteration, revisions.md.
+
+<a id="rg1-15"></a>
+### RG1.15 - the macOS wheels on one runner (2026-12-17, main session)
+
+- wheels.yml: macos-15 out of the matrix of build_wheels; the new job build_wheels_macos builds cp311-cp315 in one
+  cibuildwheel call (CIBW_BUILD), uploads uploaddata-wheels-macos-15 and the test logs uploaddata-tests-macos-15, then
+  installs the cp313 wheel and runs the renderer tests with EXUDYN_TEST_RENDERERS=openGL,modern; on a failure the
+  images go to renderer-images-macos-15. mergeArtifacts needs both build jobs. Approved by the maintainer.
+- RELEASE.md: 16 build jobs, one of them for macOS.
+- Open: the job has not run on GitHub yet; whether the macOS runner has a usable Metal device shows at the first run
+  (the maintainer pushes to the branch renderer-ci). #4257 resolved.
