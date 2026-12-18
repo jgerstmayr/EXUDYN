@@ -648,6 +648,7 @@ The test models of [graphics](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 | {doc}`raytracerDuringSolveTest.py <raytracerDuringSolveTest>` | The raytracer during a solve (#3438): a chain of rigid bodies on revolute joints, solved on 4 threads |
 | {doc}`raytracerGlossyReflectionTest.py <raytracerGlossyReflectionTest>` | Blurred reflections in the raytracer (#3473): a reflective floor of the material chrome with a brick and a sphere above ... |
 | {doc}`raytracerNOGLFWtest.py <raytracerNOGLFWtest>` | Create scissor-like chain of bodies and prismatic joints to test functionality |
+| {doc}`raytracerOverlayInFrontTest.py <raytracerOverlayInFrontTest>` | The raytracer without a window, a perspective view: (a) the first image, made with the view of the settings ... |
 | {doc}`raytracerShortLinesTest.py <raytracerShortLinesTest>` | Polylines in the raytracer drawn without gaps (#4091): a circle of 4000 segments, each about 0.1 pixel long, as a ... |
 | {doc}`raytracerTransparentPlaneTest.py <raytracerTransparentPlaneTest>` | A large transparent plane in the raytracer, seen at a skew angle (#4026): the ray through the plane starts off the ... |
 | {doc}`raytracerUserFunctionErrorTest.py <raytracerUserFunctionErrorTest>` | An error in a graphicsDataUserFunction reaches the script when the graphics are built without a window (#4092): ... |

@@ -6,10 +6,10 @@
 #           and turned with the nodes, so that a rotating model needs a few Jacobians instead of one per step. Two
 #           models: (a) a robot of 7 rigid links (Euler parameters) with revolute joints, spinning about the vertical
 #           axis under gravity; (b) an ANCF cable (NodePointSlope1), hinged by a spherical joint, spinning under
-#           gravity. Radau5 and LobattoIIIA4 with constant step size, each with the default modified Newton (a
-#           Jacobian per step) and in the local frame; the tips agree to the Newton tolerance. LobattoIIIA4, without
-#           numerical damping, keeps the axial vibrations of the cable, and needs about every second Jacobian there.
-#           Run directly, 500 steps of 2 ms print the Jacobians and times; the suite runs 100 steps.
+#           gravity, with a small stiffness-proportional damping. Radau5 and LobattoIIIA4 with constant step size,
+#           each with the default modified Newton (a Jacobian per step) and in the local frame; the tips agree to the
+#           Newton tolerance. LobattoIIIA4, without numerical damping, keeps the vibrations of the cable: without its
+#           damping it needs about every second Jacobian. Run directly, 500 steps of 2 ms print the Jacobians and times; the suite runs 100 steps.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -46,7 +46,7 @@ def Robot(nLinks=7, lLink=0.3, omega=4*np.pi):
 
 def Cable(nElements=16, omega=2*np.pi, length=1.):
     """an ANCF cable along x under gravity, hinged by a spherical joint, started with the velocity field of a
-    rotation about z"""
+    rotation about z; damped proportionally to the stiffness, 2e-5 s"""
     SC = exu.SystemContainer(); mbs = SC.AddSystem()
     lElement = length/nElements
     nodes = []
@@ -56,7 +56,7 @@ def Cable(nElements=16, omega=2*np.pi, length=1.):
                                                  initialVelocities=[0, omega*x, 0, 0, omega, 0])))
     for i in range(nElements):
         mbs.AddObject(ObjectANCFCable(nodeNumbers=[nodes[i], nodes[i+1]], length=lElement, massPerLength=1.,
-                                      bendingStiffness=2., axialStiffness=1e5))
+                                      bendingStiffness=2., axialStiffness=1e5, axialDamping=2., bendingDamping=4e-5))
     oGround = mbs.AddObject(ObjectGround())
     mbs.AddObject(ObjectJointSpherical(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround)),
                                                       mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[0]))]))
@@ -85,7 +85,7 @@ def Solve(model, solverType, localFrame, endTime, stepSize):
     return mbs.sys['dynamicSolver'].it.newtonJacobiCount, cpuTime, mbs.GetSensorStoredData(sTip)[-1, 1:]
 
 #name, model, the largest counts of Jacobians of the suite run in the local frame (100 steps), Radau5 and LobattoIIIA4
-cases = [('robot', Robot, (10, 10)), ('cable', Cable, (5, 80))]
+cases = [('robot', Robot, (10, 10)), ('cable', Cable, (5, 15))]
 endTime = 0.2 if testIsActive else 1.
 
 testResult = 0

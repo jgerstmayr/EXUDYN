@@ -345,8 +345,13 @@ The tips agree with those of the method as it is to 1e-8 or better. Jacobians an
   LobattoIIIC4GGL, the cable with Radau5 at 5e-3), which the method as it is lacks.
 - With `automaticStepSize` (the default) the cable with TrapezoidalGGL took 4087 s for 1 s of simulation and 3.4
   million Jacobians. The Newton converges there in two or three iterations; the error estimate holds the step at about
-  2e-7, as the undamped axial vibrations of the cable count as error (LobattoIIIA4 likewise about 38000 steps, the
-  L-stable Radau5 1650). This is the step size control, not the Newton (RG29.7.2).
+  2e-7, as the undamped vibrations of the cable count as error (LobattoIIIA4 likewise about 38000 steps, the
+  L-stable Radau5 1650). This is the step size control, not the Newton (RG29.7.2). A small damping proportional to
+  the stiffness, as a real structure has, removes most of it: the cable of 16 elements of
+  `implicitRungeKuttaLocalFrameTest.py` with 2e-5 s (`axialDamping` 2, `bendingDamping` 4e-5; the bending damping
+  matters) takes 592 steps instead of 2636 with Radau5, 776 instead of 16853 with LobattoIIIA4, and 24512 steps
+  (14 s) with TrapezoidalGGL, which did not end within 280 s undamped; at the constant step of 2e-3 LobattoIIIA4 in the
+  local frame needs 10 Jacobians instead of 275.
 
 ### The implementation (RG29.7.1, RG29.7.3)
 

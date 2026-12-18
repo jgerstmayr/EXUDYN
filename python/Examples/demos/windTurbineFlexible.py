@@ -13,12 +13,12 @@
 #           CreateCylinderMesh, clamped at its base. The nacelle is tied rigidly to the tower top, the shaft runs in
 #           the two bearings of the plates (stiff spring-dampers between the rigid bearing rings,
 #           MarkerSuperElementRigid). A drive torque runs the rotor up to about 500 rpm against the damping of the
-#           generator between rotor and nacelle; a gusty wind loads tower and nacelle by a mass-proportional load and
-#           the blades by their thrust (both sinusoidal in time, load vector user functions of time only); gravity on.
-#           The wind is that of a strong storm, so that the tower deflects by about two centimeters
-#           (visualizationSettings.bodies.deformationScaleFactor shows it larger). The bodies are colored by their Mises
-#           stress, from the stress modes of the materials of each body (ComputePostProcessingModes, 0 to 40 MPa,
-#           above it dark red: the tower in the gusts). The console prints the rotor speed,
+#           generator between rotor and nacelle; a gusty wind loads tower and nacelle by their drag forces, distributed
+#           mass-proportionally, and the blades by their thrust, distributed along the blade (both sinusoidal in time,
+#           load vector user functions of time only); gravity on. The wind is that of a strong storm; the thick tower
+#           deflects by about one centimeter (visualizationSettings.bodies.deformationScaleFactor shows it larger), the
+#           thin blades bend visibly. The bodies are colored by their Mises stress, from the stress modes of the
+#           materials of each body (ComputePostProcessingModes, 0 to 25 MPa). The console prints the rotor speed,
 #           the tower top and blade tip deflections. The ground is drawn with grass and concrete textures of
 #           CommonData_git (OpenGameArt, CC0) beside the Exudyn repository, in plain colors without them.
 #
@@ -57,7 +57,7 @@ foam = MaterialSolidBasic(density=300, youngsModulus=2e9, poissonsRatio=0.3)
 
 #the geometry, z up, the rotor axis along x, the rotor upwind at +x, the wind blowing towards -x
 (zFoundation, zTop) = (0.3, 7.0)            #the tower from the foundation to its top
-(rTowerBase, rTowerTop, wallBase) = (0.21, 0.14, 0.008)
+(rTowerBase, rTowerTop, wallBase) = (0.21, 0.14, 0.016)
 (xNacelle0, xNacelle1, yNacelle, zNacelle0, zNacelle1, wall) = (-0.75, 0.55, 0.3, 7.05, 7.6, 0.025)
 zAxis = 7.32                                #the height of the rotor axis
 xBearings = [0.35, -0.45]                   #the bearing plates, front and rear
@@ -70,7 +70,7 @@ gravity = [0, 0, -9.81]
 rpm = 500
 omegaRated = rpm*2*np.pi/60
 runUpTime = 0.8                             #the time constant of the run-up
-(windMean, windGust, gustFrequency) = (3., 3., 0.5) #the wind as acceleration on tower and nacelle, m/s^2
+(windMean, windGust, gustFrequency) = (2000., 2000., 0.5) #the drag force of the wind on tower and nacelle together, N
 (thrustMean, thrustGust) = (900., 600.)     #N, on the three blades
 (bearingStiffness, bearingDamping) = (2e8, 2e4)
 
@@ -112,9 +112,9 @@ StraightenCurvedElements(femRotor)
 #the blades: structured HEX20 lofted through the sections - radius, chord, thickness and twist, interpolated
 #smoothly between them - with an airfoil of the NACA type with a blunt trailing edge, one element through the
 #thickness; the blade moves towards -y (rotation about +x), the twist turns the leading edge into the wind, the camber
-#towards the lee side; the root lies on the hub, to which it is tied (TieSurfaces)
-bladeSections = [(rHub, 0.17, 0.40, 20), (0.32, 0.28, 0.22, 20), (0.65, 0.23, 0.19, 13),
-                 (1.0, 0.18, 0.16, 8), (1.35, 0.13, 0.14, 5), (1.7, 0.085, 0.13, 3)]
+#towards the lee side; the root lies on the hub, to which it is tied (TieSurfaces); the thin profiles bend visibly
+bladeSections = [(rHub, 0.17, 0.36, 20), (0.32, 0.28, 0.15, 20), (0.65, 0.23, 0.11, 13),
+                 (1.0, 0.18, 0.09, 8), (1.35, 0.13, 0.08, 5), (1.7, 0.085, 0.07, 3)]
 radii = [section[0] for section in bladeSections]
 (Chord, Thickness, Twist) = [PchipInterpolator(radii, [section[i] for section in bladeSections]) for i in (1, 2, 3)]
 camber = -0.03
@@ -128,8 +128,10 @@ def CamberLine(u, m=camber, p=0.4):
 
 def BladeMesh(k, nChord=10, nSpan=14):
     """the mesh of blade k: a quad mesh of the profile in the parameters (u, s), u along the chord, s in [-1, 1]
-    through the thickness, extruded along the span and mapped onto the blade"""
-    u = 0.5*(1 - np.cos(np.linspace(0.35, np.pi, 2*nChord + 1))) #denser at the leading and trailing edge
+    through the thickness, extruded along the span and mapped onto the blade; denser at the leading edge, not at the
+    trailing edge, where thin elements, long along the span, give spurious peaks of the stresses"""
+    uEnd = 0.92*np.pi
+    u = (1 - np.cos(np.linspace(0.35, uEnd, 2*nChord + 1)))/(1 - np.cos(uEnd))
     profile = QuadMeshBetweenLines([[ui, -1] for ui in u], [[ui, 1] for ui in u], divisions=1, quadratic=True)
     fem = FEMmodel()
     fem.CreateExtrudedMesh(profile, layers=nSpan, height=1., elementType='Hex20', setPrefix='blade' + str(k) + '.')
@@ -281,23 +283,26 @@ inertiaAxis = cmsRotor.inertiaLocal[0][0] if np.ndim(cmsRotor.inertiaLocal) == 2
 generatorDamping = inertiaAxis/runUpTime
 mbs.AddObject(TorsionalSpringDamper(markerNumbers=list(bearingMarkers[1]), damping=generatorDamping, visualization=VTorsionalSpringDamper(show=False)))
 
-#the loads, of time only: the drive torque of the wind on the rotor, the wind on tower and nacelle, the thrust on the blades
+#the loads, of time only: the drive torque of the wind on the rotor, the drag of the wind on tower and nacelle (as an
+#acceleration of their mass), the thrust on the blades
+masses = [np.sum(fem.GetMassMatrix())/3 for fem in [femTower, femNacelle]]
 def Gust(t):
     return np.sin(2*np.pi*gustFrequency*t)
 def UFtorque(mbs, t, loadVector):
     return [generatorDamping*omegaRated*(1 + 0.1*Gust(t)), 0, 0]
 def UFwind(mbs, t, loadVector):
-    return [-(windMean + windGust*Gust(t)), 0, 0]
+    return [-(windMean + windGust*Gust(t))/sum(masses), 0, 0]
 def UFthrust(mbs, t, loadVector): #per blade
     return [-(thrustMean + thrustGust*Gust(t))/3, 0, 0]
 mRotorFrame = mbs.AddMarker(MarkerNodeRigid(nodeNumber=rotor['nRigidBody']))
 mbs.AddLoad(LoadTorqueVector(markerNumber=mRotorFrame, loadVector=[1, 0, 0], loadVectorUserFunction=UFtorque))
 for oBody in [oTower, oNacelle]:
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oBody)), loadVector=[1, 0, 0], loadVectorUserFunction=UFwind))
-for k in range(3): #the thrust at two thirds of each blade, the nodes of the blade near the radius 1.15 m
+for k in range(3): #the thrust along each blade, on its nodes outside the radius 0.5 m, growing with the radius
     local = positions @ RotationMatrixX(2*np.pi/3*k) #the coordinates turned back to the first blade
-    nodes = np.nonzero((np.arange(len(positions)) >= nHub) & (np.abs(local[:, 2] - 1.15) < 0.05) & (np.abs(local[:, 1]) < 0.3))[0]
-    mThrust = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oRotor, meshNodeNumbers=nodes, weightingFactors=[1/len(nodes)]*len(nodes)))
+    nodes = np.nonzero((np.arange(len(positions)) >= nHub) & (local[:, 2] > 0.5) & (np.abs(local[:, 1]) < 0.3))[0]
+    weights = local[nodes, 2]/np.sum(local[nodes, 2])
+    mThrust = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oRotor, meshNodeNumbers=nodes, weightingFactors=weights))
     mbs.AddLoad(LoadForceVector(markerNumber=mThrust, loadVector=[1, 0, 0], loadVectorUserFunction=UFthrust))
 
 #the sensors: the rotor speed, the tower top, the flexible deflection of the blade tip in the rotor frame
@@ -347,8 +352,8 @@ v.openGL.advanced.initialCenterPoint = (viewRotation @ [0, 0, 4.7]).tolist() #in
 v.openGL.advanced.initialZoom = 5.3
 v.contour.outputVariable = exu.OutputVariableType.StressLocal
 v.contour.outputVariableComponent = -1 #the Mises stress
-v.contour.automaticRange = False #the range of the stresses of the structure; above it, at the thin trailing edges, red
-(v.contour.minValue, v.contour.maxValue) = (0, 40e6)
+v.contour.automaticRange = False
+(v.contour.minValue, v.contour.maxValue) = (0, 25e6)
 v.contour.advanced.colorBarPrecision = 3
 v.contour.advanced.contourColorMax = [0.6, 0.05, 0.05, 1]
 

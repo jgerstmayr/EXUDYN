@@ -722,7 +722,13 @@ py::array_t<uint8_t> MainRenderer::RedrawAndGetImage(bool useRaytracer, Index vi
 	}
 	else
 	{
-		if (!IsActive()) { VSC.InitializeRenderState(true, true); } //if first call to inactive renderer->initialize RenderState
+		if (!IsActive()) //if first call to inactive renderer->initialize RenderState
+		{
+			const bool first = !RVD.renderState.validInitialization;
+			VSC.InitializeRenderState(true, true);
+			ViewDisabledError(viewID, "RedrawAndGetImage");
+			if (first) { ComputeSceneSizeWithoutWindow(viewID); } //the clipping planes of the scene, as SetModelView computes them (#4273)
+		}
 		ViewDisabledError(viewID, "RedrawAndGetImage");
 
 		//the input and the selection of a window, here without one; to adjust the view, the renderState can be used

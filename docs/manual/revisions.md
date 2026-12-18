@@ -1097,6 +1097,13 @@ The development versions after 1.14.6, which lead to 1.15.
   curve of many short segments disappeared piecewise, and the pixels of longer lines could leave gaps between them.
   Small items, such as the crosses of the markers, are now seen in raytraced images as in OpenGL
   ([raytracerShortLinesTest.py](../../python/TestModels/graphics/raytracerShortLinesTest.py)).
+- **The contour legend and the coordinate system in front of the scene in the raytracer** (#4272): in a close
+  perspective view a body between them and the eye covered their colored boxes and arrows, of which only the texts
+  stayed.
+- **The first raytraced image without a window is not clipped** (#4273): `RedrawAndGetImage(useRaytracer=True)` with the
+  view of the settings, without `renderer.Start()` and `SetModelView`, computes the size of the scene for the near and
+  far planes, as `SetModelView` does; the scene was cut at a default size
+  ([raytracerOverlayInFrontTest.py](../../python/TestModels/graphics/raytracerOverlayInFrontTest.py)).
 - **An error in a `graphicsDataUserFunction` reaches the script without a window** (#4092):
   `SC.renderer.RedrawAndGetImage(useRaytracer=True)`, `GetGraphicsData`, and `ZoomAll` and `SetModelView` where they
   build the graphics without an active renderer, raise an `exudyn.ModelError` with the error of the user function as

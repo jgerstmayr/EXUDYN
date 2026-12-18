@@ -292,6 +292,8 @@ private:
 	ResizableArray<gchar*> fontBitmaps;
 
 	GraphicsData graphicsData;			//!< main graphics data
+	Index firstOverlayTriangle = 0;		//!< the overlay triangles of graphicsData (contour legend, coordinate system) from this index on
+	Box3DBase<RTfloat> overlayBox;		//!< the box of the overlay triangles, in the coordinates of the view
 	//! the textures of the triangles of graphicsData (#3034): per triangle -1 or an index into texturedTriangles,
 	//! empty if no triangle has a texture; the textures copied from the TextureStore by their number
 	ResizableArray<Index> triangleTextures;
@@ -335,6 +337,10 @@ public:
 	void IntersectRayWithTriangles(const RTVector3D& rayOrigin, const RTVector3D& rayDirection, RTfloat rayLength,
 		const ResizableArray<GLTriangle>& triangles, const RaytracingSettings& RTS, IntersectionResult& closestHit,
 		bool returnOnSingleHit = false, RTfloat minDistanceZ = std::numeric_limits<RTfloat>::lowest());
+
+	//! the closest overlay triangle (contour legend, coordinate system) hit by a ray from the eye replaces closestHit (#4272)
+	void IntersectRayWithOverlay(const RTVector3D& rayOrigin, const RTVector3D& rayDirection,
+		const ResizableArray<GLTriangle>& triangles, const RaytracingSettings& RTS, IntersectionResult& closestHit);
 
 	//! the cells of the grid crossed by a ray, in their order, until visit(item) returns true or the next cell begins
 	//! beyond cutOffDistance, which visit may decrease; each item once per ray as far as the mailbox remembers (#3468, #3474);

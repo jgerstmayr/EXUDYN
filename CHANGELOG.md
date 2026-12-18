@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 494 | 1.14.499 |
+| 1.14 | Parker | 497 | 1.14.502 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.502** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Wind turbine demo: stress peaks at the blade trailing edges, small blade stresses (#4274)
+  - description: In windTurbineFlexible.py the Mises stress of the blades reached 800 MPa at the nodes of the trailing edge face, the rest of the blades about 3 MPa; the tower about 40 MPa. The peaks come from the mesh: the chord spacing was dense also at the trailing edge, where the last HEX20 was about 1 mm wide and 110 mm long along the span; a static analysis of one blade gives the same peaks, also at the unloaded tip, and none with wider elements there. The blades should show their stresses of bending, the tower lower ones.
+  - **notes:** windTurbineFlexible.py: the airfoil spacing along the chord is denser at the leading edge only, so the elements at the trailing edge are no longer 1 mm wide and 110 mm long, which gave the spurious peaks; thinner blades (thickness ratios 0.36 to 0.07 along the span) with the thrust spread along the blade show their bending stresses, the tower with a 16 mm wall and the wind on tower and nacelle as a drag force of 2000 N +- 2000 N stays lower; contour 0 to 25 MPa. Over the run the blades median 9 MPa and 22 MPa at the 99th percentile, the tower 16 MPa.
+  - date resolved: **2026-12-18 12:31**, date raised: 2026-12-18
+- **1.14.501** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Raytraced image without a started renderer and without SetModelView clips near objects (#4273)
+  - description: Found with \#4268 by the wind turbine demo: RedrawAndGetImage(useRaytracer=True) without renderer.Start() and without a call of SetModelView takes the view of the settings but no scene size, and clips the objects near the camera; SetModelView computes the scene size in its first call. The image of the settings alone should compute it as well.
+  - **notes:** RedrawAndGetImage(useRaytracer=True) without renderer.Start() computes the size of the scene at its first call, as SetModelView does, so that the near and far planes of the perspective view of the settings (initialModelRotation, initialCenterPoint, initialZoom) do not cut the scene. Test raytracerOverlayInFrontTest.py.
+  - date resolved: **2026-12-18 12:31**, date raised: 2026-12-18
+- **1.14.500** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Raytracer: the color boxes of the contour legend vanish where a body lies behind them (#4272)
+  - description: In a raytraced image (RedrawAndGetImage(useRaytracer=True)) of windTurbineFlexible.py, closeup at t = 6, a blade passes behind the contour legend at the upper left: the text of the legend is drawn, its color boxes are empty. In the other images, with the sky behind the legend, the boxes are filled. The overlay of the legend boxes seems to be depth-tested against or blended with the scene.
+  - **notes:** The overlay triangles of the raytracer (the colored boxes of the contour legend, the arrows of the coordinate system) are tested by each ray from the eye after the scene and drawn in front of it, as OpenGL draws them; in a close perspective view a body before them hid them, while their texts stayed. Test raytracerOverlayInFrontTest.py; raytracerNOGLFWtest.py shows the coordinate system now in front of the ellipsoid that hid it.
+  - date resolved: **2026-12-18 12:31**, date raised: 2026-12-18
 - **1.14.499** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Implicit Runge-Kutta: a new Jacobian within a step when the Newton iteration does not contract (#4271)
   - description: The implicit Runge-Kutta solvers compute the stage Jacobian once per step and keep it to the end of the step: a Newton iteration that does not contract runs into maxIterations, and the step fails; with the automatic step size the step is halved again and again (the ANCF cable of modifiedNewtonLocalFrameTest.py with TrapezoidalGGL needed 3.4 million Jacobians for 1 s). With modified Newton the stage Jacobian is to be computed again when the contraction exceeds modifiedNewtonContractivity or after maxModifiedNewtonIterations, as in the Newton iteration of generalized-alpha; this extends the largest step size at which the iteration converges (found by \#4266).
   - **notes:** With modified Newton, the stage Jacobian of a step is computed again when the residual grows within the step; the contraction criterion of generalized-alpha cost many Jacobians without converging faster, as the stage Jacobian is that of the end of the step for all stages. Converging cases unchanged to 4e-9; some step sizes that failed now converge. The automatic step size of the cable with TrapezoidalGGL was not limited by the Newton but by its error estimate (undamped axial vibrations).

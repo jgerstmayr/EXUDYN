@@ -12840,3 +12840,33 @@ tessellation itself and are the same triangles to round-off.
   Jacobian too. Now a Jacobian of the step is updated only when the residual grows: the converging cases give the
   results of before to 4e-9 and the same Jacobians but for a few; the chain with LobattoIIIC4GGL at 5e-3 converges now
   (failed before). The largest step size otherwise unchanged: the predictor limits it.
+
+### RG1.16.5 - Raytracer: the legend boxes vanish in front of a body (2026-12-18, main session)
+
+- The overlay triangles (contour legend, coordinate system) are triangles of the scene at the depth of the view; in a
+  close perspective view a body before them hid them, the texts are drawn into the image afterwards and stayed. Now
+  each ray from the eye tests them after the scene (`IntersectRayWithOverlay`, behind a slab test of their box) and the
+  closest of them wins. The coordinate system, before half hidden by the ground in such views, is whole now.
+
+### RG1.16.6 - Raytraced image without a started renderer clips near objects (2026-12-18, main session)
+
+- `RedrawAndGetImage(useRaytracer=True)` initializes the render state without a window but computed no scene size, so
+  the frustum used the default size: the ground of a 100 m field ended behind the pillar, the nacelle and rotor of the
+  wind turbine were cut. The first call now computes it, as `SetModelView` and the modern renderer without a window
+  do. New test raytracerOverlayInFrontTest.py for both (fails 2 of its 4 checks with the build before).
+
+### RG1.16.7 - Wind turbine demo: stress peaks at the blade trailing edges (2026-12-18, main session)
+
+- The peaks (800 MPa against 3 MPa elsewhere) only at the nodes of the trailing edge face, also at the unloaded tip;
+  reproduced by a static analysis of one blade (flap, edge and centrifugal loads). The cosine spacing along the chord
+  made the last HEX20 1 mm wide and 110 mm long: with 4 times the span elements the peaks drop 4 times, without the
+  blunt edge they grow to 25 GPa. The spacing ends at 0.92 pi now, denser at the leading edge only: no peaks.
+- The maintainer: visible stresses in the blades, lower ones in the tower. Blade thicknesses 0.36/0.15/0.11/0.09/0.08/0.07
+  (from 0.40/0.22/0.19/0.16/0.14/0.13); tower wall 16 mm; the wind on tower and nacelle a drag force of 2000 N +- 2000 N
+  in total (as mass-proportional load the thicker tower got more), the thrust spread over the nodes outside 0.5 m,
+  weighted by the radius, instead of a ring of nodes at 1.15 m. Over the run: blades median 9 MPa, p99 22 MPa; tower
+  p99 16 MPa; the contour range 0 to 25 MPa. Tower top 8 mm, blade tips up to 72 mm. Images checked.
+- The IRK test (RG29.7, maintainer: add a small damping): the cable of implicitRungeKuttaLocalFrameTest.py damped with
+  2e-5 s; LobattoIIIA4 in the local frame 10 Jacobians instead of 275; with automatic step size LobattoIIIA4 776 steps
+  (16853 undamped), Radau5 592 (2636), TrapezoidalGGL 24512 steps in 14 s (undamped not done in 280 s). The bending
+  damping does it, the axial alone not. Design note 4a and solver.md say it.

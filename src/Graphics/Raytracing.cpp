@@ -513,6 +513,43 @@ void Raytracer::IntersectRayWithTriangles(const RTVector3D& rayOrigin, const RTV
 }
 
 
+//! the overlay triangles (contour legend, coordinate system) in front of the scene: a ray from the eye that hits one
+//! hits it, also where an object lies between the overlay and the eye, e.g. in a close perspective view (#4272)
+void Raytracer::IntersectRayWithOverlay(const RTVector3D& rayOrigin, const RTVector3D& rayDirection,
+	const ResizableArray<GLTriangle>& triangles, const RaytracingSettings& RTS, IntersectionResult& closestHit)
+{
+	if (overlayBox.Empty()) { return; }
+	//the slab test of the box of the overlay, which most rays miss
+	RTfloat tMin = std::numeric_limits<RTfloat>::lowest();
+	RTfloat tMax = std::numeric_limits<RTfloat>::max();
+	for (Index i = 0; i < 3; i++)
+	{
+		if (rayDirection[i] == 0.f)
+		{
+			if (rayOrigin[i] < overlayBox.PMin()[i] || rayOrigin[i] > overlayBox.PMax()[i]) { return; }
+			continue;
+		}
+		RTfloat t0 = (overlayBox.PMin()[i] - rayOrigin[i]) / rayDirection[i];
+		RTfloat t1 = (overlayBox.PMax()[i] - rayOrigin[i]) / rayDirection[i];
+		if (t0 > t1) { std::swap(t0, t1); }
+		tMin = EXUstd::Maximum(tMin, t0);
+		tMax = EXUstd::Minimum(tMax, t1);
+		if (tMin > tMax) { return; }
+	}
+	const RTfloat lowest = std::numeric_limits<RTfloat>::lowest();
+	RTfloat closestOverlay = std::numeric_limits<RTfloat>::max();
+	IntersectionResult hit;
+	for (Index i = firstOverlayTriangle; i < triangles.NumberOfItems(); i++)
+	{
+		if (IsStaticShadedTriangle(i) && IntersectRayWithItem(rayOrigin, rayDirection, i, triangles, RTS, closestOverlay, lowest, hit))
+		{
+			closestOverlay = hit.distance;
+			closestHit = hit;
+			closestHit.triangleIndex = i;
+		}
+	}
+}
+
 //for screen pixel or for reflection/refraction: compute pixel color of given ray origin and direction
 RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVector3D& rayDirection,
 	const ResizableArray<GLTriangle>& triangles, const RaytracingSettings& RTS, RTfloat& zDepth, ShadowValue& shadowValue,
@@ -601,6 +638,7 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 			triangles, RTS,
 			closestHit, false, minDistanceZ);
 	}
+	if (reflectionDepth == 0 && transparencyDepth == 0) { IntersectRayWithOverlay(rayOrigin, rayDirection, triangles, RTS, closestHit); }
 
 	if (!closestHit.hit)
 	{
@@ -1630,6 +1668,8 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 	OverlayBuilder::GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, *visSettings, graphicsData, input, selection, false);
 
 	float offsetZ = EXUstd::Maximum(box3D.PMaxZ(), 0.f);
+	firstOverlayTriangle = nTrigsDynamic;
+	overlayBox.Clear();
 	for (Index j = nTrigsDynamic; j < graphicsData.glTriangles.NumberOfItems(); j++)
 	{
 		GLTriangle& trig = graphicsData.glTriangles[j];
@@ -1645,8 +1685,10 @@ void Raytracer::SoftwareRenderer(Index viewID, VisualizationSystemContainerBase*
 				trig.points[i][2] += offsetZ * 0.999f; //we must bring these objects to the front
 			}
 			box3D.Add(trig.points[i]);
+			if (IsStaticShadedTriangle(j)) { overlayBox.Add(trig.points[i]); }
 		}
 	}
+	if (!overlayBox.Empty()) { overlayBox.Increase(1e-3f * overlayBox.Radius() + 1e-6f); } //the overlay is flat
 	//offsetZ = EXUstd::Maximum(box3D.PMaxZ(), 0.f); //update, if needed later
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

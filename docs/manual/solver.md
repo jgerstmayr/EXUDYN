@@ -1269,6 +1269,12 @@ one per step, the solution being the same to the Newton tolerance; for 1000 step
 of `modifiedNewtonLocalFrameTest.py`: the robot 1000 / 15 Jacobians, the hinged cable 1000 / 2 (2 ms steps: 0.27 s
 against 1.02 s). With `automaticStepSize` the step size changes in every step, and each step has its Jacobian.
 
+The methods without numerical damping (`TrapezoidalGGL`, the Lobatto IIIA methods) keep the vibrations of a stiff
+structure without damping, which the error estimate of `automaticStepSize` then resolves with very small steps; a
+small damping proportional to the stiffness, as real structures have, removes them. The ANCF cable of 16 elements of
+`implicitRungeKuttaLocalFrameTest.py`, 1 s, damped with 2e-5 s (`axialDamping` 2, `bendingDamping` 4e-5): 776 steps
+with `LobattoIIIA4` instead of 16853 undamped, 592 with `Radau5` instead of 2636.
+
 (sec-solver-stagetimes)=
 ### Prescribed values and the stage times
 

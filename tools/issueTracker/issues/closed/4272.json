@@ -2,11 +2,15 @@
   "number": 4272,
   "title": "Raytracer: the color boxes of the contour legend vanish where a body lies behind them",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "In a raytraced image (RedrawAndGetImage(useRaytracer=True)) of windTurbineFlexible.py, closeup at t = 6, a blade passes behind the contour legend at the upper left: the text of the legend is drawn, its color boxes are empty. In the other images, with the sky behind the legend, the boxes are filled. The overlay of the legend boxes seems to be depth-tested against or blended with the scene.",
   "dateRaised": "2026-12-18",
   "deadline": "2027-06-16",
-  "file": "src/Graphics/Raytracer.cpp"
+  "dateResolved": "2026-12-18 12:31",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/Raytracer.cpp",
+  "releaseNotes": "The overlay triangles of the raytracer (the colored boxes of the contour legend, the arrows of the coordinate system) are tested by each ray from the eye after the scene and drawn in front of it, as OpenGL draws them; in a close perspective view a body before them hid them, while their texts stayed. Test raytracerOverlayInFrontTest.py; raytracerNOGLFWtest.py shows the coordinate system now in front of the ellipsoid that hid it.",
+  "resolvedInVersion": "1.14.500"
 }
