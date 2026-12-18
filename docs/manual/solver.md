@@ -456,8 +456,8 @@ modified method saves the factorizations, which are the main cost of large syste
 ### Output of the solution and the sensors
 
 The dynamic solvers write the solution file and the sensors at the multiples of their write periods,
-`solution.file.writePeriod` and `solution.sensors.writePeriod`, and at the end time, independently of the step size
-. A write time that falls within a step $[t_0, t_0 + h]$ takes the state interpolated between the start and
+`solution.file.writePeriod` and `solution.sensors.writePeriod`, and at the end time, independently of the step
+size. A write time that falls within a step $[t_0, t_0 + h]$ takes the state interpolated between the start and
 the end of the step, with $\tau = (t - t_0)/h$:
 
 - the ODE2 coordinates by the cubic Hermite polynomial of the coordinates and velocities at both ends,
@@ -489,6 +489,20 @@ than the step gives a row per period rather than per step, and with automatic st
 Runge-Kutta solvers) the rows are at the multiples of the period, not at the varying steps. A period of 0 writes every
 step. The static solver writes at its load steps, without interpolation. The solvers of `exudyn.symbolics` follow the
 same rule, see {ref}`sec-symbolicsolvers`.
+
+{numref}`fig-solveroutputinterpolation` shows the interpolated output of a double pendulum in a regular motion of two
+frequencies, computed by the example `python/Examples/solverOutputInterpolation.py`: the sensors are written every
+0.005 s, `LobattoIIIA4` takes steps of 0.08 s (the markers) and follows the reference also between them, while
+`GeneralizedAlpha` deviates visibly at a step of 0.02 s and needs about 0.01 s for the error of `LobattoIIIA4`.
+
+(fig-solveroutputinterpolation)=
+```{figure} /docs/figures/solverOutputInterpolation.*
+:width: 700
+
+Double pendulum, x-position of the tip and angular velocity of the second link, sensors written every 0.005 s; right:
+zoom into the end of the run. `LobattoIIIA4` at h = 0.08 s, interpolated between its steps (markers);
+`GeneralizedAlpha` at h = 0.02 s and 0.01 s; reference `LobattoIIIA4` at h = 0.001 s.
+```
 
 (sec-solver-storeinternal)=
 #### The solution in memory
@@ -1261,13 +1275,16 @@ The Newton iteration solves for the unknowns of all implicit stages at once, wit
 the end of the step for all stages. With modified Newton (`useModifiedNewton`, the default) it is computed once per
 step and again when the residual grows within the step; it contracts slower than the Jacobian of generalized-alpha, as
 it is the same at all stages. Full Newton computes it in every iteration. With `modifiedNewtonLocalFrame` the
-factorization is kept over the steps of the same size and turned with the nodes, as in
+factorization is kept over the steps and turned with the nodes, as in
 {ref}`sec-solver-newton-iteration` (6.): the residual and the increment of each stage with $\Delta\Rm$ of the node at
 the predicted end of the step; it is computed again when the contraction exceeds `modifiedNewtonContractivity`, after
-`maxModifiedNewtonIterations`, or when the step size changes. A rotating model then needs a few Jacobians instead of
-one per step, the solution being the same to the Newton tolerance; for 1000 steps of 1 ms with `Radau5`, the models
-of `modifiedNewtonLocalFrameTest.py`: the robot 1000 / 15 Jacobians, the hinged cable 1000 / 2 (2 ms steps: 0.27 s
-against 1.02 s). With `automaticStepSize` the step size changes in every step, and each step has its Jacobian.
+`maxModifiedNewtonIterations`, after a rejected step, or when the step size differs by more than a factor of 2 from
+that of the factorization - the automatic step size changes it in every step. A rotating model then needs a few
+Jacobians instead of one per step, the solution being the same to the Newton tolerance; for 1000 steps of 1 ms with
+`Radau5`, the models of `modifiedNewtonLocalFrameTest.py`: the robot 1000 / 15 Jacobians, the hinged cable 1000 / 2
+(2 ms steps: 0.27 s against 1.02 s). With `automaticStepSize` the steps are the same as without the local frame; 1 s
+of the chain of 20 links with `Radau5` takes 47 Jacobians instead of 1009 (0.50 s against 0.79 s), with
+`TrapezoidalGGL` 21 instead of 67385 (5.0 s against 18 s).
 
 The methods without numerical damping (`TrapezoidalGGL`, the Lobatto IIIA methods) keep the vibrations of a stiff
 structure without damping, which the error estimate of `automaticStepSize` then resolves with very small steps; a

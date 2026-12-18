@@ -489,9 +489,10 @@ The development versions after 1.14.6, which lead to 1.15.
   nodes and the global vector equations of ObjectJointRevoluteZ, ObjectJointSpherical, ObjectJointGeneric and
   ObjectJointRevolute2D; point nodes are not transformed. It switches to modified Newton by itself; with
   `maxModifiedNewtonIterations = 6` it needs fewer iterations ({ref}`sec-solver-newton-iteration`, item 6, with
-  the timings). The implicit Runge-Kutta solvers use it with a constant step size (#4266): the stage Jacobian is kept
-  over the steps and turned, 1000 -> 15 Jacobians for a spinning robot with `Radau5`, 1.5 to 3 times faster on
-  rotating models ({ref}`sec-solver-irk-newton`). Their modified Newton computes the stage Jacobian again when the
+  the timings). The implicit Runge-Kutta solvers use it as well (#4266): the stage Jacobian is kept over the steps and
+  turned, also when the automatic step size changes the step, 1000 -> 15 Jacobians for a spinning robot with `Radau5`
+  at a constant step, 1009 -> 47 for a spinning chain with automatic step size, 1.5 to 3 times faster on rotating
+  models ({ref}`sec-solver-irk-newton`). Their modified Newton computes the stage Jacobian again when the
   residual grows within a step, which made the step fail before (#4271).
 - **Sensors that measure a rotation over several turns** (#3824): the output variable
   `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
@@ -1104,6 +1105,10 @@ The development versions after 1.14.6, which lead to 1.15.
   view of the settings, without `renderer.Start()` and `SetModelView`, computes the size of the scene for the near and
   far planes, as `SetModelView` does; the scene was cut at a default size
   ([raytracerOverlayInFrontTest.py](../../python/TestModels/graphics/raytracerOverlayInFrontTest.py)).
+- **An example of the sensor output between the steps** (#4276): a double pendulum with `LobattoIIIA4` at large steps,
+  interpolated between them, against `GeneralizedAlpha` at two smaller steps
+  ([solverOutputInterpolation.py](../../python/Examples/solverOutputInterpolation.py),
+  {ref}`sec-solver-output`).
 - **An error in a `graphicsDataUserFunction` reaches the script without a window** (#4092):
   `SC.renderer.RedrawAndGetImage(useRaytracer=True)`, `GetGraphicsData`, and `ZoomAll` and `SetModelView` where they
   build the graphics without an active renderer, raise an `exudyn.ModelError` with the error of the user function as

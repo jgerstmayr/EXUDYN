@@ -11,14 +11,16 @@ You can view and download this file on Github: [implicitRungeKuttaLocalFrameTest
 # This is an EXUDYN example
 #
 # Details:  The implicit Runge-Kutta solvers with modified Newton in the local frame
-#           (newton.modifiedNewtonLocalFrame): the factorized stage Jacobian is kept over the steps of the same size
-#           and turned with the nodes, so that a rotating model needs a few Jacobians instead of one per step. Two
+#           (newton.modifiedNewtonLocalFrame): the factorized stage Jacobian is kept over the steps and turned with
+#           the nodes, so that a rotating model needs a few Jacobians instead of one per step. Two
 #           models: (a) a robot of 7 rigid links (Euler parameters) with revolute joints, spinning about the vertical
 #           axis under gravity; (b) an ANCF cable (NodePointSlope1), hinged by a spherical joint, spinning under
 #           gravity, with a small stiffness-proportional damping. Radau5 and LobattoIIIA4 with constant step size,
 #           each with the default modified Newton (a Jacobian per step) and in the local frame; the tips agree to the
 #           Newton tolerance. LobattoIIIA4, without numerical damping, keeps the vibrations of the cable: without its
-#           damping it needs about every second Jacobian. Run directly, 500 steps of 2 ms print the Jacobians and times; the suite runs 100 steps.
+#           damping it needs about every second Jacobian. The cable also with automatic step size, where the step
+#           size changes in every step and the Jacobian is kept over the changes. Run directly, 500 steps of 2 ms
+#           print the Jacobians and times; the suite runs 100 steps.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -75,14 +77,14 @@ def Cable(nElements=16, omega=2*np.pi, length=1.):
                                     outputVariableType=exu.OutputVariableType.Position))
     return SC, mbs, sTip
 
-def Solve(model, solverType, localFrame, endTime, stepSize):
+def Solve(model, solverType, localFrame, endTime, stepSize, automaticStepSize=False):
     """returns the Jacobians, the time and the tip position at the end"""
     SC, mbs, sTip = model()
     mbs.Assemble()
     simulationSettings = exu.SimulationSettings()
     simulationSettings.timeIntegration.endTime = endTime
     simulationSettings.timeIntegration.numberOfSteps = int(round(endTime/stepSize))
-    simulationSettings.timeIntegration.automaticStepSize = False
+    simulationSettings.timeIntegration.automaticStepSize = automaticStepSize
     simulationSettings.timeIntegration.verboseMode = 0
     simulationSettings.timeIntegration.newton.modifiedNewtonLocalFrame = localFrame
     simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
@@ -93,18 +95,20 @@ def Solve(model, solverType, localFrame, endTime, stepSize):
     cpuTime = time.perf_counter() - start
     return mbs.sys['dynamicSolver'].it.newtonJacobiCount, cpuTime, mbs.GetSensorStoredData(sTip)[-1, 1:]
 
-#name, model, the largest counts of Jacobians of the suite run in the local frame (100 steps), Radau5 and LobattoIIIA4
-cases = [('robot', Robot, (10, 10)), ('cable', Cable, (5, 15))]
+#name, model, automatic step size, the largest counts of Jacobians of the suite run in the local frame (0.2 s, with
+#automatic step size 0.1 s), Radau5 and LobattoIIIA4
+cases = [('robot', Robot, False, (10, 10)), ('cable', Cable, False, (5, 15)), ('cable, automatic step size', Cable, True, (40, 30))]
 endTime = 0.2 if testIsActive else 1.
 
 testResult = 0
 errors = 0
-for name, model, maxJacobians in cases:
+for name, model, automaticStepSize, maxJacobians in cases:
     for solverType, maxJacobiansSolver in zip([exu.DynamicSolverType.Radau5, exu.DynamicSolverType.LobattoIIIA4], maxJacobians):
-        (jacobians0, time0, tip0) = Solve(model, solverType, False, endTime, 2e-3)
-        (jacobians, cpuTime, tip) = Solve(model, solverType, True, endTime, 2e-3)
+        caseEndTime = 0.5*endTime if (testIsActive and automaticStepSize) else endTime
+        (jacobians0, time0, tip0) = Solve(model, solverType, False, caseEndTime, 2e-3, automaticStepSize)
+        (jacobians, cpuTime, tip) = Solve(model, solverType, True, caseEndTime, 2e-3, automaticStepSize)
         difference = np.max(np.abs(tip - tip0))
-        exu.Print('%-6s %-13s Jacobians %4d / %4d in the local frame, time %.3f / %.3f s, tip difference %.1e' % (
+        exu.Print('%-27s %-13s Jacobians %4d / %4d in the local frame, time %.3f / %.3f s, tip difference %.1e' % (
             name, str(solverType).split('.')[-1], jacobians0, jacobians, time0, cpuTime, difference))
         if difference > 1e-6 or (testIsActive and jacobians > maxJacobiansSolver):
             errors += 1

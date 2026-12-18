@@ -12841,6 +12841,28 @@ tessellation itself and are the same triangles to round-off.
   results of before to 4e-9 and the same Jacobians but for a few; the chain with LobattoIIIC4GGL at 5e-3 converges now
   (failed before). The largest step size otherwise unchanged: the predictor limits it.
 
+### RG29.7.2 - Variable step size (2026-12-18, main session)
+
+- With `automaticStepSize` the factorization of the same h was never kept. Measured (design note 4a, chain, robot,
+  damped cables of 16 and 32 elements, five methods, 1 s): the dead band of RADAU5 (h kept for a proposed growth up to
+  1.2) gives 20-45 percent more steps; the factorization kept for a step within a factor r of its own h keeps the
+  steps of before, the Jacobians drop up to r = 1.5. Implemented with r = 2 against the step size of the
+  factorization (in the experiment against the last step, which drifts). Chain Radau5 1009 -> 47 Jacobians (0.79 ->
+  0.50 s), TrapezoidalGGL 67384 -> 21 (18 -> 5 s); cable 16 LobattoIIIA4 788 -> 123 (0.66 -> 0.28 s); tips to 1e-6.
+- implicitRungeKuttaLocalFrameTest.py: the cable also with automatic step size (Radau5 164 -> 25, LobattoIIIA4 200 ->
+  20 Jacobians in the suite run of 0.1 s).
+- Found: RadauIIA3 and LobattoIIIC4GGL on the cable of 32 elements, 4-5 Jacobians and 14 iterations per step, with and
+  without the local frame (#4277, RG29.7.5).
+
+### RG29.7.4 - An example of the interpolated sensor output (2026-12-18, main session)
+
+- solverOutputInterpolation.py: a double pendulum of two rigid links (1 m and 0.7 m, 1.0 and 0.5 rad), regular - a
+  perturbation of 1e-6 grows linearly, not exponentially -, two frequencies; tip x and the angular velocity of link 2,
+  written every 5 ms over 10 s. LobattoIIIA4 at 0.08 s (largest error 0.2 rad/s of +-10, the interpolation adds about
+  half of it between the steps), GeneralizedAlpha at 0.02 s (0.9 rad/s, the peaks lowered by its damping) and 0.01 s
+  (0.26 rad/s); reference LobattoIIIA4 at 1 ms. The figure with a zoom into the end of the run in solver.md, section on
+  the output; a stray line break before a period there fixed.
+
 ### RG1.16.5 - Raytracer: the legend boxes vanish in front of a body (2026-12-18, main session)
 
 - The overlay triangles (contour legend, coordinate system) are triangles of the scene at the depth of the view; in a

@@ -1,0 +1,11 @@
+{
+  "number": 4277,
+  "title": "RadauIIA3 and LobattoIIIC4GGL with automatic step size: 4 to 5 Jacobians and 14 iterations per step on an ANCF cable of 32 elements",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "MEDIUM",
+  "description": "Found in revision1.15 step RG29.7.2: the damped spinning ANCF cable of 32 elements of implicitRungeKuttaLocalFrameTest.py (Cable(nElements=32)), 1 s with automaticStepSize and EigenSparse, takes with RadauIIA3 5045 steps, 23013 Jacobians, 69801 iterations (36 s) and with LobattoIIIC4GGL 8938 steps, 43411 Jacobians (99 s), with and without modifiedNewtonLocalFrame; Radau5 and LobattoIIIA4 take about 600 to 800 steps with about one Jacobian per step, the cable of 16 elements 1415 and 1161 steps with RadauIIA3 and LobattoIIIC4GGL. Why the Newton iteration of these two methods does not converge there, and why their steps are so small.",
+  "dateRaised": "2026-12-18",
+  "deadline": "2027-06-16"
+}

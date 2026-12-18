@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 497 | 1.14.502 |
+| 1.14 | Parker | 498 | 1.14.503 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.503** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An example of the interpolated sensor output: LobattoIIIA4 at large steps against GeneralizedAlpha (#4276)
+  - description: The section on the output of the solution and the sensors in solver.md has no example. A double pendulum in a regular motion of two frequencies, two sensors written between the steps: LobattoIIIA4 at a large step as the interpolated line with markers at its steps, a fine reference, and GeneralizedAlpha at a coarse and a finer step, as an example model with its figure in the section.
+  - **notes:** The new example python/Examples/solverOutputInterpolation.py: a double pendulum in a regular motion of two frequencies, the tip position and the angular velocity of the second link written every 5 ms; LobattoIIIA4 at steps of 0.08 s, interpolated between them, follows the reference, while GeneralizedAlpha deviates at 0.02 s and needs about 0.01 s for the same error. Its figure is in the section on the output of the solution and the sensors of the solver chapter.
+  - date resolved: **2026-12-18 14:25**, date raised: 2026-12-18
 - **1.14.502** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Wind turbine demo: stress peaks at the blade trailing edges, small blade stresses (#4274)
   - description: In windTurbineFlexible.py the Mises stress of the blades reached 800 MPa at the nodes of the trailing edge face, the rest of the blades about 3 MPa; the tower about 40 MPa. The peaks come from the mesh: the chord spacing was dense also at the trailing edge, where the last HEX20 was about 1 mm wide and 110 mm long along the span; a static analysis of one blade gives the same peaks, also at the unloaded tip, and none with wider elements there. The blades should show their stresses of bending, the tower lower ones.
   - **notes:** windTurbineFlexible.py: the airfoil spacing along the chord is denser at the leading edge only, so the elements at the trailing edge are no longer 1 mm wide and 110 mm long, which gave the spurious peaks; thinner blades (thickness ratios 0.36 to 0.07 along the span) with the thrust spread along the blade show their bending stresses, the tower with a 16 mm wall and the wind on tower and nacelle as a drag force of 2000 N +- 2000 N stays lower; contour 0 to 25 MPa. Over the run the blades median 9 MPa and 22 MPa at the 99th percentile, the tower 16 MPa.

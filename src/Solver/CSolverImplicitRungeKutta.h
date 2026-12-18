@@ -16,7 +16,8 @@
 *				  with GGL); the Newton iteration with the Jacobian of the system at the last stage, the term
 *				  (C_q v)_q left out; the ODE2 rows scaled by h^2, the multipliers by 1/h^2; with modified Newton
 *				  computed again when the residual grows (#4271), with newton.modifiedNewtonLocalFrame
-*				  kept over the steps of the same size and turned with the nodes (#4266)
+*				  kept over the steps, also when the step size changes up to a factor of 2, and turned with the
+*				  nodes (#4266)
 *				- velocity-level constraints and constraints whose equation is their multiplier (inactive ones):
 *				  their equation at the implicit stages (GGL, with mu = 0), or at the last two stages (end)
 *				- Lie group nodes: the rotation of a stage by the composition of the start of the step with the

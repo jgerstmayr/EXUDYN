@@ -928,12 +928,15 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 	bool converged = false;
 	//modified Newton: the stage Jacobian of the step, computed again when the residual grows (#4271) - its iteration
 	//contracts slowly in any case, as it takes the end of the step for all stages; in the local frame it is kept over
-	//the steps of the same size and turned with the nodes from the frames of its state to those of the predicted end of
-	//the step, and computed again when the iteration with the kept Jacobian does not contract or takes too many
+	//the steps and turned with the nodes from the frames of its state to those of the predicted end of the step, and
+	//computed again when the iteration with the kept Jacobian does not contract or takes too many
 	//iterations (#4266)
 	const bool modifiedNewton = newton.useModifiedNewton || newton.modifiedNewtonLocalFrame;
 	const bool localFrameNewton = newton.modifiedNewtonLocalFrame;
-	bool factorized = localFrameNewton && keptFactorization && keptH == h && !solver.conv.jacobianUpdateRequested;
+	//also when the step size control changed the step size, up to a factor of 2 from that of the factorization: the
+	//kept Jacobian is an approximation anyway, and its contraction is checked (#4266)
+	const bool keptStepSizeFits = h <= 2. * keptH && keptH <= 2. * h;
+	bool factorized = localFrameNewton && keptFactorization && keptStepSizeFits && !solver.conv.jacobianUpdateRequested;
 	if (factorized)
 	{
 		ComputeStages(solver, computationalSystem, t0, h); //the predictor
@@ -965,6 +968,7 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 			}
 			if (factorizeOutput != -1) { solver.conv.linearSolverFailed = true; break; } //singular: as not converged
 			factorized = true;
+			keptH = h;
 			jacobianOfStep = true;
 			iterationsWithJacobian = 0;
 			previousResidual = -1.;
@@ -1043,7 +1047,6 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 	}
 	solver.conv.residual = residualNorm;
 	keptFactorization = converged && factorized;
-	keptH = h;
 	if (!converged)
 	{
 		if (solver.IsVerboseCheck(1))

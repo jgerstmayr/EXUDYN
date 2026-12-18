@@ -370,6 +370,43 @@ The tips agree with those of the method as it is to 1e-8 or better. Jacobians an
   1e-2: 218 / 0.33 s against 127 / 0.24 s). Lost against the experiment: the cable with Radau5 and the chain with
   TrapezoidalGGL at 5e-3, where the experiment kept the contraction measured over a fresh Jacobian.
 
+### Variable step size (RG29.7.2)
+
+With `automaticStepSize` the controller changes h in every step, so the factorization of the same h was never kept.
+Two options, switched by environment variables in an uncommitted build, on the chain of 20 links, the robot and the
+damped cables of 16 and 32 elements of `implicitRungeKuttaLocalFrameTest.py`, all five methods, 1 s:
+
+- **dead band**, as RADAU5 of Hairer and Wanner: a proposed step between 1 and 1.2 times h is not taken, h stays, and
+  the factorization fits. Fewer Jacobians, but 20 to 45 percent more steps; faster on the cable of 16 elements, slower
+  on that of 32 and on the robot.
+- **mismatch**: the factorization of h_J kept for a step h with h/h_J within a factor r; the stage matrix scaled by the
+  rows depends on h only through the stiffness and damping terms, so the iteration matrix is close. The steps are
+  those of before, the tips equal to 1e-6. r = 1.1, 1.25, 1.5, 2: the Jacobians drop up to r = 1.5, little after;
+  both options together gain nothing over the mismatch alone.
+
+Implemented: the mismatch with r = 2, the factor by which the controller changes h at most by default, h_J being the
+step size of the factorization (not of the last step, which would let it drift). Jacobians and time (s), the local
+frame before (same h only) and now; the steps unchanged:
+
+| model, method | before | now |
+|---|---|---|
+| chain, Radau5 | 1009 / 0.79 | 47 / 0.50 |
+| chain, RadauIIA3 | 2981 / 1.30 | 11 / 0.67 |
+| chain, LobattoIIIC4GGL | 2342 / 2.19 | 12 / 0.87 |
+| chain, TrapezoidalGGL | 67384 / 18.2 | 21 / 5.0 |
+| robot, LobattoIIIC4GGL | 530 / 0.70 | 319 / 0.50 |
+| robot, TrapezoidalGGL | 4486 / 0.90 | 82 / 0.55 |
+| cable 16, Radau5 | 600 / 0.75 | 165 / 0.41 |
+| cable 16, LobattoIIIA4 | 788 / 0.66 | 123 / 0.28 |
+| cable 16, TrapezoidalGGL | 25133 / 13.9 | 2374 / 2.9 |
+| cable 32, Radau5 | 717 / 1.74 | 202 / 0.81 |
+| cable 32, TrapezoidalGGL | 25284 / 28.3 | 12535 / 15.9 |
+
+The robot with Radau5 (153 / 120) gains little: the error estimate lets the step grow and shrink by large factors.
+RadauIIA3 and LobattoIIIC4GGL on the cable of 32 elements take 4 to 5 Jacobians and 14 iterations per step, with and
+without the local frame, and 8 to 15 times the steps of Radau5 (36 s and 99 s for 1 s): a Newton problem of these two
+methods on this model (#4277).
+
 ## 5. Risks
 
 - **Deformation-dominated motion** gains nothing (the rotor at 25 % strain, the falling SpringDamper chain at

@@ -1,0 +1,15 @@
+{
+  "number": 4276,
+  "title": "An example of the interpolated sensor output: LobattoIIIA4 at large steps against GeneralizedAlpha",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The section on the output of the solution and the sensors in solver.md has no example. A double pendulum in a regular motion of two frequencies, two sensors written between the steps: LobattoIIIA4 at a large step as the interpolated line with markers at its steps, a fine reference, and GeneralizedAlpha at a coarse and a finer step, as an example model with its figure in the section.",
+  "dateRaised": "2026-12-18",
+  "deadline": "2027-06-16",
+  "dateResolved": "2026-12-18 14:25",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The new example python/Examples/solverOutputInterpolation.py: a double pendulum in a regular motion of two frequencies, the tip position and the angular velocity of the second link written every 5 ms; LobattoIIIA4 at steps of 0.08 s, interpolated between them, follows the reference, while GeneralizedAlpha deviates at 0.02 s and needs about 0.01 s for the same error. Its figure is in the section on the output of the solution and the sensors of the solver chapter.",
+  "resolvedInVersion": "1.14.503"
+}

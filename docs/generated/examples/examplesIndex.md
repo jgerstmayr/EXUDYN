@@ -157,6 +157,7 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`solutionViewerPreStepUserFunction.py <solutionViewerPreStepUserFunction>` | A ground object - a brick with its frame drawn - moves along a screw (a rotation about z and a translation along z), ... |
 | {doc}`solutionViewerTest.py <solutionViewerTest>` | A chain of 100 rigid bodies, each turned against the previous one, linked by revolute joints and falling under gravity |
 | {doc}`solverFunctionsTestEigenvalues.py <solverFunctionsTestEigenvalues>` | Test of static solver, computing eigenvalues and showing eigenmodes |
+| {doc}`solverOutputInterpolation.py <solverOutputInterpolation>` | The sensor output between the time steps: a double pendulum of two rigid links in a regular (not chaotic) motion of two ... |
 | {doc}`SpringDamperMasspointSystem.py <SpringDamperMasspointSystem>` | The 3D movement of a point mass system is simulated |
 | {doc}`SpringDamperMassUserFunction.py <SpringDamperMassUserFunction>` | The 2D movement of a point mass system is simulated |
 | {doc}`springDamperUserFunctionNumbaJIT.py <springDamperUserFunctionNumbaJIT>` | Test with user-defined load function and user-defined spring-damper function (Duffing oscillator) |

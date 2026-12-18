@@ -3172,10 +3172,18 @@ Done 2026-12-17 (#4265 resolved): CSolverBase::LocalFrameStartOfStep marks the O
 
 The stage Jacobian kept over the steps with a contraction check, then turned: one rotation per node for all stages (at the start of the step), a rotation per stage (at the stage configurations), the Lie group nodes with their tangent operator; Jacobians, iterations and times at the largest stable step size.
 
-#### **OPEN_RG29.7.2** Variable step size
+#### **CLOSED_RG29.7.2** Variable step size
 
 After RG29.7.1: the kept stage Jacobian with the step size control of the implicit Runge-Kutta solvers.
 
 #### **CLOSED_RG29.7.3** A new Jacobian within a step when the Newton iteration does not contract
 
 #4271. Found by RG29.7.1 (maintainer 2026-12-18): the stage Jacobian of a step is computed again when the contraction exceeds modifiedNewtonContractivity or after maxModifiedNewtonIterations, for all implicit Runge-Kutta methods; the largest step size at which the iteration converges, and the automatic step size of the cable with TrapezoidalGGL, measured. S-M.
+
+#### **CLOSED_RG29.7.4** An example of the interpolated sensor output: LobattoIIIA4 at large steps against GeneralizedAlpha
+
+#4276. Maintainer 2026-12-18: the section on the output of the solution and the sensors in solver.md with an example - a double pendulum, not chaotic, of different frequencies and visibly nonlinear; two sensors with LobattoIIIA4 at a large step (the interpolated line, markers at the steps), a fine reference, and GeneralizedAlpha at a coarse and a finer step; an example model for the user, cited from the section. S.
+
+#### **OPEN_RG29.7.5** RadauIIA3 and LobattoIIIC4GGL with automatic step size: 4 to 5 Jacobians and 14 iterations per step on an ANCF cable of 32 elements
+
+#4277. Found by RG29.7.2: the damped cable of 32 elements, 1 s with automaticStepSize, takes 36 s with RadauIIA3 and 99 s with LobattoIIIC4GGL (5045 and 8938 steps, 4 to 5 Jacobians per step), with and without the local frame, against about 1 s with Radau5 and LobattoIIIA4; why the Newton iteration does not converge there and the steps are so small. S-M.
