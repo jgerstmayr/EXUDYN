@@ -1109,6 +1109,11 @@ The development versions after 1.14.6, which lead to 1.15.
   interpolated between them, against `GeneralizedAlpha` at two smaller steps
   ([solverOutputInterpolation.py](../../python/Examples/solverOutputInterpolation.py),
   {ref}`sec-solver-output`).
+- **The implicit Runge-Kutta solvers with automatic step size at the round-off of stiff forces** (#4277): a Newton
+  iteration that stagnates at the round-off of the residual is accepted when the changes of the positions and
+  velocities are below a tenth of the tolerances of the step size control; before, the step size fell until the
+  changes were below the round-off of the coordinates, e.g. 25 times slower for `Radau3` on an ANCF cable of 32
+  elements.
 - **An error in a `graphicsDataUserFunction` reaches the script without a window** (#4092):
   `SC.renderer.RedrawAndGetImage(useRaytracer=True)`, `GetGraphicsData`, and `ZoomAll` and `SetModelView` where they
   build the graphics without an active renderer, raise an `exudyn.ModelError` with the error of the user function as

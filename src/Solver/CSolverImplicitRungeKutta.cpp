@@ -1021,19 +1021,31 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 		previousResidual = residualNorm;
 		//the stagnation at the round-off level of the residual, as in CSolverBase::Newton (#3643, #3792): the residual not
 		//reduced in this and the previous iteration - with the factorization of the step, which the modified Newton keeps - and the changes of the stage
-		//coordinates, h^2 times the increments of the accelerations, below what the coordinates can resolve
+		//coordinates, h^2 times the increments of the accelerations, below what the coordinates can resolve; with the automatic
+		//step size also when the changes of the ODE2 positions and velocities are below a tenth of the tolerances of the error
+		//estimate: the round-off of stiff forces moves coordinates of a small mass by more than the round-off of the coordinates,
+		//and a bound by h^2 would limit the step size (#4277)
 		if (newton.roundOffFactor > 0. && smallestResidual > 0.)
 		{
 			const bool stagnates = residualNorm >= newton.stagnationContraction * smallestResidual;
 			if (stagnates && stagnatedBefore)
 			{
-				Real maxIncrement = 0.;
+				Real maxIncrementODE2 = 0., maxIncrementODE1 = 0.;
+				Real toleranceRatio = 0.; //the largest change of the ODE2 positions and velocities in the tolerances of the error estimate
+				const Real atol = simulationSettings.timeIntegration.absoluteTolerance;
+				const Real rtol = simulationSettings.timeIntegration.relativeTolerance;
 				for (Index k = 0; k < implicitStages.NumberOfItems(); k++)
 				{
-					for (Index j = 0; j < n2; j++) { maxIncrement = EXUstd::Maximum(maxIncrement, h * h * fabs(increment[offA[k] + j])); }
-					for (Index j = 0; j < n1; j++) { maxIncrement = EXUstd::Maximum(maxIncrement, h * fabs(increment[offY[k] + j])); }
+					for (Index j = 0; j < n2; j++)
+					{
+						const Real dA = fabs(increment[offA[k] + j]);
+						maxIncrementODE2 = EXUstd::Maximum(maxIncrementODE2, h * h * dA);
+						toleranceRatio = EXUstd::Maximum(toleranceRatio, EXUstd::Maximum(h * h * dA / (atol + rtol * fabs(q0[j])), h * dA / (atol + rtol * fabs(v0[j]))));
+					}
+					for (Index j = 0; j < n1; j++) { maxIncrementODE1 = EXUstd::Maximum(maxIncrementODE1, h * fabs(increment[offY[k] + j])); }
 				}
-				if (maxIncrement <= newton.roundOffFactor * std::numeric_limits<Real>::epsilon() * qMax)
+				const Real roundOff = newton.roundOffFactor * std::numeric_limits<Real>::epsilon() * qMax;
+				if (maxIncrementODE1 <= roundOff && (maxIncrementODE2 <= roundOff || (solver.it.automaticStepSize && toleranceRatio <= 0.1)))
 				{
 					pyDiagnostics.solver.Event("newtonRoundOff", "SolveDynamic", -1, "Newton accepted at the round-off level of the residual", residualNorm);
 					if (solver.IsVerboseCheck(2)) { solver.VerboseWrite(2, "    " + STDstring(method.name) + " Newton converged at the round-off level, residual = " + EXUstd::ToString(residualNorm) + "\n"); }

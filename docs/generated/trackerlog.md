@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.503.dev1
+- Exudyn version = 1.14.504.dev1
 - last change = 2026-12-18
-- Number of issues = 4278
-- Number of resolved issues = 4256 (503 in current version)
+- Number of issues = 4279
+- Number of resolved issues = 4257 (504 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` RadauIIA3 and LobattoIIIC4GGL with automatic step size: 4 to 5 Jacobians and 14 iterations per step on an ANCF cable of 32 elements (#4277)
-  - description: Found in revision1.15 step RG29.7.2: the damped spinning ANCF cable of 32 elements of implicitRungeKuttaLocalFrameTest.py (Cable(nElements=32)), 1 s with automaticStepSize and EigenSparse, takes with RadauIIA3 5045 steps, 23013 Jacobians, 69801 iterations (36 s) and with LobattoIIIC4GGL 8938 steps, 43411 Jacobians (99 s), with and without modifiedNewtonLocalFrame; Radau5 and LobattoIIIA4 take about 600 to 800 steps with about one Jacobian per step, the cable of 16 elements 1415 and 1161 steps with RadauIIA3 and LobattoIIIC4GGL. Why the Newton iteration of these two methods does not converge there, and why their steps are so small.
+- `CHECK` `HIGH EFF` `raised by: Claude-JG` exudyn.geometry: the netgen.occ API evaluated by systematic models and documented (#4278)
+  - description: Maintainer 2026-12-18: before exudyn.geometry (docs/dev/design/CADgeometry.md) is built, the API of netgen.occ is evaluated systematically - from simple to complex geometries with many OCC features (primitives, sketches and wires, extrusion, revolution, sweep, loft, booleans, fillets and chamfers, transformations, selections and names, STEP and BREP, mass properties, meshing) - in tmp/netgenOCC; every geometry exported at least as STL and shown in one Exudyn scene with a text per geometry; a documentation of the single features, more complete than the netgen.occ documentation. Also decided: the structure of the module (import and generation of geometry: one file or a package).
   - date raised: 2026-12-18
 - `TESTING` `LOW EFF` `raised by: Claude-JG` test\_modernRenderer: the image of exportImages.imageSize sometimes at the window size (#4275)
   - description: In one of three gate runs on 2026-12-18 testModernRendererImages failed: the image modern\_large of exportImages.imageSize was 320 x 240 (the window) instead of 400 x 300; the two runs of the test file alone afterwards passed. A race between the setting of the image size and the offscreen drawing of the render thread, or the test reading the image before it is drawn at the new size.

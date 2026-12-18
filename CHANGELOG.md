@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 498 | 1.14.503 |
+| 1.14 | Parker | 499 | 1.14.504 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.504** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RadauIIA3 and LobattoIIIC4GGL with automatic step size: 4 to 5 Jacobians and 14 iterations per step on an ANCF cable of 32 elements (#4277)
+  - description: Found in revision1.15 step RG29.7.2: the damped spinning ANCF cable of 32 elements of implicitRungeKuttaLocalFrameTest.py (Cable(nElements=32)), 1 s with automaticStepSize and EigenSparse, takes with RadauIIA3 5045 steps, 23013 Jacobians, 69801 iterations (36 s) and with LobattoIIIC4GGL 8938 steps, 43411 Jacobians (99 s), with and without modifiedNewtonLocalFrame; Radau5 and LobattoIIIA4 take about 600 to 800 steps with about one Jacobian per step, the cable of 16 elements 1415 and 1161 steps with RadauIIA3 and LobattoIIIC4GGL. Why the Newton iteration of these two methods does not converge there, and why their steps are so small.
+  - **notes:** The implicit Runge-Kutta solvers with automaticStepSize accept a Newton iteration that stagnates at the round-off of the residual also when the changes of the ODE2 positions and velocities are below a tenth of the tolerances of the step size control; before, the step size fell until the changes were below the round-off of the coordinates - Radau3 on an ANCF cable of 32 elements 33 s instead of 0.85 s, LobattoIIIC4GGL 99 s instead of 1 s.
+  - date resolved: **2026-12-18 17:17**, date raised: 2026-12-18
 - **1.14.503** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An example of the interpolated sensor output: LobattoIIIA4 at large steps against GeneralizedAlpha (#4276)
   - description: The section on the output of the solution and the sensors in solver.md has no example. A double pendulum in a regular motion of two frequencies, two sensors written between the steps: LobattoIIIA4 at a large step as the interpolated line with markers at its steps, a fine reference, and GeneralizedAlpha at a coarse and a finer step, as an example model with its figure in the section.
   - **notes:** The new example python/Examples/solverOutputInterpolation.py: a double pendulum in a regular motion of two frequencies, the tip position and the angular velocity of the second link written every 5 ms; LobattoIIIA4 at steps of 0.08 s, interpolated between them, follows the reference, while GeneralizedAlpha deviates at 0.02 s and needs about 0.01 s for the same error. Its figure is in the section on the output of the solution and the sensors of the solver chapter.

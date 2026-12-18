@@ -158,7 +158,7 @@ def TestExamplesReferenceSolution():
         'simulationSettingsRenamesTest.py':49, #2026-11-01: forODE2connectors has no effect (#3205); new 2026-10-04: every renamed simulation setting forwards both ways to its new place (#2813)
         'newtonRoundOffFloorTest.py':2.9484045645266486, #new 2026-11-29: Newton at the round-off floor of a fine ANCF mesh and of LobattoIIIA4 (#3792)
         'modifiedNewtonLocalFrameTest.py':2.681377521099618, #new 2026-12-17: modified Newton in the local frame, a rigid chain, a robot and two ANCF cables, the count of Jacobians checked (#4261)
-        'implicitRungeKuttaLocalFrameTest.py':3.291368393037037, #2026-12-18: the cable with automatic step size added (was 0.6256414621497951); Radau5 and LobattoIIIA4 in the local frame, the stage Jacobian kept over the steps, a robot and an ANCF cable (#4266)
+        'implicitRungeKuttaLocalFrameTest.py':5.784790445665653, #2026-12-18: the cable of 32 elements with RadauIIA3 and LobattoIIIC4GGL added (was 3.291368393037037); the cable with automatic step size added (was 0.6256414621497951); Radau5 and LobattoIIIA4 in the local frame, the stage Jacobian kept over the steps, a robot and an ANCF cable (#4266)
         'linearizedSystemLoadsTest.py':3, #new 2026-11-28: the loads in the linearization, a non-symmetric stiffness, a singular mass matrix (#3788, #3789, #3790)
         'settingsNameErrorTest.py':9, #new 2026-11-28: a setting name that a structure does not have names the setting meant (#3787)
         'itemDictionaryKeysTest.py':8, #new 2026-12-12: a key of an item dictionary that the item type does not have is refused with the closest names (#4077)

@@ -12854,6 +12854,18 @@ tessellation itself and are the same triangles to round-off.
 - Found: RadauIIA3 and LobattoIIIC4GGL on the cable of 32 elements, 4-5 Jacobians and 14 iterations per step, with and
   without the local frame (#4277, RG29.7.5).
 
+### RG29.7.5 - RadauIIA3 and LobattoIIIC4GGL with automatic step size on the cable of 32 elements (2026-12-18, main session)
+
+- The Newton iteration stagnates at the round-off of the axial forces (residual about 3e-9); the round-off acceptance
+  (h^2 times the increments of the accelerations below 100 eps qMax) failed for the slopes of small mass (3e-14 to
+  7e-14 against 2.2e-14), the step was halved until h^2 made it pass: after 0.3 s the step size fell from 7e-4 to
+  6e-5, 1900 failed steps in 1 s. Now with automaticStepSize also accepted when the changes of the ODE2 positions and
+  velocities are below a tenth of the tolerances of the error estimate. RadauIIA3 33.4 -> 0.85 s (5031 -> 1336 steps),
+  LobattoIIIC4GGL 99 -> 0.99 s, full Newton RadauIIA3 81.7 -> 6.7 s; the other models and methods of RG29.7.2 with
+  the same steps. Design note, section 4, the new subsection; roundOffFactor's description.
+- implicitRungeKuttaLocalFrameTest.py: the cases with their solvers and end times; the cable of 32 elements with
+  RadauIIA3 and LobattoIIIC4GGL, automatic step size, 0.05 s: 39 Jacobians each in the local frame (before 232 and 678).
+
 ### RG29.7.4 - An example of the interpolated sensor output (2026-12-18, main session)
 
 - solverOutputInterpolation.py: a double pendulum of two rigid links (1 m and 0.7 m, 1.0 and 0.5 rad), regular - a

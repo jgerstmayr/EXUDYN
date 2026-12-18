@@ -19,8 +19,10 @@ You can view and download this file on Github: [implicitRungeKuttaLocalFrameTest
 #           each with the default modified Newton (a Jacobian per step) and in the local frame; the tips agree to the
 #           Newton tolerance. LobattoIIIA4, without numerical damping, keeps the vibrations of the cable: without its
 #           damping it needs about every second Jacobian. The cable also with automatic step size, where the step
-#           size changes in every step and the Jacobian is kept over the changes. Run directly, 500 steps of 2 ms
-#           print the Jacobians and times; the suite runs 100 steps.
+#           size changes in every step and the Jacobian is kept over the changes, and a cable of 32 elements with
+#           automatic step size by RadauIIA3 and LobattoIIIC4GGL, whose Newton iteration stagnates at the round-off of
+#           the stiff axial forces and is accepted there instead of reducing the step size. Run directly, 500 steps
+#           of 2 ms print the Jacobians and times; the suite runs 100 steps.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -95,20 +97,24 @@ def Solve(model, solverType, localFrame, endTime, stepSize, automaticStepSize=Fa
     cpuTime = time.perf_counter() - start
     return mbs.sys['dynamicSolver'].it.newtonJacobiCount, cpuTime, mbs.GetSensorStoredData(sTip)[-1, 1:]
 
-#name, model, automatic step size, the largest counts of Jacobians of the suite run in the local frame (0.2 s, with
-#automatic step size 0.1 s), Radau5 and LobattoIIIA4
-cases = [('robot', Robot, False, (10, 10)), ('cable', Cable, False, (5, 15)), ('cable, automatic step size', Cable, True, (40, 30))]
-endTime = 0.2 if testIsActive else 1.
+#name, model, automatic step size, the end time of the suite run, the solvers with the largest counts of Jacobians of
+#the suite run in the local frame
+Radau5, LobattoIIIA4 = exu.DynamicSolverType.Radau5, exu.DynamicSolverType.LobattoIIIA4
+Radau3, LobattoIIIC4GGL = exu.DynamicSolverType.Radau3, exu.DynamicSolverType.LobattoIIIC4GGL
+cases = [('robot', Robot, False, 0.2, [(Radau5, 10), (LobattoIIIA4, 10)]),
+         ('cable', Cable, False, 0.2, [(Radau5, 5), (LobattoIIIA4, 15)]),
+         ('cable, automatic step size', Cable, True, 0.1, [(Radau5, 40), (LobattoIIIA4, 30)]),
+         ('cable 32, automatic step size', lambda: Cable(nElements=32), True, 0.05, [(Radau3, 60), (LobattoIIIC4GGL, 60)])]
 
 testResult = 0
 errors = 0
-for name, model, automaticStepSize, maxJacobians in cases:
-    for solverType, maxJacobiansSolver in zip([exu.DynamicSolverType.Radau5, exu.DynamicSolverType.LobattoIIIA4], maxJacobians):
-        caseEndTime = 0.5*endTime if (testIsActive and automaticStepSize) else endTime
+for name, model, automaticStepSize, suiteEndTime, solvers in cases:
+    for solverType, maxJacobiansSolver in solvers:
+        caseEndTime = suiteEndTime if testIsActive else 1.
         (jacobians0, time0, tip0) = Solve(model, solverType, False, caseEndTime, 2e-3, automaticStepSize)
         (jacobians, cpuTime, tip) = Solve(model, solverType, True, caseEndTime, 2e-3, automaticStepSize)
         difference = np.max(np.abs(tip - tip0))
-        exu.Print('%-27s %-13s Jacobians %4d / %4d in the local frame, time %.3f / %.3f s, tip difference %.1e' % (
+        exu.Print('%-29s %-15s Jacobians %4d / %4d in the local frame, time %.3f / %.3f s, tip difference %.1e' % (
             name, str(solverType).split('.')[-1], jacobians0, jacobians, time0, cpuTime, difference))
         if difference > 1e-6 or (testIsActive and jacobians > maxJacobiansSolver):
             errors += 1

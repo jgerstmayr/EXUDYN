@@ -403,9 +403,33 @@ frame before (same h only) and now; the steps unchanged:
 | cable 32, TrapezoidalGGL | 25284 / 28.3 | 12535 / 15.9 |
 
 The robot with Radau5 (153 / 120) gains little: the error estimate lets the step grow and shrink by large factors.
-RadauIIA3 and LobattoIIIC4GGL on the cable of 32 elements take 4 to 5 Jacobians and 14 iterations per step, with and
-without the local frame, and 8 to 15 times the steps of Radau5 (36 s and 99 s for 1 s): a Newton problem of these two
-methods on this model (#4277).
+
+### The Newton iteration at the round-off of stiff forces (RG29.7.5)
+
+RadauIIA3 and LobattoIIIC4GGL on the cable of 32 elements took 4 to 5 Jacobians and 14 iterations per step, with and
+without the local frame, and 8 to 15 times the steps of Radau5 (36 s and 99 s for 1 s, #4277). The cause is not the
+local frame and not the method: the residual stagnates at about 3e-9, the round-off of the axial forces (axial
+stiffness 1e5, element length 1/32), while the relative tolerance 1e-8 asks for 1e-8 times the initial residual, which
+falls with the step size. The round-off acceptance of the Newton iteration requires the changes of the coordinates,
+h^2 times the increments of the accelerations, below 100 times the machine epsilon; the slopes of the cable, of a
+small mass, move by 3e-14 to 7e-14 in a stagnating iteration, above the bound of 2.2e-14. The step fails, the step
+size is halved, and the bound by h^2 is reached only at a step of about 6e-5: after 0.3 s the step size collapses
+from 7e-4 to 6e-5, with 1900 failed steps in 1 s. Radau5 and LobattoIIIA4 take larger steps, whose initial residual
+leaves the round-off below the tolerance.
+
+With `automaticStepSize` a stagnating iteration is now also accepted when the changes of the ODE2 positions and
+velocities are below a tenth of the tolerances of the error estimate (measured: 2e-6 of them for the positions,
+0.02 to 0.09 for the velocities). The steps of the other models of the table above are unchanged. Cable of 32
+elements, 1 s:
+
+| method | before (steps / Jacobians / s) | now (steps / Jacobians / s) |
+|---|---|---|
+| RadauIIA3, local frame | 5031 / 20778 / 33.4 | 1336 / 239 / 0.85 |
+| RadauIIA3, full Newton | 4354 / 57094 / 81.7 | 1336 / 4436 / 6.7 |
+| LobattoIIIC4GGL, local frame | 8938 / - / 99 | 1102 / 149 / 0.99 |
+| Radau5, local frame | 567 / 202 / 0.83 | 562 / 181 / 0.77 |
+
+The tips agree to 1e-6.
 
 ## 5. Risks
 
