@@ -326,7 +326,7 @@ class _NGsolveMixin:
             material: instead of density, youngsModulus and poissonsRatio or materials: one material, a MaterialSolidBasic item or its dict, or a dict {name: material} with the names of the materials of the NGsolve mesh; the same material items then go to the other functions of FEMmodel and to the items of the model
             createBoundaryNodeSets: if True, during import named boundaries conditions of the mesh are transformed into node sets for further use during mode creation, etc.
             boundaryNamesList: given as list of boundary names to be used for boundary node sets or None (creating node sets for all boundaries)
-            meshOrder: use 1 for linear elements and 2 for second order elements (recommended to use 2 for much higher accuracy!); with 2, the surface also gets the 6-node triangles ('Trigs6'), which the FFRF objects draw curved
+            meshOrder: use 1 for linear elements and 2 for second order elements (recommended to use 2 for much higher accuracy!); with 2, the surface also gets the 6-node triangles ('Trigs6'), which the FFRF objects draw curved; the NGsolve mesh is made second order in place, and the same mesh can be imported again
             verbose: set True to print out some status information
 
         Returns:
@@ -362,8 +362,8 @@ class _NGsolveMixin:
         if meshOrder < 1 or meshOrder > 2:
             raise ValueError('meshOrder must be 1 or 2')
 
-        if meshOrder == 2:
-            mesh.ngmesh.SecondOrder()
+        if meshOrder == 2 and any(len(el.points) == 4 for el in mesh.ngmesh.Elements3D()):
+            mesh.ngmesh.SecondOrder() #once: a second call on a mesh of second order would add nodes no element uses
 
         if verbose: exu.Print("NGsolve create mechanics FE space ...")
         if meshOrder == 1:

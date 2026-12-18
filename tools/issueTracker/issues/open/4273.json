@@ -1,0 +1,11 @@
+{
+  "number": 4273,
+  "title": "Raytraced image without a started renderer and without SetModelView clips near objects",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found with #4268 by the wind turbine demo: RedrawAndGetImage(useRaytracer=True) without renderer.Start() and without a call of SetModelView takes the view of the settings but no scene size, and clips the objects near the camera; SetModelView computes the scene size in its first call. The image of the settings alone should compute it as well.",
+  "dateRaised": "2026-12-18",
+  "deadline": "2027-06-16"
+}

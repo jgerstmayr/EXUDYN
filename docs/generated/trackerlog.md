@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.496.dev1
+- Exudyn version = 1.14.499.dev1
 - last change = 2026-12-18
-- Number of issues = 4271
-- Number of resolved issues = 4249 (496 in current version)
+- Number of issues = 4274
+- Number of resolved issues = 4252 (499 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,7 +12612,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` The local-frame modified Newton for the implicit Runge-Kutta solvers: a pre-evaluation (#4266)
   - description: The implicit Runge-Kutta solvers (LobattoIIIA4, RadauIIA3/5 and the others) compute and factorize the stage Jacobian - s times larger than that of generalized-alpha - in every step, while they are accurate enough for larger steps; near their largest stable step size rotating models need many Jacobian updates. Pre-evaluation: keep the stage Jacobian over the steps (constant step size first) with a contraction check, and turn it with the rotations of the nodes as in newton.modifiedNewtonLocalFrame - options: one rotation per node for all stages (at the start of the step), a rotation per stage (at the stage configurations), the Lie group nodes with their tangent operator; measured on the existing test models extended for this case; the variable step size later.
-  - **remarks:** Pre-evaluation at constant step size (design note localFrameNewton.md section 4a): the stage Jacobian kept over the steps and turned with the node frames gives 1.5-3x in time on the rotating models (Jacobians 500-1000 down to 2-300), the tips unchanged; kept alone gains little; a few cases near the largest step are worse. The largest step is limited by the convergence of the IRK Newton (it never updates the Jacobian within a step), not by stability; with automaticStepSize this degenerates (cable, TrapezoidalGGL: 4087 s).
+  - **remarks:** Pre-evaluation at constant step size (design note localFrameNewton.md section 4a): the stage Jacobian kept over the steps and turned with the node frames gives 1.5-3x in time on the rotating models (Jacobians 500-1000 down to 2-300), the tips unchanged; kept alone gains little; a few cases near the largest step are worse. The largest step is limited by the convergence of the IRK Newton (it never updates the Jacobian within a step), not by stability; with automaticStepSize this degenerates (cable, TrapezoidalGGL: 4087 s).; RG29.7.1 done: modifiedNewtonLocalFrame keeps and turns the stage Jacobian over the steps of the same size; implicitRungeKuttaLocalFrameTest.py; RG29.7.2 (variable step size) open.
   - date raised: 2026-12-17
 - `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` Reduced-FEM demos: a wind turbine with speed-dependent stiffening of the rotor and a lightweight robot arm with flexible flange interfaces (#4263)
   - description: Two demos of the reduced flexible bodies for the release 1.15, with near real-life geometry built by netgen.occ: (1) a small wind turbine - three twisted blades with hub and spinner cap as one ObjectFFRFreducedOrder with geometric stiffening, a nacelle (box with an opening for the rotor and hollow bearing plates inside) and a steel tower (hexahedra by the internal mesh function, or conical), as two or three reduced bodies; a sinusoidal wind load as an additional gravity load, so that the tower deforms; textured ground; the Campbell diagram optional. (2) a lightweight robot arm on a ground mount - hollow cast links with fillets and chamfers, FlexibleIE interface modes and ObjectJointInterface at the flange faces, compared with a rigid interface. Realistic look; the images checked before the maintainer records animations.
@@ -12681,10 +12681,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` openGL.advanced.initialCenterPoint acts in the rotated frame when initialModelRotation is not the identity (#4268)
-  - description: Found in revision1.15 step RG1.16 (the robot arm demo): with initialModelRotation not the identity, openGL.advanced.initialCenterPoint (and renderState centerPoint) is applied in the rotated frame; a sphere at P is centred only with R.T @ P. The description says centerpoint of the scene (3D); either the behaviour follows it (world coordinates) or the description says the frame.
-  - **remarks:** Also found by the wind turbine demo: initialModelRotation acts as the transpose of the view rotation of SetModelView, and initialCenterPoint in view coordinates; a raytraced image without a started renderer clips near objects (no scene size computed).
-  - date raised: 2026-12-17
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ImportMeshFromNGsolve twice on the same NGsolve mesh adds unused nodes and makes the HCB modes singular (#4267)
-  - description: Found in revision1.15 step RG1.16 (the robot arm demo): a second FEMmodel.ImportMeshFromNGsolve(mesh, meshOrder=2) on the same NGsolve mesh calls mesh.ngmesh.SecondOrder() again; the mesh gets more nodes than the elements use (21227 -\> 29652), and the FlexibleIE Hurty-Craig-Bampton modes fail with 'Factor is exactly singular' (native) or an ARPACK error (ngsolve). Either do not raise the order of a mesh that is second order already, or refuse with a clear message.
-  - date raised: 2026-12-17
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Raytraced image without a started renderer and without SetModelView clips near objects (#4273)
+  - description: Found with \#4268 by the wind turbine demo: RedrawAndGetImage(useRaytracer=True) without renderer.Start() and without a call of SetModelView takes the view of the settings but no scene size, and clips the objects near the camera; SetModelView computes the scene size in its first call. The image of the settings alone should compute it as well.
+  - date raised: 2026-12-18
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Raytracer: the color boxes of the contour legend vanish where a body lies behind them (#4272)
+  - description: In a raytraced image (RedrawAndGetImage(useRaytracer=True)) of windTurbineFlexible.py, closeup at t = 6, a blade passes behind the contour legend at the upper left: the text of the legend is drawn, its color boxes are empty. In the other images, with the sky behind the legend, the boxes are filled. The overlay of the legend boxes seems to be depth-tested against or blended with the scene.
+  - date raised: 2026-12-18

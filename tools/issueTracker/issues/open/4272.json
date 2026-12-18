@@ -1,0 +1,12 @@
+{
+  "number": 4272,
+  "title": "Raytracer: the color boxes of the contour legend vanish where a body lies behind them",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "In a raytraced image (RedrawAndGetImage(useRaytracer=True)) of windTurbineFlexible.py, closeup at t = 6, a blade passes behind the contour legend at the upper left: the text of the legend is drawn, its color boxes are empty. In the other images, with the sky behind the legend, the boxes are filled. The overlay of the legend boxes seems to be depth-tested against or blended with the scene.",
+  "dateRaised": "2026-12-18",
+  "deadline": "2027-06-16",
+  "file": "src/Graphics/Raytracer.cpp"
+}

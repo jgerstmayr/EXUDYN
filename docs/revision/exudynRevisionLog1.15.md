@@ -12798,3 +12798,45 @@ tessellation itself and are the same triangles to round-off.
   tile of a cascade (`EnsureShadowAtlas`): 4000 gets 5 instead of 8, the search clamps to them, misses the blockers of
   a wide penumbra and the shadow stays hard. The size is rounded to the nearest multiple of 256 in 256..4096; the
   description said up to 8192. Not checked on screen (session without the window).
+
+### RG1.16.1 - ImportMeshFromNGsolve twice on the same NGsolve mesh (2026-12-18, main session)
+
+- `mesh.ngmesh.SecondOrder()` only if an element has 4 points; a second call added the mid nodes again (21227 ->
+  29652 nodes in the robot arm), unused by the elements. NGsolveTetrahedraImportTest.py imports the same mesh twice:
+  the same nodes, each used; same result.
+
+### RG1.16.2 - initialCenterPoint in the rotated frame (2026-12-18, main session)
+
+- Checked without a window: `SetModelView(zoom, v, c)` stores modelRotation = R(v).T, and the center point is in the
+  coordinates of the view, a point p in the center with c = R(v) p = modelRotation.T p; initialModelRotation and
+  initialCenterPoint the same. The behaviour kept (about a dozen examples set both), the descriptions of
+  initialCenterPoint, initialModelRotation, SetModelView and the renderState in GUI.md say the frame. The clipping of a
+  raytraced image without a started renderer and without SetModelView, found with it, is #4273 (RG1.16.6). The legend
+  boxes of the raytracer, empty in front of a blade, #4272 (RG1.16.5).
+- windTurbineFlexible.py, the maintainer: the tower stresses far above those of the blades. Tower 0.21/0.14 m, wall
+  8 mm (from 0.16/0.11, 6 mm), 500 rpm (from 350): tower 40 MPa at the gust peak (from 87), tower top 18 mm (from
+  48), blades median 3.3 MPa, the trailing edges unchanged; images checked.
+
+### RG29.7.1 - Constant step size: the stage Jacobian kept over the steps, turned with the nodes (2026-12-18, main session)
+
+- `newton.modifiedNewtonLocalFrame` switches it on, no setting of its own (maintainer, as recommended). The kept
+  factorization for the steps of the same h, invalidated by `jacobianUpdateRequested` and by changed blocks; at the
+  start of a step the blocks at the predicted end of the step (`LocalFrameStartOfStep` after `ComputeStages`), at each
+  Jacobian those of its state; `LocalFrameTransformStages` turns residual and increment per implicit stage, the ODE2
+  unknowns, the multipliers and mu. A kept Jacobian is updated at a contraction above modifiedNewtonContractivity or
+  after maxModifiedNewtonIterations.
+- Benchmark (design note 4a, 4 models x 5 methods x h 1e-3..1e-2, serial): never slower than the default, 1.3 to 3
+  times faster on the rotating models, the tips to the Newton tolerance (1e-6 at most, robot TrapezoidalGGL 5e-3).
+  Two cases at 5e-3 that converged in the experiment fail (cable Radau5, chain TrapezoidalGGL). New test
+  implicitRungeKuttaLocalFrameTest.py.
+- The automatic step size: not the Newton. The cable with TrapezoidalGGL converges in 2-3 iterations; the error
+  estimate holds the step at 2e-7 for the undamped axial vibrations (LobattoIIIA4 38000 steps, Radau5 1650); the
+  statement of RG29.7 in the design note corrected. For RG29.7.2.
+
+### RG29.7.3 - A new Jacobian within a step when the Newton iteration does not contract (2026-12-18, main session)
+
+- First with the contraction criterion of generalized-alpha: the robot with LobattoIIIC4GGL at 1e-2 took 467
+  Jacobians against 100 - the stage Jacobian of the end of the step for all stages contracts slowly with a fresh
+  Jacobian too. Now a Jacobian of the step is updated only when the residual grows: the converging cases give the
+  results of before to 4e-9 and the same Jacobians but for a few; the chain with LobattoIIIC4GGL at 5e-3 converges now
+  (failed before). The largest step size otherwise unchanged: the predictor limits it.

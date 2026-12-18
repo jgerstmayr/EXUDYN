@@ -731,7 +731,7 @@ inline py::dict GetDictionaryWithTypeInfo(const NewtonSettings& data) {
     d["value"] = data.modifiedNewtonLocalFrame;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: modified Newton in the local frame - the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed; switches the solver to modified Newton, independently of useModifiedNewton; a smaller maxModifiedNewtonIterations, such as 6, may lower the number of iterations at the cost of a few more Jacobians, which pays where the iterations are costly; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, not by the implicit Runge-Kutta solvers";
+    d["description"] = "True: modified Newton in the local frame - the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed; switches the solver to modified Newton, independently of useModifiedNewton; a smaller maxModifiedNewtonIterations, such as 6, may lower the number of iterations at the cost of a few more Jacobians, which pays where the iterations are costly; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, and by the implicit Runge-Kutta solvers, which keep the stage Jacobian over the steps of the same size";
     structureDict["modifiedNewtonLocalFrame"] = d;
 
     d = py::dict(); //reset local dict
@@ -5675,7 +5675,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGLAdvanced& data) {
     d["value"] = EPyUtils::ToPythonMember(data.initialCenterPoint);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{3};
-    d["description"] = "centerpoint of scene (3D) at renderer startup; overwritten if autoFitScene = True; only used in case that modelCentricView=True";
+    d["description"] = "the point at the center of the view at renderer startup, in the coordinates of the view, which initialModelRotation turns: a point p of the model is at the center with initialCenterPoint = R.T @ p, R = initialModelRotation; overwritten if autoFitScene = True; only used in case that modelCentricView=True";
     structureDict["initialCenterPoint"] = d;
 
     d = py::dict(); //reset local dict
@@ -5691,7 +5691,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsOpenGLAdvanced& data) {
     d["value"] = data.initialModelRotation;
     d["type"] = "MatrixFloat";
     d["size"] = std::vector<int>{3,3};
-    d["description"] = "initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; only used in case that modelCentricView=True";
+    d["description"] = "initial model rotation matrix for OpenGl; in python use e.g.: initialModelRotation=[[1,0,0],[0,1,0],[0,0,1]]; the transpose of the rotation matrix of the rotationVector of renderer.SetModelView; only used in case that modelCentricView=True";
     structureDict["initialModelRotation"] = d;
 
     d = py::dict(); //reset local dict

@@ -452,7 +452,7 @@ Note that a simpler way to restore the model view is based on pressing CTRL-F3, 
 There is a set of variables, which can be actively changed by calling  `SC.renderer.SetState(renderState)` with `renderState`
 containing a modified dictionary:
 
-- `centerPoint`: this is a 3D vector (list/numpy-array) containing the center point for the current view; modifying this vector allows to track objects in you simulation, **however**, it is highly recommended to use `trackMarker` in `visualizationSettings.interactive` for tracking of objects!
+- `centerPoint`: this is a 3D vector (list/numpy-array) containing the center point for the current view, in the coordinates of the view: a point $\pv$ of the model is at the center with `centerPoint` = $\Rm\tp \pv$, $\Rm$ = `modelRotation`; modifying this vector allows to track objects in you simulation, **however**, it is highly recommended to use `trackMarker` in `visualizationSettings.interactive` for tracking of objects!
 - `rotationCenterPoint`: the centerpoint for rotation with mouse (pressing right button)
 - `maxSceneSize`: this value is used in the 3D view, clipping objects nearer or farer than this size; also used for perspective view; computed automatically based on the model
 - `zoom`: half the visible height of the view, a length: the window shows the model from `-zoom` to `+zoom` vertically around the center point, and `zoom` times the window ratio horizontally (in a model-centric perspective view: in the plane of the center point); larger values give smaller objects

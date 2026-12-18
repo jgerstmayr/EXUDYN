@@ -565,6 +565,7 @@ The test models of [solvers](https://github.com/jgerstmayr/EXUDYN/tree/master/py
 | {doc}`generalizedAlphaODE1OrderTest.py <generalizedAlphaODE1OrderTest>` | The order of the generalized-alpha solver for an ODE1 coordinate coupled to ODE2 coordinates (#3258): the genericDAE ... |
 | {doc}`implicitRungeKuttaErrorEstimateTest.py <implicitRungeKuttaErrorEstimateTest>` | timeIntegration.errorEstimate of the implicit Runge-Kutta solvers (#3287): the automatic step size of LobattoIIIA4 and ... |
 | {doc}`implicitRungeKuttaLieGroupTest.py <implicitRungeKuttaLieGroupTest>` | Lie group nodes in the implicit Runge-Kutta solvers (#3288): the spatial slider crank of modelLibrary.py with ... |
+| {doc}`implicitRungeKuttaLocalFrameTest.py <implicitRungeKuttaLocalFrameTest>` | The implicit Runge-Kutta solvers with modified Newton in the local frame (newton.modifiedNewtonLocalFrame): the ... |
 | {doc}`implicitRungeKuttaSmallStepTest.py <implicitRungeKuttaSmallStepTest>` | The implicit Runge-Kutta solvers LobattoIIIA4 and Radau3 with small constant steps and tight Newton tolerances (#3307): ... |
 | {doc}`implicitRungeKuttaSolversTest.py <implicitRungeKuttaSolversTest>` | The implicit Runge-Kutta solvers of the C++ core (#3261): DynamicSolverType.TrapezoidalGGL, LobattoIIIA4, ... |
 | {doc}`initialAccelerationsTest.py <initialAccelerationsTest>` | The initial accelerations of the generalized-alpha method, timeIntegration.generalizedAlpha |

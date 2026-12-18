@@ -1,0 +1,16 @@
+{
+  "number": 4271,
+  "title": "Implicit Runge-Kutta: a new Jacobian within a step when the Newton iteration does not contract",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "The implicit Runge-Kutta solvers compute the stage Jacobian once per step and keep it to the end of the step: a Newton iteration that does not contract runs into maxIterations, and the step fails; with the automatic step size the step is halved again and again (the ANCF cable of modifiedNewtonLocalFrameTest.py with TrapezoidalGGL needed 3.4 million Jacobians for 1 s). With modified Newton the stage Jacobian is to be computed again when the contraction exceeds modifiedNewtonContractivity or after maxModifiedNewtonIterations, as in the Newton iteration of generalized-alpha; this extends the largest step size at which the iteration converges (found by #4266).",
+  "dateRaised": "2026-12-18",
+  "deadline": "2027-06-16",
+  "dateResolved": "2026-12-18 08:00",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverImplicitRungeKutta.cpp",
+  "releaseNotes": "With modified Newton, the stage Jacobian of a step is computed again when the residual grows within the step; the contraction criterion of generalized-alpha cost many Jacobians without converging faster, as the stage Jacobian is that of the end of the step for all stages. Converging cases unchanged to 4e-9; some step sizes that failed now converge. The automatic step size of the cable with TrapezoidalGGL was not limited by the Newton but by its error estimate (undamped axial vibrations).",
+  "resolvedInVersion": "1.14.499"
+}

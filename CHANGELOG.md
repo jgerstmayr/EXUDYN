@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 491 | 1.14.496 |
+| 1.14 | Parker | 494 | 1.14.499 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.499** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Implicit Runge-Kutta: a new Jacobian within a step when the Newton iteration does not contract (#4271)
+  - description: The implicit Runge-Kutta solvers compute the stage Jacobian once per step and keep it to the end of the step: a Newton iteration that does not contract runs into maxIterations, and the step fails; with the automatic step size the step is halved again and again (the ANCF cable of modifiedNewtonLocalFrameTest.py with TrapezoidalGGL needed 3.4 million Jacobians for 1 s). With modified Newton the stage Jacobian is to be computed again when the contraction exceeds modifiedNewtonContractivity or after maxModifiedNewtonIterations, as in the Newton iteration of generalized-alpha; this extends the largest step size at which the iteration converges (found by \#4266).
+  - **notes:** With modified Newton, the stage Jacobian of a step is computed again when the residual grows within the step; the contraction criterion of generalized-alpha cost many Jacobians without converging faster, as the stage Jacobian is that of the end of the step for all stages. Converging cases unchanged to 4e-9; some step sizes that failed now converge. The automatic step size of the cable with TrapezoidalGGL was not limited by the Newton but by its error estimate (undamped axial vibrations).
+  - date resolved: **2026-12-18 08:00**, date raised: 2026-12-18
+- **1.14.498** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` openGL.advanced.initialCenterPoint acts in the rotated frame when initialModelRotation is not the identity (#4268)
+  - description: Found in revision1.15 step RG1.16 (the robot arm demo): with initialModelRotation not the identity, openGL.advanced.initialCenterPoint (and renderState centerPoint) is applied in the rotated frame; a sphere at P is centred only with R.T @ P. The description says centerpoint of the scene (3D); either the behaviour follows it (world coordinates) or the description says the frame.
+  - **notes:** The behaviour kept, as many examples set both: the descriptions of initialCenterPoint, initialModelRotation, renderer.SetModelView and of the renderState in GUI.md now say that the center point is in the coordinates of the view (a point p at the center with R.T p, R = modelRotation) and that modelRotation is the transpose of the rotation of SetModelView. The clipping of a raytraced image without a started renderer is \#4273.
+  - date resolved: **2026-12-18 08:00**, date raised: 2026-12-17
+- **1.14.497** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ImportMeshFromNGsolve twice on the same NGsolve mesh adds unused nodes and makes the HCB modes singular (#4267)
+  - description: Found in revision1.15 step RG1.16 (the robot arm demo): a second FEMmodel.ImportMeshFromNGsolve(mesh, meshOrder=2) on the same NGsolve mesh calls mesh.ngmesh.SecondOrder() again; the mesh gets more nodes than the elements use (21227 -\> 29652), and the FlexibleIE Hurty-Craig-Bampton modes fail with 'Factor is exactly singular' (native) or an ARPACK error (ngsolve). Either do not raise the order of a mesh that is second order already, or refuse with a clear message.
+  - **notes:** ImportMeshFromNGsolve makes the NGsolve mesh second order only if it is not yet; the same mesh imported twice gives the same nodes, checked in NGsolveTetrahedraImportTest.py.
+  - date resolved: **2026-12-18 07:59**, date raised: 2026-12-17
 - **1.14.496** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` openGL.advanced.shadowMapResolution other than a multiple of 256 loses the soft shadows (#4270)
   - description: The search of the blockers of the soft shadows reads a pyramid of minimum depths whose levels must divide the tile of a cascade; a size such as 4000 has 5 levels instead of 8, the search misses the blockers of a wide penumbra and the shadow stays hard. The size is rounded to the nearest multiple of 256 (256..4096); the description said up to 8192.
   - **notes:** openGL.advanced.shadowMapResolution is rounded to the nearest multiple of 256 in 256..4096, the sizes on which the soft shadows work; description corrected.

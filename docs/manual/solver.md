@@ -423,7 +423,7 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    \Delta \qv = \Delta\Rm\, \Jm_0^{-1} \Delta\Rm\tp \rv , \quad \Delta\Rm = \Tm \Tm_0^{-1} ,
    $$
    exact for a rigid rotation of the whole system, so that the Jacobian is computed only for the deformation and
-   the change of the forces. The implicit Runge-Kutta solvers do not use it.
+   the change of the forces. The implicit Runge-Kutta solvers use it as well, see {ref}`sec-solver-irk-newton`.
    A smaller `maxModifiedNewtonIterations`, such as 6, may lower the number of iterations at the cost of a few more
    Jacobians, which pays where the iterations are costly. The models of `modifiedNewtonLocalFrameTest.py` (run
    directly), 1000 steps of 1 ms, `maxModifiedNewtonIterations` = 6, iterations / Jacobians / computation time on a
@@ -1253,6 +1253,21 @@ iteration; with the Jacobian of the end of the step at all stages they leave a r
 that grows as the step shrinks. A residual of a position constraint below $16 \varepsilon \max_j |q_{\mathrm{ref},j} +
 q_j|$, $\varepsilon$ the machine precision, therefore counts as zero, and the Newton iteration reaches tolerances of
 $10^{-12}$ also with steps of $10^{-5}$.
+
+(sec-solver-irk-newton)=
+### The Newton iteration
+
+The Newton iteration solves for the unknowns of all implicit stages at once, with the stage Jacobian of the system at
+the end of the step for all stages. With modified Newton (`useModifiedNewton`, the default) it is computed once per
+step and again when the residual grows within the step; it contracts slower than the Jacobian of generalized-alpha, as
+it is the same at all stages. Full Newton computes it in every iteration. With `modifiedNewtonLocalFrame` the
+factorization is kept over the steps of the same size and turned with the nodes, as in
+{ref}`sec-solver-newton-iteration` (6.): the residual and the increment of each stage with $\Delta\Rm$ of the node at
+the predicted end of the step; it is computed again when the contraction exceeds `modifiedNewtonContractivity`, after
+`maxModifiedNewtonIterations`, or when the step size changes. A rotating model then needs a few Jacobians instead of
+one per step, the solution being the same to the Newton tolerance; for 1000 steps of 1 ms with `Radau5`, the models
+of `modifiedNewtonLocalFrameTest.py`: the robot 1000 / 15 Jacobians, the hinged cable 1000 / 2 (2 ms steps: 0.27 s
+against 1.02 s). With `automaticStepSize` the step size changes in every step, and each step has its Jacobian.
 
 (sec-solver-stagetimes)=
 ### Prescribed values and the stage times

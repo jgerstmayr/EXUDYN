@@ -2,11 +2,14 @@
   "number": 4268,
   "title": "openGL.advanced.initialCenterPoint acts in the rotated frame when initialModelRotation is not the identity",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found in revision1.15 step RG1.16 (the robot arm demo): with initialModelRotation not the identity, openGL.advanced.initialCenterPoint (and renderState centerPoint) is applied in the rotated frame; a sphere at P is centred only with R.T @ P. The description says centerpoint of the scene (3D); either the behaviour follows it (world coordinates) or the description says the frame.",
   "dateRaised": "2026-12-17",
   "deadline": "2027-06-15",
-  "workingRemarks": "Also found by the wind turbine demo: initialModelRotation acts as the transpose of the view rotation of SetModelView, and initialCenterPoint in view coordinates; a raytraced image without a started renderer clips near objects (no scene size computed)."
+  "dateResolved": "2026-12-18 08:00",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The behaviour kept, as many examples set both: the descriptions of initialCenterPoint, initialModelRotation, renderer.SetModelView and of the renderState in GUI.md now say that the center point is in the coordinates of the view (a point p at the center with R.T p, R = modelRotation) and that modelRotation is the transpose of the rotation of SetModelView. The clipping of a raytraced image without a started renderer is #4273.",
+  "resolvedInVersion": "1.14.498"
 }

@@ -343,8 +343,27 @@ The tips agree with those of the method as it is to 1e-8 or better. Jacobians an
   every method and option, the chain at 1e-2, the clamped cable at 2e-3 - the stage predictor is too far from the
   solution. A new Jacobian when the residual grows extends the range in some cases (the chain with TrapezoidalGGL and
   LobattoIIIC4GGL, the cable with Radau5 at 5e-3), which the method as it is lacks.
-- With `automaticStepSize` (the default) a Newton that does not converge halves the step again and again: the cable
-  with TrapezoidalGGL took 4087 s for 1 s of simulation and 3.4 million Jacobians.
+- With `automaticStepSize` (the default) the cable with TrapezoidalGGL took 4087 s for 1 s of simulation and 3.4
+  million Jacobians. The Newton converges there in two or three iterations; the error estimate holds the step at about
+  2e-7, as the undamped axial vibrations of the cable count as error (LobattoIIIA4 likewise about 38000 steps, the
+  L-stable Radau5 1650). This is the step size control, not the Newton (RG29.7.2).
+
+### The implementation (RG29.7.1, RG29.7.3)
+
+- `newton.modifiedNewtonLocalFrame` switches keep + turn on, as in the other solvers; there is no setting of its own.
+  The factorization is kept over the steps of the same h, unless `jacobianUpdateRequested` is set (the start, a
+  rejected step, a switch of the discontinuous iteration, `modifiedNewtonJacUpdatePerStep`) or the blocks changed. A
+  kept Jacobian is computed again when the contraction exceeds `modifiedNewtonContractivity` or after
+  `maxModifiedNewtonIterations`.
+- Without the local frame (the default) the Jacobian of the step is computed again only when the residual grows
+  (#4271). The contraction criterion of generalized-alpha does not fit here: the stage Jacobian takes the end of the
+  step for all stages and leaves out (C_q v)_q, so its iteration contracts slowly with a fresh Jacobian as well; with
+  it the robot with LobattoIIIC4GGL at h = 1e-2 took 467 Jacobians against 100. With the residual growing, the results
+  of all converging cases are those of before to 4e-9; the chain with LobattoIIIC4GGL at 5e-3 now converges.
+- Measured as above, the same machine, serial: keep + turn in no case slower than the default; 1.3 to 3 times faster
+  on the rotating models (cable with Radau5 at 2e-3: 500 / 1.02 s against 2 / 0.27 s; robot with LobattoIIIC4GGL at
+  1e-2: 218 / 0.33 s against 127 / 0.24 s). Lost against the experiment: the cable with Radau5 and the chain with
+  TrapezoidalGGL at 5e-3, where the experiment kept the contraction measured over a fresh Jacobian.
 
 ## 5. Risks
 

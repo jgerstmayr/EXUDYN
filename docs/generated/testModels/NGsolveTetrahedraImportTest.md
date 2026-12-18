@@ -13,7 +13,8 @@ You can view and download this file on Github: [NGsolveTetrahedraImportTest.py](
 # Details:  The tetrahedra of FEMmodel.ImportMeshFromNGsolve (#3528): a box of steel glued to a cylinder of
 #           aluminium, meshed by netgen; with meshOrder=1 the elements are 'Tet4', with meshOrder=2 'Tet10', both in
 #           the node order of Abaqus C3D4 and C3D10 - the corners positively oriented, the mid nodes on the edges
-#           0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh. The result is the
+#           0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh; the same NGsolve
+#           mesh imported twice with meshOrder=2 gives the same nodes, all used by the elements. The result is the
 #           number of failed checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -81,6 +82,15 @@ for meshOrder in [1, 2]:
     Check(np.all(centers[sets['steel'], 0] < 1.) and np.all(centers[sets['aluminium'], 0] > 1.), 'the element sets')
     exu.Print('  element sets:', dict((name, len(value)) for (name, value) in sets.items()),
               ', volume of the corner tetrahedra', np.sum(volumes))
+
+#the same NGsolve mesh imported twice: it is made second order once, no node without an element
+mesh = Mesh()
+(fem1, fem2) = (FEMmodel(), FEMmodel())
+fem1.ImportMeshFromNGsolve(mesh, materials=materials, meshOrder=2)
+fem2.ImportMeshFromNGsolve(mesh, materials=materials, meshOrder=2)
+Check(fem1.NumberOfNodes() == fem2.NumberOfNodes(), 'the same nodes in the second import')
+Check(len(np.unique(fem2.elements[0]['Tet10'])) == fem2.NumberOfNodes(), 'each node used by an element in the second import')
+exu.Print('imported twice:', fem1.NumberOfNodes(), 'and', fem2.NumberOfNodes(), 'nodes')
 
 exu.Print('failed checks:', failed)
 u = failed

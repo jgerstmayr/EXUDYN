@@ -489,7 +489,10 @@ The development versions after 1.14.6, which lead to 1.15.
   nodes and the global vector equations of ObjectJointRevoluteZ, ObjectJointSpherical, ObjectJointGeneric and
   ObjectJointRevolute2D; point nodes are not transformed. It switches to modified Newton by itself; with
   `maxModifiedNewtonIterations = 6` it needs fewer iterations ({ref}`sec-solver-newton-iteration`, item 6, with
-  the timings).
+  the timings). The implicit Runge-Kutta solvers use it with a constant step size (#4266): the stage Jacobian is kept
+  over the steps and turned, 1000 -> 15 Jacobians for a spinning robot with `Radau5`, 1.5 to 3 times faster on
+  rotating models ({ref}`sec-solver-irk-newton`). Their modified Newton computes the stage Jacobian again when the
+  residual grows within a step, which made the step fail before (#4271).
 - **Sensors that measure a rotation over several turns** (#3824): the output variable
   `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
   relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,
@@ -575,7 +578,8 @@ The development versions after 1.14.6, which lead to 1.15.
   for any mesh, 4 to 5 times faster on 70000 coordinates, the same modes as `'native'`; the stress and strain modes are
   set in the space of a mesh of `ImportMeshFromNGsolve`, equal to those of the C++ code to rounding.
   `ImportMeshFromNGsolve` stores its materials per element set (`GetMaterial`), so that `material=None` serves both
-  backends and `ComputeMassAndStiffnessMatrices`; several regions of one material are one element set. `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve`
+  backends and `ComputeMassAndStiffnessMatrices`; several regions of one material are one element set; the same NGsolve mesh can be imported
+  again with `meshOrder=2`, which made it second order a second time (#4267). `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve`
   and `ComputePostProcessingModesNGsolve` call the backend: the eigenmodes are converged by ARPACK instead of 40
   iterations of PINVIT from a random start (on a coarse mesh 8 percent off, and different in every run),
   the Hurty-Craig-Bampton modes are those of `ComputeHurtyCraigBamptonModes` with RBE2, and `bfM`, `bfK` and

@@ -63,6 +63,8 @@ void CSolverImplicitRungeKutta::Initialize(CSolverImplicitSecondOrderTimeInt& so
 {
 	const TimeIntegrationSettings& timeint = simulationSettings.timeIntegration;
 	active = GetMethod(timeint.solverType, method);
+	keptFactorization = false;
+	keptH = -1.;
 	if (!active) { return; }
 	const Index s = method.s;
 	//the error estimate of the automatic step size (#3287)
@@ -854,6 +856,41 @@ void CSolverImplicitRungeKutta::CheckJacobian(CSolverImplicitSecondOrderTimeInt&
 	}
 }
 
+//! the local frames of the solver applied to the unknowns of each implicit stage: dR (or dR^T) on the accelerations of
+//! a node, on the multipliers (and mu) of a constraint (#4266)
+void CSolverImplicitRungeKutta::LocalFrameTransformStages(const CSolverImplicitSecondOrderTimeInt& solver, Vector& v, bool transposed) const
+{
+	const Index n2 = solver.data.nODE2, startAE = solver.data.nODE2 + solver.data.nODE1;
+	Real temp[LocalNewtonFrame::maxBlockSize];
+	for (const CSolverBase::LocalFrameBlock& block : solver.localFrame.blocks)
+	{
+		const Index n = block.dR.NumberOfRows();
+		const Index g = block.globalIndex;
+		for (Index k = 0; k < implicitStages.NumberOfItems(); k++)
+		{
+			Index offsets[2] = { -1, -1 };
+			if (g < n2) { offsets[0] = offA[k] + g; }
+			else if (g >= startAE)
+			{
+				offsets[0] = offZ[k] + g - startAE;
+				if (method.ggl) { offsets[1] = offMu[k] + g - startAE; }
+			}
+			for (Index offset : offsets)
+			{
+				if (offset < 0) { continue; }
+				Real* x = &v[offset];
+				for (Index i = 0; i < n; i++)
+				{
+					Real sum = 0.;
+					for (Index j = 0; j < n; j++) { sum += (transposed ? block.dR(j, i) : block.dR(i, j)) * x[j]; }
+					temp[i] = sum;
+				}
+				for (Index i = 0; i < n; i++) { x[i] = temp[i]; }
+			}
+		}
+	}
+}
+
 bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
 	const NewtonSettings& newton = simulationSettings.timeIntegration.newton;
@@ -889,14 +926,32 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 	Real errorFactor = (newton.weightTolerancePerCoordinate && nUnknowns) ? sqrt((Real)nUnknowns) : 1.;
 	ComputeRowScale(solver, h);
 	bool converged = false;
-	bool factorized = false;
+	//modified Newton: the stage Jacobian of the step, computed again when the residual grows (#4271) - its iteration
+	//contracts slowly in any case, as it takes the end of the step for all stages; in the local frame it is kept over
+	//the steps of the same size and turned with the nodes from the frames of its state to those of the predicted end of
+	//the step, and computed again when the iteration with the kept Jacobian does not contract or takes too many
+	//iterations (#4266)
+	const bool modifiedNewton = newton.useModifiedNewton || newton.modifiedNewtonLocalFrame;
+	const bool localFrameNewton = newton.modifiedNewtonLocalFrame;
+	bool factorized = localFrameNewton && keptFactorization && keptH == h && !solver.conv.jacobianUpdateRequested;
+	if (factorized)
+	{
+		ComputeStages(solver, computationalSystem, t0, h); //the predictor
+		SetStageState(computationalSystem, s - 1, t0, h);
+		solver.LocalFrameStartOfStep(computationalSystem);
+		if (solver.conv.jacobianUpdateRequested) { factorized = false; } //the blocks of the frames changed
+	}
+	solver.conv.jacobianUpdateRequested = false;
+	bool jacobianOfStep = !factorized; //the Jacobian computed in this step
+	Real previousResidual = -1.;
+	Index iterationsWithJacobian = 0;
 	Real initialResidual = -1.;
 	Real residualNorm = 0.;
 	Real smallestResidual = -1.; //the smallest residual of the iterations before
 	bool stagnatedBefore = false;
 	for (Index iteration = 0; iteration < newton.maxIterations; iteration++)
 	{
-		if (!factorized || !newton.useModifiedNewton)
+		if (!factorized || !modifiedNewton)
 		{
 			ComputeJacobian(solver, computationalSystem, simulationSettings, t0, h);
 			solver.it.newtonJacobiCount++;
@@ -910,13 +965,29 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 			}
 			if (factorizeOutput != -1) { solver.conv.linearSolverFailed = true; break; } //singular: as not converged
 			factorized = true;
+			jacobianOfStep = true;
+			iterationsWithJacobian = 0;
+			previousResidual = -1.;
+			if (localFrameNewton) //the frames of the state of the Jacobian, the last stage of the iterate
+			{
+				solver.LocalFrameStartOfStep(computationalSystem);
+				solver.conv.jacobianUpdateRequested = false;
+				solver.LocalFrameJacobianUpdated();
+			}
 			ComputeRowScale(solver, h); //the special rows of the multipliers are known now
 		}
 		solver.CallPreNewtonResidualUserFunction(computationalSystem, simulationSettings); //at the end of the step, as in the other implicit solvers (#3535)
 		residualNorm = ComputeResidual(solver, computationalSystem, simulationSettings, t0, h);
 		if (!EXUstd::IsFinite(residualNorm)) { solver.conv.newtonSolutionDiverged = true; break; }
 		if (initialResidual < 0.) { initialResidual = EXUstd::Maximum(residualNorm / errorFactor, 2. * newton.absoluteTolerance); }
-		stageMatrix->Solve(residual, increment);
+		if (localFrameNewton && solver.localFrame.transformed) //the kept Jacobian turned: dR J0^-1 dR^T r
+		{
+			localFrameResidual.CopyFrom(residual);
+			LocalFrameTransformStages(solver, localFrameResidual, true);
+			stageMatrix->Solve(localFrameResidual, increment);
+			LocalFrameTransformStages(solver, increment, false);
+		}
+		else { stageMatrix->Solve(residual, increment); }
 		if (method.ggl) { for (Index i : implicitStages) { qIterate[i].CopyFrom(Q[i]); } }
 		const Index n2 = solver.data.nODE2, n1 = solver.data.nODE1, na = solver.data.nAE;
 		for (Index k = 0; k < implicitStages.NumberOfItems(); k++)
@@ -937,6 +1008,13 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 			converged = true;
 			break;
 		}
+		iterationsWithJacobian++;
+		const Real contraction = (previousResidual > 0.) ? residualNorm / previousResidual : 0.;
+		if (jacobianOfStep ? contraction > 1. : (contraction > newton.modifiedNewtonContractivity || iterationsWithJacobian >= newton.maxModifiedNewtonIterations))
+		{
+			factorized = false; //a new Jacobian in the next iteration
+		}
+		previousResidual = residualNorm;
 		//the stagnation at the round-off level of the residual, as in CSolverBase::Newton (#3643, #3792): the residual not
 		//reduced in this and the previous iteration - with the factorization of the step, which the modified Newton keeps - and the changes of the stage
 		//coordinates, h^2 times the increments of the accelerations, below what the coordinates can resolve
@@ -964,6 +1042,8 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 		smallestResidual = (smallestResidual < 0.) ? residualNorm : EXUstd::Minimum(smallestResidual, residualNorm); //the smallest residual so far: a fluctuating residual stagnates as well
 	}
 	solver.conv.residual = residualNorm;
+	keptFactorization = converged && factorized;
+	keptH = h;
 	if (!converged)
 	{
 		if (solver.IsVerboseCheck(1))

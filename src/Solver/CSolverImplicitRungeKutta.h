@@ -14,7 +14,9 @@
 *				  the implicit solver
 *				- unknowns per implicit stage: the accelerations and the ODE1 velocities, the multipliers (and mu
 *				  with GGL); the Newton iteration with the Jacobian of the system at the last stage, the term
-*				  (C_q v)_q left out; the ODE2 rows scaled by h^2, the multipliers by 1/h^2
+*				  (C_q v)_q left out; the ODE2 rows scaled by h^2, the multipliers by 1/h^2; with modified Newton
+*				  computed again when the residual grows (#4271), with newton.modifiedNewtonLocalFrame
+*				  kept over the steps of the same size and turned with the nodes (#4266)
 *				- velocity-level constraints and constraints whose equation is their multiplier (inactive ones):
 *				  their equation at the implicit stages (GGL, with mu = 0), or at the last two stages (end)
 *				- Lie group nodes: the rotation of a stage by the composition of the start of the step with the
@@ -94,6 +96,9 @@ public:
 	Vector residual, increment, temp2, tempF, temp1, tempAE, tempAEv, tempAEm;
 	Vector rowScale;					//!< the scaling factors of the rows of the residual (h^2, h, 1, the constraints also times solver.scalingAE)
 	Vector unknownScale;				//!< 1 for the accelerations and the ODE1 velocities, solver.scalingAE for the multipliers and mu (#3867)
+	bool keptFactorization = false;		//!< the factorization of the last step, kept for the next step in the local frame (#4266)
+	Real keptH = -1.;					//!< the step size of the kept factorization
+	Vector localFrameResidual;			//!< the residual turned into the frames of the kept Jacobian
 	Real constraintRoundoff = 0.;		//!< the rounding of a position constraint at the coordinates of the step; a smaller residual is zero (#3307)
 
 	//the previous accepted step, for the error estimate of two steps
@@ -149,6 +154,7 @@ private:
 	Real ComputeResidual(CSolverImplicitSecondOrderTimeInt& solver, CSystem& computationalSystem, const SimulationSettings& simulationSettings, Real t0, Real h);
 	void ComputeJacobian(CSolverImplicitSecondOrderTimeInt& solver, CSystem& computationalSystem, const SimulationSettings& simulationSettings, Real t0, Real h);
 	void ComputeRowScale(const CSolverImplicitSecondOrderTimeInt& solver, Real h);
+	void LocalFrameTransformStages(const CSolverImplicitSecondOrderTimeInt& solver, Vector& v, bool transposed) const;
 	void ApplyTangentOperator(CSystem& computationalSystem, Index nRows, Real h);
 	void CheckJacobian(CSolverImplicitSecondOrderTimeInt& solver, CSystem& computationalSystem, const SimulationSettings& simulationSettings, Real t0, Real h);
 	void AddBlock(const IRKBlock& block, Index rowOffset, Index columnOffset, Real factor, Index rowSelect = -1);

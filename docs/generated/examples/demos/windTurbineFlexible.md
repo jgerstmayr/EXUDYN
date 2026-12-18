@@ -21,10 +21,10 @@ You can view and download this file on Github: [windTurbineFlexible.py](https://
 #           and a yaw flange below, meshed by netgen (TET10); (3) the conical steel tower, a tube of HEX20 of
 #           CreateCylinderMesh, clamped at its base. The nacelle is tied rigidly to the tower top, the shaft runs in
 #           the two bearings of the plates (stiff spring-dampers between the rigid bearing rings,
-#           MarkerSuperElementRigid). A drive torque runs the rotor up to about 350 rpm against the damping of the
+#           MarkerSuperElementRigid). A drive torque runs the rotor up to about 500 rpm against the damping of the
 #           generator between rotor and nacelle; a gusty wind loads tower and nacelle by a mass-proportional load and
 #           the blades by their thrust (both sinusoidal in time, load vector user functions of time only); gravity on.
-#           The wind is that of a strong storm, so that the tower deflects by some centimeters
+#           The wind is that of a strong storm, so that the tower deflects by about two centimeters
 #           (visualizationSettings.bodies.deformationScaleFactor shows it larger). The bodies are colored by their Mises
 #           stress, from the stress modes of the materials of each body (ComputePostProcessingModes, 0 to 40 MPa,
 #           above it dark red: the tower in the gusts). The console prints the rotor speed,
@@ -66,7 +66,7 @@ foam = MaterialSolidBasic(density=300, youngsModulus=2e9, poissonsRatio=0.3)
 
 #the geometry, z up, the rotor axis along x, the rotor upwind at +x, the wind blowing towards -x
 (zFoundation, zTop) = (0.3, 7.0)            #the tower from the foundation to its top
-(rTowerBase, rTowerTop, wallBase) = (0.16, 0.11, 0.006)
+(rTowerBase, rTowerTop, wallBase) = (0.21, 0.14, 0.008)
 (xNacelle0, xNacelle1, yNacelle, zNacelle0, zNacelle1, wall) = (-0.75, 0.55, 0.3, 7.05, 7.6, 0.025)
 zAxis = 7.32                                #the height of the rotor axis
 xBearings = [0.35, -0.45]                   #the bearing plates, front and rear
@@ -76,7 +76,7 @@ xRotor = 0.8                                #the rotor plane, the origin of the 
 gravity = [0, 0, -9.81]
 
 #the speed and the loads
-rpm = 350
+rpm = 500
 omegaRated = rpm*2*np.pi/60
 runUpTime = 0.8                             #the time constant of the run-up
 (windMean, windGust, gustFrequency) = (3., 3., 0.5) #the wind as acceleration on tower and nacelle, m/s^2
