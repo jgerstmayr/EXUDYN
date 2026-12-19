@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.504.dev1
-- last change = 2026-12-18
+- Exudyn version = 1.14.505.dev1
+- last change = 2026-12-19
 - Number of issues = 4279
-- Number of resolved issues = 4257 (504 in current version)
+- Number of resolved issues = 4258 (505 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHECK` `HIGH EFF` `raised by: Claude-JG` exudyn.geometry: the netgen.occ API evaluated by systematic models and documented (#4278)
-  - description: Maintainer 2026-12-18: before exudyn.geometry (docs/dev/design/CADgeometry.md) is built, the API of netgen.occ is evaluated systematically - from simple to complex geometries with many OCC features (primitives, sketches and wires, extrusion, revolution, sweep, loft, booleans, fillets and chamfers, transformations, selections and names, STEP and BREP, mass properties, meshing) - in tmp/netgenOCC; every geometry exported at least as STL and shown in one Exudyn scene with a text per geometry; a documentation of the single features, more complete than the netgen.occ documentation. Also decided: the structure of the module (import and generation of geometry: one file or a package).
-  - date raised: 2026-12-18
 - `TESTING` `LOW EFF` `raised by: Claude-JG` test\_modernRenderer: the image of exportImages.imageSize sometimes at the window size (#4275)
   - description: In one of three gate runs on 2026-12-18 testModernRendererImages failed: the image modern\_large of exportImages.imageSize was 320 x 240 (the window) instead of 400 x 300; the two runs of the test file alone afterwards passed. A race between the setting of the image size and the offscreen drawing of the render thread, or the test reading the image before it is drawn at the new size.
   - date raised: 2026-12-18

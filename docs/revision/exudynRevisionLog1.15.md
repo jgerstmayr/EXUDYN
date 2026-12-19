@@ -12904,3 +12904,22 @@ tessellation itself and are the same triangles to round-off.
   2e-5 s; LobattoIIIA4 in the local frame 10 Jacobians instead of 275; with automatic step size LobattoIIIA4 776 steps
   (16853 undamped), Radau5 592 (2636), TrapezoidalGGL 24512 steps in 14 s (undamped not done in 280 s). The bending
   damping does it, the axial alone not. Design note 4a and solver.md say it.
+
+<a id="rg30-1"></a>
+### RG30.1 — The netgen.occ API evaluated by systematic models (2026-12-19, #4278)
+
+- An agent wrote 14 scripts in tmp/netgenOCC (primitives to complex parts, 226 checks mostly against analytic values,
+  85 STL files in one Exudyn scene with labels) and docs/dev/design/netgenOCC.md, the reference by feature; its 20
+  code blocks are run by checkDocExamples.py. 97 public names (35 classes, 43 functions, 19 constants).
+- What shapes the design (CADgeometry.md section 12.1): no API for the surface type and its parameters (read from the
+  DumpJson text; the located surface `face.surf` gives exact values by evaluation); the tessellation only through the
+  private `_visualizationData` (with the normals of the exact surface per point; reversed faces flipped); five inputs
+  crash the process; angles in radians and degrees mixed; STEP always in mm; names survive booleans, fillets and STEP,
+  not BREP. A netgen.occ shape cannot be pickled; STEP and BREP round trips keep the volume and the order of faces.
+- The test set: 33 NIST MBE PMI STEP files and 7 OCCT samples (tmp/stepTestSet), and the maintainer's GrabCAD
+  assemblies (tmp/stepSamples), each read in its own process: 0.1-0.6 s per NIST part; one file crashes the reader
+  (nist_ftc_08_asme1_ap242-e1-tg.stp), one raises `Bnd_Box is void` (nist_ftc_09_asme1_ap242-e1.stp), the 61 MB wind
+  turbine took more than 600 s; extensions in upper case (`.STEP`) are rejected by netgen.occ.
+- Decided (maintainer): a package exudyn.geometry with geometryCore.py and one file per backend (G12); optional
+  dependencies for special features are fine (G13); saving by STEP and `ToDict` (BREP text with the attributes); no
+  glTF export; the viewer as `exudyn.geometry.GeometryViewer`; the steps RG30.2-RG30.6.

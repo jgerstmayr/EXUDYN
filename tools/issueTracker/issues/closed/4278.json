@@ -2,10 +2,14 @@
   "number": 4278,
   "title": "exudyn.geometry: the netgen.occ API evaluated by systematic models and documented",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "HIGH",
   "description": "Maintainer 2026-12-18: before exudyn.geometry (docs/dev/design/CADgeometry.md) is built, the API of netgen.occ is evaluated systematically - from simple to complex geometries with many OCC features (primitives, sketches and wires, extrusion, revolution, sweep, loft, booleans, fillets and chamfers, transformations, selections and names, STEP and BREP, mass properties, meshing) - in tmp/netgenOCC; every geometry exported at least as STL and shown in one Exudyn scene with a text per geometry; a documentation of the single features, more complete than the netgen.occ documentation. Also decided: the structure of the module (import and generation of geometry: one file or a package).",
   "dateRaised": "2026-12-18",
-  "deadline": "2027-06-16"
+  "deadline": "2027-06-16",
+  "dateResolved": "2026-12-19 01:16",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The netgen.occ API evaluated by 14 scripts with 226 checks, from primitives to complex parts; docs/dev/design/netgenOCC.md is the reference by feature, with checked code blocks; the design of exudyn.geometry decided in CADgeometry.md: a package with a numpy core and one file per backend, saving by STEP and as a dict, a geometry viewer, a STEP test set of NIST and OCCT files.",
+  "resolvedInVersion": "1.14.505"
 }

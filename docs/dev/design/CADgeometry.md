@@ -5,7 +5,8 @@ queries and names of faces, edges and solids, mass properties, tessellation for 
 mesh generation of `exudyn.FEM`. It is planned together with [FEMredesign.md](FEMredesign.md), because the named
 regions of the geometry become the node, element and surface sets of the mesh and from there the boundary
 conditions, joints, CMS interfaces and contact surfaces. Section 7 lists what FEMredesign.md must keep open or change.
-Package facts checked on 2026-12-05 (section 11).
+Package facts checked on 2026-12-05 (section 11); netgen.occ evaluated feature by feature in
+[netgenOCC.md](netgenOCC.md) (section 12, with the proposed steps).
 
 ---
 
@@ -145,9 +146,17 @@ all without NGsolve.
 | `exudyn.brep` | precise | too narrow for STL and meshes; a term unknown to many users |
 | `exudyn.shapes` | neutral | clashes in meaning with the contact shapes (futureContactModule.md section 3) |
 
-Recommendation: `exudyn.geometry`, a package `python/exudyn/geometry/` (`geometryCore.py`, `backendNetgen.py`,
-`backendGmsh.py`, `meshFormats.py`), imported lazily like `exudyn.FEM`. `graphics` stays the render data,
-`surfaces` the patches of the surface markers, `FEM` the mesh.
+The package `python/exudyn/geometry/` (decision G12), imported lazily like `exudyn.FEM`; import and generation are
+in the same package, as both produce the same `Geometry`:
+- `__init__.py`: the public functions (`ImportSTEP`, `Geometry`, ...), which load the backend on first use;
+- `geometryCore.py`: `Geometry`, the entity table, `Selection`, `Describe`/`Summary`; numpy only, no backend import;
+- `netgenBackend.py`: read and write STEP, BREP, IGES with units; the checked generation functions (one angle unit,
+  the crash cases of netgenOCC.md section 19 caught before they reach OCC); tessellation; mass properties; the mesh
+  hand-over;
+- `geometryViewer.py`: `GeometryViewer` (section 5.6);
+- later, each in its own file: `gmshBackend.py`, `ocpBackend.py` (section 5.4).
+
+`graphics` stays the render data, `surfaces` the patches of the surface markers, `FEM` the mesh.
 
 ### 5.2 Objects
 
@@ -224,13 +233,110 @@ fem.ComputeHurtyCraigBamptonModes(interfaces=interfaces, nEigenModes=10)
   writes the BREP of the OCP shape into memory and reads it with netgen.occ; names go through STEP.
 - Triangle meshes (STL and others) are not treated specially: they hold a surface only, their readers stay in
   `graphics`, and a closed one is meshed by netgen as a volume (`netgenSTLtest.py`); there is no segmentation into
-  faces and no fit of planes and cylinders (decision G5).
+  faces and no fit of planes and cylinders (decision G5). Netgen's STL mesher takes one closed domain; it is a mesh
+  source for `exudyn.FEM` where no B-rep exists (scans, exported meshes), not a geometry of this module.
+- **Other backends later.** The evaluation of netgen.occ (netgenOCC.md) shows what a second backend would add:
+  - **OCP** (`cadquery-ocp`, OCCT 8 with almost the full API, Apache-2.0 bindings): surface types and parameters
+    (`BRepAdaptor_Surface`), shape checks (`BRepCheck_Analyzer`), variable fillets, drafts, principal axes of
+    inertia, IGES, STL and glTF writers, STEP with units, assemblies with names and colors (XCAF). It has no mesher:
+    an OCP geometry goes to netgen or gmsh as BREP or STEP data. It is the backend for a user who needs more CAD
+    than netgen.occ offers; 48-68 MB per wheel.
+  - **gmsh**: its own OCC kernel behind a tag-based API (entities by dimension and number, no shape objects); the
+    backend for hexahedra and structured meshes (G4), not for modeling.
+
+  A switch of the backend leaves a script unchanged if it uses only the module's own functions:
+  - **the backend contract**: `geometryCore.py` defines the functions every backend implements (read, write,
+    entity rows with surface type and parameters, tessellation, mass properties, the generation functions, the hand-over
+    to a mesher); `Geometry` calls only these, and a test runs the same checks against every installed backend;
+  - **generation through the module**: `eg.Box`, `eg.Cylinder`, booleans as operators on `Geometry`, the WorkPlane
+    wrapped; a script that builds with `netgen.occ` directly (`eg.Geometry(occ.Box(...))`) or uses `geo.shape` is
+    bound to netgen;
+  - **ids from geometry, not from the backend**: entities ordered by a geometric key (section 5.2), so that the same
+    part gives the same ids in both backends; names and queries are the stable reference across backends anyway.
+
+  What a switch to OCP still changes: the backend file is new work (the generation functions in OCP's API); the
+  tessellation and the last digits of mass properties differ; meshing goes through netgen or gmsh with the names
+  carried by STEP, since BREP loses them; two OCCT versions in one process are not yet checked (section 10).
 
 ### 5.5 Internal geometry functionality
 
 Kept in numpy, without a backend: the entity table, the queries on it, the selections and `Describe`/`Summary`; the
 mass properties of closed triangle meshes stay in `graphics.FromSTLfile`. Nothing of a B-rep kernel is written in
 Exudyn.
+
+### 5.6 Showing a geometry without a FEM mesh, and the geometry viewer
+
+The renderer needs triangles, but not a FEM mesh: the tessellation of OCC (BRepMesh, netgenOCC.md section 17) takes
+milliseconds, follows the curvature by a deflection and an angle, and gives per triangle the face it belongs to and
+per point the normal of the exact surface. With these normals in the GraphicsData a cylinder is drawn round with few
+triangles; the 6-node triangles of `graphics` (`triangles6`) are not needed for the look. STL loses the normals and
+the faces, which is why the STL files of the evaluation look faceted.
+
+**`exudyn.geometry.GeometryViewer`**, a Python tool in the style of `AnimateModes`, which shows one or several
+`Geometry` objects in a temporary `MainSystem` and returns when the window closes:
+- one ground object per part, or per face on request, with the tessellation as its graphics and the feature edges as
+  lines; selection by mouse then gives the part or face (the renderer selects items);
+- a list of the parts or faces with name, type and size, and per row: show, hide, transparent, color; text labels
+  with the names;
+- an explosion view: each part shifted from the common center by a factor;
+- `RenderImage(fileName)` without a window, for checks by people and AI tools.
+Selections made in the viewer are printed as the query line of the script (G11: the names stay in the script or in
+STEP, the viewer gives no side file).
+
+### 5.7 Saving a geometry, and the formats of tessellations and meshes
+
+A netgen.occ shape cannot be pickled. It is saved in one of the two formats of OCC, both exact (checked with a box
+minus a cylinder: the same volume to the last digit and the same order of the faces after reading):
+
+| | STEP | BREP |
+|---|---|---|
+| content | B-rep, names of faces, edges and solids, colors, assemblies | B-rep only, the native text of OCC |
+| names and colors | kept | lost |
+| unit | always written in mm; `SaveSTEP` scales from m and states the unit | the numbers as they are (m) |
+| other programs | every CAD system | OCC-based programs only |
+| size | 19 kB (the example) | 3.6 kB |
+
+- **`geo.SaveSTEP(fileName)`** is how a geometry is saved: exact, with its names (G11), readable by any CAD system.
+- **`geo.ToDict()`** gives the geometry inside other data of Exudyn (`FEMinterface.SaveToFile`, a model saved to
+  `.h5` or `.json`): the BREP text, the unit, and per entity id its name, color and mesh size; `eg.FromDict(d)`
+  restores it. This works because BREP keeps the order of the entities. It is the one place where names are stored
+  beside STEP, as part of the same dict, not as a side file.
+- dict, JSON or h5 of the triangles are not a geometry: they are a GraphicsData (below), from which the exact surface
+  cannot be recovered.
+
+| content | format | why |
+|---|---|---|
+| the geometry | STEP (names, colors; AP242), BREP inside a run | exact; the tessellation is derived from it in milliseconds and is not stored |
+| a tessellation for Exudyn alone | the GraphicsData as it is (the `.h5`/dict of `graphics`) | no new format |
+| a FEM mesh with named sets | gmsh `.msh` 4.1 | second-order elements (TRIA6, TET10, HEX20/27), physical groups as named sets, read and written by many programs; the parser is planned in FEMredesign S2 |
+| a FEM result for ParaView | VTK `.vtu` | quadratic cells, point and cell data; an export, not an input |
+
+STL stays the input of triangle meshes (G5) and an export for 3D printing; it holds no normals per point, no names
+and no curved elements. A glTF export is not planned (maintainer 2026-12-19: the GraphicsData is enough).
+
+### 5.8 Formats that cannot be read
+
+- **IGES**: read by netgen.occ (`OCCGeometry('part.igs')`); without names of faces and with more healing problems
+  than STEP; accepted, STEP preferred.
+- **Native CAD files** (SolidWorks `.sldprt`/`.sldasm`, Parasolid `.x_t`, CATIA, NX, Inventor, Creo): proprietary;
+  readers exist only commercially (HOOPS Exchange, CAD Exchanger, the OCCT commercial converters). The user exports
+  STEP AP214/AP242 from the CAD system, which keeps the names of faces and parts where the exporter writes them.
+
+### 5.9 Test files
+
+- Generated by scripts with netgen.occ: the 14 scripts of the evaluation (netgenOCC.md), parts with names written to
+  STEP and read again; no download needed, the basis of the test models.
+- In the untracked `tmp/stepSamples` (maintainer, from GrabCAD: excavators, a gearbox, a wind turbine, an engine;
+  0.1-61 MB) and `tmp/stepTestSet` (downloaded 2026-12-19: the 33 STEP files of the NIST MBE PMI test cases,
+  AP203 and AP242, from https://www.nist.gov/document/nist-pmi-step-files; two STEP and five BREP samples of the OCCT
+  repository, `data/step` and `data/occ`). None of them goes into the repository; a test model uses generated parts
+  or a small NIST file after its license is checked (public domain, acknowledgement asked).
+- Further public STEP files from real CAD systems, for the import of names, units and assemblies:
+  - NIST CAD models and the MBE PMI test cases (public domain; AP203/AP242 from several CAD systems);
+  - the test data of OCCT and FreeCAD (LGPL);
+  - the ABC dataset (about one million Onshape models as STEP, research use) and the Fusion 360 Gallery dataset,
+    for checks at scale outside the repository;
+  - GrabCAD, by hand, where a specific part is needed (license per model; not for the repository).
 
 ---
 
@@ -300,9 +406,9 @@ The tiers R and N are not coupled beyond the element sets with materials.
 
 ---
 
-## 9. Decisions of the maintainer (2026-12-05)
+## 9. Decisions of the maintainer (2026-12-05, 2026-12-19)
 
-No plan step and no issue yet; the decisions hold for when the work is planned.
+Planned as the group RG30 of revision1.15 (section 12).
 
 | # | question | decision |
 |---|---|---|
@@ -317,6 +423,8 @@ No plan step and no issue yet; the decisions hold for when the work is planned.
 | G9 | NVIDIA USD BRep and OpenUSD | not planned, no dependency now |
 | G10 | where the tessellation for the renderer lives | `geo.GraphicsData()` in the geometry module, calling `graphics.FromPointsAndTrigs`; `graphics` does not import the geometry module; if the two would depend on each other, a third helper module in `misc` takes the shared part |
 | G11 | the persistent names | in the script (queries) and in STEP (`SaveSTEP`); no side file of names |
+| G12 (2026-12-19) | one module or a package; import and generation together or apart | a package `exudyn.geometry` with `geometryCore.py` (numpy only) and one file per backend (`netgenBackend.py` first); import and generation in the same package (section 5.1) |
+| G13 (2026-12-19) | further dependencies | an optional package for a special feature is fine (netgen, gmsh, OCP, ...), imported at the point of use with an error that names the pip command; numpy stays the only mandatory one |
 
 ---
 
@@ -358,3 +466,45 @@ No plan step and no issue yet; the decisions hold for when the work is planned.
   https://docs.omniverse.nvidia.com/kit/docs/omni.kit.converter.cad/latest/Overview.html,
   https://developer.nvidia.com/blog/building-cad-to-usd-workflows-with-nvidia-omniverse
 - B-rep data for learning: Better STEP, https://arxiv.org/html/2506.05417v1
+
+---
+
+## 12. The evaluation of netgen.occ and the proposed steps of RG30
+
+### 12.1 What the evaluation (RG30.1) gives the design
+
+[netgenOCC.md](netgenOCC.md) is the reference of netgen.occ by feature, every statement checked by running it; the
+14 scripts and their 226 checks are in the untracked `tmp/netgenOCC`. What it changes in this note:
+- **Surface types**: netgen.occ has no function for the type and the parameters of a face; the entity table reads
+  them from the `DumpJson` text of each face (netgenOCC.md section 14). This parser is the most fragile part of
+  `netgenBackend.py`; it is tested against analytic shapes, and an OCP backend would replace it by
+  `BRepAdaptor_Surface`.
+- **Tessellation**: the private `_visualizationData` with a flip of the reversed faces (section 17), checked at import,
+  with the Netgen surface mesh as fallback.
+- **Guards**: five inputs crash the process (section 19: a cone with angle 0, a fillet of half an edge length, a face
+  of an open wire, `Extend` of a straight edge, the tessellation of an invalid thick solid); the generation functions
+  check them and raise an error instead.
+- **Conventions** that the wrappers unify: angles (radians for `Cone`, degrees for `Rotate`, `Revolve`), STEP always
+  in mm, duplicates in `.edges` and `.vertices`, booleans returning compounds, open polygons, file extensions
+  accepted in lower case only (`.STEP` of SolidWorks is rejected).
+- **Names** survive booleans, fillets, chamfers, `Glue` and STEP, but not BREP: names cross between runs and between
+  bindings through STEP.
+
+How the evaluation is kept:
+- netgenOCC.md stays in `docs/dev/design` as the developer reference of the backend; the user documentation of
+  `exudyn.geometry` is written from it in RG30.2 to RG30.4 and links nothing in `tmp`;
+- the scripts of `tmp/netgenOCC` become test models in `python/TestModels/geometry/` where a function of the module
+  covers them (skipped without netgen), and `showAll.py` becomes the first example of the viewer (RG30.4);
+- `tmp/netgenOCC` stays untracked and is deleted when RG30.4 is closed.
+
+### 12.2 The steps (in the plan since 2026-12-19)
+
+| step | what | depends on |
+|---|---|---|
+| RG30.1 | the evaluation of netgen.occ (netgenOCC.md); this section; decisions G12, G13; the test set | - |
+| RG30.2 | `geometryCore.py` with the backend contract and `netgenBackend.py`: `Geometry` with the entity table (surface types from `DumpJson`), `Selection` with the queries and `Expect`, `Describe`/`Summary`; `ImportSTEP`, `ImportBREP`, IGES, `SaveSTEP` with units, `ToDict`/`FromDict`; `MassProperties`; test models with generated parts | RG30.1 |
+| RG30.3 | `geo.GraphicsData()`: tessellation with normals, face index, feature edges, colors by name (G10); `RenderImage` | RG30.2 |
+| RG30.4 | the geometry viewer (section 5.6): parts and faces as ground objects of a temporary `MainSystem`, list with show, hide, transparent, color, labels, explosion view; `showAll.py` as its example | RG30.3 |
+| RG30.5 | the checked generation functions in `netgenBackend.py` (guards of section 19, one angle unit) and the rigid body from a geometry: `MassProperties` and `GraphicsData` into `CreateRigidBody`, joint axes from named cylinders | RG30.2 |
+| RG30.6 | the import of the test set (section 5.9): names, units, assemblies per CAD system; the large assemblies of `tmp/stepSamples` read, shown in the viewer, times measured | RG30.4 |
+| later | `MeshFromGeometry` (after FEMredesign L5, G8); STEP assemblies to multibody models (G7); `ocpBackend.py`, `gmshBackend.py` | - |

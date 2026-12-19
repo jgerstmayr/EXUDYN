@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 499 | 1.14.504 |
+| 1.14 | Parker | 500 | 1.14.505 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.505** `CHECK` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: the netgen.occ API evaluated by systematic models and documented (#4278)
+  - description: Maintainer 2026-12-18: before exudyn.geometry (docs/dev/design/CADgeometry.md) is built, the API of netgen.occ is evaluated systematically - from simple to complex geometries with many OCC features (primitives, sketches and wires, extrusion, revolution, sweep, loft, booleans, fillets and chamfers, transformations, selections and names, STEP and BREP, mass properties, meshing) - in tmp/netgenOCC; every geometry exported at least as STL and shown in one Exudyn scene with a text per geometry; a documentation of the single features, more complete than the netgen.occ documentation. Also decided: the structure of the module (import and generation of geometry: one file or a package).
+  - **notes:** The netgen.occ API evaluated by 14 scripts with 226 checks, from primitives to complex parts; docs/dev/design/netgenOCC.md is the reference by feature, with checked code blocks; the design of exudyn.geometry decided in CADgeometry.md: a package with a numpy core and one file per backend, saving by STEP and as a dict, a geometry viewer, a STEP test set of NIST and OCCT files.
+  - date resolved: **2026-12-19 01:16**, date raised: 2026-12-18
 - **1.14.504** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RadauIIA3 and LobattoIIIC4GGL with automatic step size: 4 to 5 Jacobians and 14 iterations per step on an ANCF cable of 32 elements (#4277)
   - description: Found in revision1.15 step RG29.7.2: the damped spinning ANCF cable of 32 elements of implicitRungeKuttaLocalFrameTest.py (Cable(nElements=32)), 1 s with automaticStepSize and EigenSparse, takes with RadauIIA3 5045 steps, 23013 Jacobians, 69801 iterations (36 s) and with LobattoIIIC4GGL 8938 steps, 43411 Jacobians (99 s), with and without modifiedNewtonLocalFrame; Radau5 and LobattoIIIA4 take about 600 to 800 steps with about one Jacobian per step, the cable of 16 elements 1415 and 1161 steps with RadauIIA3 and LobattoIIIC4GGL. Why the Newton iteration of these two methods does not converge there, and why their steps are so small.
   - **notes:** The implicit Runge-Kutta solvers with automaticStepSize accept a Newton iteration that stagnates at the round-off of the residual also when the changes of the ODE2 positions and velocities are below a tenth of the tolerances of the step size control; before, the step size fell until the changes were below the round-off of the coordinates - Radau3 on an ANCF cable of 32 elements 33 s instead of 0.85 s, LobattoIIIC4GGL 99 s instead of 1 s.
