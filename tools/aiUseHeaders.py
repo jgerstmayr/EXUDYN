@@ -73,6 +73,8 @@ exceptions = [
      'Prompting) and others (see functions)', 'the co-authors named in the functions'),
     ('python/Examples/NGsolveLinearFEM.py', None, 'Johannes Gerstmayr (Original implementation / Maintainer / Prompting), '
      'Joachim Schöberl (Original co-implementation)', 'NGsolve code co-implemented by Joachim Schöberl'),
+    ('python/Examples/publications/MSD2024Gerstmayr/paperReport.py', 'created', None,
+     'written new, unlike the other scripts of its folder'),
     ('python/Examples/publications/MSD2024Gerstmayr/*.py', 'modified', None, 'based on the files of the maintainer'),
     ('python/exudyn/robotics/rosInterface.py', None, 'Martin Sereinig, Peter Manzl (Original implementation for ROS 1), '
      'Johannes Gerstmayr (Maintainer / Prompting)', 'written anew for ROS 2; the ROS 1 version by Sereinig and Manzl'),

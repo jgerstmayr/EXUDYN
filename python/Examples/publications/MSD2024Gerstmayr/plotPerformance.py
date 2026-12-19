@@ -50,7 +50,7 @@ def Summarize(fileNames):
             best = BestTimes(res)
             (p, pName) = PaperTable(name, res, paper)
             summary['jobs'][name] = {'experiment': res['experiment'], 'fastModule': machine.get('exudynFastModule'),
-                                     'loadBalancing': res['arguments'].get('loadBalancing', 1),
+                                     'loadBalancing': res['arguments'].get('loadBalancing', 1), 'quick': bool(res.get('quick')),
                                      'times': {str(s): {str(t): v for ((s2, t), v) in sorted(best.items()) if s2 == s}
                                                for s in sorted({k[0] for k in best}, key=str)},
                                      'paper': ({str(s): {str(t): d[s] for t, d in sorted(p.items()) if s in d}

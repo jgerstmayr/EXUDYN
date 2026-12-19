@@ -13192,3 +13192,23 @@ tessellation itself and are the same triangles to round-off.
   index 2, the default) of docs/dev/design/localFrameNewton.md have no issue - new steps or dropped; the design note
   has served for stages 1-3 and is stale (moving what is built into docs/dev/internals/solvers.md, the note cut to the
   open stages or deleted).
+
+<a id="rg5-29"></a>
+### RG5.29 — The performance tests of the Exudyn paper, a report per processor and platform (2026-12-19, #4292, implemented)
+- paperReport.py beside runAll.py (python/Examples/publications/MSD2024Gerstmayr) writes a brief Markdown page from
+  the collected results of a run (allResults_<label>.json, several series together) or from a summary
+  (measuredResults.json): the machine (CPU, cores, Windows/Linux/WSL/macOS, Python, Exudyn, the module of each model),
+  per model the time on 1 thread, the best time, its threads and the speedup with the paper's numbers beside it, the
+  speedup per number of threads, the speedup by size for the mass-spring-dampers and the robots; it reuses Summarize,
+  PaperTable and BestTimes of plotPerformance.py and compareResults.py.
+- The file name <processor>_<platform>[_fast|_regular].md in docs/manual/performanceReports, included by a glob
+  toctree of performanceErrors.md, so reports of other machines need no further edit; a smoke run writes to solution/.
+- runAll.py prints the report command at its end and has --module fast|regular for runs with one module (WSL);
+  paperCommon reads the CPU name and the cores on Linux/WSL and macOS (platform.processor() gave the architecture).
+- The first report: the 1.13 run on the Ryzen 9 9950X under Windows (18 rows, both series). The manual section is
+  shortened to the comparison with the paper and the advice on threads, with a subsection on running and evaluating
+  the tests and on contributing reports.
+- Checked: runAll.py --quick (10 jobs, 29 s) and its report into scratch, the strict HTML build, checkAll, checkTocs.
+- Open: the reports of WSL (fast module), macOS and the i9; whether the scripts move to python/PerformanceModels
+  (maintainer; the scripts need no change, the docs, testRunnerTools.py, aiUseHeaders.py and checkExtras.py name the
+  folder).

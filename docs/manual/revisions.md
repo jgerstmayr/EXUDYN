@@ -478,6 +478,10 @@ The development versions after 1.14.6, which lead to 1.15.
   compensation), `ballOnRubberMat.py` (a ball rolls over a Neo-Hooke mat of `ObjectSolidFEM`, the contact
   distributed by `ObjectContactSurfaceSurface`) and `flexibleBoomNGsolve.py` (a crane boom meshed by NGsolve, reduced
   by Hurty-Craig-Bampton modes, lifted by a hydraulic cylinder with a swinging payload).
+- **A report per processor and platform of the performance tests of the Exudyn paper** (#4292): `paperReport.py` in
+  `python/Examples/publications/MSD2024Gerstmayr` writes the multithreaded performance of a run of `runAll.py` as a
+  page of {ref}`sec-overview-basics-performancereports`, the first one of 1.13 on a Ryzen 9 9950X under Windows;
+  `runAll.py --module fast` runs every model with the fast module.
 - **The forces on bodies and in the joints of a kinematic tree by sensors** (#1989): with the output `Force`, a `SensorBody` on
   `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`, `ObjectRigidBody` or `ObjectRigidBody2D` gives the force that
   acts on the body, from the connectors, the constraints (their reaction forces), the loads and a `GeneralContact`

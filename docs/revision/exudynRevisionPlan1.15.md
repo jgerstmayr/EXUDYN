@@ -80,7 +80,7 @@ that they are cleaned up.
 
 1. **GeometryViewer dialog: a table, scaled fonts, responsive, picking selects the row** (RG30.12): implemented; the maintainer checks it by hand with geometryFacePicking.py, then RG30 is closed.
 2. **Reduced-FEM demos: wind turbine and robot arm, and a demo from a CAD assembly** (RG1.16, RG1.16.8): for the release and the publication.
-3. **The performance tests of the Exudyn paper with a report per processor** (RG5.29): the multithreaded performance documented per platform.
+3. **The performance tests of the Exudyn paper with a report per processor** (RG5.29): implemented; the runs on Windows and in WSL by the maintainer (runAll.py, about an hour each), then paperReport.py.
 4. **Closing the group RG29** (RG29.7): its work and the cleanup review are done; the stages 4 and 5 of the design note decided by the maintainer, the note moved into the internals, the performance tests of both modules.
 
 RG28 is finished before the release 1.15 (maintainer, 2026-12-14): RG1.11, the closing of the plan, comes after it.
@@ -1036,6 +1036,8 @@ Done 2026-12-16 (#4239 resolved): the overview (pytest -n 8 --durations): 733 s 
 ### **OPEN_RG5.29** The performance tests of the Exudyn paper in PerformanceModels, evaluated by one command into a report per processor and platform
 
 #4292. Maintainer 2026-12-19: the performance tests of the paper in tmp/ExudynPaperRechecked, simplified and cleaned, in a subfolder of python/PerformanceModels; started by hand, evaluated by one command line call that writes a brief Markdown report for a processor and platform (the multithreaded performance on that processor), which is added to the documentation; the performance section of the manual refers to the reports for the results. Run on Windows and in WSL (fast module); others run them on macOS and on the i9 of the paper. Reopens the topic of the paper's tests if needed. M.
+
+Implemented 2026-12-19 ([log](exudynRevisionLog1.15.md#rg5-29)): paperReport.py writes the report of a run to docs/manual/performanceReports/<processor>_<platform>.md, included by the manual; the first report is the 1.13 run on the Ryzen 9 9950X; runAll.py --module fast for WSL. Open: the runs on Windows (1.15) and in WSL by the maintainer, macOS and the i9 by others; whether the scripts move from python/Examples/publications/MSD2024Gerstmayr to python/PerformanceModels.
 
 ## **CLOSED_RG6** Graphics and rendering
 

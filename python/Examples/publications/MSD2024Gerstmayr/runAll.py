@@ -10,6 +10,8 @@
 #           python runAll.py --series secondary          the other C++ module and no load balancing, ~25 min
 #           python runAll.py --quick                     smoke test of every job (1 thread, smallest sizes)
 #           python runAll.py --jobs partsSmall,beltDrive --threads 1,8 --repeat 1
+#           python runAll.py --module fast               the primary series with the fast module for every model
+#           at its end it prints the command of paperReport.py, which writes the report of the run
 #
 # Study:    the performance section of
 #           J. Gerstmayr, Exudyn - a C++-based Python package for flexible multibody systems, Multibody System
@@ -66,6 +68,8 @@ parser.add_argument('--quick', action='store_true', help='smoke test: every job 
 parser.add_argument('--dryRun', action='store_true', help='only print the command lines and the estimate')
 parser.add_argument('--label', type=str, default='', help='label of this series (default: date and time)')
 parser.add_argument('--python', type=str, default=sys.executable, help='Python interpreter for the jobs')
+parser.add_argument('--module', type=str, default='paper', choices=['paper', 'fast', 'regular'], help='C++ module: paper (fast for the mass-spring-dampers and '
+                    'robots, regular for the others), fast or regular for every job')
 parser.add_argument('--maxIdleLoad', type=float, default=10., help='warn if the CPU load before a job exceeds this percentage')
 args = parser.parse_args()
 
@@ -87,6 +91,10 @@ total = 0.
 for (name, script, jobArgs, rep, minutes, series) in selected:
     repeat = args.repeat if args.repeat > 0 else rep
     out = os.path.join(resultsDir, label, name + '.json')
+    if args.module == 'fast' and '--fast' not in jobArgs:
+        jobArgs = jobArgs + ['--fast']
+    elif args.module == 'regular':
+        jobArgs = [a for a in jobArgs if a != '--fast']
     cmd = [args.python, os.path.join(scriptDir, script)] + jobArgs + ['--out', out]
     if '--prepare' not in jobArgs:
         cmd += ['--threads', threads, '--repeat', str(1 if args.quick else repeat)]
@@ -96,7 +104,7 @@ for (name, script, jobArgs, rep, minutes, series) in selected:
         total += minutes * (1 if '--prepare' in jobArgs else repeat)
     commands.append((name, cmd, out))
 
-print('series:', args.jobs if args.jobs else args.series, '| label:', label, '| threads:', threads)
+print('series:', args.jobs if args.jobs else args.series, '| label:', label, '| threads:', threads, '| module:', args.module)
 for (name, cmd, out) in commands:
     print('  {:16s} {}'.format(name, ' '.join(os.path.relpath(c, baseDir) if os.path.isabs(c) and c.startswith(baseDir) else c for c in cmd)))
 if not args.quick:
@@ -142,3 +150,5 @@ with open(allFile, 'w') as f:
     json.dump(summary, f, indent=1, default=str)
 print('all results collected in', allFile)
 print('total time {:.1f} min'.format(summary['totalTime']/60))
+print('the report of this run (a smoke run goes to solution/paperPerformance/reports, a full run to docs/manual/performanceReports):')
+print('  ' + ' '.join('"' + c + '"' if ' ' in c else c for c in [args.python, os.path.join(scriptDir, 'paperReport.py'), allFile]))

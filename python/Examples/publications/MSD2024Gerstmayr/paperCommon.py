@@ -70,12 +70,40 @@ def ParseArguments(parser, scriptName):
     return args
 
 def CPUName():
+    """the processor's name on Windows, Linux (also WSL) and macOS; platform.processor() gives only 'x86_64' there"""
     try:
-        import winreg
-        key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'HARDWARE\DESCRIPTION\System\CentralProcessor\0')
-        return winreg.QueryValueEx(key, 'ProcessorNameString')[0].strip()
+        if sys.platform == 'win32':
+            import winreg
+            key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'HARDWARE\DESCRIPTION\System\CentralProcessor\0')
+            return winreg.QueryValueEx(key, 'ProcessorNameString')[0].strip()
+        if sys.platform == 'darwin':
+            import subprocess
+            return subprocess.check_output(['sysctl', '-n', 'machdep.cpu.brand_string'], text=True).strip()
+        with open('/proc/cpuinfo') as f:
+            for line in f:
+                if line.startswith('model name'):
+                    return line.split(':', 1)[1].strip()
     except Exception:
-        return platform.processor()
+        pass
+    return platform.processor()
+
+def PhysicalCores():
+    """the number of cores without psutil (Linux, macOS), or None"""
+    try:
+        if sys.platform == 'darwin':
+            import subprocess
+            return int(subprocess.check_output(['sysctl', '-n', 'hw.physicalcpu'], text=True))
+        cores = set()
+        physicalId = ''
+        with open('/proc/cpuinfo') as f:
+            for line in f:
+                if line.startswith('physical id'):
+                    physicalId = line.split(':', 1)[1].strip()
+                elif line.startswith('core id'):
+                    cores.add((physicalId, line.split(':', 1)[1].strip()))
+        return len(cores) if cores else None
+    except Exception:
+        return None
 
 def Machine(exu):
     info = {'date': datetime.datetime.now().isoformat(timespec='seconds'),
@@ -85,6 +113,9 @@ def Machine(exu):
             'python': platform.python_version(),
             'command': ' '.join(sys.argv),
             }
+    cores = PhysicalCores()
+    if cores is not None:
+        info['physicalCores'] = cores
     try:
         import psutil
         info['physicalCores'] = psutil.cpu_count(logical=False)
