@@ -13120,3 +13120,31 @@ tessellation itself and are the same triangles to round-off.
 - All five sub-steps are closed (RG29.7.1-RG29.7.5, entries above); #4266 resolved. The step closes with the group RG29,
   after its cleanup review and the performance tests of both modules.
 
+<a id="rg29-7-6"></a>
+### RG29.7.6 — The output of the implicit Runge-Kutta solvers between the steps (2026-12-19, #4294, investigation)
+
+- Scripts in C:/DATA/cpp/ClaudeTemp_nosync/interp (study.py, study2.py, off2.py, off3.py, viol.py, proj.py); reference
+  LobattoIIIA4 at h=5e-4, output every 5 ms, the largest error over 10 s.
+- The double pendulum of solverOutputInterpolation.py, the velocities of the node coordinates: LobattoIIIA4 h=0.08:
+  0.108 between the steps, 0.038 at the steps (2.8); h=0.04: 0.0093 and 0.0032 (3.0). Radau5 h=0.08: 0.035 and 0.028
+  (1.2), h=0.04: 1.0. With Tait-Bryan nodes instead of Euler parameters 2.0-2.2 (L4) and 1.1-1.2 (Radau5); two mass
+  points with distance constraints 1.3-1.7; without constraints (an elastic pendulum, an ANCF cable pinned at one end)
+  the error between the steps equals that at the steps for all methods.
+- The interpolation: the quintic Hermite polynomial of the exact q, v, a at the steps of 0.08 s has an error of 0.012;
+  for LobattoIIIA4 it is the collocation polynomial of the method (q quartic in the stage accelerations; the output is
+  the same to the last digit). Experimental variants in the solver (an environment variable, removed): the collocation
+  polynomial (the same for LobattoIIIA4, within 1.3 for Radau5) and the Hermite polynomial through the stage positions
+  and velocities without accelerations (0.126 against 0.108). Offline from the step values: exact accelerations 0.103;
+  accelerations from neighbouring steps 0.27 (central) and 4.9 (from the past); Lagrange polynomials of the velocities
+  over 4-6 steps 0.23-0.62, their interpolation error alone at exact data 0.29-0.64 - the steps are too coarse.
+- The cause: LobattoIIIA4 is superconvergent at its steps; with index-3 constraints its interior stages are less
+  accurate, and the solution between the steps carries their error: the interpolated states violate the joints by
+  2.1 mm and 0.056 m/s at h=0.08 (3.8e-5 m at h=0.04), at the steps 3e-10 m and 3e-8 m/s; Radau5 3.9e-5 m and 2e-3 m/s.
+  The velocities projected onto the joint constraints (M-orthogonal) lower the error of the angular velocity of link 2
+  from 0.199 to 0.166 only. The accelerations at the steps converge with about h^2 for LobattoIIIA4 with joints (8.4,
+  1.14, 0.26 rad/s^2 of 42 at h = 0.08, 0.04, 0.02), which costs little in the output.
+- Proposed: solver.md and the example state that the output between the steps of LobattoIIIA4 has 2-3 times the error
+  at the steps in constrained models and show the check with half the step size (L4 h=0.04: 0.019 rad/s instead of
+  0.199); Radau5 for output between the steps of constrained models; to decide: an estimate of the error between the
+  steps in the step size control.
+
