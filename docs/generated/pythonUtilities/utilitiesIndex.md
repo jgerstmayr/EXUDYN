@@ -49,6 +49,8 @@ FEM.reducedNonlinear
 FEM.FFRF
 FEM.legacy
 FEM.nonlinear
+geometry
+geometry.geometryViewer
 graphics
 graphicsDataUtilities
 misc.GUI

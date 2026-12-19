@@ -1,0 +1,352 @@
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# This is an EXUDYN python utility library
+#
+# Details:  The backend of exudyn.geometry on netgen.occ (OpenCASCADE in the pip package netgen-mesher): reading and
+#           writing STEP, IGES and BREP, the entity rows with the surface and curve types, the mass properties.
+#           The surface and curve types are read from the DumpJson text of OCC (str(face)), their parameters from
+#           evaluations of the located surfaces and curves.
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
+# Date:     2026-12-19
+#
+# Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+import os
+import re
+import shutil
+import tempfile
+import numpy as np
+import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
+
+from exudyn.geometry.geometryCore import GeometryBackend
+
+try:
+    import netgen.occ as occ
+except ImportError:
+    raise ImportError('exudyn.geometry needs netgen.occ, which is not installed: pip install netgen-mesher') from None
+
+#public API of this module; kept complete by tools/checkAll.py (#2444)
+__all__ = ['NetgenBackend']
+
+#the OCC classes of the surfaces and curves, and the types of the entity table
+_surfaceClasses = {'Geom_Plane': 'plane', 'Geom_CylindricalSurface': 'cylinder', 'Geom_ConicalSurface': 'cone',
+                   'Geom_SphericalSurface': 'sphere', 'Geom_ToroidalSurface': 'torus',
+                   'Geom_BSplineSurface': 'bspline', 'Geom_BezierSurface': 'bezier',
+                   'Geom_SurfaceOfRevolution': 'revolution', 'Geom_SurfaceOfLinearExtrusion': 'extrusion',
+                   'Geom_OffsetSurface': 'offset'}
+_curveClasses = {'Geom_Line': 'line', 'Geom_Circle': 'circle', 'Geom_Ellipse': 'ellipse',
+                 'Geom_Hyperbola': 'hyperbola', 'Geom_Parabola': 'parabola', 'Geom_BSplineCurve': 'bspline',
+                 'Geom_BezierCurve': 'bezier', 'Geom_OffsetCurve': 'offset'}
+_kindLists = {'solid': 'solids', 'face': 'faces', 'edge': 'edges'}
+_fileExtensions = {'step': ('.step', '.stp'), 'iges': ('.iges', '.igs'), 'brep': ('.brep',)}
+
+
+def _P(p):
+    """numpy array of a gp_Pnt or gp_Vec"""
+    return np.array([p.x, p.y, p.z], dtype=float)
+
+def _Box(shape):
+    lo, hi = shape.bounding_box
+    return [_P(lo), _P(hi)]
+
+def _ClassOf(text, block):
+    """the class name of the OCC geometry in the block ('Surface' or 'Curve') of a DumpJson text; for trimmed
+    geometries the class of the basis (the key 'basisSurf' or 'basisCurve')"""
+    m = re.search('"' + block + r'": \{"className": "(Geom_\w+)"', text)
+    if m is None:
+        return None
+    name = m.group(1)
+    if name in ('Geom_RectangularTrimmedSurface', 'Geom_TrimmedCurve'):
+        mb = re.compile(r'"basis\w*": \{"className": "(Geom_\w+)"').search(text, m.end())
+        if mb is not None:
+            name = mb.group(1)
+    return name
+
+def _Circle(p0, p1, p2):
+    """(center, radius, normal) of the circle through three points; None if they are on a line"""
+    a, b = p1 - p0, p2 - p0
+    n = np.cross(a, b)
+    nn = n @ n
+    if nn <= 1e-30*max(a @ a, b @ b, 1e-300)**2:
+        return None
+    c = p0 + (np.cross(n, a)*(b @ b) + np.cross(b, n)*(a @ a))/(2.*nn)
+    return (c, float(cMath.norm(p0 - c)), n/np.sqrt(nn))
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+class NetgenBackend(GeometryBackend):
+    """the backend of exudyn.geometry on netgen.occ; see GeometryBackend for the functions"""
+
+    name = 'netgen'
+
+    def IsShape(self, shape):
+        return isinstance(shape, occ.TopoDS_Shape)
+
+    def ReadFile(self, fileName, fileType):
+        if not os.path.isfile(fileName):
+            raise FileNotFoundError("exudyn.geometry: the file '" + str(fileName) + "' does not exist")
+        root, ext = os.path.splitext(fileName)
+        if ext.lower() not in _fileExtensions[fileType]:
+            raise ValueError("exudyn.geometry: the file '" + str(fileName) + "' is not a " + fileType.upper() +
+                             ' file; expected the extension ' + ' or '.join(_fileExtensions[fileType]))
+        readName, tempDir = fileName, None
+        if ext != ext.lower():
+            #netgen.occ accepts the extensions in lower case only ('.STEP' of SolidWorks is rejected)
+            tempDir = tempfile.mkdtemp()
+            readName = os.path.join(tempDir, 'geometry' + ext.lower())
+            shutil.copyfile(fileName, readName)
+        try:
+            shape = occ.OCCGeometry(readName).shape
+        finally:
+            if tempDir is not None:
+                shutil.rmtree(tempDir, ignore_errors=True)
+        #OCC converts STEP and IGES to millimeters; BREP has no unit
+        return (shape, 0.001 if fileType in ('step', 'iges') else None)
+
+    def WriteSTEP(self, shape, fileName):
+        self.Scale(shape, 1000.).WriteStep(fileName)
+
+    def Scale(self, shape, factor):
+        if factor == 1.:
+            return shape
+        return shape.Scale(occ.Pnt(0, 0, 0), float(factor))
+
+    def Entities(self, shape, kind):
+        entities = {}
+        for e in getattr(shape, _kindLists[kind]):
+            if e not in entities:
+                if kind == 'edge' and e.mass == 0.:
+                    continue #the degenerated edges at the poles of spheres and cones
+                entities[e] = None
+        return list(entities)
+
+    def EntityRow(self, entity, kind, attributesOnly=False):
+        e = entity
+        col = e.col
+        maxh = e.maxh
+        row = {'name': e.name if e.name else None, 'color': [float(c) for c in col] if col is not None else None,
+               'maxh': float(maxh) if maxh < 1e98 else np.inf}
+        if attributesOnly:
+            return row
+        row['center'] = _P(e.center)
+        row['size'] = abs(float(e.mass))
+        row['box'] = _Box(e)
+        if kind == 'face':
+            row.update(self._FaceGeometry(e))
+        elif kind == 'edge':
+            row.update(self._EdgeGeometry(e))
+        else:
+            row['type'] = 'solid'
+        return row
+
+    def _FaceGeometry(self, face):
+        """type, normal, axis, axisPoint, radius, radius2 of a face, from its located surface"""
+        text = str(face)
+        cls = _ClassOf(text, 'Surface')
+        t = _surfaceClasses.get(cls, 'other')
+        r = {'type': t}
+        s = face.surf
+        if t == 'plane':
+            p, du, dv = s.D1(0., 0.)
+            n = np.cross(_P(du), _P(dv))
+            n /= cMath.norm(n)
+            orient = re.findall(r'"Orient": (\d)', text)
+            if orient and orient[-1] == '1':
+                n = -n
+            r['normal'] = n
+        elif t in ('cylinder', 'sphere', 'torus', 'cone'):
+            def CircleAt(v):
+                return _Circle(*[_P(s.Value(u, v)) for u in (0., 0.5*np.pi, np.pi)])
+            if t == 'cone':
+                c1, c2 = CircleAt(1.), CircleAt(2.)
+                if c1 is not None and c2 is not None:
+                    axis = c2[0] - c1[0]
+                    h = cMath.norm(axis)
+                    if h > 0.:
+                        axis /= h
+                        p0 = _P(s.Value(0., 0.))
+                        d = p0 - c1[0]
+                        r['axis'], r['axisPoint'] = axis, c1[0] + (d @ axis)*axis #the center of the reference circle
+                        r['radius'] = float(cMath.norm(d - (d @ axis)*axis))
+                        r['radius2'] = float(abs(cMath.atan2(c2[1] - c1[1], h)))
+            else:
+                c = CircleAt(0.)
+                if c is not None:
+                    r['axis'], r['axisPoint'] = c[2], c[0]
+                    if t == 'torus':
+                        ci = CircleAt(np.pi)
+                        if ci is not None:
+                            r['radius'] = 0.5*(c[1] + ci[1])
+                            r['radius2'] = 0.5*(c[1] - ci[1])
+                    else:
+                        r['radius'] = c[1]
+        return r
+
+    def _EdgeGeometry(self, edge):
+        """type, axis (direction of lines), axisPoint, radius of an edge, from its located curve"""
+        cls = _ClassOf(str(edge), 'Curve')
+        t = _curveClasses.get(cls, 'other')
+        r = {'type': t}
+        if t == 'line':
+            p0, p1 = _P(edge.start), _P(edge.end)
+            d = p1 - p0
+            if cMath.norm(d) > 0.:
+                r['axis'], r['axisPoint'] = d/cMath.norm(d), p0
+        elif t == 'circle':
+            t0, t1 = edge.parameter_interval
+            c = _Circle(*[_P(edge.Value(t0 + k*(t1 - t0)/3.)) for k in range(3)])
+            if c is not None:
+                r['axisPoint'], r['radius'], r['axis'] = c
+        return r
+
+    def EdgeFaces(self, shape, faces, edges):
+        edgeIndex = {e: j for (j, e) in enumerate(edges)}
+        result = [[] for _ in edges]
+        for (i, f) in enumerate(faces):
+            for e in f.edges:
+                j = edgeIndex.get(e)
+                if j is not None and i not in result[j]:
+                    result[j].append(i)
+        return result
+
+    def SetAttribute(self, entity, attribute, value):
+        if attribute == 'name':
+            entity.name = value
+        elif attribute == 'color':
+            entity.col = list(value)
+        elif attribute == 'maxh':
+            entity.maxh = value
+        else:
+            raise ValueError("NetgenBackend.SetAttribute: unknown attribute '" + str(attribute) + "'")
+
+    def MassProperties(self, shape):
+        solids = shape.solids
+        volume = float(sum(s.mass for s in solids))
+        if volume == 0.:
+            return (0., np.zeros(3), np.zeros((3, 3)))
+        #the inertia of the compound about its center: the sum of the solids moved by Steiner's theorem
+        center = sum(s.mass*_P(s.center) for s in solids)/volume
+        inertia = np.zeros((3, 3))
+        for s in solids:
+            J = s.inertia
+            d = _P(s.center) - center
+            inertia += np.array([[J[i, j] for j in range(3)] for i in range(3)]) + s.mass*((d @ d)*np.eye(3) - np.outer(d, d))
+        return (volume, center, inertia)
+
+    def Tessellate(self, shape, faces, edges, deflection, angle):
+        if not hasattr(occ.OCCGeometry, '_visualizationData'):
+            raise RuntimeError('exudyn.geometry: this version of netgen.occ has no OCCGeometry._visualizationData, '
+                               'which the tessellation uses; netgen-mesher 6.2.2608 has it')
+        g = occ.OCCGeometry(shape)
+        try:
+            d = g._visualizationData(float(deflection), float(angle))
+        except TypeError: #netgen.occ before 6.2.2608 takes no fineness and uses the triangulation of the shape
+            d = g._visualizationData()
+        points = np.array(d['vertices'], dtype=float).reshape(-1, 3)
+        normals = np.array(d['normals'], dtype=float).reshape(-1, 3)
+        faceIndex = {f: i for (i, f) in enumerate(faces)}
+        faceMap = np.array([faceIndex.get(f, -1) for f in g.faces], dtype=int)
+        faceOfTriangle = faceMap[np.array(d['indices'], dtype=int)]
+        triangles = np.arange(len(points)).reshape(-1, 3)
+        #the triangles of the reversed faces are not flipped by OCC; the orientation follows from the normals of
+        #the surface, which point outward
+        p = points[triangles]
+        nTrig = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+        flip = np.einsum('ij,ij->i', nTrig, normals[triangles].sum(axis=1)) < 0.
+        triangles[flip] = triangles[flip][:, [0, 2, 1]]
+        edgeIndex = {e: j for (j, e) in enumerate(edges)}
+        edgeMap = np.array([edgeIndex.get(e, -1) for e in g.edges], dtype=int)
+        segments = np.array(d['edges'], dtype=float).reshape(-1, 2, 3)
+        edgeOfSegment = edgeMap[np.array(d['edge_indices'], dtype=int)] if len(segments) else np.zeros(0, dtype=int)
+        return (points, normals, triangles, faceOfTriangle, segments, edgeOfSegment)
+
+    def BoundingBox(self, shape):
+        return _Box(shape)
+
+    def MakeBox(self, pMin, pMax):
+        return occ.Box(occ.Pnt(*pMin), occ.Pnt(*pMax))
+
+    def MakeCylinder(self, point, axis, radius, height):
+        return occ.Cylinder(occ.Pnt(*point), occ.Dir(*axis), radius, height)
+
+    def MakeSphere(self, center, radius):
+        return occ.Sphere(occ.Pnt(*center), radius)
+
+    def MakeCone(self, point, axis, radius1, radius2, height):
+        #netgen.occ takes the angle of the cone in radians; 0 gives an empty shape whose tessellation crashes
+        return occ.Cone(occ.gp_Ax2(occ.Pnt(*point), occ.Dir(*axis)), radius1, radius2, height, 2*np.pi)
+
+    def MakeTorus(self, center, axis, majorRadius, minorRadius):
+        d = np.array(axis)
+        x = np.cross(d, [1., 0., 0.]) if abs(d[0]) < 0.9 else np.cross(d, [0., 1., 0.])
+        x /= cMath.norm(x)
+        y = np.cross(d, x)
+        c = np.array(center) + majorRadius*x
+        wp = occ.WorkPlane(occ.Axes(occ.Pnt(*c), n=occ.Dir(*y), h=occ.Dir(*x)))
+        face = wp.Circle(minorRadius).Face()
+        return face.Revolve(occ.Axis(occ.Pnt(*center), occ.Dir(*d)), 360.)
+
+    def MakePolygonFace(self, origin, normal, xAxis, points, holes, edgeNames):
+        wp = occ.WorkPlane(occ.Axes(occ.Pnt(*origin), n=occ.Dir(*normal), h=occ.Dir(*xAxis)))
+        n = len(points)
+        wp.MoveTo(*points[0])
+        for i in range(1, n):
+            name = edgeNames[i - 1] if edgeNames is not None else None
+            wp.LineTo(*points[i], name=name) if name else wp.LineTo(*points[i])
+        name = edgeNames[n - 1] if edgeNames is not None else None
+        wp.Close(name=name) if name else wp.Close()
+        for h in holes:
+            wp.MoveTo(*h[0])
+            for p in h[1:]:
+                wp.LineTo(*p)
+            wp.Close().Reverse() #a hole runs in the opposite sense; without Reverse its area would be added
+        return wp.Face()
+
+    def Extrude(self, face, vector):
+        return face.Extrude(occ.Vec(*vector))
+
+    def Revolve(self, face, point, axis, angle):
+        return face.Revolve(occ.Axis(occ.Pnt(*point), occ.Dir(*axis)), np.degrees(angle)) #in degrees
+
+    def Boolean(self, shape1, shape2, operation):
+        if operation == 'fuse':
+            return shape1 + shape2
+        if operation == 'cut':
+            return shape1 - shape2
+        if operation == 'common':
+            return shape1*shape2
+        raise ValueError("NetgenBackend.Boolean: unknown operation '" + str(operation) + "'")
+
+    def Move(self, shape, vector):
+        return shape.Move(occ.Vec(*vector))
+
+    def Rotate(self, shape, point, axis, angle):
+        return shape.Rotate(occ.Axis(occ.Pnt(*point), occ.Dir(*axis)), np.degrees(angle)) #in degrees
+
+    def Fillet(self, shape, edges, radius):
+        return shape.MakeFillet(edges, radius)
+
+    def Chamfer(self, shape, edges, distance):
+        return shape.MakeChamfer(edges, distance)
+
+    def ToBREP(self, shape):
+        tempDir = tempfile.mkdtemp()
+        try:
+            fileName = os.path.join(tempDir, 'geometry.brep')
+            shape.WriteBrep(fileName)
+            with open(fileName, 'r') as f:
+                return f.read()
+        finally:
+            shutil.rmtree(tempDir, ignore_errors=True)
+
+    def FromBREP(self, text):
+        tempDir = tempfile.mkdtemp()
+        try:
+            fileName = os.path.join(tempDir, 'geometry.brep')
+            with open(fileName, 'w') as f:
+                f.write(text)
+            return occ.OCCGeometry(fileName).shape
+        finally:
+            shutil.rmtree(tempDir, ignore_errors=True)

@@ -1,0 +1,1242 @@
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# This is an EXUDYN python utility library
+#
+# Details:  The core of exudyn.geometry: the class Geometry with its entity table of solids, faces and edges, the class
+#           Selection of the queries, and the contract a backend fulfils (GeometryBackend). Only numpy; the backend
+#           (netgen.occ) is loaded on first use.
+#
+# Author:   Johannes Gerstmayr (Maintainer / Prompting)
+# AI-use:   Implemented by Anthropic Claude Code
+# Date:     2026-12-19
+#
+# Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+import fnmatch
+import os
+import numpy as np
+import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
+
+#public API of this module; kept complete by tools/checkAll.py (#2444)
+__all__ = ['GeometryBackend', 'Geometry', 'Box', 'Cylinder', 'Sphere', 'Cone', 'Torus', 'ExtrudePolygon',
+           'RevolvePolygon', 'FromDict', 'Selection', 'ImportSTEP', 'ImportIGES', 'ImportBREP']
+
+#the kinds of entities, with the words of the texts and the name of their size
+_kinds = {'solid': ('solid', 'solids', 'volume'), 'face': ('face', 'faces', 'area'),
+          'edge': ('edge', 'edges', 'length')}
+_sizeUnits = {'solid': 'm^3', 'face': 'm^2', 'edge': 'm'}
+
+#the surface types of faces and the curve types of edges in the entity table
+_surfaceTypes = ['plane', 'cylinder', 'cone', 'sphere', 'torus', 'bspline', 'bezier', 'revolution', 'extrusion',
+                'offset', 'other']
+_curveTypes = ['line', 'circle', 'ellipse', 'hyperbola', 'parabola', 'bspline', 'bezier', 'offset', 'other']
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+class GeometryBackend:
+    """the contract of a backend of exudyn.geometry: the functions that Geometry calls; one class per package
+    (netgenBackend.NetgenBackend first), so that a script using only Geometry and its selections runs on any backend;
+    every function works on the shapes of the backend in meters"""
+
+    name = ''
+
+    def IsShape(self, shape):
+        """True if shape is a shape of this backend"""
+        raise NotImplementedError
+
+    def ReadFile(self, fileName, fileType):
+        """the shape of a STEP ('step'), IGES ('iges') or BREP ('brep') file, in the units of the file as the backend
+        reads them, and the length of this unit in meters"""
+        raise NotImplementedError
+
+    def WriteSTEP(self, shape, fileName):
+        """write the shape (in meters) to a STEP file in millimeters, with the names and colors"""
+        raise NotImplementedError
+
+    def Scale(self, shape, factor):
+        """the shape scaled about the origin, with its names and colors"""
+        raise NotImplementedError
+
+    def Entities(self, shape, kind):
+        """the list of the distinct entities of the kind ('solid', 'face', 'edge') of the shape, in the order of the
+        backend"""
+        raise NotImplementedError
+
+    def EntityRow(self, entity, kind, attributesOnly=False):
+        """a dict of the entity (with attributesOnly only 'name', 'color', 'maxh'): 'center', 'size' (volume, area, length), 'box' ([min, max]), 'type' (surface or
+        curve type), 'normal' (outward normal of planes), 'axis' and 'axisPoint' (cylinders, cones, spheres, tori,
+        circles), 'radius' (cylinders, spheres, circles, and the reference radius of cones), 'radius2' (the minor
+        radius of tori, the semi-angle of cones in radians), 'name', 'color', 'maxh'"""
+        raise NotImplementedError
+
+    def EdgeFaces(self, shape, faces, edges):
+        """for each edge the list of the indices of the faces (in the list faces) that contain it"""
+        raise NotImplementedError
+
+    def SetAttribute(self, entity, attribute, value):
+        """set 'name', 'color' or 'maxh' of an entity"""
+        raise NotImplementedError
+
+    def MassProperties(self, shape):
+        """(volume, center, inertia tensor about the center for density 1) of the solids of the shape"""
+        raise NotImplementedError
+
+    def BoundingBox(self, shape):
+        """[min, max] of the shape"""
+        raise NotImplementedError
+
+    def Tessellate(self, shape, faces, edges, deflection, angle):
+        """the triangles of the surface: (points, normals, triangles, face of each triangle as an index into faces,
+        segments of the edges as an array (n, 2, 3), edge of each segment as an index into edges); the normals are
+        those of the exact surface per point, pointing outward, the triangles oriented accordingly; deflection is the
+        largest distance of the triangles from the surface, angle the largest angle between neighboring normals"""
+        raise NotImplementedError
+
+    def ToBREP(self, shape):
+        """the BREP text of the shape"""
+        raise NotImplementedError
+
+    #the generation; points and directions as numpy arrays, angles in radians, the checks done by the caller
+    def MakeBox(self, pMin, pMax):
+        """the box between two corners"""
+        raise NotImplementedError
+
+    def MakeCylinder(self, point, axis, radius, height):
+        """the cylinder with the center of its base at point"""
+        raise NotImplementedError
+
+    def MakeSphere(self, center, radius):
+        """the sphere"""
+        raise NotImplementedError
+
+    def MakeCone(self, point, axis, radius1, radius2, height):
+        """the truncated cone with the center of its base (radius1) at point"""
+        raise NotImplementedError
+
+    def MakeTorus(self, center, axis, majorRadius, minorRadius):
+        """the torus"""
+        raise NotImplementedError
+
+    def MakePolygonFace(self, origin, normal, xAxis, points, holes, edgeNames):
+        """the planar face of a counter-clockwise polygon (2D points in the plane given by origin, normal and
+        xAxis) with counter-clockwise holes, the edges of the outer polygon named by edgeNames (a list or None)"""
+        raise NotImplementedError
+
+    def Extrude(self, face, vector):
+        """the solid of a face moved along vector"""
+        raise NotImplementedError
+
+    def Revolve(self, face, point, axis, angle):
+        """the solid of a face revolved about an axis"""
+        raise NotImplementedError
+
+    def Boolean(self, shape1, shape2, operation):
+        """'fuse', 'cut' or 'common' of two shapes"""
+        raise NotImplementedError
+
+    def Move(self, shape, vector):
+        """the shape moved"""
+        raise NotImplementedError
+
+    def Rotate(self, shape, point, axis, angle):
+        """the shape rotated about an axis"""
+        raise NotImplementedError
+
+    def Fillet(self, shape, edges, radius):
+        """the shape with the edges rounded"""
+        raise NotImplementedError
+
+    def Chamfer(self, shape, edges, distance):
+        """the shape with the edges chamfered"""
+        raise NotImplementedError
+
+    def FromBREP(self, text):
+        """the shape of a BREP text"""
+        raise NotImplementedError
+
+
+_backends = {}
+
+def _GetBackend(name='netgen'):
+    """the backend of the name, loaded on first use"""
+    if name not in _backends:
+        if name == 'netgen':
+            from exudyn.geometry.netgenBackend import NetgenBackend
+            _backends[name] = NetgenBackend()
+        else:
+            raise ValueError("exudyn.geometry: unknown backend '" + str(name) + "'; available: 'netgen'")
+    return _backends[name]
+
+def _BackendOfShape(shape):
+    """the backend whose shape it is"""
+    backend = _GetBackend('netgen')
+    if backend.IsShape(shape):
+        return backend
+    raise TypeError('exudyn.geometry: the shape of type ' + type(shape).__name__ + ' is not a shape of a backend; '
+                    'expected a netgen.occ shape')
+
+def _Fmt(x, digits=4):
+    """a short text of a number or a vector"""
+    if np.ndim(x) == 0:
+        return ('%.' + str(digits) + 'g') % (float(x) + 0.) #+0. avoids '-0'
+    return '[' + ', '.join(_Fmt(v, digits) for v in x) + ']'
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+class Geometry:
+    """a solid, a compound or an assembly of a CAD backend (netgen.occ) in meters, with a table of its solids, faces
+    and edges: their ids, names, surface or curve types, sizes, centers, normals, axes and radii; the entities are
+    selected by queries (Faces, Edges, Solids) and named, and the geometry describes itself as text (Describe) and as
+    a dict (Summary)
+
+    Args:
+        shape: a shape of the backend, in meters (e.g. a netgen.occ shape built in a script)
+        name: the name of the geometry, used in its texts
+        source: where it comes from (a file name); set by the import functions
+        fileUnit: the length unit of the file in meters (0.001 for mm), for the texts; set by the import functions
+
+    Example:
+        import netgen.occ as occ
+        import exudyn.geometry as eg
+        geo = eg.Geometry(occ.Box((0,0,0), (0.1,0.04,0.02)) - occ.Cylinder((0.08,0.02,0), occ.Z, r=0.006, h=0.02))
+        geo.Faces(surfaceType='cylinder').Expect(1).Name('bore')
+        geo.Faces(normal=[0,0,-1]).Expect(1).Name('bottom')
+        print(geo.Describe())
+
+    Note:
+        the ids of the entities are numbers 0, 1, ... per kind, ordered by the center (x, then y, then z, rounded to
+        1e-9 of the size of the geometry) and then by the size; so they do not depend on the order of the backend,
+        but they change when the geometry changes; names and queries are the reference across changes and runs
+    """
+
+    def __init__(self, shape, name='', source='', fileUnit=1.):
+        self.backend = _BackendOfShape(shape)
+        self.shape = shape
+        self.name = str(name)
+        self.source = str(source)
+        self.fileUnit = float(fileUnit)
+        self._BuildTable()
+
+    def _BuildTable(self):
+        """the entity table: per kind the entities (in id order) and the columns as numpy arrays"""
+        b = self.backend
+        box = np.array(b.BoundingBox(self.shape), dtype=float)
+        self._diagonal = float(cMath.norm(box[1] - box[0])) if np.all(np.isfinite(box)) else 1.
+        if self._diagonal == 0.:
+            self._diagonal = 1.
+        self._box = box
+        self._entities, self._table = {}, {}
+        for kind in _kinds:
+            entities = b.Entities(self.shape, kind)
+            rows = [b.EntityRow(e, kind) for e in entities]
+            n = len(rows)
+            t = {'name': [r.get('name') for r in rows], 'type': [r.get('type', '') for r in rows],
+                 'color': [r.get('color') for r in rows], 'maxh': np.array([r.get('maxh', np.inf) for r in rows]),
+                 'size': np.array([r.get('size', 0.) for r in rows], dtype=float).reshape(n),
+                 'center': np.array([r.get('center', [np.nan]*3) for r in rows], dtype=float).reshape(n, 3),
+                 'box': np.array([r.get('box', [[np.nan]*3]*2) for r in rows], dtype=float).reshape(n, 2, 3)}
+            for col in ['normal', 'axis', 'axisPoint']:
+                t[col] = np.array([r[col] if r.get(col) is not None else [np.nan]*3 for r in rows],
+                                  dtype=float).reshape(n, 3)
+            for col in ['radius', 'radius2']:
+                t[col] = np.array([r[col] if r.get(col) is not None else np.nan for r in rows], dtype=float).reshape(n)
+            #the order of the ids: rounded center x, y, z, then size
+            key = np.round(np.nan_to_num(t['center']) / (1e-9*self._diagonal))
+            order = np.lexsort((t['size'], key[:, 2], key[:, 1], key[:, 0])) if n else np.zeros(0, dtype=int)
+            self._entities[kind] = [entities[i] for i in order]
+            self._table[kind] = {col: ([v[i] for i in order] if isinstance(v, list) else v[order])
+                                 for (col, v) in t.items()}
+        #the adjacency of edges and faces
+        nEdges = len(self._entities['edge'])
+        self._edgeFaces = [[] for _ in range(nEdges)]
+        if nEdges:
+            for (j, faceList) in enumerate(b.EdgeFaces(self.shape, self._entities['face'], self._entities['edge'])):
+                self._edgeFaces[j] = sorted(faceList)
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #queries
+    def Solids(self, name=None, inBox=None, near=None, extreme=None, size=None):
+        """the solids that fulfil all given conditions, as a Selection; the arguments as in Faces"""
+        return self._Query('solid', 'Geometry.Solids', name=name, inBox=inBox, near=near, extreme=extreme, size=size)
+
+    def Faces(self, name=None, surfaceType=None, normal=None, axis=None, radius=None, inBox=None, near=None,
+              extreme=None, size=None, ofSolids=None, angleTolerance=1e-6):
+        """the faces that fulfil all given conditions, as a Selection (possibly empty; check the count with Expect)
+
+        Args:
+            name: a name or a list of names, with the wildcards * and ? (fnmatch); None for all
+            surfaceType: 'plane', 'cylinder', 'cone', 'sphere', 'torus', 'bspline', 'bezier', 'revolution',
+                'extrusion', 'offset' or 'other', or a list of them
+            normal: a direction: the planes whose outward normal points in this direction
+            axis: a direction: the cylinders, cones, spheres and tori whose axis is parallel to it (either sign)
+            radius: a value (equal within 1e-9 of the size of the geometry) or a range [min, max]: the radius of
+                cylinders and spheres, the reference radius of cones, the major radius of tori
+            inBox: [pMin, pMax]: the faces whose bounding box is inside this box (within 1e-6 of the size of the
+                geometry, as the boxes of OCC include the tolerances of the shapes)
+            near: a point: the one face whose center is closest to it
+            extreme: a text like 'max z', 'min x': the faces whose center coordinate is the largest or the smallest
+                (within 1e-9 of the size), after the other conditions
+            size: [min, max] of the area
+            ofSolids: a Selection of solids: only their faces
+            angleTolerance: the tolerance in radians of normal and axis
+
+        Returns:
+            a Selection of faces, in the order of their ids (near and extreme: the selected faces only)
+
+        Example:
+            geo.Faces(surfaceType='cylinder', axis=[0,0,1], radius=[0.005, 0.007]).Expect(2)
+            geo.Faces(normal=[0,0,-1], extreme='min z').Expect(1).Name('mount')
+        """
+        return self._Query('face', 'Geometry.Faces', name=name, entityType=surfaceType, normal=normal, axis=axis,
+                           radius=radius, inBox=inBox, near=near, extreme=extreme, size=size, ofSolids=ofSolids,
+                           angleTolerance=angleTolerance)
+
+    def Edges(self, name=None, curveType=None, direction=None, axis=None, radius=None, inBox=None, near=None,
+              extreme=None, size=None, ofFaces=None, angleTolerance=1e-6):
+        """the edges that fulfil all given conditions, as a Selection
+
+        Args:
+            name: a name or a list of names, with the wildcards * and ?
+            curveType: 'line', 'circle', 'ellipse', 'hyperbola', 'parabola', 'bspline', 'bezier', 'offset' or
+                'other', or a list of them
+            direction: a direction: the lines parallel to it (either sign)
+            axis: a direction: the circles whose axis is parallel to it (either sign)
+            radius: a value or a range [min, max]: the radius of circles
+            inBox, near, extreme: as in Faces
+            size: [min, max] of the length
+            ofFaces: a Selection of faces: only the edges of these faces
+            angleTolerance: the tolerance in radians of direction and axis
+
+        Returns:
+            a Selection of edges
+        """
+        return self._Query('edge', 'Geometry.Edges', name=name, entityType=curveType, direction=direction, axis=axis,
+                           radius=radius, inBox=inBox, near=near, extreme=extreme, size=size, ofFaces=ofFaces,
+                           angleTolerance=angleTolerance)
+
+    def _Query(self, kind, where, name=None, entityType=None, normal=None, direction=None, axis=None, radius=None,
+               inBox=None, near=None, extreme=None, size=None, ofSolids=None, ofFaces=None, angleTolerance=1e-6):
+        """the ids of the entities of the kind that fulfil all conditions"""
+        t = self._table[kind]
+        n = len(self._entities[kind])
+        mask = np.ones(n, dtype=bool)
+        tol = 1e-9*self._diagonal
+        if name is not None:
+            names = [name] if isinstance(name, str) else list(name)
+            mask &= np.array([t['name'][i] is not None and any(fnmatch.fnmatchcase(t['name'][i], p) for p in names)
+                              for i in range(n)], dtype=bool)
+        if entityType is not None:
+            types = [entityType] if isinstance(entityType, str) else list(entityType)
+            known = _surfaceTypes if kind == 'face' else _curveTypes
+            for x in types:
+                if x not in known:
+                    raise ValueError(where + ": unknown type '" + str(x) + "'; known: " + ', '.join(known))
+            mask &= np.array([t['type'][i] in types for i in range(n)], dtype=bool)
+        cosTol = cMath.cos(angleTolerance)
+        if normal is not None:
+            d = self._Direction(normal, where, 'normal')
+            mask &= np.nan_to_num(t['normal'] @ d) >= cosTol
+        if direction is not None:
+            d = self._Direction(direction, where, 'direction')
+            lineDir = np.where(np.array(t['type'])[:, None] == 'line', t['axis'], np.nan) if n else t['axis']
+            mask &= np.abs(np.nan_to_num(lineDir @ d)) >= cosTol
+        if axis is not None:
+            d = self._Direction(axis, where, 'axis')
+            isAxial = np.array([ty != 'line' for ty in t['type']], dtype=bool)
+            mask &= isAxial & (np.abs(np.nan_to_num(t['axis'] @ d)) >= cosTol)
+        if radius is not None:
+            r = t['radius']
+            if np.ndim(radius) == 0:
+                mask &= np.abs(np.nan_to_num(r, nan=np.inf) - float(radius)) <= tol
+            else:
+                mask &= (np.nan_to_num(r, nan=-np.inf) >= radius[0] - tol) & (np.nan_to_num(r, nan=np.inf) <= radius[1] + tol)
+        if size is not None:
+            mask &= (t['size'] >= size[0]) & (t['size'] <= size[1])
+        if inBox is not None:
+            lo, hi = np.array(inBox[0], dtype=float), np.array(inBox[1], dtype=float)
+            boxTol = 1e-6*self._diagonal
+            mask &= np.all(t['box'][:, 0, :] >= lo - boxTol, axis=1) & np.all(t['box'][:, 1, :] <= hi + boxTol, axis=1)
+        if ofSolids is not None:
+            mask &= self._SubMask(kind, self._CheckSelection(ofSolids, 'solid', where, 'ofSolids'))
+        if ofFaces is not None:
+            sel = self._CheckSelection(ofFaces, 'face', where, 'ofFaces')
+            faces = set(sel.Ids())
+            mask &= np.array([any(f in faces for f in self._edgeFaces[j]) for j in range(n)], dtype=bool)
+        ids = np.nonzero(mask)[0]
+        if extreme is not None and len(ids):
+            words = str(extreme).split()
+            if len(words) != 2 or words[0] not in ('max', 'min') or words[1] not in ('x', 'y', 'z'):
+                raise ValueError(where + ": extreme must be 'max x', 'min z', ...; got '" + str(extreme) + "'")
+            c = t['center'][ids, 'xyz'.index(words[1])]
+            value = np.max(c) if words[0] == 'max' else np.min(c)
+            ids = ids[np.abs(c - value) <= 1e-9*self._diagonal]
+        if near is not None and len(ids):
+            p = np.array(near, dtype=float)
+            ids = ids[[int(np.argmin(np.linalg.norm(t['center'][ids] - p, axis=1)))]]
+        return Selection(self, kind, ids)
+
+    def _SubMask(self, kind, solids):
+        """the mask of the faces (or edges) that belong to the solids of the selection"""
+        faceIndex = {f: i for (i, f) in enumerate(self._entities['face'])}
+        faceIds = set()
+        for s in solids.Ids():
+            for f in self.backend.Entities(self._entities['solid'][s], 'face'):
+                if f in faceIndex:
+                    faceIds.add(faceIndex[f])
+        if kind == 'face':
+            return np.array([i in faceIds for i in range(len(self._entities['face']))], dtype=bool)
+        return np.array([any(f in faceIds for f in self._edgeFaces[j]) for j in range(len(self._entities['edge']))],
+                        dtype=bool)
+
+    def _CheckSelection(self, sel, kind, where, argument):
+        """sel if it is a Selection of the kind of this geometry"""
+        if not isinstance(sel, Selection) or sel.geometry is not self or sel.kind != kind:
+            raise TypeError(where + ': ' + argument + ' must be a Selection of ' + _kinds[kind][1] + ' of this geometry')
+        return sel
+
+    @staticmethod
+    def _Direction(d, where, argument):
+        """the normalized direction"""
+        d = np.array(d, dtype=float)
+        if d.shape != (3,) or cMath.norm(d) == 0.:
+            raise ValueError(where + ': ' + argument + ' must be a vector of 3 components, not zero; got ' + str(d))
+        return d/cMath.norm(d)
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #properties
+    def BoundingBox(self):
+        """[pMin, pMax] of the geometry in meters, as numpy arrays"""
+        return [self._box[0].copy(), self._box[1].copy()]
+
+    def MassProperties(self, density):
+        """the mass, the center of mass and the inertia of the solids for a constant density, exact from the B-rep
+
+        Args:
+            density: the density in kg/m^3
+
+        Returns:
+            a RigidBodyInertia (exudyn.rigidBodyUtilities) with the inertia tensor about the center of mass; give it
+            to mbs.CreateRigidBody(inertia=...); its mass divided by the density is the volume
+
+        Example:
+            inertia = geo.MassProperties(density=7850)
+            print(inertia.mass, inertia.COM())
+        """
+        from exudyn.rigidBodyUtilities import RigidBodyInertia
+        if len(self._entities['solid']) == 0:
+            raise ValueError('Geometry.MassProperties: the geometry has no solid (only faces or edges)')
+        volume, center, inertia = self.backend.MassProperties(self.shape)
+        rho = float(density)
+        return RigidBodyInertia(mass=rho*volume, inertiaTensor=rho*np.array(inertia), com=list(center),
+                                inertiaTensorAtCOM=True)
+
+    def Volume(self):
+        """the volume of the solids in m^3"""
+        return float(np.sum(self._table['solid']['size']))
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #graphics
+    def Tessellate(self, deflection=None, angle=0.15, faces=None):
+        """the triangles of the surface of the geometry, with the normals of the exact surface, without a mesh
+
+        Args:
+            deflection: the largest distance of the triangles from the surface in meters; default 1e-3 of the
+                diagonal of the bounding box; netgen before 6.2.2608 ignores deflection and angle
+            angle: the largest angle in radians between the normals of neighboring points; smaller for thin tubes
+            faces: a Selection of faces: only these; default all
+
+        Returns:
+            dict with 'points' (n, 3), 'normals' (n, 3, outward), 'triangles' (m, 3, counter-clockwise from outside),
+            'faceIds' (m, the face id of each triangle), 'segments' (k, 2, 3, the polylines of the edges) and
+            'edgeIds' (k)
+        """
+        if deflection is None:
+            deflection = 1e-3*self._diagonal
+        if not deflection > 0 or not angle > 0:
+            raise ValueError('Geometry.Tessellate: deflection and angle must be > 0')
+        key = (float(deflection), float(angle))
+        if getattr(self, '_tessellation', (None,))[0] != key:
+            (points, normals, triangles, faceOfTriangle, segments, edgeOfSegment) = self.backend.Tessellate(
+                self.shape, self._entities['face'], self._entities['edge'], deflection, angle)
+            self._tessellation = (key, {'points': points, 'normals': normals, 'triangles': triangles,
+                                        'faceIds': faceOfTriangle, 'segments': segments, 'edgeIds': edgeOfSegment})
+        t = dict(self._tessellation[1])
+        if faces is not None:
+            sel = self._CheckSelection(faces, 'face', 'Geometry.Tessellate', 'faces')
+            keep = np.isin(t['faceIds'], sel.Ids())
+            t['triangles'], t['faceIds'] = t['triangles'][keep], t['faceIds'][keep]
+            faceSet = set(sel.Ids())
+            keepEdge = np.array([any(f in faceSet for f in self._edgeFaces[j]) if j >= 0 else False
+                                 for j in t['edgeIds']], dtype=bool).reshape(len(t['edgeIds']))
+            t['segments'], t['edgeIds'] = t['segments'][keepEdge], t['edgeIds'][keepEdge]
+        return t
+
+    def GraphicsData(self, color=[0.7, 0.7, 0.7, 1.], faceColors=None, useColors=True, faces=None, addEdges=True,
+                     edgeColor=[0.1, 0.1, 0.1, 1.], deflection=None, angle=0.15):
+        """the GraphicsData of the surface for the renderer (a graphicsDataList of a body or the ground), from the
+        tessellation with the normals of the exact surface, so that curved faces are drawn smooth; the edges of the
+        B-rep as lines
+
+        Args:
+            color: the color [r, g, b, a] of the faces without another color
+            faceColors: a dict {name: color} of the faces with these names (wildcards * and ?), before the colors of
+                the geometry
+            useColors: if True, the colors of the faces in the geometry (from STEP or Selection.Color)
+            faces: a Selection of faces: only these; default all
+            addEdges: if True, the edges of the B-rep as lines (the feature edges, not the edges of the triangles)
+            edgeColor: the color of the edges
+            deflection, angle: of the tessellation, see Tessellate
+
+        Returns:
+            GraphicsData (a dict of type 'TriangleList') in meters, in the coordinates of the geometry
+
+        Example:
+            gData = geo.GraphicsData(faceColors={'bore*': [1, 0, 0, 1]})
+            mbs.CreateGround(graphicsDataList=[gData])
+        """
+        t = self.Tessellate(deflection=deflection, angle=angle, faces=faces)
+        nFaces = len(self._entities['face'])
+        faceColor = np.tile(np.array(color, dtype=float), (nFaces + 1, 1)) #the last row: faces not in the table
+        names = self._table['face']['name']
+        for i in range(nFaces):
+            if useColors and self._table['face']['color'][i] is not None:
+                c = list(self._table['face']['color'][i])
+                faceColor[i] = c + [1.] if len(c) == 3 else c[:4]
+            if faceColors and names[i] is not None:
+                for (pattern, c) in faceColors.items():
+                    if fnmatch.fnmatchcase(names[i], pattern):
+                        faceColor[i] = c
+        trigs = t['triangles']
+        used = np.unique(trigs)
+        newIndex = -np.ones(len(t['points']), dtype=int)
+        newIndex[used] = np.arange(len(used))
+        points = t['points'][used]
+        normals = t['normals'][used]
+        colors = np.zeros((len(points), 4))
+        colors[newIndex[trigs.flatten()]] = np.repeat(faceColor[t['faceIds']], 3, axis=0)
+        triangles = newIndex[trigs]
+        data = {'type': 'TriangleList', 'points': points.flatten(), 'normals': normals.flatten(),
+                'colors': colors.flatten(), 'triangles': triangles.flatten()}
+        if addEdges and len(t['segments']):
+            seg = t['segments'].reshape(-1, 3)
+            n0 = len(points)
+            data['points'] = np.concatenate([data['points'], seg.flatten()])
+            data['normals'] = np.concatenate([data['normals'], np.zeros(seg.size)])
+            data['colors'] = np.concatenate([data['colors'], np.tile(np.array(edgeColor, dtype=float), len(seg))])
+            data['edges'] = np.arange(n0, n0 + len(seg))
+            data['edgeColor'] = np.array(edgeColor, dtype=float)
+        return data
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #texts
+    def _EntityText(self, kind, i):
+        """a short text of one entity: its type, its main parameters and its size"""
+        t = self._table[kind]
+        words = [t['type'][i]] if t['type'][i] else []
+        if kind != 'solid':
+            if np.all(np.isfinite(t['normal'][i])):
+                words.append('n=' + _Fmt(np.round(t['normal'][i], 6)))
+            if np.all(np.isfinite(t['axis'][i])):
+                if t['type'][i] == 'line':
+                    words.append('direction ' + _Fmt(np.round(t['axis'][i], 6)))
+                else:
+                    words.append('axis ' + _Fmt(np.round(t['axis'][i], 6)) + ' through ' + _Fmt(t['axisPoint'][i]))
+            if np.isfinite(t['radius'][i]):
+                words.append('r=' + _Fmt(t['radius'][i]))
+            if np.isfinite(t['radius2'][i]):
+                words.append(('semi-angle ' if t['type'][i] == 'cone' else 'r2=') + _Fmt(t['radius2'][i]))
+        words.append(_Fmt(t['size'][i]) + ' ' + _sizeUnits[kind])
+        return ', '.join(words)
+
+    def Describe(self, maxLines=20):
+        """a short text of the geometry: the counts, the unit of the file, the bounding box, the volume and center,
+        the named entities with their type and size, and the counts of the unnamed faces by type
+
+        Args:
+            maxLines: the largest number of names listed per kind; the rest are counted
+
+        Returns:
+            the text (several lines)
+        """
+        counts = [str(len(self._entities[k])) + ' ' + (_kinds[k][0] if len(self._entities[k]) == 1 else _kinds[k][1])
+                  for k in _kinds]
+        unitText = {1.: 'm', 0.001: 'mm', 0.01: 'cm', 0.0254: 'inch'}.get(self.fileUnit, _Fmt(self.fileUnit) + ' m')
+        title = "Geometry '" + (self.name or self.source or 'unnamed') + "': " + ', '.join(counts)
+        if self.source:
+            title += '; unit of the file ' + unitText + ' -> m'
+        lines = [title + '; box ' + _Fmt(self._box[0]) + '-' + _Fmt(self._box[1]) + ' m']
+        if len(self._entities['solid']):
+            volume, center, _ = self.backend.MassProperties(self.shape)
+            lines.append('volume ' + _Fmt(volume) + ' m^3, center ' + _Fmt(center))
+        for kind in _kinds:
+            t = self._table[kind]
+            byName = {}
+            for i in range(len(self._entities[kind])):
+                if t['name'][i]:
+                    byName.setdefault(t['name'][i], []).append(i)
+            if byName:
+                items = []
+                for (name, ids) in list(byName.items())[:maxLines]:
+                    if len(ids) == 1:
+                        items.append("'" + name + "' (" + self._EntityText(kind, ids[0]) + ')')
+                    else:
+                        types = [t['type'][i] for i in ids]
+                        items.append("'" + name + "' (" + str(len(ids)) + ' ' + _kinds[kind][1] + ': ' + ', '.join(
+                            str(types.count(x)) + ' ' + x for x in dict.fromkeys(types)) + ')')
+                lines.append('named ' + _kinds[kind][1] + ' (' + str(sum(len(v) for v in byName.values())) + ', ' +
+                             str(len(byName)) + ' names): ' + ', '.join(items) +
+                             (', ...' if len(byName) > maxLines else ''))
+        t = self._table['face']
+        unnamed = [t['type'][i] for i in range(len(self._entities['face'])) if not t['name'][i]]
+        if unnamed:
+            byType = [str(unnamed.count(x)) + ' ' + x for x in _surfaceTypes if unnamed.count(x)]
+            lines.append('unnamed faces: ' + str(len(unnamed)) + ' (' + ', '.join(byType) + ')')
+        return '\n'.join(lines)
+
+    def Summary(self):
+        """a dict of the geometry, JSON-able and in a deterministic order: 'name', 'source', 'fileUnit', 'counts',
+        'boundingBox', 'volume', 'center' and per kind ('solids', 'faces', 'edges') a list of dicts with 'id',
+        'name', 'type', 'size', 'center' and, where defined, 'normal', 'axis', 'axisPoint', 'radius', 'radius2'"""
+        d = {'name': self.name, 'source': self.source, 'fileUnit': self.fileUnit,
+             'counts': {_kinds[k][1]: len(self._entities[k]) for k in _kinds},
+             'boundingBox': [self._box[0].tolist(), self._box[1].tolist()]}
+        if len(self._entities['solid']):
+            volume, center, _ = self.backend.MassProperties(self.shape)
+            d['volume'] = float(volume)
+            d['center'] = [float(x) for x in center]
+        for kind in _kinds:
+            t = self._table[kind]
+            rows = []
+            for i in range(len(self._entities[kind])):
+                r = {'id': i, 'name': t['name'][i], 'type': t['type'][i], 'size': float(t['size'][i]),
+                     'center': t['center'][i].tolist()}
+                for col in ['normal', 'axis', 'axisPoint']:
+                    if np.all(np.isfinite(t[col][i])):
+                        r[col] = t[col][i].tolist()
+                for col in ['radius', 'radius2']:
+                    if np.isfinite(t[col][i]):
+                        r[col] = float(t[col][i])
+                rows.append(r)
+            d[_kinds[kind][1]] = rows
+        return d
+
+    def __repr__(self):
+        return self.Describe()
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #saving
+    def SaveSTEP(self, fileName):
+        """write the geometry to a STEP file (AP214, in millimeters as CAD systems expect it), with the names and
+        colors of the solids, faces and edges and the mesh sizes; read it again with ImportSTEP
+
+        Args:
+            fileName: the file name incl. path, e.g. 'part.step'
+        """
+        from exudyn.basicUtilities import CreateDirectoryForFile
+        CreateDirectoryForFile(fileName)
+        self.backend.WriteSTEP(self.shape, fileName)
+
+    def ToDict(self):
+        """the geometry as a dict of texts, numbers and lists, to be stored inside other data (a FEMmodel, a model
+        saved to JSON or HDF5): the BREP text of the shape, and per entity its name, color and mesh size; FromDict
+        restores it, with the same ids
+
+        Returns:
+            dict with 'format', 'backend', 'name', 'source', 'fileUnit', 'brep' and 'attributes'
+        """
+        b = self.backend
+        attributes = {}
+        order = {}
+        for kind in _kinds:
+            #the order of the backend, which the BREP text keeps
+            backendList = b.Entities(self.shape, kind)
+            rows = []
+            for (k, e) in enumerate(backendList):
+                row = b.EntityRow(e, kind, attributesOnly=True)
+                if row.get('name') is not None or row.get('color') is not None or np.isfinite(row.get('maxh', np.inf)):
+                    rows.append([k, row.get('name'), row.get('color'),
+                                 float(row['maxh']) if np.isfinite(row.get('maxh', np.inf)) else None])
+            attributes[kind] = rows
+            order[kind] = len(backendList)
+        return {'format': 'exudyn.geometry', 'version': 1, 'backend': b.name, 'name': self.name, 'source': self.source,
+                'fileUnit': self.fileUnit, 'brep': b.ToBREP(self.shape), 'attributes': attributes, 'counts': order}
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #modeling: each function returns a new Geometry; the names of the faces and solids are kept by the backend
+    def _New(self, shape, where):
+        g = Geometry(shape, name=self.name)
+        if len(self._entities['solid']) and len(g._entities['solid']) == 0:
+            raise ValueError(where + ': the result has no solid')
+        if len(g._entities['solid']) and g.Volume() <= 0.:
+            raise ValueError(where + ': the result has a volume <= 0; the shapes do not form a valid solid')
+        return g
+
+    def _Other(self, other, where):
+        if not isinstance(other, Geometry) or other.backend is not self.backend:
+            raise TypeError(where + ': both must be Geometry objects of the same backend')
+        return other
+
+    def __add__(self, other):
+        return self._New(self.backend.Boolean(self.shape, self._Other(other, 'Geometry +').shape, 'fuse'), 'Geometry +')
+
+    def __sub__(self, other):
+        return self._New(self.backend.Boolean(self.shape, self._Other(other, 'Geometry -').shape, 'cut'), 'Geometry -')
+
+    def __mul__(self, other):
+        return self._New(self.backend.Boolean(self.shape, self._Other(other, 'Geometry *').shape, 'common'),
+                         'Geometry *')
+
+    def Move(self, vector):
+        """the geometry moved by vector (in meters); a new Geometry"""
+        return self._New(self.backend.Move(self.shape, _Vector(vector, 'Geometry.Move', 'vector')), 'Geometry.Move')
+
+    def Rotate(self, point, axis, angle):
+        """the geometry rotated about the axis through point by angle in radians (right-hand rule); a new Geometry"""
+        return self._New(self.backend.Rotate(self.shape, _Vector(point, 'Geometry.Rotate', 'point'),
+                                             _Direction(axis, 'Geometry.Rotate', 'axis'), float(angle)),
+                         'Geometry.Rotate')
+
+    def _CheckRounding(self, edges, size, where, what):
+        sel = self._CheckSelection(edges, 'edge', where, 'edges')
+        if len(sel) == 0:
+            raise ValueError(where + ': no edges selected')
+        if not size > 0:
+            raise ValueError(where + ': the ' + what + ' must be > 0')
+        #OCC crashes (ends the process) where fillets meet or overlap: a size of half the length of an edge of the
+        #faces at the selected edges, or a size that does not fit into such a face across the selected edge; the
+        #width of a face across an edge is bounded by half the length of each of its other edges that is not
+        #parallel to it, which is checked here
+        t = self._table['edge']
+        faceEdges = {}
+        for j in range(len(self._entities['edge'])):
+            for f in self._edgeFaces[j]:
+                faceEdges.setdefault(f, []).append(j)
+        for e in sel.Ids():
+            for f in self._edgeFaces[e]:
+                for j in faceEdges[f]:
+                    length = t['size'][j]
+                    if abs(size - 0.5*length) <= 1e-6*length:
+                        raise ValueError(where + ': the ' + what + ' ' + _Fmt(size) + ' is half the length of edge ' +
+                                         str(j) + ', at which the roundings meet in a point and OCC fails; use a '
+                                         'smaller ' + what)
+                    parallel = (t['type'][j] == 'line' and t['type'][e] == 'line' and
+                                abs(abs(t['axis'][j] @ t['axis'][e]) - 1.) < 1e-9)
+                    if j != e and not parallel and size >= 0.5*length:
+                        raise ValueError(where + ': the ' + what + ' ' + _Fmt(size) + ' does not fit into face ' +
+                                         str(f) + ' at edge ' + str(e) + ': it must be smaller than half the length '
+                                         'of its edge ' + str(j) + ' (' + _Fmt(0.5*length) + ')')
+        return sel
+
+    def _CheckRounded(self, result, where):
+        """result if its volume is plausible: a fillet or chamfer that OCC could not make gives an invalid solid
+        with a volume that differs by more than a half"""
+        if len(self._entities['solid']) and abs(result.Volume() - self.Volume()) > 0.5*self.Volume():
+            raise ValueError(where + ': OCC gave an invalid solid (its volume ' + _Fmt(result.Volume()) + ' instead of '
+                             'about ' + _Fmt(self.Volume()) + '); the size is too large for the faces at the edges')
+        return result
+
+    def Fillet(self, edges, radius):
+        """the geometry with the edges of the selection rounded with the radius; the new faces are named 'fillet'
+
+        Args:
+            edges: a Selection of edges of this geometry
+            radius: the radius; it must leave a part of every face at the selected edges
+
+        Returns:
+            a new Geometry
+        """
+        sel = self._CheckRounding(edges, radius, 'Geometry.Fillet', 'radius')
+        return self._CheckRounded(self._New(self.backend.Fillet(self.shape, sel.Shapes(), float(radius)),
+                                            'Geometry.Fillet'), 'Geometry.Fillet')
+
+    def Chamfer(self, edges, distance):
+        """the geometry with the edges of the selection chamfered by the distance; the new faces are named 'chamfer'
+
+        Args:
+            edges: a Selection of edges of this geometry
+            distance: the distance; it must leave a part of every face at the selected edges
+
+        Returns:
+            a new Geometry
+        """
+        sel = self._CheckRounding(edges, distance, 'Geometry.Chamfer', 'distance')
+        return self._CheckRounded(self._New(self.backend.Chamfer(self.shape, sel.Shapes(), float(distance)),
+                                            'Geometry.Chamfer'), 'Geometry.Chamfer')
+
+    def RigidBodyParameters(self, density, color=[0.7, 0.7, 0.7, 1.], faceColors=None, addEdges=True):
+        """the arguments of mbs.CreateRigidBody for a rigid body of this geometry with a constant density: the body
+        frame at the center of mass, parallel to the frame of the geometry, placed where the geometry is
+
+        Args:
+            density: the density in kg/m^3
+            color, faceColors, addEdges: of the graphics, see GraphicsData
+
+        Returns:
+            dict with 'referencePosition' (the center of mass), 'inertia' (a RigidBodyInertia about the center of
+            mass) and 'graphicsDataList' (the surface in the body frame), to be given as mbs.CreateRigidBody(**d,
+            ...) together with the other arguments
+
+        Example:
+            body = mbs.CreateRigidBody(**geo.RigidBodyParameters(density=7850), gravity=[0,0,-9.81])
+        """
+        from exudyn.rigidBodyUtilities import RigidBodyInertia
+        import exudyn.graphics as graphics
+        inertia = self.MassProperties(density)
+        com = np.array(inertia.COM())
+        bodyInertia = RigidBodyInertia(mass=inertia.mass, inertiaTensor=inertia.InertiaCOM(), com=[0., 0., 0.],
+                                       inertiaTensorAtCOM=True)
+        gData = graphics.Move(self.GraphicsData(color=color, faceColors=faceColors, addEdges=addEdges), -com, np.eye(3))
+        return {'referencePosition': com.tolist(), 'inertia': bodyInertia, 'graphicsDataList': [gData]}
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #access
+    def Shapes(self, kind, ids):
+        """the backend shapes of the entities of the kind ('solid', 'face', 'edge') with the ids"""
+        return [self._entities[kind][int(i)] for i in ids]
+
+    def EdgeFaces(self, edgeId):
+        """the ids of the faces that contain the edge"""
+        return list(self._edgeFaces[int(edgeId)])
+
+
+def _Vector(v, where, argument):
+    v = np.array(v, dtype=float)
+    if v.shape != (3,):
+        raise ValueError(where + ': ' + argument + ' must be a vector of 3 components; got ' + str(v))
+    return v
+
+def _Direction(d, where, argument):
+    return Geometry._Direction(d, where, argument)
+
+def _Positive(x, where, argument):
+    if not float(x) > 0:
+        raise ValueError(where + ': ' + argument + ' must be > 0; got ' + str(x))
+    return float(x)
+
+def _Named(shape, name):
+    """the shape with its solids named, if a name is given"""
+    g = Geometry(shape, name=name)
+    if name:
+        g.Solids().Name(name)
+    return g
+
+def Box(pMin, pMax, name=''):
+    """a box between the corners pMin and pMax (in meters), as a Geometry; name is the name of its solid
+
+    Example:
+        import exudyn.geometry as eg
+        plate = eg.Box([0, 0, 0], [0.1, 0.04, 0.01]) - eg.Cylinder([0.05, 0.02, 0], [0, 0, 1], 0.005, 0.01)
+    """
+    pMin, pMax = _Vector(pMin, 'Box', 'pMin'), _Vector(pMax, 'Box', 'pMax')
+    if np.any(pMax <= pMin):
+        raise ValueError('exudyn.geometry.Box: pMax must be larger than pMin in every coordinate')
+    b = _GetBackend()
+    return _Named(b.MakeBox(pMin, pMax), name)
+
+def Cylinder(point, axis, radius, height, name=''):
+    """a cylinder with the center of its base at point, its axis along axis, as a Geometry"""
+    b = _GetBackend()
+    return _Named(b.MakeCylinder(_Vector(point, 'Cylinder', 'point'), _Direction(axis, 'Cylinder', 'axis'),
+                                 _Positive(radius, 'Cylinder', 'radius'), _Positive(height, 'Cylinder', 'height')), name)
+
+def Sphere(center, radius, name=''):
+    """a sphere, as a Geometry"""
+    b = _GetBackend()
+    return _Named(b.MakeSphere(_Vector(center, 'Sphere', 'center'), _Positive(radius, 'Sphere', 'radius')), name)
+
+def Cone(point, axis, radius1, radius2, height, name=''):
+    """a truncated cone with the center of its base (radius1) at point and the top (radius2) at point + height*axis,
+    as a Geometry; one of the radii may be 0"""
+    r1, r2 = float(radius1), float(radius2)
+    if r1 < 0 or r2 < 0 or r1 + r2 == 0. or r1 == r2:
+        raise ValueError('exudyn.geometry.Cone: the radii must be >= 0, not both 0 and not equal (use Cylinder)')
+    b = _GetBackend()
+    return _Named(b.MakeCone(_Vector(point, 'Cone', 'point'), _Direction(axis, 'Cone', 'axis'), r1, r2,
+                             _Positive(height, 'Cone', 'height')), name)
+
+def Torus(center, axis, majorRadius, minorRadius, name=''):
+    """a torus about the axis through center, as a Geometry; minorRadius < majorRadius"""
+    R, r = _Positive(majorRadius, 'Torus', 'majorRadius'), _Positive(minorRadius, 'Torus', 'minorRadius')
+    if r >= R:
+        raise ValueError('exudyn.geometry.Torus: minorRadius must be smaller than majorRadius')
+    b = _GetBackend()
+    return _Named(b.MakeTorus(_Vector(center, 'Torus', 'center'), _Direction(axis, 'Torus', 'axis'), R, r), name)
+
+def _PolygonFace(points, holes, origin, normal, xAxis, edgeNames, where):
+    """the planar face of a polygon, with the orientation of the polygon and of the holes corrected"""
+    def Oriented(pts, what):
+        pts = np.array(pts, dtype=float)
+        if pts.ndim != 2 or pts.shape[1] != 2 or len(pts) < 3:
+            raise ValueError(where + ': ' + what + ' must be a list of at least 3 points [x, y]')
+        if cMath.norm(pts[0] - pts[-1]) == 0.:
+            pts = pts[:-1] #closed by the function
+        area = 0.5*np.sum(pts[:, 0]*np.roll(pts[:, 1], -1) - np.roll(pts[:, 0], -1)*pts[:, 1])
+        if area == 0.:
+            raise ValueError(where + ': the polygon ' + what + ' has no area')
+        return (pts, area > 0)
+    pts, ccw = Oriented(points, 'points')
+    names = None
+    if edgeNames is not None:
+        if len(edgeNames) != len(pts):
+            raise ValueError(where + ': edgeNames needs one name (or None) per edge of the polygon: ' + str(len(pts)))
+        names = list(edgeNames)
+    if not ccw: #counter-clockwise, as OCC needs it for a face with a positive area
+        pts = pts[::-1]
+        if names is not None:
+            names = names[::-1][1:] + names[::-1][:1] #the edge i runs from point i to i+1
+    holeList = []
+    for h in holes:
+        hp, hccw = Oriented(h, 'a hole')
+        holeList.append(hp if hccw else hp[::-1])
+    normal = _Direction(normal, where, 'normal')
+    xAxis = _Vector(xAxis, where, 'xAxis')
+    xAxis = xAxis - (xAxis @ normal)*normal
+    if cMath.norm(xAxis) == 0.:
+        raise ValueError(where + ': xAxis must not be parallel to normal')
+    b = _GetBackend()
+    return b, b.MakePolygonFace(_Vector(origin, where, 'origin'), normal, xAxis/cMath.norm(xAxis), pts, holeList,
+                                names)
+
+def ExtrudePolygon(points, height, holes=[], origin=[0, 0, 0], normal=[0, 0, 1], xAxis=[1, 0, 0], edgeNames=None,
+                   name=''):
+    """a prism: a polygon in a plane, extruded along the normal of the plane, as a Geometry
+
+    Args:
+        points: the points [x, y] of the polygon in the plane, in either sense of rotation; closed by the function
+        height: the length of the extrusion along normal (> 0)
+        holes: a list of polygons of holes inside, in either sense of rotation
+        origin: the origin of the plane in 3D
+        normal: the normal of the plane, the direction of the extrusion
+        xAxis: the direction of x of the plane (made orthogonal to normal); y = normal x xAxis
+        edgeNames: a name (or None) per edge of the polygon (edge i from point i to point i+1): the names of the
+            side faces of the prism
+        name: the name of the solid
+
+    Returns:
+        a Geometry
+
+    Example:
+        lProfile = eg.ExtrudePolygon([[0,0], [0.1,0], [0.1,0.01], [0.01,0.01], [0.01,0.05], [0,0.05]], height=0.3,
+                                     edgeNames=['bottom', None, None, None, None, 'back'])
+    """
+    b, face = _PolygonFace(points, holes, origin, normal, xAxis, edgeNames, 'ExtrudePolygon')
+    n = _Direction(normal, 'ExtrudePolygon', 'normal')
+    return _Named(b.Extrude(face, _Positive(height, 'ExtrudePolygon', 'height')*n), name)
+
+def RevolvePolygon(points, angle=2*np.pi, holes=[], origin=[0, 0, 0], normal=[0, 0, 1], xAxis=[1, 0, 0],
+                   axisPoint=[0, 0, 0], axis=[0, 1, 0], edgeNames=None, name=''):
+    """a solid of revolution: a polygon in a plane, revolved about an axis in this plane, as a Geometry
+
+    Args:
+        points: the points [x, y] of the polygon in the plane, in either sense of rotation; on one side of the axis
+        angle: the angle of the revolution in radians, up to 2*pi
+        holes, origin, normal, xAxis, edgeNames, name: as in ExtrudePolygon
+        axisPoint: a point of the axis in 3D
+        axis: the direction of the axis in 3D
+
+    Returns:
+        a Geometry
+
+    Example:
+        #a ring of rectangular cross section about the global y-axis, drawn in the x-y plane
+        ring = eg.RevolvePolygon([[0.04,0], [0.05,0], [0.05,0.01], [0.04,0.01]])
+    """
+    if not 0. < angle <= 2*np.pi + 1e-12:
+        raise ValueError('RevolvePolygon: angle must be in (0, 2*pi]')
+    b, face = _PolygonFace(points, holes, origin, normal, xAxis, edgeNames, 'RevolvePolygon')
+    return _Named(b.Revolve(face, _Vector(axisPoint, 'RevolvePolygon', 'axisPoint'),
+                            _Direction(axis, 'RevolvePolygon', 'axis'), min(float(angle), 2*np.pi)), name)
+
+def FromDict(d):
+    """the Geometry of a dict written by Geometry.ToDict, with the same names, colors, mesh sizes and ids
+
+    Args:
+        d: the dict of ToDict
+
+    Returns:
+        a Geometry
+    """
+    if not isinstance(d, dict) or d.get('format') != 'exudyn.geometry':
+        raise ValueError("exudyn.geometry.FromDict: not a dict of Geometry.ToDict (its 'format' must be "
+                         "'exudyn.geometry')")
+    b = _GetBackend(d.get('backend', 'netgen'))
+    shape = b.FromBREP(d['brep'])
+    for kind in _kinds:
+        entities = b.Entities(shape, kind)
+        if len(entities) != d['counts'][kind]:
+            raise ValueError('exudyn.geometry.FromDict: the BREP text has ' + str(len(entities)) + ' ' + _kinds[kind][1]
+                             + ' instead of ' + str(d['counts'][kind]))
+        for (k, name, color, maxh) in d['attributes'][kind]:
+            if name is not None:
+                b.SetAttribute(entities[k], 'name', name)
+            if color is not None:
+                b.SetAttribute(entities[k], 'color', color)
+            if maxh is not None:
+                b.SetAttribute(entities[k], 'maxh', maxh)
+    return Geometry(shape, name=d.get('name', ''), source=d.get('source', ''), fileUnit=d.get('fileUnit', 1.))
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+class Selection:
+    """a list of entities of one kind (solids, faces or edges) of a Geometry, the result of a query; it names and
+    colors them, checks their count and gives their axes, centers and sizes; set operations | & - combine
+    selections of the same geometry and kind
+
+    Example:
+        bores = geo.Faces(surfaceType='cylinder', radius=0.006).Expect(2)
+        bores.Sorted('x')[0].Name('boreLeft')
+        point, direction = geo.Faces(name='boreLeft').Axis()
+    """
+
+    def __init__(self, geometry, kind, ids):
+        self.geometry = geometry
+        self.kind = kind
+        self._ids = [int(i) for i in ids]
+
+    def Ids(self):
+        """the ids of the entities, in the order of the selection"""
+        return list(self._ids)
+
+    def __len__(self):
+        return len(self._ids)
+
+    def __iter__(self):
+        for i in self._ids:
+            yield Selection(self.geometry, self.kind, [i])
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return Selection(self.geometry, self.kind, self._ids[index])
+        return Selection(self.geometry, self.kind, [self._ids[index]])
+
+    def _Other(self, other, operation):
+        if not isinstance(other, Selection) or other.geometry is not self.geometry or other.kind != self.kind:
+            raise TypeError('Selection ' + operation + ': both must be selections of ' + _kinds[self.kind][1] +
+                            ' of the same geometry')
+        return other
+
+    def __or__(self, other):
+        o = self._Other(other, '|')
+        return Selection(self.geometry, self.kind, sorted(set(self._ids) | set(o._ids)))
+
+    def __and__(self, other):
+        o = self._Other(other, '&')
+        return Selection(self.geometry, self.kind, sorted(set(self._ids) & set(o._ids)))
+
+    def __sub__(self, other):
+        o = self._Other(other, '-')
+        return Selection(self.geometry, self.kind, [i for i in self._ids if i not in set(o._ids)])
+
+    def _Column(self, column):
+        return self.geometry._table[self.kind][column]
+
+    def Describe(self):
+        """a text with one line per entity: id, name and the text of its type, parameters and size"""
+        g = self.geometry
+        names = self._Column('name')
+        return '\n'.join(_kinds[self.kind][0] + ' ' + str(i) + (" '" + names[i] + "'" if names[i] else '') + ': ' +
+                         g._EntityText(self.kind, i) for i in self._ids)
+
+    def __repr__(self):
+        return ('Selection of ' + str(len(self._ids)) + ' ' + _kinds[self.kind][1] +
+                (':\n' + self.Describe() if self._ids else ''))
+
+    def Expect(self, count):
+        """the selection itself if it has count entities, otherwise a ValueError that lists the entities found; use
+        it after every query in a script, so that a changed geometry stops the script at the query
+
+        Args:
+            count: the expected number, or a range [min, max]
+
+        Returns:
+            the selection
+        """
+        n = len(self._ids)
+        ok = (n == count) if np.ndim(count) == 0 else (count[0] <= n <= count[1])
+        if not ok:
+            raise ValueError('Selection.Expect: expected ' + str(count) + ' ' + _kinds[self.kind][1] + ', found ' +
+                             str(n) + (':\n' + self.Describe() if n else '; the geometry has ' +
+                                       str(len(self.geometry._entities[self.kind])) + ' ' + _kinds[self.kind][1]))
+        return self
+
+    def Sorted(self, key='x'):
+        """the selection sorted by 'x', 'y', 'z' of the centers, 'size' or 'name'; '-x' etc. for descending"""
+        descending = key.startswith('-')
+        k = key[1:] if descending else key
+        if k in ('x', 'y', 'z'):
+            values = [self._Column('center')[i, 'xyz'.index(k)] for i in self._ids]
+        elif k == 'size':
+            values = [self._Column('size')[i] for i in self._ids]
+        elif k == 'name':
+            values = [self._Column('name')[i] or '' for i in self._ids]
+        else:
+            raise ValueError("Selection.Sorted: key must be 'x', 'y', 'z', 'size' or 'name' (with '-' for "
+                             "descending); got '" + str(key) + "'")
+        order = sorted(range(len(self._ids)), key=lambda j: values[j], reverse=descending)
+        return Selection(self.geometry, self.kind, [self._ids[j] for j in order])
+
+    def Name(self, name):
+        """give all entities of the selection the name (the same name for all, like a boundary name); it is kept by
+        SaveSTEP and becomes the name of a node and a surface set of a mesh; returns the selection"""
+        if not isinstance(name, str) or not name:
+            raise ValueError('Selection.Name: the name must be a non-empty string')
+        self._Set('name', name)
+        return self
+
+    def Color(self, color):
+        """give all entities of the selection a color [r, g, b] or [r, g, b, a] (0..1); returns the selection"""
+        color = [float(c) for c in color]
+        if len(color) not in (3, 4):
+            raise ValueError('Selection.Color: the color must have 3 or 4 components (RGB or RGBA, 0..1)')
+        self._Set('color', color if len(color) == 4 else color + [1.])
+        return self
+
+    def MeshSize(self, maxh):
+        """the largest size of the mesh elements on the entities (for the mesh generator); returns the selection"""
+        if not maxh > 0:
+            raise ValueError('Selection.MeshSize: maxh must be > 0')
+        self._Set('maxh', float(maxh))
+        return self
+
+    def _Set(self, attribute, value):
+        g = self.geometry
+        for i in self._ids:
+            g.backend.SetAttribute(g._entities[self.kind][i], attribute, value)
+            if attribute == 'maxh':
+                g._table[self.kind]['maxh'][i] = value
+            else:
+                g._table[self.kind][attribute][i] = value
+
+    def Names(self):
+        """the names of the entities (None for unnamed ones)"""
+        return [self._Column('name')[i] for i in self._ids]
+
+    def Types(self):
+        """the surface or curve types of the entities"""
+        return [self._Column('type')[i] for i in self._ids]
+
+    def Sizes(self):
+        """the volumes, areas or lengths of the entities, as a numpy array"""
+        return self._Column('size')[self._ids].copy()
+
+    def Size(self):
+        """the total volume, area or length of the entities"""
+        return float(np.sum(self.Sizes()))
+
+    def Center(self):
+        """the center of the entities, their centers weighted by their sizes (for one face: its area center)"""
+        if not self._ids:
+            raise ValueError('Selection.Center: the selection is empty')
+        w = self.Sizes()
+        c = self._Column('center')[self._ids]
+        if np.sum(np.abs(w)) == 0.:
+            return np.mean(c, axis=0)
+        return (w @ c)/np.sum(w)
+
+    def _Single(self, column, what):
+        values = self._Column(column)[self._ids]
+        if not self._ids:
+            raise ValueError('Selection.' + what + ': the selection is empty')
+        valid = np.all(np.isfinite(values.reshape(len(self._ids), -1)), axis=1)
+        if not np.all(valid):
+            raise ValueError('Selection.' + what + ': not defined for ' + ', '.join(
+                _kinds[self.kind][0] + ' ' + str(self._ids[j]) + ' (' + str(self._Column('type')[self._ids[j]]) + ')'
+                for j in range(len(self._ids)) if not valid[j]))
+        return values
+
+    def Normal(self):
+        """the outward normal of the planar faces; all faces of the selection must be planes with the same normal"""
+        n = self._Single('normal', 'Normal')
+        if np.max(np.abs(n - n[0])) > 1e-9:
+            raise ValueError('Selection.Normal: the planes have different normals:\n' + self.Describe())
+        return n[0].copy()
+
+    def Radius(self):
+        """the radius of the cylinders, spheres, circles (the reference radius of cones); all equal"""
+        r = self._Single('radius', 'Radius')
+        if np.max(np.abs(r - r[0])) > 1e-9*self.geometry._diagonal:
+            raise ValueError('Selection.Radius: the radii differ:\n' + self.Describe())
+        return float(r[0])
+
+    def Axis(self):
+        """(point, direction) of the common axis of the cylinders, cones, spheres, tori or circles of the selection,
+        or the direction of lines; the point is the one on the axis closest to the center of the selection
+
+        Returns:
+            (point, direction) as numpy arrays; direction normalized
+        """
+        d = self._Single('axis', 'Axis')
+        p = self._Column('axisPoint')[self._ids]
+        d0 = d[0]
+        tol = 1e-9*self.geometry._diagonal
+        for (pj, dj) in zip(p, d):
+            off = (pj - p[0]) - ((pj - p[0]) @ d0)*d0 if np.all(np.isfinite(pj)) else np.zeros(3)
+            if abs(abs(dj @ d0) - 1.) > 1e-9 or cMath.norm(off) > tol:
+                raise ValueError('Selection.Axis: the entities have different axes:\n' + self.Describe())
+        if not np.all(np.isfinite(p[0])):
+            return (self.Center(), d0.copy())
+        c = self.Center()
+        return (p[0] + ((c - p[0]) @ d0)*d0, d0.copy())
+
+    def Shapes(self):
+        """the backend shapes of the entities (netgen.occ faces, ...), for functions of the backend"""
+        return self.geometry.Shapes(self.kind, self._ids)
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#import
+def _Import(fileName, fileType, unit, name, where):
+    backend = _GetBackend('netgen')
+    shape, fileUnit = backend.ReadFile(fileName, fileType)
+    if fileUnit is None:
+        if unit is None or not unit > 0:
+            raise ValueError(where + ': a BREP file has no unit; give unit, the length of its unit in meters')
+        fileUnit = float(unit)
+    elif unit is not None:
+        raise ValueError(where + ': the unit of a ' + fileType.upper() + ' file is read from the file; do not give unit')
+    return Geometry(backend.Scale(shape, fileUnit), name=name or os.path.basename(fileName), source=str(fileName),
+                    fileUnit=fileUnit)
+
+def ImportSTEP(fileName, name=''):
+    """read a STEP file (AP203, AP214, AP242; extension .step or .stp in any case) into a Geometry in meters, with
+    the names and colors of its solids and faces; the unit of the file is read and converted
+
+    Args:
+        fileName: the file name incl. path
+        name: the name of the geometry in its texts; default: the file name
+
+    Returns:
+        a Geometry
+
+    Example:
+        import exudyn.geometry as eg
+        geo = eg.ImportSTEP('bracket.step')
+        print(geo.Describe())
+    """
+    return _Import(fileName, 'step', None, name, 'exudyn.geometry.ImportSTEP')
+
+def ImportIGES(fileName, name=''):
+    """read an IGES file (extension .iges or .igs) into a Geometry in meters; IGES has no names of faces, and STEP
+    is preferred where the CAD system writes it
+
+    Args:
+        fileName: the file name incl. path
+        name: the name of the geometry in its texts; default: the file name
+
+    Returns:
+        a Geometry
+    """
+    return _Import(fileName, 'iges', None, name, 'exudyn.geometry.ImportIGES')
+
+def ImportBREP(fileName, unit, name=''):
+    """read a BREP file of OpenCASCADE into a Geometry in meters; BREP has neither names nor a unit
+
+    Args:
+        fileName: the file name incl. path (extension .brep)
+        unit: the length of the unit of the file in meters: 1 for meters, 0.001 for millimeters
+        name: the name of the geometry in its texts; default: the file name
+
+    Returns:
+        a Geometry
+    """
+    return _Import(fileName, 'brep', unit, name, 'exudyn.geometry.ImportBREP')

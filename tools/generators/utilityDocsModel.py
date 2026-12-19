@@ -111,6 +111,7 @@ filesParsed=[
              'surfaces.py',
              'demos.py',
              'FEM/', #a package: one page per module (PackagePages), the methods of the mixins on the page of their module
+             'geometry/', #a package: one page per module
              'graphics.py',
              'graphicsDataUtilities.py',
              'misc/GUI.py', 
@@ -152,7 +153,7 @@ filesParsed=[
              ]
 
 #the module of a package in filesParsed whose classes go on the page of the package itself
-packageCoreModules = {'FEM/': 'FEMcore'}
+packageCoreModules = {'FEM/': 'FEMcore', 'geometry/': 'geometryCore'}
 
 docuTags = ['classFunction','class','function','input','output','author','date','notes','example','status','belongsTo']
 headerTags = ['Details','Author','AI-use','Date','Copyright','References','Notes','Example']

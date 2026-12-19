@@ -12923,3 +12923,53 @@ tessellation itself and are the same triangles to round-off.
 - Decided (maintainer): a package exudyn.geometry with geometryCore.py and one file per backend (G12); optional
   dependencies for special features are fine (G13); saving by STEP and `ToDict` (BREP text with the attributes); no
   glTF export; the viewer as `exudyn.geometry.GeometryViewer`; the steps RG30.2-RG30.6.
+
+<a id="rg30-2"></a>
+### RG30.2 — The core of exudyn.geometry with the netgen.occ backend (2026-12-19, #4279)
+
+- The package python/exudyn/geometry: geometryCore.py (numpy only; `GeometryBackend`, `Geometry`, `Selection`, the
+  generation and import functions), netgenBackend.py (all netgen.occ calls), geometryViewer.py; `__init__` collects
+  them by star imports like exudyn.FEM, the utility docs show one page per module.
+- The entity table: per solid, face and edge the name, type, color, mesh size, size, center, box, and for planes,
+  cylinders, cones, spheres, tori, lines and circles the normal, axis, axis point and radii. The ids are ordered by the
+  rounded center and the size, so that a query gives the same ids on another backend (CADgeometry.md 5.4).
+- Parameters by evaluation (`face.surf` is the located surface, checked on 265 planes of an assembly), the type from
+  the DumpJson text with the basis of trimmed surfaces (`basisSurf`, `basisCurve`); the plane normal flipped by the
+  face orientation. Checked against analytic values for cone, torus, sphere, hole, ring, moved and rotated parts.
+- netgen.occ reads only lower-case extensions: a file `.STEP` is copied to a temporary `.step`. STEP is in mm, the
+  module in m (`unit` of the import, `SaveSTEP` scales back).
+- Import times with the table: NIST parts 0.2-0.6 s, OneStrokeEngine 4.6 s, Jez_gearbox (276 solids, 9720 faces)
+  45 s, ACE Excavator (114 solids, 18076 faces) 135 s; the table (a DumpJson text per face) is the cost - RG30.6.
+- geometryTest.py in the new folder TestModels/geometry (the design's place for it, CADgeometry.md 5.9), skipped
+  without netgen like the NGsolve tests; venvExuP313 has no netgen, so the suite there skips it, venvP314 runs it.
+
+<a id="rg30-3"></a>
+### RG30.3 — The graphics of a geometry (2026-12-19, #4280)
+
+- `Tessellate` wraps the private `_visualizationData` of netgen.occ (the only access to the OCC triangulation, with
+  the normals of the exact surface per point); triangles oriented by these normals, independent of the face flags.
+- `GraphicsData` writes the TriangleList dict directly with the edges as lines, since `graphics.FromPointsAndTrigs`
+  has no edges; colors by name, per face, or one color. `RenderImage` draws by `interactive.ShowImage` without a window
+  (raytraced images of the generated parts and of a CATIA part checked).
+
+<a id="rg30-4"></a>
+### RG30.4 — GeometryViewer (2026-12-19, #4281)
+
+- `GeometryScene` builds a SystemContainer of its own with one ground object per part (solids, faces or geometries),
+  names as text labels, an explosion from the center; `Update` changes the graphics of single parts in place.
+- `GeometryViewer` starts the renderer with a tkinter dialog (show, hide, transparent, color per part, names,
+  explosion slider; a click on a name prints its query); with `EXUDYN_SUPPRESS_UI_WINDOW_OPEN` it returns the scene
+  only. The dialog is not run by the suite and not by the session (no windows): to be checked by hand.
+
+<a id="rg30-5"></a>
+### RG30.5 — The checked generation functions and the rigid body (2026-12-19, #4282)
+
+- `Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon` and `RevolvePolygon` (with holes, named edges, an
+  arbitrary plane), the operators `+ - *`, `Move`, `Rotate`: radians everywhere, netgen's degrees inside the backend.
+- The crash cases of netgenOCC.md section 19: a fillet or chamfer that overlaps across a face is refused before OCC is
+  called (the size against the edges of the adjacent faces), a result whose volume changes by more than half is
+  refused; equal cone radii and empty results raise a ValueError.
+- `RigidBodyParameters` gives the reference position at the center of mass, the inertia and the graphics moved to the
+  center of mass, for `CreateRigidBody`; `Selection.Axis` gives the point and direction of a named cylinder for a
+  joint. The test model swings a pendulum on the axis of a named bore: period 0.82795 s against 1.18034 times the
+  small-oscillation period at 90 degrees amplitude.

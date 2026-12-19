@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 500 | 1.14.505 |
+| 1.14 | Parker | 504 | 1.14.509 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.509** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: checked generation functions and the rigid body of a geometry (#4282)
+  - description: Maintainer 2026-12-19 (RG30.5): the generation through the module (Box, Cylinder, Sphere, Cone, Torus, ExtrudePolygon, RevolvePolygon, booleans as operators, Move, Rotate, Fillet, Chamfer) with angles in radians and the crash cases of netgen.occ caught; the arguments of CreateRigidBody from a geometry; joint axes from named cylinders.
+  - **notes:** exudyn.geometry generates parts (Box, Cylinder, Sphere, Cone, Torus, ExtrudePolygon, RevolvePolygon, booleans, Move, Rotate, Fillet, Chamfer) with angles in radians and refuses fillets that would crash OCC; RigidBodyParameters gives the reference position, inertia and graphics for CreateRigidBody, Selection.Axis the axis of a named bore for a joint
+  - date resolved: **2026-12-19 01:34**, date raised: 2026-12-19
+- **1.14.508** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: GeometryViewer, checking a geometry in a separate SystemContainer (#4281)
+  - description: Maintainer 2026-12-19 (RG30.4): GeometryViewer in geometryViewer.py in the style of AnimateModes: the parts (solids, faces or geometries) as ground objects of their own SystemContainer, selectable; a list with show, transparent, color, names as labels; an explosion view.
+  - **notes:** exudyn.geometry.GeometryViewer shows the parts or faces of geometries in a separate SystemContainer with a dialog to show, hide, color and explode them and to show their names; example geometryViewerDemo.py
+  - date resolved: **2026-12-19 01:34**, date raised: 2026-12-19
+- **1.14.507** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: GraphicsData of a geometry from the tessellation with the normals of the exact surface (#4280)
+  - description: Maintainer 2026-12-19 (RG30.3): geo.GraphicsData() from the OCC tessellation with the normals of the exact surface and the face of each triangle, the feature edges as lines, colors by name; a raytraced image without a window.
+  - **notes:** exudyn.geometry: Geometry.GraphicsData from the OCC tessellation with the normals of the exact surface, feature edges and colors by name or per face; RenderImage writes an image of a geometry without a window
+  - date resolved: **2026-12-19 01:34**, date raised: 2026-12-19
+- **1.14.506** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: Geometry with the entity table, selections, STEP import and export on netgen.occ (#4279)
+  - description: Maintainer 2026-12-19 (RG30.2): the package exudyn.geometry with geometryCore.py (the backend contract, numpy only) and netgenBackend.py: Geometry with the table of solids, faces and edges (surface and curve types, normals, axes, radii), Selection with the queries and Expect, Describe and Summary; ImportSTEP, ImportIGES, ImportBREP with units, SaveSTEP, ToDict and FromDict; MassProperties; a test model with generated parts.
+  - **notes:** New package exudyn.geometry for CAD geometry on netgen.occ: Geometry with a table of solids, faces and edges (types, normals, axes, radii, names), Selection with queries such as Faces(surfaceType='cylinder', radius=...), ImportSTEP/ImportIGES/ImportBREP with units, SaveSTEP, ToDict/FromDict, MassProperties; manual chapter 'CAD geometry'
+  - date resolved: **2026-12-19 01:34**, date raised: 2026-12-19
 - **1.14.505** `CHECK` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: the netgen.occ API evaluated by systematic models and documented (#4278)
   - description: Maintainer 2026-12-18: before exudyn.geometry (docs/dev/design/CADgeometry.md) is built, the API of netgen.occ is evaluated systematically - from simple to complex geometries with many OCC features (primitives, sketches and wires, extrusion, revolution, sweep, loft, booleans, fillets and chamfers, transformations, selections and names, STEP and BREP, mass properties, meshing) - in tmp/netgenOCC; every geometry exported at least as STL and shown in one Exudyn scene with a text per geometry; a documentation of the single features, more complete than the netgen.occ documentation. Also decided: the structure of the module (import and generation of geometry: one file or a package).
   - **notes:** The netgen.occ API evaluated by 14 scripts with 226 checks, from primitives to complex parts; docs/dev/design/netgenOCC.md is the reference by feature, with checked code blocks; the design of exudyn.geometry decided in CADgeometry.md: a package with a numpy core and one file per backend, saving by STEP and as a dict, a geometry viewer, a STEP test set of NIST and OCCT files.

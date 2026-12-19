@@ -1,0 +1,97 @@
+(sec-geometry)=
+# CAD geometry
+
+`exudyn.geometry` holds solid geometry from CAD: parts read from STEP files or built in a script, with their solids,
+faces and edges as an exact boundary representation (B-rep). A part is selected and named by queries - the
+cylinders of a radius, the planes facing down, the faces in a box - and gives its exact mass properties, the axes of
+its bores, and graphics with smooth curved surfaces, without a mesh. It uses the OpenCASCADE kernel of
+[netgen.occ](https://pypi.org/project/netgen-mesher/), installed by `pip install netgen-mesher` (Python 3.10-3.14,
+Windows, Linux, macOS) and loaded only when a geometry is read or built.
+
+## The modules
+
+| module | what it has |
+|---|---|
+| `exudyn.geometry` (geometryCore) | `Geometry` with its table of solids, faces and edges, `Selection`, the generation functions `Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, `FromDict`; the import functions `ImportSTEP`, `ImportIGES`, `ImportBREP` |
+| `exudyn.geometry.geometryViewer` | `GeometryViewer`: the parts in the render window with a dialog; `RenderImage`: a raytraced image without a window; `GeometryScene` |
+| `exudyn.geometry.netgenBackend` | the backend on netgen.occ |
+
+The functions are listed in the reference manual under the Exudyn Python modules.
+
+## A geometry
+
+A `Geometry` is in meters. `ImportSTEP` reads the unit of the file (OpenCASCADE gives millimeters) and converts it;
+`SaveSTEP` writes millimeters, as CAD systems expect them. The names and colors of faces and solids come from the
+STEP file and go back into it.
+
+```python
+import exudyn.geometry as eg
+geo = eg.ImportSTEP('bracket.step')
+print(geo.Describe())       #counts, box, volume, the named entities, the faces by type
+d = geo.Summary()           #the same as a dict: every face with its type, area, center, normal or axis and radius
+```
+
+Built in a script, a part is a combination of the generation functions with `+` (fuse), `-` (cut) and `*`
+(common), moved and rotated (angles in radians), with rounded edges:
+
+```python
+link = eg.Box([0, 0, 0], [0.2, 0.04, 0.01], name='link')
+for x in [0.02, 0.18]:
+    link = link - eg.Cylinder([x, 0.02, 0], [0, 0, 1], radius=0.006, height=0.01)
+link = link.Fillet(link.Edges(direction=[0, 0, 1], inBox=([0.199, -1, -1], [1, 1, 1])), 0.004)
+lProfile = eg.ExtrudePolygon([[0, 0], [0.1, 0], [0.1, 0.01], [0.01, 0.01], [0.01, 0.05], [0, 0.05]], height=0.3,
+                             edgeNames=['bottom', None, None, None, None, 'back'])
+```
+
+`ExtrudePolygon` and `RevolvePolygon` take the polygon and its holes in either sense of rotation. The functions
+refuse what makes OpenCASCADE fail or crash, for example a fillet whose radius does not fit into a face at the edge.
+
+## Selections and names
+
+`Faces`, `Edges` and `Solids` return a `Selection` of the entities that fulfil all given conditions: a name (with the
+wildcards `*` and `?`), a surface or curve type (`'plane'`, `'cylinder'`, `'cone'`, `'sphere'`, `'torus'`,
+`'bspline'`, ... and `'line'`, `'circle'`, ...), a normal, an axis, a radius, a box, the closest to a point, the
+extreme in a coordinate, the faces of solids or the edges of faces. `Expect(n)` raises an error that lists what was
+found if the count differs, so that a script stops at the query when the geometry changes:
+
+```python
+bores = link.Faces(surfaceType='cylinder', axis=[0, 0, 1], radius=0.006).Expect(2)
+bores.Sorted('x')[0].Name('boreLeft')
+bores.Sorted('x')[1].Name('boreRight')
+link.Faces(normal=[0, 0, -1]).Expect(1).Name('bottom')
+point, axis = link.Faces(name='boreLeft').Axis()     #the exact axis of the bore
+```
+
+The ids of the entities are ordered by their centers, so they do not depend on the order of the file; names and
+queries are the reference across changes and runs. The names stay in the script and in STEP; `ToDict` and
+`FromDict` store a geometry with its names inside other data, such as a model saved to JSON or HDF5.
+
+## Rigid bodies and graphics
+
+```python
+import exudyn as exu
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+oGround = mbs.CreateGround()
+body = mbs.CreateRigidBody(**link.RigidBodyParameters(density=7850), gravity=[0, -9.81, 0])
+mbs.CreateRevoluteJoint(itemNumbers=[oGround, body], position=point, axis=axis)
+```
+
+`RigidBodyParameters` gives the center of mass as the reference position, the inertia about it, exact from the B-rep,
+and the graphics in the body frame. `GraphicsData` alone gives the surface for any body or the ground: triangles from
+the tessellation of OpenCASCADE with the normals of the exact surface, so that a cylinder looks round with few
+triangles, the edges of the B-rep as lines, and colors by name (`faceColors={'bore*': [1, 0, 0, 1]}`).
+
+## Checking a geometry
+
+`GeometryViewer(geo)` shows the parts - the solids, the faces or whole geometries - in the render window of a
+separate system, with a dialog: each part can be hidden, made transparent or colored, its name is written at it, and
+an explosion view moves the parts apart. A click on a name prints the query of the part, to be copied into the
+script. `RenderImage(geo, 'part.png')` draws the same scene with the raytracer, without a window, to check a geometry
+in a script.
+
+## Formats
+
+STEP (AP203, AP214, AP242) is the format of exchange; IGES is read, without names. BREP, the native format of
+OpenCASCADE, has neither names nor a unit. The files of CAD systems themselves (SolidWorks, Parasolid, CATIA, NX,
+Creo) are exported as STEP by these systems; there is no free reader for them.

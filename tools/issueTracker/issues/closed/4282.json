@@ -1,0 +1,15 @@
+{
+  "number": 4282,
+  "title": "exudyn.geometry: checked generation functions and the rigid body of a geometry",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19 (RG30.5): the generation through the module (Box, Cylinder, Sphere, Cone, Torus, ExtrudePolygon, RevolvePolygon, booleans as operators, Move, Rotate, Fillet, Chamfer) with angles in radians and the crash cases of netgen.occ caught; the arguments of CreateRigidBody from a geometry; joint axes from named cylinders.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 01:34",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.geometry generates parts (Box, Cylinder, Sphere, Cone, Torus, ExtrudePolygon, RevolvePolygon, booleans, Move, Rotate, Fillet, Chamfer) with angles in radians and refuses fillets that would crash OCC; RigidBodyParameters gives the reference position, inertia and graphics for CreateRigidBody, Selection.Axis the axis of a named bore for a joint",
+  "resolvedInVersion": "1.14.509"
+}

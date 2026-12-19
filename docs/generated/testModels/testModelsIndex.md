@@ -346,6 +346,14 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`tieSurfacesQuadTest.py <tieSurfacesQuadTest>` | FEMmodel.TieSurfaces with quadrilateral master faces: a bar of 4 x 1 x 1, its half x = 0..2 meshed with hexahedra, ... |
 | {doc}`tieSurfacesTest.py <tieSurfacesTest>` | FEMmodel.TieSurfaces: two blocks of CreateBlockMesh (Tet4, Tet10 in (1)), merged without joining their nodes and tied ... |
 
+## CAD geometry
+
+The test models of [geometry](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometry): exudyn.geometry: geometry imported from STEP or built in a script, the selections, the mass properties and the graphics.
+
+| file | what it shows |
+|---|---|
+| {doc}`geometryTest.py <geometryTest>` | exudyn.geometry on netgen.occ: parts generated in the script (Box, Cylinder, Cone, Sphere, Torus, ExtrudePolygon, ... |
+
 ## FFRF and reduced bodies
 
 The test models of [ffrf](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf): ObjectFFRF and ObjectFFRFreducedOrder, the interfaces and the markers of super elements.

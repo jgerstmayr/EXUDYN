@@ -30,6 +30,7 @@ docs/manual/performanceErrors
 docs/manual/introductionAdvanced
 docs/manual/robotics
 docs/manual/FEM
+docs/manual/geometry
 docs/manual/symbolic
 docs/manual/notation
 docs/manual/theory

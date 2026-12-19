@@ -383,7 +383,7 @@ need pytest's parametrization, fixtures or `pytest.raises` over internals a user
 
 ### The folder of a test model
 
-The test models are in the 15 subfolders of `python/TestModels/` by the **feature they test**; the folders and what
+The test models are in the 16 subfolders of `python/TestModels/` by the **feature they test**; the folders and what
 each holds are listed in `testModelFolders` of `tools/generators/examplesDocsEmitter.py`, which writes the index of
 the documentation from them. A new folder is added there, and with the maintainer's approval. A model that tests
 several things goes into the folder of the **first** that applies (maintainer, 2026-12-10, #4019):
@@ -392,10 +392,11 @@ several things goes into the folder of the **first** that applies (maintainer, 2
 2. `solvers`, `analysis` - a solver, a solver setting, an analysis (eigenvalues, linearization, bifurcation, ...);
 3. `contact`;
 4. `robotics`;
-5. the body type: `ancf`, `beams`, `solids`, `fem`, `ffrf`;
-6. `connectors` (with the loads);
-7. `rigidBodies` (with the joints and constraints);
-8. `graphics`, `system`.
+5. `geometry` - exudyn.geometry, the CAD geometry;
+6. the body type: `ancf`, `beams`, `solids`, `fem`, `ffrf`;
+7. `connectors` (with the loads);
+8. `rigidBodies` (with the joints and constraints);
+9. `graphics`, `system`.
 
 The file name is unique over all folders: the reference values in `runTestSuiteRefSol.py`, the logs and the
 pytest markers address a model by its bare name, and `testRunnerTools.ModelPaths` refuses a name that is in two

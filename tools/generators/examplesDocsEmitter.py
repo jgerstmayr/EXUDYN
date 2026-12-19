@@ -88,6 +88,8 @@ testModelFolders = [
     ('solids', 'Solid elements and materials', 'ObjectSolidFEM and the solid elements, the materials, '
                                                'thermal and piezo fields'),
     ('fem', 'FEM', 'exudyn.FEM: the meshes, the imports and exports, the sets, the modes and the interfaces'),
+    ('geometry', 'CAD geometry', 'exudyn.geometry: geometry imported from STEP or built in a script, the selections, '
+                                 'the mass properties and the graphics'),
     ('ffrf', 'FFRF and reduced bodies', 'ObjectFFRF and ObjectFFRFreducedOrder, the interfaces and the markers '
                                         'of super elements'),
     ('robotics', 'Robotics', 'exudyn.robotics, the kinematic trees, the URDF import, paths and trajectories'),

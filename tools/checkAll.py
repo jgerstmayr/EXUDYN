@@ -8,7 +8,7 @@
 #           is imported.
 #
 #           Not checked: __init__.py (the package), utilities.py (composes the lists of the modules
-#           it imports), robotics/__init__.py, FEM/__init__.py and analysis/__init__.py. itemInterface.py is generated with its __all__ by
+#           it imports), robotics/__init__.py, FEM/__init__.py, geometry/__init__.py and analysis/__init__.py. itemInterface.py is generated with its __all__ by
 #           itemInterfaceEmitter.py and is checked, never written.
 #
 #           Also fails on an issue number (#1234) in a docstring of python/exudyn and in the generated
@@ -49,7 +49,7 @@ sys.path.insert(0, os.path.join(repositoryRoot, 'tools'))
 import aiUseHeaders                                                              # noqa: E402
 
 packageDirectory = os.path.join(repositoryRoot, 'python', 'exudyn')
-notChecked = ['__init__.py', 'utilities.py', 'robotics/__init__.py', 'FEM/__init__.py', 'analysis/__init__.py']
+notChecked = ['__init__.py', 'utilities.py', 'robotics/__init__.py', 'FEM/__init__.py', 'geometry/__init__.py', 'analysis/__init__.py']
 generated = ['itemInterface.py', 'types/items.py', 'types/settings.py']
 issueNumber = re.compile(r'#[0-9]{3,5}\b')
 descriptionPages = ['docs/generated/items', 'docs/generated/structures', 'docs/generated/cInterface']

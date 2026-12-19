@@ -1,0 +1,15 @@
+{
+  "number": 4280,
+  "title": "exudyn.geometry: GraphicsData of a geometry from the tessellation with the normals of the exact surface",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19 (RG30.3): geo.GraphicsData() from the OCC tessellation with the normals of the exact surface and the face of each triangle, the feature edges as lines, colors by name; a raytraced image without a window.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 01:34",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.geometry: Geometry.GraphicsData from the OCC tessellation with the normals of the exact surface, feature edges and colors by name or per face; RenderImage writes an image of a geometry without a window",
+  "resolvedInVersion": "1.14.507"
+}

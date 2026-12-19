@@ -1059,7 +1059,7 @@ setup(
     version=__version__,
 #
     package_dir={'':'python'},      #only add packages from that dir; must include a __init__.py file
-    packages=find_namespace_packages(where='python', include=('exudyn', 'exudyn.analysis', 'exudyn.FEM', 'exudyn.misc', 'exudyn.robotics', 'exudyn.symbolics', 'exudyn.types')),
+    packages=find_namespace_packages(where='python', include=('exudyn', 'exudyn.analysis', 'exudyn.FEM', 'exudyn.geometry', 'exudyn.misc', 'exudyn.robotics', 'exudyn.symbolics', 'exudyn.types')),
     package_data=addPackageData,
 #
     ext_modules=ext_modules,

@@ -1,0 +1,15 @@
+{
+  "number": 4279,
+  "title": "exudyn.geometry: Geometry with the entity table, selections, STEP import and export on netgen.occ",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "Maintainer 2026-12-19 (RG30.2): the package exudyn.geometry with geometryCore.py (the backend contract, numpy only) and netgenBackend.py: Geometry with the table of solids, faces and edges (surface and curve types, normals, axes, radii), Selection with the queries and Expect, Describe and Summary; ImportSTEP, ImportIGES, ImportBREP with units, SaveSTEP, ToDict and FromDict; MassProperties; a test model with generated parts.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 01:34",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "New package exudyn.geometry for CAD geometry on netgen.occ: Geometry with a table of solids, faces and edges (types, normals, axes, radii, names), Selection with queries such as Faces(surfaceType='cylinder', radius=...), ImportSTEP/ImportIGES/ImportBREP with units, SaveSTEP, ToDict/FromDict, MassProperties; manual chapter 'CAD geometry'",
+  "resolvedInVersion": "1.14.506"
+}

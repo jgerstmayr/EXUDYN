@@ -1,0 +1,15 @@
+{
+  "number": 4281,
+  "title": "exudyn.geometry: GeometryViewer, checking a geometry in a separate SystemContainer",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19 (RG30.4): GeometryViewer in geometryViewer.py in the style of AnimateModes: the parts (solids, faces or geometries) as ground objects of their own SystemContainer, selectable; a list with show, transparent, color, names as labels; an explosion view.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 01:34",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.geometry.GeometryViewer shows the parts or faces of geometries in a separate SystemContainer with a dialog to show, hide, color and explode them and to show their names; example geometryViewerDemo.py",
+  "resolvedInVersion": "1.14.508"
+}

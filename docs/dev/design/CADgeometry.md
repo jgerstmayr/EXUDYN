@@ -205,8 +205,8 @@ geo3 = eg.FromOCP(build123dPart)                     #a build123d or CadQuery sh
 
 #graphics: tessellation with the exact feature edges and colors per name
 gData = geo.GraphicsData(color=graphics.color.steelblue, faceColors={'bore*': graphics.color.red},
-                         tolerance=1e-4, addEdges=True)
-geo.RenderImage('bracket.png')                       #raytraced, no window; for checking by people and AI tools
+                         deflection=1e-4, addEdges=True)
+eg.RenderImage(geo, 'bracket.png')                   #raytraced, no window; for checking by people and AI tools
 ```
 
 The mesh, in `exudyn.FEM`:
@@ -279,7 +279,7 @@ the faces, which is why the STL files of the evaluation look faceted.
 - a list of the parts or faces with name, type and size, and per row: show, hide, transparent, color; text labels
   with the names;
 - an explosion view: each part shifted from the common center by a factor;
-- `RenderImage(fileName)` without a window, for checks by people and AI tools.
+- `RenderImage(geometries, fileName)` without a window, for checks by people and AI tools.
 Selections made in the viewer are printed as the query line of the script (G11: the names stay in the script or in
 STEP, the viewer gives no side file).
 
@@ -479,8 +479,10 @@ Planned as the group RG30 of revision1.15 (section 12).
   them from the `DumpJson` text of each face (netgenOCC.md section 14). This parser is the most fragile part of
   `netgenBackend.py`; it is tested against analytic shapes, and an OCP backend would replace it by
   `BRepAdaptor_Surface`.
-- **Tessellation**: the private `_visualizationData` with a flip of the reversed faces (section 17), checked at import,
-  with the Netgen surface mesh as fallback.
+- **Tessellation**: the private `_visualizationData`, the triangles oriented by the normals of the surface (section
+  17); without it a clear error names the netgen version that has it. Its fineness (deflection, angle) is an
+  argument from netgen 6.2.2608 on; before, the triangulation has a fineness of its own (3e-4 volume error on the
+  link of the test model) and the arguments are ignored.
 - **Guards**: five inputs crash the process (section 19: a cone with angle 0, a fillet of half an edge length, a face
   of an open wire, `Extend` of a straight edge, the tessellation of an invalid thick solid); the generation functions
   check them and raise an error instead.
@@ -508,3 +510,26 @@ How the evaluation is kept:
 | RG30.5 | the checked generation functions in `netgenBackend.py` (guards of section 19, one angle unit) and the rigid body from a geometry: `MassProperties` and `GraphicsData` into `CreateRigidBody`, joint axes from named cylinders | RG30.2 |
 | RG30.6 | the import of the test set (section 5.9): names, units, assemblies per CAD system; the large assemblies of `tmp/stepSamples` read, shown in the viewer, times measured | RG30.4 |
 | later | `MeshFromGeometry` (after FEMredesign L5, G8); STEP assemblies to multibody models (G7); `ocpBackend.py`, `gmshBackend.py` | - |
+
+### 12.3 What RG30.2-RG30.5 built (2026-12-19)
+
+- `geometryCore.py` (about 1200 lines with the docstrings): `GeometryBackend` (the contract), `Geometry`, `Selection`,
+  the generation functions; `netgenBackend.py` (about 350 lines); `geometryViewer.py` (`GeometryScene`,
+  `GeometryViewer`, `RenderImage`); the test model `TestModels/geometry/geometryTest.py`, the example
+  `geometryViewerDemo.py`, the manual chapter `geometry.md`.
+- **Parameters by evaluation, not from the text**: `face.surf` is the located surface (checked on 265 planes of an
+  assembly with instance placements), so the type comes from the DumpJson text and the parameters from `D1` and
+  `Value`: the normal of a plane from the two derivatives, the axis and radius of cylinders, cones, spheres and tori
+  from circles through three points of the surface; exact to the last digits, also for placed parts. The trimmed
+  surfaces and curves of STEP files name their basis with the keys `basisSurf` and `basisCurve`.
+- **Orientation of the triangles**: by the normals of the surface per point (outward), which is independent of the
+  orientation flags of the faces.
+- **GraphicsData** is written as a dict directly (points, normals, colors, triangles, edges), not through
+  `graphics.FromPointsAndTrigs`, which has no edges (G10 otherwise as decided).
+- **Fillet and chamfer guards**: OCC crashes where roundings meet or overlap; the size is refused when it is half the
+  length of an edge of a face at the selected edges, or not smaller than half the length of an edge of such a face
+  that is not parallel to the selected edge; a result whose volume differs by more than a half is refused.
+- **Import times** (netgen 6.2.2608, the table built once): NIST parts 0.2-0.6 s, OneStrokeEngine (12 solids, 545
+  faces) 4.6 s, Jez_gearbox (276 solids, 9720 faces) 45 s, ACE Excavator (114 solids, 18076 faces) 135 s. The table
+  is the cost of the large assemblies (a DumpJson text per face); RG30.6 measures and reduces it.
+
