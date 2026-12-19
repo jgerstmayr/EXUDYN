@@ -5,9 +5,11 @@
 #           a shaft in two bearing blocks with clearance (fixed as ground), an arm pressed on the shaft and a pin
 #           on the arm (tied: one body with the shaft), a link on the pin with clearance, a bob in a socket of the
 #           link with clearance; the bodies, masses and joints against the drawing (the two bearings give one
-#           revolute joint), the densities per part, a pair changed to 'contact' (skipped); the double pendulum with
-#           a spherical bob swings under gravity. The result is the sum of the coordinates of the bob at the end
-#           plus the number of failed checks.
+#           revolute joint), the densities per part, a pair changed to 'contact' (skipped); the switches of the
+#           couplings on a machine: a shaft with a shoulder in a bearing drawn as one ring, a cover held by a screw
+#           in a clearance hole, which gives one rotating shaft with couplings='machine' and nothing moving without;
+#           the double pendulum with a spherical bob swings under gravity. The result is the sum of the coordinates
+#           of the bob at the end plus the number of failed checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -93,6 +95,43 @@ mbs2 = exu.SystemContainer().AddSystem()
 model2 = eg.CreateMultibodyModel(mbs2, asm, density=rho, pairs=pairs2, ground=asm.Solids(name='base*'))
 Check(len(model2['joints']) == 2 and len(model2['skipped']) == 1 and 'contact' in model2['skipped'][0][1],
       'a contact pair is skipped')
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the switches of the couplings: a shaft with a shoulder in a bearing (one ring, pressed into the housing), a cover
+#screwed on the housing through a clearance hole
+zAxis = [0, 0, 1]
+housing = (eg.Box([-0.04, -0.04, -0.03], [0.04, 0.04, 0.], name='housing') - eg.Cylinder([0, 0, -0.03], zAxis, 0.02, 0.03)
+           - eg.Cylinder([0.03, 0.03, -0.01], zAxis, 0.003, 0.01))                    #the bore and a tapped hole
+bearing = eg.Cylinder([0, 0, -0.02], zAxis, 0.02, 0.01, name='bearing') - eg.Cylinder([0, 0, -0.02], zAxis, 0.01, 0.01)
+shaft = eg.Cylinder([0, 0, -0.025], zAxis, 0.01, 0.075, name='shaft') + eg.Cylinder([0, 0, -0.01], zAxis, 0.014, 0.01)
+cover = eg.Box([0.02, 0.02, 0.], [0.04, 0.04, 0.005], name='cover') - eg.Cylinder([0.03, 0.03, 0.], zAxis, 0.0033, 0.005)
+screw = eg.Cylinder([0.03, 0.03, -0.008], zAxis, 0.003, 0.013, name='screw') + eg.Cylinder([0.03, 0.03, 0.005], zAxis, 0.005, 0.003)
+machine = eg.Assembly([housing, bearing, shaft, cover, screw], name='machine')
+def Couplings(pairs):
+    return sorted((*sorted(p['names']), p['kind'], p['coupling']) for p in pairs)
+fixed = [('bearing', 'housing', 'cylindrical', 'tie'), ('housing', 'screw', 'cylindrical', 'tie'),
+         ('cover', 'housing', 'planar', 'tie'), ('cover', 'screw', 'planar', 'tie')]
+mPairs = machine.ContactPairs(clearance=0.0005)
+Check(Couplings(mPairs) == sorted(fixed + [('bearing', 'shaft', 'cylindrical', 'tie'), ('bearing', 'shaft', 'planar', 'tie'),
+                                           ('cover', 'screw', 'cylindrical', 'revolute')]),
+      'the default couplings of the machine: ' + str(Couplings(mPairs)))
+mModel = eg.CreateMultibodyModel(exu.SystemContainer().AddSystem(), machine, rho, pairs=mPairs, ground='housing')
+Check(len(mModel['bodies']) == 0, 'the default couplings tie the shaft to the housing')
+mPairs = machine.ContactPairs(clearance=0.0005, couplings='machine')
+exu.Print(machine.DescribePairs(mPairs))
+Check(Couplings(mPairs) == sorted(fixed + [('bearing', 'shaft', 'cylindrical', 'revolute'),
+                                           ('bearing', 'shaft', 'planar', 'contact'), ('cover', 'screw', 'cylindrical', 'tie')]),
+      "the couplings of the machine with couplings='machine': " + str(Couplings(mPairs)))
+mModel = eg.CreateMultibodyModel(exu.SystemContainer().AddSystem(), machine, rho, pairs=mPairs, ground='housing')
+exu.Print(mModel['text'])
+Check([b['name'] for b in mModel['bodies']] == ['shaft'] and len(mModel['joints']) == 1 and
+      mModel['joints'][0]['type'] == 'revolute' and Near(np.abs(mModel['joints'][0]['axis']), zAxis),
+      'the shaft rotates in the bearing')
+cylinders = [c for c in Couplings(machine.ContactPairs(clearance=0.0005, couplings={'cylinder': 'revolute'}))
+             if c[2] == 'cylindrical']
+Check(cylinders == [('bearing', 'housing', 'cylindrical', 'revolute'), ('bearing', 'shaft', 'cylindrical', 'revolute'),
+                    ('cover', 'screw', 'cylindrical', 'revolute'), ('housing', 'screw', 'cylindrical', 'revolute')],
+      'all cylinders revolute: ' + str(cylinders))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the pendulum swings
