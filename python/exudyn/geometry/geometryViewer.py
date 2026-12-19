@@ -17,10 +17,10 @@ import numpy as np
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 
 import exudyn
-from exudyn.geometry.geometryCore import Geometry
+from exudyn.geometry.geometryCore import Geometry, Selection
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
-__all__ = ['GeometryScene', 'RenderImage', 'GeometryViewer']
+__all__ = ['GeometryScene', 'RenderImage', 'FaceRoles', 'GeometryViewer']
 
 #the colors of the parts, in turn
 _partColors = [[0.55, 0.65, 0.80, 1.], [0.85, 0.60, 0.40, 1.], [0.55, 0.78, 0.55, 1.], [0.80, 0.55, 0.75, 1.],
@@ -66,6 +66,7 @@ class GeometryScene:
         self.addEdges = addEdges
         self.useColors = useColors
         self.explode = 0.
+        self.roles = None #the FaceRoles of GeometryViewer
         self.parts = [] #dict per part: name, geometry, faces (Selection), center, color, alpha, show
         for (k, g) in enumerate(self.geometries):
             gName = g.name or ('geometry ' + str(k))
@@ -188,12 +189,159 @@ def RenderImage(geometries, fileName='', size=[800, 600], modelRotation=None, pa
     return scene.Image(fileName=fileName, size=size, modelRotation=modelRotation)
 
 
+#the roles of a face and the couplings of a contact pair that FaceRoles and the dialog offer
+_faceRoles = ['', 'RBE2', 'RBE3', 'FlexibleIE', 'fixed', 'load']
+_pairCouplings = ['tie', 'revolute', 'cylindrical', 'spherical', 'planar', 'contact', 'interface', 'shared']
+
+class FaceRoles:
+    """the names and FEM roles of the faces of a geometry and the couplings of its contact pairs, chosen in the
+    GeometryViewer (or in a script) and given as the lines of a script: a query per face with its name, and a dict of
+    the roles for the FEM model, whose node and surface sets have the names of the faces; nothing is stored in the
+    geometry, the script is the record
+
+    Args:
+        geometry: the Geometry
+        pairs: the contact pairs of geometry.ContactPairs, or None
+        variable: the name of the geometry in the script
+        rolesVariable: the name of the dict of the roles in the script
+
+    Example:
+        roles = eg.FaceRoles(geo, pairs=geo.ContactPairs())
+        roles.SetFace(geo.Faces(surfaceType='cylinder', radius=0.006).Sorted('x')[0], name='boreLeft', role='RBE3')
+        roles.SetPair(0, 'tie')
+        print(roles.Script())
+    """
+
+    roles = _faceRoles
+    couplings = _pairCouplings
+
+    def __init__(self, geometry, pairs=None, variable='geo', rolesVariable='femRoles'):
+        if not isinstance(geometry, Geometry):
+            raise TypeError('FaceRoles: geometry must be a Geometry')
+        self.geometry = geometry
+        self.pairs = list(pairs) if pairs is not None else []
+        self.variable = variable
+        self.rolesVariable = rolesVariable
+        self.faces = {}     #face id -> {'name': ..., 'role': ...}
+        self.couplings = {} #index of a pair -> coupling
+
+    def _FaceId(self, face, where):
+        if isinstance(face, Selection):
+            if face.geometry is not self.geometry or face.kind != 'face' or len(face) != 1:
+                raise ValueError(where + ': face must be a Selection of one face of the geometry, or a face id')
+            return face.Ids()[0]
+        i = int(face)
+        if not 0 <= i < len(self.geometry.Faces()):
+            raise ValueError(where + ': face id ' + str(i) + ' out of range')
+        return i
+
+    def SetFace(self, face, name=None, role=None):
+        """name a face and give it a role
+
+        Args:
+            face: a Selection of one face, or a face id
+            name: the name in the script; None keeps the name the face has (from CAD or set before)
+            role: '' (none), 'RBE2', 'RBE3', 'FlexibleIE' (an interface of a reduced body), 'fixed' or 'load';
+                None keeps the role
+        """
+        i = self._FaceId(face, 'FaceRoles.SetFace')
+        if role is not None and role not in _faceRoles:
+            raise ValueError("FaceRoles.SetFace: role must be one of " + ', '.join(repr(r) for r in _faceRoles))
+        if name is not None and (not isinstance(name, str) or not name):
+            raise ValueError('FaceRoles.SetFace: name must be a non-empty string')
+        entry = self.faces.setdefault(i, {'name': None, 'role': ''})
+        if name is not None:
+            entry['name'] = name
+        if role is not None:
+            entry['role'] = role
+
+    def SetPair(self, index, coupling):
+        """accept the contact pair of this index with the coupling ('tie', 'revolute', 'cylindrical', 'spherical',
+        'planar', 'contact', 'interface', 'shared'; usually its suggestion pairs[index]['coupling']), or remove it
+        with None"""
+        if not 0 <= int(index) < len(self.pairs):
+            raise ValueError('FaceRoles.SetPair: index ' + str(index) + ' out of range; ' + str(len(self.pairs)) +
+                             ' pairs')
+        if coupling is None:
+            self.couplings.pop(int(index), None)
+        elif coupling not in _pairCouplings:
+            raise ValueError('FaceRoles.SetPair: coupling must be one of ' + ', '.join(_pairCouplings))
+        else:
+            self.couplings[int(index)] = coupling
+
+    def FaceName(self, face):
+        """the name of a face in the script: the one set, the one from CAD, or the name of its solid with the id"""
+        i = self._FaceId(face, 'FaceRoles.FaceName')
+        g = self.geometry
+        name = self.faces.get(i, {}).get('name') or g.Faces()[i].Names()[0]
+        if name:
+            return name
+        solids = g._FaceSolids()[i]
+        solidName = g._SolidName(solids[0]) if solids else None
+        base = ''.join(c if c.isalnum() else '_' for c in (solidName or 'face'))
+        return base + '_' + str(i)
+
+    def FaceText(self, face):
+        """a text of the face: its id, name, type and parameters, its query and its role"""
+        i = self._FaceId(face, 'FaceRoles.FaceText')
+        f = self.geometry.Faces()[i]
+        role = self.faces.get(i, {}).get('role', '')
+        return (f.Describe() + '\n' + f.Query(self.variable) + "  #name '" + self.FaceName(i) + "'" +
+                (', role ' + role if role else ''))
+
+    def _Faces(self):
+        """the ids of the faces of the script: those set, then those of the accepted pairs"""
+        ids = list(self.faces)
+        for k in sorted(self.couplings):
+            for i in self.pairs[k]['faces']:
+                if i not in ids:
+                    ids.append(i)
+        return ids
+
+    def Lines(self):
+        """the lines of the script: a query per face that names it, and the dict of the roles and couplings"""
+        g = self.geometry
+        lines = []
+        for i in self._Faces():
+            query = g.Faces()[i].Query(self.variable)
+            name = self.FaceName(i)
+            lines.append(query if query == self.variable + '.Faces(name=' + repr(name) + ').Expect(1)' else
+                         query + '.Name(' + repr(name) + ')')
+        entries = []
+        for (i, e) in self.faces.items():
+            if e['role']:
+                entries.append(repr(self.FaceName(i)) + ": {'type': " + repr(e['role']) + '}')
+        counts = {}
+        for k in sorted(self.couplings):
+            p = self.pairs[k]
+            c = self.couplings[k]
+            counts[c] = counts.get(c, 0) + 1
+            items = ["'type': " + repr(c), "'faces': (" + ', '.join(repr(self.FaceName(i)) for i in p['faces']) + ')',
+                     "'kind': " + repr(p['kind']), "'gap': " + repr(float('%.6g' % p['gap']))]
+            if c in ('revolute', 'cylindrical', 'spherical', 'planar'):
+                if p['point'] is not None:
+                    items.append("'point': [" + ', '.join('%.6g' % x for x in p['point']) + ']')
+                if p['axis'] is not None:
+                    items.append("'axis': [" + ', '.join('%.6g' % x for x in p['axis']) + ']')
+            entries.append(repr(c + str(counts[c])) + ': {' + ', '.join(items) + '}')
+        lines.append(self.rolesVariable + ' = {' + ''.join('\n    ' + e + ',' for e in entries) +
+                     ('\n    }' if entries else '}'))
+        return lines
+
+    def Script(self):
+        """the lines of the script as one text"""
+        return '\n'.join(self.Lines())
+
+
 def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, addEdges=True, explode=0.,
-                   title='', fontSize=10, maxListedParts=200):
+                   title='', fontSize=10, maxListedParts=200, pairs=None, roles=None):
     """show one or several geometries in the render window with a dialog of their parts, to check a geometry
     before it is used: a list of the parts with show, transparent and color, the names at the parts, and an
     explosion view; the parts are ground objects of a separate SystemContainer, so that the mouse selects them in the
-    render window (their item names are the names of the parts); returns when the dialog or the window is closed
+    render window (their item names are the names of the parts); returns when the dialog or the window is closed;
+    with parts='faces' and one geometry, a face selected in the render window (double click) is named and given a
+    FEM role in the dialog, and the contact pairs are accepted with a coupling: 'print script' prints the lines for
+    the script (FaceRoles)
 
     Args:
         geometries: a Geometry or a list of them
@@ -205,11 +353,15 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         explode: the initial factor of the explosion view
         title: the title of the dialog
         fontSize: the font size of the dialog
-        maxListedParts: the largest number of parts in the list of the dialog; the others are shown and switched
-            with 'all'
+        maxListedParts: the largest number of parts (and pairs) in the lists of the dialog; the other parts are
+            shown and switched with 'all'
+        pairs: the contact pairs of Geometry.ContactPairs, listed in the dialog with their suggested coupling, to be
+            accepted or changed; 'show' colors their two faces (with parts='faces')
+        roles: a FaceRoles of the geometry to continue with; default a new one
 
     Returns:
-        the GeometryScene, with the settings of the parts as they were at the end
+        the GeometryScene, with the settings of the parts as they were at the end, and with parts='faces' or pairs
+        its FaceRoles as scene.roles
 
     Example:
         import exudyn.geometry as eg
@@ -226,6 +378,15 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
     if explode != 0.:
         scene.explode = explode
         scene.Update()
+    picking = parts == 'faces' and len(scene.geometries) == 1
+    if roles is not None:
+        if not isinstance(roles, FaceRoles) or roles.geometry is not scene.geometries[0]:
+            raise ValueError('GeometryViewer: roles must be a FaceRoles of the (first) geometry')
+        scene.roles = roles
+        if pairs is not None:
+            roles.pairs = list(pairs)
+    elif picking or pairs is not None:
+        scene.roles = FaceRoles(scene.geometries[0], pairs=pairs)
     if UIWindowSuppressed('Renderer', 'GeometryViewer'):
         return scene
 
@@ -290,7 +451,7 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         names = ', '.join(sorted(set(n for n in faces.Names() if n))) or '-'
         c = faces.Center() if len(faces) else p['center']
         if parts == 'faces':
-            print("geo.Faces(near=[%.6g, %.6g, %.6g]).Expect(1)  #%s" % (c[0], c[1], c[2], p['name']))
+            print(faces.Query('geo') + '  #' + p['name'])
         elif parts == 'solids':
             print("geo.Solids(near=[%.6g, %.6g, %.6g]).Expect(1)  #%s; its faces are named: %s" %
                   (c[0], c[1], c[2], p['name'], names))
@@ -308,8 +469,78 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         tk.Checkbutton(inner, variable=transparentVar, command=lambda i=i: Changed(i)).grid(row=i + 1, column=2)
         tk.OptionMenu(inner, colorVar, *colorNames, command=lambda _, i=i: Changed(i)).grid(row=i + 1, column=3)
 
+    #the picked face: its name and role; the contact pairs: their couplings
+    fr = scene.roles
+    highlighted = {} #part index -> color before
+    def Highlight(indices):
+        for (i, color) in highlighted.items():
+            scene.parts[i]['color'] = color
+            scene.Update([i])
+        highlighted.clear()
+        for i in indices:
+            highlighted[i] = scene.parts[i]['color']
+            scene.parts[i]['color'] = [0.9, 0.15, 0.15, 1.]
+            scene.Update([i])
+    picked = {'face': None}
+    if fr is not None and picking:
+        pickFrame = tk.LabelFrame(root, text='face (double click in the render window)', font=font)
+        pickFrame.pack(fill='x', padx=4, pady=4)
+        pickText = tk.Label(pickFrame, text='-', font=font, justify='left', anchor='w')
+        pickText.grid(row=0, column=0, columnspan=5, sticky='w')
+        tk.Label(pickFrame, text='name', font=font).grid(row=1, column=0)
+        nameVar = tk.StringVar()
+        tk.Entry(pickFrame, textvariable=nameVar, font=font, width=24).grid(row=1, column=1)
+        tk.Label(pickFrame, text='role', font=font).grid(row=1, column=2)
+        roleVar = tk.StringVar(value='')
+        tk.OptionMenu(pickFrame, roleVar, *_faceRoles).grid(row=1, column=3)
+
+        def SetFace():
+            if picked['face'] is not None:
+                fr.SetFace(picked['face'], name=nameVar.get() or None, role=roleVar.get())
+                pickText.configure(text=fr.FaceText(picked['face']))
+        tk.Button(pickFrame, text='set', font=font, command=SetFace).grid(row=1, column=4)
+
+        def Pick(i):
+            picked['face'] = i
+            Highlight([i])
+            nameVar.set(fr.FaceName(i))
+            roleVar.set(fr.faces.get(i, {}).get('role', ''))
+            pickText.configure(text=fr.FaceText(i))
+            print(fr.FaceText(i))
+        objectToPart = {int(o): k for (k, o) in enumerate(scene.groundObjects)}
+        SC.visualizationSettings.interactive.advanced.selectionLeftMouseItemTypes = 2 #objects only
+
+    if fr is not None and fr.pairs:
+        pairFrame = tk.LabelFrame(root, text='contact pairs: use, coupling', font=font)
+        pairFrame.pack(fill='both', padx=4, pady=4)
+        pairLines = scene.geometries[0].DescribePairs(fr.pairs, maxLines=maxListedParts).split('\n')
+        pairVariables = []
+
+        def PairChanged(k):
+            (useVar, couplingVar) = pairVariables[k]
+            fr.SetPair(k, couplingVar.get() if useVar.get() else None)
+        for (k, p) in enumerate(fr.pairs[:maxListedParts]):
+            useVar = tk.IntVar(value=int(k in fr.couplings))
+            couplingVar = tk.StringVar(value=fr.couplings.get(k, p['coupling']))
+            pairVariables.append((useVar, couplingVar))
+            tk.Checkbutton(pairFrame, variable=useVar, command=lambda k=k: PairChanged(k)).grid(row=k, column=0)
+            tk.OptionMenu(pairFrame, couplingVar, *_pairCouplings, command=lambda _, k=k: PairChanged(k)).grid(row=k, column=1)
+            if picking:
+                tk.Button(pairFrame, text='show', font=font,
+                          command=lambda p=p: Highlight(p['faces'])).grid(row=k, column=2)
+            tk.Label(pairFrame, text=pairLines[k], font=font, anchor='w').grid(row=k, column=3, sticky='w')
+
+        def AcceptAll():
+            for (k, (useVar, couplingVar)) in enumerate(pairVariables):
+                useVar.set(1)
+                PairChanged(k)
+        tk.Button(pairFrame, text='use all', font=font, command=AcceptAll).grid(row=len(pairVariables), column=0,
+                                                                                columnspan=2)
+
     bottom = tk.Frame(root)
     bottom.pack(fill='x', padx=4, pady=4)
+    if fr is not None:
+        tk.Button(bottom, text='print script', font=font, command=lambda: print(fr.Script())).pack(side='left')
 
     def SetAll(show):
         for (i, p) in enumerate(scene.parts):
@@ -325,6 +556,10 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         if not SC.renderer.IsActive() or scene.mbs.GetRenderEngineStopFlag():
             root.destroy()
             return
+        if fr is not None and picking:
+            (_, itemType, index, _) = SC.renderer.GetItemSelection(resetSelection=True)
+            if itemType == exudyn.ItemType.Object and int(index) in objectToPart:
+                Pick(objectToPart[int(index)]) #a part is a face of the one geometry, in the order of the ids
         root.after(200, CheckRenderer)
     root.after(200, CheckRenderer)
     root.mainloop()

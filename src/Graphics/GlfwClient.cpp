@@ -723,6 +723,7 @@ bool RendererService::CreateViewWindow(Index viewID)
 #endif
 	glfwWindowHint(GLFW_SAMPLES, multiSamples);
 	glfwWindowHint(GLFW_VISIBLE, hiddenWindows ? GLFW_FALSE : GLFW_TRUE);
+	glfwWindowHint(GLFW_DECORATED, hiddenWindows ? GLFW_FALSE : GLFW_TRUE); //a hidden window has the size asked for: the title bar of a decorated window sets a minimum width, 348 pixels at 300 % display scaling (#4286)
 
 	const bool alwaysOnTop = GetSettingsView(viewID, *visSettings).window.alwaysOnTop;
 	glfwWindowHint(GLFW_FLOATING, alwaysOnTop ? GLFW_TRUE : GLFW_FALSE); //floating above other windows; set for every window, which views 1-3 otherwise inherit from view 0 (#4204)

@@ -1,0 +1,16 @@
+{
+  "number": 4286,
+  "title": "A hidden render window is wider than asked for at a high display scaling: the image tests fail with the laptop screen alone",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "With exudyn.special.userInterface.hiddenRenderWindow a window of renderWindowSize [320, 240] gives images 348 pixels wide when the only display runs at 300 % scaling (288 dpi; with an external monitor at lower scaling the tests pass): Windows keeps a decorated window at least as wide as its title bar (SM_CXMINTRACK 384 at 288 dpi, the client area 348). test_rendererImages and test_rendererScenes fail on this. A hidden window needs no title bar, so it is created undecorated and gets the size asked for.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 16:26",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/GlfwClient.cpp",
+  "releaseNotes": "Hidden render windows (exudyn.special.userInterface.hiddenRenderWindow) are created without a title bar and get the size asked for also at a high display scaling, where Windows kept a decorated window at least as wide as its title bar (348 instead of 320 pixels at 300 %).",
+  "resolvedInVersion": "1.14.513"
+}

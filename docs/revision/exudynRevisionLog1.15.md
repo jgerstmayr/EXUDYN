@@ -12997,3 +12997,50 @@ tessellation itself and are the same triangles to round-off.
 - The evaluation of the maintainer's question - FEM interfaces, ties and joints chosen in the viewer - is written as
   CADgeometry.md section 5.10 with a workflow and two proposed steps: the contact pairs of an assembly found in the
   entity table, and picking in the viewer with the printed script lines.
+
+<a id="rg1-9-47"></a>
+### RG1.9.47 — A hidden render window gets the size asked for at a high display scaling (2026-12-19, #4286)
+
+- The image tests of the renderer (test_rendererImages, test_rendererScenes) failed with images 348 instead of 320
+  pixels wide whenever the laptop screen was the only display: it runs at 300 % (288 dpi), where Windows keeps a
+  decorated window at least as wide as its title bar (`SM_CXMINTRACK` 384 for a DPI-aware process, a client area of
+  348). With an external monitor at a lower scaling the tests passed, which is why the failure looked random.
+- Hidden render windows (`exudyn.special.userInterface.hiddenRenderWindow`) are now created undecorated
+  (`GLFW_DECORATED` false, GlfwClient.cpp); a hidden window needs no title bar. Both tests pass at 300 %.
+
+<a id="rg30-7"></a>
+### RG30.7 — The contact pairs of an assembly (2026-12-19, #4284)
+
+- `Geometry.ContactPairs(tolerance, clearance)`: candidates by a sweep over the face boxes along x, then by type:
+  planes with opposite normals in one plane (or with a gap up to the clearance), coaxial cylinders with equal radii
+  or a radial clearance overlapping along the axis (ranges from the centers of the circles and the ends of the lines
+  of the faces), concentric spheres, coaxial cones of equal angle, and B-splines and other surfaces by `Distance`.
+  The overlap is the common face of the backend (`CommonFace`, OCC `Common` of two faces): faces that meet along an
+  edge have none and are not pairs. Each pair has faces, solids, names, kind, gap (round-off below 1e-12 of the
+  diagonal set to 0), area, point, axis and the suggested coupling (tie, revolute, spherical, contact, shared);
+  `DescribePairs` writes them as text.
+- `Assembly(geometries, glue)` builds assemblies in a script, a part per geometry; with `glue=True` the touching
+  faces are shared ('shared' pairs), overlapping geometries are refused.
+- geometryContactPairsTest: shaft in hub, bearing with clearance, plate, a box beside and one along an edge, ball in
+  socket, cone in cup - the areas, gaps, axes and couplings of the drawing; the same result in netgen 6.2.2607 and
+  6.2.2608; raytraced image of the assembly checked.
+- Times: CAT excavator 0.1 s (28 pairs), OneStrokeEngine 1.4 s (43 pairs: CAD systems split a cylinder into two half
+  faces, so one bore gives four pairs), Jez_gearbox 44 s (553 pairs of 9720 faces;
+  384 s before unequal tori were skipped: OCC takes up to 0.1 s for a distance to a torus, and the fillets are
+  tori), ACE Excavator 23 s (131 pairs of 18076 faces).
+
+<a id="rg30-8"></a>
+### RG30.8 — Picking faces in the GeometryViewer: names and FEM roles printed as script lines (2026-12-19, #4285)
+
+- `Selection.Query(variable)`: the expression that selects an entity again - a unique name, otherwise type, normal or
+  radius and `near` with 6, 10 or 17 digits, each candidate checked by running it; `ofSolids` for two faces of one
+  type with the same center (the cone of a cup and the cone in it), the id as the last resort. The test runs the
+  query of every solid, face and edge of the assembly.
+- `FaceRoles`: the model of the dialog without a window - `SetFace(face, name, role)` with the roles RBE2, RBE3,
+  FlexibleIE, fixed, load; `SetPair(k, coupling)`; `Script()`: a query with `.Name(...)` per face (unnamed faces of
+  pairs named `<solid>_<id>`) and the dict `femRoles`, joints with point and axis. The test runs the script on a copy
+  of the assembly from `ToDict` and finds every named face.
+- `GeometryViewer(geo, parts='faces', pairs=pairs)`: a double click in the render window selects a face
+  (`renderer.GetItemSelection`, objects only), the dialog shows its text and query, sets name and role, lists the
+  pairs with use, coupling and show (both faces in red), and 'print script'. The dialog is not run by the suite (no
+  windows); the scene returns its FaceRoles as `scene.roles`.

@@ -12,8 +12,8 @@ Windows, Linux, macOS) and loaded only when a geometry is read or built.
 
 | module | what it has |
 |---|---|
-| `exudyn.geometry` (geometryCore) | `Geometry` with its table of solids, faces and edges, `Selection`, the generation functions `Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, `FromDict`; the import functions `ImportSTEP`, `ImportIGES`, `ImportBREP` |
-| `exudyn.geometry.geometryViewer` | `GeometryViewer`: the parts in the render window with a dialog; `RenderImage`: a raytraced image without a window; `GeometryScene` |
+| `exudyn.geometry` (geometryCore) | `Geometry` with its table of solids, faces and edges, `Selection`, the generation functions `Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, `Assembly`, `FromDict`; the import functions `ImportSTEP`, `ImportIGES`, `ImportBREP` |
+| `exudyn.geometry.geometryViewer` | `GeometryViewer`: the parts in the render window with a dialog; `RenderImage`: a raytraced image without a window; `FaceRoles`: names and FEM roles as script lines; `GeometryScene` |
 | `exudyn.geometry.netgenBackend` | the backend on netgen.occ |
 
 The functions are listed in the reference manual under the Exudyn Python modules.
@@ -83,6 +83,46 @@ The time to read a file grows with its faces: a few hundred faces take below a s
 about 45 s, half of it in OpenCASCADE's reader; the faces are evaluated once when the file is read. A STEP file with
 triangulated faces only, written for viewing, is refused, since it has no exact geometry. `GeometryViewer(gearbox,
 parts='parts')` shows each placed part in its own color.
+
+`Assembly([shaft, hub, ...])` builds an assembly in a script: the solids stay separate, each geometry is a part of its
+name. With `glue=True` the touching faces are shared by both solids, so that a mesh of the assembly is conforming.
+
+## Contact pairs and FEM roles
+
+`ContactPairs` finds where the parts of an assembly touch: planes with opposite normals in one plane, coaxial
+cylinders of equal radius overlapping along the axis, concentric spheres, coaxial cones, and other surfaces that
+touch over an area. Faces that meet only along an edge are not pairs. With a `clearance`, cylinders and spheres with a
+radial gap up to it are found as well - a bearing seat. Each pair has its faces and solids, the gap, the common area,
+a point and an axis, and a suggested coupling: `'tie'` for touching faces (bonded), `'revolute'` for a cylinder pair
+with clearance, `'spherical'` for spheres, `'shared'` for the shared faces of a glued assembly.
+
+```python
+pairs = gearbox.ContactPairs(clearance=0.0002)
+print(gearbox.DescribePairs(pairs))
+#pair 3: 'Shaft' - 'Bearing', cylindrical, gap 0.0002, r=0.01, at [0, 0, 0.05]; faces 9, 11 -> revolute
+```
+
+The faces of FEM interfaces, supports, loads and ties are chosen on the geometry, before meshing: a face is one entity
+here, and its name becomes the name of a node and a surface set of the mesh. `GeometryViewer(geo, parts='faces',
+pairs=pairs)` shows each face as a part; a double click selects a face in the render window, the dialog names it and
+gives it a role (`'RBE2'`, `'RBE3'`, `'FlexibleIE'`, `'fixed'`, `'load'`), and lists the pairs with their suggested
+coupling to be accepted or changed. 'print script' prints the lines for the script - a query that names each face and
+the dict of the roles:
+
+```python
+geo.Faces(surfaceType='cylinder', radius=0.03, near=[0.0, 0.0, 0.01]).Expect(1).Name('hubOuter')
+geo.Faces(surfaceType='cylinder', radius=0.01, near=[0.0, 0.0, 0.03]).Expect(1).Name('shaft_9')
+geo.Faces(surfaceType='cylinder', radius=0.0102, near=[0.0, 0.0, 0.05]).Expect(1).Name('bearing_11')
+femRoles = {
+    'hubOuter': {'type': 'RBE3'},
+    'revolute1': {'type': 'revolute', 'faces': ('shaft_9', 'bearing_11'), 'kind': 'cylindrical', 'gap': 0.0002,
+                  'point': [0, 0, 0.05], 'axis': [0, 0, 1]},
+    }
+```
+
+The script is the record: it runs again on a changed geometry and stops at a query that no longer fits. Nothing is
+stored in the viewer, and the roles are not part of the geometry. `FaceRoles` gives the same lines without a window
+(`SetFace`, `SetPair`, `Script`), and `Selection.Query` the query of any entity.
 
 ## Rigid bodies and graphics
 

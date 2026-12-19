@@ -388,14 +388,18 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
-- **CAD geometry: `exudyn.geometry`** (#4279-#4283), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
+- **CAD geometry: `exudyn.geometry`** (#4279-#4285), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
   built in a script (`Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, booleans,
   `Fillet`, `Chamfer`, `Move`, `Rotate`), with a table of their solids, faces and edges (surface and curve types,
   normals, axes, radii), queries that select and name them (`geo.Faces(surfaceType='cylinder', radius=0.006).Expect(2)`),
-  `Describe` and `Summary`, the parts of STEP assemblies with their product names and placements (`Parts`), exact
+  `Describe` and `Summary`, the parts of STEP assemblies with their product names and placements (`Parts`),
+  assemblies built in a script (`Assembly`), the touching faces of their parts with a suggested coupling
+  (`ContactPairs`: tie, revolute, spherical), exact
   mass properties, `RigidBodyParameters` for `mbs.CreateRigidBody`, `GraphicsData` with
   the normals of the exact surface, `SaveSTEP` and `ToDict` with the names; `GeometryViewer` shows the parts with a
-  dialog (hide, transparent, color, names, explosion view), `RenderImage` raytraces them without a window. It needs
+  dialog (hide, transparent, color, names, explosion view) and, per face, names and FEM roles (RBE2, RBE3,
+  FlexibleIE, fixed, load) and the couplings of the pairs printed as script lines (`FaceRoles`), `RenderImage`
+  raytraces them without a window. It needs
   netgen.occ (`pip install netgen-mesher`). The test models of it are in the new folder `python/TestModels/geometry`.
 - **The journal bearing for teaching and machines** (#4115-#4118, #4128): `ObjectJournalBearing` (the changes of its
   results under *What can break a script*) has

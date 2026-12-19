@@ -403,3 +403,22 @@ class NetgenBackend(GeometryBackend):
             return occ.OCCGeometry(fileName).shape
         finally:
             shutil.rmtree(tempDir, ignore_errors=True)
+
+    def Compound(self, shapes):
+        return occ.Compound(list(shapes))
+
+    def Glue(self, shapes):
+        return occ.Glue(list(shapes))
+
+    def Distance(self, shape1, shape2):
+        return float(shape1.Distance(shape2))
+
+    def CommonFace(self, face1, face2):
+        try:
+            faces = list((face1*face2).faces)
+        except Exception: #a boolean of OCC that fails gives no common face, it does not stop the search
+            return None
+        area = float(sum(abs(f.mass) for f in faces))
+        if area == 0.:
+            return (0., None)
+        return (area, sum(abs(f.mass)*_P(f.center) for f in faces)/area)

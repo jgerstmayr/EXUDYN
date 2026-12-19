@@ -1,0 +1,12 @@
+{
+  "number": 4287,
+  "title": "exudyn.geometry: the documentation for people and for AI tools - the workflows by task, short examples and complete ones",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19: the module needs its own documentation part that explains what people do with it - importing and checking a STEP file, naming faces and choosing interfaces, assemblies and contact pairs, rigid bodies and joints, the way to FEM - with short examples per task, together with complete examples that AI tools take as templates, written for the exudyn.geometry interface.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "file": "docs/manual/geometry.md"
+}

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.510.dev1
+- Exudyn version = 1.14.513.dev1
 - last change = 2026-12-19
-- Number of issues = 4286
-- Number of resolved issues = 4263 (510 in current version)
+- Number of issues = 4288
+- Number of resolved issues = 4266 (513 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,11 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` exudyn.geometry: picking faces in the GeometryViewer - names and FEM roles printed as script lines (#4285)
-  - description: Maintainer 2026-12-19 (RG30.8, CADgeometry.md 5.10): a click in the render window selects a face (renderer state mouseSelectionItemID); the dialog names it and assigns a role (RBE2, RBE3, FlexibleIE, fixed, load, tie partner), shows the contact pairs of ContactPairs with their suggested coupling, and prints the query, the name and the dict of the roles as lines for the script.
-  - date raised: 2026-12-19
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` exudyn.geometry: the contact pairs of an assembly - touching faces of different solids with kind, gap and a suggested coupling (#4284)
-  - description: Maintainer 2026-12-19 (RG30.7, CADgeometry.md 5.10): Geometry.ContactPairs(tolerance) finds from the entity table the pairs of faces of different solids that touch or nearly touch: planes with opposite normals in one plane, coaxial cylinders, cones and spheres with equal radii or a clearance, other types by the distance of the backend; per pair the kind, the gap and a suggested coupling (tie, joint, interface pair); tested on generated assemblies.
+- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` exudyn.geometry: the documentation for people and for AI tools - the workflows by task, short examples and complete ones (#4287)
+  - description: Maintainer 2026-12-19: the module needs its own documentation part that explains what people do with it - importing and checking a STEP file, naming faces and choosing interfaces, assemblies and contact pairs, rigid bodies and joints, the way to FEM - with short examples per task, together with complete examples that AI tools take as templates, written for the exudyn.geometry interface.
   - date raised: 2026-12-19
 - `TESTING` `LOW EFF` `raised by: Claude-JG` test\_modernRenderer: the image of exportImages.imageSize sometimes at the window size (#4275)
   - description: In one of three gate runs on 2026-12-18 testModernRendererImages failed: the image modern\_large of exportImages.imageSize was 320 x 240 (the window) instead of 400 x 300; the two runs of the test file alone afterwards passed. A race between the setting of the image size and the offscreen drawing of the render thread, or the test reading the image before it is drawn at the new size.

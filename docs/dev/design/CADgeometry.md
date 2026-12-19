@@ -381,16 +381,17 @@ interface dicts with `'type'` RBE2, RBE3, FlexibleIE or PolynomialIE (FEMmodes.m
   nodes; for a mesh without geometry the same pair search on the patches of `GetSolidSurfacePatches` proposes the
   ties between element sets. It reuses `GeometryScene` and its dialog with mesh patches as parts.
 
-**Suggested workflow** (the lines marked `*` do not exist yet):
+**Workflow** (the lines marked `*` do not exist yet; `ContactPairs`, the picking in the viewer and `FaceRoles` exist
+since RG30.7 and RG30.8, section 12.5):
 
 ```python
 geo = eg.ImportSTEP('gearbox.step')                        #parts with names, solids named by part
-pairs = geo.ContactPairs(tolerance=1e-5)                   #*: adjacent faces of different solids, kind, gap, suggestion
-eg.GeometryViewer(geo, parts='faces', pairs=pairs)         #*: click a face -> name, role; pairs -> tie/joint/interface
+pairs = geo.ContactPairs(clearance=0.0002)                 #adjacent faces of different solids, kind, gap, suggestion
+eg.GeometryViewer(geo, parts='faces', pairs=pairs)         #double click a face -> name, role; pairs -> tie/joint/...
 #the dialog prints, to be pasted into the script:
 geo.Faces(surfaceType='cylinder', radius=0.006, near=[0.08, 0.02, 0.01]).Expect(1).Name('boreLeft')
 femRoles = {'boreLeft': {'type': 'RBE3'}, 'flange': {'type': 'RBE2'},
-            'tie1': {'tie': ('hubBore', 'shaftSeat')}}
+            'tie1': {'type': 'tie', 'faces': ('hubBore', 'shaftSeat'), 'kind': 'cylindrical', 'gap': 0.0}}
 fem = FEMinterface()
 fem.MeshFromGeometry(geo, maxh=0.004)                      #*: nodeSets/surfaceSets by name (G8, after FEM L5)
 interfaces = [fem.GetInterface(name, type=r['type']) for (name, r) in femRoles.items() if 'type' in r]   #*: by name
@@ -575,6 +576,7 @@ How the evaluation is kept:
 | RG30.6 | the import of the test set (section 5.9): names, units, assemblies per CAD system; the large assemblies of `tmp/stepSamples` read, shown in the viewer, times measured | RG30.4 |
 | RG30.7 | `ContactPairs`: the touching faces of different solids with kind, gap and a suggested coupling (section 5.10) | RG30.6 |
 | RG30.8 | picking faces in the viewer, names and FEM roles printed as script lines (section 5.10) | RG30.7 |
+| RG30.9 | the documentation for people and for AI tools: the workflows by task, short and complete examples | RG30.8 |
 | later | `MeshFromGeometry` (after FEMredesign L5, G8); STEP assemblies to multibody models (G7); `ocpBackend.py`, `gmshBackend.py` | - |
 
 ### 12.3 What RG30.2-RG30.5 built (2026-12-19)
@@ -627,3 +629,27 @@ How the evaluation is kept:
   above 2000 faces (the gearbox with 0.15: 2.2 million triangles in 120 s; with 0.5: 350000 in 19 s).
 - **Refused before reading**: STEP files with triangulated faces only (they crash the reader); a file that OCC cannot
   read raises a ValueError with the message of OCC (`Bnd_Box is void` for NIST ftc_09 e1).
+
+### 12.5 What RG30.7 and RG30.8 built (2026-12-19)
+
+- **`Assembly(geometries, glue=False)`**: an assembly built in a script, a part per geometry (by its name); the
+  solids of the parts found by volume and center, since `Glue` makes new solids; overlapping geometries with
+  `glue=True` are refused.
+- **`ContactPairs(tolerance, clearance)`**: candidates by a sweep over the face boxes along x, then by type from the
+  entity table; the overlap is the common face of the backend (`CommonFace`: OCC `Common` of two faces, the area and
+  center of its faces), which separates faces that touch over an area from faces that meet along an edge. Planes with
+  a gap are moved into one plane before `Common`; coaxial cylinders and cones overlap along the axis by the ranges of
+  their edges (centers of circles, ends of lines) and by `Distance`; mixed analytic types (a plane against a
+  cylinder) touch along a line and are not pairs. Times: CAT excavator 0.1 s (28 pairs), OneStrokeEngine 1.4 s (43;
+  CAD systems split a cylinder into two halves, so a bore gives four pairs), Jez_gearbox 44 s (553 of 9720 faces;
+  tori, mostly fillets, are pairs only when equal, as the distance of OCC to a torus takes up to 0.1 s), ACE
+  Excavator 23 s.
+- **`Selection.Query(variable)`**: the expression that selects an entity again: by a unique name, otherwise by type,
+  normal or radius and `near`, each checked by running it; `ofSolids` where two faces of one type have the same
+  center (a cone in a cup), the id as the last resort.
+- **`FaceRoles`**: the model of the dialog, without a window and tested: `SetFace(face, name, role)`,
+  `SetPair(k, coupling)`, `Script()` with a query and `.Name(...)` per face (unnamed faces of pairs get
+  `<solid>_<id>`) and the dict `femRoles`; joints carry point and axis. `GeometryViewer(geo, parts='faces',
+  pairs=pairs)` polls `renderer.GetItemSelection` (double click) and maps the object to the face; the dialog has the
+  picked face (name, role, set), the pairs (use, coupling, show) and 'print script'. The dialog itself is not tested
+  by the suite (no windows).

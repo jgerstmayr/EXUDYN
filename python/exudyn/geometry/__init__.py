@@ -22,8 +22,8 @@ from .geometryViewer import *                                                   
 __all__ = [
     #geometryCore
     'GeometryBackend', 'Geometry', 'Box', 'Cylinder', 'Sphere', 'Cone',
-    'Torus', 'ExtrudePolygon', 'RevolvePolygon', 'FromDict', 'Selection', 'ImportSTEP',
+    'Torus', 'ExtrudePolygon', 'RevolvePolygon', 'Assembly', 'FromDict', 'Selection', 'ImportSTEP',
     'ImportIGES', 'ImportBREP',
     #geometryViewer
-    'GeometryScene', 'RenderImage', 'GeometryViewer',
+    'GeometryScene', 'RenderImage', 'FaceRoles', 'GeometryViewer',
     ]

@@ -20,7 +20,7 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = ['GeometryBackend', 'Geometry', 'Box', 'Cylinder', 'Sphere', 'Cone', 'Torus', 'ExtrudePolygon',
-           'RevolvePolygon', 'FromDict', 'Selection', 'ImportSTEP', 'ImportIGES', 'ImportBREP']
+           'RevolvePolygon', 'Assembly', 'FromDict', 'Selection', 'ImportSTEP', 'ImportIGES', 'ImportBREP']
 
 #the kinds of entities, with the words of the texts and the name of their size
 _kinds = {'solid': ('solid', 'solids', 'volume'), 'face': ('face', 'faces', 'area'),
@@ -158,6 +158,23 @@ class GeometryBackend:
         """the shape of a BREP text"""
         raise NotImplementedError
 
+    #assemblies and contacts
+    def Compound(self, shapes):
+        """the compound of the shapes, which stay separate solids"""
+        raise NotImplementedError
+
+    def Glue(self, shapes):
+        """the shapes as separate solids whose touching faces are shared (a conforming mesh)"""
+        raise NotImplementedError
+
+    def Distance(self, shape1, shape2):
+        """the smallest distance of two shapes"""
+        raise NotImplementedError
+
+    def CommonFace(self, face1, face2):
+        """(area, center) of the common part of two faces, (0, None) if they have none, None if the backend fails"""
+        raise NotImplementedError
+
 
 _backends = {}
 
@@ -232,6 +249,7 @@ class Geometry:
             self._diagonal = 1.
         self._box = box
         self._entities, self._table = {}, {}
+        self._faceSolids, self._faceEdges = None, None #built on first use by ContactPairs
         for kind in _kinds:
             entities = b.Entities(self.shape, kind)
             rows = [b.EntityRow(e, kind) for e in entities]
@@ -445,6 +463,232 @@ class Geometry:
                  'solids': Selection(self, 'solid', p['solids']), 'rotation': p['rotation'].copy(),
                  'position': p['position'].copy()}
                 for p in self._parts if name is None or fnmatch.fnmatchcase(p['name'], str(name))]
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #the contact pairs of an assembly
+    def _FaceSolids(self):
+        """for each face the sorted list of the ids of the solids that contain it (two for a face shared by Glue)"""
+        if self._faceSolids is None:
+            faceIndex = {f: i for (i, f) in enumerate(self._entities['face'])}
+            self._faceSolids = [[] for _ in self._entities['face']]
+            for (s, solid) in enumerate(self._entities['solid']):
+                for f in self.backend.Entities(solid, 'face'):
+                    i = faceIndex.get(f)
+                    if i is not None and s not in self._faceSolids[i]:
+                        self._faceSolids[i].append(s)
+        return self._faceSolids
+
+    def _AxialRange(self, i, point, axis):
+        """[min, max] of the boundary of face i along the axis through point: from the centers of its circles, the
+        end points of its lines and the boxes of its other edges"""
+        if self._faceEdges is None:
+            self._faceEdges = [[] for _ in self._entities['face']]
+            for (j, faces) in enumerate(self._edgeFaces):
+                for f in faces:
+                    self._faceEdges[f].append(j)
+        t = self._table['edge']
+        points = []
+        for j in self._faceEdges[i]:
+            if t['type'][j] == 'circle' and np.all(np.isfinite(t['axisPoint'][j])):
+                points.append(t['axisPoint'][j])
+            elif t['type'][j] == 'line' and np.all(np.isfinite(t['axisPoint'][j])):
+                points += [t['axisPoint'][j], t['axisPoint'][j] + t['size'][j]*t['axis'][j]]
+            else:
+                b = t['box'][j]
+                points += [[b[k % 2][0], b[(k//2) % 2][1], b[k//4][2]] for k in range(8)]
+        if not points: #a closed face without edges (a full sphere): its box
+            b = self._table['face']['box'][i]
+            points = [[b[k % 2][0], b[(k//2) % 2][1], b[k//4][2]] for k in range(8)]
+        s = (np.array(points, dtype=float) - point) @ axis
+        return (float(np.min(s)), float(np.max(s)))
+
+    def ContactPairs(self, tolerance=None, clearance=0., angleTolerance=1e-6):
+        """the faces of different solids that touch each other, or face each other with a small gap: the places where
+        the parts of an assembly are tied, joined or coupled; found from the entity table, with the overlap computed
+        by the backend; faces that meet only along an edge or at a point are not pairs
+        - planes with opposite normals in one plane ('planar'), or at a distance up to clearance
+        - coaxial cylinders with equal radii or radii differing up to clearance, overlapping along the axis
+          ('cylindrical': a shaft in a bore, a bearing seat)
+        - concentric spheres ('spherical'), coaxial cones of equal angle ('conical')
+        - equal tori and other surface types (B-splines, ...) that touch and overlap ('surface')
+        - a face shared by two solids of Glue or of an Assembly with glue=True ('shared')
+
+        Args:
+            tolerance: the distance up to which faces touch; default 1e-6 of the diagonal of the geometry
+            clearance: the largest gap of planar, cylindrical and spherical pairs that are reported as well (a bearing
+                seat with clearance); 0 for touching faces only
+            angleTolerance: the tolerance in radians of the normals and axes
+
+        Returns:
+            a list of dicts, sorted by the solids and faces, with 'faces' [i, j] and 'solids' [a, b] (ids, a < b; face
+            i belongs to solid a), 'names' (the names of the two solids, None if unnamed), 'kind', 'gap' (the distance
+            of the faces, negative for a small overlap of planes), 'area' (of the common part of touching faces; None
+            for a pair with a gap), 'point' (the center of the common part of planes, the center of the overlap on
+            the axis of cylinders and cones, the center of spheres), 'axis' (the normal of face i for planes, the axis
+            for cylinders and cones; None for spheres) and 'coupling', the suggestion: 'tie' (bonded) for touching
+            faces, 'revolute' for cylinders and 'spherical' for spheres with a clearance, 'contact' for planes with a
+            gap, 'shared' for a shared face (the mesh is conforming, no coupling needed)
+
+        Example:
+            geo = eg.ImportSTEP('gearbox.step')
+            pairs = geo.ContactPairs(clearance=0.0002)
+            print(geo.DescribePairs(pairs))
+        """
+        tol = 1e-6*self._diagonal if tolerance is None else float(tolerance)
+        clearance = float(clearance)
+        if tol < 0. or clearance < 0.:
+            raise ValueError('Geometry.ContactPairs: tolerance and clearance must be >= 0')
+        cosTol = cMath.cos(angleTolerance)
+        t = self._table['face']
+        faceSolids = self._FaceSolids()
+        pairs = []
+        for (i, solids) in enumerate(faceSolids):
+            for (k, a) in enumerate(solids):
+                for b in solids[k + 1:]:
+                    pairs.append(self._Pair([i, i], [a, b], 'shared', 0., float(t['size'][i]), t['center'][i],
+                                            t['normal'][i] if np.all(np.isfinite(t['normal'][i])) else None, 'shared'))
+        #the candidates: faces of different solids with overlapping boxes, by a sweep along x
+        margin = tol + clearance
+        box = t['box']
+        ids = np.array([i for i in range(len(faceSolids)) if faceSolids[i] and np.all(np.isfinite(box[i]))], dtype=int)
+        order = ids[np.argsort(box[ids, 0, 0], kind='stable')] if len(ids) else ids
+        xMin = box[order, 0, 0]
+        for (k, i) in enumerate(order):
+            end = int(np.searchsorted(xMin, box[i, 1, 0] + margin, side='right'))
+            js = order[k + 1:end]
+            if not len(js):
+                continue
+            overlap = np.all(box[js, 0, :] <= box[i, 1, :] + margin, axis=1) & np.all(box[js, 1, :] >= box[i, 0, :] - margin, axis=1)
+            for j in js[overlap]:
+                if set(faceSolids[i]) & set(faceSolids[j]):
+                    continue
+                (fi, fj) = (int(i), int(j)) if faceSolids[i][0] < faceSolids[j][0] else (int(j), int(i))
+                p = self._ContactPair(fi, fj, tol, clearance, cosTol)
+                if p is not None:
+                    pairs.append(p)
+        pairs.sort(key=lambda p: (p['solids'], p['faces']))
+        return pairs
+
+    def _SolidName(self, s):
+        """the name of solid s, or the name of its part, or None"""
+        name = self._table['solid']['name'][s]
+        if not name:
+            for p in self._parts:
+                if s in p['solids']:
+                    return p['instance'] or p['name']
+        return name
+
+    def _Pair(self, faces, solids, kind, gap, area, point, axis, coupling):
+        names = [self._SolidName(s) for s in solids]
+        gap = gap if abs(gap) > 1e-12*self._diagonal else 0. #the round-off of the placements
+        return {'faces': [int(f) for f in faces], 'solids': [int(s) for s in solids],
+                'names': names, 'kind': kind, 'gap': float(gap),
+                'area': None if area is None else float(area),
+                'point': None if point is None else np.where(np.abs(point) > 1e-12*self._diagonal, point, 0.),
+                'axis': None if axis is None else np.array(axis, dtype=float), 'coupling': coupling}
+
+    def _ContactPair(self, i, j, tol, clearance, cosTol):
+        """the pair of the faces i and j of different solids, or None"""
+        t = self._table['face']
+        b = self.backend
+        (ti, tj) = (t['type'][i], t['type'][j])
+        solids = [self._FaceSolids()[i][0], self._FaceSolids()[j][0]]
+        fi, fj = self._entities['face'][i], self._entities['face'][j]
+        minArea = 1e-9*min(t['size'][i], t['size'][j])
+        if ti == 'plane' and tj == 'plane':
+            (ni, nj) = (t['normal'][i], t['normal'][j])
+            if not (np.all(np.isfinite(ni)) and np.all(np.isfinite(nj))) or ni @ nj > -cosTol:
+                return None
+            gap = float((t['center'][j] - t['center'][i]) @ ni)
+            if gap < -tol or gap > clearance + tol:
+                return None
+            #the overlap of face j moved into the plane of face i
+            common = b.CommonFace(fi, b.Move(fj, -gap*ni) if abs(gap) > 0. else fj)
+            if common is None or common[0] <= minArea:
+                return None
+            touching = abs(gap) <= tol
+            return self._Pair([i, j], solids, 'planar', gap, common[0] if touching else None, common[1], ni,
+                              'tie' if touching else 'contact')
+        if ti == tj and ti in ('cylinder', 'cone', 'sphere'):
+            (pi, pj, ai, aj, ri, rj) = (t['axisPoint'][i], t['axisPoint'][j], t['axis'][i], t['axis'][j],
+                                        t['radius'][i], t['radius'][j])
+            if not np.all(np.isfinite([*pi, *pj, *ai, *aj, ri, rj])):
+                return None
+            dr = abs(ri - rj)
+            if ti == 'sphere':
+                if cMath.norm(pj - pi) > tol or dr > clearance + tol or b.Distance(fi, fj) > dr + tol:
+                    return None
+                axis, point = None, pi
+            else:
+                off = (pj - pi) - ((pj - pi) @ ai)*ai
+                if abs(ai @ aj) < cosTol or cMath.norm(off) > tol:
+                    return None
+                if ti == 'cone':
+                    #the radius of cone j at the reference circle of cone i, along the same axis
+                    if abs(t['radius2'][i] - t['radius2'][j]) > 1e-6:
+                        return None
+                    dr = 0. if b.Distance(fi, fj) <= tol else np.inf
+                if dr > clearance + tol:
+                    return None
+                (si, sj) = (self._AxialRange(i, pi, ai), self._AxialRange(j, pi, ai))
+                (s0, s1) = (max(si[0], sj[0]), min(si[1], sj[1]))
+                if s1 - s0 <= tol or b.Distance(fi, fj) > dr + tol:
+                    return None
+                axis, point = ai, pi + 0.5*(s0 + s1)*ai
+            area = None
+            if dr <= tol:
+                common = b.CommonFace(fi, fj)
+                if common is not None and common[0] <= minArea:
+                    return None #touching along a circle or a line only
+                area = common[0] if common is not None else None
+            kind = {'cylinder': 'cylindrical', 'cone': 'conical', 'sphere': 'spherical'}[ti]
+            coupling = 'tie' if dr <= tol else {'cylinder': 'revolute', 'sphere': 'spherical'}[ti]
+            return self._Pair([i, j], solids, kind, dr, area, point, axis, coupling)
+        analytic = ('plane', 'cylinder', 'cone', 'sphere', 'torus')
+        if ti == 'torus' and tj == 'torus':
+            #the same torus (a rounded groove on a rounded ring); otherwise tori, mostly fillets, touch along lines;
+            #the distance of OCC to a torus takes up to 0.1 s
+            (pi, pj, ai, aj) = (t['axisPoint'][i], t['axisPoint'][j], t['axis'][i], t['axis'][j])
+            if not (np.all(np.isfinite([*pi, *pj, *ai, *aj])) and cMath.norm(pj - pi) <= tol and abs(ai @ aj) >= cosTol
+                    and abs(t['radius'][i] - t['radius'][j]) <= tol and abs(t['radius2'][i] - t['radius2'][j]) <= tol):
+                return None
+        elif ti in analytic and tj in analytic:
+            return None #different analytic surfaces touch along a line or at a point only
+        gap = b.Distance(fi, fj)
+        if gap > tol:
+            return None
+        common = b.CommonFace(fi, fj)
+        if common is None or common[0] <= minArea:
+            return None
+        return self._Pair([i, j], solids, 'surface', gap, common[0], common[1], None, 'tie')
+
+    def DescribePairs(self, pairs, maxLines=50):
+        """a text with one line per contact pair of ContactPairs: the solids by name, the kind with its gap, area
+        and radius, the faces and the suggested coupling
+
+        Args:
+            pairs: the list of ContactPairs (or a part of it)
+            maxLines: the largest number of lines; the rest are counted
+
+        Returns:
+            the text
+        """
+        t = self._table['face']
+        lines = []
+        for (k, p) in enumerate(pairs[:maxLines]):
+            names = [("'" + n + "'" if n else 'solid ' + str(s)) for (n, s) in zip(p['names'], p['solids'])]
+            words = [p['kind'], 'gap ' + _Fmt(p['gap'])]
+            if p['area'] is not None:
+                words.append('area ' + _Fmt(p['area']) + ' m^2')
+            if p['kind'] in ('cylindrical', 'spherical', 'conical'):
+                words.append('r=' + _Fmt(min(t['radius'][f] for f in p['faces'])))
+            if p['point'] is not None:
+                words.append('at ' + _Fmt(p['point']))
+            lines.append('pair ' + str(k) + ': ' + names[0] + ' - ' + names[1] + ', ' + ', '.join(words) + '; faces ' +
+                         str(p['faces'][0]) + ', ' + str(p['faces'][1]) + ' -> ' + p['coupling'])
+        if len(pairs) > maxLines:
+            lines.append('... ' + str(len(pairs) - maxLines) + ' more pairs')
+        return '\n'.join(lines)
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #properties
@@ -1017,6 +1261,54 @@ def RevolvePolygon(points, angle=2*np.pi, holes=[], origin=[0, 0, 0], normal=[0,
     return _Named(b.Revolve(face, _Vector(axisPoint, 'RevolvePolygon', 'axisPoint'),
                             _Direction(axis, 'RevolvePolygon', 'axis'), min(float(angle), 2*np.pi)), name)
 
+def Assembly(geometries, name='', glue=False):
+    """an assembly of geometries built in a script: their solids side by side in one Geometry, each geometry a part
+    named by its name (Parts, as of an assembly read from STEP); the solids stay separate, ContactPairs finds where
+    they touch; with glue=True the touching faces are shared by the two solids (ContactPairs: 'shared'), so that a
+    mesh of the assembly is conforming
+
+    Args:
+        geometries: a list of Geometry objects, each the part of its name (an empty name gives 'part<k>')
+        name: the name of the assembly
+        glue: if True, the touching faces are shared; the geometries must not overlap
+
+    Returns:
+        a Geometry with Parts
+
+    Example:
+        shaft = eg.Cylinder([0, 0, -0.02], [0, 0, 1], 0.01, 0.08, name='shaft')
+        hub = eg.Cylinder([0, 0, 0], [0, 0, 1], 0.03, 0.02, name='hub') - eg.Cylinder([0, 0, 0], [0, 0, 1], 0.01, 0.02)
+        asm = eg.Assembly([shaft, hub], name='shaftHub')
+        print(asm.DescribePairs(asm.ContactPairs()))
+    """
+    geometries = list(geometries)
+    if not geometries or not all(isinstance(g, Geometry) for g in geometries):
+        raise TypeError('Assembly: geometries must be a non-empty list of Geometry objects')
+    b = geometries[0].backend
+    if any(g.backend is not b for g in geometries):
+        raise TypeError('Assembly: the geometries must be of the same backend')
+    shapes = [g.shape for g in geometries]
+    asm = Geometry(b.Glue(shapes) if glue else b.Compound(shapes), name=name)
+    #the solids of each part: by volume and center, as Glue makes new solids
+    t = asm._table['solid']
+    used = set()
+    parts = []
+    for (k, g) in enumerate(geometries):
+        partName = g.name or 'part' + str(k)
+        solids = []
+        for s in range(len(g._entities['solid'])):
+            (v, c) = (g._table['solid']['size'][s], g._table['solid']['center'][s])
+            match = [i for i in range(len(asm._entities['solid'])) if i not in used and
+                     abs(t['size'][i] - v) <= 1e-6*abs(v) and cMath.norm(t['center'][i] - c) <= 1e-6*asm._diagonal]
+            if not match:
+                raise ValueError("Assembly: a solid of '" + partName + "' is not a solid of the assembly; with glue=True "
+                                 'the geometries must touch, not overlap')
+            used.add(match[0])
+            solids.append(match[0])
+        parts.append({'name': partName, 'instance': partName, 'solids': solids})
+    asm._SetParts(parts)
+    return asm
+
 def FromDict(d):
     """the Geometry of a dict written by Geometry.ToDict, with the same names, colors, mesh sizes and ids
 
@@ -1109,6 +1401,53 @@ class Selection:
         names = self._Column('name')
         return '\n'.join(_kinds[self.kind][0] + ' ' + str(i) + (" '" + names[i] + "'" if names[i] else '') + ': ' +
                          g._EntityText(self.kind, i) for i in self._ids)
+
+    def Query(self, variable='geo'):
+        """the expression of a script that selects exactly these entities again, with Expect: by the name of an
+        entity that no other entity has, otherwise by its type, normal or radius and the point near its center; for
+        the lines that the GeometryViewer prints and for scripts written by AI tools
+
+        Args:
+            variable: the name of the Geometry in the script
+
+        Returns:
+            a text like "geo.Faces(surfaceType='cylinder', radius=0.006, near=[0.02, 0.02, 0.005]).Expect(1)"; for
+            several entities the queries of the single ones joined by |; with ofSolids where two faces of the same
+            type have the same center, by the id ("geo.Faces()[12]") where nothing else separates them
+        """
+        if len(self._ids) != 1:
+            return ' | '.join(s.Query(variable) for s in self) if self._ids else ''
+        g = self.geometry
+        i = self._ids[0]
+        t = g._table[self.kind]
+        method = {'solid': 'Solids', 'face': 'Faces', 'edge': 'Edges'}[self.kind]
+        name = t['name'][i]
+        if name and not any(c in name for c in '*?[') and t['name'].count(name) == 1:
+            return variable + '.' + method + '(name=' + repr(name) + ').Expect(1)'
+        def Num(x, digits):
+            return float(('%.' + str(digits) + 'g') % x) + 0. if abs(x) > 1e-12*g._diagonal else 0.
+        def Text(kwargs):
+            return ', '.join(k + '=' + (v.Query(variable) if isinstance(v, Selection) else repr(v) if isinstance(v, str)
+                                        else ('[' + ', '.join(repr(x) for x in v) + ']' if np.ndim(v) else repr(v)))
+                             for (k, v) in kwargs.items())
+        #the solid of a face, for two faces of the same type and center in different solids (a cone in a cup)
+        solids = g._FaceSolids()[i] if self.kind == 'face' else []
+        ofSolids = [None] + ([Selection(g, 'solid', solids[:1])] if len(solids) == 1 else [])
+        for (digits, solid) in [(d, s) for s in ofSolids for d in (6, 10, 17)]:
+            for detailed in (True, False):
+                kwargs = {}
+                if self.kind != 'solid' and t['type'][i]:
+                    kwargs['surfaceType' if self.kind == 'face' else 'curveType'] = t['type'][i]
+                if detailed and self.kind == 'face' and np.all(np.isfinite(t['normal'][i])):
+                    kwargs['normal'] = [Num(x, digits) for x in t['normal'][i]]
+                if detailed and self.kind != 'solid' and np.isfinite(t['radius'][i]):
+                    kwargs['radius'] = Num(t['radius'][i], digits)
+                kwargs['near'] = [Num(x, digits) for x in t['center'][i]]
+                if solid is not None:
+                    kwargs['ofSolids'] = solid
+                if getattr(g, method)(**kwargs).Ids() == [i]:
+                    return variable + '.' + method + '(' + Text(kwargs) + ').Expect(1)'
+        return variable + '.' + method + '()[' + str(i) + ']' #two entities of the same type and center: by the id
 
     def __repr__(self):
         return ('Selection of ' + str(len(self._ids)) + ' ' + _kinds[self.kind][1] +

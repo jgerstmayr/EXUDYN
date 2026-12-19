@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 505 | 1.14.510 |
+| 1.14 | Parker | 508 | 1.14.513 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.513** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A hidden render window is wider than asked for at a high display scaling: the image tests fail with the laptop screen alone (#4286)
+  - description: With exudyn.special.userInterface.hiddenRenderWindow a window of renderWindowSize \[320, 240\] gives images 348 pixels wide when the only display runs at 300 % scaling (288 dpi; with an external monitor at lower scaling the tests pass): Windows keeps a decorated window at least as wide as its title bar (SM\_CXMINTRACK 384 at 288 dpi, the client area 348). test\_rendererImages and test\_rendererScenes fail on this. A hidden window needs no title bar, so it is created undecorated and gets the size asked for.
+  - **notes:** Hidden render windows (exudyn.special.userInterface.hiddenRenderWindow) are created without a title bar and get the size asked for also at a high display scaling, where Windows kept a decorated window at least as wide as its title bar (348 instead of 320 pixels at 300 %).
+  - date resolved: **2026-12-19 16:26**, date raised: 2026-12-19
+- **1.14.512** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: picking faces in the GeometryViewer - names and FEM roles printed as script lines (#4285)
+  - description: Maintainer 2026-12-19 (RG30.8, CADgeometry.md 5.10): a click in the render window selects a face (renderer state mouseSelectionItemID); the dialog names it and assigns a role (RBE2, RBE3, FlexibleIE, fixed, load, tie partner), shows the contact pairs of ContactPairs with their suggested coupling, and prints the query, the name and the dict of the roles as lines for the script.
+  - **notes:** GeometryViewer(geo, parts='faces', pairs=pairs): a double click selects a face in the render window, the dialog names it and gives it a FEM role (RBE2, RBE3, FlexibleIE, fixed, load), lists the contact pairs with their suggested coupling to accept or change, and prints the script lines - a query naming each face and the dict of the roles; FaceRoles gives the same without a window, Selection.Query the expression that selects any entity again.
+  - date resolved: **2026-12-19 16:26**, date raised: 2026-12-19
+- **1.14.511** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: the contact pairs of an assembly - touching faces of different solids with kind, gap and a suggested coupling (#4284)
+  - description: Maintainer 2026-12-19 (RG30.7, CADgeometry.md 5.10): Geometry.ContactPairs(tolerance) finds from the entity table the pairs of faces of different solids that touch or nearly touch: planes with opposite normals in one plane, coaxial cylinders, cones and spheres with equal radii or a clearance, other types by the distance of the backend; per pair the kind, the gap and a suggested coupling (tie, joint, interface pair); tested on generated assemblies.
+  - **notes:** Geometry.ContactPairs(tolerance, clearance) finds the faces of different solids that touch over an area or face each other with a small gap - planar, cylindrical (also with a radial clearance), spherical, conical, other surfaces and the shared faces of glued solids - with gap, common area, point, axis and a suggested coupling (tie, revolute, spherical, contact, shared); DescribePairs writes them as text; Assembly(geometries, glue) builds an assembly in a script, a part per geometry. A gearbox of 9720 faces takes 44 s.
+  - date resolved: **2026-12-19 16:26**, date raised: 2026-12-19
 - **1.14.510** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: the parts of STEP assemblies with product names and placements, the test set read (#4283)
   - description: Maintainer 2026-12-19 (RG30.6): the NIST and OCCT files and the GrabCAD assemblies read and shown, the times measured; the product structure (GetAssemblyTree) to parts with the names of the products and their placements; the solids named by their part; the CAD system of the file.
   - **notes:** exudyn.geometry: Geometry.Parts() gives the parts of a STEP assembly with the names of their products, their instances, the assemblies above them, their solids and placements; the unnamed solids carry the name of their part, Describe names the CAD system of the file, GeometryViewer(parts='parts') shows a part per placed part; STEP files read about 1.5 times faster, large assemblies drawn with fewer triangles, and files with triangulated faces only refused with a clear error

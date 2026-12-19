@@ -265,6 +265,7 @@ def TestExamplesReferenceSolution():
         'solidFEMMassStiffnessTest.py':1.9044362627442486, #2026-11-29: the eigenfrequencies of block meshes, NGsolve only where installed (#3784), before 0.7017871358408011; 2026-11-29: shorter (#3798), before 0.6395952648805404; new 2026-11-25: FEMinterface.ComputeMassAndStiffnessMatrices against NGsolve, Tet4 and Tet10 of two materials, eigenfrequencies and HCB modes (#3729)
         'NGsolveBackendTest.py':3.763503655505989, #new 2026-12-09: backend='native' and 'ngsolve' of ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ComputePostProcessingModes on the same meshes, the ...NGsolve functions as the backend (#3988)
         'geometryTest.py':0.8279482049888587, #new 2026-12-19: exudyn.geometry on netgen.occ - generated parts, queries, STEP and dict, tessellation, a link as a pendulum on the axis of a named bore (#4279, #4280, #4281, #4282)
+        'geometryContactPairsTest.py':52.782407461071145, #new 2026-12-19: exudyn.geometry - Assembly, ContactPairs (planar, cylindrical with and without clearance, spherical, conical, shared), Selection.Query of every entity, the script of FaceRoles run on a copy (#4284, #4285)
         'sparseFactorizationTest.py':3.721307528200534, #new 2026-12-09: exudyn.solver.SparseFactorization by PARDISO (types 2, -2, 11, the inertia of K - sigma M) and backend='pardiso' of ComputeEigenmodes and ComputeHurtyCraigBamptonModes against scipy; the same with and without MKL (#3998)
         'NGsolveTetrahedraImportTest.py':0, #2026-12-18: the same mesh imported twice (#4267); new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
@@ -735,6 +736,7 @@ def OptionalPackageTests():
         'NGsolveTetrahedraImportTest.py': 'ngsolve',
         'NGsolveBackendTest.py': 'ngsolve',
         'geometryTest.py': 'netgen',
+        'geometryContactPairsTest.py': 'netgen',
         'FEMmaterialArgumentsTest.py': 'ngsolve',
         'allExudynModulesTest.py': 'stable_baselines3',  #the RL part; skipped without it
         }

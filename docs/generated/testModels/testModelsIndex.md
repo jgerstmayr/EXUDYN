@@ -352,6 +352,7 @@ The test models of [geometry](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 
 | file | what it shows |
 |---|---|
+| {doc}`geometryContactPairsTest.py <geometryContactPairsTest>` | exudyn.geometry on netgen.occ: an assembly built in the script (Assembly) of a shaft in a hub (pressed), a bearing with ... |
 | {doc}`geometryTest.py <geometryTest>` | exudyn.geometry on netgen.occ: parts generated in the script (Box, Cylinder, Cone, Sphere, Torus, ExtrudePolygon, ... |
 
 ## FFRF and reduced bodies
