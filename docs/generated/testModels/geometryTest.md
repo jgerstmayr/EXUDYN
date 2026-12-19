@@ -14,7 +14,7 @@ You can view and download this file on Github: [geometryTest.py](https://github.
 #           ExtrudePolygon, RevolvePolygon, booleans, Fillet, Move, Rotate) against their analytic volumes and
 #           centers; the entity table (surface and curve types, normals, axes, radii) and the queries with Expect,
 #           Sorted, the set operations, ofFaces and ofSolids; names through SaveSTEP and ImportSTEP and through
-#           ToDict and FromDict with the same ids; MassProperties; the guard of Fillet; the tessellation (closed and
+#           ToDict and FromDict with the same ids, shapes in meters and millimeters; MassProperties; the guard of Fillet; the tessellation (closed and
 #           outward: its volume) and GraphicsData; a rigid body from RigidBodyParameters with a revolute joint on
 #           the axis of a named bore, simulated as a pendulum; GeometryScene with an explosion view.
 #           The result is the period of the pendulum in seconds plus the number of failed checks.
@@ -107,6 +107,17 @@ linkDict = eg.FromDict(link.ToDict())
 Check(linkDict.Faces(name='boreRight').Ids() == link.Faces(name='boreRight').Ids(), 'the ids after ToDict')
 Check(Near(linkDict.Volume(), link.Volume()), 'the volume after ToDict')
 Raises(lambda: eg.FromDict({'brep': ''}), 'FromDict of another dict')
+#a dict of a BREP text in meters (lengthUnit 1) is scaled to the unit of the backend
+d = link.ToDict()
+Check(d['lengthUnit'] == link.backend.lengthUnit, 'the unit of the BREP text')
+dMeters = dict(d, lengthUnit=1., brep=link.backend.ToBREP(link.backend.Scale(link.shape, link.backend.lengthUnit)))
+Check(Near(eg.FromDict(dMeters).Volume(), link.Volume()), 'FromDict of a BREP text in meters')
+
+#netgen.occ shapes built in meters or millimeters
+Check(Near(eg.Geometry(netgen.occ.Box((0, 0, 0), (0.1, 0.02, 0.01))).Volume(), 2e-5), 'a shape in meters')
+Check(Near(eg.Geometry(netgen.occ.Box((0, 0, 0), (100, 20, 10)), unit=0.001).Volume(), 2e-5), 'a shape in mm')
+Check(Near(link.BoundingBox()[1], [0.2, 0.04, 0.01]) and Near(link.Faces(name='boreLeft').Radius(), 0.006),
+      'lengths in meters')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #generated parts against their analytic volumes

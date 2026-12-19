@@ -4,35 +4,62 @@
 `exudyn.geometry` holds solid geometry from CAD: parts read from STEP files or built in a script, with their solids,
 faces and edges as an exact boundary representation (B-rep). A part is selected and named by queries - the
 cylinders of a radius, the planes facing down, the faces in a box - and gives its exact mass properties, the axes of
-its bores, and graphics with smooth curved surfaces, without a mesh. It uses the OpenCASCADE kernel of
+its bores, and graphics with smooth curved surfaces, without a mesh. An assembly gives the places where its parts
+touch, and from them a multibody model with bodies and joints. It uses the OpenCASCADE kernel of
 [netgen.occ](https://pypi.org/project/netgen-mesher/), installed by `pip install netgen-mesher` (Python 3.10-3.14,
 Windows, Linux, macOS) and loaded only when a geometry is read or built.
+
+The chapter goes by task: importing and checking a file, building a part, naming faces, assemblies and their
+contact pairs, choosing interfaces and FEM roles, rigid bodies and joints, meshing. Each task has a short example;
+the complete examples are listed at the end, together with the rules for scripts, written for people and for AI
+tools.
 
 ## The modules
 
 | module | what it has |
 |---|---|
 | `exudyn.geometry` (geometryCore) | `Geometry` with its table of solids, faces and edges, `Selection`, the generation functions `Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, `Assembly`, `FromDict`; the import functions `ImportSTEP`, `ImportIGES`, `ImportBREP` |
+| `exudyn.geometry.multibodyModel` | `CreateMultibodyModel`: the rigid bodies and joints of an assembly |
 | `exudyn.geometry.geometryViewer` | `GeometryViewer`: the parts in the render window with a dialog; `RenderImage`: a raytraced image without a window; `FaceRoles`: names and FEM roles as script lines; `GeometryScene` |
 | `exudyn.geometry.netgenBackend` | the backend on netgen.occ |
 
-The functions are listed in the reference manual under the Exudyn Python modules.
+`import exudyn.geometry as eg` gives all of them. The functions are listed in the reference manual under the Exudyn
+Python modules.
 
-## A geometry
+## Units
 
-A `Geometry` is in meters. `ImportSTEP` reads the unit of the file (OpenCASCADE gives millimeters) and converts it;
-`SaveSTEP` writes millimeters, as CAD systems expect them. The names and colors of faces and solids come from the
-STEP file and go back into it.
+Every length, point, area, volume and mass property of `exudyn.geometry` is in meters (and kg, with the density in
+kg/m^3); angles are in radians. Inside, the netgen backend keeps the shapes in millimeters, the unit for which the
+tolerances of OpenCASCADE and netgen are made, and converts at every function. `ImportSTEP` reads the unit of the
+file; `SaveSTEP` writes millimeters, as CAD systems expect them. A netgen.occ shape built directly in a script becomes
+a geometry with `Geometry(shape)` if it is in meters, or `Geometry(shape, unit=0.001)` if it is in millimeters;
+`geo.shape` is the netgen.occ shape in millimeters.
+
+## Importing and checking a STEP file
 
 ```python
 import exudyn.geometry as eg
 geo = eg.ImportSTEP('bracket.step')
-print(geo.Describe())       #counts, box, volume, the named entities, the faces by type
+print(geo.Describe())       #counts, unit of the file, box, volume, the parts, the named entities, the faces by type
 d = geo.Summary()           #the same as a dict: every face with its type, area, center, normal or axis and radius
+eg.GeometryViewer(geo)      #the solids in the render window, with names and an explosion view
 ```
 
-Built in a script, a part is a combination of the generation functions with `+` (fuse), `-` (cut) and `*`
-(common), moved and rotated (angles in radians), with rounded edges:
+The names and colors of faces and solids come from the STEP file and go back into it. `Describe` is the first check
+of a file: the box shows whether the unit is right, the volume whether the solids are closed, the faces by type what
+there is to select. `GeometryViewer(geo)` shows the parts in the render window of a separate system, with a dialog:
+each part can be hidden, made transparent or colored, its name is written at it, and an explosion view moves the
+parts apart; a click on a name prints the query of the part, to be copied into the script.
+`RenderImage(geo, 'part.png')` draws the same scene with the raytracer, without a window.
+
+The time to read a file grows with its faces: a few hundred faces take below a second, an assembly with 10000 faces
+about 30 s, half of it in OpenCASCADE's reader; the faces are evaluated once when the file is read. A STEP file with
+triangulated faces only, written for viewing, is refused, since it has no exact geometry.
+
+## Building a part in a script
+
+A part is a combination of the generation functions with `+` (fuse), `-` (cut) and `*` (common), moved and rotated,
+with rounded edges:
 
 ```python
 link = eg.Box([0, 0, 0], [0.2, 0.04, 0.01], name='link')
@@ -41,12 +68,15 @@ for x in [0.02, 0.18]:
 link = link.Fillet(link.Edges(direction=[0, 0, 1], inBox=([0.199, -1, -1], [1, 1, 1])), 0.004)
 lProfile = eg.ExtrudePolygon([[0, 0], [0.1, 0], [0.1, 0.01], [0.01, 0.01], [0.01, 0.05], [0, 0.05]], height=0.3,
                              edgeNames=['bottom', None, None, None, None, 'back'])
+link.SaveSTEP('link.step')   #for a CAD system, or to be read again
 ```
 
 `ExtrudePolygon` and `RevolvePolygon` take the polygon and its holes in either sense of rotation. The functions
 refuse what makes OpenCASCADE fail or crash, for example a fillet whose radius does not fit into a face at the edge.
+A fuse makes a new solid that keeps the names of the faces but not the name of the solid: name it again with
+`part.Solids().Name('part')`.
 
-## Selections and names
+## Selecting and naming faces
 
 `Faces`, `Edges` and `Solids` return a `Selection` of the entities that fulfil all given conditions: a name (with the
 wildcards `*` and `?`), a surface or curve type (`'plane'`, `'cylinder'`, `'cone'`, `'sphere'`, `'torus'`,
@@ -60,47 +90,49 @@ bores.Sorted('x')[0].Name('boreLeft')
 bores.Sorted('x')[1].Name('boreRight')
 link.Faces(normal=[0, 0, -1]).Expect(1).Name('bottom')
 point, axis = link.Faces(name='boreLeft').Axis()     #the exact axis of the bore
+print(link.Faces(name='bore*').Describe())           #one line per face: id, name, type, parameters, area
 ```
 
-The ids of the entities are ordered by their centers, so they do not depend on the order of the file; names and
-queries are the reference across changes and runs. The names stay in the script and in STEP; `ToDict` and
-`FromDict` store a geometry with its names inside other data, such as a model saved to JSON or HDF5.
+The ids of the entities are ordered by their centers, so they do not depend on the order of the file, but they
+change with the geometry; names and queries are the reference across changes and runs. `Selection.Query()` gives the
+query of any entity as a line of the script. The names stay in the script and in STEP; `ToDict` and `FromDict` store
+a geometry with its names inside other data, such as a model saved to JSON or HDF5.
 
-## Assemblies
+## Assemblies and contact pairs
 
 A STEP file of an assembly gives its parts: `Parts()` lists every placed part with the name of its product, the name
 of the instance, the assemblies above it, its solids and its placement in the file. The unnamed solids of a part get
 the name of the part, so that `Solids(name='Gear*')` finds all instances; `Describe` lists the parts and names the
-CAD system that wrote the file.
+CAD system that wrote the file. `GeometryViewer(gearbox, parts='parts')` shows each placed part in its own color.
 
 ```python
 gearbox = eg.ImportSTEP('gearbox.step')
 for part in gearbox.Parts(name='Shaft*'):
-    print(part['instance'], part['solids'].Size(), part['position'])   #volume of its solids, placement in m
+    print(part['instance'], part['solids'].Size(), part['position'])   #volume of its solids, placement
 ```
-
-The time to read a file grows with its faces: a few hundred faces take below a second, an assembly with 10000 faces
-about 45 s, half of it in OpenCASCADE's reader; the faces are evaluated once when the file is read. A STEP file with
-triangulated faces only, written for viewing, is refused, since it has no exact geometry. `GeometryViewer(gearbox,
-parts='parts')` shows each placed part in its own color.
 
 `Assembly([shaft, hub, ...])` builds an assembly in a script: the solids stay separate, each geometry is a part of its
 name. With `glue=True` the touching faces are shared by both solids, so that a mesh of the assembly is conforming.
 
-## Contact pairs and FEM roles
-
-`ContactPairs` finds where the parts of an assembly touch: planes with opposite normals in one plane, coaxial
-cylinders of equal radius overlapping along the axis, concentric spheres, coaxial cones, and other surfaces that
-touch over an area. Faces that meet only along an edge are not pairs. With a `clearance`, cylinders and spheres with a
-radial gap up to it are found as well - a bearing seat. Each pair has its faces and solids, the gap, the common area,
-a point and an axis, and a suggested coupling: `'tie'` for touching faces (bonded), `'revolute'` for a cylinder pair
-with clearance, `'spherical'` for spheres, `'shared'` for the shared faces of a glued assembly.
+`ContactPairs` finds where the parts touch: planes with opposite normals in one plane, coaxial cylinders of equal
+radius overlapping along the axis, concentric spheres, coaxial cones, and other surfaces that touch over an area.
+Faces that meet only along an edge are not pairs. With a `clearance`, cylinders and spheres with a radial gap up to it
+are found as well - a bearing seat. Each pair has its faces and solids, the gap, the common area, a point and an
+axis, and a suggested coupling: `'tie'` for touching faces (bonded), `'revolute'` for a cylinder pair with clearance,
+`'spherical'` for spheres with clearance, `'contact'` for planes with a gap, `'shared'` for the shared faces of a
+glued assembly.
 
 ```python
 pairs = gearbox.ContactPairs(clearance=0.0002)
 print(gearbox.DescribePairs(pairs))
 #pair 3: 'Shaft' - 'Bearing', cylindrical, gap 0.0002, r=0.01, at [0, 0, 0.05]; faces 9, 11 -> revolute
 ```
+
+The suggestion is a starting point: a CAD model often draws a bearing with equal radii, which gives `'tie'`. A
+coupling is changed in the script (`pairs[3]['coupling'] = 'revolute'`) or in the viewer. The search takes 0.1 s for
+an assembly of 400 faces and up to a minute for 10000 faces.
+
+## Interfaces and FEM roles
 
 The faces of FEM interfaces, supports, loads and ties are chosen on the geometry, before meshing: a face is one entity
 here, and its name becomes the name of a node and a surface set of the mesh. `GeometryViewer(geo, parts='faces',
@@ -122,9 +154,13 @@ femRoles = {
 
 The script is the record: it runs again on a changed geometry and stops at a query that no longer fits. Nothing is
 stored in the viewer, and the roles are not part of the geometry. `FaceRoles` gives the same lines without a window
-(`SetFace`, `SetPair`, `Script`), and `Selection.Query` the query of any entity.
+(`SetFace`, `SetPair`, `Script`).
 
-## Rigid bodies and graphics
+## Rigid bodies and joints
+
+A single part becomes a rigid body with `RigidBodyParameters`: the center of mass as the reference position, the
+inertia about it, exact from the B-rep, and the graphics in the body frame. The joint takes the exact axis of a named
+bore:
 
 ```python
 import exudyn as exu
@@ -132,24 +168,75 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 oGround = mbs.CreateGround()
 body = mbs.CreateRigidBody(**link.RigidBodyParameters(density=7850), gravity=[0, -9.81, 0])
-mbs.CreateRevoluteJoint(itemNumbers=[oGround, body], position=point, axis=axis)
+mbs.CreateRevoluteJoint(bodyNumbers=[oGround, body], position=point, axis=axis)
 ```
 
-`RigidBodyParameters` gives the center of mass as the reference position, the inertia about it, exact from the B-rep,
-and the graphics in the body frame. `GraphicsData` alone gives the surface for any body or the ground: triangles from
+An assembly becomes a multibody model with `CreateMultibodyModel`: the solids tied to each other and the solids of one
+part form one rigid body, the solids given as `ground` are fixed, and each pair with the coupling `'revolute'` or
+`'spherical'` becomes a joint - one per two bodies, so that a shaft in two bearings gets one revolute joint. The pairs
+with other couplings (`'contact'`, ...) are listed as skipped, to be modeled in the script.
+
+```python
+pairs = asm.ContactPairs(clearance=0.0005)
+model = eg.CreateMultibodyModel(mbs, asm, density=7850, pairs=pairs, ground='base*', gravity=[0, 0, -9.81])
+print(model['text'])
+#multibody model of 'pendulum': 3 bodies, 3 joints, 2 solids fixed
+#body 0 'arm+shaft+pin': 3 solids, mass 1.095 kg
+#revolute joint ground - 'arm+shaft+pin' at [0, 0, 0], axis [1, 0, 0]; pairs 0, 3
+#...
+mbs.Assemble()
+```
+
+`density` is one value or a dict by the names of solids or parts (`{'bob': 2000, '*': 7850}`). The returned dict has
+the object numbers of the bodies and joints, for sensors and loads. A closed kinematic loop gives redundant joints,
+which the model does not remove. `GraphicsData` alone gives the surface for any body or the ground: triangles from
 the tessellation of OpenCASCADE with the normals of the exact surface, so that a cylinder looks round with few
 triangles, the edges of the B-rep as lines, and colors by name (`faceColors={'bore*': [1, 0, 0, 1]}`).
 
-## Checking a geometry
+## Meshing
 
-`GeometryViewer(geo)` shows the parts - the solids, the faces or whole geometries - in the render window of a
-separate system, with a dialog: each part can be hidden, made transparent or colored, its name is written at it, and
-an explosion view moves the parts apart. A click on a name prints the query of the part, to be copied into the
-script. `RenderImage(geo, 'part.png')` draws the same scene with the raytracer, without a window, to check a geometry
-in a script.
+`Selection.MeshSize(maxh)` sets the mesh size of faces in meters. netgen meshes `geo.shape` directly; the names of the
+faces become the names of the boundaries of the mesh, and the mesh is in millimeters, as the shape:
+
+```python
+from netgen.occ import OCCGeometry
+link.Faces(name='bore*').MeshSize(0.002)
+mesh = OCCGeometry(link.shape).GenerateMesh(maxh=10)   #maxh in mm; the coordinates in mm
+print(mesh.GetRegionNames(codim=1))                    #'default', ..., 'bottom', ..., 'boreLeft', ...
+```
+
+The mesh of a geometry with its named faces as node sets for `exudyn.FEM` is not yet part of `exudyn.geometry`.
 
 ## Formats
 
 STEP (AP203, AP214, AP242) is the format of exchange; IGES is read, without names. BREP, the native format of
-OpenCASCADE, has neither names nor a unit. The files of CAD systems themselves (SolidWorks, Parasolid, CATIA, NX,
-Creo) are exported as STEP by these systems; there is no free reader for them.
+OpenCASCADE, has neither names nor a unit: `ImportBREP(fileName, unit=0.001)`. The files of CAD systems themselves
+(SolidWorks, Parasolid, CATIA, NX, Creo) are exported as STEP by these systems; there is no free reader for them.
+
+## Complete examples
+
+| file | what it shows |
+|---|---|
+| [geometryAssemblyPendulum.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryAssemblyPendulum.py) | an assembly built in the script (or a STEP file given as argument), its contact pairs, the multibody model, the simulation |
+| [geometryViewerDemo.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py) | parts built with all generation functions, described, shown in the viewer (or a STEP file given as argument) |
+| [geometryTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py) | generated parts, queries, STEP and dict, tessellation, a pendulum on the axis of a named bore |
+| [geometryContactPairsTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) | all kinds of contact pairs, `Selection.Query` of every entity, the script of `FaceRoles` run again |
+| [geometryMultibodyTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryMultibodyTest.py) | `CreateMultibodyModel` checked against the drawing: bodies, masses, joints, densities per part |
+
+## Rules for scripts
+
+For people and AI tools writing a script with `exudyn.geometry`; each rule keeps the script right when the geometry
+changes or comes from another file:
+
+- **Meters and radians** at every function; the density in kg/m^3. A netgen.occ shape in millimeters becomes a
+  geometry by `Geometry(shape, unit=0.001)`.
+- **Check first**: `print(geo.Describe())` after the import, `print(geo.DescribePairs(pairs))` after `ContactPairs`,
+  `print(model['text'])` after `CreateMultibodyModel`; read them before going on.
+- **Every query ends with `Expect(n)`** when the script relies on the count: `geo.Faces(...).Expect(1).Name(...)`.
+- **Names, not ids**: select by type, normal, axis, radius and `near`, name the result, and use the name afterwards;
+  the ids change with the geometry. `Selection.Query()` writes the query of an entity.
+- **Axes from the geometry**: joint points and axes from `Selection.Axis()` or from the pairs, not typed in.
+- **Couplings are suggestions**: change `pair['coupling']` in the script where the CAD model does not show the
+  function (equal radii of a bearing).
+- **No windows in automated runs**: `RenderImage` instead of `GeometryViewer`, and the environment variable
+  `EXUDYN_SUPPRESS_UI_WINDOW_OPEN=1`.

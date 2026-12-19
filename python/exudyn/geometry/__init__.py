@@ -5,7 +5,8 @@
 #           script - with named solids, faces and edges, queries by type, direction, position and size, exact mass
 #           properties, and STEP export. The backend is netgen.occ (pip install netgen-mesher), loaded on first use.
 #           The package consists of geometryCore (Geometry, Selection, the generation functions, the backend contract),
-#           netgenBackend and geometryViewer (GeometryViewer, RenderImage, GeometryScene).
+#           netgenBackend, geometryViewer (GeometryViewer, RenderImage, GeometryScene, FaceRoles) and multibodyModel
+#           (CreateMultibodyModel).
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -16,6 +17,7 @@
 
 from .geometryCore import *                                                      # noqa: F403
 from .geometryViewer import *                                                    # noqa: F403
+from .multibodyModel import *                                                    # noqa: F403
 
 #the public names of the package: the __all__ of the modules in the order of the imports above, as a literal for the
 #type checkers; the backend netgenBackend is loaded on first use, not here
@@ -26,4 +28,6 @@ __all__ = [
     'ImportIGES', 'ImportBREP',
     #geometryViewer
     'GeometryScene', 'RenderImage', 'FaceRoles', 'GeometryViewer',
+    #multibodyModel
+    'CreateMultibodyModel',
     ]

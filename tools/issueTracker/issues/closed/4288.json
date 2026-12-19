@@ -1,0 +1,16 @@
+{
+  "number": 4288,
+  "title": "exudyn.geometry: the multibody model of an assembly - rigid bodies of the tied parts, the fixed parts as ground, joints from the contact pairs",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19 (approved as RG30.10): CreateMultibodyModel turns an assembly with its ContactPairs into bodies and joints: the solids tied to each other ('tie', 'shared') and the solids of a part form one rigid body with exact mass, inertia and graphics; the solids named as ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies; the other pairs are listed as skipped. Needs the mass properties and the graphics of a subset of the solids.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 18:32",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/geometry/multibodyModel.py",
+  "releaseNotes": "exudyn.geometry.CreateMultibodyModel turns an assembly into a multibody model: one rigid body per group of tied parts with exact mass, inertia and graphics, the parts named as ground fixed, revolute and spherical joints from the contact pairs (one per two bodies), the other pairs listed as skipped; MassProperties and RigidBodyParameters take a subset of the solids",
+  "resolvedInVersion": "1.14.515"
+}

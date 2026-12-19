@@ -842,7 +842,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 - **output**: (type: list) [bmin, bmax]; tuple of np.array shape (3,), or (None, None) if no points.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/curvesTest.py) (TM), [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/curvesTest.py) (TM), [`geometryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py) (TM), [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py) (TM)
 
 
 (sec-graphics-frompointsandtrigs)=

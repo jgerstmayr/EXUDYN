@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 508 | 1.14.513 |
+| 1.14 | Parker | 511 | 1.14.516 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.516** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry keeps the shapes of netgen.occ in millimeters; every function takes and gives meters (#4289)
+  - description: Maintainer 2026-12-19: OCC and netgen are tuned for millimeters (absolute tolerances of booleans, fillets, BRepMesh; the tessellation already ran on a copy in mm because it crashed in meters); the netgen backend keeps imported and generated shapes in mm and converts at its functions, Geometry(shape, unit=...) for shapes built in a script, ToDict with the unit of the BREP text.
+  - **notes:** exudyn.geometry keeps the netgen.occ shapes in millimeters, for which OpenCASCADE and netgen are tuned, while every function takes and gives meters; Geometry(shape, unit=...) for netgen.occ shapes built in a script; large assemblies that crashed in the tessellation are now drawn
+  - date resolved: **2026-12-19 18:32**, date raised: 2026-12-19
+- **1.14.515** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: the multibody model of an assembly - rigid bodies of the tied parts, the fixed parts as ground, joints from the contact pairs (#4288)
+  - description: Maintainer 2026-12-19 (approved as RG30.10): CreateMultibodyModel turns an assembly with its ContactPairs into bodies and joints: the solids tied to each other ('tie', 'shared') and the solids of a part form one rigid body with exact mass, inertia and graphics; the solids named as ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies; the other pairs are listed as skipped. Needs the mass properties and the graphics of a subset of the solids.
+  - **notes:** exudyn.geometry.CreateMultibodyModel turns an assembly into a multibody model: one rigid body per group of tied parts with exact mass, inertia and graphics, the parts named as ground fixed, revolute and spherical joints from the contact pairs (one per two bodies), the other pairs listed as skipped; MassProperties and RigidBodyParameters take a subset of the solids
+  - date resolved: **2026-12-19 18:32**, date raised: 2026-12-19
+- **1.14.514** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: the documentation for people and for AI tools - the workflows by task, short examples and complete ones (#4287)
+  - description: Maintainer 2026-12-19: the module needs its own documentation part that explains what people do with it - importing and checking a STEP file, naming faces and choosing interfaces, assemblies and contact pairs, rigid bodies and joints, the way to FEM - with short examples per task, together with complete examples that AI tools take as templates, written for the exudyn.geometry interface.
+  - **notes:** The manual chapter on CAD geometry goes by task - units, importing and checking a STEP file, building a part, naming faces, assemblies and contact pairs, interfaces and FEM roles, rigid bodies and joints, meshing - with short examples, a table of complete examples and rules for scripts written by people and AI tools; new example geometryAssemblyPendulum.py
+  - date resolved: **2026-12-19 18:32**, date raised: 2026-12-19
 - **1.14.513** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A hidden render window is wider than asked for at a high display scaling: the image tests fail with the laptop screen alone (#4286)
   - description: With exudyn.special.userInterface.hiddenRenderWindow a window of renderWindowSize \[320, 240\] gives images 348 pixels wide when the only display runs at 300 % scaling (288 dpi; with an external monitor at lower scaling the tests pass): Windows keeps a decorated window at least as wide as its title bar (SM\_CXMINTRACK 384 at 288 dpi, the client area 348). test\_rendererImages and test\_rendererScenes fail on this. A hidden window needs no title bar, so it is created undecorated and gets the size asked for.
   - **notes:** Hidden render windows (exudyn.special.userInterface.hiddenRenderWindow) are created without a title bar and get the size asked for also at a high display scaling, where Windows kept a decorated window at least as wide as its title bar (348 instead of 320 pixels at 300 %).

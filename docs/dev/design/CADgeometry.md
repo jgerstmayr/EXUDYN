@@ -483,7 +483,7 @@ Planned as the group RG30 of revision1.15 (section 12).
 | G4 | gmsh as an optional mesher; FEM D7 extended to optional meshers at the point of use | yes, together with FEM; never bundled (GPL) |
 | G5 | triangle meshes (STL) | not treated specially: a surface only; the STL readers and the mass properties stay in `graphics`; no segmentation into faces |
 | G6 | OCP shapes (build123d, CadQuery) as input | `FromOCP` through an in-memory BREP; OCP not a dependency |
-| G7 | STEP assemblies to multibody models (one body per part, joints from named faces) | yes, later, after the single-part path, the same pattern as `urdfImport`; not planned as a step yet |
+| G7 | STEP assemblies to multibody models (one body per part, joints from named faces) | yes; RG30.10 (2026-12-19): one body per group of tied parts, joints from the contact pairs |
 | G8 | the order of the two notes | the sets and `metaData['geometry']` of L5 and `GetInterface(name)` fixed in FEMredesign.md before L5 and L1 are built; `MeshFromGeometry` after L5 |
 | G9 | NVIDIA USD BRep and OpenUSD | not planned, no dependency now |
 | G10 | where the tessellation for the renderer lives | `geo.GraphicsData()` in the geometry module, calling `graphics.FromPointsAndTrigs`; `graphics` does not import the geometry module; if the two would depend on each other, a third helper module in `misc` takes the shared part |
@@ -577,7 +577,9 @@ How the evaluation is kept:
 | RG30.7 | `ContactPairs`: the touching faces of different solids with kind, gap and a suggested coupling (section 5.10) | RG30.6 |
 | RG30.8 | picking faces in the viewer, names and FEM roles printed as script lines (section 5.10) | RG30.7 |
 | RG30.9 | the documentation for people and for AI tools: the workflows by task, short and complete examples | RG30.8 |
-| later | `MeshFromGeometry` (after FEMredesign L5, G8); STEP assemblies to multibody models (G7); `ocpBackend.py`, `gmshBackend.py` | - |
+| RG30.10 | `CreateMultibodyModel`: rigid bodies of the tied parts, ground, joints from the pairs (G7); RG30.10.1 switches for the suggested couplings | RG30.7 |
+| RG30.11 | the shapes of netgen.occ kept in millimeters, every function in meters | RG30.6 |
+| later | `MeshFromGeometry` (after FEMredesign L5, G8); `ocpBackend.py`, `gmshBackend.py` | - |
 
 ### 12.3 What RG30.2-RG30.5 built (2026-12-19)
 
@@ -624,7 +626,8 @@ How the evaluation is kept:
 - **Tessellation in millimeters**: BRepMesh fails on a trimmed cone of the gearbox in meters at any fineness, and
   netgen.occ then crashes; the same face in millimeters works, so `Tessellate` runs on a copy scaled by 1000. OCC's
   absolute tolerances are made for millimeters: whether the backend should keep all its shapes in millimeters and
-  convert at the contract (booleans and fillets of small parts in meters) is open.
+  convert at the contract (booleans and fillets of small parts in meters) was decided by the maintainer: yes, RG30.11
+  (section 12.6).
 - **Viewer of assemblies**: `parts='parts'`, a ground object per placed part; the angle of the tessellation is 0.5
   above 2000 faces (the gearbox with 0.15: 2.2 million triangles in 120 s; with 0.5: 350000 in 19 s).
 - **Refused before reading**: STEP files with triangulated faces only (they crash the reader); a file that OCC cannot
@@ -653,3 +656,25 @@ How the evaluation is kept:
   pairs=pairs)` polls `renderer.GetItemSelection` (double click) and maps the object to the face; the dialog has the
   picked face (name, role, set), the pairs (use, coupling, show) and 'print script'. The dialog itself is not tested
   by the suite (no windows).
+
+### 12.6 What RG30.10 and RG30.11 built (2026-12-19)
+
+- **Millimeters inside (RG30.11)**: the netgen backend keeps every shape in millimeters (`lengthUnit` 0.001 of the
+  backend) and converts at its functions; `Geometry(shape, unit=1.)` scales a shape built in a script, `ToDict` writes
+  `lengthUnit` and `FromDict` scales a BREP text of another unit (a dict without the key is in meters). The
+  tessellation needs no copy any more; ACE Excavator, whose tessellation crashed before (face 8005, in the copy in
+  millimeters of a shape in meters), gives 2.6 million triangles in 330 s. The distance of OCC to B-spline faces takes
+  8 times longer in millimeters (ACE Excavator 167 s against 21 s, the same pairs), so `Distance` runs on copies in
+  meters (0.5 s for 3210 calls); the other functions keep their times. The test models change by 1e-13.
+- **`CreateMultibodyModel` (RG30.10)**: a union-find over the solids, joined by the pairs 'tie' and 'shared', by the
+  solids of one part and by the ground; a body per group (`RigidBodyParameters(solids=...)`, the mass properties of a
+  compound of the solids, the graphics of their faces from the one tessellation of the geometry), densities by name;
+  the pairs 'revolute' and 'spherical' between two groups give one joint per two bodies: revolute pairs on one axis
+  at their mean point, spherical pairs at one point, a spherical pair on the axis of a revolute pair absorbed; other
+  pairs are listed as skipped with the reason.
+- **What the gearbox shows**: Jez_gearbox with `clearance=2e-4` gives 707 pairs (202 cylindrical with a gap, 153
+  cylindrical touching, 329 planar touching); the bearings are drawn with equal radii, so the shafts are tied to the
+  bearings and the bearings to the housing: with the housing as ground the whole gearbox is one fixed group (0
+  bodies, 203 joint pairs inside it). A useful model of a CAD assembly needs the couplings decided per case - the
+  switches of RG30.10.1 (#4290): a shaft longer than the bearing seat, the inner ring of a rolling bearing, screws in
+  clearance holes as ties. The model takes 115 s there, mostly the tessellation.

@@ -66,6 +66,7 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`frictionBeltChaos.py <frictionBeltChaos>` | The nonlinear analysis of a friction oscillator on a moving belt: a block on a spring, driven by a harmonic force F0 ... |
 | {doc}`gearBacklash.py <gearBacklash>` | A gear stage with backlash: a pinion, driven by a PD servo, turns a gear wheel with a pendulum arm through ratio 3 |
 | {doc}`geneticOptimizationSliderCrank.py <geneticOptimizationSliderCrank>` | Slider crank model with verification in MATLAB for machine dynamics course optionally, the slider crank is mounted on a ... |
+| {doc}`geometryAssemblyPendulum.py <geometryAssemblyPendulum>` | exudyn.geometry: from an assembly to a multibody model |
 | {doc}`geometryViewerDemo.py <geometryViewerDemo>` | exudyn.geometry: a set of parts built in the script - a link with two bores and rounded ends, an L profile, a flange ... |
 | {doc}`graphicsCurvedShapes.py <graphicsCurvedShapes>` | The curved shapes of GraphicsData, for looking at them: 6-node (quadratic) triangles ('triangles6' of a TriangleList) ... |
 | {doc}`graphicsDataExample.py <graphicsDataExample>` | Example for graphicsData |

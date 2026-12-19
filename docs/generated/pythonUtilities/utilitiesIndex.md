@@ -51,6 +51,7 @@ FEM.legacy
 FEM.nonlinear
 geometry
 geometry.geometryViewer
+geometry.multibodyModel
 graphics
 graphicsDataUtilities
 misc.GUI

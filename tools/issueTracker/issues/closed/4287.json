@@ -2,11 +2,15 @@
   "number": 4287,
   "title": "exudyn.geometry: the documentation for people and for AI tools - the workflows by task, short examples and complete ones",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "MEDIUM",
   "description": "Maintainer 2026-12-19: the module needs its own documentation part that explains what people do with it - importing and checking a STEP file, naming faces and choosing interfaces, assemblies and contact pairs, rigid bodies and joints, the way to FEM - with short examples per task, together with complete examples that AI tools take as templates, written for the exudyn.geometry interface.",
   "dateRaised": "2026-12-19",
   "deadline": "2027-06-17",
-  "file": "docs/manual/geometry.md"
+  "dateResolved": "2026-12-19 18:32",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/manual/geometry.md",
+  "releaseNotes": "The manual chapter on CAD geometry goes by task - units, importing and checking a STEP file, building a part, naming faces, assemblies and contact pairs, interfaces and FEM roles, rigid bodies and joints, meshing - with short examples, a table of complete examples and rules for scripts written by people and AI tools; new example geometryAssemblyPendulum.py",
+  "resolvedInVersion": "1.14.514"
 }

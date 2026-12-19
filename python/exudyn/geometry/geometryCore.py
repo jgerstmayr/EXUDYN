@@ -37,9 +37,11 @@ _curveTypes = ['line', 'circle', 'ellipse', 'hyperbola', 'parabola', 'bspline', 
 class GeometryBackend:
     """the contract of a backend of exudyn.geometry: the functions that Geometry calls; one class per package
     (netgenBackend.NetgenBackend first), so that a script using only Geometry and its selections runs on any backend;
-    every function works on the shapes of the backend in meters"""
+    the shapes are kept in the length unit of the backend (lengthUnit, in meters), every function takes and gives
+    meters"""
 
     name = ''
+    lengthUnit = 1. #the length unit of the shapes in meters: 0.001 for a backend in millimeters
 
     def IsShape(self, shape):
         """True if shape is a shape of this backend"""
@@ -54,11 +56,11 @@ class GeometryBackend:
         raise NotImplementedError
 
     def WriteSTEP(self, shape, fileName):
-        """write the shape (in meters) to a STEP file in millimeters, with the names and colors"""
+        """write the shape to a STEP file in millimeters, with the names and colors"""
         raise NotImplementedError
 
     def Scale(self, shape, factor):
-        """the shape scaled about the origin, with its names and colors"""
+        """the shape scaled about the origin by the factor, with its names and colors"""
         raise NotImplementedError
 
     def Entities(self, shape, kind):
@@ -211,10 +213,13 @@ class Geometry:
     a dict (Summary)
 
     Args:
-        shape: a shape of the backend, in meters (e.g. a netgen.occ shape built in a script)
+        shape: a shape of the backend (e.g. a netgen.occ shape built in a script), in the length unit given by unit
         name: the name of the geometry, used in its texts
         source: where it comes from (a file name); set by the import functions
         fileUnit: the length unit of the file in meters (0.001 for mm), for the texts; set by the import functions
+        unit: the length unit of shape in meters: 1 for a shape built in meters, 0.001 in millimeters; the geometry
+            keeps the shape in the unit of the backend (geo.backend.lengthUnit; millimeters for netgen.occ, for
+            which its tolerances are made) and gives every length in meters
 
     Example:
         import netgen.occ as occ
@@ -230,9 +235,11 @@ class Geometry:
         but they change when the geometry changes; names and queries are the reference across changes and runs
     """
 
-    def __init__(self, shape, name='', source='', fileUnit=1.):
+    def __init__(self, shape, name='', source='', fileUnit=1., unit=1.):
         self.backend = _BackendOfShape(shape)
-        self.shape = shape
+        if not float(unit) > 0:
+            raise ValueError('Geometry: unit must be > 0; got ' + str(unit))
+        self.shape = self.backend.Scale(shape, float(unit)/self.backend.lengthUnit)
         self.name = str(name)
         self.source = str(source)
         self.fileUnit = float(fileUnit)
@@ -696,11 +703,12 @@ class Geometry:
         """[pMin, pMax] of the geometry in meters, as numpy arrays"""
         return [self._box[0].copy(), self._box[1].copy()]
 
-    def MassProperties(self, density):
+    def MassProperties(self, density, solids=None):
         """the mass, the center of mass and the inertia of the solids for a constant density, exact from the B-rep
 
         Args:
             density: the density in kg/m^3
+            solids: a Selection of solids: only these (the parts of one body); default all
 
         Returns:
             a RigidBodyInertia (exudyn.rigidBodyUtilities) with the inertia tensor about the center of mass; give it
@@ -713,7 +721,13 @@ class Geometry:
         from exudyn.rigidBodyUtilities import RigidBodyInertia
         if len(self._entities['solid']) == 0:
             raise ValueError('Geometry.MassProperties: the geometry has no solid (only faces or edges)')
-        volume, center, inertia = self.backend.MassProperties(self.shape)
+        shape = self.shape
+        if solids is not None:
+            sel = self._CheckSelection(solids, 'solid', 'Geometry.MassProperties', 'solids')
+            if len(sel) == 0:
+                raise ValueError('Geometry.MassProperties: solids is empty')
+            shape = self.backend.Compound(sel.Shapes())
+        volume, center, inertia = self.backend.MassProperties(shape)
         rho = float(density)
         return RigidBodyInertia(mass=rho*volume, inertiaTensor=rho*np.array(inertia), com=list(center),
                                 inertiaTensorAtCOM=True)
@@ -954,8 +968,8 @@ class Geometry:
         restores it, with the same ids
 
         Returns:
-            dict with 'format', 'backend', 'name', 'source', 'fileUnit', 'cadSystem', 'brep', 'attributes' and
-            'parts'
+            dict with 'format', 'backend', 'name', 'source', 'fileUnit', 'cadSystem', 'lengthUnit' (of the BREP
+            text, in meters), 'brep', 'attributes' and 'parts'
         """
         b = self.backend
         attributes = {}
@@ -972,13 +986,14 @@ class Geometry:
             attributes[kind] = rows
             order[kind] = len(backendList)
         return {'format': 'exudyn.geometry', 'version': 1, 'backend': b.name, 'name': self.name, 'source': self.source,
-                'fileUnit': self.fileUnit, 'cadSystem': self.cadSystem, 'brep': b.ToBREP(self.shape),
+                'fileUnit': self.fileUnit, 'cadSystem': self.cadSystem, 'lengthUnit': b.lengthUnit,
+                'brep': b.ToBREP(self.shape),
                 'attributes': attributes, 'counts': order, 'parts': self._PartsAsLists()}
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #modeling: each function returns a new Geometry; the names of the faces and solids are kept by the backend
     def _New(self, shape, where):
-        g = Geometry(shape, name=self.name)
+        g = Geometry(shape, name=self.name, unit=self.backend.lengthUnit)
         if len(self._entities['solid']) and len(g._entities['solid']) == 0:
             raise ValueError(where + ': the result has no solid')
         if len(g._entities['solid']) and g.Volume() <= 0.:
@@ -1077,13 +1092,15 @@ class Geometry:
         return self._CheckRounded(self._New(self.backend.Chamfer(self.shape, sel.Shapes(), float(distance)),
                                             'Geometry.Chamfer'), 'Geometry.Chamfer')
 
-    def RigidBodyParameters(self, density, color=[0.7, 0.7, 0.7, 1.], faceColors=None, addEdges=True):
+    def RigidBodyParameters(self, density, color=[0.7, 0.7, 0.7, 1.], faceColors=None, addEdges=True, solids=None):
         """the arguments of mbs.CreateRigidBody for a rigid body of this geometry with a constant density: the body
         frame at the center of mass, parallel to the frame of the geometry, placed where the geometry is
 
         Args:
             density: the density in kg/m^3
             color, faceColors, addEdges: of the graphics, see GraphicsData
+            solids: a Selection of solids: a body of these only (the parts of an assembly that move together);
+                default all
 
         Returns:
             dict with 'referencePosition' (the center of mass), 'inertia' (a RigidBodyInertia about the center of
@@ -1095,11 +1112,13 @@ class Geometry:
         """
         from exudyn.rigidBodyUtilities import RigidBodyInertia
         import exudyn.graphics as graphics
-        inertia = self.MassProperties(density)
+        inertia = self.MassProperties(density, solids=solids)
         com = np.array(inertia.COM())
         bodyInertia = RigidBodyInertia(mass=inertia.mass, inertiaTensor=inertia.InertiaCOM(), com=[0., 0., 0.],
                                        inertiaTensorAtCOM=True)
-        gData = graphics.Move(self.GraphicsData(color=color, faceColors=faceColors, addEdges=addEdges), -com, np.eye(3))
+        faces = None if solids is None else self.Faces(ofSolids=solids)
+        gData = graphics.Move(self.GraphicsData(color=color, faceColors=faceColors, addEdges=addEdges, faces=faces),
+                              -com, np.eye(3))
         return {'referencePosition': com.tolist(), 'inertia': bodyInertia, 'graphicsDataList': [gData]}
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1129,7 +1148,7 @@ def _Positive(x, where, argument):
 
 def _Named(shape, name):
     """the shape with its solids named, if a name is given"""
-    g = Geometry(shape, name=name)
+    g = Geometry(shape, name=name, unit=_GetBackend('netgen').lengthUnit)
     if name:
         g.Solids().Name(name)
     return g
@@ -1288,7 +1307,7 @@ def Assembly(geometries, name='', glue=False):
     if any(g.backend is not b for g in geometries):
         raise TypeError('Assembly: the geometries must be of the same backend')
     shapes = [g.shape for g in geometries]
-    asm = Geometry(b.Glue(shapes) if glue else b.Compound(shapes), name=name)
+    asm = Geometry(b.Glue(shapes) if glue else b.Compound(shapes), name=name, unit=b.lengthUnit)
     #the solids of each part: by volume and center, as Glue makes new solids
     t = asm._table['solid']
     used = set()
@@ -1322,7 +1341,7 @@ def FromDict(d):
         raise ValueError("exudyn.geometry.FromDict: not a dict of Geometry.ToDict (its 'format' must be "
                          "'exudyn.geometry')")
     b = _GetBackend(d.get('backend', 'netgen'))
-    shape = b.FromBREP(d['brep'])
+    shape = b.Scale(b.FromBREP(d['brep']), d.get('lengthUnit', 1.)/b.lengthUnit)
     for kind in _kinds:
         entities = b.Entities(shape, kind)
         if len(entities) != d['counts'][kind]:
@@ -1335,7 +1354,8 @@ def FromDict(d):
                 b.SetAttribute(entities[k], 'color', color)
             if maxh is not None:
                 b.SetAttribute(entities[k], 'maxh', maxh)
-    geo = Geometry(shape, name=d.get('name', ''), source=d.get('source', ''), fileUnit=d.get('fileUnit', 1.))
+    geo = Geometry(shape, name=d.get('name', ''), source=d.get('source', ''), fileUnit=d.get('fileUnit', 1.),
+                   unit=b.lengthUnit)
     geo.cadSystem = d.get('cadSystem', '')
     geo._SetParts(d.get('parts', [])) #the ids of the solids are the same as in the geometry of ToDict
     return geo
@@ -1664,7 +1684,7 @@ def _Import(fileName, fileType, unit, name, where):
     elif unit is not None:
         raise ValueError(where + ': the unit of a ' + fileType.upper() + ' file is read from the file; do not give unit')
     readSolids = len(backend.Entities(shape, 'solid'))
-    shape = backend.Scale(shape, fileUnit)
+    shape = backend.Scale(shape, fileUnit/backend.lengthUnit)
     solids = backend.Entities(shape, 'solid')
     if len(solids) != readSolids:
         parts = [] #the scaling changed the solids; the parts cannot be mapped
@@ -1688,7 +1708,8 @@ def _Import(fileName, fileType, unit, name, where):
         for s in p['solids']:
             if not backend.EntityRow(s, 'solid', attributesOnly=True).get('name'):
                 backend.SetAttribute(s, 'name', p['name'])
-    geo = Geometry(shape, name=name or os.path.basename(fileName), source=str(fileName), fileUnit=fileUnit)
+    geo = Geometry(shape, name=name or os.path.basename(fileName), source=str(fileName), fileUnit=fileUnit,
+                   unit=backend.lengthUnit)
     geo.cadSystem = info['system'] if info is not None else ''
     geo._SetParts(parts)
     return geo

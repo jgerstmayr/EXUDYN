@@ -4,7 +4,8 @@
 # Details:  The backend of exudyn.geometry on netgen.occ (OpenCASCADE in the pip package netgen-mesher): reading and
 #           writing STEP, IGES and BREP, the entity rows with the surface and curve types, the mass properties.
 #           The surface and curve types are read from the DumpJson text of OCC (str(face)), their parameters from
-#           evaluations of the located surfaces and curves.
+#           evaluations of the located surfaces and curves. The shapes are kept in millimeters, for which the
+#           absolute tolerances of OCC and netgen are made; the functions take and give meters.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -41,15 +42,28 @@ _curveClasses = {'Geom_Line': 'line', 'Geom_Circle': 'circle', 'Geom_Ellipse': '
                  'Geom_BezierCurve': 'bezier', 'Geom_OffsetCurve': 'offset'}
 _kindLists = {'solid': 'solids', 'face': 'faces', 'edge': 'edges'}
 _fileExtensions = {'step': ('.step', '.stp'), 'iges': ('.iges', '.igs'), 'brep': ('.brep',)}
+_s = 1000. #the length of a meter in the unit of the shapes (mm)
 
 
 def _P(p):
     """numpy array of a gp_Pnt or gp_Vec"""
     return np.array([p.x, p.y, p.z], dtype=float)
 
+def _Pm(p):
+    """numpy array of a gp_Pnt in meters"""
+    return _P(p)/_s
+
+def _Pnt(p):
+    """the gp_Pnt of a point in meters"""
+    return occ.Pnt(*(_s*np.asarray(p, dtype=float)))
+
+def _Vec(v):
+    """the gp_Vec of a vector in meters"""
+    return occ.Vec(*(_s*np.asarray(v, dtype=float)))
+
 def _Box(shape):
     lo, hi = shape.bounding_box
-    return [_P(lo), _P(hi)]
+    return [_Pm(lo), _Pm(hi)]
 
 def _ClassOf(text, block):
     """the class name of the OCC geometry in the block ('Surface' or 'Curve') of a DumpJson text; for trimmed
@@ -80,6 +94,7 @@ class NetgenBackend(GeometryBackend):
     """the backend of exudyn.geometry on netgen.occ; see GeometryBackend for the functions"""
 
     name = 'netgen'
+    lengthUnit = 1./_s
 
     def IsShape(self, shape):
         return isinstance(shape, occ.TopoDS_Shape)
@@ -150,7 +165,7 @@ class NetgenBackend(GeometryBackend):
         return (R, p0 - R @ l0)
 
     def WriteSTEP(self, shape, fileName):
-        self.Scale(shape, 1000.).WriteStep(fileName)
+        shape.WriteStep(fileName)
 
     def Scale(self, shape, factor):
         if factor == 1.:
@@ -171,12 +186,12 @@ class NetgenBackend(GeometryBackend):
         col = e.col
         maxh = e.maxh
         row = {'name': e.name if e.name else None, 'color': [float(c) for c in col] if col is not None else None,
-               'maxh': float(maxh) if maxh < 1e98 else np.inf}
+               'maxh': float(maxh)/_s if maxh < 1e98 else np.inf}
         if attributesOnly:
             return row
         (mass, center) = e.Properties() #one integration for both, as e.mass and e.center would do it twice
-        row['center'] = _P(center)
-        row['size'] = abs(float(mass))
+        row['center'] = _Pm(center)
+        row['size'] = abs(float(mass))/_s**{'edge': 1, 'face': 2, 'solid': 3}[kind]
         row['box'] = _Box(e)
         if kind == 'face':
             row.update(self._FaceGeometry(e))
@@ -227,6 +242,16 @@ class NetgenBackend(GeometryBackend):
                             r['radius2'] = 0.5*(c[1] - ci[1])
                     else:
                         r['radius'] = c[1]
+        return self._InMeters(r)
+
+    @staticmethod
+    def _InMeters(r):
+        """the lengths of a row of _FaceGeometry or _EdgeGeometry in meters; radius2 of a cone is its angle"""
+        for key in ('axisPoint', 'radius'):
+            if key in r:
+                r[key] = r[key]/_s
+        if 'radius2' in r and r['type'] == 'torus':
+            r['radius2'] = r['radius2']/_s
         return r
 
     def _EdgeGeometry(self, edge):
@@ -244,7 +269,7 @@ class NetgenBackend(GeometryBackend):
             c = _Circle(*[_P(edge.Value(t0 + k*(t1 - t0)/3.)) for k in range(3)])
             if c is not None:
                 r['axisPoint'], r['radius'], r['axis'] = c
-        return r
+        return self._InMeters(r)
 
     def EdgeFaces(self, shape, faces, edges):
         edgeIndex = {e: j for (j, e) in enumerate(edges)}
@@ -262,7 +287,7 @@ class NetgenBackend(GeometryBackend):
         elif attribute == 'color':
             entity.col = list(value)
         elif attribute == 'maxh':
-            entity.maxh = value
+            entity.maxh = value*_s
         else:
             raise ValueError("NetgenBackend.SetAttribute: unknown attribute '" + str(attribute) + "'")
 
@@ -278,26 +303,18 @@ class NetgenBackend(GeometryBackend):
             J = s.inertia
             d = _P(s.center) - center
             inertia += np.array([[J[i, j] for j in range(3)] for i in range(3)]) + s.mass*((d @ d)*np.eye(3) - np.outer(d, d))
-        return (volume, center, inertia)
+        return (volume/_s**3, center/_s, inertia/_s**5)
 
     def Tessellate(self, shape, faces, edges, deflection, angle):
         if not hasattr(occ.OCCGeometry, '_visualizationData'):
             raise RuntimeError('exudyn.geometry: this version of netgen.occ has no OCCGeometry._visualizationData, '
                                'which the tessellation uses; netgen-mesher 6.2.2608 has it')
         g = occ.OCCGeometry(shape)
-        #BRepMesh of OCC fails on some faces in meters (and netgen.occ then crashes the process): the absolute
-        #tolerances of OCC are made for millimeters, so the tessellation runs on a copy in millimeters, whose faces
-        #and edges are in the same order
-        gMM = occ.OCCGeometry(shape.Scale(occ.Pnt(0, 0, 0), 1000.))
-        if len(gMM.faces) != len(g.faces) or len(gMM.edges) != len(g.edges):
-            gMM, factor = g, 1.
-        else:
-            factor = 1000.
         try:
-            d = gMM._visualizationData(float(deflection)*factor, float(angle))
+            d = g._visualizationData(float(deflection)*_s, float(angle))
         except TypeError: #netgen.occ before 6.2.2608 takes no fineness and uses the triangulation of the shape
-            d = gMM._visualizationData()
-        points = np.array(d['vertices'], dtype=float).reshape(-1, 3)/factor
+            d = g._visualizationData()
+        points = np.array(d['vertices'], dtype=float).reshape(-1, 3)/_s
         normals = np.array(d['normals'], dtype=float).reshape(-1, 3)
         faceIndex = {f: i for (i, f) in enumerate(faces)}
         faceMap = np.array([faceIndex.get(f, -1) for f in g.faces], dtype=int)
@@ -311,7 +328,7 @@ class NetgenBackend(GeometryBackend):
         triangles[flip] = triangles[flip][:, [0, 2, 1]]
         edgeIndex = {e: j for (j, e) in enumerate(edges)}
         edgeMap = np.array([edgeIndex.get(e, -1) for e in g.edges], dtype=int)
-        segments = np.array(d['edges'], dtype=float).reshape(-1, 2, 3)/factor
+        segments = np.array(d['edges'], dtype=float).reshape(-1, 2, 3)/_s
         edgeOfSegment = edgeMap[np.array(d['edge_indices'], dtype=int)] if len(segments) else np.zeros(0, dtype=int)
         return (points, normals, triangles, faceOfTriangle, segments, edgeOfSegment)
 
@@ -319,17 +336,17 @@ class NetgenBackend(GeometryBackend):
         return _Box(shape)
 
     def MakeBox(self, pMin, pMax):
-        return occ.Box(occ.Pnt(*pMin), occ.Pnt(*pMax))
+        return occ.Box(_Pnt(pMin), _Pnt(pMax))
 
     def MakeCylinder(self, point, axis, radius, height):
-        return occ.Cylinder(occ.Pnt(*point), occ.Dir(*axis), radius, height)
+        return occ.Cylinder(_Pnt(point), occ.Dir(*axis), radius*_s, height*_s)
 
     def MakeSphere(self, center, radius):
-        return occ.Sphere(occ.Pnt(*center), radius)
+        return occ.Sphere(_Pnt(center), radius*_s)
 
     def MakeCone(self, point, axis, radius1, radius2, height):
         #netgen.occ takes the angle of the cone in radians; 0 gives an empty shape whose tessellation crashes
-        return occ.Cone(occ.gp_Ax2(occ.Pnt(*point), occ.Dir(*axis)), radius1, radius2, height, 2*np.pi)
+        return occ.Cone(occ.gp_Ax2(_Pnt(point), occ.Dir(*axis)), radius1*_s, radius2*_s, height*_s, 2*np.pi)
 
     def MakeTorus(self, center, axis, majorRadius, minorRadius):
         d = np.array(axis)
@@ -337,12 +354,14 @@ class NetgenBackend(GeometryBackend):
         x /= cMath.norm(x)
         y = np.cross(d, x)
         c = np.array(center) + majorRadius*x
-        wp = occ.WorkPlane(occ.Axes(occ.Pnt(*c), n=occ.Dir(*y), h=occ.Dir(*x)))
-        face = wp.Circle(minorRadius).Face()
-        return face.Revolve(occ.Axis(occ.Pnt(*center), occ.Dir(*d)), 360.)
+        wp = occ.WorkPlane(occ.Axes(_Pnt(c), n=occ.Dir(*y), h=occ.Dir(*x)))
+        face = wp.Circle(minorRadius*_s).Face()
+        return face.Revolve(occ.Axis(_Pnt(center), occ.Dir(*d)), 360.)
 
     def MakePolygonFace(self, origin, normal, xAxis, points, holes, edgeNames):
-        wp = occ.WorkPlane(occ.Axes(occ.Pnt(*origin), n=occ.Dir(*normal), h=occ.Dir(*xAxis)))
+        wp = occ.WorkPlane(occ.Axes(_Pnt(origin), n=occ.Dir(*normal), h=occ.Dir(*xAxis)))
+        points = _s*np.asarray(points, dtype=float)
+        holes = [_s*np.asarray(h, dtype=float) for h in holes]
         n = len(points)
         wp.MoveTo(*points[0])
         for i in range(1, n):
@@ -358,10 +377,10 @@ class NetgenBackend(GeometryBackend):
         return wp.Face()
 
     def Extrude(self, face, vector):
-        return face.Extrude(occ.Vec(*vector))
+        return face.Extrude(_Vec(vector))
 
     def Revolve(self, face, point, axis, angle):
-        return face.Revolve(occ.Axis(occ.Pnt(*point), occ.Dir(*axis)), np.degrees(angle)) #in degrees
+        return face.Revolve(occ.Axis(_Pnt(point), occ.Dir(*axis)), np.degrees(angle)) #in degrees
 
     def Boolean(self, shape1, shape2, operation):
         if operation == 'fuse':
@@ -373,16 +392,16 @@ class NetgenBackend(GeometryBackend):
         raise ValueError("NetgenBackend.Boolean: unknown operation '" + str(operation) + "'")
 
     def Move(self, shape, vector):
-        return shape.Move(occ.Vec(*vector))
+        return shape.Move(_Vec(vector))
 
     def Rotate(self, shape, point, axis, angle):
-        return shape.Rotate(occ.Axis(occ.Pnt(*point), occ.Dir(*axis)), np.degrees(angle)) #in degrees
+        return shape.Rotate(occ.Axis(_Pnt(point), occ.Dir(*axis)), np.degrees(angle)) #in degrees
 
     def Fillet(self, shape, edges, radius):
-        return shape.MakeFillet(edges, radius)
+        return shape.MakeFillet(edges, radius*_s)
 
     def Chamfer(self, shape, edges, distance):
-        return shape.MakeChamfer(edges, distance)
+        return shape.MakeChamfer(edges, distance*_s)
 
     def ToBREP(self, shape):
         tempDir = tempfile.mkdtemp()
@@ -411,7 +430,10 @@ class NetgenBackend(GeometryBackend):
         return occ.Glue(list(shapes))
 
     def Distance(self, shape1, shape2):
-        return float(shape1.Distance(shape2))
+        #the distance of OCC to B-spline faces takes 8 times longer in millimeters than in meters (ACE Excavator:
+        #167 s against 21 s, the same pairs); the copies in meters take 0.2 ms
+        origin = occ.Pnt(0, 0, 0)
+        return float(shape1.Scale(origin, 1./_s).Distance(shape2.Scale(origin, 1./_s)))
 
     def CommonFace(self, face1, face2):
         try:
@@ -421,4 +443,4 @@ class NetgenBackend(GeometryBackend):
         area = float(sum(abs(f.mass) for f in faces))
         if area == 0.:
             return (0., None)
-        return (area, sum(abs(f.mass)*_P(f.center) for f in faces)/area)
+        return (area/_s**2, sum(abs(f.mass)*_Pm(f.center) for f in faces)/area)

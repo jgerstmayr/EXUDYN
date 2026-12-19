@@ -13044,3 +13044,44 @@ tessellation itself and are the same triangles to round-off.
   (`renderer.GetItemSelection`, objects only), the dialog shows its text and query, sets name and role, lists the
   pairs with use, coupling and show (both faces in red), and 'print script'. The dialog is not run by the suite (no
   windows); the scene returns its FaceRoles as `scene.roles`.
+
+<a id="rg30-9"></a>
+### RG30.9 — The documentation of exudyn.geometry for people and AI tools (2026-12-19, #4287)
+
+- geometry.md rewritten by task: the modules, the units, importing and checking a STEP file, building a part,
+  selecting and naming faces, assemblies and contact pairs, interfaces and FEM roles, rigid bodies and joints (one
+  part and `CreateMultibodyModel`), meshing with netgen (the names of the faces become the boundary names; the mesh in
+  millimeters), formats; a table of the complete examples and the rules for scripts (meters, check with `Describe`,
+  `Expect`, names not ids, axes from the geometry, couplings as suggestions, no windows). The self-contained code
+  blocks were run.
+- New example geometryAssemblyPendulum.py: an assembly built in the script (or a STEP file and the names of its fixed
+  parts as arguments), its contact pairs, the multibody model, the simulation.
+
+<a id="rg30-10"></a>
+### RG30.10 — The multibody model of an assembly (2026-12-19, #4288)
+
+- `CreateMultibodyModel(mbs, geometry, density, pairs, ground, gravity)` in the new multibodyModel.py: the solids
+  tied to each other ('tie', 'shared') and the solids of a part form one rigid body with exact mass, inertia and
+  graphics; `ground` (names of solids or parts with wildcards, or a Selection) is fixed; 'revolute' and 'spherical'
+  pairs give one joint per two bodies (the two bearings of a shaft: one revolute joint at their mean point); other
+  pairs are skipped with a reason; densities per name; the result has the object numbers, the body of each solid and
+  a text. `Geometry.MassProperties` and `RigidBodyParameters` take `solids=`.
+- geometryMultibodyTest: a double pendulum of seven parts (two bearing blocks, shaft, arm, pin, link, bob) - three
+  bodies, two revolute and a spherical joint against the drawing, masses with two densities, a pair changed to
+  'contact' skipped, the swing under gravity with the bob at its distance from the socket; the same result in netgen
+  6.2.2607 and 6.2.2608; raytraced images at the start and after 0.5 s checked.
+- On Jez_gearbox the default couplings tie every part to the housing (bearings drawn with equal radii): 0 bodies; the
+  switches of the couplings are RG30.10.1 (#4290). CADgeometry.md section 12.6.
+
+<a id="rg30-11"></a>
+### RG30.11 — The shapes of netgen.occ in millimeters (2026-12-19, #4289)
+
+- The netgen backend keeps the shapes in millimeters and converts at every function (`lengthUnit`); the tessellation
+  runs on the shape itself, `WriteSTEP` writes it as it is; `Geometry(shape, unit=...)` for netgen.occ shapes of a
+  script, `ToDict`/`FromDict` with `lengthUnit`.
+- `Distance` on copies in meters: OCC takes 8 times longer in millimeters for B-spline faces (ACE Excavator 182 s
+  against 32 s for `ContactPairs`, the same 133 pairs).
+- ACE Excavator is now tessellated (2.6 million triangles); before, it crashed at face 8005. Times (netgen 6.2.2608):
+  CAT excavator read 0.6 s, pairs 0.1 s; OneStrokeEngine 2.7 s, 2.7 s; Jez_gearbox 31 s, 37 s (707 pairs with a
+  clearance of 0.2 mm); ACE Excavator 71 s, 32 s. geometryTest and geometryContactPairsTest change by 8e-14 and 5e-15;
+  checks of shapes in meters and millimeters and of a dict in meters added.

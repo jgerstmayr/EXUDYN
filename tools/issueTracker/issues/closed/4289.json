@@ -1,0 +1,16 @@
+{
+  "number": 4289,
+  "title": "exudyn.geometry keeps the shapes of netgen.occ in millimeters; every function takes and gives meters",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19: OCC and netgen are tuned for millimeters (absolute tolerances of booleans, fillets, BRepMesh; the tessellation already ran on a copy in mm because it crashed in meters); the netgen backend keeps imported and generated shapes in mm and converts at its functions, Geometry(shape, unit=...) for shapes built in a script, ToDict with the unit of the BREP text.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 18:32",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/geometry/netgenBackend.py",
+  "releaseNotes": "exudyn.geometry keeps the netgen.occ shapes in millimeters, for which OpenCASCADE and netgen are tuned, while every function takes and gives meters; Geometry(shape, unit=...) for netgen.occ shapes built in a script; large assemblies that crashed in the tessellation are now drawn",
+  "resolvedInVersion": "1.14.516"
+}

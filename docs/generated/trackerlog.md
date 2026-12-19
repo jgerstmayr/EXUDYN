@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.513.dev1
+- Exudyn version = 1.14.516.dev1
 - last change = 2026-12-19
-- Number of issues = 4288
-- Number of resolved issues = 4266 (513 in current version)
+- Number of issues = 4291
+- Number of resolved issues = 4269 (516 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` exudyn.geometry: the documentation for people and for AI tools - the workflows by task, short examples and complete ones (#4287)
-  - description: Maintainer 2026-12-19: the module needs its own documentation part that explains what people do with it - importing and checking a STEP file, naming faces and choosing interfaces, assemblies and contact pairs, rigid bodies and joints, the way to FEM - with short examples per task, together with complete examples that AI tools take as templates, written for the exudyn.geometry interface.
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` exudyn.geometry: switches for the suggested couplings of ContactPairs, refined on test assemblies (#4290)
+  - description: Maintainer 2026-12-19: the default stays (touching coaxial cylinders 'tie', with a clearance 'revolute'), to be refined in tests on real assemblies later; ideally switches for certain cases (a shaft longer than its bore, equal radii of a CAD bearing, planes with a gap, ...), so that the preselection resolves most cases right away.
   - date raised: 2026-12-19
 - `TESTING` `LOW EFF` `raised by: Claude-JG` test\_modernRenderer: the image of exportImages.imageSize sometimes at the window size (#4275)
   - description: In one of three gate runs on 2026-12-18 testModernRendererImages failed: the image modern\_large of exportImages.imageSize was 320 x 240 (the window) instead of 400 x 300; the two runs of the test file alone afterwards passed. A race between the setting of the image size and the offscreen drawing of the render thread, or the test reading the image before it is drawn at the new size.
