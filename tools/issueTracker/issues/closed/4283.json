@@ -1,0 +1,15 @@
+{
+  "number": 4283,
+  "title": "exudyn.geometry: the parts of STEP assemblies with product names and placements, the test set read",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19 (RG30.6): the NIST and OCCT files and the GrabCAD assemblies read and shown, the times measured; the product structure (GetAssemblyTree) to parts with the names of the products and their placements; the solids named by their part; the CAD system of the file.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 11:14",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.geometry: Geometry.Parts() gives the parts of a STEP assembly with the names of their products, their instances, the assemblies above them, their solids and placements; the unnamed solids carry the name of their part, Describe names the CAD system of the file, GeometryViewer(parts='parts') shows a part per placed part; STEP files read about 1.5 times faster, large assemblies drawn with fewer triangles, and files with triangulated faces only refused with a clear error",
+  "resolvedInVersion": "1.14.510"
+}

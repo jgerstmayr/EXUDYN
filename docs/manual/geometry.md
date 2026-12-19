@@ -66,6 +66,24 @@ The ids of the entities are ordered by their centers, so they do not depend on t
 queries are the reference across changes and runs. The names stay in the script and in STEP; `ToDict` and
 `FromDict` store a geometry with its names inside other data, such as a model saved to JSON or HDF5.
 
+## Assemblies
+
+A STEP file of an assembly gives its parts: `Parts()` lists every placed part with the name of its product, the name
+of the instance, the assemblies above it, its solids and its placement in the file. The unnamed solids of a part get
+the name of the part, so that `Solids(name='Gear*')` finds all instances; `Describe` lists the parts and names the
+CAD system that wrote the file.
+
+```python
+gearbox = eg.ImportSTEP('gearbox.step')
+for part in gearbox.Parts(name='Shaft*'):
+    print(part['instance'], part['solids'].Size(), part['position'])   #volume of its solids, placement in m
+```
+
+The time to read a file grows with its faces: a few hundred faces take below a second, an assembly with 10000 faces
+about 45 s, half of it in OpenCASCADE's reader; the faces are evaluated once when the file is read. A STEP file with
+triangulated faces only, written for viewing, is refused, since it has no exact geometry. `GeometryViewer(gearbox,
+parts='parts')` shows each placed part in its own color.
+
 ## Rigid bodies and graphics
 
 ```python

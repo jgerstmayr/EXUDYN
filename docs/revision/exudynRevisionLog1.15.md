@@ -12973,3 +12973,27 @@ tessellation itself and are the same triangles to round-off.
   center of mass, for `CreateRigidBody`; `Selection.Axis` gives the point and direction of a named cylinder for a
   joint. The test model swings a pendulum on the axis of a named bore: period 0.82795 s against 1.18034 times the
   small-oscillation period at 90 degrees amplitude.
+
+<a id="rg30-6"></a>
+### RG30.6 — The import of the STEP test set: names, units and assemblies (2026-12-19, #4283)
+
+- All 33 NIST files, 7 OCCT samples and 6 GrabCAD assemblies read with the module, each in its own process: no
+  crash. NIST ftc_08 `-tg` (triangulated faces only, it crashed the reader of OCC) is refused before reading with a
+  ValueError; ftc_09 e1 raises a ValueError with OCC's `Bnd_Box is void`.
+- Parts of assemblies: the leaves of `GetAssemblyTree` give solids, placements and the STEP instance ids (`NAUO1` in
+  SolidWorks); the product names come from the STEP text (`_StepFileInfo`, also the originating system and the
+  check for triangulated faces only; tested by test_geometryStepInfo.py on texts in the styles of SolidWorks and
+  Autodesk, with the UTF-16 names of a Czech gearbox). Placements from a unit box located by the leaf's location,
+  checked against the located and the unlocated shape of 14 parts of the CAT excavator: 1e-12 mm. The NIST files
+  of CATIA and NX are one product with construction shells and wires as further leaves, which are skipped.
+- `Properties()` gives area or volume and center in one integration: OneStrokeEngine 4.6 -> 2.8 s, ACE Excavator
+  135 -> 94 s; Jez_gearbox 43 s, of which 18.5 s are OCC's reader and 14 s the GProp integrations; the wind turbine
+  (204632 faces) spends 52 minutes in OCC's reader (with other runs in parallel) and about 2 minutes in the table.
+- Raytraced images of the CAT excavator, the engine (also exploded with names) and the gearbox by part, checked. The
+  gearbox crashed netgen's `_visualizationData` (`cannot visualize face 8033`): BRepMesh fails on a trimmed cone in
+  meters at any fineness, works in millimeters and at scale 0.1; `Tessellate` now meshes a copy in millimeters. The
+  angle 0.15 gave the gearbox 2.2 million triangles in 120 s; the scene takes 0.5 above 2000 faces (19 s). The
+  per-part selection of edges is vectorized (257 parts).
+- The evaluation of the maintainer's question - FEM interfaces, ties and joints chosen in the viewer - is written as
+  CADgeometry.md section 5.10 with a workflow and two proposed steps: the contact pairs of an assembly found in the
+  entity table, and picking in the viewer with the printed script lines.

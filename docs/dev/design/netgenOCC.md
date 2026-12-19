@@ -615,7 +615,7 @@ without the enclosing braces in places, so the regular expression approach is mo
 | `mass` | volume of a solid or compound, area of a face (signed), length of an edge or wire |
 | `center` | center of mass (`gp_Pnt`) |
 | `inertia` | inertia tensor **about the center of mass** for density 1 (`gp_Mat`, read with `M[i,j]`) |
-| `Properties()` | `(mass, (x, y, z))` |
+| `Properties()` | `(mass, (x, y, z))`, from one integration: half the time of `mass` and `center` (each integrates) |
 
 There is no density, no principal moments or axes and no radius of gyration; the GProp integration is accurate to
 about 1e-8 relative for curved surfaces. For a rigid body of density `rho` in Exudyn:
@@ -658,6 +658,17 @@ in netgen.occ is always the millimeter at the file boundary: for an Exudyn model
 `Scale` before `WriteStep` and by 0.001 after reading. There is no IGES, STL, glTF or OBJ writer, and no writer of
 assemblies (a list of shapes is written as one compound). `GetAssemblyTree` of a netgen-written file has a root and
 one node named `Open CASCADE STEP translator 7.8 N`.
+
+**Assemblies of CAD systems** (checked 2026-12-19 on files of SolidWorks, Autodesk Fusion, CAD Exchanger, CATIA and
+NX): the leaves of `GetAssemblyTree` carry the placed shapes (`shape.location` is the placement) and the **id** of
+the STEP instance (`NEXT_ASSEMBLY_USAGE_OCCURRENCE`) as name - `NAUO1`, `NAUO2`, ... in SolidWorks, `BOOM:1` in
+Autodesk, `instance_1` in CAD Exchanger; the names of the products are not reachable and are read from the STEP text
+(instance -> product definition -> formation -> `PRODUCT`). A node without a name is named by its label,
+`=>[0:1:1:2]`; the NIST files of CATIA and NX have one product whose leaves are its solid, construction shells and a
+compound of wires. The solids of the leaves are `IsSame` with the solids of `OCCGeometry.shape`. The placement matrix
+of a `gp_Trsf` is not exposed (`str` gives the translation only); a unit box `Located(location)` gives it from the
+centers of its faces, exact to 1e-12. The solids of the CAD files have no names; their faces have names only from
+CATIA and NX (`PartBody`, `Fill.1`, numbers).
 
 ```python
 import os
@@ -809,6 +820,8 @@ assert np.sum(np.abs(X2[:, 0] - 1) < 1e-12) > 4                  #shared nodes o
 | `edge.Extend(point)` on a straight `Segment` | crash (works on spline edges) |
 | tessellation (`_visualizationData`) of the invalid result of `MakeThickSolid` on a filleted box | `cannot visualize face 27`, then a crash |
 | `_visualizationData` with a deflection of about 1e-4 of the size on helical sweeps | no crash, but a broken triangulation |
+| `_visualizationData` of a STEP part scaled to meters (a trimmed cone of a SolidWorks gearbox, any fineness) | `cannot visualize face 8033`, then a crash; the same part in millimeters or scaled by 0.1 works, so the tessellation runs on a copy in millimeters |
+| reading a STEP file whose geometry is triangulated faces only (`TESSELLATED_SHELL`, NIST ftc_08 `-tg`) | crash |
 
 ### Wrong results without an error
 

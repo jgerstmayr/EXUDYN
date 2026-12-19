@@ -1,0 +1,11 @@
+{
+  "number": 4284,
+  "title": "exudyn.geometry: the contact pairs of an assembly - touching faces of different solids with kind, gap and a suggested coupling",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19 (RG30.7, CADgeometry.md 5.10): Geometry.ContactPairs(tolerance) finds from the entity table the pairs of faces of different solids that touch or nearly touch: planes with opposite normals in one plane, coaxial cylinders, cones and spheres with equal radii or a clearance, other types by the distance of the backend; per pair the kind, the gap and a suggested coupling (tie, joint, interface pair); tested on generated assemblies.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17"
+}

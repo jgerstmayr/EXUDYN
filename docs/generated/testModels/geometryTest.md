@@ -161,6 +161,9 @@ scene = eg.GeometryScene([link, ring], parts='geometries')
 scene.explode = 0.5
 scene.Update()
 Check(len(scene.parts) == 2 and scene.mbs.systemData.NumberOfObjects() == 2, 'a ground object per part')
+#a geometry built in a script has no assembly parts: parts='parts' shows its solids
+Check(link.Parts() == [] and linkDict.Parts() == [], 'no parts of a generated geometry')
+Check(len(eg.GeometryScene(link, parts='parts').parts) == 1, 'parts falls back to the solids')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #a pendulum: the link as a rigid body on a revolute joint at the axis of boreLeft

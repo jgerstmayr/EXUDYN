@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 504 | 1.14.509 |
+| 1.14 | Parker | 505 | 1.14.510 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.510** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: the parts of STEP assemblies with product names and placements, the test set read (#4283)
+  - description: Maintainer 2026-12-19 (RG30.6): the NIST and OCCT files and the GrabCAD assemblies read and shown, the times measured; the product structure (GetAssemblyTree) to parts with the names of the products and their placements; the solids named by their part; the CAD system of the file.
+  - **notes:** exudyn.geometry: Geometry.Parts() gives the parts of a STEP assembly with the names of their products, their instances, the assemblies above them, their solids and placements; the unnamed solids carry the name of their part, Describe names the CAD system of the file, GeometryViewer(parts='parts') shows a part per placed part; STEP files read about 1.5 times faster, large assemblies drawn with fewer triangles, and files with triangulated faces only refused with a clear error
+  - date resolved: **2026-12-19 11:14**, date raised: 2026-12-19
 - **1.14.509** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: checked generation functions and the rigid body of a geometry (#4282)
   - description: Maintainer 2026-12-19 (RG30.5): the generation through the module (Box, Cylinder, Sphere, Cone, Torus, ExtrudePolygon, RevolvePolygon, booleans as operators, Move, Rotate, Fillet, Chamfer) with angles in radians and the crash cases of netgen.occ caught; the arguments of CreateRigidBody from a geometry; joint axes from named cylinders.
   - **notes:** exudyn.geometry generates parts (Box, Cylinder, Sphere, Cone, Torus, ExtrudePolygon, RevolvePolygon, booleans, Move, Rotate, Fillet, Chamfer) with angles in radians and refuses fillets that would crash OCC; RigidBodyParameters gives the reference position, inertia and graphics for CreateRigidBody, Selection.Axis the axis of a named bore for a joint

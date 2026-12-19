@@ -98,12 +98,56 @@ class NetgenBackend(GeometryBackend):
             readName = os.path.join(tempDir, 'geometry' + ext.lower())
             shutil.copyfile(fileName, readName)
         try:
-            shape = occ.OCCGeometry(readName).shape
+            geometry = occ.OCCGeometry(readName)
+        except RuntimeError as e:
+            raise ValueError("exudyn.geometry: OCC cannot read the file '" + str(fileName) + "': " + str(e)) from None
         finally:
             if tempDir is not None:
                 shutil.rmtree(tempDir, ignore_errors=True)
+        shape = geometry.shape
         #OCC converts STEP and IGES to millimeters; BREP has no unit
-        return (shape, 0.001 if fileType in ('step', 'iges') else None)
+        return (shape, 0.001 if fileType in ('step', 'iges') else None, self._Parts(geometry, shape))
+
+    def _Parts(self, geometry, shape):
+        """the leaves of the product structure: their names, the names of the assemblies above them, the indices of
+        their solids in Entities(shape, 'solid') and their placement (rotation, position)"""
+        tree = geometry.GetAssemblyTree() if hasattr(geometry, 'GetAssemblyTree') else None
+        if tree is None:
+            return []
+        solidIndex = {s: k for (k, s) in enumerate(self.Entities(shape, 'solid'))}
+        parts = []
+        def Name(node):
+            #OCC names an unnamed node by its label ('=>[0:1:1:2]'), e.g. the solid of a single part
+            return '' if node.name.startswith('=>[') else node.name
+        def Walk(node, path):
+            if node.is_assembly:
+                for child in node.children:
+                    Walk(child, path + ([Name(node)] if Name(node) else []))
+            elif node.shape is not None:
+                solids = sorted({solidIndex[s] for s in node.shape.solids if s in solidIndex})
+                if solids: #construction surfaces and curves are no parts
+                    (rotation, position) = self._Placement(node.shape.location)
+                    parts.append({'name': Name(node), 'path': path, 'solids': solids, 'rotation': rotation,
+                                  'position': position})
+        Walk(tree, [])
+        return parts
+
+    @staticmethod
+    def _Placement(location):
+        """(rotation matrix, position) of a TopLoc_Location; netgen.occ gives no access to the matrix of a gp_Trsf,
+        so it follows from the centers of the faces of a unit box placed by the location"""
+        box = occ.Box(occ.Pnt(0, 0, 0), occ.Pnt(1, 1, 1)).Located(location)
+        local, placed = [], []
+        for f in box.faces:
+            (area, c) = f.Properties()
+            placed.append(_P(c))
+        for f in occ.Box(occ.Pnt(0, 0, 0), occ.Pnt(1, 1, 1)).faces:
+            local.append(_P(f.Properties()[1]))
+        local, placed = np.array(local), np.array(placed)
+        l0, p0 = local.mean(axis=0), placed.mean(axis=0)
+        #placed - p0 = (local - l0) @ R.T; the face centers of a unit box span all directions
+        R = np.linalg.lstsq(local - l0, placed - p0, rcond=None)[0].T
+        return (R, p0 - R @ l0)
 
     def WriteSTEP(self, shape, fileName):
         self.Scale(shape, 1000.).WriteStep(fileName)
@@ -130,8 +174,9 @@ class NetgenBackend(GeometryBackend):
                'maxh': float(maxh) if maxh < 1e98 else np.inf}
         if attributesOnly:
             return row
-        row['center'] = _P(e.center)
-        row['size'] = abs(float(e.mass))
+        (mass, center) = e.Properties() #one integration for both, as e.mass and e.center would do it twice
+        row['center'] = _P(center)
+        row['size'] = abs(float(mass))
         row['box'] = _Box(e)
         if kind == 'face':
             row.update(self._FaceGeometry(e))
@@ -240,11 +285,19 @@ class NetgenBackend(GeometryBackend):
             raise RuntimeError('exudyn.geometry: this version of netgen.occ has no OCCGeometry._visualizationData, '
                                'which the tessellation uses; netgen-mesher 6.2.2608 has it')
         g = occ.OCCGeometry(shape)
+        #BRepMesh of OCC fails on some faces in meters (and netgen.occ then crashes the process): the absolute
+        #tolerances of OCC are made for millimeters, so the tessellation runs on a copy in millimeters, whose faces
+        #and edges are in the same order
+        gMM = occ.OCCGeometry(shape.Scale(occ.Pnt(0, 0, 0), 1000.))
+        if len(gMM.faces) != len(g.faces) or len(gMM.edges) != len(g.edges):
+            gMM, factor = g, 1.
+        else:
+            factor = 1000.
         try:
-            d = g._visualizationData(float(deflection), float(angle))
+            d = gMM._visualizationData(float(deflection)*factor, float(angle))
         except TypeError: #netgen.occ before 6.2.2608 takes no fineness and uses the triangulation of the shape
-            d = g._visualizationData()
-        points = np.array(d['vertices'], dtype=float).reshape(-1, 3)
+            d = gMM._visualizationData()
+        points = np.array(d['vertices'], dtype=float).reshape(-1, 3)/factor
         normals = np.array(d['normals'], dtype=float).reshape(-1, 3)
         faceIndex = {f: i for (i, f) in enumerate(faces)}
         faceMap = np.array([faceIndex.get(f, -1) for f in g.faces], dtype=int)
@@ -258,7 +311,7 @@ class NetgenBackend(GeometryBackend):
         triangles[flip] = triangles[flip][:, [0, 2, 1]]
         edgeIndex = {e: j for (j, e) in enumerate(edges)}
         edgeMap = np.array([edgeIndex.get(e, -1) for e in g.edges], dtype=int)
-        segments = np.array(d['edges'], dtype=float).reshape(-1, 2, 3)
+        segments = np.array(d['edges'], dtype=float).reshape(-1, 2, 3)/factor
         edgeOfSegment = edgeMap[np.array(d['edge_indices'], dtype=int)] if len(segments) else np.zeros(0, dtype=int)
         return (points, normals, triangles, faceOfTriangle, segments, edgeOfSegment)
 

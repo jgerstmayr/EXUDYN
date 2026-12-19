@@ -1,0 +1,11 @@
+{
+  "number": 4285,
+  "title": "exudyn.geometry: picking faces in the GeometryViewer - names and FEM roles printed as script lines",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19 (RG30.8, CADgeometry.md 5.10): a click in the render window selects a face (renderer state mouseSelectionItemID); the dialog names it and assigns a role (RBE2, RBE3, FlexibleIE, fixed, load, tie partner), shows the contact pairs of ContactPairs with their suggested coupling, and prints the query, the name and the dict of the roles as lines for the script.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17"
+}

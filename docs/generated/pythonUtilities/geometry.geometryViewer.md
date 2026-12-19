@@ -15,7 +15,7 @@ a raytraced image without a window.
 (sec-geometry-renderimage)=
 ## Function: RenderImage
 
-[`RenderImage(geometries, fileName = '', size = [800, 600], modelRotation = None, parts = 'solids', showNames = False, explode = 0., useColors = True, addEdges = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L150)
+[`RenderImage(geometries, fileName = '', size = [800, 600], modelRotation = None, parts = 'solids', showNames = False, explode = 0., useColors = True, addEdges = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L158)
 
 - **function description**: a raytraced image of one or several geometries, without a window: to check a geometry in a script, by people and by AI tools
 - **input**:
@@ -23,7 +23,7 @@ a raytraced image without a window.
   - `fileName`: if not empty, the image is written to this file (PNG; needs matplotlib)
   - `size`: [width, height] in pixels
   - `modelRotation`: the rotation of the view as 3x3 matrix; default a view from the front right above
-  - `parts`: 'solids', 'faces' or 'geometries', see GeometryScene; each part in its own color unless useColors and the geometry has colors
+  - `parts`: 'solids', 'parts', 'faces' or 'geometries', see GeometryScene; each part in its own color unless useColors and the geometry has colors
   - `showNames`: if True, the names of the parts at their centers
   - `explode`: the factor of the explosion view: each part shifted by explode times its center minus the center of all
   - `useColors`: if True, the colors of the faces in the geometry
@@ -46,12 +46,12 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-geometryviewer)=
 ## Function: GeometryViewer
 
-[`GeometryViewer(geometries, parts = 'solids', showNames = True, useColors = True, addEdges = True, explode = 0., title = '', fontSize = 10, maxListedParts = 200)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L183)
+[`GeometryViewer(geometries, parts = 'solids', showNames = True, useColors = True, addEdges = True, explode = 0., title = '', fontSize = 10, maxListedParts = 200)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L191)
 
 - **function description**: show one or several geometries in the render window with a dialog of their parts, to check a geometry before it is used: a list of the parts with show, transparent and color, the names at the parts, and an explosion view; the parts are ground objects of a separate SystemContainer, so that the mouse selects them in the render window (their item names are the names of the parts); returns when the dialog or the window is closed
 - **input**:
   - `geometries`: a Geometry or a list of them
-  - `parts`: 'solids' (a part per solid), 'faces' (a part per face) or 'geometries' (a part per geometry)
+  - `parts`: 'solids' (a part per solid), 'parts' (a part per part of an assembly), 'faces' (a part per face) or 'geometries' (a part per geometry)
   - `showNames`: if True, the names of the parts at their centers
   - `useColors`: if True, the colors of the faces in the geometry, otherwise a color per part
   - `addEdges`: if True, the edges of the B-rep as lines
@@ -82,10 +82,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 
 - **input**:
   - `geometries`: a Geometry or a list of them
-  - `parts`: 'solids' (a part per solid; a geometry without solids is one part), 'faces' (a part per face) or 'geometries' (a part per geometry)
+  - `parts`: 'solids' (a part per solid; a geometry without solids is one part), 'parts' (a part per part of an assembly read from STEP, see Geometry.Parts; per solid without them), 'faces' (a part per face) or 'geometries' (a part per geometry)
   - `showNames`: if True, the name of each part is written at its center
   - `useColors`: if True, the colors of the faces in the geometries; otherwise a color per part
-  - `addEdges`: if True, the edges of the B-rep as lines deflection, angle: of the tessellation, see Geometry.Tessellate; deflection default 1e-3 of the diagonal of each geometry
+  - `addEdges`: if True, the edges of the B-rep as lines deflection, angle: of the tessellation, see Geometry.Tessellate; deflection default 1e-3 of the diagonal of each geometry; angle default 0.15, and 0.5 for more than 2000 faces
 
 *example*:
 
@@ -100,7 +100,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-geometryscene-update)=
 ### Class function: Update
 
-[`Update(self, partIndices = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L123)
+[`Update(self, partIndices = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L131)
 
 - **class function description**: write name, color, transparency, visibility and explosion of the parts into their ground objects
 - **input**:
@@ -110,7 +110,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-geometryscene-image)=
 ### Class function: Image
 
-[`Image(self, fileName = '', size = [800, 600], modelRotation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L133)
+[`Image(self, fileName = '', size = [800, 600], modelRotation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L141)
 
 - **class function description**: the scene raytraced without a window, as numpy array (height, width, 3); written to fileName if given (needs matplotlib); modelRotation is a 3x3 rotation matrix of the view, default a view from the front right above
 

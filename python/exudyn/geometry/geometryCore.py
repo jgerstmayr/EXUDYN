@@ -14,6 +14,7 @@
 
 import fnmatch
 import os
+import re
 import numpy as np
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 
@@ -45,8 +46,11 @@ class GeometryBackend:
         raise NotImplementedError
 
     def ReadFile(self, fileName, fileType):
-        """the shape of a STEP ('step'), IGES ('iges') or BREP ('brep') file, in the units of the file as the backend
-        reads them, and the length of this unit in meters"""
+        """(shape, unit, parts) of a STEP ('step'), IGES ('iges') or BREP ('brep') file: the shape in the units of
+        the file as the backend reads them, the length of this unit in meters (None if the file has none), and the
+        leaves of the product structure as a list of dicts with 'name' (as the backend names the leaf, the STEP
+        instance id), 'path' (the names of the assemblies above it), 'solids' (indices into Entities(shape,
+        'solid')), 'rotation' and 'position' (in the units of the file)"""
         raise NotImplementedError
 
     def WriteSTEP(self, shape, fileName):
@@ -215,6 +219,8 @@ class Geometry:
         self.name = str(name)
         self.source = str(source)
         self.fileUnit = float(fileUnit)
+        self.cadSystem = '' #the system that wrote the file, set by ImportSTEP
+        self._parts = []
         self._BuildTable()
 
     def _BuildTable(self):
@@ -403,6 +409,44 @@ class Geometry:
         return d/cMath.norm(d)
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #the parts of an assembly
+    def _SetParts(self, parts):
+        """the parts as the import gives them, with the solids as entities of the backend (or ids)"""
+        ids = {e: i for (i, e) in enumerate(self._entities['solid'])}
+        self._parts = []
+        for p in parts:
+            solids = [s if isinstance(s, (int, np.integer)) else ids.get(s) for s in p['solids']]
+            self._parts.append({'name': str(p['name']), 'instance': str(p.get('instance', '')),
+                                'path': [str(a) for a in p.get('path', [])],
+                                'solids': sorted(int(i) for i in solids if i is not None),
+                                'rotation': np.array(p.get('rotation', np.eye(3)), dtype=float).reshape(3, 3),
+                                'position': np.array(p.get('position', [0, 0, 0]), dtype=float).reshape(3)})
+
+    def Parts(self, name=None):
+        """the parts of an assembly read from a STEP file: per placed part (an instance of a product) its name, the
+        name of the instance, the assemblies above it, its solids and its placement; the unnamed solids of a part
+        carry its name, so that Solids(name=...) finds all instances of a part; a geometry built in a script or
+        changed by an operation has no parts
+
+        Args:
+            name: only the parts of this name (wildcards * and ? allowed); default all
+
+        Returns:
+            list of dicts with 'name' (of the product, e.g. 'Gear wheel'), 'instance' (e.g. 'Gear wheel-2'), 'path'
+            (the names of the assemblies above it), 'solids' (a Selection), 'rotation' (3x3) and 'position' (in
+            meters): the placement of the part frame of the CAD system in the frame of the file
+
+        Example:
+            geo = eg.ImportSTEP('gearbox.step')
+            for p in geo.Parts():
+                print(p['name'], len(p['solids']), p['position'])
+        """
+        return [{'name': p['name'], 'instance': p['instance'], 'path': list(p['path']),
+                 'solids': Selection(self, 'solid', p['solids']), 'rotation': p['rotation'].copy(),
+                 'position': p['position'].copy()}
+                for p in self._parts if name is None or fnmatch.fnmatchcase(p['name'], str(name))]
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #properties
     def BoundingBox(self):
         """[pMin, pMax] of the geometry in meters, as numpy arrays"""
@@ -465,9 +509,13 @@ class Geometry:
             sel = self._CheckSelection(faces, 'face', 'Geometry.Tessellate', 'faces')
             keep = np.isin(t['faceIds'], sel.Ids())
             t['triangles'], t['faceIds'] = t['triangles'][keep], t['faceIds'][keep]
-            faceSet = set(sel.Ids())
-            keepEdge = np.array([any(f in faceSet for f in self._edgeFaces[j]) if j >= 0 else False
-                                 for j in t['edgeIds']], dtype=bool).reshape(len(t['edgeIds']))
+            if not hasattr(self, '_edgeFacePairs'):
+                pairs = [(j, f) for (j, faceList) in enumerate(self._edgeFaces) for f in faceList]
+                self._edgeFacePairs = np.array(pairs, dtype=int).reshape(len(pairs), 2)
+            edgeSelected = np.zeros(len(self._edgeFaces) + 1, dtype=bool) #the last entry: edges not in the table
+            pairs = self._edgeFacePairs
+            edgeSelected[pairs[np.isin(pairs[:, 1], sel.Ids()), 0]] = True
+            keepEdge = edgeSelected[t['edgeIds']] #edgeId -1 gives the last entry
             t['segments'], t['edgeIds'] = t['segments'][keepEdge], t['edgeIds'][keepEdge]
         return t
 
@@ -498,14 +546,14 @@ class Geometry:
         nFaces = len(self._entities['face'])
         faceColor = np.tile(np.array(color, dtype=float), (nFaces + 1, 1)) #the last row: faces not in the table
         names = self._table['face']['name']
-        for i in range(nFaces):
-            if useColors and self._table['face']['color'][i] is not None:
-                c = list(self._table['face']['color'][i])
-                faceColor[i] = c + [1.] if len(c) == 3 else c[:4]
-            if faceColors and names[i] is not None:
-                for (pattern, c) in faceColors.items():
-                    if fnmatch.fnmatchcase(names[i], pattern):
-                        faceColor[i] = c
+        tableColors = self._table['face']['color']
+        for i in ([i for (i, c) in enumerate(tableColors) if c is not None] if useColors else []):
+            c = list(tableColors[i])
+            faceColor[i] = c + [1.] if len(c) == 3 else c[:4]
+        for i in ([i for (i, n) in enumerate(names) if n is not None] if faceColors else []):
+            for (pattern, c) in faceColors.items():
+                if fnmatch.fnmatchcase(names[i], pattern):
+                    faceColor[i] = c
         trigs = t['triangles']
         used = np.unique(trigs)
         newIndex = -np.ones(len(t['points']), dtype=int)
@@ -564,10 +612,23 @@ class Geometry:
         title = "Geometry '" + (self.name or self.source or 'unnamed') + "': " + ', '.join(counts)
         if self.source:
             title += '; unit of the file ' + unitText + ' -> m'
+            if self.cadSystem:
+                title += ', written by ' + self.cadSystem
         lines = [title + '; box ' + _Fmt(self._box[0]) + '-' + _Fmt(self._box[1]) + ' m']
         if len(self._entities['solid']):
             volume, center, _ = self.backend.MassProperties(self.shape)
             lines.append('volume ' + _Fmt(volume) + ' m^3, center ' + _Fmt(center))
+        if self._parts:
+            byName = {}
+            for p in self._parts:
+                byName.setdefault(p['name'], []).append(p)
+            items = []
+            for (name, ps) in list(byName.items())[:maxLines]:
+                nSolids = sum(len(p['solids']) for p in ps)
+                items.append("'" + name + "' (" + (str(len(ps)) + ' instances, ' if len(ps) > 1 else '') +
+                             str(nSolids) + ' ' + _kinds['solid'][0 if nSolids == 1 else 1] + ')')
+            lines.append('parts (' + str(len(self._parts)) + ', ' + str(len(byName)) + ' names): ' + ', '.join(items) +
+                         (', ...' if len(byName) > maxLines else ''))
         for kind in _kinds:
             t = self._table[kind]
             byName = {}
@@ -594,10 +655,11 @@ class Geometry:
         return '\n'.join(lines)
 
     def Summary(self):
-        """a dict of the geometry, JSON-able and in a deterministic order: 'name', 'source', 'fileUnit', 'counts',
-        'boundingBox', 'volume', 'center' and per kind ('solids', 'faces', 'edges') a list of dicts with 'id',
-        'name', 'type', 'size', 'center' and, where defined, 'normal', 'axis', 'axisPoint', 'radius', 'radius2'"""
-        d = {'name': self.name, 'source': self.source, 'fileUnit': self.fileUnit,
+        """a dict of the geometry, JSON-able and in a deterministic order: 'name', 'source', 'fileUnit',
+        'cadSystem', 'counts', 'boundingBox', 'volume', 'center', per kind ('solids', 'faces', 'edges') a list of
+        dicts with 'id', 'name', 'type', 'size', 'center' and, where defined, 'normal', 'axis', 'axisPoint', 'radius',
+        'radius2', and 'parts' as in Parts with the ids of the solids"""
+        d = {'name': self.name, 'source': self.source, 'fileUnit': self.fileUnit, 'cadSystem': self.cadSystem,
              'counts': {_kinds[k][1]: len(self._entities[k]) for k in _kinds},
              'boundingBox': [self._box[0].tolist(), self._box[1].tolist()]}
         if len(self._entities['solid']):
@@ -618,7 +680,13 @@ class Geometry:
                         r[col] = float(t[col][i])
                 rows.append(r)
             d[_kinds[kind][1]] = rows
+        d['parts'] = self._PartsAsLists()
         return d
+
+    def _PartsAsLists(self):
+        """the parts with lists instead of arrays, for Summary and ToDict"""
+        return [{'name': p['name'], 'instance': p['instance'], 'path': list(p['path']), 'solids': list(p['solids']),
+                 'rotation': p['rotation'].tolist(), 'position': p['position'].tolist()} for p in self._parts]
 
     def __repr__(self):
         return self.Describe()
@@ -642,7 +710,8 @@ class Geometry:
         restores it, with the same ids
 
         Returns:
-            dict with 'format', 'backend', 'name', 'source', 'fileUnit', 'brep' and 'attributes'
+            dict with 'format', 'backend', 'name', 'source', 'fileUnit', 'cadSystem', 'brep', 'attributes' and
+            'parts'
         """
         b = self.backend
         attributes = {}
@@ -659,7 +728,8 @@ class Geometry:
             attributes[kind] = rows
             order[kind] = len(backendList)
         return {'format': 'exudyn.geometry', 'version': 1, 'backend': b.name, 'name': self.name, 'source': self.source,
-                'fileUnit': self.fileUnit, 'brep': b.ToBREP(self.shape), 'attributes': attributes, 'counts': order}
+                'fileUnit': self.fileUnit, 'cadSystem': self.cadSystem, 'brep': b.ToBREP(self.shape),
+                'attributes': attributes, 'counts': order, 'parts': self._PartsAsLists()}
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #modeling: each function returns a new Geometry; the names of the faces and solids are kept by the backend
@@ -973,7 +1043,10 @@ def FromDict(d):
                 b.SetAttribute(entities[k], 'color', color)
             if maxh is not None:
                 b.SetAttribute(entities[k], 'maxh', maxh)
-    return Geometry(shape, name=d.get('name', ''), source=d.get('source', ''), fileUnit=d.get('fileUnit', 1.))
+    geo = Geometry(shape, name=d.get('name', ''), source=d.get('source', ''), fileUnit=d.get('fileUnit', 1.))
+    geo.cadSystem = d.get('cadSystem', '')
+    geo._SetParts(d.get('parts', [])) #the ids of the solids are the same as in the geometry of ToDict
+    return geo
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1185,17 +1258,101 @@ class Selection:
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #import
+_stepString = r"'((?:[^']|'')*)'"
+_stepStringOrNone = r"(?:'((?:[^']|'')*)'|\$)"
+
+def _StepString(text):
+    """the text of a STEP string: '' to ', the encodings \\X2\\...\\X0\\ (UTF-16), \\X4\\...\\X0\\ (UTF-32),
+    \\X\\hh (ISO 8859-1) and \\S\\c (c + 128)"""
+    if text is None:
+        return ''
+    text = text.replace("''", "'")
+    def Wide(m, width):
+        h = m.group(1)
+        return ''.join(chr(int(h[i:i+width], 16)) for i in range(0, len(h) - width + 1, width))
+    text = re.sub(r'\\X2\\([0-9A-Fa-f]*)\\X0\\', lambda m: Wide(m, 4), text)
+    text = re.sub(r'\\X4\\([0-9A-Fa-f]*)\\X0\\', lambda m: Wide(m, 8), text)
+    text = re.sub(r'\\X\\([0-9A-Fa-f]{2})', lambda m: chr(int(m.group(1), 16)), text)
+    text = re.sub(r'\\S\\(.)', lambda m: chr(ord(m.group(1)) + 128), text)
+    return text.replace('\\\\', '\\').strip()
+
+def _StepFileInfo(fileName):
+    """what a STEP file says about itself and its products, read from its text: 'system' (the originating system
+    of FILE_NAME), 'instances' (the id of each NEXT_ASSEMBLY_USAGE_OCCURRENCE -> (its name, the name of the product
+    it places)) and 'tessellatedOnly' (only triangulated faces, no B-rep faces)"""
+    with open(fileName, 'rb') as f:
+        text = f.read().decode('latin-1')
+    info = {'system': '', 'instances': {}, 'tessellatedOnly': False}
+    s, sn = _stepString, _stepStringOrNone
+    m = re.search(r'FILE_NAME\s*\((?:\s*/\*.*?\*/)?\s*' + sn + r'\s*,(?:\s*/\*.*?\*/)?\s*' + sn +
+                  r'\s*,(?:\s*/\*.*?\*/)?\s*\((.*?)\)\s*,(?:\s*/\*.*?\*/)?\s*\((.*?)\)\s*,(?:\s*/\*.*?\*/)?\s*' + sn +
+                  r'\s*,(?:\s*/\*.*?\*/)?\s*' + sn, text[:20000], re.S)
+    if m is not None:
+        system, preprocessor = _StepString(m.group(6)), _StepString(m.group(5))
+        info['system'] = system if system and system.lower() not in ('unspecified', 'unknown') else preprocessor
+    products = {k: _StepString(n) or _StepString(i) for (k, i, n) in
+                re.findall(r'#(\d+)\s*=\s*PRODUCT\s*\(\s*' + sn + r'\s*,\s*' + sn, text)}
+    formations = {k: p for (k, _, _, p) in
+                  re.findall(r'#(\d+)\s*=\s*PRODUCT_DEFINITION_FORMATION\w*\s*\(\s*' + sn + r'\s*,\s*' + sn +
+                             r'\s*,\s*#(\d+)', text)}
+    definitions = {k: fo for (k, _, _, fo) in
+                   re.findall(r'#(\d+)\s*=\s*PRODUCT_DEFINITION\s*\(\s*' + sn + r'\s*,\s*' + sn + r'\s*,\s*#(\d+)',
+                              text)}
+    for (instanceId, instanceName, _, related) in re.findall(
+            r'NEXT_ASSEMBLY_USAGE_OCCURRENCE\s*\(\s*' + s + r'\s*,\s*' + sn + r'\s*,\s*' + sn +
+            r'\s*,\s*#\d+\s*,\s*#(\d+)', text):
+        product = products.get(formations.get(definitions.get(related, ''), ''), '')
+        info['instances'][_StepString(instanceId)] = (_StepString(instanceName), product)
+    if re.search(r'=\s*(?:COMPLEX_)?TRIANGULATED_FACE\s*\(|=\s*TESSELLATED_(?:SOLID|SHELL)\s*\(', text) and \
+       not re.search(r'=\s*(?:ADVANCED_FACE|FACE_SURFACE)\s*\(', text):
+        info['tessellatedOnly'] = True
+    return info
+
 def _Import(fileName, fileType, unit, name, where):
     backend = _GetBackend('netgen')
-    shape, fileUnit = backend.ReadFile(fileName, fileType)
+    info = None
+    if fileType == 'step' and os.path.isfile(fileName):
+        info = _StepFileInfo(fileName)
+        if info['tessellatedOnly']:
+            #OCC crashes the process on some of them (netgenOCC.md)
+            raise ValueError(where + ": the file '" + str(fileName) + "' has triangulated faces only and no exact "
+                             'geometry (B-rep); export it from the CAD system with exact geometry')
+    shape, fileUnit, parts = backend.ReadFile(fileName, fileType)
     if fileUnit is None:
         if unit is None or not unit > 0:
             raise ValueError(where + ': a BREP file has no unit; give unit, the length of its unit in meters')
         fileUnit = float(unit)
     elif unit is not None:
         raise ValueError(where + ': the unit of a ' + fileType.upper() + ' file is read from the file; do not give unit')
-    return Geometry(backend.Scale(shape, fileUnit), name=name or os.path.basename(fileName), source=str(fileName),
-                    fileUnit=fileUnit)
+    readSolids = len(backend.Entities(shape, 'solid'))
+    shape = backend.Scale(shape, fileUnit)
+    solids = backend.Entities(shape, 'solid')
+    if len(solids) != readSolids:
+        parts = [] #the scaling changed the solids; the parts cannot be mapped
+    instances = info['instances'] if info is not None else {}
+    count = {}
+    for p in parts:
+        (instance, product) = instances.get(p['name'], ('', ''))
+        if product:
+            p['name'] = product
+        p['path'] = [instances.get(a, ('', ''))[1] or a for a in p['path']]
+        if not p['name']:
+            #an unnamed leaf is the shape of the product above it
+            p['name'] = p['path'].pop() if p['path'] else os.path.splitext(os.path.basename(fileName))[0]
+        #the instances without a name of their own (SolidWorks writes NAUO1, ... as ids) are counted per product,
+        #as CAD systems show them
+        count[p['name']] = count.get(p['name'], 0) + 1
+        p['instance'] = instance or p['name'] + '-' + str(count[p['name']])
+        p['position'] = np.array(p['position'], dtype=float)*fileUnit
+        p['solids'] = [solids[k] for k in p['solids']]
+        #the unnamed solids of a part get its name, so that Solids(name=...) finds them
+        for s in p['solids']:
+            if not backend.EntityRow(s, 'solid', attributesOnly=True).get('name'):
+                backend.SetAttribute(s, 'name', p['name'])
+    geo = Geometry(shape, name=name or os.path.basename(fileName), source=str(fileName), fileUnit=fileUnit)
+    geo.cadSystem = info['system'] if info is not None else ''
+    geo._SetParts(parts)
+    return geo
 
 def ImportSTEP(fileName, name=''):
     """read a STEP file (AP203, AP214, AP242; extension .step or .stp in any case) into a Geometry in meters, with

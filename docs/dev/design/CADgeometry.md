@@ -338,6 +338,70 @@ and no curved elements. A glTF export is not planned (maintainer 2026-12-19: the
     for checks at scale outside the repository;
   - GrabCAD, by hand, where a specific part is needed (license per model; not for the repository).
 
+### 5.10 FEM interfaces, ties and joints chosen on the geometry (evaluation 2026-12-19)
+
+The maintainer asked (2026-12-19) whether the geometry viewer could define the faces of FEM interfaces: assign
+names, choose the interface condition (RBE2, RBE3, FlexibleIE) or a tied contact, with the adjacent faces found
+automatically, possibly by a second tool after meshing.
+
+**What exists.** On the geometry side the names of faces, which netgen carries into the boundary names of its mesh
+(`CreateNGsolveBoundaryNodeSets`, and the planned `MeshFromGeometry` with `nodeSets` and `surfaceSets` by name,
+sections 5.3 and 7); the entity table with type, normal, axis, radius and box of every face; the solids named by
+their part (`Parts`). On the FEM side `AddNodeSet`/`AddSurfaceSet`, `GetInterface(nodeList, weights, fields)`, the
+interface dicts with `'type'` RBE2, RBE3, FlexibleIE or PolynomialIE (FEMmodes.md), `TieSurfaces(slave, master)`,
+`Merge`, `GetSolidSurfacePatches` (the surface of a mesh in patches by a feature angle) and
+`GetSurfaceFaceColors`. In the renderer a click selects an item and `renderer.GetState()` carries its number
+(`mouseSelectionItemID`); the viewer with `parts='faces'` has one ground object per face, so a click gives a face id.
+
+**Evaluation.**
+- **The geometry is the place to choose**: a face is one entity before meshing and hundreds of element faces after
+  it; a name on the geometry survives a finer mesh, a selection of element faces does not. So names and roles are
+  chosen in the geometry viewer; the tool after meshing checks them and serves meshes that come without a geometry
+  (Abaqus, gmsh, NGsolve).
+- **The result is script text** (G11): the dialog prints the query of each picked face with its name
+  (`geo.Faces(surfaceType='cylinder', radius=0.006, near=[0.08, 0.02, 0.01]).Expect(1).Name('boreLeft')`, the name
+  query where the face has a name from CAD) and the dict of the roles; the user pastes them into the script, where
+  they are rerun on a changed geometry, reviewed and written by AI tools. No state stays in the viewer.
+- **Roles are not geometry attributes**: the name belongs to the face (and goes to STEP and `ToDict`); the role -
+  RBE2, RBE3, FlexibleIE, fixed, a load, a tie partner, a joint - is a dict that FEM reads
+  (`{'boreLeft': {'type': 'RBE3'}, 'flange': {'type': 'RBE2'}}`), so that `exudyn.geometry` does not import FEM.
+- **Adjacent faces are found on the geometry, exactly and cheaply**: from the entity table, the pairs of faces of
+  different solids whose boxes overlap within a tolerance, and then by type: planes with opposite normals in the same
+  plane; coaxial cylinders, cones and spheres with equal radii (a shaft in a bore, a press fit) or with a clearance
+  (a bearing seat); other types by the distance of the backend (`BRepExtrema`, in netgen.occ `Distance`) of the
+  candidate pairs. Sorted boxes make it O(n log n): 9720 faces of the gearbox are a matter of seconds. Each pair gets
+  its kind, its gap and a suggested coupling: a **tie** (bonded parts of one flexible body), a **joint** (a cylinder
+  pair with clearance: revolute; a plane pair: planar or prismatic), or an **interface pair** (two reduced bodies
+  coupled by RBE3 or FlexibleIE on both sides with the same frame).
+- **Bonded parts, two ways**: `Glue` of the backend makes the touching faces shared, so the mesh is conforming and no
+  tie is needed (one body); or separate meshes with `TieSurfaces` between the named faces of a pair, when the parts
+  have different materials or mesh sizes.
+- **After meshing, a second tool on the FEMinterface**: the surface and node sets drawn in colors by name, the
+  interface frames (the exact axis from `metaData['geometry']`, or the fitted one), the ties with their unmatched
+  nodes; for a mesh without geometry the same pair search on the patches of `GetSolidSurfacePatches` proposes the
+  ties between element sets. It reuses `GeometryScene` and its dialog with mesh patches as parts.
+
+**Suggested workflow** (the lines marked `*` do not exist yet):
+
+```python
+geo = eg.ImportSTEP('gearbox.step')                        #parts with names, solids named by part
+pairs = geo.ContactPairs(tolerance=1e-5)                   #*: adjacent faces of different solids, kind, gap, suggestion
+eg.GeometryViewer(geo, parts='faces', pairs=pairs)         #*: click a face -> name, role; pairs -> tie/joint/interface
+#the dialog prints, to be pasted into the script:
+geo.Faces(surfaceType='cylinder', radius=0.006, near=[0.08, 0.02, 0.01]).Expect(1).Name('boreLeft')
+femRoles = {'boreLeft': {'type': 'RBE3'}, 'flange': {'type': 'RBE2'},
+            'tie1': {'tie': ('hubBore', 'shaftSeat')}}
+fem = FEMinterface()
+fem.MeshFromGeometry(geo, maxh=0.004)                      #*: nodeSets/surfaceSets by name (G8, after FEM L5)
+interfaces = [fem.GetInterface(name, type=r['type']) for (name, r) in femRoles.items() if 'type' in r]   #*: by name
+fem.TieSurfaces('hubBore', 'shaftSeat')
+FEMviewer(fem)                                             #*: the check after meshing
+```
+
+Planned (maintainer 2026-12-19): `ContactPairs` with a test on generated assemblies as RG30.7; picking in the viewer
+with the printed lines and the pairs as RG30.8; the FEM side - `MeshFromGeometry`, `GetInterface(name)` and the
+viewer of a mesh - after FEMredesign L5 (G8).
+
 ---
 
 ## 6. The data flow
@@ -509,6 +573,8 @@ How the evaluation is kept:
 | RG30.4 | the geometry viewer (section 5.6): parts and faces as ground objects of a temporary `MainSystem`, list with show, hide, transparent, color, labels, explosion view; `showAll.py` as its example | RG30.3 |
 | RG30.5 | the checked generation functions in `netgenBackend.py` (guards of section 19, one angle unit) and the rigid body from a geometry: `MassProperties` and `GraphicsData` into `CreateRigidBody`, joint axes from named cylinders | RG30.2 |
 | RG30.6 | the import of the test set (section 5.9): names, units, assemblies per CAD system; the large assemblies of `tmp/stepSamples` read, shown in the viewer, times measured | RG30.4 |
+| RG30.7 | `ContactPairs`: the touching faces of different solids with kind, gap and a suggested coupling (section 5.10) | RG30.6 |
+| RG30.8 | picking faces in the viewer, names and FEM roles printed as script lines (section 5.10) | RG30.7 |
 | later | `MeshFromGeometry` (after FEMredesign L5, G8); STEP assemblies to multibody models (G7); `ocpBackend.py`, `gmshBackend.py` | - |
 
 ### 12.3 What RG30.2-RG30.5 built (2026-12-19)
@@ -533,3 +599,31 @@ How the evaluation is kept:
   faces) 4.6 s, Jez_gearbox (276 solids, 9720 faces) 45 s, ACE Excavator (114 solids, 18076 faces) 135 s. The table
   is the cost of the large assemblies (a DumpJson text per face); RG30.6 measures and reduces it.
 
+
+### 12.4 What RG30.6 found (2026-12-19)
+
+- **Product structure**: the leaves of `GetAssemblyTree` give the placed solids and the STEP instance ids, the product
+  names come from the STEP text (`_StepFileInfo` in geometryCore.py, independent of the backend: instance ->
+  product definition -> formation -> `PRODUCT`, with the `\X2\` encodings of non-ASCII names). `Geometry.Parts()`
+  lists per placed part the product name, the instance (the name of the instance, or the product with a counter as
+  in SolidWorks), the assemblies above it, its solids and its placement (rotation, position); the unnamed solids get
+  the name of their part. `Describe` names the CAD system of the file. Parts survive `ToDict`/`FromDict`; an
+  operation on the geometry drops them.
+- **What the CAD systems write** (netgenOCC.md section 16): SolidWorks and Autodesk Fusion name products and
+  instances, no faces; CATIA and NX (the NIST files) name faces and edges (`PartBody`, `Fill.1`, numbers) and have one
+  product with construction shells and wires as further leaves (no parts: leaves without solids are skipped); colors
+  come from Autodesk and the NIST files. The units of all files were converted by OCC (millimeters in the geometry
+  context; inch appears only in PMI units).
+- **Import times now** (netgen 6.2.2608; `Properties()` instead of `mass` and `center`, one integration):
+  OneStrokeEngine 2.8 s (was 4.6), ACE Excavator 94 s (was 135), Jez_gearbox 43 s, of which 18.5 s are the reader of
+  OCC, 7 s the solid volumes and 7 s the face areas (GProp), 6 s the DumpJson texts of 23577 edges. The wind turbine
+  (61 MB, 204632 faces, 613824 edges) takes 43-52 minutes in the reader of OCC and about 2 minutes for the table
+  (0.07 ms per face for `Properties`, 0.05 ms for the DumpJson text): only a faster reader would help there.
+- **Tessellation in millimeters**: BRepMesh fails on a trimmed cone of the gearbox in meters at any fineness, and
+  netgen.occ then crashes; the same face in millimeters works, so `Tessellate` runs on a copy scaled by 1000. OCC's
+  absolute tolerances are made for millimeters: whether the backend should keep all its shapes in millimeters and
+  convert at the contract (booleans and fillets of small parts in meters) is open.
+- **Viewer of assemblies**: `parts='parts'`, a ground object per placed part; the angle of the tessellation is 0.5
+  above 2000 faces (the gearbox with 0.15: 2.2 million triangles in 120 s; with 0.5: 350000 in 19 s).
+- **Refused before reading**: STEP files with triangulated faces only (they crash the reader); a file that OCC cannot
+  read raises a ValueError with the message of OCC (`Bnd_Box is void` for NIST ftc_09 e1).

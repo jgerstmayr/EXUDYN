@@ -35,13 +35,14 @@ class GeometryScene:
 
     Args:
         geometries: a Geometry or a list of them
-        parts: 'solids' (a part per solid; a geometry without solids is one part), 'faces' (a part per face) or
+        parts: 'solids' (a part per solid; a geometry without solids is one part), 'parts' (a part per part of an
+            assembly read from STEP, see Geometry.Parts; per solid without them), 'faces' (a part per face) or
             'geometries' (a part per geometry)
         showNames: if True, the name of each part is written at its center
         useColors: if True, the colors of the faces in the geometries; otherwise a color per part
         addEdges: if True, the edges of the B-rep as lines
         deflection, angle: of the tessellation, see Geometry.Tessellate; deflection default 1e-3 of the diagonal of
-            each geometry
+            each geometry; angle default 0.15, and 0.5 for more than 2000 faces
 
     Example:
         scene = GeometryScene(geo, parts='solids')
@@ -51,14 +52,15 @@ class GeometryScene:
     """
 
     def __init__(self, geometries, parts='solids', showNames=True, useColors=True, addEdges=True, deflection=None,
-                 angle=0.15):
+                 angle=None):
         if isinstance(geometries, Geometry):
             geometries = [geometries]
         for g in geometries:
             if not isinstance(g, Geometry):
                 raise TypeError('GeometryScene: geometries must be a Geometry or a list of Geometry objects')
-        if parts not in ('solids', 'faces', 'geometries'):
-            raise ValueError("GeometryScene: parts must be 'solids', 'faces' or 'geometries'; got '" + str(parts) + "'")
+        if parts not in ('solids', 'parts', 'faces', 'geometries'):
+            raise ValueError("GeometryScene: parts must be 'solids', 'parts', 'faces' or 'geometries'; got '" +
+                             str(parts) + "'")
         self.geometries = list(geometries)
         self.showNames = showNames
         self.addEdges = addEdges
@@ -70,7 +72,9 @@ class GeometryScene:
             if parts == 'faces':
                 selections = [(gName + ': face ' + str(i) + (" '" + f.Names()[0] + "'" if f.Names()[0] else ''), f)
                               for (i, f) in enumerate(g.Faces())]
-            elif parts == 'solids' and len(g.Solids()):
+            elif parts == 'parts' and len(g.Parts()):
+                selections = [(gName + ': ' + p['instance'], g.Faces(ofSolids=p['solids'])) for p in g.Parts()]
+            elif parts in ('solids', 'parts') and len(g.Solids()):
                 selections = [(gName + ': ' + (s.Names()[0] or 'solid ' + str(i)), g.Faces(ofSolids=s))
                               for (i, s) in enumerate(g.Solids())]
             else:
@@ -84,6 +88,10 @@ class GeometryScene:
         boxes = np.array([np.array(g.BoundingBox()) for g in self.geometries])
         self.center = 0.5*(np.min(boxes[:, 0], axis=0) + np.max(boxes[:, 1], axis=0)) if len(boxes) else np.mean(allCenters, axis=0)
         self.size = float(cMath.norm(np.max(boxes[:, 1], axis=0) - np.min(boxes[:, 0], axis=0))) if len(boxes) else 1.
+        if angle is None:
+            #the angle sets the triangles of the small curved faces: 0.5 draws an assembly of 10000 faces with 350000
+            #triangles in 20 s, 0.15 with 2.2 million in 120 s
+            angle = 0.15 if sum(len(g.Faces()) for g in self.geometries) <= 2000 else 0.5
         self._tessellation = {'deflection': deflection, 'angle': angle}
 
         self.SC = exudyn.SystemContainer()
@@ -157,7 +165,7 @@ def RenderImage(geometries, fileName='', size=[800, 600], modelRotation=None, pa
         fileName: if not empty, the image is written to this file (PNG; needs matplotlib)
         size: [width, height] in pixels
         modelRotation: the rotation of the view as 3x3 matrix; default a view from the front right above
-        parts: 'solids', 'faces' or 'geometries', see GeometryScene; each part in its own color unless useColors
+        parts: 'solids', 'parts', 'faces' or 'geometries', see GeometryScene; each part in its own color unless useColors
             and the geometry has colors
         showNames: if True, the names of the parts at their centers
         explode: the factor of the explosion view: each part shifted by explode times its center minus the center
@@ -189,7 +197,8 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
 
     Args:
         geometries: a Geometry or a list of them
-        parts: 'solids' (a part per solid), 'faces' (a part per face) or 'geometries' (a part per geometry)
+        parts: 'solids' (a part per solid), 'parts' (a part per part of an assembly), 'faces' (a part per face) or
+            'geometries' (a part per geometry)
         showNames: if True, the names of the parts at their centers
         useColors: if True, the colors of the faces in the geometry, otherwise a color per part
         addEdges: if True, the edges of the B-rep as lines

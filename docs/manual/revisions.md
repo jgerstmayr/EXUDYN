@@ -388,11 +388,12 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
-- **CAD geometry: `exudyn.geometry`** (#4279-#4282), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
+- **CAD geometry: `exudyn.geometry`** (#4279-#4283), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
   built in a script (`Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, booleans,
   `Fillet`, `Chamfer`, `Move`, `Rotate`), with a table of their solids, faces and edges (surface and curve types,
   normals, axes, radii), queries that select and name them (`geo.Faces(surfaceType='cylinder', radius=0.006).Expect(2)`),
-  `Describe` and `Summary`, exact mass properties, `RigidBodyParameters` for `mbs.CreateRigidBody`, `GraphicsData` with
+  `Describe` and `Summary`, the parts of STEP assemblies with their product names and placements (`Parts`), exact
+  mass properties, `RigidBodyParameters` for `mbs.CreateRigidBody`, `GraphicsData` with
   the normals of the exact surface, `SaveSTEP` and `ToDict` with the names; `GeometryViewer` shows the parts with a
   dialog (hide, transparent, color, names, explosion view), `RenderImage` raytraces them without a window. It needs
   netgen.occ (`pip install netgen-mesher`). The test models of it are in the new folder `python/TestModels/geometry`.
