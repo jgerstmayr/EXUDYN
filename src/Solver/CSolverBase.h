@@ -90,16 +90,30 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	struct LocalFrameBlock
 	{
 		Index globalIndex = 0;				//!< the global index of the block's first ODE2 coordinate
-		bool isOrthogonal = true;
+		bool isOrthogonal = true;		//!< the inverse of T is its transpose
 		ConstSizeMatrix<16> T;				//!< the transformation at the start of the step
 		ConstSizeMatrix<16> T0inverse;		//!< the inverse of T at the last Jacobian update
 		ConstSizeMatrix<16> dR;				//!< T T0^-1, which turns the kept Jacobian into the current frame
+
+		//! x = dR x, or dR^T x if transposed, for the n coordinates of the block at x
+		void Apply(Real* x, bool transposed) const
+		{
+			const Index n = dR.NumberOfRows();
+			Real temp[LocalNewtonFrame::maxBlockSize];
+			for (Index i = 0; i < n; i++)
+			{
+				Real sum = 0.;
+				for (Index j = 0; j < n; j++) { sum += (transposed ? dR(j, i) : dR(i, j)) * x[j]; }
+				temp[i] = sum;
+			}
+			for (Index i = 0; i < n; i++) { x[i] = temp[i]; }
+		}
 	};
 	//! the local frames of the nodes: the kept Jacobian J0 is used as dq = dR J0^-1 dR^T r (design note localFrameNewton.md)
 	struct LocalFrameData
 	{
 		std::vector<LocalFrameBlock> blocks; //!< the blocks of all nodes with a frame
-		std::vector<bool> coordinateWithoutFrame; //!< per ODE2 coordinate: a constraint acts on it as a single coordinate, its block gets no frame (#4265)
+		std::vector<bool> coordinateWithoutFrame; //!< per ODE2 coordinate: a constraint acts on it as a single coordinate, its block gets no frame (#4265); set at the first step of a run
 		bool T0valid = false;				//!< T0inverse is set by a Jacobian update with the same blocks
 		bool transformed = false;			//!< dR is applied; false after a Jacobian update within the step, where dR is the identity
 		Vector residual;					//!< the transformed residual; the residual itself stays for the error measures

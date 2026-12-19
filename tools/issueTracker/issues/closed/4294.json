@@ -1,0 +1,15 @@
+{
+  "number": 4294,
+  "title": "The output of the implicit Runge-Kutta solvers between the steps: errors 2-3 times those at the steps for LobattoIIIA4 with joints",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHECK",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19 on the figure of solverOutputInterpolation.py: the interpolated angular velocity of LobattoIIIA4 at h=0.08 wiggles between the steps, the errors are large; investigated against refined solutions on more test cases, the cause found and a solution proposed. Plan step revision1.15 step RG29.7.6.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 21:05",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The manual (output of the solution and the sensors) and the example solverOutputInterpolation.py show that the output of LobattoIIIA4 between its steps has about three times the error at the steps where joints constrain the bodies - the interpolation is exact for the solution of the method, whose inner stages are less accurate - and the check with half the step size and with Radau5, whose error between the steps is close to that at the steps.",
+  "resolvedInVersion": "1.14.520"
+}

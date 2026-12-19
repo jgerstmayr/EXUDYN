@@ -26,6 +26,7 @@ import exudyn.geometry as eg
 import exudyn.cMath as cMath
 from exudyn.itemInterface import SensorBody
 
+testIsActive = exu.sys.get('testIsActive', False)   #True only while a runner runs this file
 failed = 0  #the number of failed checks
 def Check(condition, message):
     global failed
@@ -145,8 +146,10 @@ simulationSettings.timeIntegration.numberOfSteps = int(tEnd/h)
 simulationSettings.timeIntegration.endTime = tEnd
 simulationSettings.timeIntegration.verboseMode = 0
 simulationSettings.timeIntegration.newton.useModifiedNewton = True
-simulationSettings.solution.file.write = False
+simulationSettings.solution.file.write = not testIsActive
 mbs.SolveDynamic(simulationSettings)
+if not testIsActive:
+    mbs.SolutionViewer()
 
 #the bob keeps its distance from the socket of the link
 def Reference(oBody):

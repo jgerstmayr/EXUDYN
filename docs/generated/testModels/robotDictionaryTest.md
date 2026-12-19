@@ -46,8 +46,8 @@ def Equal(a, b):
         return type(a) is type(b) and a == b
     return np.array_equal(np.array(a), np.array(b))
 
-def SimulateTree(robot):
-    """the joint coordinates of the kinematic tree of robot after 0.2 s under gravity, held by the PD control at q0"""
+def SimulateTree(robot, show=False):
+    """the joint coordinates of the kinematic tree of robot after 0.2 s under gravity, held by the PD control at q0; show=True shows it in the SolutionViewer"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     robot.CreateKinematicTree(mbs)
@@ -56,8 +56,10 @@ def SimulateTree(robot):
     simulationSettings.timeIntegration.numberOfSteps = 100
     simulationSettings.timeIntegration.endTime = 0.2
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.solution.file.write = False
+    simulationSettings.solution.file.write = show
     mbs.SolveDynamic(simulationSettings)
+    if show:
+        mbs.SolutionViewer()
     return mbs.GetObjectOutputBody(robot.modelData['objectKinematicTree'], exu.OutputVariableType.Coordinates)
 
 checks = []
@@ -101,7 +103,7 @@ HT2 = robot2.GetKinematicChain().ToolHT(robot2.q0).HT44()
 checks += [np.max(np.abs(HT - HT2)) == 0]
 
 q = SimulateTree(robot)
-q2 = SimulateTree(robot2)
+q2 = SimulateTree(robot2, show=not testIsActive) #the robot loaded from the dict, with its graphics and the texture of the tool
 checks += [np.max(np.abs(q - q2)) == 0 and np.max(np.abs(q - robot.q0)) < 1e-2]
 
 #a dict of another kind and a dict of a later format version are refused (#3273)

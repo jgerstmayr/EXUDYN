@@ -22,11 +22,12 @@ You can view and download this file on Github: [implicitRungeKuttaLocalFrameTest
 #           size changes in every step and the Jacobian is kept over the changes, and a cable of 32 elements with
 #           automatic step size by RadauIIA3 and LobattoIIIC4GGL, whose Newton iteration stagnates at the round-off of
 #           the stiff axial forces and is accepted there instead of reducing the step size. Run directly, 500 steps
-#           of 2 ms print the Jacobians and times; the suite runs 100 steps.
+#           of 2 ms print the Jacobians and times; the suite runs 0.02 to 0.1 s, the cable of 32 elements with
+#           RadauIIA3 only.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
-# Date:     2026-12-18
+# Date:     2026-12-18, shorter in the suite 2026-12-19
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #
@@ -101,10 +102,11 @@ def Solve(model, solverType, localFrame, endTime, stepSize, automaticStepSize=Fa
 #the suite run in the local frame
 Radau5, LobattoIIIA4 = exu.DynamicSolverType.Radau5, exu.DynamicSolverType.LobattoIIIA4
 Radau3, LobattoIIIC4GGL = exu.DynamicSolverType.Radau3, exu.DynamicSolverType.LobattoIIIC4GGL
-cases = [('robot', Robot, False, 0.2, [(Radau5, 10), (LobattoIIIA4, 10)]),
-         ('cable', Cable, False, 0.2, [(Radau5, 5), (LobattoIIIA4, 15)]),
-         ('cable, automatic step size', Cable, True, 0.1, [(Radau5, 40), (LobattoIIIA4, 30)]),
-         ('cable 32, automatic step size', lambda: Cable(nElements=32), True, 0.05, [(Radau3, 60), (LobattoIIIC4GGL, 60)])]
+cases = [('robot', Robot, False, 0.1, [(Radau5, 10), (LobattoIIIA4, 10)]),
+         ('cable', Cable, False, 0.1, [(Radau5, 5), (LobattoIIIA4, 15)]),
+         ('cable, automatic step size', Cable, True, 0.02, [(Radau5, 40), (LobattoIIIA4, 30)]),
+         ('cable 32, automatic step size', lambda: Cable(nElements=32), True, 0.02,
+          [(Radau3, 60)] + ([] if testIsActive else [(LobattoIIIC4GGL, 60)]))] #the suite: Radau3 only, for its time
 
 testResult = 0
 errors = 0

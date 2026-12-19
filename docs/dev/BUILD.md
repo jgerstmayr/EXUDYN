@@ -153,6 +153,12 @@ Exudyn compiles on a **RaspberryPi 4b** (Ubuntu Mate, Python 3.8) with the same
 `pip wheel . -w dist --no-deps`, uses all cores, and is fast enough to be interesting for a
 realtime application — with a fan.
 
+Without OpenGL 4.1 the modern renderer is not available and Exudyn draws with the legacy OpenGL 1.x
+renderer, which it takes by itself. To build the legacy renderer alone (no sokol_gfx, a smaller module), set
+`EXUDYN_MODERN_RENDERER=0` for the build (`EXUDYN_MODERN_RENDERER=0 python -m pip wheel . -w dist --no-deps`),
+or use `exudev build --no-modern-renderer`, or `modernRenderer = false` in `[tool.exudyn]` of `pyproject.toml`;
+`exudyn.special.renderer.hasModernRenderer` is then False.
+
 The **release** wheels for Linux are not built this way: they are built in the manylinux docker
 image, so that they run on distributions older than the build machine. That is
 `exudev linux`; see [`tools/exudev/README.md`](../../tools/exudev/README.md).

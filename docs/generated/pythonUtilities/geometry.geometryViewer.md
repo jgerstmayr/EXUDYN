@@ -46,9 +46,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-geometryviewer)=
 ## Function: GeometryViewer
 
-[`GeometryViewer(geometries, parts = 'solids', showNames = True, useColors = True, addEdges = True, explode = 0., title = '', fontSize = 10, maxListedParts = 200, pairs = None, roles = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L335)
+[`GeometryViewer(geometries, parts = 'solids', showNames = True, useColors = True, addEdges = True, explode = 0., title = '', fontSize = 0, maxListedParts = 200, pairs = None, roles = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L335)
 
-- **function description**: show one or several geometries in the render window with a dialog of their parts, to check a geometry before it is used: a list of the parts with show, transparent and color, the names at the parts, and an explosion view; the parts are ground objects of a separate SystemContainer, so that the mouse selects them in the render window (their item names are the names of the parts); returns when the dialog or the window is closed; with parts='faces' and one geometry, a face selected in the render window (double click) is named and given a FEM role in the dialog, and the contact pairs are accepted with a coupling: 'print script' prints the lines for the script (FaceRoles)
+- **function description**: show one or several geometries in the render window with a dialog of their parts, to check a geometry before it is used: a table of the parts, a row per part with show, transparent and color in columns (a click on a cell changes it), the names at the parts, and an explosion view; the parts are ground objects of a separate SystemContainer, so that the mouse selects them in the render window (their item names are the names of the parts); returns when the dialog or the window is closed; with parts='faces' and one geometry, a face selected in the render window (double click) selects its row and is named and given a FEM role in the table or below it, and the contact pairs are accepted with a coupling in a second table: 'print script' prints the lines for the script (FaceRoles)
 - **input**:
   - `geometries`: a Geometry or a list of them
   - `parts`: 'solids' (a part per solid), 'parts' (a part per part of an assembly), 'faces' (a part per face) or 'geometries' (a part per geometry)
@@ -57,12 +57,12 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
   - `addEdges`: if True, the edges of the B-rep as lines
   - `explode`: the initial factor of the explosion view
   - `title`: the title of the dialog
-  - `fontSize`: the font size of the dialog
-  - `maxListedParts`: the largest number of parts (and pairs) in the lists of the dialog; the other parts are shown and switched with 'all'
+  - `fontSize`: the font size of the dialog in points; 0: the size of the dialogs of Exudyn, with the display scaling and visualizationSettings.dialogs.fontScaling
+  - `maxListedParts`: the largest number of parts (and pairs) in the tables of the dialog; the other parts are shown and switched with 'all'
   - `pairs`: the contact pairs of Geometry.ContactPairs, listed in the dialog with their suggested coupling, to be accepted or changed; 'show' colors their two faces (with parts='faces')
   - `roles`: a FaceRoles of the geometry to continue with; default a new one
 - **output**: the GeometryScene, with the settings of the parts as they were at the end, and with parts='faces' or pairs its FaceRoles as scene.roles
-- **notes**: a line 'geo.Solids(...)' or 'geo.Faces(...)' of a part is printed when its name is clicked in the list, to be copied into the script; with EXUDYN_SUPPRESS_UI_WINDOW_OPEN set, nothing is opened and the scene is returned
+- **notes**: a line 'geo.Solids(...)' or 'geo.Faces(...)' of a part is printed when its name is clicked in the table, to be copied into the script; with EXUDYN_SUPPRESS_UI_WINDOW_OPEN set, nothing is opened and the scene is returned
 
 *example*:
 
@@ -74,7 +74,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryViewerDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py) (Ex), [`geometryContactPairsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryFacePicking.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py) (Ex), [`geometryViewerDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py) (Ex), [`geometryContactPairsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) (TM)
 
 
 (sec-module-geometry-class-geometryscene)=
@@ -193,4 +193,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 - **class function description**: the lines of the script as one text
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryContactPairsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryFacePicking.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py) (Ex), [`geometryContactPairsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) (TM)

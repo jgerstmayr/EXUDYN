@@ -85,6 +85,14 @@ for elementType in ['Tet10', 'Hex20']:
     u0 = np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) for n in nodes])
     exu.Print('femPrestressedStiffnessTest:', elementType, 'tip displacement', u0[tip].mean(axis=0))
     Check(-0.15*L < u0[tip, 2].mean() < -0.05*L, 'the cantilever bends by about 10 percent of its length')
+    if not testIsActive and elementType == 'Hex20': #the cantilever bent and stretched, the contour of the deflection
+        SC.visualizationSettings.nodes.show = False
+        SC.visualizationSettings.view0.scene.showMeshEdges = True
+        SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displacement
+        SC.visualizationSettings.contour.outputVariableComponent = 2
+        SC.renderer.Start()
+        SC.renderer.DoIdleTasks()
+        SC.renderer.Stop()
 
     [M, K] = fem.ComputeMassAndStiffnessMatrices(prestressState=u0, enforceFullIntegration=True)
     Check(fem.GetStiffnessMatrix(sparse=True) is K and fem.GetMassMatrix(sparse=True) is M, 'the matrices stored in the FEMmodel')

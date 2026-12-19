@@ -25,6 +25,7 @@ import netgen.occ #noqa: F401 - needs netgen; the test suite skips the model wit
 import exudyn.geometry as eg
 
 pi = np.pi
+testIsActive = exu.sys.get('testIsActive', False)   #True only while a runner runs this file
 failed = 0  #the number of failed checks
 def Check(condition, message):
     global failed
@@ -125,8 +126,9 @@ for (key, entry) in femRoles.items():
         Check(len(geo.Faces(name=name)) == 1, key + ': the face ' + name + ' is named by the script')
 Check(sum(1 for e in femRoles.values() if 'faces' in e) == len(pairs), 'one entry per accepted pair')
 
-#the viewer without a window (EXUDYN_SUPPRESS_UI_WINDOW_OPEN of the test suite) gives its FaceRoles
-if os.environ.get('EXUDYN_SUPPRESS_UI_WINDOW_OPEN'):
+#the viewer gives its FaceRoles; without a window (EXUDYN_SUPPRESS_UI_WINDOW_OPEN of the test suite) at once,
+#run as a script after its window is closed
+if os.environ.get('EXUDYN_SUPPRESS_UI_WINDOW_OPEN') or not testIsActive:
     scene = eg.GeometryViewer(asm, parts='faces', pairs=pairs, showNames=False)
     Check(isinstance(scene.roles, eg.FaceRoles) and len(scene.roles.pairs) == len(pairs) and
           len(scene.parts) == len(asm.Faces()), 'the FaceRoles of the viewer')

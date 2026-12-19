@@ -31,6 +31,8 @@ import exudyn as exu
 from exudyn.itemInterface import SensorBody, SensorUserFunction
 import numpy as np
 
+testIsActive = exu.sys.get('testIsActive', False)
+
 testError = 0
 def Check(condition, message):
     global testError
@@ -142,4 +144,13 @@ u = testError
 exu.Print('solution of sensorTraceUserFunctionTest=', u)
 
 exu.sys['testResult'] = u
+
+if not testIsActive: #both traces, the small one of the mass point red, the magnified one green with the velocity vector
+    traces.listOfPositionSensors = [sPosition, sMagnified]
+    traces.showPositionTrace = True
+    SC.visualizationSettings.general.autoFitScene = False
+    SC.renderer.Start()
+    SC.renderer.SetModelView(0.3, [0, 0, 0], [0, 0, 0])
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
 ```

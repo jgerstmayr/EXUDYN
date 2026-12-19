@@ -28,6 +28,7 @@ import exudyn.geometry as eg
 from exudyn.itemInterface import SensorBody
 
 pi = np.pi
+testIsActive = exu.sys.get('testIsActive', False)   #True only while a runner runs this file
 failed = 0  #the number of failed checks
 def Check(condition, message):
     global failed
@@ -183,7 +184,10 @@ endTime = 2.
 simulationSettings.timeIntegration.numberOfSteps = 4000
 simulationSettings.timeIntegration.endTime = endTime
 simulationSettings.timeIntegration.verboseMode = 0
+simulationSettings.solution.file.write = not testIsActive
 mbs.SolveDynamic(simulationSettings)
+if not testIsActive:
+    mbs.SolutionViewer()
 #the period of the swing from the horizontal: twice the time between two passes of the center of mass below the joint
 data = mbs.GetSensorStoredData(sPos)
 dx = data[:, 1] - jointPoint[0]

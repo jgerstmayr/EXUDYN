@@ -354,7 +354,10 @@ number of equations with `weightTolerancePerCoordinate`):
   $\varepsilon$ of the coordinates, hence the factor 100. The implicit Runge-Kutta solvers apply the same criterion,
   with the factorization they keep over the step, to the changes of their stage coordinates, $h^2$ times the increments
   of the stage accelerations. With a small step size the increment is small as well, but then the
-  update of the accelerations still reduces the residual, so the iteration does not stagnate. Each such step is
+  update of the accelerations still reduces the residual, so the iteration does not stagnate. With
+  `automaticStepSize` such an iteration is also accepted when the changes of the ODE2 positions and velocities are below
+  a tenth of the tolerances of the step size control, as the round-off of stiff forces moves the coordinates of a small
+  mass by more than the round-off of the coordinates. Each such step is
   counted as the event `newtonRoundOff` of `exudyn.diagnostics.solver`, see {ref}`sec-solver-diagnostics`;
   `roundOffFactor = 0` switches the criterion off.
 
@@ -494,6 +497,18 @@ same rule, see {ref}`sec-symbolicsolvers`.
 frequencies, computed by the example `python/Examples/solverOutputInterpolation.py`: the sensors are written every
 0.005 s, `LobattoIIIA4` takes steps of 0.08 s (the markers) and follows the reference also between them, while
 `GeneralizedAlpha` deviates visibly at a step of 0.02 s and needs about 0.01 s for the error of `LobattoIIIA4`.
+
+The interpolation is exact for the solution of the method, but between the steps that solution can be less accurate
+than at the steps. `LobattoIIIA4` is superconvergent at its steps; where joints constrain the bodies its inner stages
+are less accurate, and the output between the steps carries their error: in the example the error of the angular
+velocity is 0.2 rad/s between the steps and 0.08 rad/s at them, and the joints are violated by about 2 mm between the
+steps while they are met at the steps. Without constraints (a flexible body, an elastic pendulum) the error between the
+steps is that at the steps; `Radau5` has 1.0 to 1.2 times the error at the steps also with joints. Where the output
+between the steps of a constrained model matters,
+
+- compare with a run at half the step size: the error between the steps of `LobattoIIIA4` falls by about ten
+  (0.019 rad/s at 0.04 s in the example, which prints the errors at and between the steps of each run), or
+- take `Radau5`, at about twice the cost per step (0.015 rad/s at 0.04 s).
 
 (fig-solveroutputinterpolation)=
 ```{figure} /docs/figures/solverOutputInterpolation.*
@@ -1281,7 +1296,7 @@ the predicted end of the step; it is computed again when the contraction exceeds
 `maxModifiedNewtonIterations`, after a rejected step, or when the step size differs by more than a factor of 2 from
 that of the factorization - the automatic step size changes it in every step. A rotating model then needs a few
 Jacobians instead of one per step, the solution being the same to the Newton tolerance; for 1000 steps of 1 ms with
-`Radau5`, the models of `modifiedNewtonLocalFrameTest.py`: the robot 1000 / 15 Jacobians, the hinged cable 1000 / 2
+`Radau5`, the models of `implicitRungeKuttaLocalFrameTest.py`: the robot 1000 / 15 Jacobians, the hinged cable 1000 / 2
 (2 ms steps: 0.27 s against 1.02 s). With `automaticStepSize` the steps are the same as without the local frame; 1 s
 of the chain of 20 links with `Radau5` takes 47 Jacobians instead of 1009 (0.50 s against 0.79 s), with
 `TrapezoidalGGL` 21 instead of 67385 (5.0 s against 18 s).

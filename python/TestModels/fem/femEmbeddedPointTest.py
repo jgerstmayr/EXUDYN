@@ -92,6 +92,14 @@ settings.staticSolver.verboseMode = 0
 settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 mbs.SolveStatic(settings)
 
+if not testIsActive: #the deflected cantilever of Tet10, its deflection scaled
+    SC.visualizationSettings.nodes.show = False
+    SC.visualizationSettings.view0.scene.showMeshEdges = True
+    SC.visualizationSettings.bodies.deformationScaleFactor = 20
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
+
 uEnd = mbs.GetMarkerOutput(mEnd, exu.OutputVariableType.Position)[2]
 ratios = [float(mbs.GetSensorValues(s)[2]/uEnd) for s in sensors]
 bendingLine = [x**2*(3*L - x)/(2*L**3) for x in xEmbedded] #the cantilever under an end load, normalized at the end

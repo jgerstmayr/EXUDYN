@@ -861,10 +861,8 @@ void CSolverImplicitRungeKutta::CheckJacobian(CSolverImplicitSecondOrderTimeInt&
 void CSolverImplicitRungeKutta::LocalFrameTransformStages(const CSolverImplicitSecondOrderTimeInt& solver, Vector& v, bool transposed) const
 {
 	const Index n2 = solver.data.nODE2, startAE = solver.data.nODE2 + solver.data.nODE1;
-	Real temp[LocalNewtonFrame::maxBlockSize];
 	for (const CSolverBase::LocalFrameBlock& block : solver.localFrame.blocks)
 	{
-		const Index n = block.dR.NumberOfRows();
 		const Index g = block.globalIndex;
 		for (Index k = 0; k < implicitStages.NumberOfItems(); k++)
 		{
@@ -877,15 +875,7 @@ void CSolverImplicitRungeKutta::LocalFrameTransformStages(const CSolverImplicitS
 			}
 			for (Index offset : offsets)
 			{
-				if (offset < 0) { continue; }
-				Real* x = &v[offset];
-				for (Index i = 0; i < n; i++)
-				{
-					Real sum = 0.;
-					for (Index j = 0; j < n; j++) { sum += (transposed ? block.dR(j, i) : block.dR(i, j)) * x[j]; }
-					temp[i] = sum;
-				}
-				for (Index i = 0; i < n; i++) { x[i] = temp[i]; }
+				if (offset >= 0) { block.Apply(&v[offset], transposed); }
 			}
 		}
 	}

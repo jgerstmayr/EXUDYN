@@ -74,6 +74,17 @@ exu.Print('ansysTextMeshRotorTest: mass', mass, 'kg, free-free eigenfrequencies'
 Check(abs(frequencies[0] - 866.9) < 0.01*866.9 and abs(frequencies[1] - frequencies[0]) < 0.1, 'the first bending mode')
 Check(abs(frequencies[2] - 1841.7) < 0.03*1841.7, 'the torsion mode')
 
+if not testIsActive: #the mesh of the rotor as a linear body, the steel and the aluminum disk in the colors of their materials
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    fem.CreateLinearFEMObjectGenericODE2(mbs)
+    mbs.Assemble()
+    SC.visualizationSettings.nodes.show = False
+    SC.visualizationSettings.view0.scene.showMeshEdges = True
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
+
 #a node export with gaps in the node numbers, in no order: the elements connect to the nodes of their numbers
 corners = np.array([[0,0,0], [1,0,0], [1,1,0], [0,1,0], [0,0,1], [1,0,1], [1,1,1], [0,1,1]], dtype=float) #Hex8 order
 gapMesh = FEMmodel()

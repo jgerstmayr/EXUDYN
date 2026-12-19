@@ -180,6 +180,13 @@ for case in ['transient', 'steady', 'plastic']:
         SC, mbs, nodes, objects = Model(asMesh, case)
         result = {'initial stress': np.vstack([mbs.GetObjectParameter(o, 'initialStress') for (o, used, nT) in objects])}
         Solve(mbs, case)
+        if not testIsActive and asMesh and case == 'steady': #the blocks of the seven types, the contour of the temperature
+            SC.visualizationSettings.nodes.show = False
+            SC.visualizationSettings.view0.scene.showMeshEdges = True
+            SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Temperature
+            SC.renderer.Start()
+            SC.renderer.DoIdleTasks()
+            SC.renderer.Stop()
         result['displacements'] = np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) for n in nodes])
         T = np.zeros(len(positions))
         nodal = np.zeros((len(positions), 7))

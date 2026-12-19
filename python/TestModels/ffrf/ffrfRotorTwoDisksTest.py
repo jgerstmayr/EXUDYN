@@ -60,9 +60,9 @@ femStiffened = copy.deepcopy(femLinear)
 femStiffened.ComputeParametricStiffeningMatrices([2*np.pi*1200], degree=1)
 firstBendingHz = femLinear.GetEigenFrequenciesHz()[0]
 
-def ReducedSteadyState(femModel, stiffening, Omega, endTime=0.3, stepSize=2e-5):
+def ReducedSteadyState(femModel, stiffening, Omega, endTime=0.3, stepSize=2e-5, show=False):
     """the largest deflection of the middle of the shaft in the last 0.05 s; near the critical speed the whirl outgrows
-    the start"""
+    the start; show: the solution viewer after the simulation"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     oBody = mbs.CreateFFRFReducedOrderObject(name=None, femInterface=femModel, initialAngularVelocity=[0, 0, Omega],
@@ -79,9 +79,13 @@ def ReducedSteadyState(femModel, stiffening, Omega, endTime=0.3, stepSize=2e-5):
     simulationSettings.timeIntegration.endTime = endTime
     simulationSettings.timeIntegration.numberOfSteps = int(round(endTime/stepSize))
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.solution.file.write = False
+    simulationSettings.solution.file.write = show
+    simulationSettings.solution.file.writePeriod = 5*stepSize
     simulationSettings.solution.sensors.writePeriod = stepSize
     mbs.SolveDynamic(simulationSettings)
+    if show:
+        SC.visualizationSettings.bodies.deformationScaleFactor = 100 #the bending of the shaft, 0.1 mm
+        mbs.SolutionViewer()
     data = mbs.GetSensorStoredData(sensor)
     return np.max(np.linalg.norm(data[data[:, 0] >= endTime - 0.05, 1:3], axis=1))
 
@@ -106,6 +110,7 @@ mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordi
 mbs.Assemble()
 simulationSettings = exu.SimulationSettings()
 simulationSettings.staticSolver.verboseMode = 0
+simulationSettings.solution.file.write = False
 simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 def FullSteadyState(Omega):
     for load in loads:
@@ -120,7 +125,7 @@ for fHz in [0.9*firstBendingHz, firstBendingHz]:
     FullSteadyState(2*np.pi*fHz)
 Omega = 2*np.pi*1.07*firstBendingHz
 full = FullSteadyState(Omega)
-stiffened = ReducedSteadyState(femStiffened, True, Omega)
+stiffened = ReducedSteadyState(femStiffened, True, Omega, show=not testIsActive)
 linear = ReducedSteadyState(femLinear, False, Omega)
 exu.Print('ffrfRotorTwoDisksTest: at', round(Omega/(2*np.pi), 1), 'Hz the steady deflection of the full mesh', full,
           ', of the reduced body with the stiffening', stiffened, ', without', linear)

@@ -24,6 +24,7 @@ You can view and download this file on Github: [robotCollisionModelTest.py](http
 
 import exudyn as exu
 from exudyn.utilities import *
+import exudyn.graphics as graphics
 from exudyn.cUtilities import ConvexShape
 from exudyn.robotics import Robot, RobotLink
 from exudyn.robotics.models import ManipulatorUR5, LinkDict2Robot
@@ -85,6 +86,22 @@ n = 2000
 for i in range(n):
     modelUR5.MinimumDistance(qCheck)
 exu.Print('time of one check of the UR5:', (time.time() - t0)/n*1e6, 'us; minimum distance at q0', modelUR5.MinimumDistance(qCheck))
+
+if not testIsActive: #the UR5 at q0 with its capsules (transparent) among the obstacles
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    capsuleColor = [0.2, 0.5, 0.9, 0.35]
+    graphicsList = [graphics.Brick([-1.5, 0, 0], [0.1, 3, 3], color=graphics.color.lightgrey),
+                    graphics.Sphere([0.5, 0.5, 0.5], 0.1, color=graphics.color.red, nTiles=32)]
+    for (link, HT) in zip(ur5.links, ur5.LinkHT(ur5.q0)):
+        (A, p) = (np.array(HT.rotation), np.array(HT.translation))
+        graphicsList += [graphics.Capsule(p + A @ c['pAxis'], A @ c['vAxis'], c['radius'], color=capsuleColor) for c in link.collisionShapes]
+    mbs.CreateGround(graphicsDataList=graphicsList)
+    ur5.CreateKinematicTree(mbs)
+    mbs.Assemble()
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
 
 try:
     robot.GetCollisionModel(obstacles=[{'type': 'cube'}])

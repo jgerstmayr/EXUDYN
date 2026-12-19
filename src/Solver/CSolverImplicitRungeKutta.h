@@ -133,7 +133,7 @@ public:
 	//! the entries of jq in the rotation columns of Lie group nodes: (slot of the node * nRows + row, column 0..2, value)
 	std::vector<std::pair<int64_t, std::pair<Index, Real>>> lieGroupEntries;
 
-	//! the method of a solver type, false if it is none of the four
+	//! the method of a solver type, false if it is none of the five
 	static bool GetMethod(DynamicSolverType type, ImplicitRungeKuttaMethod& method);
 
 	//! set up the method, the unknowns and the matrices; refuses what the solver cannot do

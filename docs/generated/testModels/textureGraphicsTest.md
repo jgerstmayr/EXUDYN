@@ -31,6 +31,8 @@ import exudyn.graphics as graphics
 import numpy as np
 import os
 
+testIsActive = exu.sys.get('testIsActive', False)
+
 testError = 0
 def Check(condition, message):
     global testError
@@ -160,6 +162,18 @@ Check(wood.dtype == np.uint8 and wood.shape == (1024, 1024, 3) and meanColor[0] 
 SC.renderer.AddTexture('hardwood', wood, interpretation=exu.TextureInterpretation.RGB)
 im = Render([graphics.Quad(square, texture='hardwood', textureTiles=[2, 2])])
 Check(im[40, 40, 0] > im[40, 40, 1] > im[40, 40, 2], 'raytraced wood is not brown: ' + str(im[40, 40]))
+
+if not testIsActive: #the textured graphics side by side: wood, mask over green, cylinder, brick, sphere, checkerboard
+    SCview = exu.SystemContainer()
+    mbsView = SCview.AddSystem()
+    mbsView.CreateGround(graphicsDataList=[graphics.Quad(square, texture='hardwood', textureTiles=[2, 2]),
+                                           graphics.Move(graphics.Quad(square, texture='halfMask'), [3, 0, 0]), graphics.Move(green, [3, 0, 0]),
+                                           graphics.Move(cylinder, [6, 0, -1]), graphics.Move(brick, [9, 0, 0]),
+                                           graphics.Move(sphere, [12, 0, 0]), graphics.Move(board, [15, 0, 0])])
+    mbsView.Assemble()
+    SCview.renderer.Start()
+    SCview.renderer.DoIdleTasks()
+    SCview.renderer.Stop()
 
 for name in ['redBlue', 'halfMask', 'hardwood']:
     SC.renderer.RemoveTexture(name)

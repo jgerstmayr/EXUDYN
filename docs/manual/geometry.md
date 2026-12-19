@@ -48,8 +48,10 @@ eg.GeometryViewer(geo)      #the solids in the render window, with names and an 
 The names and colors of faces and solids come from the STEP file and go back into it. `Describe` is the first check
 of a file: the box shows whether the unit is right, the volume whether the solids are closed, the faces by type what
 there is to select. `GeometryViewer(geo)` shows the parts in the render window of a separate system, with a dialog:
-each part can be hidden, made transparent or colored, its name is written at it, and an explosion view moves the
-parts apart; a click on a name prints the query of the part, to be copied into the script.
+a table of the parts with the choices in columns - a part can be hidden, made transparent or colored by a click on its
+cell -, its name is written at it, and an explosion view moves the parts apart; a click on a name prints the query of
+the part, to be copied into the script. The dialog takes the display scaling and `dialogs.fontScaling` of the
+visualization settings, as the other dialogs of Exudyn.
 `RenderImage(geo, 'part.png')` draws the same scene with the raytracer, without a window.
 
 The time to read a file grows with its faces: a few hundred faces take below a second, an assembly with 10000 faces
@@ -155,10 +157,11 @@ The search takes 0.1 s for an assembly of 400 faces and up to a minute for 10000
 
 The faces of FEM interfaces, supports, loads and ties are chosen on the geometry, before meshing: a face is one entity
 here, and its name becomes the name of a node and a surface set of the mesh. `GeometryViewer(geo, parts='faces',
-pairs=pairs)` shows each face as a part; a double click selects a face in the render window, the dialog names it and
-gives it a role (`'RBE2'`, `'RBE3'`, `'FlexibleIE'`, `'fixed'`, `'load'`), and lists the pairs with their suggested
-coupling to be accepted or changed. 'print script' prints the lines for the script - a query that names each face and
-the dict of the roles:
+pairs=pairs)` shows each face as a part, in a table of the dialog with a row per face; a double click on a face in the
+render window selects its row, where it is named and given a role (`'RBE2'`, `'RBE3'`, `'FlexibleIE'`, `'fixed'`,
+`'load'`), and a second table lists the pairs with their suggested coupling to be used or changed. 'print script'
+prints the lines for the script - a query that names each face and the dict of the roles
+([geometryFacePicking.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py)):
 
 ```python
 geo.Faces(surfaceType='cylinder', radius=0.03, near=[0.0, 0.0, 0.01]).Expect(1).Name('hubOuter')
@@ -239,6 +242,7 @@ OpenCASCADE, has neither names nor a unit: `ImportBREP(fileName, unit=0.001)`. T
 |---|---|
 | [geometryAssemblyPendulum.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryAssemblyPendulum.py) | an assembly built in the script (or a STEP file given as argument), its contact pairs, the multibody model, the simulation |
 | [geometryViewerDemo.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py) | parts built with all generation functions, described, shown in the viewer (or a STEP file given as argument) |
+| [geometryFacePicking.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py) | the faces of a small machine picked in the viewer, named and given FEM roles, the couplings of its pairs chosen, the lines of the script printed and run |
 | [geometryTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py) | generated parts, queries, STEP and dict, tessellation, a pendulum on the axis of a named bore |
 | [geometryContactPairsTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) | all kinds of contact pairs, `Selection.Query` of every entity, the script of `FaceRoles` run again |
 | [geometryMultibodyTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryMultibodyTest.py) | `CreateMultibodyModel` checked against the drawing: bodies, masses, joints, densities per part |

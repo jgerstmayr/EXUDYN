@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.519.dev1
+- Exudyn version = 1.14.520.dev1
 - last change = 2026-12-19
 - Number of issues = 4295
-- Number of resolved issues = 4272 (519 in current version)
+- Number of resolved issues = 4273 (520 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` The output of the implicit Runge-Kutta solvers between the steps: errors 2-3 times those at the steps for LobattoIIIA4 with joints (#4294)
-  - description: Maintainer 2026-12-19 on the figure of solverOutputInterpolation.py: the interpolated angular velocity of LobattoIIIA4 at h=0.08 wiggles between the steps, the errors are large; investigated against refined solutions on more test cases, the cause found and a solution proposed. Plan step revision1.15 step RG29.7.6.
-  - date raised: 2026-12-19
 - `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry (#4293)
   - description: A third demo for the release and the publication from the features of exudyn.geometry: a STEP assembly imported, its contact pairs with the switches of the couplings, the multibody model by CreateMultibodyModel, driven and shown with a realistic look. Plan step revision1.15 step RG1.16.8.
   - date raised: 2026-12-19

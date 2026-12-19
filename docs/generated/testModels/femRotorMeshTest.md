@@ -187,6 +187,17 @@ fReduced = np.sqrt(np.abs(eigenvalues[6:10]))/(2*np.pi)
 Check(np.all(fReduced[[0, 2]] >= fRotor[[0, 2]]) and np.all(fReduced[[0, 2]]/fRotor[[0, 2]] - 1 < 0.01),
       'the reduced rotor ' + str(fReduced) + ' against the full one ' + str(fRotor))
 
+if not testIsActive: #the mesh of the rotor of Hex20, as a linear body
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    rotor.CreateLinearFEMObjectGenericODE2(mbs)
+    mbs.Assemble()
+    SC.visualizationSettings.nodes.show = False
+    SC.visualizationSettings.view0.scene.showMeshEdges = True
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
+
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(5) the errors
 def Raises(Function):

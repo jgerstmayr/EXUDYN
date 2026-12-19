@@ -76,8 +76,10 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 100
 simulationSettings.timeIntegration.endTime = 0.5
 simulationSettings.timeIntegration.verboseMode = 0
-simulationSettings.solution.file.write = False
+simulationSettings.solution.file.write = not testIsActive
 mbs.SolveDynamic(simulationSettings)
+if not testIsActive:
+    mbs.SolutionViewer() #the Puma560 held at its ready configuration
 qEnd = mbs.GetObjectOutputBody(tree['objectKinematicTree'], exu.OutputVariableType.Coordinates)
 checks += [np.max(np.abs(qEnd - puma.q0)) < 1e-6]
 

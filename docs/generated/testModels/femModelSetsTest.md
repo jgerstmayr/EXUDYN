@@ -178,6 +178,16 @@ simulationSettings = exu.SimulationSettings()
 simulationSettings.solution.file.write = False
 mbs.SolveStatic(simulationSettings)
 
+if not testIsActive: #the block of steel and aluminium sagging, its deflection scaled, the contour of the deflection
+    SC.visualizationSettings.nodes.show = False
+    SC.visualizationSettings.view0.scene.showMeshEdges = True
+    SC.visualizationSettings.bodies.deformationScaleFactor = 1e4
+    SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displacement
+    SC.visualizationSettings.contour.outputVariableComponent = 2
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
+
 displacement = CMSObjectComputeNorm(mbs, oAluminium, exu.OutputVariableType.Displacement, norm='maxNorm')
 mises = max(CMSObjectComputeNorm(mbs, o, exu.OutputVariableType.StressLocal, norm='Mises') for o in [oSteel, oAluminium])
 tip = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([L, 0, -h/2])], exu.OutputVariableType.Displacement)

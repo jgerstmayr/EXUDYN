@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 513 | 1.14.519 |
+| 1.14 | Parker | 514 | 1.14.520 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.520** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The output of the implicit Runge-Kutta solvers between the steps: errors 2-3 times those at the steps for LobattoIIIA4 with joints (#4294)
+  - description: Maintainer 2026-12-19 on the figure of solverOutputInterpolation.py: the interpolated angular velocity of LobattoIIIA4 at h=0.08 wiggles between the steps, the errors are large; investigated against refined solutions on more test cases, the cause found and a solution proposed. Plan step revision1.15 step RG29.7.6.
+  - **notes:** The manual (output of the solution and the sensors) and the example solverOutputInterpolation.py show that the output of LobattoIIIA4 between its steps has about three times the error at the steps where joints constrain the bodies - the interpolation is exact for the solution of the method, whose inner stages are less accurate - and the check with half the step size and with Radau5, whose error between the steps is close to that at the steps.
+  - date resolved: **2026-12-19 21:05**, date raised: 2026-12-19
 - **1.14.519** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: switches for the suggested couplings of ContactPairs, refined on test assemblies (#4290)
   - description: Maintainer 2026-12-19: the default stays (touching coaxial cylinders 'tie', with a clearance 'revolute'), to be refined in tests on real assemblies later; ideally switches for certain cases (a shaft longer than its bore, equal radii of a CAD bearing, planes with a gap, ...), so that the preselection resolves most cases right away.
   - **notes:** ContactPairs(couplings=...) changes the suggested couplings by switches: screws in clearance holes tied (looseFit), shafts in bearings drawn as one solid revolute (shaft), all touching cylinders revolute (cylinder), shaft shoulders against their bearings as contact (thrust); couplings='machine' turns a CAD gearbox into rotating shafts in a fixed housing. CreateMultibodyModel draws large assemblies coarser and lists the bodies without a joint.

@@ -252,7 +252,13 @@ def PostStepEnergy(mbs, t):
                     + mbs.GetObjectOutputBody(body['oReducedSolidForces'], exu.OutputVariableType.PotentialEnergy))
     return True
 mbs.SetPostStepUserFunction(PostStepEnergy)
-mbs.SolveDynamic(Settings(1.8, 360, spectralRadius=1.))
+settings = Settings(1.8, 360, spectralRadius=1.)
+settings.solution.file.write = not testIsActive
+mbs.SolveDynamic(settings)
+if not testIsActive: #the free vibration of the hyper-reduced cantilever
+    SC.visualizationSettings.nodes.show = False
+    SC.visualizationSettings.view0.scene.showMeshEdges = True
+    mbs.SolutionViewer()
 energies = np.array(energies)
 energyDrift = np.max(np.abs(energies - energies[0]))/energies[0]
 exu.Print('femReducedSolidForcesTest: the energy', energies[0], 'of the undamped vibration, its largest change', energyDrift)

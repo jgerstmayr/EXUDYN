@@ -113,6 +113,21 @@ try:
 except ValueError:
     checks += [True]
 
+if not testIsActive: #the L-shaped mesh with its two fitted capsules, and beside it with the single capsule
+    meshColor = [0.6, 0.6, 0.6, 1]
+    capsuleColor = [0.2, 0.5, 0.9, 0.35]
+    graphicsList = [graphics.FromPointsAndTrigs(points, triangles, color=meshColor),
+                    graphics.FromPointsAndTrigs(points + [2, 0, 0], triangles, color=meshColor)]
+    graphicsList += [graphics.Capsule(c['pAxis'], c['vAxis'], c['radius'], color=capsuleColor) for c in capsules]
+    graphicsList += [graphics.Capsule(np.array(single[0]['pAxis']) + [2, 0, 0], single[0]['vAxis'], single[0]['radius'], color=capsuleColor)]
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    mbs.CreateGround(graphicsDataList=graphicsList)
+    mbs.Assemble()
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
+
 u = sum(checks) + sum(distances) + dBase
 exu.Print('checks:', checks)
 exu.Print('solution of robotCollisionShapesTest=', u)

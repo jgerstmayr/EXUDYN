@@ -13147,4 +13147,48 @@ tessellation itself and are the same triangles to round-off.
   at the steps in constrained models and show the check with half the step size (L4 h=0.04: 0.019 rad/s instead of
   0.199); Radau5 for output between the steps of constrained models; to decide: an estimate of the error between the
   steps in the step size control.
+- Done 2026-12-19: solver.md (section on the output) says it - the interpolation is exact for the solution of the method,
+  LobattoIIIA4 has 2-3 times the error between the steps with joints - and gives the check with half the step size and
+  Radau5. solverOutputInterpolation.py prints the largest error of the angular velocity at and between the steps of
+  each run and adds LobattoIIIA4 and Radau5 at 0.04 s, printed, not drawn (the figure is unchanged): L4 0.08 s 0.078 /
+  0.20, L4 0.04 s 0.0063 / 0.019, Radau5 0.04 s 0.014 / 0.015 rad/s; Radau5 at a constant 0.08 s takes 231 steps
+  (its Newton iteration fails at that step and the step is halved), so the check runs it at 0.04 s. The estimate of
+  the error between the steps in the step size control is not done (maintainer's decision).
 
+<a id="rg30-12"></a>
+### RG30.12 — GeometryViewer dialog as a table (2026-12-19, #4291, implemented; open for the maintainer's check by hand)
+- The dialog is created by exudyn.misc.GUI.GetTkRootAndNewWindow (DPI awareness, the tk scaling of the display), its
+  font by DialogScaling/DialogFontSize (dialogs.fontScaling) and its rows by DialogRowMetrics, as the
+  visualizationSettings dialog; fontSize=0 is that size, a value > 0 points as before.
+- The parts are a ttk.Treeview with a vertical scroll bar: part, show, transparent, color, and with parts='faces' name
+  and role; a click on a cell toggles it or opens a menu of the choices (colors, roles), on the name prints the query.
+  The pairs are a second table: use (toggle), coupling (menu), the description; a click on a row shows its faces.
+  'use all pairs' replaces the old 'use all' grid button.
+- Not responsive before: the dialog never called SC.renderer.DoIdleTasks, which the SolutionViewer calls in its tk
+  loop; now every 50 ms (pollEvents as there, off in tk callbacks on macOS), with the poll of the selection, which
+  selects the row of a face double-clicked in the render window and scrolls to it. A Toplevel waits with
+  wait_window when another dialog has the tk root.
+- Checked off screen (a hidden render window, the Tk window at -4000,-4000, clicks by event_generate at the cell
+  centres, scratch harness C:/DATA/cpp/ClaudeTemp_nosync/rg30/viewer): faces and pairs tables, show / transparent /
+  use toggled, the face row selected; parts='geometries' with three columns. Not seen on the screen.
+- New example python/Examples/geometryFacePicking.py: a plate, a bearing block with clearance, a shaft and a hub; the
+  viewer with parts='faces' and the pairs, or without a window FaceRoles in the script; the script lines run on the
+  geometry. Raytraced image checked. manual geometry.md: the table, the scaling, the example.
+- The geometry test models open the viewer when run as a script: geometryContactPairsTest the GeometryViewer with its
+  pairs, geometryTest and geometryMultibodyTest the SolutionViewer of their pendulums; results unchanged.
+- With them (maintainer 2026-12-19: only where it makes sense, render window or SolutionViewer), the recent test models
+  of graphics (7), robotics (4), fem (11) and ffrf (2) show their model when run as a script; the others are numbers
+  or data. Each run as a script with the windows suppressed and in test mode against its reference.
+
+<a id="rg29-cleanup"></a>
+### RG29 — cleanup review (2026-12-19)
+- Fixed: the block loop of dR written twice (CSolverBase::LocalFrameTransform, CSolverImplicitRungeKutta::
+  LocalFrameTransformStages) is LocalFrameBlock::Apply; the coordinates without a frame (#4265) are found once per run,
+  not in every step (a loop over all objects with a dynamic_cast); an orphaned comment, a missing member comment, "none
+  of the five"; solver.md: the round-off acceptance with automaticStepSize (#4277) and the IRK counts cited from
+  implicitRungeKuttaLocalFrameTest.py; that test 1.9 s -> 0.67 s in the suite (shorter runs, the cable of 32 elements
+  with RadauIIA3 only; the reference value changes).
+- Open for the maintainer: the stages 4 (ObjectSolidFEM nodes with a frame) and 5 (springs and contact, static solver,
+  index 2, the default) of docs/dev/design/localFrameNewton.md have no issue - new steps or dropped; the design note
+  has served for stages 1-3 and is stale (moving what is built into docs/dev/internals/solvers.md, the note cut to the
+  open stages or deleted).

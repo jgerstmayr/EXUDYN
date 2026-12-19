@@ -51,3 +51,11 @@ exu.Print('back face pixels: left', left, 'right', right, 'of', n, '; without th
 u = round(right/n, 1) + left + leftOff + rightOff
 exu.Print('solution of raytracerBackFaceTest=', u)
 exu.sys['testResult'] = u
+
+if not testIsActive: #the raytraced window: the inverted sphere on the right in the back face color
+    SC.visualizationSettings.raytracer.advanced.backFaceColor = [1., 0., 1., 1.]
+    SC.visualizationSettings.view0.window.renderWindowSize = [800, 400]
+    SC.visualizationSettings.view0.camera.useRaytracer = True
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()

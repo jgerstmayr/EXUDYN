@@ -27,6 +27,8 @@ from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
+testIsActive = exu.sys.get('testIsActive', False)
+
 failed = 0  #the number of failed checks
 def Check(condition, message):
     global failed
@@ -98,9 +100,9 @@ def CantileverMesh(elementType, divisions):
     fem.AddSurfaceSet('top', fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, h], [0, 0, 1])))
     return fem
 
-def Cantilever(fem, loadVector=None, pressureFaces=None, pressure=0.):
+def Cantilever(fem, loadVector=None, pressureFaces=None, pressure=0., show=False):
     """the static displacements of the cantilever under nodal loads (LoadForceVector) or a pressure on faces
-    (LoadSurfacePressure on the reference faces, of the ObjectSolidFEM of tetrahedra)"""
+    (LoadSurfacePressure on the reference faces, of the ObjectSolidFEM of tetrahedra); show draws the deflected cantilever"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=E, poissonsRatio=0, density=7850))
@@ -122,13 +124,22 @@ def Cantilever(fem, loadVector=None, pressureFaces=None, pressure=0.):
     settings.staticSolver.verboseMode = 0
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     mbs.SolveStatic(settings)
+    if show: #the deflection scaled, its contour
+        SC.visualizationSettings.nodes.show = False
+        SC.visualizationSettings.view0.scene.showMeshEdges = True
+        SC.visualizationSettings.bodies.deformationScaleFactor = 50
+        SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displacement
+        SC.visualizationSettings.contour.outputVariableComponent = 2
+        SC.renderer.Start()
+        SC.renderer.DoIdleTasks()
+        SC.renderer.Stop()
     return np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) for n in nodes])
 
 #the end traction q in -z, the force F = q h^2; Timoshenko: F L^3/(3 E I) + F L/(kappa G A), nu = 0, kappa = 5/6
 q = 1e6
 F = q*h**2
 fem = CantileverMesh('Hex20', [16, 2, 2])
-u = Cantilever(fem, loadVector=fem.GetSurfaceLoadVector('end', traction=[0, 0, -q]))
+u = Cantilever(fem, loadVector=fem.GetSurfaceLoadVector('end', traction=[0, 0, -q]), show=not testIsActive)
 tip = np.mean(u[fem.GetNodesInPlane([L, 0, 0], [1, 0, 0]), 2])
 timoshenko = -(F*L**3/(3*E*h**4/12) + F*L/(5/6*0.5*E*h**2))
 exu.Print('femSurfaceLoadTest: tip deflection', tip, ', Timoshenko beam', timoshenko, ', ratio', tip/timoshenko)

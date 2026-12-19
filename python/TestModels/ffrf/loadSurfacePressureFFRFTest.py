@@ -26,6 +26,7 @@ from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, ObjectFFRFinte
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn.cMath import sin, cos, norm
 
+testIsActive = exu.sys.get('testIsActive', False)
 printToConsole = exu.config.printToConsole #restored after each refusal, whose message is not printed
 failed = 0  #the number of failed checks
 def Check(condition, message):
@@ -130,14 +131,17 @@ for kind in ['reduced', 'FFRF']:
 #(2) the dynamics: the center of mass against the rigid curve
 def Simulate(kind, pressureMode):
     SC, mbs, load, Center = System(kind, pressureMode)
+    show = not testIsActive and kind == 'reduced' #the spinning block in the solution viewer when run directly
     settings = exu.SimulationSettings()
-    settings.solution.file.write = False
+    settings.solution.file.write = show
     settings.timeIntegration.numberOfSteps = int(round(tEnd/stepSize))
     settings.timeIntegration.endTime = tEnd
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.computeLoadsJacobian = 1
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     mbs.SolveDynamic(settings)
+    if show:
+        mbs.SolutionViewer()
     return Center()
 
 centers = {}

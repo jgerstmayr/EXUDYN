@@ -333,14 +333,15 @@ class FaceRoles:
 
 
 def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, addEdges=True, explode=0.,
-                   title='', fontSize=10, maxListedParts=200, pairs=None, roles=None):
+                   title='', fontSize=0, maxListedParts=200, pairs=None, roles=None):
     """show one or several geometries in the render window with a dialog of their parts, to check a geometry
-    before it is used: a list of the parts with show, transparent and color, the names at the parts, and an
-    explosion view; the parts are ground objects of a separate SystemContainer, so that the mouse selects them in the
-    render window (their item names are the names of the parts); returns when the dialog or the window is closed;
-    with parts='faces' and one geometry, a face selected in the render window (double click) is named and given a
-    FEM role in the dialog, and the contact pairs are accepted with a coupling: 'print script' prints the lines for
-    the script (FaceRoles)
+    before it is used: a table of the parts, a row per part with show, transparent and color in columns (a click on
+    a cell changes it), the names at the parts, and an explosion view; the parts are ground objects of a separate
+    SystemContainer, so that the mouse selects them in the render window (their item names are the names of the
+    parts); returns when the dialog or the window is closed; with parts='faces' and one geometry, a face selected in
+    the render window (double click) selects its row and is named and given a FEM role in the table or below it, and
+    the contact pairs are accepted with a coupling in a second table: 'print script' prints the lines for the script
+    (FaceRoles)
 
     Args:
         geometries: a Geometry or a list of them
@@ -351,8 +352,9 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         addEdges: if True, the edges of the B-rep as lines
         explode: the initial factor of the explosion view
         title: the title of the dialog
-        fontSize: the font size of the dialog
-        maxListedParts: the largest number of parts (and pairs) in the lists of the dialog; the other parts are
+        fontSize: the font size of the dialog in points; 0: the size of the dialogs of Exudyn, with the display scaling
+            and visualizationSettings.dialogs.fontScaling
+        maxListedParts: the largest number of parts (and pairs) in the tables of the dialog; the other parts are
             shown and switched with 'all'
         pairs: the contact pairs of Geometry.ContactPairs, listed in the dialog with their suggested coupling, to be
             accepted or changed; 'show' colors their two faces (with parts='faces')
@@ -368,7 +370,7 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         eg.GeometryViewer(geo, explode=0.2)
 
     Note:
-        a line 'geo.Solids(...)' or 'geo.Faces(...)' of a part is printed when its name is clicked in the list, to
+        a line 'geo.Solids(...)' or 'geo.Faces(...)' of a part is printed when its name is clicked in the table, to
         be copied into the script; with EXUDYN_SUPPRESS_UI_WINDOW_OPEN set, nothing is opened and the scene is
         returned
     """
@@ -390,16 +392,30 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         return scene
 
     import tkinter as tk
+    from tkinter import ttk
+    import tkinter.font as tkFont
+    from exudyn.misc.GUI import GetTkRootAndNewWindow, DialogScaling, DialogFontSize, DialogRowMetrics
+    from exudyn.interactive import _pollEventsInTkCallback
     SC = scene.SC
     SC.renderer.Start()
     SC.renderer.ZoomAll()
 
-    root = tk.Tk()
-    root.title(title or 'GeometryViewer: ' + ', '.join(g.name or 'geometry' for g in scene.geometries))
-    font = ('TkDefaultFont', fontSize)
+    #the window with the display scaling of the dialogs of Exudyn
+    [root, window, tkRuns] = GetTkRootAndNewWindow()
+    window.title(title or 'GeometryViewer: ' + ', '.join(g.name or 'geometry' for g in scene.geometries))
+    [_, fontFactor] = DialogScaling(root)
+    font = tkFont.Font(root=root, size=fontSize if fontSize > 0 else DialogFontSize(fontFactor))
+    boldFont = tkFont.Font(root=root, size=font.cget('size'), weight='bold')
+    [rowHeight, _] = DialogRowMetrics(root, fontFactor)
+    rowHeight = max(rowHeight, font.metrics('linespace') + 4)
+    style = ttk.Style(window)
+    style.configure('GeometryViewer.Treeview', font=font, rowheight=rowHeight)
+    style.configure('GeometryViewer.Treeview.Heading', font=boldFont)
+    checked = {True: '\u2611', False: '\u2610'}  #the check boxes in the cells
+    em = font.measure('m')
 
-    #the explosion and the global switches
-    top = tk.Frame(root)
+    #the explosion and the names
+    top = tk.Frame(window)
     top.pack(fill='x', padx=4, pady=4)
     tk.Label(top, text='explode', font=font).pack(side='left')
     explodeVar = tk.DoubleVar(value=scene.explode)
@@ -408,7 +424,7 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         scene.explode = float(value)
         scene.Update()
     tk.Scale(top, from_=0., to=2., resolution=0.01, orient='horizontal', variable=explodeVar, command=SetExplode,
-             length=200, font=font).pack(side='left')
+             length=16*em, font=font).pack(side='left')
     namesVar = tk.IntVar(value=int(scene.showNames))
 
     def SetNames():
@@ -416,32 +432,58 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         scene.Update()
     tk.Checkbutton(top, text='names', variable=namesVar, command=SetNames, font=font).pack(side='left')
 
-    #the list of the parts, scrollable
-    frame = tk.Frame(root)
-    frame.pack(fill='both', expand=True)
-    canvas = tk.Canvas(frame, height=min(600, 26*min(len(scene.parts), maxListedParts) + 30))
-    bar = tk.Scrollbar(frame, orient='vertical', command=canvas.yview)
-    inner = tk.Frame(canvas)
-    inner.bind('<Configure>', lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
-    canvas.create_window((0, 0), window=inner, anchor='nw')
-    canvas.configure(yscrollcommand=bar.set)
-    canvas.pack(side='left', fill='both', expand=True)
-    bar.pack(side='right', fill='y')
+    def Table(parent, columns, headings, widths, height, showTree=True):
+        """a ttk.Treeview with a vertical scroll bar; the first column is the tree column if showTree"""
+        frame = tk.Frame(parent)
+        frame.pack(fill='both', expand=True, padx=4, pady=2)
+        tree = ttk.Treeview(frame, columns=columns, height=height, style='GeometryViewer.Treeview',
+                            show='tree headings' if showTree else 'headings', selectmode='browse')
+        bar = ttk.Scrollbar(frame, orient='vertical', command=tree.yview)
+        tree.configure(yscrollcommand=bar.set)
+        for (column, heading, width) in zip(['#0'] + list(columns) if showTree else columns, headings, widths):
+            tree.heading(column, text=heading, anchor='w')
+            tree.column(column, width=int(width*em), stretch=(width == max(widths)), anchor='w')
+        tree.pack(side='left', fill='both', expand=True)
+        bar.pack(side='right', fill='y')
+        return tree
 
-    for (col, text) in enumerate(['part', 'show', 'transparent', 'color']):
-        tk.Label(inner, text=text, font=font + ('bold',)).grid(row=0, column=col, sticky='w', padx=3)
+    def Popup(event, choices, Choose):
+        """a menu of the choices at the mouse; Choose(choice) is called with the one taken"""
+        menu = tk.Menu(window, tearoff=0, font=font)
+        for c in choices:
+            menu.add_command(label=c if c else '(none)', command=lambda c=c: Choose(c))
+        menu.tk_popup(event.x_root, event.y_root)
+
+    #the table of the parts: a row per part, the choices in columns; a click on a cell changes it
+    fr = scene.roles
     colorNames = {'blue': [0.55, 0.65, 0.80], 'orange': [0.85, 0.60, 0.40], 'green': [0.55, 0.78, 0.55],
                   'violet': [0.80, 0.55, 0.75], 'yellow': [0.85, 0.80, 0.45], 'cyan': [0.50, 0.75, 0.80],
                   'red': [0.90, 0.25, 0.25], 'grey': [0.65, 0.65, 0.65], 'white': [0.95, 0.95, 0.95]}
-    variables = []
+    columns = ['show', 'transparent', 'color'] + (['name', 'role'] if picking else [])
+    listed = scene.parts[:maxListedParts]
+    partTable = Table(window, columns, ['part', 'show', 'transparent', 'color', 'name', 'role'][:len(columns) + 1],
+                      [22, 5, 8, 7, 16, 8][:len(columns) + 1], height=min(20, max(len(listed), 3)))
+    colorOf = [min(colorNames, key=lambda k: cMath.norm(np.array(colorNames[k]) - np.array(p['color'][:3])))
+               for p in listed]
+    transparent = [False]*len(listed)
+
+    def PartRow(i):
+        p = scene.parts[i]
+        values = [checked[p['show']], checked[transparent[i]], colorOf[i]]
+        if picking:
+            values += [fr.FaceName(i), fr.faces.get(i, {}).get('role', '')]
+        partTable.item(str(i), values=values)
+    for (i, p) in enumerate(listed):
+        partTable.insert('', 'end', iid=str(i), text=p['name'])
+        PartRow(i)
 
     def Changed(i):
-        showVar, transparentVar, colorVar = variables[i]
         p = scene.parts[i]
-        p['show'] = bool(showVar.get())
-        p['alpha'] = 0.3 if transparentVar.get() else 1.
-        p['color'] = colorNames[colorVar.get()] + [1.]
+        p['alpha'] = 0.3 if transparent[i] else 1.
+        p['color'] = colorNames[colorOf[i]] + [1.]
+        highlighted.pop(i, None)
         scene.Update([i])
+        PartRow(i)
 
     def PrintQuery(i):
         #the line of a script that selects the part, printed to be copied
@@ -457,19 +499,6 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
         else:
             print('#' + p['name'] + ': ' + str(len(faces)) + ' faces, named: ' + names)
 
-    for (i, p) in enumerate(scene.parts[:maxListedParts]):
-        showVar, transparentVar = tk.IntVar(value=1), tk.IntVar(value=0)
-        colorVar = tk.StringVar(value=min(colorNames, key=lambda k: cMath.norm(np.array(colorNames[k]) -
-                                                                                  np.array(p['color'][:3]))))
-        variables.append((showVar, transparentVar, colorVar))
-        tk.Button(inner, text=p['name'], font=font, anchor='w', relief='flat',
-                  command=lambda i=i: PrintQuery(i)).grid(row=i + 1, column=0, sticky='w')
-        tk.Checkbutton(inner, variable=showVar, command=lambda i=i: Changed(i)).grid(row=i + 1, column=1)
-        tk.Checkbutton(inner, variable=transparentVar, command=lambda i=i: Changed(i)).grid(row=i + 1, column=2)
-        tk.OptionMenu(inner, colorVar, *colorNames, command=lambda _, i=i: Changed(i)).grid(row=i + 1, column=3)
-
-    #the picked face: its name and role; the contact pairs: their couplings
-    fr = scene.roles
     highlighted = {} #part index -> color before
     def Highlight(indices):
         for (i, color) in highlighted.items():
@@ -480,87 +509,169 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
             highlighted[i] = scene.parts[i]['color']
             scene.parts[i]['color'] = [0.9, 0.15, 0.15, 1.]
             scene.Update([i])
+
     picked = {'face': None}
+    def Pick(i, fromRenderer=False):
+        #a face picked in the render window or in the table: highlighted, its row selected, its text printed
+        picked['face'] = i
+        Highlight([i])
+        if i < len(listed):
+            partTable.selection_set(str(i))
+            partTable.see(str(i))
+        nameVar.set(fr.FaceName(i))
+        roleVar.set(fr.faces.get(i, {}).get('role', ''))
+        pickText.configure(text=fr.FaceText(i))
+        if fromRenderer:
+            print(fr.FaceText(i))
+
+    def PartClick(event):
+        row = partTable.identify_row(event.y)
+        if row == '' or partTable.identify_region(event.x, event.y) not in ('tree', 'cell'):
+            return
+        i = int(row)
+        column = partTable.identify_column(event.x)
+        name = 'part' if column == '#0' else columns[int(column[1:]) - 1]
+        p = scene.parts[i]
+        if name == 'part':
+            PrintQuery(i)
+            if picking:
+                Pick(i)
+        elif name == 'show':
+            p['show'] = not p['show']
+            Changed(i)
+        elif name == 'transparent':
+            transparent[i] = not transparent[i]
+            Changed(i)
+        elif name == 'color':
+            def Choose(c):
+                colorOf[i] = c
+                Changed(i)
+            Popup(event, colorNames, Choose)
+        elif name == 'role':
+            def ChooseRole(c):
+                fr.SetFace(i, role=c)
+                PartRow(i)
+                if picked['face'] == i:
+                    Pick(i)
+            Popup(event, _faceRoles, ChooseRole)
+        elif name == 'name':
+            Pick(i)
+            nameEntry.focus_set()
+            nameEntry.select_range(0, 'end')
+    partTable.bind('<ButtonRelease-1>', PartClick)
+
+    #the picked face: its name and role
     if fr is not None and picking:
-        pickFrame = tk.LabelFrame(root, text='face (double click in the render window)', font=font)
+        pickFrame = tk.LabelFrame(window, text='face (double click in the render window, or click its row)', font=font)
         pickFrame.pack(fill='x', padx=4, pady=4)
         pickText = tk.Label(pickFrame, text='-', font=font, justify='left', anchor='w')
         pickText.grid(row=0, column=0, columnspan=5, sticky='w')
         tk.Label(pickFrame, text='name', font=font).grid(row=1, column=0)
         nameVar = tk.StringVar()
-        tk.Entry(pickFrame, textvariable=nameVar, font=font, width=24).grid(row=1, column=1)
+        nameEntry = tk.Entry(pickFrame, textvariable=nameVar, font=font, width=24)
+        nameEntry.grid(row=1, column=1)
         tk.Label(pickFrame, text='role', font=font).grid(row=1, column=2)
         roleVar = tk.StringVar(value='')
-        tk.OptionMenu(pickFrame, roleVar, *_faceRoles).grid(row=1, column=3)
+        roleMenu = tk.OptionMenu(pickFrame, roleVar, *_faceRoles)
+        roleMenu.configure(font=font)
+        roleMenu['menu'].configure(font=font)
+        roleMenu.grid(row=1, column=3)
 
-        def SetFace():
-            if picked['face'] is not None:
-                fr.SetFace(picked['face'], name=nameVar.get() or None, role=roleVar.get())
-                pickText.configure(text=fr.FaceText(picked['face']))
+        def SetFace(event=None):
+            i = picked['face']
+            if i is not None:
+                fr.SetFace(i, name=nameVar.get() or None, role=roleVar.get())
+                pickText.configure(text=fr.FaceText(i))
+                if i < len(listed):
+                    PartRow(i)
+        nameEntry.bind('<Return>', SetFace)
         tk.Button(pickFrame, text='set', font=font, command=SetFace).grid(row=1, column=4)
-
-        def Pick(i):
-            picked['face'] = i
-            Highlight([i])
-            nameVar.set(fr.FaceName(i))
-            roleVar.set(fr.faces.get(i, {}).get('role', ''))
-            pickText.configure(text=fr.FaceText(i))
-            print(fr.FaceText(i))
         objectToPart = {int(o): k for (k, o) in enumerate(scene.groundObjects)}
         SC.visualizationSettings.interactive.advanced.selectionLeftMouseItemTypes = 2 #objects only
 
+    #the table of the contact pairs: used, coupling, the pair; a click on a row shows its faces
     if fr is not None and fr.pairs:
-        pairFrame = tk.LabelFrame(root, text='contact pairs: use, coupling', font=font)
-        pairFrame.pack(fill='both', padx=4, pady=4)
+        tk.Label(window, text='contact pairs: click "use" to accept, "coupling" to change, the row to show its faces',
+                 font=font, anchor='w').pack(fill='x', padx=4)
         pairLines = scene.geometries[0].DescribePairs(fr.pairs, maxLines=maxListedParts).split('\n')
-        pairVariables = []
+        listedPairs = fr.pairs[:maxListedParts]
+        pairTable = Table(window, ['use', 'coupling', 'pair'], ['use', 'coupling', 'pair'], [4, 9, 60],
+                          height=min(10, max(len(listedPairs), 2)), showTree=False)
 
-        def PairChanged(k):
-            (useVar, couplingVar) = pairVariables[k]
-            fr.SetPair(k, couplingVar.get() if useVar.get() else None)
-        for (k, p) in enumerate(fr.pairs[:maxListedParts]):
-            useVar = tk.IntVar(value=int(k in fr.couplings))
-            couplingVar = tk.StringVar(value=fr.couplings.get(k, p['coupling']))
-            pairVariables.append((useVar, couplingVar))
-            tk.Checkbutton(pairFrame, variable=useVar, command=lambda k=k: PairChanged(k)).grid(row=k, column=0)
-            tk.OptionMenu(pairFrame, couplingVar, *_pairCouplings, command=lambda _, k=k: PairChanged(k)).grid(row=k, column=1)
+        def PairRow(k):
+            pairTable.item(str(k), values=[checked[k in fr.couplings],
+                                           fr.couplings.get(k, fr.pairs[k]['coupling']), pairLines[k]])
+        for k in range(len(listedPairs)):
+            pairTable.insert('', 'end', iid=str(k))
+            PairRow(k)
+        chosen = {} #pair index -> coupling chosen while it is not used
+        def PairClick(event):
+            row = pairTable.identify_row(event.y)
+            if row == '' or pairTable.identify_region(event.x, event.y) != 'cell':
+                return
+            k = int(row)
+            column = pairTable.identify_column(event.x)
+            coupling = fr.couplings.get(k, chosen.get(k, fr.pairs[k]['coupling']))
+            if column == '#1':
+                fr.SetPair(k, None if k in fr.couplings else coupling)
+                PairRow(k)
+            elif column == '#2':
+                def Choose(c):
+                    chosen[k] = c
+                    if k in fr.couplings:
+                        fr.SetPair(k, c)
+                    pairTable.item(str(k), values=[checked[k in fr.couplings], c, pairLines[k]])
+                Popup(event, _pairCouplings, Choose)
             if picking:
-                tk.Button(pairFrame, text='show', font=font,
-                          command=lambda p=p: Highlight(p['faces'])).grid(row=k, column=2)
-            tk.Label(pairFrame, text=pairLines[k], font=font, anchor='w').grid(row=k, column=3, sticky='w')
+                Highlight(fr.pairs[k]['faces'])
+        pairTable.bind('<ButtonRelease-1>', PairClick)
 
-        def AcceptAll():
-            for (k, (useVar, couplingVar)) in enumerate(pairVariables):
-                useVar.set(1)
-                PairChanged(k)
-        tk.Button(pairFrame, text='use all', font=font, command=AcceptAll).grid(row=len(pairVariables), column=0,
-                                                                                columnspan=2)
+        def UseAll():
+            for k in range(len(listedPairs)):
+                fr.SetPair(k, fr.couplings.get(k, chosen.get(k, fr.pairs[k]['coupling'])))
+                PairRow(k)
 
-    bottom = tk.Frame(root)
+    bottom = tk.Frame(window)
     bottom.pack(fill='x', padx=4, pady=4)
     if fr is not None:
         tk.Button(bottom, text='print script', font=font, command=lambda: print(fr.Script())).pack(side='left')
+        if fr.pairs:
+            tk.Button(bottom, text='use all pairs', font=font, command=UseAll).pack(side='left')
 
     def SetAll(show):
-        for (i, p) in enumerate(scene.parts):
+        for p in scene.parts:
             p['show'] = show
-            if i < len(variables):
-                variables[i][0].set(int(show))
         scene.Update()
+        for i in range(len(listed)):
+            PartRow(i)
     tk.Button(bottom, text='show all', font=font, command=lambda: SetAll(True)).pack(side='left')
     tk.Button(bottom, text='hide all', font=font, command=lambda: SetAll(False)).pack(side='left')
-    tk.Button(bottom, text='close', font=font, command=root.destroy).pack(side='right')
 
-    def CheckRenderer():
-        if not SC.renderer.IsActive() or scene.mbs.GetRenderEngineStopFlag():
-            root.destroy()
+    closed = {'done': False}
+    def Close():
+        if not closed['done']:
+            closed['done'] = True
+            window.destroy()
+    tk.Button(bottom, text='close', font=font, command=Close).pack(side='right')
+    window.protocol('WM_DELETE_WINDOW', Close)
+
+    #the event loop of the render window runs with that of the dialog, as in the SolutionViewer
+    def Idle():
+        if closed['done']:
             return
+        if not SC.renderer.IsActive() or scene.mbs.GetRenderEngineStopFlag():
+            Close()
+            return
+        SC.renderer.DoIdleTasks(0, pollEvents=_pollEventsInTkCallback)
         if fr is not None and picking:
             (_, itemType, index, _) = SC.renderer.GetItemSelection(resetSelection=True)
             if itemType == exudyn.ItemType.Object and int(index) in objectToPart:
-                Pick(objectToPart[int(index)]) #a part is a face of the one geometry, in the order of the ids
-        root.after(200, CheckRenderer)
-    root.after(200, CheckRenderer)
-    root.mainloop()
+                Pick(objectToPart[int(index)], fromRenderer=True) #a part is a face of the one geometry, by its id
+        window.after(50, Idle)
+    window.after(50, Idle)
+    if tkRuns:
+        window.wait_window()
+    else:
+        window.mainloop()
     SC.renderer.Stop()
     return scene

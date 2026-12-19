@@ -28,6 +28,8 @@ from exudyn.utilities import *
 import exudyn.graphics as graphics
 import numpy as np
 
+testIsActive = exu.sys.get('testIsActive', False)
+
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 
@@ -91,4 +93,10 @@ u = round(SC.renderer.GetState()['zoom']/stateAll['zoom'], 4) + testError
 exu.Print('solution of zoomToItemTest=', u)
 
 exu.sys['testResult'] = u
+
+if not testIsActive: #the scene, zoomed to the far body; CTRL+A zooms to the selected item
+    SC.renderer.Start()
+    SC.renderer.ZoomToItem(oFar)
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
 ```

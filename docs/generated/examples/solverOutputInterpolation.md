@@ -19,12 +19,15 @@ You can view and download this file on Github: [solverOutputInterpolation.py](ht
 #           as the interpolated line with markers at its steps, the two GeneralizedAlpha runs as lines, and the
 #           reference, LobattoIIIA4 at 0.001 s, as a black line. LobattoIIIA4 follows the reference also between its
 #           steps; GeneralizedAlpha needs a step about eight times smaller for the same error, and its numerical
-#           damping lowers the peaks. See the section on the output of the solution and the sensors in the solver
-#           chapter of the manual.
+#           damping lowers the peaks. Between its steps the error of LobattoIIIA4 is about three times that at the
+#           steps, as the joints constrain the links (its inner stages are less accurate than its steps): the printed
+#           errors at and between the steps show it, and the check with half the step size, which lowers the error
+#           between the steps by about ten, and with Radau5, whose error between the steps is close to that at them.
+#           See the section on the output of the solution and the sensors in the solver chapter of the manual.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
-# Date:     2026-12-18
+# Date:     2026-12-18, the output between the steps 2026-12-19
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #
@@ -92,6 +95,10 @@ runs['reference, LobattoIIIA4, h=0.001'] = (exu.DynamicSolverType.LobattoIIIA4, 
 runs['LobattoIIIA4, h=0.08'] = (exu.DynamicSolverType.LobattoIIIA4, 0.08)
 runs['GeneralizedAlpha, h=0.02'] = (exu.DynamicSolverType.GeneralizedAlpha, 0.02)
 runs['GeneralizedAlpha, h=0.01'] = (exu.DynamicSolverType.GeneralizedAlpha, 0.01)
+#the checks of the output between the steps, printed but not drawn: half the step size, and Radau5 (order 5)
+runs['LobattoIIIA4, h=0.04'] = (exu.DynamicSolverType.LobattoIIIA4, 0.04)
+runs['Radau5, h=0.04'] = (exu.DynamicSolverType.Radau5, 0.04)
+plotted = list(runs)[:4]
 
 results = {}
 for name, (solverType, stepSize) in runs.items():
@@ -100,9 +107,15 @@ for name, (solverType, stepSize) in runs.items():
 reference = results['reference, LobattoIIIA4, h=0.001']
 for name, (tip, omega, steps, cpuTime) in results.items():
     errorTip = np.max(np.abs(tip[:, 1] - reference[0][:, 1]))
-    errorOmega = np.max(np.abs(omega[:, 1] - reference[1][:, 1]))
+    errorOmega = np.abs(omega[:, 1] - reference[1][:, 1])
+    #the rows at the steps are every stride-th row; the others are interpolated
+    stride = int(round(runs[name][1]/writePeriod))
+    atSteps = np.zeros(len(errorOmega), dtype=bool)
+    atSteps[::max(stride, 1)] = True
     exu.Print('{:34s}: {:5d} steps, {:.3f} s CPU; largest error of the tip x {:.1e} m, of the angular velocity {:.1e} rad/s'.format(
-        name, steps, cpuTime, errorTip, errorOmega))
+        name, steps, cpuTime, errorTip, np.max(errorOmega))
+        + (', at the steps {:.1e}, between them {:.1e}'.format(np.max(errorOmega[atSteps]), np.max(errorOmega[~atSteps]))
+           if stride > 1 else ''))
 
 #the figure: LobattoIIIA4 interpolated as a line and its steps as markers (every stride-th row), the others as lines;
 #left the whole run, right a zoom into the end, where the errors have grown
@@ -118,7 +131,7 @@ zoom = [8.0, 9.3]
 fig, axes = plt.subplots(2, 2, figsize=(13, 7), gridspec_kw=dict(width_ratios=[2, 1]))
 for iData, yLabel in [(0, 'tip x-position (m)'), (1, 'angular velocity of link 2 (rad/s)')]:
     for ax in axes[iData]:
-        for name in runs:
+        for name in plotted:
             data = results[name][iData]
             ax.plot(data[:, 0], data[:, 1], label=name, **styles[name])
         steps = results[lobatto][iData][::stride]
@@ -126,7 +139,7 @@ for iData, yLabel in [(0, 'tip x-position (m)'), (1, 'angular velocity of link 2
         ax.grid(True)
     axes[iData, 0].set_ylabel(yLabel)
     inZoom = (results[lobatto][iData][:, 0] >= zoom[0]) & (results[lobatto][iData][:, 0] <= zoom[1])
-    values = np.hstack([results[name][iData][inZoom, 1] for name in runs])
+    values = np.hstack([results[name][iData][inZoom, 1] for name in plotted])
     margin = 0.05*(values.max() - values.min())
     axes[iData, 1].set_xlim(zoom)
     axes[iData, 1].set_ylim(values.min() - margin, values.max() + margin)

@@ -72,4 +72,12 @@ exu.Print('raytracerTransparentPlaneTest: pixels of the plane', int(np.sum(inner
 u = nDark + round(share, 2)
 exu.Print('solution of raytracerTransparentPlaneTest=', u)
 exu.sys['testResult'] = u
+
+if not testIsActive: #the raytraced window in the view of the report
+    SC.visualizationSettings.general.autoFitScene = False
+    SC.visualizationSettings.view0.camera.useRaytracer = True
+    SC.renderer.Start()
+    SC.renderer.SetModelView(zoom=79.35, rotationVector=[0.1396263, -0.9250245, 0], centerPoint=[10.73828, 0.8265625, 0])
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
 ```

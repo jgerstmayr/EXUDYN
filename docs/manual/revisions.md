@@ -388,7 +388,7 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
-- **CAD geometry: `exudyn.geometry`** (#4279-#4285, #4288-#4290), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
+- **CAD geometry: `exudyn.geometry`** (#4279-#4285, #4288-#4291), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
   built in a script (`Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, booleans,
   `Fillet`, `Chamfer`, `Move`, `Rotate`), with a table of their solids, faces and edges (surface and curve types,
   normals, axes, radii), queries that select and name them (`geo.Faces(surfaceType='cylinder', radius=0.006).Expect(2)`),
@@ -399,8 +399,9 @@ The development versions after 1.14.6, which lead to 1.15.
   tied parts and joints from the pairs (`CreateMultibodyModel`), exact
   mass properties, `RigidBodyParameters` for `mbs.CreateRigidBody`, `GraphicsData` with
   the normals of the exact surface, `SaveSTEP` and `ToDict` with the names; `GeometryViewer` shows the parts with a
-  dialog (hide, transparent, color, names, explosion view) and, per face, names and FEM roles (RBE2, RBE3,
-  FlexibleIE, fixed, load) and the couplings of the pairs printed as script lines (`FaceRoles`), `RenderImage`
+  dialog in the display scaling of the dialogs, a table of the parts (hide, transparent, color; names, explosion view)
+  and, per face, names and FEM roles (RBE2, RBE3, FlexibleIE, fixed, load), a face picked in the render window
+  selecting its row, and a table of the couplings of the pairs, printed as script lines (`FaceRoles`), `RenderImage`
   raytraces them without a window. Every function is in meters; the shapes of netgen.occ are kept in millimeters,
   for which its tolerances are made. The chapter goes by task, with complete examples and rules for scripts written
   by people and AI tools. It needs
@@ -1125,7 +1126,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - **An example of the sensor output between the steps** (#4276): a double pendulum with `LobattoIIIA4` at large steps,
   interpolated between them, against `GeneralizedAlpha` at two smaller steps
   ([solverOutputInterpolation.py](../../python/Examples/solverOutputInterpolation.py),
-  {ref}`sec-solver-output`).
+  {ref}`sec-solver-output`). The output of `LobattoIIIA4` between its steps has about three times the error at the steps
+  where joints constrain the bodies (#4294); the manual and the example show the check with half the step size and
+  `Radau5`, whose error between the steps is close to that at the steps.
 - **The implicit Runge-Kutta solvers with automatic step size at the round-off of stiff forces** (#4277): a Newton
   iteration that stagnates at the round-off of the residual is accepted when the changes of the positions and
   velocities are below a tenth of the tolerances of the step size control; before, the step size fell until the

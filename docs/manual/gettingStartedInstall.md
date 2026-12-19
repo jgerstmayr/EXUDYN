@@ -142,6 +142,17 @@ pip install --force-reinstall --no-deps dist/<the wheel that was built>
 It takes about a minute. On Linux the OpenGL and X11 development packages have to be
 installed first, which is what {ref}`sec-dev-build` lists.
 
+On a computer without OpenGL 4.1 or Direct3D 11 - a Raspberry Pi, an old graphics card, a remote
+desktop - Exudyn draws with its legacy OpenGL 1.x renderer, which every wheel contains and takes by
+itself. A wheel with the legacy renderer alone, which is smaller and needs no modern graphics
+driver to build, comes from
+
+```bash
+EXUDYN_MODERN_RENDERER=0 python -m pip wheel . -w dist --no-deps
+```
+
+or `exudev build --no-modern-renderer` in a development setup ({ref}`sec-dev-build`).
+
 (sec-install-installinstructions-uninstall)=
 ## Uninstall Exudyn
 

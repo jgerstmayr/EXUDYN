@@ -29,6 +29,8 @@ from exudyn.utilities import *
 import exudyn.graphics as graphics
 import numpy as np
 
+testIsActive = exu.sys.get('testIsActive', False)
+
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 
@@ -105,6 +107,11 @@ graphicsList = mbs.GetObjectParameter(body, 'VgraphicsData')
 texturedList = [g for g in graphicsList if 'texture' in g]
 Check(len(texturedList) == 1 and texturedList[0]['texture'] == 'gradient' and len(texturedList[0]['triangles']) == 4
       and np.asarray(texturedList[0]['textureCoordinates']).shape == (12, 2), 'graphics data of the body: ' + str(texturedList))
+
+if not testIsActive: #the checkerboard on the ground and the gradient on the triangle of the body
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
 
 #a removed texture: the triangles stay and are drawn with the colors of their points
 SC.renderer.RemoveTexture('gradient')

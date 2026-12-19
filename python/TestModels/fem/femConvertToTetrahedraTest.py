@@ -26,6 +26,8 @@ from exudyn.FEM.nonlinear import CreateSolidFEM
 import exudyn.cMath as cMath
 import numpy as np
 
+testIsActive = exu.sys.get('testIsActive', False)
+
 failed = 0  #the number of failed checks
 def Check(condition, message):
     global failed
@@ -131,8 +133,8 @@ def Bar(types):
     fem.AddSurfaceSet('end', fem.GetSolidElementFaces(fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])))
     return fem, L
 
-def Deflection(fem, L):
-    """the static displacement of the tip corner (linear kinematics)"""
+def Deflection(fem, L, show=False):
+    """the static displacement of the tip corner (linear kinematics); show draws the deflected bar"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     options = {'enforceFullIntegration': True} if 'Hex20' in fem.GetSolidElementsByType() else {}
@@ -150,6 +152,14 @@ def Deflection(fem, L):
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.staticSolver.verboseMode = 0
     mbs.SolveStatic(settings)
+    if show: #the tetrahedra of the converted bar, the contour of the deflection
+        SC.visualizationSettings.nodes.show = False
+        SC.visualizationSettings.view0.scene.showMeshEdges = True
+        SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displacement
+        SC.visualizationSettings.contour.outputVariableComponent = 2
+        SC.renderer.Start()
+        SC.renderer.DoIdleTasks()
+        SC.renderer.Stop()
     return mbs.GetNodeOutput(tipNode, exu.OutputVariableType.Displacement)
 
 tipQuadratic = 0.
@@ -167,7 +177,7 @@ for (types, referenceTypes, tolerance) in [(['Hex8', 'Wedge6', 'Pyramid5'], ['Te
           and fem.GetMaterial('soft')['youngsModulus'] == soft.youngsModulus, name + ': the element sets with their materials')
     newLoads = fem.GetSurfaceLoadVector('end', traction=[0, 0, -1e3])
     Check(abs(np.sum(newLoads[2::3]) - np.sum(loads[2::3])) < 1e-10*abs(np.sum(loads[2::3])), name + ': the force of the traction on the surface set')
-    tipTets = Deflection(fem, L)
+    tipTets = Deflection(fem, L, show=not testIsActive and 'Hex20' in types)
     difference = cMath.norm(tipTets - tip)/cMath.norm(tip)
     exu.Print('femConvertToTetrahedraTest:', name, nElements, 'elements into', len(oldOf), 'tetrahedra: the tip displacement',
               tipTets, ', of', 'the original mesh' if referenceTypes is None else 'Tet4 blocks', tip, ', relative difference', difference)

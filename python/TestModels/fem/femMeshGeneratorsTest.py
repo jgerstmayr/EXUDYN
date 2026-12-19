@@ -212,6 +212,17 @@ Check(np.all(np.abs(bentL.eigenValues[:6]) < 1e-6*bentL.eigenValues[6]), 'Tet10:
 bentL.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
 exu.Print('femMeshGeneratorsTest: eigenfrequencies (Hz) of the bent L of Tet10', bentL.GetEigenFrequenciesHz())
 
+if not testIsActive: #the L profile extruded along the quarter circle, as a linear body
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    bentL.CreateLinearFEMObjectGenericODE2(mbs)
+    mbs.Assemble()
+    SC.visualizationSettings.nodes.show = False
+    SC.visualizationSettings.view0.scene.showMeshEdges = True
+    SC.renderer.Start()
+    SC.renderer.DoIdleTasks()
+    SC.renderer.Stop()
+
 exu.Print('femMeshGeneratorsTest: eigenfrequencies (Hz) of the placed Tet10 block', frequencies[0])
 u = 1e-3*np.sum(frequencies[0]) + 1e-3*np.sum(bentL.GetEigenFrequenciesHz()) + failed
 exu.Print('solution of femMeshGeneratorsTest=', u)

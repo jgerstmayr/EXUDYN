@@ -1096,6 +1096,7 @@ bool CSolverBase::SolveSteps(CSystem& computationalSystem, const SimulationSetti
 	conv.stepReductionFailed = false;
 	conv.jacobianUpdateRequested = true;	//for modified Newton, only request Newton at first step
 	localFrame.blocks.clear();
+	localFrame.coordinateWithoutFrame.clear(); //the topology of this run: set at its first step
 	localFrame.T0valid = false;
 	localFrame.transformed = false;
 
@@ -1676,7 +1677,6 @@ Real CSolverBase::ComputeScalingAE(CSystem& computationalSystem, const Simulatio
 	return scaling;
 }
 
-//! perform Newton method for given solver method
 //! the rotation of a marker for the local frame of the modified Newton: that of the marker's node, or of the single node
 //! of its body, which the node gives as its first block (the positions); false on the ground and for a node without a frame
 static bool MarkerLocalNewtonRotation(const CSystemData& systemData, const CMarker& marker, LocalNewtonFrame& frame, Matrix3D& rotation)
@@ -1725,23 +1725,26 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 	bool sameBlocks = localFrame.T0valid;
 	//a block of a node with a coordinate constrained by a constraint on single coordinates (CoordinateConstraint, ...)
 	//gets no frame: the constraint rows do not turn with the node (#4265); MarkerNodeCoordinate marks its coordinate,
-	//the other coordinate markers of a node the whole node
+	//the other coordinate markers of a node the whole node; they depend on the topology only, which is fixed within a run
 	std::vector<bool>& constrained = localFrame.coordinateWithoutFrame;
-	constrained.assign(data.nODE2, false);
-	for (const CObject* object : systemData.GetCObjects())
+	if ((Index)constrained.size() != data.nODE2)
 	{
-		if (!((Index)object->GetType() & (Index)CObjectType::Constraint)) { continue; }
-		const ArrayIndex& markerNumbers = ((const CObjectConstraint*)object)->GetMarkerNumbers();
-		for (Index k = 0; k < markerNumbers.NumberOfItems(); k++)
+		constrained.assign(data.nODE2, false);
+		for (const CObject* object : systemData.GetCObjects())
 		{
-			const CMarker* marker = systemData.GetCMarkers()[markerNumbers[k]];
-			const Index type = (Index)marker->GetType();
-			if (!(type & (Index)Marker::Node) || !(type & ((Index)Marker::Coordinate + (Index)Marker::Coordinates)) || (type & ((Index)Marker::Body + (Index)Marker::ODE1))) { continue; }
-			const CNode* node = systemData.GetCNodes()[marker->GetNodeNumber()];
-			if (!((Index)node->GetNodeGroup() & (Index)CNodeGroup::ODE2variables) || node->GetNumberOfODE2Coordinates() == 0) { continue; }
-			const Index first = node->GetGlobalODE2CoordinateIndex();
-			if (dynamic_cast<const CMarkerNodeCoordinate*>(marker)) { constrained[first + marker->GetCoordinateNumber()] = true; }
-			else { for (Index i = 0; i < node->GetNumberOfODE2Coordinates(); i++) { constrained[first + i] = true; } }
+			if (!((Index)object->GetType() & (Index)CObjectType::Constraint)) { continue; }
+			const ArrayIndex& markerNumbers = ((const CObjectConstraint*)object)->GetMarkerNumbers();
+			for (Index k = 0; k < markerNumbers.NumberOfItems(); k++)
+			{
+				const CMarker* marker = systemData.GetCMarkers()[markerNumbers[k]];
+				const Index type = (Index)marker->GetType();
+				if (!(type & (Index)Marker::Node) || !(type & ((Index)Marker::Coordinate + (Index)Marker::Coordinates)) || (type & ((Index)Marker::Body + (Index)Marker::ODE1))) { continue; }
+				const CNode* node = systemData.GetCNodes()[marker->GetNodeNumber()];
+				if (!((Index)node->GetNodeGroup() & (Index)CNodeGroup::ODE2variables) || node->GetNumberOfODE2Coordinates() == 0) { continue; }
+				const Index first = node->GetGlobalODE2CoordinateIndex();
+				if (dynamic_cast<const CMarkerNodeCoordinate*>(marker)) { constrained[first + marker->GetCoordinateNumber()] = true; }
+				else { for (Index i = 0; i < node->GetNumberOfODE2Coordinates(); i++) { constrained[first + i] = true; } }
+			}
 		}
 	}
 	//the nodes: their coordinates
@@ -1824,21 +1827,10 @@ void CSolverBase::LocalFrameJacobianUpdated()
 
 void CSolverBase::LocalFrameTransform(Vector& v, bool transposed) const
 {
-	Real temp[LocalNewtonFrame::maxBlockSize];
-	for (const LocalFrameBlock& block : localFrame.blocks)
-	{
-		const Index n = block.dR.NumberOfRows();
-		Real* x = &v[block.globalIndex];
-		for (Index i = 0; i < n; i++)
-		{
-			Real sum = 0.;
-			for (Index j = 0; j < n; j++) { sum += (transposed ? block.dR(j, i) : block.dR(i, j)) * x[j]; }
-			temp[i] = sum;
-		}
-		for (Index i = 0; i < n; i++) { x[i] = temp[i]; }
-	}
+	for (const LocalFrameBlock& block : localFrame.blocks) { block.Apply(&v[block.globalIndex], transposed); }
 }
 
+//! perform Newton method for given solver method
 bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
 	STARTTIMER(timer.overhead);

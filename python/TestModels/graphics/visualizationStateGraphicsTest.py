@@ -67,3 +67,6 @@ exu.Print('sphere at the first row', zFirst, ', checks', checks)
 u = float(sum(checks) + round(zFirst, 6))
 exu.Print('solution of visualizationStateGraphicsTest=', u)
 exu.sys['testResult'] = u
+
+if not testIsActive:
+    mbs.SolutionViewer(solution)
