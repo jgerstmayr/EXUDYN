@@ -1,0 +1,16 @@
+{
+  "number": 4290,
+  "title": "exudyn.geometry: switches for the suggested couplings of ContactPairs, refined on test assemblies",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-19: the default stays (touching coaxial cylinders 'tie', with a clearance 'revolute'), to be refined in tests on real assemblies later; ideally switches for certain cases (a shaft longer than its bore, equal radii of a CAD bearing, planes with a gap, ...), so that the preselection resolves most cases right away.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-19 20:22",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/geometry/geometryCore.py",
+  "releaseNotes": "ContactPairs(couplings=...) changes the suggested couplings by switches: screws in clearance holes tied (looseFit), shafts in bearings drawn as one solid revolute (shaft), all touching cylinders revolute (cylinder), shaft shoulders against their bearings as contact (thrust); couplings='machine' turns a CAD gearbox into rotating shafts in a fixed housing. CreateMultibodyModel draws large assemblies coarser and lists the bodies without a joint.",
+  "resolvedInVersion": "1.14.519"
+}

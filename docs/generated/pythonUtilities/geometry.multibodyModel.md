@@ -13,7 +13,7 @@ named as ground fixed, and joints from the contact pairs with a revolute or sphe
 (sec-geometry-createmultibodymodel)=
 ## Function: CreateMultibodyModel
 
-[`CreateMultibodyModel(mbs, geometry, density, pairs = None, ground = None, gravity = [0., 0., 0.], colors = None, addEdges = True, showJoints = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/multibodyModel.py#L104)
+[`CreateMultibodyModel(mbs, geometry, density, pairs = None, ground = None, gravity = [0., 0., 0.], colors = None, addEdges = True, showJoints = True, deflection = None, angle = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/multibodyModel.py#L94)
 
 - **function description**: the multibody model of an assembly: the solids tied to each other (coupling 'tie' or 'shared' of the contact pairs) and the solids of one part form one rigid body with its exact mass, inertia and graphics; the solids of ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies (the pairs of a shaft in two bearings give one revolute joint); the pairs with other couplings ('contact', ...) are listed as skipped; the bodies are placed where the parts are, at rest
 - **input**:
@@ -25,8 +25,8 @@ named as ground fixed, and joints from the contact pairs with a revolute or sphe
   - `gravity`: the gravity vector in m/s^2, applied to each body
   - `colors`: a list of colors [r, g, b, a] used per body in turn; default the colors of exudyn.graphics.colorList; the colors of the faces in the geometry (from STEP) are kept
   - `addEdges`: if True, the edges of the B-rep are drawn as lines
-  - `showJoints`: if True, the joints are drawn
-- **output**: dict with 'bodies' (a list of dicts with 'objectNumber', 'name', 'solids' (a Selection), 'mass'), 'ground' (the dict of the fixed solids with 'objectNumber' and 'solids', or None), 'joints' (a list of dicts with 'objectNumber', 'type', 'bodies' (indices into 'bodies', -1 for the ground), 'point', 'axis', 'pairs' (indices into pairs)), 'skipped' (a list of (pair index, reason)), 'solidBodies' (the body index of each solid, -1 for the ground) and 'text' (a description of the model)
+  - `showJoints`: if True, the joints are drawn deflection, angle: of the tessellation, see Geometry.Tessellate; angle default 0.15, and 0.5 for more than 2000 faces (as GeometryViewer: a large assembly is tessellated faster, with coarser curved faces)
+- **output**: dict with 'bodies' (a list of dicts with 'objectNumber', 'name', 'solids' (a Selection), 'mass'), 'ground' (the dict of the fixed solids with 'objectNumber' and 'solids', or None), 'joints' (a list of dicts with 'objectNumber', 'type', 'bodies' (indices into 'bodies', -1 for the ground), 'point', 'axis', 'pairs' (indices into pairs)), 'skipped' (a list of (pair index, reason)), 'solidBodies' (the body index of each solid, -1 for the ground) and 'text' (a description of the model, ending with the bodies without a joint)
 
 *example*:
 

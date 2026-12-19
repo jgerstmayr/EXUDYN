@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.516.dev1
+- Exudyn version = 1.14.519.dev1
 - last change = 2026-12-19
-- Number of issues = 4291
-- Number of resolved issues = 4269 (516 in current version)
+- Number of issues = 4294
+- Number of resolved issues = 4272 (519 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,16 +12610,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` exudyn.geometry: switches for the suggested couplings of ContactPairs, refined on test assemblies (#4290)
-  - description: Maintainer 2026-12-19: the default stays (touching coaxial cylinders 'tie', with a clearance 'revolute'), to be refined in tests on real assemblies later; ideally switches for certain cases (a shaft longer than its bore, equal radii of a CAD bearing, planes with a gap, ...), so that the preselection resolves most cases right away.
+- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry (#4293)
+  - description: A third demo for the release and the publication from the features of exudyn.geometry: a STEP assembly imported, its contact pairs with the switches of the couplings, the multibody model by CreateMultibodyModel, driven and shown with a realistic look. Plan step revision1.15 step RG1.16.8.
+  - date raised: 2026-12-19
+- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper in PerformanceModels, evaluated by one command into a report per processor and platform (#4292)
+  - description: The performance tests of the paper (tmp/ExudynPaperRechecked) simplified and cleaned in a subfolder of python/PerformanceModels; started by hand, evaluated by one command line call that writes a brief Markdown report for the processor and platform (the multithreaded performance on a given processor, the module, the versions); the reports kept in the documentation, the performance section of the manual referring to them. Run on Windows and in WSL with the fast module; others can run them on macOS and on the i9 of the paper. Plan step revision1.15 step RG5.29.
+  - date raised: 2026-12-19
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` GeometryViewer dialog: a table of the faces and pairs with scaled fonts, responsive, a pick in the render window selects the row (#4291)
+  - description: The dialog of the GeometryViewer gets the fonts of the display scaling as the visualizationSettings dialog (they are tiny on a laptop), is responsive while the renderer runs (its event loop compared with the solution viewer and the settings dialog), and shows the faces and the contact pairs in a table with a vertical scroll bar, the choices (name, role, coupling) in columns; a face picked in the render window scrolls to and marks its row (a callback of the renderer for the mouse selection). The geometry test models open the viewer or the renderer when run as a script, and an example lets the user try the picking by hand. Plan step revision1.15 step RG30.12.
   - date raised: 2026-12-19
 - `TESTING` `LOW EFF` `raised by: Claude-JG` test\_modernRenderer: the image of exportImages.imageSize sometimes at the window size (#4275)
   - description: In one of three gate runs on 2026-12-18 testModernRendererImages failed: the image modern\_large of exportImages.imageSize was 320 x 240 (the window) instead of 400 x 300; the two runs of the test file alone afterwards passed. A race between the setting of the image size and the offscreen drawing of the render thread, or the test reading the image before it is drawn at the new size.
   - date raised: 2026-12-18
-- `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` The local-frame modified Newton for the implicit Runge-Kutta solvers: a pre-evaluation (#4266)
-  - description: The implicit Runge-Kutta solvers (LobattoIIIA4, RadauIIA3/5 and the others) compute and factorize the stage Jacobian - s times larger than that of generalized-alpha - in every step, while they are accurate enough for larger steps; near their largest stable step size rotating models need many Jacobian updates. Pre-evaluation: keep the stage Jacobian over the steps (constant step size first) with a contraction check, and turn it with the rotations of the nodes as in newton.modifiedNewtonLocalFrame - options: one rotation per node for all stages (at the start of the step), a rotation per stage (at the stage configurations), the Lie group nodes with their tangent operator; measured on the existing test models extended for this case; the variable step size later.
-  - **remarks:** Pre-evaluation at constant step size (design note localFrameNewton.md section 4a): the stage Jacobian kept over the steps and turned with the node frames gives 1.5-3x in time on the rotating models (Jacobians 500-1000 down to 2-300), the tips unchanged; kept alone gains little; a few cases near the largest step are worse. The largest step is limited by the convergence of the IRK Newton (it never updates the Jacobian within a step), not by stability; with automaticStepSize this degenerates (cable, TrapezoidalGGL: 4087 s).; RG29.7.1 done: modifiedNewtonLocalFrame keeps and turns the stage Jacobian over the steps of the same size; implicitRungeKuttaLocalFrameTest.py; RG29.7.2 (variable step size) open.; For RG29.7.2: the automatic step size of the undamped cable is set by its bending vibrations; with a stiffness-proportional damping of 2e-5 s (implicitRungeKuttaLocalFrameTest.py) LobattoIIIA4 needs 776 steps instead of 16853, Radau5 592 instead of 2636, TrapezoidalGGL 24512 (undamped not done in 280 s). Measure the variable step size with the damped models.
-  - date raised: 2026-12-17
 - `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` Reduced-FEM demos: a wind turbine with speed-dependent stiffening of the rotor and a lightweight robot arm with flexible flange interfaces (#4263)
   - description: Two demos of the reduced flexible bodies for the release 1.15, with near real-life geometry built by netgen.occ: (1) a small wind turbine - three twisted blades with hub and spinner cap as one ObjectFFRFreducedOrder with geometric stiffening, a nacelle (box with an opening for the rotor and hollow bearing plates inside) and a steel tower (hexahedra by the internal mesh function, or conical), as two or three reduced bodies; a sinusoidal wind load as an additional gravity load, so that the tower deforms; textured ground; the Campbell diagram optional. (2) a lightweight robot arm on a ground mount - hollow cast links with fillets and chamfers, FlexibleIE interface modes and ObjectJointInterface at the flange faces, compared with a rigid interface. Realistic look; the images checked before the maintainer records animations.
   - **remarks:** Robot arm reworked (maintainer 2026-12-18): plastic links with the stress contour, six axes with a UR-type wrist, the pick-and-place by a Trajectory of exudyn.robotics (Cartesian lift and set-down by the analytic inverse kinematics, the transfer with the forearm about horizontal), the static sag of 44 mm compensated by the inverse kinematics to 0.001 mm; the rounded edges of the housings were concave.
@@ -12630,9 +12632,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` `LOW EFF` `raised by: Claude-JG` Renderer image test of scenes with a large aspect ratio, e.g. a long thin scene, at several sizes (#4235)
   - description: Maintainer 2026-12-16: scenes whose extent is much larger in one direction than in the others (a long rail or beam with small objects on it, 100:1 and more) caused problems in the old renderer, depending on the size of the scene: the near and far planes, the depth resolution, the shadow map and the zoom to the scene's bounding box. test\_rendererScenes.py gets such scenes, long along x and along z, at the three scales, with the view of the whole scene and a close-up of one end, in the modern renderer (with shadows) and in the legacy renderer; the references looked at. The images of large aspect ratio (800x40, 40x800) stay as tests of the projection.
   - date raised: 2026-12-16
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` Modern renderer M10: the legacy renderer removed, cleanup review (#4197)
-  - description: The legacy OpenGL 1.x code and EXUDYN\_MODERN\_RENDERER removed at the time decided in RG28.8, exudyn.special.renderer.useModern deprecated, the cleanup review of the group. docs/dev/design/modernRenderer.md sections 2, 7. Plan step revision1.15 step RG28.11.
-  - date raised: 2026-12-14
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
   - date raised: 2026-12-11

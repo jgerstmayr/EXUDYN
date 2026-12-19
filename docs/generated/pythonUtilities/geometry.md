@@ -23,7 +23,7 @@ The modules of the package, each on a page of its own with its functions and cla
 (sec-geometry-box)=
 ## Function: Box
 
-[`Box(pMin, pMax, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1156)
+[`Box(pMin, pMax, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1293)
 
 - **function description**: a box between the corners pMin and pMax (in meters), as a Geometry; name is the name of its solid
 
@@ -42,7 +42,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-geometry-cylinder)=
 ## Function: Cylinder
 
-[`Cylinder(point, axis, radius, height, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1169)
+[`Cylinder(point, axis, radius, height, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1306)
 
 - **function description**: a cylinder with the center of its base at point, its axis along axis, as a Geometry
 
@@ -53,7 +53,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
 (sec-geometry-sphere)=
 ## Function: Sphere
 
-[`Sphere(center, radius, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1175)
+[`Sphere(center, radius, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1312)
 
 - **function description**: a sphere, as a Geometry
 
@@ -64,7 +64,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
 (sec-geometry-cone)=
 ## Function: Cone
 
-[`Cone(point, axis, radius1, radius2, height, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1180)
+[`Cone(point, axis, radius1, radius2, height, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1317)
 
 - **function description**: a truncated cone with the center of its base (radius1) at point and the top (radius2) at point + height*axis, as a Geometry; one of the radii may be 0
 
@@ -75,7 +75,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-torus)=
 ## Function: Torus
 
-[`Torus(center, axis, majorRadius, minorRadius, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1190)
+[`Torus(center, axis, majorRadius, minorRadius, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1327)
 
 - **function description**: a torus about the axis through center, as a Geometry; minorRadius < majorRadius
 
@@ -86,7 +86,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-extrudepolygon)=
 ## Function: ExtrudePolygon
 
-[`ExtrudePolygon(points, height, holes = [], origin = [0, 0, 0], normal = [0, 0, 1], xAxis = [1, 0, 0], edgeNames = None, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1233)
+[`ExtrudePolygon(points, height, holes = [], origin = [0, 0, 0], normal = [0, 0, 1], xAxis = [1, 0, 0], edgeNames = None, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1370)
 
 - **function description**: a prism: a polygon in a plane, extruded along the normal of the plane, as a Geometry
 - **input**:
@@ -115,7 +115,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-revolvepolygon)=
 ## Function: RevolvePolygon
 
-[`RevolvePolygon(points, angle = 2*np.pi, holes = [], origin = [0, 0, 0], normal = [0, 0, 1], xAxis = [1, 0, 0], axisPoint = [0, 0, 0], axis = [0, 1, 0], edgeNames = None, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1259)
+[`RevolvePolygon(points, angle = 2*np.pi, holes = [], origin = [0, 0, 0], normal = [0, 0, 1], xAxis = [1, 0, 0], axisPoint = [0, 0, 0], axis = [0, 1, 0], edgeNames = None, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1396)
 
 - **function description**: a solid of revolution: a polygon in a plane, revolved about an axis in this plane, as a Geometry
 - **input**:
@@ -140,7 +140,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-assembly)=
 ## Function: Assembly
 
-[`Assembly(geometries, name = '', glue = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1283)
+[`Assembly(geometries, name = '', glue = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1420)
 
 - **function description**: an assembly of geometries built in a script: their solids side by side in one Geometry, each geometry a part named by its name (Parts, as of an assembly read from STEP); the solids stay separate, ContactPairs finds where they touch; with glue=True the touching faces are shared by the two solids (ContactPairs: 'shared'), so that a mesh of the assembly is conforming
 - **input**:
@@ -166,7 +166,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-fromdict)=
 ## Function: FromDict
 
-[`FromDict(d)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1331)
+[`FromDict(d)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1468)
 
 - **function description**: the Geometry of a dict written by Geometry.ToDict, with the same names, colors, mesh sizes and ids
 - **input**:
@@ -180,7 +180,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryCon
 (sec-geometry-importstep)=
 ## Function: ImportSTEP
 
-[`ImportSTEP(fileName, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1717)
+[`ImportSTEP(fileName, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1854)
 
 - **function description**: read a STEP file (AP203, AP214, AP242; extension .step or .stp in any case) into a Geometry in meters, with the names and colors of its solids and faces; the unit of the file is read and converted
 - **input**:
@@ -204,7 +204,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-importiges)=
 ## Function: ImportIGES
 
-[`ImportIGES(fileName, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1735)
+[`ImportIGES(fileName, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1872)
 
 - **function description**: read an IGES file (extension .iges or .igs) into a Geometry in meters; IGES has no names of faces, and STEP is preferred where the CAD system writes it
 - **input**:
@@ -216,7 +216,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-importbrep)=
 ## Function: ImportBREP
 
-[`ImportBREP(fileName, unit, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1748)
+[`ImportBREP(fileName, unit, name = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1885)
 
 - **function description**: read a BREP file of OpenCASCADE into a Geometry in meters; BREP has neither names nor a unit
 - **input**:
@@ -472,6 +472,14 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 - **class function description**: (area, center) of the common part of two faces, (0, None) if they have none, None if the backend fails
 
 
+(sec-geometry-geometrybackend-faceisconvex)=
+### Class function: FaceIsConvex
+
+[`FaceIsConvex(self, face, axisPoint, axis)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L180)
+
+- **class function description**: True if the outward normal of a cylinder, cone or sphere points away from its axis (a shaft, a ball), False if towards it (a bore, a socket); axis None for a sphere with the center axisPoint
+
+
 (sec-module-geometry-class-geometry)=
 ## CLASS Geometry (in module geometry)
 
@@ -500,7 +508,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-solids)=
 ### Class function: Solids
 
-[`Solids(self, name = None, inBox = None, near = None, extreme = None, size = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L289)
+[`Solids(self, name = None, inBox = None, near = None, extreme = None, size = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L347)
 
 - **class function description**: the solids that fulfil all given conditions, as a Selection; the arguments as in Faces
 
@@ -508,7 +516,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-faces)=
 ### Class function: Faces
 
-[`Faces(self, name = None, surfaceType = None, normal = None, axis = None, radius = None, inBox = None, near = None, extreme = None, size = None, ofSolids = None, angleTolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L293)
+[`Faces(self, name = None, surfaceType = None, normal = None, axis = None, radius = None, inBox = None, near = None, extreme = None, size = None, ofSolids = None, angleTolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L351)
 
 - **class function description**: the faces that fulfil all given conditions, as a Selection (possibly empty; check the count with Expect)
 - **input**:
@@ -537,7 +545,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-edges)=
 ### Class function: Edges
 
-[`Edges(self, name = None, curveType = None, direction = None, axis = None, radius = None, inBox = None, near = None, extreme = None, size = None, ofFaces = None, angleTolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L325)
+[`Edges(self, name = None, curveType = None, direction = None, axis = None, radius = None, inBox = None, near = None, extreme = None, size = None, ofFaces = None, angleTolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L383)
 
 - **class function description**: the edges that fulfil all given conditions, as a Selection
 - **input**:
@@ -555,7 +563,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-parts)=
 ### Class function: Parts
 
-[`Parts(self, name = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L450)
+[`Parts(self, name = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L508)
 
 - **class function description**: the parts of an assembly read from a STEP file: per placed part (an instance of a product) its name, the name of the instance, the assemblies above it, its solids and its placement; the unnamed solids of a part carry its name, so that Solids(name=...) finds all instances of a part; a geometry built in a script or changed by an operation has no parts
 - **input**:
@@ -575,20 +583,21 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-contactpairs)=
 ### Class function: ContactPairs
 
-[`ContactPairs(self, tolerance = None, clearance = 0., angleTolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L512)
+[`ContactPairs(self, tolerance = None, clearance = 0., angleTolerance = 1e-6, couplings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L570)
 
 - **class function description**: the faces of different solids that touch each other, or face each other with a small gap: the places where the parts of an assembly are tied, joined or coupled; found from the entity table, with the overlap computed by the backend; faces that meet only along an edge or at a point are not pairs - planes with opposite normals in one plane ('planar'), or at a distance up to clearance - coaxial cylinders with equal radii or radii differing up to clearance, overlapping along the axis ('cylindrical': a shaft in a bore, a bearing seat) - concentric spheres ('spherical'), coaxial cones of equal angle ('conical') - equal tori and other surface types (B-splines, ...) that touch and overlap ('surface') - a face shared by two solids of Glue or of an Assembly with glue=True ('shared')
 - **input**:
   - `tolerance`: the distance up to which faces touch; default 1e-6 of the diagonal of the geometry
   - `clearance`: the largest gap of planar, cylindrical and spherical pairs that are reported as well (a bearing seat with clearance); 0 for touching faces only
   - `angleTolerance`: the tolerance in radians of the normals and axes
-- **output**: a list of dicts, sorted by the solids and faces, with 'faces' [i, j] and 'solids' [a, b] (ids, a < b; face i belongs to solid a), 'names' (the names of the two solids, None if unnamed), 'kind', 'gap' (the distance of the faces, negative for a small overlap of planes), 'area' (of the common part of touching faces; None for a pair with a gap), 'point' (the center of the common part of planes, the center of the overlap on the axis of cylinders and cones, the center of spheres), 'axis' (the normal of face i for planes, the axis for cylinders and cones; None for spheres) and 'coupling', the suggestion: 'tie' (bonded) for touching faces, 'revolute' for cylinders and 'spherical' for spheres with a clearance, 'contact' for planes with a gap, 'shared' for a shared face (the mesh is conforming, no coupling needed)
+  - `couplings`: switches that change the suggested couplings, a dict (the keys not given keep the default, which leaves the suggestions as below) or 'machine' for {'looseFit': 0.01, 'shaft': 'revolute', 'thrust': 'contact'}, a preselection for machines with rotating shafts; 'looseFit': a cylindrical pair with a gap of at least looseFit times the radius is 'tie' (a screw in a clearance hole; bearings have 0.001 to 0.003), default None; 'shaft': the coupling of touching cylinders where the solid inside reaches beyond the outer face along the axis on both sides, or on one side by more than two diameters (a shaft in a bearing drawn as one solid, a pin through a link; a hub on a shaft as well, which stays on it by a key; a dowel pin reaches less far), default 'tie'; 'cylinder': the coupling of all touching cylinders, before 'shaft', default 'tie'; 'thrust': the coupling of touching planes normal to the axis of a revolute pair of one of their solids that would tie the two sides of a revolute pair into one body (the shoulder of a shaft against its bearing; a washer, a nut or a circlip stays 'tie'), default 'tie'; a hub held on its shaft only by friction then rotates freely and needs its pair set to 'tie' in the script
+- **output**: a list of dicts, sorted by the solids and faces, with 'faces' [i, j] and 'solids' [a, b] (ids, a < b; face i belongs to solid a), 'names' (the names of the two solids, None if unnamed), 'kind', 'gap' (the distance of the faces, negative for a small overlap of planes), 'area' (of the common part of touching faces; None for a pair with a gap), 'point' (the center of the common part of planes, the center of the overlap on the axis of cylinders and cones, the center of spheres), 'axis' (the normal of face i for planes, the axis for cylinders and cones; None for spheres) and 'coupling', the suggestion: 'tie' (bonded) for touching faces, 'revolute' for cylinders and 'spherical' for spheres with a clearance, 'contact' for planes with a gap, 'shared' for a shared face (the mesh is conforming, no coupling needed); couplings changes these suggestions
 
 *example*:
 
 ```python
   geo = eg.ImportSTEP('gearbox.step')
-  pairs = geo.ContactPairs(clearance=0.0002)
+  pairs = geo.ContactPairs(clearance=0.0002, couplings='machine')
   print(geo.DescribePairs(pairs))
 ```
 
@@ -597,7 +606,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-describepairs)=
 ### Class function: DescribePairs
 
-[`DescribePairs(self, pairs, maxLines = 50)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L672)
+[`DescribePairs(self, pairs, maxLines = 50)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L807)
 
 - **class function description**: a text with one line per contact pair of ContactPairs: the solids by name, the kind with its gap, area and radius, the faces and the suggested coupling
 - **input**:
@@ -609,7 +618,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-boundingbox)=
 ### Class function: BoundingBox
 
-[`BoundingBox(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L702)
+[`BoundingBox(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L837)
 
 - **class function description**: [pMin, pMax] of the geometry in meters, as numpy arrays
 
@@ -617,7 +626,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-massproperties)=
 ### Class function: MassProperties
 
-[`MassProperties(self, density, solids = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L706)
+[`MassProperties(self, density, solids = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L841)
 
 - **class function description**: the mass, the center of mass and the inertia of the solids for a constant density, exact from the B-rep
 - **input**:
@@ -637,7 +646,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-volume)=
 ### Class function: Volume
 
-[`Volume(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L735)
+[`Volume(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L870)
 
 - **class function description**: the volume of the solids in m^3
 
@@ -645,7 +654,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-tessellate)=
 ### Class function: Tessellate
 
-[`Tessellate(self, deflection = None, angle = 0.15, faces = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L741)
+[`Tessellate(self, deflection = None, angle = 0.15, faces = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L876)
 
 - **class function description**: the triangles of the surface of the geometry, with the normals of the exact surface, without a mesh
 - **input**:
@@ -658,7 +667,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-graphicsdata)=
 ### Class function: GraphicsData
 
-[`GraphicsData(self, color = [0.7, 0.7, 0.7, 1.], faceColors = None, useColors = True, faces = None, addEdges = True, edgeColor = [0.1, 0.1, 0.1, 1.], deflection = None, angle = 0.15)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L780)
+[`GraphicsData(self, color = [0.7, 0.7, 0.7, 1.], faceColors = None, useColors = True, faces = None, addEdges = True, edgeColor = [0.1, 0.1, 0.1, 1.], deflection = None, angle = 0.15)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L915)
 
 - **class function description**: the GraphicsData of the surface for the renderer (a graphicsDataList of a body or the ground), from the tessellation with the normals of the exact surface, so that curved faces are drawn smooth; the edges of the B-rep as lines
 - **input**:
@@ -682,7 +691,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-describe)=
 ### Class function: Describe
 
-[`Describe(self, maxLines = 20)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L857)
+[`Describe(self, maxLines = 20)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L992)
 
 - **class function description**: a short text of the geometry: the counts, the unit of the file, the bounding box, the volume and center, the named entities with their type and size, and the counts of the unnamed faces by type
 - **input**:
@@ -693,7 +702,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-summary)=
 ### Class function: Summary
 
-[`Summary(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L915)
+[`Summary(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1050)
 
 - **class function description**: a dict of the geometry, JSON-able and in a deterministic order: 'name', 'source', 'fileUnit', 'cadSystem', 'counts', 'boundingBox', 'volume', 'center', per kind ('solids', 'faces', 'edges') a list of dicts with 'id', 'name', 'type', 'size', 'center' and, where defined, 'normal', 'axis', 'axisPoint', 'radius', 'radius2', and 'parts' as in Parts with the ids of the solids
 
@@ -701,7 +710,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-savestep)=
 ### Class function: SaveSTEP
 
-[`SaveSTEP(self, fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L954)
+[`SaveSTEP(self, fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1089)
 
 - **class function description**: write the geometry to a STEP file (AP214, in millimeters as CAD systems expect it), with the names and colors of the solids, faces and edges and the mesh sizes; read it again with ImportSTEP
 - **input**:
@@ -711,7 +720,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-todict)=
 ### Class function: ToDict
 
-[`ToDict(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L965)
+[`ToDict(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1100)
 
 - **class function description**: the geometry as a dict of texts, numbers and lists, to be stored inside other data (a FEMmodel, a model saved to JSON or HDF5): the BREP text of the shape, and per entity its name, color and mesh size; FromDict restores it, with the same ids
 - **output**: dict with 'format', 'backend', 'name', 'source', 'fileUnit', 'cadSystem', 'lengthUnit' (of the BREP text, in meters), 'brep', 'attributes' and 'parts'
@@ -720,7 +729,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-move)=
 ### Class function: Move
 
-[`Move(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1018)
+[`Move(self, vector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1153)
 
 - **class function description**: the geometry moved by vector (in meters); a new Geometry
 
@@ -728,7 +737,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-rotate)=
 ### Class function: Rotate
 
-[`Rotate(self, point, axis, angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1022)
+[`Rotate(self, point, axis, angle)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1157)
 
 - **class function description**: the geometry rotated about the axis through point by angle in radians (right-hand rule); a new Geometry
 
@@ -736,7 +745,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-fillet)=
 ### Class function: Fillet
 
-[`Fillet(self, edges, radius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1067)
+[`Fillet(self, edges, radius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1202)
 
 - **class function description**: the geometry with the edges of the selection rounded with the radius; the new faces are named 'fillet'
 - **input**:
@@ -748,7 +757,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-chamfer)=
 ### Class function: Chamfer
 
-[`Chamfer(self, edges, distance)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1081)
+[`Chamfer(self, edges, distance)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1216)
 
 - **class function description**: the geometry with the edges of the selection chamfered by the distance; the new faces are named 'chamfer'
 - **input**:
@@ -760,12 +769,12 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-rigidbodyparameters)=
 ### Class function: RigidBodyParameters
 
-[`RigidBodyParameters(self, density, color = [0.7, 0.7, 0.7, 1.], faceColors = None, addEdges = True, solids = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1095)
+[`RigidBodyParameters(self, density, color = [0.7, 0.7, 0.7, 1.], faceColors = None, addEdges = True, solids = None, deflection = None, angle = 0.15)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1230)
 
 - **class function description**: the arguments of mbs.CreateRigidBody for a rigid body of this geometry with a constant density: the body frame at the center of mass, parallel to the frame of the geometry, placed where the geometry is
 - **input**:
   - `density`: the density in kg/m^3 color, faceColors, addEdges: of the graphics, see GraphicsData
-  - `solids`: a Selection of solids: a body of these only (the parts of an assembly that move together); default all
+  - `solids`: a Selection of solids: a body of these only (the parts of an assembly that move together); default all deflection, angle: of the tessellation, see Tessellate
 - **output**: dict with 'referencePosition' (the center of mass), 'inertia' (a RigidBodyInertia about the center of mass) and 'graphicsDataList' (the surface in the body frame), to be given as mbs.CreateRigidBody(**d, ...) together with the other arguments
 
 *example*:
@@ -779,7 +788,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-shapes)=
 ### Class function: Shapes
 
-[`Shapes(self, kind, ids)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1126)
+[`Shapes(self, kind, ids)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1263)
 
 - **class function description**: the backend shapes of the entities of the kind ('solid', 'face', 'edge') with the ids
 
@@ -787,7 +796,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometry-edgefaces)=
 ### Class function: EdgeFaces
 
-[`EdgeFaces(self, edgeId)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1130)
+[`EdgeFaces(self, edgeId)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1267)
 
 - **class function description**: the ids of the faces that contain the edge
 
@@ -813,7 +822,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-ids)=
 ### Class function: Ids
 
-[`Ids(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1381)
+[`Ids(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1518)
 
 - **class function description**: the ids of the entities, in the order of the selection
 
@@ -821,7 +830,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-describe)=
 ### Class function: Describe
 
-[`Describe(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1418)
+[`Describe(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1555)
 
 - **class function description**: a text with one line per entity: id, name and the text of its type, parameters and size
 
@@ -829,7 +838,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-query)=
 ### Class function: Query
 
-[`Query(self, variable = 'geo')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1425)
+[`Query(self, variable = 'geo')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1562)
 
 - **class function description**: the expression of a script that selects exactly these entities again, with Expect: by the name of an entity that no other entity has, otherwise by its type, normal or radius and the point near its center; for the lines that the GeometryViewer prints and for scripts written by AI tools
 - **input**:
@@ -840,7 +849,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-expect)=
 ### Class function: Expect
 
-[`Expect(self, count)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1476)
+[`Expect(self, count)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1613)
 
 - **class function description**: the selection itself if it has count entities, otherwise a ValueError that lists the entities found; use it after every query in a script, so that a changed geometry stops the script at the query
 - **input**:
@@ -851,7 +860,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-sorted)=
 ### Class function: Sorted
 
-[`Sorted(self, key = 'x')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1494)
+[`Sorted(self, key = 'x')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1631)
 
 - **class function description**: the selection sorted by 'x', 'y', 'z' of the centers, 'size' or 'name'; '-x' etc. for descending
 
@@ -859,7 +868,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-name)=
 ### Class function: Name
 
-[`Name(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1510)
+[`Name(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1647)
 
 - **class function description**: give all entities of the selection the name (the same name for all, like a boundary name); it is kept by SaveSTEP and becomes the name of a node and a surface set of a mesh; returns the selection
 
@@ -867,7 +876,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-color)=
 ### Class function: Color
 
-[`Color(self, color)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1518)
+[`Color(self, color)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1655)
 
 - **class function description**: give all entities of the selection a color [r, g, b] or [r, g, b, a] (0..1); returns the selection
 
@@ -875,7 +884,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-meshsize)=
 ### Class function: MeshSize
 
-[`MeshSize(self, maxh)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1526)
+[`MeshSize(self, maxh)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1663)
 
 - **class function description**: the largest size of the mesh elements on the entities (for the mesh generator); returns the selection
 
@@ -883,7 +892,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-names)=
 ### Class function: Names
 
-[`Names(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1542)
+[`Names(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1679)
 
 - **class function description**: the names of the entities (None for unnamed ones)
 
@@ -891,7 +900,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-types)=
 ### Class function: Types
 
-[`Types(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1546)
+[`Types(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1683)
 
 - **class function description**: the surface or curve types of the entities
 
@@ -899,7 +908,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-sizes)=
 ### Class function: Sizes
 
-[`Sizes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1550)
+[`Sizes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1687)
 
 - **class function description**: the volumes, areas or lengths of the entities, as a numpy array
 
@@ -907,7 +916,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-size)=
 ### Class function: Size
 
-[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1554)
+[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1691)
 
 - **class function description**: the total volume, area or length of the entities
 
@@ -915,7 +924,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-center)=
 ### Class function: Center
 
-[`Center(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1558)
+[`Center(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1695)
 
 - **class function description**: the center of the entities, their centers weighted by their sizes (for one face: its area center)
 
@@ -923,7 +932,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-normal)=
 ### Class function: Normal
 
-[`Normal(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1579)
+[`Normal(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1716)
 
 - **class function description**: the outward normal of the planar faces; all faces of the selection must be planes with the same normal
 
@@ -931,7 +940,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-radius)=
 ### Class function: Radius
 
-[`Radius(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1586)
+[`Radius(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1723)
 
 - **class function description**: the radius of the cylinders, spheres, circles (the reference radius of cones); all equal
 
@@ -939,7 +948,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-axis)=
 ### Class function: Axis
 
-[`Axis(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1593)
+[`Axis(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1730)
 
 - **class function description**: (point, direction) of the common axis of the cylinders, cones, spheres, tori or circles of the selection, or the direction of lines; the point is the one on the axis closest to the center of the selection
 - **output**: (point, direction) as numpy arrays; direction normalized
@@ -948,6 +957,6 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-shapes)=
 ### Class function: Shapes
 
-[`Shapes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1613)
+[`Shapes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1750)
 
 - **class function description**: the backend shapes of the entities (netgen.occ faces, ...), for functions of the backend

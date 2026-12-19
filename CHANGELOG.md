@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 511 | 1.14.516 |
+| 1.14 | Parker | 513 | 1.14.519 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.519** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry: switches for the suggested couplings of ContactPairs, refined on test assemblies (#4290)
+  - description: Maintainer 2026-12-19: the default stays (touching coaxial cylinders 'tie', with a clearance 'revolute'), to be refined in tests on real assemblies later; ideally switches for certain cases (a shaft longer than its bore, equal radii of a CAD bearing, planes with a gap, ...), so that the preselection resolves most cases right away.
+  - **notes:** ContactPairs(couplings=...) changes the suggested couplings by switches: screws in clearance holes tied (looseFit), shafts in bearings drawn as one solid revolute (shaft), all touching cylinders revolute (cylinder), shaft shoulders against their bearings as contact (thrust); couplings='machine' turns a CAD gearbox into rotating shafts in a fixed housing. CreateMultibodyModel draws large assemblies coarser and lists the bodies without a joint.
+  - date resolved: **2026-12-19 20:22**, date raised: 2026-12-19
+- **1.14.518** `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The local-frame modified Newton for the implicit Runge-Kutta solvers: a pre-evaluation (#4266)
+  - description: The implicit Runge-Kutta solvers (LobattoIIIA4, RadauIIA3/5 and the others) compute and factorize the stage Jacobian - s times larger than that of generalized-alpha - in every step, while they are accurate enough for larger steps; near their largest stable step size rotating models need many Jacobian updates. Pre-evaluation: keep the stage Jacobian over the steps (constant step size first) with a contraction check, and turn it with the rotations of the nodes as in newton.modifiedNewtonLocalFrame - options: one rotation per node for all stages (at the start of the step), a rotation per stage (at the stage configurations), the Lie group nodes with their tangent operator; measured on the existing test models extended for this case; the variable step size later.
+  - **notes:** The implicit Runge-Kutta solvers keep the stage Jacobian over the steps with newton.modifiedNewtonLocalFrame, turned with the node frames, also with automatic step size, and compute a new one within a step when the Newton iteration does not contract; 1.5 to 3 times faster on rotating models.
+  - date resolved: **2026-12-19 20:22**, date raised: 2026-12-17
 - **1.14.516** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry keeps the shapes of netgen.occ in millimeters; every function takes and gives meters (#4289)
   - description: Maintainer 2026-12-19: OCC and netgen are tuned for millimeters (absolute tolerances of booleans, fillets, BRepMesh; the tessellation already ran on a copy in mm because it crashed in meters); the netgen backend keeps imported and generated shapes in mm and converts at its functions, Geometry(shape, unit=...) for shapes built in a script, ToDict with the unit of the BREP text.
   - **notes:** exudyn.geometry keeps the netgen.occ shapes in millimeters, for which OpenCASCADE and netgen are tuned, while every function takes and gives meters; Geometry(shape, unit=...) for netgen.occ shapes built in a script; large assemblies that crashed in the tessellation are now drawn

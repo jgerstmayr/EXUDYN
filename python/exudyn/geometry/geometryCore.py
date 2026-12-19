@@ -177,6 +177,11 @@ class GeometryBackend:
         """(area, center) of the common part of two faces, (0, None) if they have none, None if the backend fails"""
         raise NotImplementedError
 
+    def FaceIsConvex(self, face, axisPoint, axis):
+        """True if the outward normal of a cylinder, cone or sphere points away from its axis (a shaft, a ball), False
+        if towards it (a bore, a socket); axis None for a sphere with the center axisPoint"""
+        raise NotImplementedError
+
 
 _backends = {}
 
@@ -206,6 +211,59 @@ def _Fmt(x, digits=4):
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+class _UnionFind:
+    """the groups of the integers 0..n-1 joined by Union"""
+    def __init__(self, n):
+        self.parent = list(range(n))
+
+    def Root(self, i):
+        while self.parent[i] != i:
+            self.parent[i] = self.parent[self.parent[i]]
+            i = self.parent[i]
+        return i
+
+    def Union(self, a, b):
+        (ra, rb) = (self.Root(a), self.Root(b))
+        if ra != rb:
+            self.parent[max(ra, rb)] = min(ra, rb)
+
+    def Groups(self):
+        """the groups, each sorted, ordered by their first integer"""
+        groups = {}
+        for i in range(len(self.parent)):
+            groups.setdefault(self.Root(i), []).append(i)
+        return sorted(groups.values())
+
+
+_couplingDefaults = {'looseFit': None, 'shaft': 'tie', 'cylinder': 'tie', 'thrust': 'tie'}
+_couplingPresets = {'machine': {'looseFit': 0.01, 'shaft': 'revolute', 'thrust': 'contact'}}
+#the couplings of a contact pair, as ContactPairs suggests them and FaceRoles accepts them
+_pairCouplings = ['tie', 'revolute', 'cylindrical', 'spherical', 'planar', 'contact', 'interface', 'shared']
+
+def _CouplingRules(couplings):
+    """the switches of ContactPairs: the defaults updated by a dict or by the name of a preset"""
+    rules = dict(_couplingDefaults)
+    if couplings is None:
+        return rules
+    if isinstance(couplings, str):
+        if couplings not in _couplingPresets:
+            raise ValueError("ContactPairs: couplings must be a dict or one of " + str(list(_couplingPresets)) +
+                             "; got '" + couplings + "'")
+        couplings = _couplingPresets[couplings]
+    for (key, value) in dict(couplings).items():
+        if key not in rules:
+            raise ValueError("ContactPairs: unknown switch '" + str(key) + "' of couplings; the switches are " +
+                             str(list(rules)))
+        if key == 'looseFit':
+            if value is not None and not float(value) > 0.:
+                raise ValueError('ContactPairs: looseFit must be > 0 or None; got ' + str(value))
+        elif value not in _pairCouplings:
+            raise ValueError("ContactPairs: couplings['" + key + "'] must be one of " + str(_pairCouplings) + '; got ' +
+                             repr(value))
+        rules[key] = value
+    return rules
+
+
 class Geometry:
     """a solid, a compound or an assembly of a CAD backend (netgen.occ) in meters, with a table of its solids, faces
     and edges: their ids, names, surface or curve types, sizes, centers, normals, axes and radii; the entities are
@@ -509,7 +567,7 @@ class Geometry:
         s = (np.array(points, dtype=float) - point) @ axis
         return (float(np.min(s)), float(np.max(s)))
 
-    def ContactPairs(self, tolerance=None, clearance=0., angleTolerance=1e-6):
+    def ContactPairs(self, tolerance=None, clearance=0., angleTolerance=1e-6, couplings=None):
         """the faces of different solids that touch each other, or face each other with a small gap: the places where
         the parts of an assembly are tied, joined or coupled; found from the entity table, with the overlap computed
         by the backend; faces that meet only along an edge or at a point are not pairs
@@ -525,6 +583,19 @@ class Geometry:
             clearance: the largest gap of planar, cylindrical and spherical pairs that are reported as well (a bearing
                 seat with clearance); 0 for touching faces only
             angleTolerance: the tolerance in radians of the normals and axes
+            couplings: switches that change the suggested couplings, a dict (the keys not given keep the default,
+                which leaves the suggestions as below) or 'machine' for {'looseFit': 0.01, 'shaft': 'revolute',
+                'thrust': 'contact'}, a preselection for machines with rotating shafts; 'looseFit': a cylindrical
+                pair with a gap of at least looseFit times the radius is 'tie' (a screw in a clearance hole; bearings
+                have 0.001 to 0.003), default None; 'shaft': the coupling of touching cylinders where the solid
+                inside reaches beyond the outer face along the axis on both sides, or on one side by more than two
+                diameters (a shaft in a bearing drawn as one solid, a pin through a link; a hub on a shaft as well,
+                which stays on it by a key; a dowel pin reaches less far), default 'tie'; 'cylinder': the coupling
+                of all touching cylinders, before 'shaft', default 'tie'; 'thrust': the coupling of touching planes
+                normal to the axis of a revolute pair of one of their solids that would tie the two sides of a
+                revolute pair into one body (the shoulder of a shaft against its bearing; a washer, a nut or a
+                circlip stays 'tie'), default 'tie'; a hub held on its shaft only by friction then rotates freely and
+                needs its pair set to 'tie' in the script
 
         Returns:
             a list of dicts, sorted by the solids and faces, with 'faces' [i, j] and 'solids' [a, b] (ids, a < b; face
@@ -534,13 +605,15 @@ class Geometry:
             the axis of cylinders and cones, the center of spheres), 'axis' (the normal of face i for planes, the axis
             for cylinders and cones; None for spheres) and 'coupling', the suggestion: 'tie' (bonded) for touching
             faces, 'revolute' for cylinders and 'spherical' for spheres with a clearance, 'contact' for planes with a
-            gap, 'shared' for a shared face (the mesh is conforming, no coupling needed)
+            gap, 'shared' for a shared face (the mesh is conforming, no coupling needed); couplings changes these
+            suggestions
 
         Example:
             geo = eg.ImportSTEP('gearbox.step')
-            pairs = geo.ContactPairs(clearance=0.0002)
+            pairs = geo.ContactPairs(clearance=0.0002, couplings='machine')
             print(geo.DescribePairs(pairs))
         """
+        rules = _CouplingRules(couplings)
         tol = 1e-6*self._diagonal if tolerance is None else float(tolerance)
         clearance = float(clearance)
         if tol < 0. or clearance < 0.:
@@ -570,11 +643,57 @@ class Geometry:
                 if set(faceSolids[i]) & set(faceSolids[j]):
                     continue
                 (fi, fj) = (int(i), int(j)) if faceSolids[i][0] < faceSolids[j][0] else (int(j), int(i))
-                p = self._ContactPair(fi, fj, tol, clearance, cosTol)
+                p = self._ContactPair(fi, fj, tol, clearance, cosTol, rules)
                 if p is not None:
                     pairs.append(p)
         pairs.sort(key=lambda p: (p['solids'], p['faces']))
+        if rules['thrust'] != 'tie':
+            self._ThrustCouplings(pairs, rules['thrust'], cosTol)
         return pairs
+
+    def _ThrustCouplings(self, pairs, thrust, cosTol):
+        """the touching planes normal to the axis of a revolute pair of one of their solids get the coupling thrust
+        if they would tie the two sides of a revolute pair into one body; the others stay 'tie' (a washer, a nut or a
+        circlip stays on the side it touches); the solids are grouped as in a body: by ties and by parts"""
+        revolute = [p for p in pairs if p['coupling'] == 'revolute' and p['axis'] is not None]
+        axes = {}
+        for p in revolute:
+            for sId in p['solids']:
+                axes.setdefault(sId, []).append(p['axis'])
+        candidates = [p for p in pairs if p['kind'] == 'planar' and p['coupling'] == 'tie' and any(
+            abs(p['axis'] @ a) >= cosTol for sId in p['solids'] for a in axes.get(sId, ()))]
+        groups = _UnionFind(len(self._entities['solid']))
+        for p in pairs:
+            if p['coupling'] in ('tie', 'shared') and not any(p is c for c in candidates):
+                groups.Union(*p['solids'])
+        for part in self._parts:
+            for sId in part['solids'][1:]:
+                groups.Union(part['solids'][0], sId)
+        for p in candidates:
+            (ra, rb) = (groups.Root(p['solids'][0]), groups.Root(p['solids'][1]))
+            if ra != rb and any({groups.Root(q['solids'][0]), groups.Root(q['solids'][1])} == {ra, rb} for q in revolute):
+                p['coupling'] = thrust
+            else:
+                groups.Union(ra, rb)
+
+    def _SolidFaces(self, s):
+        """the ids of the faces of solid s"""
+        if getattr(self, '_solidFaces', None) is None:
+            self._solidFaces = [[] for _ in self._entities['solid']]
+            for (i, solids) in enumerate(self._FaceSolids()):
+                for sId in solids:
+                    self._solidFaces[sId].append(i)
+        return self._solidFaces[s]
+
+    def _ReachesBeyond(self, s, rangeOuter, point, axis, length, tol):
+        """True if solid s reaches beyond rangeOuter along the axis through point on both sides, or on one side by
+        more than length"""
+        (lo, hi) = (np.inf, -np.inf)
+        for f in self._SolidFaces(s):
+            r = self._AxialRange(f, point, axis)
+            (lo, hi) = (min(lo, r[0]), max(hi, r[1]))
+        (below, above) = (rangeOuter[0] - lo, hi - rangeOuter[1])
+        return min(below, above) > tol or max(below, above) > length
 
     def _SolidName(self, s):
         """the name of solid s, or the name of its part, or None"""
@@ -594,7 +713,7 @@ class Geometry:
                 'point': None if point is None else np.where(np.abs(point) > 1e-12*self._diagonal, point, 0.),
                 'axis': None if axis is None else np.array(axis, dtype=float), 'coupling': coupling}
 
-    def _ContactPair(self, i, j, tol, clearance, cosTol):
+    def _ContactPair(self, i, j, tol, clearance, cosTol, rules):
         """the pair of the faces i and j of different solids, or None"""
         t = self._table['face']
         b = self.backend
@@ -650,6 +769,8 @@ class Geometry:
                 area = common[0] if common is not None else None
             kind = {'cylinder': 'cylindrical', 'cone': 'conical', 'sphere': 'spherical'}[ti]
             coupling = 'tie' if dr <= tol else {'cylinder': 'revolute', 'sphere': 'spherical'}[ti]
+            if ti == 'cylinder':
+                coupling = self._CylinderCoupling(i, j, solids, dr, (si, sj), coupling, tol, rules)
             return self._Pair([i, j], solids, kind, dr, area, point, axis, coupling)
         analytic = ('plane', 'cylinder', 'cone', 'sphere', 'torus')
         if ti == 'torus' and tj == 'torus':
@@ -668,6 +789,20 @@ class Geometry:
         if common is None or common[0] <= minArea:
             return None
         return self._Pair([i, j], solids, 'surface', gap, common[0], common[1], None, 'tie')
+
+    def _CylinderCoupling(self, i, j, solids, gap, ranges, coupling, tol, rules):
+        """the coupling of the cylinders i and j of the solids by the rules of _CouplingRules"""
+        t = self._table['face']
+        if gap > tol:
+            return 'tie' if rules['looseFit'] is not None and gap >= rules['looseFit']*t['radius'][i] else coupling
+        if rules['cylinder'] != 'tie':
+            return rules['cylinder']
+        if rules['shaft'] != 'tie':
+            (point, axis) = (t['axisPoint'][i], t['axis'][i])
+            k = 0 if self.backend.FaceIsConvex(self._entities['face'][i], point, axis) else 1
+            if self._ReachesBeyond(solids[k], ranges[1 - k], point, axis, 4.*t['radius'][i], tol):
+                return rules['shaft']
+        return coupling
 
     def DescribePairs(self, pairs, maxLines=50):
         """a text with one line per contact pair of ContactPairs: the solids by name, the kind with its gap, area
@@ -1092,7 +1227,8 @@ class Geometry:
         return self._CheckRounded(self._New(self.backend.Chamfer(self.shape, sel.Shapes(), float(distance)),
                                             'Geometry.Chamfer'), 'Geometry.Chamfer')
 
-    def RigidBodyParameters(self, density, color=[0.7, 0.7, 0.7, 1.], faceColors=None, addEdges=True, solids=None):
+    def RigidBodyParameters(self, density, color=[0.7, 0.7, 0.7, 1.], faceColors=None, addEdges=True, solids=None,
+                            deflection=None, angle=0.15):
         """the arguments of mbs.CreateRigidBody for a rigid body of this geometry with a constant density: the body
         frame at the center of mass, parallel to the frame of the geometry, placed where the geometry is
 
@@ -1101,6 +1237,7 @@ class Geometry:
             color, faceColors, addEdges: of the graphics, see GraphicsData
             solids: a Selection of solids: a body of these only (the parts of an assembly that move together);
                 default all
+            deflection, angle: of the tessellation, see Tessellate
 
         Returns:
             dict with 'referencePosition' (the center of mass), 'inertia' (a RigidBodyInertia about the center of
@@ -1117,8 +1254,8 @@ class Geometry:
         bodyInertia = RigidBodyInertia(mass=inertia.mass, inertiaTensor=inertia.InertiaCOM(), com=[0., 0., 0.],
                                        inertiaTensorAtCOM=True)
         faces = None if solids is None else self.Faces(ofSolids=solids)
-        gData = graphics.Move(self.GraphicsData(color=color, faceColors=faceColors, addEdges=addEdges, faces=faces),
-                              -com, np.eye(3))
+        gData = graphics.Move(self.GraphicsData(color=color, faceColors=faceColors, addEdges=addEdges, faces=faces,
+                                                deflection=deflection, angle=angle), -com, np.eye(3))
         return {'referencePosition': com.tolist(), 'inertia': bodyInertia, 'graphicsDataList': [gData]}
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

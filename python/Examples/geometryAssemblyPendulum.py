@@ -6,7 +6,8 @@
 #           in a socket of the link, the bearings with radial clearance; ContactPairs finds where the parts touch and
 #           suggests the couplings, CreateMultibodyModel makes one rigid body of the tied parts, fixes the bearing
 #           blocks and adds the revolute and spherical joints; the pendulum swings under gravity. Give a STEP file
-#           of an assembly and the name of its fixed parts as arguments to use it instead:
+#           of an assembly and the name of its fixed parts as arguments to use it instead, with the couplings
+#           preselected for machines with rotating shafts:
 #           python geometryAssemblyPendulum.py myAssembly.step "Base*"
 #           Needs netgen.occ: pip install netgen-mesher.
 #
@@ -29,6 +30,7 @@ if len(sys.argv) > 2 and sys.argv[1].lower().endswith(('.step', '.stp')):
     asm = eg.ImportSTEP(sys.argv[1])
     ground = sys.argv[2]   #the names of the fixed parts, with wildcards
     gravity = [0, 0, -9.81]
+    couplings = 'machine'  #shafts in bearings drawn as one solid rotate, screws in clearance holes are tied
 else:
     r, c = 0.01, 0.0002    #the radius of the shaft, the radial clearance of the bearings
     xAxis = [1, 0, 0]
@@ -46,12 +48,13 @@ else:
                       name='pendulum')
     ground = 'base*'
     gravity = [0, -9.81, 0] #across the hanging pendulum, so that it swings
+    couplings = None        #the suggestions: 'tie' for pressed parts, 'revolute' for the seats with clearance
 
 print(asm.Describe(maxLines=10))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-#where the parts touch: 'tie' for pressed parts, 'revolute' and 'spherical' for the seats with clearance
-pairs = asm.ContactPairs(clearance=0.0005)
+#where the parts touch, with a suggested coupling
+pairs = asm.ContactPairs(clearance=0.0005, couplings=couplings)
 print(asm.DescribePairs(pairs))
 #a suggestion is changed in the script, e.g. a bearing modeled with equal radii in CAD:
 #    pairs[3]['coupling'] = 'revolute'

@@ -444,3 +444,14 @@ class NetgenBackend(GeometryBackend):
         if area == 0.:
             return (0., None)
         return (area/_s**2, sum(abs(f.mass)*_Pm(f.center) for f in faces)/area)
+
+    def FaceIsConvex(self, face, axisPoint, axis):
+        (p, du, dv) = face.surf.D1(0.3, 0.3) #a point inside the parameter range of the analytic surfaces
+        n = np.cross(_P(du), _P(dv))
+        orient = re.findall(r'"Orient": (\d)', str(face))
+        if orient and orient[-1] == '1':
+            n = -n
+        d = _Pm(p) - np.array(axisPoint, dtype=float)
+        if axis is not None:
+            d -= (d @ axis)*np.array(axis, dtype=float)
+        return bool(n @ d > 0.)

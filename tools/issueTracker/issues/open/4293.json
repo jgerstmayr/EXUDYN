@@ -1,0 +1,11 @@
+{
+  "number": 4293,
+  "title": "A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXAMPLE",
+  "effort": "MEDIUM",
+  "description": "A third demo for the release and the publication from the features of exudyn.geometry: a STEP assembly imported, its contact pairs with the switches of the couplings, the multibody model by CreateMultibodyModel, driven and shown with a realistic look. Plan step revision1.15 step RG1.16.8.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17"
+}

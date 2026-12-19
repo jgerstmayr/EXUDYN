@@ -13085,3 +13085,38 @@ tessellation itself and are the same triangles to round-off.
   CAT excavator read 0.6 s, pairs 0.1 s; OneStrokeEngine 2.7 s, 2.7 s; Jez_gearbox 31 s, 37 s (707 pairs with a
   clearance of 0.2 mm); ACE Excavator 71 s, 32 s. geometryTest and geometryContactPairsTest change by 8e-14 and 5e-15;
   checks of shapes in meters and millimeters and of a dict in meters added.
+
+<a id="rg30-10-1"></a>
+### RG30.10.1 — Switches for the suggested couplings of ContactPairs (2026-12-19, #4290)
+
+- `ContactPairs(couplings=...)`: a dict of switches or the preset 'machine' ({'looseFit': 0.01, 'shaft': 'revolute',
+  'thrust': 'contact'}); without it the suggestions are as before (the test models unchanged).
+  - 'looseFit': a cylinder pair with a gap of at least looseFit times the radius is 'tie'. Jez_gearbox: the M6 screws
+    in their washers have 0.063, the M8 screws in the spring washers 0.0125; bearings have 0.001-0.003.
+  - 'shaft': touching cylinders where the solid inside (`FaceIsConvex` of the backend: the outward normal away from the
+    axis) reaches beyond the outer face on both sides, or on one side by more than two diameters. The extent is that
+    of the whole solid along the axis: the crankshaft of OneStrokeEngine ends flush with its bearing on one side, and
+    its coaxial faces alone did not reach beyond. Dowel pins (one side, 1-1.5 diameters) and keys stay 'tie'.
+  - 'thrust': a touching plane normal to the axis of a revolute pair of one of its solids becomes 'contact' only if it
+    would tie the two sides of a revolute pair into one body (a union-find over the other ties and the parts, the
+    candidates in the order of the pairs). The first version, every such plane 'contact', left the KM nuts and the
+    circlips without a joint (they touch only washers on the shaft); now they stay on the side they touch.
+- Jez_gearbox (276 solids, 707 pairs at clearance 2e-4) with 'machine': 4 bodies (the input, intermediate and two
+  output shafts, each with its gear, key, nuts and washers), 4 revolute joints to the housing, 248 solids fixed,
+  20 planes skipped as 'contact', no body without a joint; the default couplings gave 0 bodies. CreateMultibodyModel
+  26 s instead of 115 s (9720 faces, angle 0.5 above 2000 faces, as the viewer); the image shows the shafts in their
+  colors in the gray housing.
+- OneStrokeEngine: the crankshaft rotates in its two bearings (one joint of 9 pairs); the connecting rod has no joint
+  to the crankshaft: its big end has a radial gap of 5 mm to the crank pin (no bearing shell drawn), above the
+  clearance of the search.
+- Known limits, in the manual: a hub held only by friction (no key) rotates freely with 'shaft'; a screw drawn without
+  a gap in its holes may become revolute. geometryMultibodyTest checks the switches on a machine of five parts (a shaft
+  with a shoulder in a bearing ring, a cover screwed through a clearance hole): one rotating shaft with 'machine',
+  nothing moving without.
+
+<a id="rg29-7"></a>
+### RG29.7 — The local-frame modified Newton for the implicit Runge-Kutta solvers: done (2026-12-19, #4266)
+
+- All five sub-steps are closed (RG29.7.1-RG29.7.5, entries above); #4266 resolved. The step closes with the group RG29,
+  after its cleanup review and the performance tests of both modules.
+

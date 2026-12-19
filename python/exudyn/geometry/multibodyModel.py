@@ -15,7 +15,7 @@ import fnmatch
 import numpy as np
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 
-from exudyn.geometry.geometryCore import Geometry, Selection, _Fmt
+from exudyn.geometry.geometryCore import Geometry, Selection, _Fmt, _UnionFind
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = ['CreateMultibodyModel']
@@ -27,20 +27,10 @@ _mergeCouplings = ('tie', 'shared')
 
 def _Groups(n, links):
     """the groups of 0..n-1 connected by the links (pairs of indices), each sorted, ordered by their first index"""
-    parent = list(range(n))
-    def Root(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
+    groups = _UnionFind(n)
     for (a, b) in links:
-        (ra, rb) = (Root(a), Root(b))
-        if ra != rb:
-            parent[max(ra, rb)] = min(ra, rb)
-    groups = {}
-    for i in range(n):
-        groups.setdefault(Root(i), []).append(i)
-    return sorted(groups.values())
+        groups.Union(a, b)
+    return groups.Groups()
 
 def _GroundSolids(geometry, ground):
     """the ids of the solids that are fixed: a Selection of solids, or names of solids or parts (wildcards)"""
@@ -102,7 +92,7 @@ def _Joint(pairs, tol):
 
 
 def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravity=[0., 0., 0.], colors=None,
-                         addEdges=True, showJoints=True):
+                         addEdges=True, showJoints=True, deflection=None, angle=None):
     """the multibody model of an assembly: the solids tied to each other (coupling 'tie' or 'shared' of the contact
     pairs) and the solids of one part form one rigid body with its exact mass, inertia and graphics; the solids of
     ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies (the
@@ -123,13 +113,15 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
             the colors of the faces in the geometry (from STEP) are kept
         addEdges: if True, the edges of the B-rep are drawn as lines
         showJoints: if True, the joints are drawn
+        deflection, angle: of the tessellation, see Geometry.Tessellate; angle default 0.15, and 0.5 for more than
+            2000 faces (as GeometryViewer: a large assembly is tessellated faster, with coarser curved faces)
 
     Returns:
         dict with 'bodies' (a list of dicts with 'objectNumber', 'name', 'solids' (a Selection), 'mass'), 'ground'
         (the dict of the fixed solids with 'objectNumber' and 'solids', or None), 'joints' (a list of dicts with
         'objectNumber', 'type', 'bodies' (indices into 'bodies', -1 for the ground), 'point', 'axis', 'pairs'
         (indices into pairs)), 'skipped' (a list of (pair index, reason)), 'solidBodies' (the body index of each
-        solid, -1 for the ground) and 'text' (a description of the model)
+        solid, -1 for the ground) and 'text' (a description of the model, ending with the bodies without a joint)
 
     Example:
         geo = eg.ImportSTEP('pendulum.step')
@@ -147,6 +139,9 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
     if pairs is None:
         pairs = geometry.ContactPairs()
     tol = 1e-6*geometry._diagonal
+    if angle is None:
+        angle = 0.15 if len(geometry._entities['face']) <= 2000 else 0.5
+    tess = {'deflection': deflection, 'angle': angle}
     groundSolids = _GroundSolids(geometry, ground)
 
     #the solids of a body: tied pairs, the solids of one part, the ground
@@ -178,7 +173,7 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
                 #a moving solid tied to a fixed one is fixed as well
                 groundSolids |= set(group)
             gData = geometry.GraphicsData(color=[0.6, 0.6, 0.6, 1.], faces=geometry.Faces(ofSolids=sel),
-                                          addEdges=addEdges)
+                                          addEdges=addEdges, **tess)
             oGround = mbs.CreateGround(name='ground', graphicsDataList=[gData])
             groundDict = {'objectNumber': oGround, 'solids': sel}
             continue
@@ -187,9 +182,9 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
         if len(densities) == 1:
             rho = densities.pop()
             d = geometry.RigidBodyParameters(rho, color=colorList[len(bodies) % len(colorList)], addEdges=addEdges,
-                                             solids=sel)
+                                             solids=sel, **tess)
         else:
-            d = _MixedBody(geometry, group, Density, colorList[len(bodies) % len(colorList)], addEdges)
+            d = _MixedBody(geometry, group, Density, colorList[len(bodies) % len(colorList)], addEdges, tess)
         oBody = mbs.CreateRigidBody(name=name, **d, gravity=gravity)
         for s in group:
             solidBodies[s] = len(bodies)
@@ -251,11 +246,15 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
                      ', '.join(str(k) for k in j['pairs']))
     for (k, reason) in skipped:
         lines.append('pair ' + str(k) + ' skipped: ' + reason)
+    jointBodies = {i for j in joints for i in j['bodies']}
+    free = [i for i in range(len(bodies)) if i not in jointBodies]
+    if free:
+        lines.append('without a joint, moving freely: ' + ', '.join(BodyText(i) for i in free))
     return {'bodies': bodies, 'ground': groundDict, 'joints': joints, 'skipped': skipped,
             'solidBodies': solidBodies, 'text': '\n'.join(lines)}
 
 
-def _MixedBody(geometry, group, Density, color, addEdges):
+def _MixedBody(geometry, group, Density, color, addEdges, tess):
     """the parameters of CreateRigidBody of solids of different densities: the inertias summed about the common
     center of mass"""
     from exudyn.rigidBodyUtilities import RigidBodyInertia
@@ -268,6 +267,6 @@ def _MixedBody(geometry, group, Density, color, addEdges):
     bodyInertia = RigidBodyInertia(mass=inertia.mass, inertiaTensor=inertia.InertiaCOM(), com=[0., 0., 0.],
                                    inertiaTensorAtCOM=True)
     sel = Selection(geometry, 'solid', group)
-    gData = graphics.Move(geometry.GraphicsData(color=color, faces=geometry.Faces(ofSolids=sel), addEdges=addEdges),
-                          -com, np.eye(3))
+    gData = graphics.Move(geometry.GraphicsData(color=color, faces=geometry.Faces(ofSolids=sel), addEdges=addEdges,
+                                                **tess), -com, np.eye(3))
     return {'referencePosition': com.tolist(), 'inertia': bodyInertia, 'graphicsDataList': [gData]}

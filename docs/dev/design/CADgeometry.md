@@ -579,6 +579,7 @@ How the evaluation is kept:
 | RG30.9 | the documentation for people and for AI tools: the workflows by task, short and complete examples | RG30.8 |
 | RG30.10 | `CreateMultibodyModel`: rigid bodies of the tied parts, ground, joints from the pairs (G7); RG30.10.1 switches for the suggested couplings | RG30.7 |
 | RG30.11 | the shapes of netgen.occ kept in millimeters, every function in meters | RG30.6 |
+| RG30.12 | the dialog of the viewer: a table of faces and pairs, scaled fonts, responsive, a pick selects the row | RG30.8 |
 | later | `MeshFromGeometry` (after FEMredesign L5, G8); `ocpBackend.py`, `gmshBackend.py` | - |
 
 ### 12.3 What RG30.2-RG30.5 built (2026-12-19)
@@ -678,3 +679,6 @@ How the evaluation is kept:
   bodies, 203 joint pairs inside it). A useful model of a CAD assembly needs the couplings decided per case - the
   switches of RG30.10.1 (#4290): a shaft longer than the bearing seat, the inner ring of a rolling bearing, screws in
   clearance holes as ties. The model takes 115 s there, mostly the tessellation.
+- **The switches (RG30.10.1)**: `ContactPairs(couplings='machine')` - looseFit 0.01, shaft 'revolute', thrust
+  'contact' - gives the gearbox 4 rotating shafts in the fixed housing, the model in 26 s (coarser tessellation above
+  2000 faces); the rules and their limits in the manual and the log.

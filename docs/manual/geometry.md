@@ -128,9 +128,28 @@ print(gearbox.DescribePairs(pairs))
 #pair 3: 'Shaft' - 'Bearing', cylindrical, gap 0.0002, r=0.01, at [0, 0, 0.05]; faces 9, 11 -> revolute
 ```
 
-The suggestion is a starting point: a CAD model often draws a bearing with equal radii, which gives `'tie'`. A
-coupling is changed in the script (`pairs[3]['coupling'] = 'revolute'`) or in the viewer. The search takes 0.1 s for
-an assembly of 400 faces and up to a minute for 10000 faces.
+The suggestion is a starting point: a CAD model often draws a rolling bearing as one solid with equal radii, which
+gives `'tie'` and ties the shaft to the housing. The switches of `couplings` change the suggestions by rules:
+
+| switch | the pairs | example |
+|---|---|---|
+| `'looseFit': 0.01` | cylinders with a gap of at least 0.01 times the radius become `'tie'` | a screw in a clearance hole |
+| `'shaft': 'revolute'` | touching cylinders where the inner solid reaches beyond the outer face on both sides, or on one side by more than two diameters | a shaft in a bearing, a pin through a link |
+| `'cylinder': 'revolute'` | all touching cylinders | |
+| `'thrust': 'contact'` | touching planes normal to the axis of a revolute pair that would tie its two sides into one body | the shoulder of a shaft against its bearing |
+
+`couplings='machine'` switches on the first, second and fourth, a preselection for machines with rotating shafts; on a
+gearbox of 276 solids it gives the four shafts with their gears, nuts and washers as rotating bodies in the housing.
+A hub that is held on its shaft only by friction, without a key, then rotates freely, and a screw drawn without a gap
+in its holes may become a revolute pair; such a pair is changed in the script (`pairs[3]['coupling'] = 'tie'`) or in
+the viewer. Bearings have a gap of 0.001 to 0.003 times the radius, clearance holes 0.05 and more.
+
+```python
+pairs = gearbox.ContactPairs(clearance=0.0002, couplings='machine')
+pairs = gearbox.ContactPairs(clearance=0.0002, couplings={'shaft': 'revolute', 'thrust': 'contact'})
+```
+
+The search takes 0.1 s for an assembly of 400 faces and up to a minute for 10000 faces.
 
 ## Interfaces and FEM roles
 
@@ -188,7 +207,8 @@ mbs.Assemble()
 ```
 
 `density` is one value or a dict by the names of solids or parts (`{'bob': 2000, '*': 7850}`). The returned dict has
-the object numbers of the bodies and joints, for sensors and loads. A closed kinematic loop gives redundant joints,
+the object numbers of the bodies and joints, for sensors and loads; the text ends with the bodies that have no joint
+and would fall freely. Above 2000 faces the curved faces are drawn coarser, as in the viewer (`angle`). A closed kinematic loop gives redundant joints,
 which the model does not remove. `GraphicsData` alone gives the surface for any body or the ground: triangles from
 the tessellation of OpenCASCADE with the normals of the exact surface, so that a cylinder looks round with few
 triangles, the edges of the B-rep as lines, and colors by name (`faceColors={'bore*': [1, 0, 0, 1]}`).

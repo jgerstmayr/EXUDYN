@@ -388,13 +388,14 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
-- **CAD geometry: `exudyn.geometry`** (#4279-#4285, #4288, #4289), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
+- **CAD geometry: `exudyn.geometry`** (#4279-#4285, #4288-#4290), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
   built in a script (`Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, booleans,
   `Fillet`, `Chamfer`, `Move`, `Rotate`), with a table of their solids, faces and edges (surface and curve types,
   normals, axes, radii), queries that select and name them (`geo.Faces(surfaceType='cylinder', radius=0.006).Expect(2)`),
   `Describe` and `Summary`, the parts of STEP assemblies with their product names and placements (`Parts`),
   assemblies built in a script (`Assembly`), the touching faces of their parts with a suggested coupling
-  (`ContactPairs`: tie, revolute, spherical) and the multibody model of an assembly with a rigid body per group of
+  (`ContactPairs`: tie, revolute, spherical; switches such as `couplings='machine'` for shafts in bearings drawn
+  as one solid and screws in clearance holes) and the multibody model of an assembly with a rigid body per group of
   tied parts and joints from the pairs (`CreateMultibodyModel`), exact
   mass properties, `RigidBodyParameters` for `mbs.CreateRigidBody`, `GraphicsData` with
   the normals of the exact surface, `SaveSTEP` and `ToDict` with the names; `GeometryViewer` shows the parts with a

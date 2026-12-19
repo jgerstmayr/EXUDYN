@@ -17,7 +17,7 @@ import numpy as np
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 
 import exudyn
-from exudyn.geometry.geometryCore import Geometry, Selection
+from exudyn.geometry.geometryCore import Geometry, Selection, _pairCouplings
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = ['GeometryScene', 'RenderImage', 'FaceRoles', 'GeometryViewer']
@@ -189,9 +189,8 @@ def RenderImage(geometries, fileName='', size=[800, 600], modelRotation=None, pa
     return scene.Image(fileName=fileName, size=size, modelRotation=modelRotation)
 
 
-#the roles of a face and the couplings of a contact pair that FaceRoles and the dialog offer
+#the roles of a face that FaceRoles and the dialog offer (the couplings of a pair: _pairCouplings)
 _faceRoles = ['', 'RBE2', 'RBE3', 'FlexibleIE', 'fixed', 'load']
-_pairCouplings = ['tie', 'revolute', 'cylindrical', 'spherical', 'planar', 'contact', 'interface', 'shared']
 
 class FaceRoles:
     """the names and FEM roles of the faces of a geometry and the couplings of its contact pairs, chosen in the
