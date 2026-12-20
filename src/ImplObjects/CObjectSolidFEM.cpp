@@ -867,6 +867,89 @@ Real CObjectSolidFEM::ComputeStrainEnergy(ConfigurationType configuration) const
 	return energy;
 }
 
+//! the rotation R of the polar decomposition A = R S, by the scaled Newton iteration X <- (g X + X^-T / g) / 2 with
+//! g = det(X)^(-1/3); false for det(A) <= 0, where it is not a rotation
+static bool PolarRotation(Matrix3D A, Matrix3D& R)
+{
+	Real det = A.GetDeterminant();
+	for (Index it = 0; it < 30 && det > 0.; it++)
+	{
+		const Real g = std::cbrt(1. / det);
+		const Matrix3D inverseT = A.GetInverse().GetTransposed();
+		Real change = 0.;
+		for (Index i = 0; i < 3; i++)
+		{
+			for (Index j = 0; j < 3; j++)
+			{
+				const Real x = 0.5 * (g * A(i, j) + inverseT(i, j) / g);
+				change = EXUstd::Maximum(change, fabs(x - A(i, j)));
+				A(i, j) = x;
+			}
+		}
+		det = A.GetDeterminant();
+		if (change < 1e-13) { R = A; return true; }
+	}
+	return false;
+}
+
+Index CObjectSolidFEM::GetLocalNewtonFrameNodes(ConfigurationType configuration, Matrix3D& bodyRotation, std::vector<Matrix3D>& nodeRotations) const
+{
+	nodeRotations.clear();
+	if (parameters.linearKinematics) { return 0; } //the linearized strain does not turn with the mesh: its Jacobian is constant in the fixed frame
+	PreCompute();
+	const Index nMeshNodes = GetNumberOfMeshNodes();
+	//the best-fit rotation of the mesh (Kabsch): the rotation of H = sum_k m_k (x_k - x_c) (X_k - X_c)^T, the mass
+	//integrals m_k of the nodes as weights, x_c and X_c their centers in the configuration and the reference
+	Vector3D center(0.), referenceCenter(0.);
+	Real total = 0.;
+	for (Index k = 0; k < nMeshNodes; k++)
+	{
+		const CNodeODE2* node = (const CNodeODE2*)GetCNode(k);
+		center += massIntegrals[k] * node->GetPosition(configuration);
+		referenceCenter += massIntegrals[k] * node->GetPosition(ConfigurationType::Reference);
+		total += massIntegrals[k];
+	}
+	if (!(total > 0.)) { return 0; }
+	center *= 1. / total;
+	referenceCenter *= 1. / total;
+	Matrix3D H(3, 3, 0.);
+	for (Index k = 0; k < nMeshNodes; k++)
+	{
+		const CNodeODE2* node = (const CNodeODE2*)GetCNode(k);
+		const Vector3D d = node->GetPosition(configuration) - center;
+		const Vector3D D = node->GetPosition(ConfigurationType::Reference) - referenceCenter;
+		for (Index a = 0; a < 3; a++)
+		{
+			for (Index b = 0; b < 3; b++) { H(a, b) += massIntegrals[k] * d[a] * D[b]; }
+		}
+	}
+	if (!PolarRotation(H, bodyRotation)) { return 0; }
+
+	//per node the rotation of the sum of the deformation gradients integrated over its elements, their proper mean; it
+	//follows the local rotation of a deformed mesh, which the best-fit rotation misses (fewer Jacobians near a joint
+	//and at large strain); the best-fit rotation where the sum is not invertible
+	nodeRotations.assign(nMeshNodes, Matrix3D(3, 3, 0.));
+	ElementVector X, u;
+	for (Index e = 0; e < NumberOfElements(); e++)
+	{
+		const ElementLayout layout = Layout(e);
+		GetElementCoordinates(e, X, u, nullptr, configuration);
+		Matrix3D F(3, 3, 0.);
+		for (Index g = 0; g < layout.points; g++)
+		{
+			const Real w = weights[layout.point + g];
+			F += w * NodalGradient(layout.nodes, &gradients[layout.gradient + (size_t)g * layout.nodes * 3], u);
+			for (Index a = 0; a < 3; a++) { F(a, a) += w; }
+		}
+		for (Index i = 0; i < layout.nodes; i++) { nodeRotations[parameters.elementNodes(e, i)] += F; }
+	}
+	for (Index k = 0; k < nMeshNodes; k++)
+	{
+		if (!PolarRotation(nodeRotations[k], nodeRotations[k])) { nodeRotations[k] = bodyRotation; }
+	}
+	return nMeshNodes;
+}
+
 void CObjectSolidFEM::GetOutputVariableBody(OutputVariableType variableType, const Vector3D& localPosition,
 	ConfigurationType configuration, Vector& value) const
 {

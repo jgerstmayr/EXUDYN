@@ -152,6 +152,11 @@ public:
 	//! defining its force (#2202); mbs.Inspect then does not list it (#2203)
 	virtual bool PotentialEnergyAvailable() const { return true; }
 
+	//! the frames that the object gives to its nodes for the modified Newton in the local frame
+	//! (newton.modifiedNewtonLocalFrame), taken by the nodes without a frame of their own: the rotation of the body and,
+	//! if nodeRotations is not empty, one rotation per node; returns n, the local nodes 0, ..., n-1 take them; 0: none
+	virtual Index GetLocalNewtonFrameNodes(ConfigurationType configuration, Matrix3D& bodyRotation, std::vector<Matrix3D>& nodeRotations) const { return 0; }
+
     // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // SYSTEM FUNCTIONS
     // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

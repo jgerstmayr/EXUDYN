@@ -419,9 +419,12 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    With `modifiedNewtonLocalFrame`, modified Newton is used whatever `useModifiedNewton` says, and the kept Jacobian
    $\Jm_0$ is turned with the structure: each node gives a transformation $\Tm$ of its coordinates, the rotation of its
    position and of its slopes, the left multiplication $\Lm(\pv)$ of its Euler parameters or $\Gm_{local}^{-1}$ of its
-   Tait-Bryan angles; a joint whose equations form a vector in the global frame gives it the rotation of its markers on
-   moving bodies (their average for two). With $\Tm$ at the start of the step and $\Tm_0$ at the last Jacobian update,
-   the increment is
+   Tait-Bryan angles. The point nodes of an `ObjectSolidFEM` take the rotation of the polar decomposition of the
+   deformation gradients of the elements at the node, integrated and summed, a node of several meshes that of the
+   first (none with `linearKinematics`, whose Jacobian does not turn). A joint whose equations form a vector in the
+   global frame gives it the rotation of its markers on moving bodies (their average for two): that of the node, for
+   a marker on mesh nodes of an `ObjectSolidFEM` the mean of their rotations, else the best-fit rotation of the mesh.
+   With $\Tm$ at the start of the step and $\Tm_0$ at the last Jacobian update, the increment is
    $$
    \Delta \qv = \Delta\Rm\, \Jm_0^{-1} \Delta\Rm\tp \rv , \quad \Delta\Rm = \Tm \Tm_0^{-1} ,
    $$
@@ -438,6 +441,7 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    | robot, 7 links with revolute joints, 2 rev/s, gravity | 2992 / 2992 / 0.13 s | 6745 / 250 / 0.048 s | 5806 / 41 / 0.039 s |
    | ANCF cable, 64 elements, hinged, spinning, gravity | 2011 / 2011 / 1.71 s | 6242 / 311 / 0.47 s | 6009 / 2 / 0.23 s |
    | ANCF cable, 64 elements, clamped, large deformation | 2633 / 2633 / 2.24 s | 7226 / 867 / 0.96 s | 6441 / 535 / 0.68 s |
+   | bar of 32 Hex8 elements (`ObjectSolidFEM`, 243 unknowns), free, 50 rad/s | 2000 / 2000 / 1.81 s | 7811 / 816 / 1.31 s | 3997 / 1 / 0.40 s |
 
    The time is saved where the Jacobian is expensive: in the small chain the residuals dominate. A reduced flexible
    body (`ObjectFFRFreducedOrder`) turning with its reference node needs a single Jacobian, as its flexible

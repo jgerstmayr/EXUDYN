@@ -114,6 +114,11 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	{
 		std::vector<LocalFrameBlock> blocks; //!< the blocks of all nodes with a frame
 		std::vector<bool> coordinateWithoutFrame; //!< per ODE2 coordinate: a constraint acts on it as a single coordinate, its block gets no frame (#4265); set at the first step of a run
+		std::vector<Matrix3D> rotations;	//!< the rotations that objects give to nodes without a frame of their own (CObject::GetLocalNewtonFrameNodes)
+		std::vector<Index> nodeRotation;	//!< per node the index of its rotation given by an object in rotations, or -1
+		std::vector<Index> objectRotation;	//!< per object the index of its body rotation in rotations, or -1; the frame of a marker on the object
+		std::vector<Index> coordinateRotation; //!< per ODE2 coordinate, at the first coordinate of a node with a rotation given by an object, its index in rotations, else -1
+		std::vector<Matrix3D> nodeRotations; //!< temporary: the node rotations of one object
 		bool T0valid = false;				//!< T0inverse is set by a Jacobian update with the same blocks
 		bool transformed = false;			//!< dR is applied; false after a Jacobian update within the step, where dR is the identity
 		Vector residual;					//!< the transformed residual; the residual itself stays for the error measures

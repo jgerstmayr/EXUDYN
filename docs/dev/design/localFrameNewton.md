@@ -212,6 +212,10 @@ A point node of a solid has no frame. An object may assign one to its point node
 - A node of several objects takes the frame of the first object that assigns one.
 - `ObjectFFRFreducedOrder` needs nothing: its modal coordinates are already in the body frame.
 
+Implemented (RG29.8, 2026-12-20): `CObject::GetLocalNewtonFrameNodes`, called in `LocalFrameStartOfStep`; the per-node
+polar factor gains over the best-fit rotation (kept as the body rotation), and a marker on mesh nodes takes the mean of
+their rotations - the counts are in the log of RG29.8.
+
 ### 3.6 The setting
 
 `NewtonSettings.modifiedNewtonLocalFrame = False` (Q9). True switches the solver to modified Newton in the local frame,

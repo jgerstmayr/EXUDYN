@@ -23,7 +23,8 @@ import exudyn as exu
 from exudyn.utilities import (ObjectGround, NodeRigidBody2D, ObjectRigidBody2D, InertiaCuboid, NodePoint2DSlope1,
                               ObjectANCFCable2D, NodePointSlope1, ObjectANCFCable, NodePointSlope23, ObjectANCFBeam,
                               MarkerBodyPosition, MarkerNodePosition, ObjectJointRevolute2D, ObjectJointSpherical,
-                              Force, NodePointGround, MarkerNodeCoordinate, CoordinateConstraint)
+                              Force, NodePointGround, MarkerNodeCoordinate, CoordinateConstraint,
+                              MaterialSolidNeoHooke, MarkerSuperElementPosition)
 
 
 def Solve(mbs, localFrame, tEnd=0.5, stepSize=1e-3):
@@ -231,3 +232,50 @@ def test_aNodeDrivenByCoordinateConstraintsGetsNoFrame():
     iterations, jacobians, q = Model(True)
     assert jacobians <= jacobiansModified
     assert np.max(np.abs(q - qModified)) < 1e-6
+
+def SolidRotor(localFrame, linearKinematics=False, joint=False, twoObjects=False, omega=50.):
+    """a bar of Hex8 elements (ObjectSolidFEM) spinning about z: free about its center, or held at the face x = 0 by a
+    spherical joint on MarkerSuperElementPosition; twoObjects: the two halves as two objects on shared nodes"""
+    from exudyn.FEM import FEMmodel
+    from exudyn.FEM.nonlinear import CreateSolidFEM
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    fem = FEMmodel()
+    x0 = 0. if joint else -0.5
+    fem.CreateBlockMesh(size=[1., 0.1, 0.1], divisions=[4, 1, 1], elementType='Hex8',
+                        transformation=exu.HT(translation=[x0, -0.05, -0.05]))
+    material = MaterialSolidNeoHooke(density=1000., youngsModulus=2e7, poissonsRatio=0.3)
+    if twoObjects:
+        fem.AddElementSet('first', [0, 1])
+        fem.AddElementSet('second', [2, 3])
+        [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, elementSet='first')
+        CreateSolidFEM(mbs, fem, material, elementSet='second', nodeNumbers=nodes)
+    else:
+        [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=linearKinematics)
+    for (node, position) in zip(nodes, fem.GetNodePositionsAsArray()):
+        mbs.SetNodeParameter(node, 'initialVelocities', list(np.cross([0, 0, omega], position)))
+    if joint:
+        face = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
+        mFace = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oMesh, meshNodeNumbers=face,
+                                                         weightingFactors=[1/len(face)]*len(face)))
+        mbs.AddObject(ObjectJointSpherical(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=mbs.AddObject(ObjectGround()))), mFace]))
+    return Solve(mbs, localFrame, tEnd=0.2)
+
+
+@pytest.mark.parametrize('case', ['free', 'joint', 'twoObjects'])
+def test_theNodesOfASolidMeshTurnWithTheMesh(case):
+    """ObjectSolidFEM gives its point nodes a frame; a marker on its mesh nodes takes their mean rotation"""
+    options = dict(joint=(case == 'joint'), twoObjects=(case == 'twoObjects'))
+    iterationsModified, jacobiansModified, qModified = SolidRotor(False, **options)
+    iterations, jacobians, q = SolidRotor(True, **options)
+    assert jacobians <= 2
+    assert jacobians <= 0.1*jacobiansModified
+    assert np.max(np.abs(q - qModified)) < 1e-6
+
+
+def test_aSolidMeshWithLinearKinematicsGivesNoFrame():
+    """the Jacobian of linearKinematics is constant in the fixed frame: no frame, the same as modified Newton"""
+    iterationsModified, jacobiansModified, qModified = SolidRotor(False, linearKinematics=True)
+    iterations, jacobians, q = SolidRotor(True, linearKinematics=True)
+    assert (iterations, jacobians) == (iterationsModified, jacobiansModified)
+    assert np.array_equal(q, qModified)

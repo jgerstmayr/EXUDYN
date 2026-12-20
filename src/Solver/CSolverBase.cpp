@@ -1678,19 +1678,49 @@ Real CSolverBase::ComputeScalingAE(CSystem& computationalSystem, const Simulatio
 }
 
 //! the rotation of a marker for the local frame of the modified Newton: that of the marker's node, or of the single node
-//! of its body, which the node gives as its first block (the positions); false on the ground and for a node without a frame
-static bool MarkerLocalNewtonRotation(const CSystemData& systemData, const CMarker& marker, LocalNewtonFrame& frame, Matrix3D& rotation)
+//! of its body, which the node gives as its first block (the positions), or the rotation an object gives to the node or,
+//! for a marker on the body, its body rotation; false on the ground and for a node without a frame
+static bool MarkerLocalNewtonRotation(const CSystemData& systemData, const CSolverBase::LocalFrameData& localFrame, const CMarker& marker,
+	LocalNewtonFrame& frame, Matrix3D& rotation)
 {
 	Index nodeNumber = EXUstd::InvalidIndex;
 	if (marker.GetType() & Marker::Node) { nodeNumber = marker.GetNodeNumber(0); }
 	else if (marker.GetType() & Marker::Body)
 	{
-		const CObject& object = *systemData.GetCObjects()[marker.GetObjectNumber()];
+		const Index objectNumber = marker.GetObjectNumber();
+		if (localFrame.objectRotation[objectNumber] >= 0)
+		{
+			//on a part of the nodes (MarkerSuperElementPosition, ...): the mean of their rotations, the normalized sum of
+			//their Euler parameters; else the rotation of the body
+			rotation = localFrame.rotations[localFrame.objectRotation[objectNumber]];
+			const ArrayIndex* coordinates = marker.GetODE2CoordinateSubset();
+			if (!coordinates) { return true; }
+			Real p0[4], q[4] = { 0., 0., 0., 0. };
+			RigidBodyMath::RotationMatrix2EP(rotation, p0[0], p0[1], p0[2], p0[3]);
+			for (Index c : *coordinates)
+			{
+				const Index k = localFrame.coordinateRotation[c];
+				if (k < 0) { continue; }
+				Real p[4];
+				RigidBodyMath::RotationMatrix2EP(localFrame.rotations[k], p[0], p[1], p[2], p[3]);
+				const Real sign = (p[0] * p0[0] + p[1] * p0[1] + p[2] * p0[2] + p[3] * p0[3] < 0.) ? -1. : 1.;
+				for (Index i = 0; i < 4; i++) { q[i] += sign * p[i]; }
+			}
+			const Real norm = sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+			if (norm != 0.) { rotation = RigidBodyMath::EP2RotationMatrix(q[0] / norm, q[1] / norm, q[2] / norm, q[3] / norm); }
+			return true;
+		}
+		const CObject& object = *systemData.GetCObjects()[objectNumber];
 		if (object.GetNumberOfNodes() == 1) { nodeNumber = object.GetNodeNumber(0); }
 	}
 	if (nodeNumber == EXUstd::InvalidIndex) { return false; }
 	frame.numberOfBlocks = 0;
-	if (!systemData.GetCNodes()[nodeNumber]->GetLocalNewtonFrame(ConfigurationType::Current, frame)) { return false; }
+	if (!systemData.GetCNodes()[nodeNumber]->GetLocalNewtonFrame(ConfigurationType::Current, frame))
+	{
+		if (localFrame.nodeRotation[nodeNumber] < 0) { return false; }
+		rotation = localFrame.rotations[localFrame.nodeRotation[nodeNumber]];
+		return true;
+	}
 	if (frame.numberOfBlocks == 0 || frame.blockStart[0] != 0 || !frame.blockIsOrthogonal[0]) { return false; }
 	const ConstSizeMatrix<16>& m = frame.blockMatrix[0];
 	const Index n = m.NumberOfRows();
@@ -1747,12 +1777,47 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 			}
 		}
 	}
-	//the nodes: their coordinates
-	for (const CNode* node : systemData.GetCNodes())
+	//the rotations that objects give to their nodes, such as ObjectSolidFEM to its point nodes: a node without a frame of
+	//its own takes that of the first object that gives one; a marker on the node or on the object takes it as well
+	const Index nNodes = systemData.GetCNodes().NumberOfItems();
+	const Index nObjects = systemData.GetCObjects().NumberOfItems();
+	localFrame.rotations.clear();
+	localFrame.nodeRotation.assign(nNodes, -1);
+	localFrame.objectRotation.assign(nObjects, -1);
+	localFrame.coordinateRotation.assign(data.nODE2, -1);
+	for (Index i = 0; i < nObjects; i++)
 	{
+		const CObject* object = systemData.GetCObjects()[i];
+		Matrix3D bodyRotation;
+		const Index n = object->GetLocalNewtonFrameNodes(ConfigurationType::Current, bodyRotation, localFrame.nodeRotations);
+		if (n == 0) { continue; }
+		localFrame.objectRotation[i] = (Index)localFrame.rotations.size();
+		localFrame.rotations.push_back(bodyRotation);
+		for (Index k = 0; k < n; k++)
+		{
+			Index& nodeRotation = localFrame.nodeRotation[object->GetNodeNumber(k)];
+			if (nodeRotation >= 0) { continue; }
+			if (localFrame.nodeRotations.empty()) { nodeRotation = localFrame.objectRotation[i]; }
+			else
+			{
+				nodeRotation = (Index)localFrame.rotations.size();
+				localFrame.rotations.push_back(localFrame.nodeRotations[k]);
+			}
+		}
+	}
+	//the nodes: their coordinates
+	for (Index i = 0; i < nNodes; i++)
+	{
+		const CNode* node = systemData.GetCNodes()[i];
 		if (!((Index)node->GetNodeGroup() & (Index)CNodeGroup::ODE2variables) || node->GetNumberOfODE2Coordinates() == 0) { continue; }
 		frame.numberOfBlocks = 0;
-		if (!node->GetLocalNewtonFrame(ConfigurationType::Current, frame)) { continue; }
+		if (!node->GetLocalNewtonFrame(ConfigurationType::Current, frame))
+		{
+			if (localFrame.nodeRotation[i] < 0 || node->GetNumberOfODE2Coordinates() != 3) { continue; }
+			frame.numberOfBlocks = 0;
+			frame.AddBlock(0, 3, localFrame.rotations[localFrame.nodeRotation[i]], true); //the position of a point node
+			localFrame.coordinateRotation[node->GetGlobalODE2CoordinateIndex()] = localFrame.nodeRotation[i];
+		}
 		Index globalIndex = node->GetGlobalODE2CoordinateIndex();
 		for (Index k = 0; k < frame.numberOfBlocks; k++)
 		{
@@ -1775,7 +1840,7 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 		Index nRotations = 0;
 		for (Index k = 0; k < markerNumbers.NumberOfItems() && k < 2; k++)
 		{
-			if (MarkerLocalNewtonRotation(systemData, *systemData.GetCMarkers()[markerNumbers[k]], frame, rotation[nRotations])) { nRotations++; }
+			if (MarkerLocalNewtonRotation(systemData, localFrame, *systemData.GetCMarkers()[markerNumbers[k]], frame, rotation[nRotations])) { nRotations++; }
 		}
 		if (nRotations == 0) { continue; }
 		if (nRotations == 2)

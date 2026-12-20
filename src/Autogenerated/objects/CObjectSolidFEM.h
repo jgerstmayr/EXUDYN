@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-13  21:31:23 (last modified)
+* @date         2026-12-20  12:25:46 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -393,6 +393,9 @@ public: // AUTO:
 
     //! AUTO:  get extended output variables for multi-nodal objects with mesh nodes
     virtual void GetOutputVariableSuperElement(OutputVariableType variableType, Index meshNodeNumber, ConfigurationType configuration, Vector& value) const override;
+
+    //! AUTO:  the frames of the mesh nodes for the modified Newton in the local frame: per node the rotation of the polar decomposition of the deformation gradients integrated over its elements and summed, and the best-fit rotation of the mesh as the body rotation; none with linearKinematics
+    virtual Index GetLocalNewtonFrameNodes(ConfigurationType configuration, Matrix3D& bodyRotation, std::vector<Matrix3D>& nodeRotations) const override;
 
     virtual OutputVariableType GetOutputVariableTypes() const override
     {
