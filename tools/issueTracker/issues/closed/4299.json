@@ -2,10 +2,14 @@
   "number": 4299,
   "title": "Modified Newton in the local frame: a table of the items it acts on in solver.md, the design note into docs/dev/internals/solvers.md",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "LOW",
   "description": "Maintainer 2026-12-20: the user documentation in solver.md gets a table of the nodes, objects and connectors with what the local-frame modified Newton does for them; what is built moves from docs/dev/design/localFrameNewton.md into docs/dev/internals/solvers.md, and the design note is reduced to what remains open. Plan step revision1.15 step RG29.10.",
   "dateRaised": "2026-12-20",
-  "deadline": "2027-06-18"
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 13:04",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "solver.md lists the items the local-frame modified Newton acts on in a table; docs/dev/internals/solvers.md describes how it works inside (section 10); the design note keeps only what is open",
+  "resolvedInVersion": "1.14.525"
 }

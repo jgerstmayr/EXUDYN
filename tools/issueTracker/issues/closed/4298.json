@@ -2,10 +2,14 @@
   "number": 4298,
   "title": "Modified Newton in the local frame: special spring-dampers, beams and plates",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Maintainer 2026-12-20, stage 5 of docs/dev/design/localFrameNewton.md reduced: contact stays out (difficult for Newton); the spring-dampers with a direction fixed in space or a rotational stiffness (CartesianSpringDamper, RigidBodySpringDamper to the ground, CoordinateSpringDamper) and the geometrically exact beams and the ANCF beams and plates evaluated and, where they lose the gain, given what they need. Plan step revision1.15 step RG29.9.",
   "dateRaised": "2026-12-20",
-  "deadline": "2027-06-18"
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 13:04",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "the local-frame modified Newton measured on spring-dampers fixed in space, beams, plates and the static solver: no change needed, rotating beams and plates 1-4 Jacobians instead of 150-500; a part of the Jacobian fixed in space fits while it is small against the mass; solver.md says which items gain; three cases in modifiedNewtonLocalFrameTest.py",
+  "resolvedInVersion": "1.14.524"
 }

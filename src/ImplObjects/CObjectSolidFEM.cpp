@@ -874,7 +874,7 @@ static bool PolarRotation(Matrix3D A, Matrix3D& R)
 	Real det = A.GetDeterminant();
 	for (Index it = 0; it < 30 && det > 0.; it++)
 	{
-		const Real g = std::cbrt(1. / det);
+		const Real g = EM::Cbrt(1. / det);
 		const Matrix3D inverseT = A.GetInverse().GetTransposed();
 		Real change = 0.;
 		for (Index i = 0; i < 3; i++)

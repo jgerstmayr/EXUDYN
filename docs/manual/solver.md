@@ -419,12 +419,8 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    With `modifiedNewtonLocalFrame`, modified Newton is used whatever `useModifiedNewton` says, and the kept Jacobian
    $\Jm_0$ is turned with the structure: each node gives a transformation $\Tm$ of its coordinates, the rotation of its
    position and of its slopes, the left multiplication $\Lm(\pv)$ of its Euler parameters or $\Gm_{local}^{-1}$ of its
-   Tait-Bryan angles. The point nodes of an `ObjectSolidFEM` take the rotation of the polar decomposition of the
-   deformation gradients of the elements at the node, integrated and summed, a node of several meshes that of the
-   first (none with `linearKinematics`, whose Jacobian does not turn). A joint whose equations form a vector in the
-   global frame gives it the rotation of its markers on moving bodies (their average for two): that of the node, for
-   a marker on mesh nodes of an `ObjectSolidFEM` the mean of their rotations, else the best-fit rotation of the mesh.
-   With $\Tm$ at the start of the step and $\Tm_0$ at the last Jacobian update, the increment is
+   Tait-Bryan angles, and a joint whose equations form a vector in the global frame the rotation of its markers on
+   moving bodies (their average for two); the table below lists the items. With $\Tm$ at the start of the step and $\Tm_0$ at the last Jacobian update, the increment is
    $$
    \Delta \qv = \Delta\Rm\, \Jm_0^{-1} \Delta\Rm\tp \rv , \quad \Delta\Rm = \Tm \Tm_0^{-1} ,
    $$
@@ -446,21 +442,28 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    The time is saved where the Jacobian is expensive: in the small chain the residuals dominate. A reduced flexible
    body (`ObjectFFRFreducedOrder`) turning with its reference node needs a single Jacobian, as its flexible
    coordinates are in the body frame. Where the kept Jacobian fits anyway, the transformation costs a little per
-   iteration (about 20 percent for 1000 bodies at one iteration per step). A block of a node with a coordinate held
-   by a constraint on single coordinates (`CoordinateConstraint` on `MarkerNodeCoordinate`, or another coordinate
-   marker of the node) is not transformed, as such a constraint does not turn with the node; the other blocks of the
-   node keep their frame.
+   iteration (about 20 percent for 1000 bodies at one iteration per step).
 
-   **The items it acts on.** All nodes of rigid bodies, beams and plates give a frame: `NodeRigidBodyEP`,
-   `NodeRigidBodyRxyz`, `NodeRigidBodyRotVecLG`, `NodeRigidBody2D` (rigid bodies and the geometrically exact beams
-   `ObjectBeamGeometricallyExact`, `ObjectBeamGeometricallyExact2D`), `NodePoint2DSlope1`, `NodePointSlope1`,
-   `NodePointSlope23` (`ObjectANCFCable2D`, `ObjectANCFCable`, `ObjectANCFBeam`) and `NodePointSlope12`
-   (`ObjectANCFThinPlate`). Connectors that write their stiffness and damping along the current geometry or in the
-   frame of a moving marker turn with the bodies: `SpringDamper`, and `RigidBodySpringDamper` and
-   `TorsionalSpringDamper` between bodies. The part of the Jacobian that is fixed in space does not turn: a
-   `CartesianSpringDamper` with a stiffness or damping per global axis, a `RigidBodySpringDamper` to the ground, a
-   `CoordinateSpringDamper` on a global coordinate, and contact with the ground. The kept Jacobian still fits while
-   this part is small against the mass term, of the order $m/h^2$; where it is comparable, the local frame needs about
+   **The items it acts on**:
+
+   | item | what turns with the local frame |
+   |---|---|
+   | `NodeRigidBodyEP`, `NodeRigidBody2D` (rigid bodies, `ObjectBeamGeometricallyExact2D`) | position and rotation coordinates |
+   | `NodeRigidBodyRxyz` | position and angles; none near the singular angle, abs(cos theta_1) < 0.05 |
+   | `NodeRigidBodyRotVecLG` (rigid bodies, `ObjectBeamGeometricallyExact`) | position; the rotation increments are in the body frame already |
+   | `NodePoint2DSlope1`, `NodePointSlope1`, `NodePointSlope23`, `NodePointSlope12` (`ObjectANCFCable2D`, `ObjectANCFCable`, `ObjectANCFBeam`, `ObjectANCFThinPlate`) | position and slopes; `NodePointSlope1` none for a slope turned by more than about 154 degrees |
+   | `NodePoint` of `ObjectSolidFEM` | the rotation of the elements at the node (the polar factor of their deformation gradients); a node of several meshes that of the first; none with `linearKinematics`, whose Jacobian does not turn |
+   | `ObjectFFRFreducedOrder` | its reference node; the modal coordinates are in the body frame and need nothing |
+   | other nodes: point nodes of mass points and of `ObjectSolidTetrahedron`, `NodeGenericODE2`, ODE1 and data nodes | none |
+   | a node with a coordinate held by `CoordinateConstraint` (or another constraint on a `MarkerNodeCoordinate`) | none for the block of that coordinate |
+   | `ObjectJointRevoluteZ`, `ObjectJointSpherical` and `ObjectJointGeneric` with all translations constrained, `ObjectJointRevolute2D` | the position equations and their multipliers, by the rotation of the markers on moving bodies; on an `ObjectSolidFEM` a node marker that of its node, a superelement marker the mean of its nodes |
+   | other joints and constraints (`ObjectJointPrismaticX`, distance and coordinate constraints) | nothing needed: scalar equations, or written in the frame of a marker |
+   | `SpringDamper`; `RigidBodySpringDamper`, `TorsionalSpringDamper` between bodies | turn by their own geometry |
+   | `CartesianSpringDamper` with a stiffness per global axis, `RigidBodySpringDamper` to the ground, `CoordinateSpringDamper` on a global coordinate, contact | their part of the Jacobian is fixed in space and does not turn |
+
+   A constraint on single coordinates does not turn with the node, so the block of such a coordinate keeps the
+   fixed frame. A part of the Jacobian fixed in space still fits the kept Jacobian while it is small against the mass
+   term, of the order $m/h^2$; where it is comparable, the local frame needs about
    as many Jacobians as modified Newton (a rotor of 10 kg on bearings of 1e7 and 2e7 N/m at 5 ms steps: 199 against
    164). Without a mass term, the static solver (`staticSolver.newton.modifiedNewtonLocalFrame`) gains where a
    structure turns more than it deforms, such as a beam on a soft hinge; a slender beam bent over the load steps needs

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 516 | 1.14.522 |
+| 1.14 | Parker | 519 | 1.14.525 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.525** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: a table of the items it acts on in solver.md, the design note into docs/dev/internals/solvers.md (#4299)
+  - description: Maintainer 2026-12-20: the user documentation in solver.md gets a table of the nodes, objects and connectors with what the local-frame modified Newton does for them; what is built moves from docs/dev/design/localFrameNewton.md into docs/dev/internals/solvers.md, and the design note is reduced to what remains open. Plan step revision1.15 step RG29.10.
+  - **notes:** solver.md lists the items the local-frame modified Newton acts on in a table; docs/dev/internals/solvers.md describes how it works inside (section 10); the design note keeps only what is open
+  - date resolved: **2026-12-20 13:04**, date raised: 2026-12-20
+- **1.14.524** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: special spring-dampers, beams and plates (#4298)
+  - description: Maintainer 2026-12-20, stage 5 of docs/dev/design/localFrameNewton.md reduced: contact stays out (difficult for Newton); the spring-dampers with a direction fixed in space or a rotational stiffness (CartesianSpringDamper, RigidBodySpringDamper to the ground, CoordinateSpringDamper) and the geometrically exact beams and the ANCF beams and plates evaluated and, where they lose the gain, given what they need. Plan step revision1.15 step RG29.9.
+  - **notes:** the local-frame modified Newton measured on spring-dampers fixed in space, beams, plates and the static solver: no change needed, rotating beams and plates 1-4 Jacobians instead of 150-500; a part of the Jacobian fixed in space fits while it is small against the mass; solver.md says which items gain; three cases in modifiedNewtonLocalFrameTest.py
+  - date resolved: **2026-12-20 13:04**, date raised: 2026-12-20
+- **1.14.523** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: frames of the point nodes of ObjectSolidFEM (#4297)
+  - description: Maintainer 2026-12-20, stage 4 of docs/dev/design/localFrameNewton.md: ObjectSolidFEM assigns a frame to its point nodes, first one best-fit (Kabsch) rotation per body, then per node by the polar factor of the deformation gradients of the elements at the node; tried as suggested on the Hex8 rotor of the evaluation, kept if it gains. Plan step revision1.15 step RG29.8.
+  - **notes:** ObjectSolidFEM gives its point nodes a frame for the local-frame modified Newton: the polar factor of the deformation gradients of the elements at the node (the best-fit rotation of the mesh where it fails), none with linearKinematics; a marker on mesh nodes takes the mean of their rotations; a spinning Hex8 bar needs 1 Jacobian instead of 816 in 1000 steps, also when held by a joint, and the implicit Runge-Kutta solvers gain alike
+  - date resolved: **2026-12-20 13:04**, date raised: 2026-12-20
 - **1.14.522** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` macOS reserves F3 and other function keys of the renderer: noted in the GUI docs, the switch by the icon bar or the settings dialog (#4296)
   - description: Maintainer 2026-12-20: on macOS F3 (and CTRL+F3, and possibly other function keys used by the renderer) are taken by the system (Mission Control, Dock focus) and do not reach the renderer; the GUI docs say which keys, and that the function is then reached by the icon bar or the visualization settings dialog. Plan step revision1.15 step RG28.18.
   - **notes:** GUI.md lists the function keys macOS takes (F3 Mission Control, CTRL+F2 and CTRL+F3 keyboard navigation, the arrow keys with CTRL, ...) and how to reach their functions there: the icon bar (CTRL+F2 with CTRL, CTRL+F3 with SHIFT on the mouse coordinates icon), the settings dialog, fn, or the shortcut switched off

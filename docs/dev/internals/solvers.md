@@ -2,7 +2,7 @@
 
 How the solvers of the C++ core are built: the files, the classes, the step loop, Newton, the step size control, the
 output and the solution in memory, the Python layer, the implicit Runge-Kutta solvers, the Python solvers on the
-symbolic system and the kinematic solver. What the solvers compute and how they are used is in
+symbolic system, the kinematic solver and the modified Newton in the local frame. What the solvers compute and how they are used is in
 the user manual, {ref}`sec-solvers`.
 
 ## 1. Files
@@ -305,3 +305,78 @@ Jacobian.
   `GetVelocity_q` - ground, rigid body nodes without `AngularAcceleration`, `MarkerKinematicTreeRigid` - where
   `GetVelocity_q` is a forward difference (about 1e-9 relative). The declared types depend on the body or node,
   `CMarker::GetOutputVariableTypes(cSystemData)`, for `mbs.Inspect` and the check of `SensorMarker`.
+
+## 10. Modified Newton in the local frame
+
+`newton.modifiedNewtonLocalFrame` keeps the Jacobian of modified Newton in a frame that turns with the nodes, so that a
+structure with large rotations needs few Jacobian updates; what it does for the user and the measured gains are in
+{ref}`sec-solvers` (the Newton iteration, item 6, and the implicit Runge-Kutta solvers).
+
+**The method.** Each node k gives an invertible transformation `T_k` of its coordinates (block diagonal `T`, the
+identity where a node has none). The local Jacobian `A = T^T J T` stays nearly constant while the structure rotates,
+and `A0^-1 = T0^-1 J0^-1 T0^-T`, so the factorization of the assembled `J0` is kept and the increment is
+
+```
+dq = dR J0^-1 dR^T r,      dR = T T0^-1  per block (= T T0^T for an orthogonal T)
+```
+
+with `T` at the start of the step and `T0` at the last Jacobian update: two small block products per node and
+iteration; assembly, factorization and the integration formulas are unchanged. It is exact for a rigid rotation of
+equivariant formulations (`J(Qq) = T(Q) J(q) T(Q)^T`: absolute coordinates, rigid bodies with Euler parameters), and
+the velocity and acceleration increments take the same `T`, as `gamma'` and `beta'` are scalars.
+
+**In the solver** (`CSolverBase.cpp`, data `CSolverBase::localFrame`):
+- `LocalFrameStartOfStep`: once per step, the blocks of all nodes (`CNode::GetLocalNewtonFrame`), of the nodes that
+  objects give a rotation (`CObject::GetLocalNewtonFrameNodes`, the first object wins) and of the connector rows
+  (`CObjectConnector::GetLocalNewtonFrameEquations`, with the rotation of the markers by
+  `MarkerLocalNewtonRotation`); `dR` per block. Blocks that differ from those of the last Jacobian (a node near a
+  singularity returns fewer) request a Jacobian.
+- `LocalFrameJacobianUpdated`: `T0^-1` per block after a factorization (the transpose for orthogonal blocks).
+- `LocalFrameTransform`: `LocalFrameBlock::Apply` on a copy of the residual (`dR^T`; the error measures use the true
+  residual) and on the increment (`dR`) around `data.systemJacobian->Solve` in `Newton()`. A converged solution is
+  always right: only the iteration matrix changes.
+- The switch acts in `Newton()` of every solver that uses it (generalized-alpha, TrapezoidalIndex2, the static
+  solver through `staticSolver.newton`) and switches modified Newton on by itself.
+- `coordinateWithoutFrame`: per ODE2 coordinate, set once per run - a coordinate under a constraint on single
+  coordinates (`CoordinateConstraint` on `MarkerNodeCoordinate`, other coordinate markers of the node) does not turn
+  with the node, so its block gets no frame (the other blocks of the node keep theirs).
+
+**The nodes** (`LocalNewtonFrame`: up to three blocks per node, each a coordinate range, a matrix of at most 4x4 and
+an orthogonal flag; the block of the position first, from which a marker takes its rotation):
+
+| node | blocks |
+|---|---|
+| NodeRigidBodyEP | positions `R(p)`; Euler parameters `L(p)` (4x4, orthogonal) |
+| NodeRigidBody2D | positions `R(phi)` |
+| NodeRigidBodyRotVecLG | positions `R`; the rotation increments are local already |
+| NodeRigidBodyRxyz | positions `R`; angles `GLocal(theta)^-1` (not orthogonal); none for abs(cos theta_1) < 0.05 |
+| NodePoint2DSlope1 | position and slope `R(psi)` |
+| NodePointSlope1 | position and slope by the minimal rotation from the reference slope; none beyond about 154 degrees |
+| NodePointSlope12, NodePointSlope23 | position and slopes by the frame of the two slopes |
+| NodePoint, NodePoint2D of ObjectSolidFEM | the polar factor of the summed, integrated deformation gradients of the elements at the node; where it has no positive determinant the best-fit (Kabsch, mass-weighted) rotation of the mesh; none with `linearKinematics` |
+| other nodes | none |
+
+**The connectors.** Equations that form a vector in the global frame (rows 0-2 of ObjectJointRevoluteZ, of
+ObjectJointSpherical and ObjectJointGeneric with all translations constrained, rows 0-1 of ObjectJointRevolute2D) and
+their multipliers take the rotation of the markers on moving bodies, for two the normalized sum of their Euler
+parameters; a marker on the ground gives none, and counting it as the identity would lose most of the gain. A marker
+takes the rotation of its node, or the single node of its body; on an ObjectSolidFEM a node marker that of its node, a
+superelement marker the mean of its nodes, another marker the rotation of the mesh. Scalar equations (rotations as
+scalar products, distances, CoordinateConstraint, the Euler parameter constraint) and equations in the frame of a
+marker (ObjectJointPrismaticX) need nothing; spring-dampers have no equations and turn by their own geometry.
+
+**The implicit Runge-Kutta solvers** (`CSolverImplicitRungeKutta.cpp`, `LocalFrameTransformStages`): the blocks of
+`LocalFrameStartOfStep` at the predicted end of the step and at the state of each Jacobian; the residual of each
+implicit stage turned by `dR^T` and the increment by `dR`, block by block for the ODE2 unknowns, the algebraic
+unknowns and the GGL multipliers. With the switch, the stage Jacobian is kept over the steps whose step size is within
+a factor 2 of that of the factorization (the stage matrix depends on h only through the stiffness and damping terms),
+unless `jacobianUpdateRequested` is set or the blocks changed, and it is computed again when the contraction exceeds
+`modifiedNewtonContractivity` or after `maxModifiedNewtonIterations`. Without the switch the Jacobian of the step is
+computed again within the step only when the residual grows (#4271).
+
+**Decisions of the design** (2026-12-17): the factorization of the assembled `J0` is kept, not that of `A0` (the same
+iterations, no sparse triple product, any linear solver); `T` once per step, not per iterate (no difference measured);
+a general invertible block, not only rotations (Euler parameters `L(p)`, Tait-Bryan `GLocal^-1`); the Lie group nodes
+with their positions only; no transformation of CoordinateConstraint, whose pairs form a vector only together; no
+special treatment of parts of the Jacobian fixed in space (springs per global axis, springs to the ground, global
+dampers), which fit while they are small against the mass term `beta' M`; contact is not treated.

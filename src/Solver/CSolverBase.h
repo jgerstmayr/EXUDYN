@@ -109,7 +109,7 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 			for (Index i = 0; i < n; i++) { x[i] = temp[i]; }
 		}
 	};
-	//! the local frames of the nodes: the kept Jacobian J0 is used as dq = dR J0^-1 dR^T r (design note localFrameNewton.md)
+	//! the local frames of the nodes: the kept Jacobian J0 is used as dq = dR J0^-1 dR^T r (docs/dev/internals/solvers.md, section 10)
 	struct LocalFrameData
 	{
 		std::vector<LocalFrameBlock> blocks; //!< the blocks of all nodes with a frame

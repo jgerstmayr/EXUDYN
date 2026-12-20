@@ -12,7 +12,7 @@ You can view and download this file on Github: [modifiedNewtonLocalFrameTest.py]
 #
 # Details:  Modified Newton in the local frame (newton.modifiedNewtonLocalFrame): the kept Jacobian is turned with
 #           the rotations of the nodes and of the joints' equations, so that a structure with large rotations needs
-#           far fewer Jacobian updates than with modified Newton. Six models, generalized-alpha:
+#           far fewer Jacobian updates than with modified Newton. Seven models, generalized-alpha:
 #           (a) a chain of rigid bodies (Euler parameters) connected by springs, spinning about the ground point;
 #           (b) a robot of 7 rigid links with revolute joints, spinning about the vertical axis under gravity;
 #           (c) an ANCF cable (NodePointSlope1), hinged by a spherical joint, spinning under gravity;
@@ -20,7 +20,9 @@ You can view and download this file on Github: [modifiedNewtonLocalFrameTest.py]
 #           (e) a rotor blade of geometrically exact beam elements (Lie group nodes) clamped to a free hub, flapping;
 #           (f) a rigid rotor on two bearings with a stiffness per global axis (CartesianSpringDamper), whose part of
 #               the Jacobian is fixed in space, but small against the mass;
-#           and the static solver (staticSolver.newton.modifiedNewtonLocalFrame): (g) a beam on a hinge with a
+#           (g) a free bar of Hex8 elements (ObjectSolidFEM, 243 unknowns), spinning: the mesh gives each point node
+#               the rotation of the deformation gradients of its elements as its frame;
+#           and the static solver (staticSolver.newton.modifiedNewtonLocalFrame): (h) a beam on a hinge with a
 #           rotational spring, turned by about 60 degrees by a tip force over 50 load steps.
 #           newton.maxModifiedNewtonIterations = 6 lowers the number of iterations against the default of 8 at the
 #           cost of a few more Jacobians. Run directly, the full models (1000 steps, 40 links, 64 elements) print
@@ -38,6 +40,8 @@ You can view and download this file on Github: [modifiedNewtonLocalFrameTest.py]
 import exudyn as exu
 from exudyn.utilities import *
 from exudyn.beams import GenerateBeamElementsAlongLine
+from exudyn.FEM import FEMmodel
+from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 import time
 
@@ -197,6 +201,21 @@ def HingedBeamStatic(method, nElements=16, loadSteps=50):
     statistics = dict(iterations=solver.it.newtonStepsCount, jacobians=solver.it.newtonJacobiCount, time=cpuTime)
     return statistics, mbs.GetNodeOutput(nodes[-1], exu.OutputVariableType.Position)
 
+def Rotor(divisions=(8, 2, 2), omega=50., length=1., width=0.1):
+    """a free bar of Hex8 elements (ObjectSolidFEM, Neo-Hooke), spinning about z around its center"""
+    SC = exu.SystemContainer(); mbs = SC.AddSystem()
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[length, width, width], divisions=list(divisions), elementType='Hex8',
+                        transformation=exu.HT(translation=[-0.5*length, -0.5*width, -0.5*width]))
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, MaterialSolidNeoHooke(density=1000., youngsModulus=2e7, poissonsRatio=0.3))
+    w = np.array([0, 0, omega])
+    for (node, position) in zip(nodes, fem.GetNodePositionsAsArray()):
+        mbs.SetNodeParameter(node, 'initialVelocities', list(np.cross(w, position)))
+    sTip = mbs.AddSensor(SensorNode(nodeNumber=nodes[fem.GetNodeAtPoint([0.5*length, 0.5*width, 0.5*width])],
+                                    storeInternal=True, outputVariableType=exu.OutputVariableType.Position))
+    View(SC, 1.2*length)
+    return SC, mbs, sTip
+
 def Solve(model, method, endTime, stepSize, maxModifiedNewtonIterations=6):
     """method: 'full', 'modified' or 'local'; returns the statistics, the tip position and the model"""
     SC, mbs, sTip = model()
@@ -230,7 +249,8 @@ cases = [('rigid chain', lambda: RigidChain(), lambda: RigidChain(nLinks=10), 3)
          ('cable spinning', lambda: Cable(), lambda: Cable(nElements=8), 3),
          ('cable clamped', lambda: Cable(omega=4*np.pi, clamped=True), lambda: Cable(nElements=8, omega=4*np.pi, clamped=True), 60),
          ('rotor blade', lambda: RotorBlade(), lambda: RotorBlade(nElements=8), 3),
-         ('rotor on bearings', lambda: RotorOnBearings(), lambda: RotorOnBearings(), 3)]
+         ('rotor on bearings', lambda: RotorOnBearings(), lambda: RotorOnBearings(), 3),
+         ('solid rotor', lambda: Rotor(), lambda: Rotor(), 2)]
 
 testResult = 0
 errors = 0

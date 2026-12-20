@@ -1258,6 +1258,7 @@ def AVX2ReferenceSolutionUpdate():
         'symbolicItemOutputTest.py':               3.4207948324001975,        #drift 9.6e-14
         'carRollingDiscTest.py':                   -0.2394004880420017,       #drift 9.4e-14
         'genericODE2test.py':                      0.03604546349916921,       #drift 8.0e-14
+        'geometryTest.py':                         0.8279482049888728,        #drift 6.3e-14
         'ANCFcable2DuserFunction.py':              0.6015588367721201,        #drift 5.9e-14
         'masslessBodiesTest.py':                   -2.982326245562857,        #drift 5.8e-14
         'geometricallyExactBeam2DquadraticTest.py': 0.7426300926714134,        #drift 5.6e-14

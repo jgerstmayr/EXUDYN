@@ -13401,3 +13401,339 @@ else asked for new graphics); 26 named colors (24 given to the parts in turn). T
 CADgeometry.md section 5.11, with the steps RG30.13-RG30.16 proposed and the questions G14, G15; a prototype of the
 workflow (import, viewer, the description as JSON, edited by hand, the model built) on five assemblies is in
 tmp/geometryModels (untracked).
+
+<a id="rg29-8"></a>
+### RG29.8 — Modified Newton in the local frame: the frames of the point nodes of ObjectSolidFEM (2026-12-20, #4297, sub-agent)
+
+- The hook: `CObject::GetLocalNewtonFrameNodes(configuration, bodyRotation, nodeRotations)` returns n, so local nodes
+  0..n-1 take a frame (0: none). It is called once per step in `CSolverBase::LocalFrameStartOfStep`, before the node
+  loop, and so also by the implicit Runge-Kutta solvers, which use the same blocks. A node without a frame of its own
+  (`GetLocalNewtonFrame` false, 3 ODE2 coordinates) gets a 3x3 orthogonal block from the first object that gives it
+  one. The rule of RG29.6 is unchanged: a block with a coordinate under CoordinateConstraint gets no frame.
+  `LocalFrameData` holds the rotations of the step, the index of each node and object into them, and per coordinate
+  the start of an assigned block. The changes to CSolverBase are about 70 lines, in `MarkerLocalNewtonRotation` and
+  in the top of `LocalFrameStartOfStep`.
+- ObjectSolidFEM (CObjectSolidFEM.cpp):
+  - The body rotation is the best fit (Kabsch): the polar factor of H = sum m_k (x_k - x_c)(X_k - X_c)^T, weighted by
+    the mass integrals of the nodes.
+  - Per node, the polar factor of the sum, over its elements, of the deformation gradient integrated over each
+    element (sum_g w_g (I + H_g) from the stored reference gradients). The body rotation is used where that sum is
+    not invertible.
+  - The polar factor comes from the scaled Newton iteration X <- (g X + X^-T/g)/2. There is no frame for det <= 0,
+    and none with `linearKinematics`, whose Jacobian is constant in the fixed frame. Checked: the counts are those of
+    modified Newton (4987 / 1994).
+- Markers (design note 3.3): a node marker on a mesh node takes the node's rotation. A body marker on such a mesh
+  with a coordinate subset (MarkerSuperElementPosition/Rigid) takes the mean of its nodes' rotations: the normalized
+  sum of their Euler parameters, sign-aligned. Any other body marker takes the best-fit rotation. Without the marker
+  frames, the rotor held by a joint loses most of the gain (below).
+- Body rotation against per-node frames, generalized-alpha, local frame, Jacobians per step (h = 1e-3 unless given):
+
+| model | body rotation | per node |
+|---|---|---|
+| Hex8 rotor 243 unknowns, 50 rad/s | 0.001 (4085 it.) | 0.001 (3997 it.) |
+| the same, h = 5e-3 | 0.010 | 0.010 |
+| the same, 200 rad/s (25 % strain) | 0.589 | 0.386 |
+| the same, 200 rad/s, h = 5e-3 | 4.33 | 3.34 |
+| Hex8 816 unknowns, 200 rad/s | 0.600 (5.14 s) | 0.327 (4.13-4.20 s) |
+| Tet4 243 unknowns, 50 rad/s, h = 5e-3 | 0.080 | 0.115 |
+| Tet10 1275 unknowns, 200 rad/s | 0.583 | 0.339 |
+| rotor held at its end face by a spherical joint (MarkerSuperElementPosition), marker: none / body / mean of nodes | 0.308 / 0.118 | - / 0.044 / 0.001 |
+| held by a spherical joint on its center node (MarkerNodePosition), marker: none / node frame | 0.306 / 0.096 | - / 0.001 |
+| held by RevoluteJointZ on MarkerSuperElementRigid of the face, marker: none / body / mean | 0.308 / 0.128 | - / 0.075 / 0.062 |
+
+  The per-node frames cost one element loop per step: free rotor at 50 rad/s, 1 Jacobian either way, 0.35 -> 0.38 s
+  (243), 1.57 -> 1.65 s (816), 4.36 -> 4.45 s (1875), about half a Newton iteration per step. They gain 20 % in time
+  at large strain and most near joints, so they are kept. The Tet4 case at h = 5e-3 is the one where they lose
+  (23 against 16 Jacobians in 200 steps).
+- The measurements: generalized-alpha with rho_inf 0.8, EigenSparse, maxModifiedNewtonIterations 8, 1 s, serial, the
+  final code. Bar 1 x 0.1 x 0.1, Neo-Hooke E = 2e7, nu = 0.3, rho = 1000, free and spinning about its center (8x2x2
+  cells = 243 unknowns, as in the evaluation of RG13.15). Iterations per step / Jacobians per step / CPU time,
+  full Newton | modified Newton | local frame:
+
+| model | h | full | modified | local frame |
+|---|---|---|---|---|
+| Hex8 243, 50 rad/s | 1e-3 | 2.00 / 2.000 / 1.73 s | 8.83 / 0.500 / 1.05 s | 4.00 / 0.001 / 0.38 s |
+| Hex8 243, 50 rad/s | 5e-3 | 3.00 / 3.005 / 0.52 s | 9.99 / 2.995 / 0.63 s | 5.98 / 0.010 / 0.11 s |
+| Hex8 243, 200 rad/s, 25 % strain | 1e-3 | 3.00 / 3.000 / 2.60 s | 8.66 / 1.011 / 1.45 s | 8.39 / 0.386 / 0.99 s |
+| Hex8 243, 200 rad/s | 5e-3 | 12.5 / 12.5 / 2.25 s | 22.4 / 9.03 / 1.78 s | 18.2 / 3.34 / 0.85 s |
+| Tet4 243, 50 rad/s | 1e-3 | 2.00 / 2.000 / 1.41 s | 8.83 / 0.493 / 1.22 s | 6.12 / 0.001 / 0.73 s |
+| Tet4 243, 50 rad/s | 5e-3 | 3.21 / 3.205 / 0.44 s | 10.8 / 3.87 / 0.68 s | 7.33 / 0.115 / 0.19 s |
+| Tet10 1275, 50 rad/s | 1e-3 | 2.00 / 2.000 / 13.7 s | 9.03 / 0.500 / 6.92 s | 4.05 / 0.001 / 2.13 s |
+| Tet10 1275, 200 rad/s | 1e-3 | 3.01 / 3.006 / 20.8 s | 8.25 / 1.115 / 10.8 s | 8.25 / 0.339 / 6.32 s |
+| Hex8 816, 50 rad/s | 1e-3 | 2.00 / 2.000 / 8.54 s | 9.34 / 0.500 / 5.15 s | 4.03 / 0.001 / 1.69 s |
+| Hex8 816, 50 rad/s | 5e-3 | 3.01 / 3.010 / 2.44 s | 11.3 / 5.52 / 4.79 s | 6.17 / 0.010 / 0.48 s |
+| Hex8 816, 200 rad/s | 1e-3 | 3.00 / 3.004 / 12.2 s | 8.25 / 1.080 / 6.92 s | 8.10 / 0.327 / 4.17 s |
+| Hex8 1875, 50 rad/s | 1e-3 | 2.00 / 2.000 / 28.8 s | 9.06 / 0.500 / 23.7 s (*) | 4.04 / 0.001 / 4.59 s |
+| Hex8 243 held by a spherical joint, face | 1e-3 | 2.01 / 2.009 / 1.79 s | 8.62 / 0.455 / 1.07 s | 5.91 / 0.001 / 0.55 s |
+| the same, center node | 1e-3 | 2.00 / 2.000 / 1.78 s | 8.41 / 0.421 / 0.98 s | 5.67 / 0.001 / 0.50 s |
+| the same, RevoluteJointZ on MarkerSuperElementRigid | 1e-3 | 2.01 / 2.009 / 1.92 s | 8.62 / 0.455 / 1.23 s | 5.98 / 0.062 / 0.74 s |
+| the same, face | 5e-3 | 3.23 / 3.230 / 0.61 s | 10.6 / 3.87 / 0.82 s | 7.68 / 0.670 / 0.25 s |
+| Hex8 243 linearKinematics, 50 rad/s | 1e-3 | 2.99 / 2.994 / 1.46 s | 4.99 / 1.994 / 1.04 s | 4.99 / 1.994 / 1.05 s |
+
+  (*) 18.6 s in the run before, so the machine was loaded during this run.
+
+  The evaluation of RG13.15 measured 8.82 -> 5.96 it./step and 0.499 -> 0.002 Jac./step; here it is 8.83 -> 4.00 and
+  0.500 -> 0.001. The gain in time grows with the size of the mesh: the local frame against modified Newton is 2.8
+  times faster at 243 unknowns, 3.0 at 816 and 3.2 at 1275 (Tet10), and against full Newton 4.6, 5.1 and 6.4 times.
+  The tips agree with full Newton to 1e-6 or better at 50 rad/s. At 200 rad/s the motion is sensitive: full and
+  modified Newton differ by 0.16 m after 32 turns, and the local frame lies within that spread.
+- The implicit Runge-Kutta solvers (the Newton of RG29.7), h = 2e-3, Hex8 243, Jacobians / time,
+  useModifiedNewton against the local frame: Radau5 at 50 rad/s 500 / 4.88 s -> 1 / 1.74 s; LobattoIIIA4 500 / 2.63 s
+  -> 1 / 1.09 s; Radau5 held by a joint at the face 500 / 5.40 s -> 164 / 3.25 s; Radau5 at 200 rad/s 1001 / 10.0 s
+  -> 559 / 7.15 s; Radau5 with automaticStepSize 18247 / 124 s -> 7 / 29.0 s. The undamped mesh takes many small
+  steps there, as noted in RG29.7.
+- Test model modifiedNewtonLocalFrameTest.py: case (e), the free Hex8 bar of 243 unknowns at 50 rad/s; the suite run
+  (0.2 s, local frame) needs 1 Jacobian (limit 2), and the whole test takes 0.36 s. In the full run (1000 steps,
+  maxModifiedNewtonIterations 6) full Newton is 2000 / 2000 / 1.81 s, modified 7811 / 816 / 1.31 s and the local
+  frame 3997 / 1 / 0.40 s; this row was added to the table in solver.md. The reference in runTestSuiteRefSol.py went
+  from 2.681377521099618 to 2.0610925707756054, because the tip of the new case is added to the result; the other
+  cases are unchanged.
+- pytest test_localFrameNewton.py: 18 tests, 4 of them new. The free, joint-held and two-object (shared nodes)
+  Hex8 bars need at most 2 Jacobians and at most a tenth of those of modified Newton, with the solution within 1e-6.
+  With linearKinematics the result is identical to modified Newton.
+- Docs: solver.md, item 6 of the Newton iteration (the frames of the ObjectSolidFEM nodes and markers, the table
+  row); the design note, section 3.5, has a short "implemented" note.
+- Gates (venvP311): build OK; regeneration clean except the intended CObjectSolidFEM.h and the test model page;
+  runTestSuite --parallel: 619 of 621 pass. geometryTest.py and geometryMultibodyTest.py fail with
+  `Selection.Expect: expected 1 faces, found 0` in exudyn.geometry, which this change does not touch (to be checked
+  in another environment). pytest test_localFrameNewton.py: 18 passed.
+- Merged in the main session with RG29.9, which added the cases (e), (f) and the static (h) to
+  modifiedNewtonLocalFrameTest.py: the Hex8 bar is case (g); the reference of the test is 3.2836199912595916 (the sum
+  of both additions).
+
+<a id="rg29-10"></a>
+### RG29.10 — Modified Newton in the local frame: the items it acts on, the design note into the internals (2026-12-20, #4299)
+
+- solver.md, the Newton iteration, item 6: a table of the nodes, objects, joints and connectors with what turns with
+  the local frame (a frame, the rows of the equations, nothing needed, none by rule, fixed in space); the text of the
+  nodes before the formula shortened to point at it.
+- docs/dev/internals/solvers.md, new section 10: the method, the functions of the solver, the node blocks, the
+  connectors and markers, the implicit Runge-Kutta solvers and the decisions of the design.
+- docs/dev/design/localFrameNewton.md reduced to what remains open: the default (the rule of the switch, the cost of
+  the change, recommended after the release) and what is not covered (single-element solids, contact, Radau5 with
+  joints on ObjectSolidFEM, index 2, ODE1 and data coordinates); its measurements moved into this log
+  ([rg29-design-note](#rg29-design-note)); the comment of `CSolverBase::LocalFrameData` points at the internals.
+
+<a id="rg29-closing"></a>
+### RG29 — closed (2026-12-20)
+
+- After the merge of RG29.8 and RG29.9 (both added cases to modifiedNewtonLocalFrameTest.py; reference
+  3.2836199912595916): the gates on v2-dev in venvExuP313 - build, regeneration, suite --parallel 622 and 134, pytest
+  (test_checkMathFunctions found `std::cbrt` in the polar decomposition of CObjectSolidFEM.cpp, now `EM::Cbrt`),
+  checkAll.
+- The fast module: suite --fast-module --parallel 617 of 618 and 134; geometryTest.py differs by 6.3e-14 (tolerance
+  5e-14), its AVX2 reference recorded (recordAVX2References.py --write). Performance tests 37.8 s fast, 44.8 s regular
+  (reference 39.5 s and 48-51 s).
+- The cleanup review of the group was done on 2026-12-19 ([rg29-cleanup](#rg29-cleanup)); RG29.8-RG29.10 added no
+  duplicate code (one hook of CObject, the marker rule in one function of CSolverBase).
+- Open, kept in docs/dev/design/localFrameNewton.md: the default (the rule of the switch first), single-element solids,
+  Radau5 with joints on ObjectSolidFEM, index 2, ODE1 and data coordinates.
+
+<a id="rg29-design-note"></a>
+### RG29 — the measurements of the design note localFrameNewton.md (moved here 2026-12-20, #4299)
+
+The design note was reduced to what remains open when RG29 closed; how it works is docs/dev/internals/solvers.md section 10. Its measurements, as they stood:
+
+#### 2. What the evaluation showed
+
+Newton iterations per step, Jacobian updates per step and CPU time, each as C++ modified Newton -> local frame (T at
+the start of the step). The CPU time is that of the C++ solver for the counts of the run: the counts times the costs per
+Jacobian (computation and factorization) and per Newton iteration (residual and back substitution), measured by the
+solver timer of the C++ runs; the Python Newton of the evaluation is slower by its overhead and is not timed here.
+The solution changes only within the Newton tolerance.
+
+| model | h | it./step | Jac./step | CPU time [s] | remark |
+|---|---|---|---|---|---|
+| Hex8 rotor (ObjectSolidFEM, 243 unknowns), 50 rad/s | 1e-3 | 8.82 -> 5.96 | 0.499 -> 0.002 | 0.917 -> 0.399 | one best-fit rotation for the whole mesh |
+| Hex8 rotor, 50 rad/s | 5e-3 | 11.6 -> 7.37 | 5.47 -> 0.530 | 0.749 -> 0.142 | |
+| Hex8 rotor, 200 rad/s, 25 % strain | 1e-3 | 8.97 -> 8.91 | 1.76 -> 1.52 | 1.24 -> 1.12 | deformation dominates: neutral |
+| ANCF cable 2D pendulum over the top | 2e-3 | 7.19 -> 5.42 | 0.674 -> 0.005 | 0.107 -> 0.045 | node frame from the slope |
+| ANCF cable 2D pendulum over the top | 5e-3 | 7.58 -> 7.06 | 1.12 -> 0.068 | 0.085 -> 0.037 | |
+| robot, 7 rigid bodies (Euler parameters) + 7 revolute joints, 2 rev/s | 1e-3 | 7.81 -> 6.90 | 0.125 -> 0.023 | 0.045 -> 0.037 | joint equations rotated (without: 0.131) |
+| the same robot | 4e-3 | 9.20 -> 7.20 | 0.745 -> 0.080 | 0.032 -> 0.017 | |
+| the same robot, 5 rev/s, no gravity | 1e-3 | 8.47 -> 5.00 | 0.250 -> 0.006 | 0.029 -> 0.015 | |
+| the robot with Tait-Bryan nodes | 1e-3 | 6.71 -> 6.82 | 0.341 -> 0.017 | 0.067 -> 0.045 | angles with `GLocal^-1`; untransformed: 0.201 Jac./step |
+| the robot with Tait-Bryan nodes | 4e-3 | 6.80 -> 7.10 | 1.06 -> 0.068 | 0.030 -> 0.013 | untransformed: 0.972 Jac./step |
+| hinged L-shaped GE beam 2D | 2e-3 | 7.64 -> 7.97 | 0.580 -> 0.216 | 0.051 -> 0.039 | Newton matrix dominated by the mass |
+| falling chain, 10 rigid bodies + SpringDamper | 2e-3 | 7.72 -> 7.86 | 0.178 -> 0.167 | 0.062 -> 0.062 | the spring tension changes the Jacobian |
+| falling chain, 10 rigid bodies + SpringDamper | 1e-3 | 7.09 -> 6.63 | 0.042 -> 0.014 | 0.142 -> 0.132 | |
+| the same chain spinning (lasso), no gravity | 1e-3 | 6.70 -> 5.72 | 0.025 -> 0.001 | 0.057 -> 0.048 | |
+| falling chain, 10 rigid bodies + RigidBodySpringDamper | 2e-3 | 7.26 -> 7.31 | 0.108 -> 0.052 | 0.071 -> 0.064 | |
+| falling chain, 10 rigid bodies + RigidBodySpringDamper | 1e-3 | 6.93 -> 6.78 | 0.051 -> 0.003 | 0.125 -> 0.108 | |
+| the same chain spinning, no gravity | 1e-3 | 6.92 -> 5.29 | 0.058 -> 0.001 | 0.055 -> 0.037 | |
+
+The Newton iterations drop by up to 40 % where the Jacobian updates drop most, because the kept Jacobian is the
+better one; where few updates remain anyway, they stay about the same. The CPU time falls by 0 % to 80 % against the
+standard modified Newton, and the gain grows with the size of the system, as the cost of a Jacobian grows faster than
+that of an iteration (cost ratio 12.5 for 243 and 16 for 816 unknowns of the rotor, 6-25 for the small models). Against
+full Newton the local frame is faster by 1.5 to 6.5 times in every case.
+
+The iterations per step stay at 5 to 8, as modified Newton converges linearly. With the more accurate Jacobian, the
+limits of the update rules (`maxModifiedNewtonIterations`, `modifiedNewtonContractivity`) could be tightened, trading
+a few more Jacobian updates for fewer iterations; this is evaluated with stage 5.
+
+The falling chains are chaotic at h = 2e-3. The modified and the full Newton differ there by 0.6 mm at the tip, and
+the local frame by 1.4 mm. At h = 1e-3 the differences are 5e-5 and 3e-5 m.
+
+#### 2.1 The C++ implementation (RG29.1-RG29.3)
+
+The four models of the test model `python/TestModels/solvers/modifiedNewtonLocalFrameTest.py` (RG29.4), with the
+computation times and maxModifiedNewtonIterations = 6, are in solver.md, item 6 of the Newton iteration; the
+variation of maxModifiedNewtonIterations (4, 6, 8) is in `tmp/RG13.15/benchRG294.py`: 6 lowers the iterations
+against 8, the Jacobians stay few; 4 lowers them further, but the robot then needs a Jacobian in many steps with
+modified Newton.
+
+`newton.modifiedNewtonLocalFrame = True` against the C++ modified Newton, Newton iterations / Jacobians of the run
+(scripts `cppChainCheck.py`, `cppRobotCheck.py`, `cppRG293Check.py`, `cpp3DSlopeCheck.py` in `tmp/RG13.15`). The
+counts of the evaluation (T at the start of the step, joints with the average of the moving markers) are reproduced
+exactly where the model is the same:
+
+| model | h | modified | local frame | evaluation |
+|---|---|---|---|---|
+| falling chain, SpringDamper | 2e-3 | 7727 / 178 | 7855 / 167 | 7855 / 167 |
+| falling chain, SpringDamper | 1e-3 | 14190 / 84 | 13260 / 28 | 13260 / 28 |
+| spinning chain, SpringDamper | 1e-3 | 6711 / 25 | 5717 / 1 | 5717 / 1 |
+| falling chain, RigidBodySpringDamper | 2e-3 | 7268 / 108 | 7313 / 52 | 7313 / 52 |
+| falling chain, RigidBodySpringDamper | 1e-3 | 13863 / 103 | 13557 / 5 | 13557 / 5 |
+| spinning chain, RigidBodySpringDamper | 1e-3 | 6931 / 58 | 5286 / 1 | 5286 / 1 |
+| robot, Euler parameters, 2 rev/s | 1e-3 | 7822 / 125 | 6904 / 23 | 6904 / 23 |
+| the same | 4e-3 | 2309 / 187 | 1776 / 22 | 1776 / 22 |
+| the same, 5 rev/s, no gravity | 1e-3 | 4244 / 125 | 2502 / 3 | 2502 / 3 |
+| robot, Lie group nodes, 2 rev/s | 1e-3 | 5380 / 395 | 6466 / 20 | - |
+| the same | 4e-3 | 1275 / 244 | 1702 / 21 | - |
+| the same, 5 rev/s, no gravity | 1e-3 | 2506 / 494 | 2000 / 1 | - |
+| robot, Tait-Bryan nodes, 2 rev/s | 1e-3 | 6717 / 341 | 6698 / 19 | 6815 / 17 (joints: marker 1) |
+| the same | 4e-3 | 1706 / 266 | 1801 / 16 | 1775 / 17 (joints: marker 1) |
+| ANCF pendulum 2D, hinge ObjectJointRevolute2D | 2e-3 | 7195 / 675 | 5425 / 5 | 5423 / 5 |
+| the same | 5e-3 | 3040 / 447 | 2823 / 27 | 2823 / 27 |
+| ANCF pendulum 2D, hinge by two CoordinateConstraints | 2e-3 | 7195 / 675 | 7496 / 105 | - |
+| ANCF cable 3D (NodePointSlope1), spherical joint, gravity | 1e-3 | 7264 / 181 | 4492 / 1 | - |
+| ANCF beam 3D (NodePointSlope23), spherical joint, gravity | 1e-3 | 7142 / 254 | 4903 / 1 | - |
+
+The scaling of the algebraic equations (`linearSolver.scaleConstraints`) does not change the counts. The Lie group
+nodes, with their positions transformed only (Q11), gain the most: their modified Newton needs many Jacobians in the
+fixed frame. The hinge by two CoordinateConstraints keeps a part of the gain (Q5).
+
+#### 4a. The implicit Runge-Kutta solvers: the pre-evaluation (RG29.7.1, constant step size)
+
+`CSolverImplicitRungeKutta` has a Newton of its own over all implicit stages: it computes and factorizes the stage
+Jacobian once per step, at the predicted state of the last stage, and never again within the step; a step whose Newton
+does not converge in `newton.maxIterations` fails (or halves with `automaticStepSize`). An experiment, switched by the
+environment variable `EXUDYN_IRK_KEEP` in an uncommitted build, tried two options on the models of
+`modifiedNewtonLocalFrameTest.py` (chain of 20 links, robot, spinning cable and clamped cable of 32 elements), all five
+methods, h = 1e-3 ... 1e-2, end time 1 s, `maxModifiedNewtonIterations` = 8, `automaticStepSize = False`:
+
+- **keep**: the factorization kept over the steps of the same h; a new one when the residual does not contract by
+  `modifiedNewtonContractivity` or after `maxModifiedNewtonIterations`, also within a step;
+- **keep + turn**: in addition the blocks of `LocalFrameStartOfStep` at the predicted end of the step and at the state
+  of each Jacobian, the residual of each implicit stage turned by dR^T and the increment by dR, block by block for the
+  ODE2 unknowns, the algebraic unknowns and the GGL multipliers.
+
+The tips agree with those of the method as it is to 1e-8 or better. Jacobians and time (s), 1000 or 500 steps:
+
+| model, method, h | as it is | keep | keep + turn |
+|---|---|---|---|
+| chain, Radau5, 2e-3 | 500 / 0.46 | 42 / 0.50 | 13 / 0.29 |
+| chain, LobattoIIIA4, 2e-3 | 500 / 0.25 | 46 / 0.20 | 18 / 0.19 |
+| robot, Radau5, 1e-3 | 1000 / 0.80 | 336 / 0.41 | 15 / 0.28 |
+| robot, LobattoIIIC4GGL, 1e-3 | 1000 / 2.02 | 382 / 1.16 | 175 / 0.95 |
+| cable, Radau5, 2e-3 | 500 / 1.07 | 168 / 1.00 | 2 / 0.41 |
+| cable, RadauIIA3, 1e-3 | 1000 / 1.86 | 180 / 1.00 | 8 / 0.45 |
+| clamped, Radau5, 1e-3 | 1000 / 3.13 | 532 / 2.78 | 286 / 1.84 |
+
+- **Keep + turn** gains a factor of 1.5 to 3 in time on the rotating models, the Jacobians drop to a few; the
+  factorization is cheap at these sizes (up to about 1000 unknowns), so the time gains less than the count.
+- **Keep alone** gains little: the frame of a rotating model turns away from the Jacobian within a few steps.
+- **Worse** in a few cases near the largest step: robot with LobattoIIIC4GGL or Radau5 at h = 1e-2 (560 and 145
+  Jacobians against 100), cable with LobattoIIIA4 at 2e-3 (411 against 500, 1.05 s against 0.80 s).
+- **The largest step is set by the Newton, not by the stability**: the cables fail at h >= 5e-3 in the second step with
+  every method and option, the chain at 1e-2, the clamped cable at 2e-3 - the stage predictor is too far from the
+  solution. A new Jacobian when the residual grows extends the range in some cases (the chain with TrapezoidalGGL and
+  LobattoIIIC4GGL, the cable with Radau5 at 5e-3), which the method as it is lacks.
+- With `automaticStepSize` (the default) the cable with TrapezoidalGGL took 4087 s for 1 s of simulation and 3.4
+  million Jacobians. The Newton converges there in two or three iterations; the error estimate holds the step at about
+  2e-7, as the undamped vibrations of the cable count as error (LobattoIIIA4 likewise about 38000 steps, the
+  L-stable Radau5 1650). This is the step size control, not the Newton (RG29.7.2). A small damping proportional to
+  the stiffness, as a real structure has, removes most of it: the cable of 16 elements of
+  `implicitRungeKuttaLocalFrameTest.py` with 2e-5 s (`axialDamping` 2, `bendingDamping` 4e-5; the bending damping
+  matters) takes 592 steps instead of 2636 with Radau5, 776 instead of 16853 with LobattoIIIA4, and 24512 steps
+  (14 s) with TrapezoidalGGL, which did not end within 280 s undamped; at the constant step of 2e-3 LobattoIIIA4 in the
+  local frame needs 10 Jacobians instead of 275.
+
+#### The implementation (RG29.7.1, RG29.7.3)
+
+- `newton.modifiedNewtonLocalFrame` switches keep + turn on, as in the other solvers; there is no setting of its own.
+  The factorization is kept over the steps of the same h, unless `jacobianUpdateRequested` is set (the start, a
+  rejected step, a switch of the discontinuous iteration, `modifiedNewtonJacUpdatePerStep`) or the blocks changed. A
+  kept Jacobian is computed again when the contraction exceeds `modifiedNewtonContractivity` or after
+  `maxModifiedNewtonIterations`.
+- Without the local frame (the default) the Jacobian of the step is computed again only when the residual grows
+  (#4271). The contraction criterion of generalized-alpha does not fit here: the stage Jacobian takes the end of the
+  step for all stages and leaves out (C_q v)_q, so its iteration contracts slowly with a fresh Jacobian as well; with
+  it the robot with LobattoIIIC4GGL at h = 1e-2 took 467 Jacobians against 100. With the residual growing, the results
+  of all converging cases are those of before to 4e-9; the chain with LobattoIIIC4GGL at 5e-3 now converges.
+- Measured as above, the same machine, serial: keep + turn in no case slower than the default; 1.3 to 3 times faster
+  on the rotating models (cable with Radau5 at 2e-3: 500 / 1.02 s against 2 / 0.27 s; robot with LobattoIIIC4GGL at
+  1e-2: 218 / 0.33 s against 127 / 0.24 s). Lost against the experiment: the cable with Radau5 and the chain with
+  TrapezoidalGGL at 5e-3, where the experiment kept the contraction measured over a fresh Jacobian.
+
+#### Variable step size (RG29.7.2)
+
+With `automaticStepSize` the controller changes h in every step, so the factorization of the same h was never kept.
+Two options, switched by environment variables in an uncommitted build, on the chain of 20 links, the robot and the
+damped cables of 16 and 32 elements of `implicitRungeKuttaLocalFrameTest.py`, all five methods, 1 s:
+
+- **dead band**, as RADAU5 of Hairer and Wanner: a proposed step between 1 and 1.2 times h is not taken, h stays, and
+  the factorization fits. Fewer Jacobians, but 20 to 45 percent more steps; faster on the cable of 16 elements, slower
+  on that of 32 and on the robot.
+- **mismatch**: the factorization of h_J kept for a step h with h/h_J within a factor r; the stage matrix scaled by the
+  rows depends on h only through the stiffness and damping terms, so the iteration matrix is close. The steps are
+  those of before, the tips equal to 1e-6. r = 1.1, 1.25, 1.5, 2: the Jacobians drop up to r = 1.5, little after;
+  both options together gain nothing over the mismatch alone.
+
+Implemented: the mismatch with r = 2, the factor by which the controller changes h at most by default, h_J being the
+step size of the factorization (not of the last step, which would let it drift). Jacobians and time (s), the local
+frame before (same h only) and now; the steps unchanged:
+
+| model, method | before | now |
+|---|---|---|
+| chain, Radau5 | 1009 / 0.79 | 47 / 0.50 |
+| chain, RadauIIA3 | 2981 / 1.30 | 11 / 0.67 |
+| chain, LobattoIIIC4GGL | 2342 / 2.19 | 12 / 0.87 |
+| chain, TrapezoidalGGL | 67384 / 18.2 | 21 / 5.0 |
+| robot, LobattoIIIC4GGL | 530 / 0.70 | 319 / 0.50 |
+| robot, TrapezoidalGGL | 4486 / 0.90 | 82 / 0.55 |
+| cable 16, Radau5 | 600 / 0.75 | 165 / 0.41 |
+| cable 16, LobattoIIIA4 | 788 / 0.66 | 123 / 0.28 |
+| cable 16, TrapezoidalGGL | 25133 / 13.9 | 2374 / 2.9 |
+| cable 32, Radau5 | 717 / 1.74 | 202 / 0.81 |
+| cable 32, TrapezoidalGGL | 25284 / 28.3 | 12535 / 15.9 |
+
+The robot with Radau5 (153 / 120) gains little: the error estimate lets the step grow and shrink by large factors.
+
+#### The Newton iteration at the round-off of stiff forces (RG29.7.5)
+
+RadauIIA3 and LobattoIIIC4GGL on the cable of 32 elements took 4 to 5 Jacobians and 14 iterations per step, with and
+without the local frame, and 8 to 15 times the steps of Radau5 (36 s and 99 s for 1 s, #4277). The cause is not the
+local frame and not the method: the residual stagnates at about 3e-9, the round-off of the axial forces (axial
+stiffness 1e5, element length 1/32), while the relative tolerance 1e-8 asks for 1e-8 times the initial residual, which
+falls with the step size. The round-off acceptance of the Newton iteration requires the changes of the coordinates,
+h^2 times the increments of the accelerations, below 100 times the machine epsilon; the slopes of the cable, of a
+small mass, move by 3e-14 to 7e-14 in a stagnating iteration, above the bound of 2.2e-14. The step fails, the step
+size is halved, and the bound by h^2 is reached only at a step of about 6e-5: after 0.3 s the step size collapses
+from 7e-4 to 6e-5, with 1900 failed steps in 1 s. Radau5 and LobattoIIIA4 take larger steps, whose initial residual
+leaves the round-off below the tolerance.
+
+With `automaticStepSize` a stagnating iteration is now also accepted when the changes of the ODE2 positions and
+velocities are below a tenth of the tolerances of the error estimate (measured: 2e-6 of them for the positions,
+0.02 to 0.09 for the velocities). The steps of the other models of the table above are unchanged. Cable of 32
+elements, 1 s:
+
+| method | before (steps / Jacobians / s) | now (steps / Jacobians / s) |
+|---|---|---|
+| RadauIIA3, local frame | 5031 / 20778 / 33.4 | 1336 / 239 / 0.85 |
+| RadauIIA3, full Newton | 4354 / 57094 / 81.7 | 1336 / 4436 / 6.7 |
+| LobattoIIIC4GGL, local frame | 8938 / - / 99 | 1102 / 149 / 0.99 |
+| Radau5, local frame | 567 / 202 / 0.83 | 562 / 181 / 0.77 |
+
+The tips agree to 1e-6.
