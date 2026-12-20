@@ -106,7 +106,7 @@ class ModelDescription:
         self.pairs = list(pairs) if pairs is not None else geometry.ContactPairs(**self.pairOptions)
         self.couplings = [p['coupling'] for p in self.pairs] #the coupling of each pair as used
         self.faces = {} #face id -> {'name': ..., 'role': ..., and optional 'color', 'show', 'transparent'}
-        self.view = {'explode': 0., 'explodeBy': 'part', 'transparency': 0.2, 'edges': True, 'names': True}
+        self.view = {'explode': 0., 'explodeBy': 'part', 'transparency': 0.3, 'edges': True, 'names': True}
         self.parts = []
         g = geometry
         nSolids = len(g.Solids())

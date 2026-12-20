@@ -26,7 +26,7 @@ from exudyn.geometry.modelDescription import namedColors as _namedColors, partCo
 _partColors = [c + [1.] for c in _partColorsRGB]
 
 #the options of the view of a GeometryScene, with their defaults
-_viewOptions = {'explode': 0., 'explodeBy': 'part', 'transparency': 0.2, 'edges': True, 'names': True,
+_viewOptions = {'explode': 0., 'explodeBy': 'part', 'transparency': 0.3, 'edges': True, 'names': True,
                 'useColors': True, 'deflection': None, 'angle': None, 'edgeColor': [0.1, 0.1, 0.1, 1.],
                 'highlightColor': [0.95, 0.15, 0.15, 1.], 'nameColor': [0., 0., 0., 1.]}
 

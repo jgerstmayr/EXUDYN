@@ -3393,7 +3393,7 @@ Done 2026-12-20 (#4301 resolved): GeometryScene with settings per part and per f
 
 #4310. Maintainer 2026-12-20, trying the viewer: parts of the text much smaller than in the settings dialogs, which follow the display scaling; show of a part does not switch its faces, while transparency does; transparency on for all parts by default. S.
 
-Done 2026-12-20 (#4310 resolved): PyQt5 on Windows divided the system font by the display scaling (4.7 points); qtCompat.Application sets Segoe UI 9 points as Qt6, ScaleFont applies dialogs.fontScaling; show and transparent of a part drop the faces' own values; parts start transparent. [log](exudynRevisionLog1.15.md#rg30-14-1)
+Done 2026-12-20 (#4310 resolved): PyQt5 on Windows divided the system font by the display scaling (4.7 points); qtCompat.Application sets Segoe UI 9 points as Qt6, ScaleFont applies dialogs.fontScaling; show and transparent of a part drop the faces' own values; parts start transparent, with the opacity 0.3 (maintainer 2026-12-21). [log](exudynRevisionLog1.15.md#rg30-14-1)
 
 ### **CLOSED_RG30.15** GeometryViewer: the model description as a dict, printed and saved as JSON beside the script
 
