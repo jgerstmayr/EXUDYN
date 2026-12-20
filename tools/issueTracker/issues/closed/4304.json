@@ -1,0 +1,15 @@
+{
+  "number": 4304,
+  "title": "visualizationSettings view0.window.showRendererDiagnosis switches the renderer diagnosis of CTRL+F2",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "A setting so that the renderer diagnosis in the status line can be switched on from a script or the settings dialog, also on macOS; CTRL+F2 toggles it. Maintainer 2026-12-20.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 16:53",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The renderer diagnosis is the visualization setting window.showRendererDiagnosis of each view, set from a script, the settings dialog or a stored configuration (useful on macOS, where CTRL+F2 may be taken); CTRL+F2 and the icon bar switch it for the view.",
+  "resolvedInVersion": "1.14.529"
+}

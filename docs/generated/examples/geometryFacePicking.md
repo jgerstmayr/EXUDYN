@@ -12,13 +12,13 @@ You can view and download this file on Github: [geometryFacePicking.py](https://
 #
 # Details:  exudyn.geometry: the faces of FEM interfaces, supports and loads, and the couplings of the contact pairs,
 #           chosen by hand in the GeometryViewer. A small machine built in the script - a base plate, a bearing block
-#           with radial clearance, a shaft with a pressed-on hub - is shown face by face: a double click on a face in
-#           the render window selects its row in the table of the dialog, where it is named and given a role
-#           ('RBE2', 'RBE3', 'FlexibleIE', 'fixed', 'load'); the contact pairs are listed in a second table with their
-#           suggested couplings, to be used or changed. 'print script' prints the lines for the script: a query that
-#           names each face and the dict of the roles. Without a window (EXUDYN_SUPPRESS_UI_WINDOW_OPEN), the same
-#           choices are made by FaceRoles in the script and its lines are printed and run on the geometry.
-#           Needs netgen.occ: pip install netgen-mesher.
+#           with radial clearance, a shaft with a pressed-on hub - is shown in the viewer: a double click on a face in
+#           the render window selects its row in the tree of the parts, where it is named and given a role
+#           ('RBE2', 'RBE3', 'FlexibleIE', 'fixed', 'load'); the contact pairs are listed by part pair with their
+#           suggested couplings, to be changed. After the viewer is closed, the lines for the script are printed: a
+#           query that names each face and the dict of the roles. Without a window (EXUDYN_SUPPRESS_UI_WINDOW_OPEN),
+#           the same choices are made by FaceRoles in the script and its lines are printed and run on the geometry.
+#           Needs netgen.occ (pip install netgen-mesher) and a Qt binding for the viewer (pip install PySide6-Essentials).
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -56,9 +56,9 @@ if 'EXUDYN_SUPPRESS_UI_WINDOW_OPEN' in os.environ:
     for (k, p) in enumerate(pairs):
         roles.SetPair(k, p['coupling'])
 else:
-    #the viewer: double click a face in the render window, name it and give it a role in the dialog; use the pairs;
-    #'print script' prints the lines below
-    scene = eg.GeometryViewer(geo, parts='faces', pairs=pairs, showNames=False, explode=0.3)
+    #the viewer: double click a face in the render window, name it and give it a role in the tree of the dialog;
+    #change the couplings in the tab of the pairs; the lines below are printed when it is closed
+    scene = eg.GeometryViewer(geo, pairs=pairs, explode=0.3)
     roles = scene.roles
 
 script = roles.Script()

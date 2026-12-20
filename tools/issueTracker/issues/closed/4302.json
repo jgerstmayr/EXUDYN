@@ -2,10 +2,14 @@
   "number": 4302,
   "title": "GeometryViewer: the model description as a dict, printed and saved as JSON beside the script",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "The settings of the parts, faces and pairs are kept in a model description dict with queries instead of ids, printed and saved as a JSON file beside the script, read again by the viewer and by CreateMultibodyModel(description=...); ffrf and fem parts are refused until they are built. Maintainer 2026-12-20, G14 and G15.",
   "dateRaised": "2026-12-20",
-  "deadline": "2027-06-18"
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 16:53",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.geometry.ModelDescription: the parts with body type, density and color, named faces with roles and the couplings by part pair of an assembly, stored by queries so that a changed CAD file is read again; saved as JSON beside the script, printed as script lines, edited in the GeometryViewer and taken by CreateMultibodyModel(description=...).",
+  "resolvedInVersion": "1.14.528"
 }

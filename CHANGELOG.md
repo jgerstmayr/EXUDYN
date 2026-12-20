@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 519 | 1.14.525 |
+| 1.14 | Parker | 523 | 1.14.529 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.529** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` visualizationSettings view0.window.showRendererDiagnosis switches the renderer diagnosis of CTRL+F2 (#4304)
+  - description: A setting so that the renderer diagnosis in the status line can be switched on from a script or the settings dialog, also on macOS; CTRL+F2 toggles it. Maintainer 2026-12-20.
+  - **notes:** The renderer diagnosis is the visualization setting window.showRendererDiagnosis of each view, set from a script, the settings dialog or a stored configuration (useful on macOS, where CTRL+F2 may be taken); CTRL+F2 and the icon bar switch it for the view.
+  - date resolved: **2026-12-20 16:53**, date raised: 2026-12-20
+- **1.14.528** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GeometryViewer: the model description as a dict, printed and saved as JSON beside the script (#4302)
+  - description: The settings of the parts, faces and pairs are kept in a model description dict with queries instead of ids, printed and saved as a JSON file beside the script, read again by the viewer and by CreateMultibodyModel(description=...); ffrf and fem parts are refused until they are built. Maintainer 2026-12-20, G14 and G15.
+  - **notes:** exudyn.geometry.ModelDescription: the parts with body type, density and color, named faces with roles and the couplings by part pair of an assembly, stored by queries so that a changed CAD file is read again; saved as JSON beside the script, printed as script lines, edited in the GeometryViewer and taken by CreateMultibodyModel(description=...).
+  - date resolved: **2026-12-20 16:53**, date raised: 2026-12-20
+- **1.14.527** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GeometryViewer: the parts as a tree with their faces, several parts assigned at once, couplings by part pair, view options (#4301)
+  - description: The Qt dialog shows the parts as a tree with their faces, with show, transparency, color and body type per part and per face group; several selected parts are assigned in one property panel; the couplings are set per part pair; a view options panel adjusts the transparency, edges, tessellation and explosion. Maintainer 2026-12-20, CADgeometry.md section 5.11.
+  - **notes:** GeometryViewer: the parts as a tree with their faces (show, transparent and color per part and per face, body type and density per part), several rows set at once, the couplings by part pair, explosion by part or by face, a window of view options (transparency, edges, tessellation); a double click selects the part and the face. SC.renderer.GetSelectionPosition() gives the point in global coordinates on the surface of the selected item, exact in the modern renderer.
+  - date resolved: **2026-12-20 16:53**, date raised: 2026-12-20
+- **1.14.526** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GeometryViewer on Qt: a compatibility module for PySide6, PyQt6 and PyQt5, and a help button (#4300)
+  - description: The GeometryViewer dialog moves to Qt through a compatibility module that takes the binding already imported, else QT\_API, else PySide6, PyQt6, PyQt5; the dialog gets a help button showing a Markdown help; the help helper is offered for the other Exudyn dialogs as well. Maintainer 2026-12-20.
+  - **notes:** exudyn.misc.qtCompat gives the Qt binding in use - PySide6, PyQt6 or PyQt5, the one already imported first, else the one named by QT\_API - with the differences of the bindings smoothed and a Markdown help window; the GeometryViewer dialog runs on it. The settings dialog, AnimateModes and SolutionViewer have a '?' button that explains them.
+  - date resolved: **2026-12-20 16:53**, date raised: 2026-12-20
 - **1.14.525** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: a table of the items it acts on in solver.md, the design note into docs/dev/internals/solvers.md (#4299)
   - description: Maintainer 2026-12-20: the user documentation in solver.md gets a table of the nodes, objects and connectors with what the local-frame modified Newton does for them; what is built moves from docs/dev/design/localFrameNewton.md into docs/dev/internals/solvers.md, and the design note is reduced to what remains open. Plan step revision1.15 step RG29.10.
   - **notes:** solver.md lists the items the local-frame modified Newton acts on in a table; docs/dev/internals/solvers.md describes how it works inside (section 10); the design note keeps only what is open

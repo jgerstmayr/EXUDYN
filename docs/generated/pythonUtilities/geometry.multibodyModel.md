@@ -13,19 +13,20 @@ named as ground fixed, and joints from the contact pairs with a revolute or sphe
 (sec-geometry-createmultibodymodel)=
 ## Function: CreateMultibodyModel
 
-[`CreateMultibodyModel(mbs, geometry, density, pairs = None, ground = None, gravity = [0., 0., 0.], colors = None, addEdges = True, showJoints = True, deflection = None, angle = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/multibodyModel.py#L94)
+[`CreateMultibodyModel(mbs, geometry, density = None, pairs = None, ground = None, gravity = [0., 0., 0.], colors = None, addEdges = True, showJoints = True, deflection = None, angle = None, description = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/multibodyModel.py#L95)
 
-- **function description**: the multibody model of an assembly: the solids tied to each other (coupling 'tie' or 'shared' of the contact pairs) and the solids of one part form one rigid body with its exact mass, inertia and graphics; the solids of ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies (the pairs of a shaft in two bearings give one revolute joint); the pairs with other couplings ('contact', ...) are listed as skipped; the bodies are placed where the parts are, at rest
+- **function description**: the multibody model of an assembly: the solids tied to each other (coupling 'tie' or 'shared' of the contact pairs) and the solids of one part form one rigid body with its exact mass, inertia and graphics; the solids of ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies (the pairs of a shaft in two bearings give one revolute joint); the pairs with other couplings ('contact', ...) are listed as skipped; the bodies are placed where the parts are, at rest; with a ModelDescription, the densities, the ground, the couplings and the colors come from it
 - **input**:
   - `mbs`: the MainSystem to which the bodies and joints are added
   - `geometry`: a Geometry with several solids: an assembly from STEP or of Assembly
-  - `density`: the density in kg/m^3 of all solids, or a dict {name: density} of the names of solids or parts (wildcards * and ?), the first matching; a solid without a match raises an error
+  - `density`: the density in kg/m^3 of all solids, or a dict {name: density} of the names of solids or parts (wildcards * and ?), the first matching; a solid without a match raises an error; not given with a description
   - `pairs`: the contact pairs, as ContactPairs gives them, possibly with the coupling changed (by FaceRoles or in the script); default geometry.ContactPairs()
   - `ground`: the solids fixed to the ground: a Selection of solids, or a name or a list of names of solids or parts (wildcards); None for no fixed solid
   - `gravity`: the gravity vector in m/s^2, applied to each body
   - `colors`: a list of colors [r, g, b, a] used per body in turn; default the colors of exudyn.graphics.colorList; the colors of the faces in the geometry (from STEP) are kept
   - `addEdges`: if True, the edges of the B-rep are drawn as lines
   - `showJoints`: if True, the joints are drawn deflection, angle: of the tessellation, see Geometry.Tessellate; angle default 0.15, and 0.5 for more than 2000 faces (as GeometryViewer: a large assembly is tessellated faster, with coarser curved faces)
+  - `description`: a ModelDescription of the geometry (edited in the GeometryViewer or read from JSON): the density and body type of each part (the parts 'ground' fixed), the couplings of the pairs and the colors of the parts; the body types 'ffrf' and 'fem' are not built yet and raise an error
 - **output**: dict with 'bodies' (a list of dicts with 'objectNumber', 'name', 'solids' (a Selection), 'mass'), 'ground' (the dict of the fixed solids with 'objectNumber' and 'solids', or None), 'joints' (a list of dicts with 'objectNumber', 'type', 'bodies' (indices into 'bodies', -1 for the ground), 'point', 'axis', 'pairs' (indices into pairs)), 'skipped' (a list of (pair index, reason)), 'solidBodies' (the body index of each solid, -1 for the ground) and 'text' (a description of the model, ending with the bodies without a joint)
 
 *example*:
@@ -40,4 +41,4 @@ named as ground fixed, and joints from the contact pairs with a revolute or sphe
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAssemblyPendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryAssemblyPendulum.py) (Ex), [`geometryMultibodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryMultibodyTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAssemblyPendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryAssemblyPendulum.py) (Ex), [`geometryModelDescriptionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) (TM), [`geometryMultibodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryMultibodyTest.py) (TM)

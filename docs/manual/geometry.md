@@ -20,7 +20,8 @@ tools.
 |---|---|
 | `exudyn.geometry` (geometryCore) | `Geometry` with its table of solids, faces and edges, `Selection`, the generation functions `Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, `Assembly`, `FromDict`; the import functions `ImportSTEP`, `ImportIGES`, `ImportBREP` |
 | `exudyn.geometry.multibodyModel` | `CreateMultibodyModel`: the rigid bodies and joints of an assembly |
-| `exudyn.geometry.geometryViewer` | `GeometryViewer`: the parts in the render window with a dialog; `RenderImage`: a raytraced image without a window; `FaceRoles`: names and FEM roles as script lines; `GeometryScene` |
+| `exudyn.geometry.modelDescription` | `ModelDescription`: the parts of an assembly with body type, density and color, named faces with roles, the couplings by part pair; as JSON and as script lines |
+| `exudyn.geometry.geometryViewer` | `GeometryViewer`: the parts in the render window with a dialog (Qt, in geometryDialog); `RenderImage`: a raytraced image without a window; `FaceRoles`: names and FEM roles as script lines; `GeometryScene` |
 | `exudyn.geometry.netgenBackend` | the backend on netgen.occ |
 
 `import exudyn.geometry as eg` gives all of them. The functions are listed in the reference manual under the Exudyn
@@ -42,16 +43,18 @@ import exudyn.geometry as eg
 geo = eg.ImportSTEP('bracket.step')
 print(geo.Describe())       #counts, unit of the file, box, volume, the parts, the named entities, the faces by type
 d = geo.Summary()           #the same as a dict: every face with its type, area, center, normal or axis and radius
-eg.GeometryViewer(geo)      #the solids in the render window, with names and an explosion view
+eg.GeometryViewer(geo)      #the parts in the render window, with a dialog of the parts and their faces
 ```
 
 The names and colors of faces and solids come from the STEP file and go back into it. `Describe` is the first check
 of a file: the box shows whether the unit is right, the volume whether the solids are closed, the faces by type what
 there is to select. `GeometryViewer(geo)` shows the parts in the render window of a separate system, with a dialog:
-a table of the parts with the choices in columns - a part can be hidden, made transparent or colored by a click on its
-cell -, its name is written at it, and an explosion view moves the parts apart; a click on a name prints the query of
-the part, to be copied into the script. The dialog takes the display scaling and `dialogs.fontScaling` of the
-visualization settings, as the other dialogs of Exudyn.
+a tree of the parts with their faces - a part or a single face is hidden, made transparent or colored by a click on its
+cell, several rows are set at once -, the names at the parts, an explosion view by part or by face, and a window of
+the view options (transparency, edges, the tessellation, the background); a double click in the render window
+selects the part and the face under the mouse, and its query is printed, to be copied into the script. The '?' button
+explains the dialog. It needs a Qt binding - PySide6, PyQt6 or PyQt5 (`pip install PySide6-Essentials`); the one
+already imported in the process is used, else the one named by the environment variable `QT_API`.
 `RenderImage(geo, 'part.png')` draws the same scene with the raytracer, without a window.
 
 The time to read a file grows with its faces: a few hundred faces take below a second, an assembly with 10000 faces
@@ -156,11 +159,11 @@ The search takes 0.1 s for an assembly of 400 faces and up to a minute for 10000
 ## Interfaces and FEM roles
 
 The faces of FEM interfaces, supports, loads and ties are chosen on the geometry, before meshing: a face is one entity
-here, and its name becomes the name of a node and a surface set of the mesh. `GeometryViewer(geo, parts='faces',
-pairs=pairs)` shows each face as a part, in a table of the dialog with a row per face; a double click on a face in the
-render window selects its row, where it is named and given a role (`'RBE2'`, `'RBE3'`, `'FlexibleIE'`, `'fixed'`,
-`'load'`), and a second table lists the pairs with their suggested coupling to be used or changed. 'print script'
-prints the lines for the script - a query that names each face and the dict of the roles
+here, and its name becomes the name of a node and a surface set of the mesh. In `GeometryViewer(geo, pairs=pairs)` a
+double click on a face in the render window selects its row in the tree of the parts, where it is named and given a
+role (`'RBE2'`, `'RBE3'`, `'FlexibleIE'`, `'fixed'`, `'load'`); the tab of the pairs lists them by part pair with
+their couplings, to be changed. The viewer returns its scene; `scene.roles.Script()` gives the lines for the script -
+a query that names each face and the dict of the roles
 ([geometryFacePicking.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py)):
 
 ```python
@@ -174,9 +177,9 @@ femRoles = {
     }
 ```
 
-The script is the record: it runs again on a changed geometry and stops at a query that no longer fits. Nothing is
-stored in the viewer, and the roles are not part of the geometry. `FaceRoles` gives the same lines without a window
-(`SetFace`, `SetPair`, `Script`).
+The script is the record: it runs again on a changed geometry and stops at a query that no longer fits. The roles are
+not part of the geometry. `FaceRoles` gives the same lines without a window (`SetFace`, `SetPair`, `Script`); the
+model description below keeps them in a file.
 
 ## Rigid bodies and joints
 
@@ -216,6 +219,30 @@ which the model does not remove. `GraphicsData` alone gives the surface for any 
 the tessellation of OpenCASCADE with the normals of the exact surface, so that a cylinder looks round with few
 triangles, the edges of the B-rep as lines, and colors by name (`faceColors={'bore*': [1, 0, 0, 1]}`).
 
+## The model description
+
+What is chosen about an assembly - which parts are fixed, which are bodies of which density, how the parts are
+coupled, which faces have a name and a role - is a `ModelDescription`, edited in the viewer or in the script and
+saved as a JSON file beside the script. It stores the parts and faces by queries, not by ids, and the couplings that
+differ from the suggestion, by part pair; so it is read again for a changed CAD file, and stops with an error where a
+part or a face is not found any more:
+
+```python
+desc = eg.ModelDescription(geo, pairOptions={'clearance': 0.0002, 'couplings': 'machine'})
+desc.SetPart('housing*', bodyType='ground')         #'rigid', 'ground', 'ffrf', 'fem'
+desc.SetPart('bob', density=2000., color='red')
+desc.SetCoupling('contact', parts=['link', 'bob'])  #all pairs of the two parts
+print(desc.BodiesText())                            #the bodies and joints it gives, without building them
+desc.Save('gearbox.json')                           #later: desc = eg.ModelDescription.Load('gearbox.json', geo)
+model = eg.CreateMultibodyModel(mbs, geo, description=desc, gravity=[0, 0, -9.81])
+```
+
+`GeometryViewer(geo, fileName='gearbox.json')` opens the viewer with the description of the file if it exists;
+'save...' writes it, 'print' prints it with the lines of a script that make it (`desc.Script()`), and the returned
+scene has it as `scene.description`. The parts are the parts of the STEP structure (`parts='parts'`) or the solids
+(`parts='solids'`); the body types `'ffrf'` (a reduced flexible body) and `'fem'` (nonlinear finite elements) are
+recorded, and `CreateMultibodyModel` refuses them until it builds them.
+
 ## Meshing
 
 `Selection.MeshSize(maxh)` sets the mesh size of faces in meters. netgen meshes `geo.shape` directly; the names of the
@@ -246,6 +273,7 @@ OpenCASCADE, has neither names nor a unit: `ImportBREP(fileName, unit=0.001)`. T
 | [geometryTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py) | generated parts, queries, STEP and dict, tessellation, a pendulum on the axis of a named bore |
 | [geometryContactPairsTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) | all kinds of contact pairs, `Selection.Query` of every entity, the script of `FaceRoles` run again |
 | [geometryMultibodyTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryMultibodyTest.py) | `CreateMultibodyModel` checked against the drawing: bodies, masses, joints, densities per part |
+| [geometryModelDescriptionTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) | the model description as JSON and as script lines, the model built from it, the scene of the viewer |
 
 ## Rules for scripts
 
@@ -258,7 +286,8 @@ changes or comes from another file:
   `print(model['text'])` after `CreateMultibodyModel`; read them before going on.
 - **Every query ends with `Expect(n)`** when the script relies on the count: `geo.Faces(...).Expect(1).Name(...)`.
 - **Names, not ids**: select by type, normal, axis, radius and `near`, name the result, and use the name afterwards;
-  the ids change with the geometry. `Selection.Query()` writes the query of an entity.
+  the ids change with the geometry. `Selection.Query()` writes the query of an entity, `Selection.QueryArgs()` the
+  same as data for a file, which `Geometry.Select` runs.
 - **Axes from the geometry**: joint points and axes from `Selection.Axis()` or from the pairs, not typed in.
 - **Couplings are suggestions**: change `pair['coupling']` in the script where the CAD model does not show the
   function (equal radii of a bearing).

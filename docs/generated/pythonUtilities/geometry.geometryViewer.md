@@ -15,7 +15,7 @@ a raytraced image without a window.
 (sec-geometry-renderimage)=
 ## Function: RenderImage
 
-[`RenderImage(geometries, fileName = '', size = [800, 600], modelRotation = None, parts = 'solids', showNames = False, explode = 0., useColors = True, addEdges = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L168)
+[`RenderImage(geometries, fileName = '', size = [800, 600], modelRotation = None, parts = 'solids', showNames = False, explode = 0., useColors = True, addEdges = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L356)
 
 - **function description**: a raytraced image of one or several geometries, without a window: to check a geometry in a script, by people and by AI tools
 - **input**:
@@ -46,78 +46,122 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-geometryviewer)=
 ## Function: GeometryViewer
 
-[`GeometryViewer(geometries, parts = 'solids', showNames = True, useColors = True, addEdges = True, explode = 0., title = '', fontSize = 0, maxListedParts = 200, pairs = None, roles = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L344)
+[`GeometryViewer(geometries, parts = 'parts', showNames = True, useColors = True, addEdges = True, explode = 0., title = '', pairs = None, roles = None, description = None, fileName = None, pairOptions = None, density = 7850.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L529)
 
-- **function description**: show one or several geometries in the render window with a dialog of their parts, to check a geometry before it is used: a table of the parts, a row per part with show, transparent and color in columns (a click on a cell changes it), the names at the parts, and an explosion view; the parts are ground objects of a separate SystemContainer, so that the mouse selects them in the render window (their item names are the names of the parts); returns when the dialog or the window is closed; with parts='faces' and one geometry, a face selected in the render window (double click) selects its row and is named and given a FEM role in the table or below it, and the contact pairs are accepted with a coupling in a second table: 'print script' prints the lines for the script (FaceRoles)
+- **function description**: show one or several geometries in the render window with a dialog (Qt) to check them and to describe the multibody model of an assembly: the parts as a tree with their faces, with show, transparent and color per part and per face, the body type and density per part, names and FEM roles of faces, the contact pairs grouped by part pair with their couplings and the bodies they give, the options of the view, and the model description saved as JSON; several rows are set at once; a double click in the render window selects the part and the face under the mouse; returns when the dialog or the render window is closed; '?' in the dialog explains it
 - **input**:
-  - `geometries`: a Geometry or a list of them
-  - `parts`: 'solids' (a part per solid), 'parts' (a part per part of an assembly), 'faces' (a part per face) or 'geometries' (a part per geometry)
+  - `geometries`: a Geometry or a list of them; the model description needs one geometry with solids
+  - `parts`: 'parts' (a part per part of the STEP structure, else per solid), 'solids', 'faces' (a part per face) or 'geometries' (a part per geometry); a description needs 'parts' or 'solids'
   - `showNames`: if True, the names of the parts at their centers
   - `useColors`: if True, the colors of the faces in the geometry, otherwise a color per part
   - `addEdges`: if True, the edges of the B-rep as lines
   - `explode`: the initial factor of the explosion view
   - `title`: the title of the dialog
-  - `fontSize`: the font size of the dialog in points; 0: the size of the dialogs of Exudyn, with the display scaling and visualizationSettings.dialogs.fontScaling
-  - `maxListedParts`: the largest number of parts (and pairs) in the tables of the dialog; the other parts are shown and switched with 'all'
-  - `pairs`: the contact pairs of Geometry.ContactPairs, listed in the dialog with their suggested coupling, to be accepted or changed; 'show' colors their two faces (with parts='faces')
-  - `roles`: a FaceRoles of the geometry to continue with; default a new one
-- **output**: the GeometryScene, with the settings of the parts as they were at the end, and with parts='faces' or pairs its FaceRoles as scene.roles
-- **notes**: a line 'geo.Solids(...)' or 'geo.Faces(...)' of a part is printed when its name is clicked in the table, to be copied into the script; with EXUDYN_SUPPRESS_UI_WINDOW_OPEN set, nothing is opened and the scene is returned
+  - `pairs`: the contact pairs of Geometry.ContactPairs; default computed for the description with pairOptions
+  - `roles`: a FaceRoles of the geometry to continue with (parts='faces')
+  - `description`: a ModelDescription of the geometry to continue with; default a new one for one geometry with solids and parts 'parts' or 'solids'
+  - `fileName`: a JSON file of a model description: read if it exists (G14: the file beside the script), the default of 'save...'
+  - `pairOptions`: the arguments of ContactPairs of a new description
+  - `density`: the density of the parts of a new description
+- **output**: the GeometryScene, with the settings as they were at the end; scene.description is the ModelDescription (or None), scene.roles a FaceRoles with the names, roles and couplings of the faces (one geometry)
+- **notes**: the dialog needs a Qt binding: PySide6, PyQt6 or PyQt5 (pip install PySide6-Essentials); the one already imported is used, else the one named by the environment variable QT_API; with EXUDYN_SUPPRESS_UI_WINDOW_OPEN set, nothing is opened and the scene is returned
 
 *example*:
 
 ```python
   import exudyn.geometry as eg
   geo = eg.ImportSTEP('engine.step')
-  eg.GeometryViewer(geo, explode=0.2)
+  scene = eg.GeometryViewer(geo, fileName='engine.json', pairOptions={'clearance': 2e-4})
+  model = eg.CreateMultibodyModel(mbs, geo, description=scene.description)
 ```
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryFacePicking.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py) (Ex), [`geometryViewerDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py) (Ex), [`geometryContactPairsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryFacePicking.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py) (Ex), [`geometryViewerDemo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py) (Ex), [`geometryContactPairsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) (TM), [`geometryModelDescriptionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) (TM)
 
 
 (sec-module-geometry-class-geometryscene)=
 ## CLASS GeometryScene (in module geometry.geometryViewer)
 
-**class description**: the parts of one or several geometries as ground objects of their own SystemContainer, to be shown or rendered without a mesh; each part has a name, a color, a transparency, a visibility and a shift of the explosion view, and Update() writes them into the graphics of its ground object; used by GeometryViewer and RenderImage
+**class description**: the parts of one or several geometries as ground objects of their own SystemContainer, to be shown or rendered without a mesh; a part has a name, its faces, a color, a visibility and a transparency, and each face may have its own; the options of the view (explosion by part or by face, the transparency, edges, names, the tessellation) are in options; Update() writes them into the graphics of the ground objects; used by GeometryViewer and RenderImage
 
 - **input**:
   - `geometries`: a Geometry or a list of them
-  - `parts`: 'solids' (a part per solid; a geometry without solids is one part), 'parts' (a part per part of an assembly read from STEP, see Geometry.Parts; per solid without them), 'faces' (a part per face) or 'geometries' (a part per geometry)
+  - `parts`: 'solids' (a part per solid; a geometry without solids is one part), 'parts' (a part per part of an assembly read from STEP, see Geometry.Parts; per solid without them), 'faces' (a part per face) or 'geometries' (a part per geometry); not used with a description
   - `showNames`: if True, the name of each part is written at its center
-  - `useColors`: if True, the colors of the faces in the geometries; otherwise a color per part
+  - `useColors`: if True, the colors of the faces in the geometries for the faces without a color of their own; otherwise the color of the part
   - `addEdges`: if True, the edges of the B-rep as lines deflection, angle: of the tessellation, see Geometry.Tessellate; deflection default 1e-3 of the diagonal of each geometry; angle default 0.15, and 0.5 for more than 2000 faces
+  - `description`: a ModelDescription of one geometry: its parts are the parts of the scene and their settings (color, show, transparent; the faces in description.faces) are those of the description
 
 *example*:
 
 ```python
   scene = GeometryScene(geo, parts='solids')
-  scene.explode = 0.5
+  scene.options['explode'] = 0.5
   scene.Update()
   image = scene.Image(fileName='parts.png')
 ```
 
 
+(sec-geometry-geometryscene-facesettings)=
+### Class function: FaceSettings
+
+[`FaceSettings(self, partIndex, face)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L155)
+
+- **class function description**: the dict of the settings of a face of a part ('color', 'show', 'transparent'; missing keys: those of the part), created if needed; with a description the entry of description.faces
+
+
 (sec-geometry-geometryscene-update)=
 ### Class function: Update
 
-[`Update(self, partIndices = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L140)
+[`Update(self, partIndices = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L265)
 
-- **class function description**: write name, color, transparency, visibility and explosion of the parts into their ground objects
+- **class function description**: write the settings of the parts, of their faces and of the view into the ground objects
 - **input**:
   - `partIndices`: the indices of the parts to update; default all
+
+
+(sec-geometry-geometryscene-partofobject)=
+### Class function: PartOfObject
+
+[`PartOfObject(self, objectIndex)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L276)
+
+- **class function description**: the index of the part of a ground object, or -1
+
+
+(sec-geometry-geometryscene-partofface)=
+### Class function: PartOfFace
+
+[`PartOfFace(self, geometryIndex, face)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L280)
+
+- **class function description**: the index of the part that contains a face, or -1
+
+
+(sec-geometry-geometryscene-faceat)=
+### Class function: FaceAt
+
+[`FaceAt(self, partIndex, point)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L287)
+
+- **class function description**: the id of the face of part partIndex as drawn (shifted by the explosion) that is closest to the point, or None
+
+
+(sec-geometry-geometryscene-highlight)=
+### Class function: Highlight
+
+[`Highlight(self, faces)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L299)
+
+- **class function description**: draw these faces in the highlight color: a list of (geometry index, face id); the faces highlighted before return to their colors
 
 
 (sec-geometry-geometryscene-image)=
 ### Class function: Image
 
-[`Image(self, fileName = '', size = [800, 600], modelRotation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L151)
+[`Image(self, fileName = '', size = [800, 600], modelRotation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L307)
 
 - **class function description**: the scene raytraced without a window, as numpy array (height, width, 3); written to fileName if given (needs matplotlib); modelRotation is a 3x3 rotation matrix of the view, default a view from the front right above
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryModelDescriptionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) (TM), [`geometryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryTest.py) (TM)
 
 
 (sec-module-geometry-class-faceroles)=
@@ -144,7 +188,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-faceroles-setface)=
 ### Class function: SetFace
 
-[`SetFace(self, face, name = None, role = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L246)
+[`SetFace(self, face, name = None, role = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L431)
 
 - **class function description**: name a face and give it a role
 - **input**:
@@ -156,7 +200,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-faceroles-setpair)=
 ### Class function: SetPair
 
-[`SetPair(self, index, coupling)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L266)
+[`SetPair(self, index, coupling)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L451)
 
 - **class function description**: accept the contact pair of this index with the coupling ('tie', 'revolute', 'cylindrical', 'spherical', 'planar', 'contact', 'interface', 'shared'; usually its suggestion pairs[index]['coupling']), or remove it with None
 
@@ -164,7 +208,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-faceroles-facename)=
 ### Class function: FaceName
 
-[`FaceName(self, face)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L280)
+[`FaceName(self, face)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L465)
 
 - **class function description**: the name of a face in the script: the one set, the one from CAD, or the name of its solid with the id
 
@@ -172,7 +216,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-faceroles-facetext)=
 ### Class function: FaceText
 
-[`FaceText(self, face)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L292)
+[`FaceText(self, face)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L477)
 
 - **class function description**: a text of the face: its id, name, type and parameters, its query and its role
 
@@ -180,7 +224,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-faceroles-lines)=
 ### Class function: Lines
 
-[`Lines(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L309)
+[`Lines(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L494)
 
 - **class function description**: the lines of the script: a query per face that names it, and the dict of the roles and couplings
 
@@ -188,7 +232,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-faceroles-script)=
 ### Class function: Script
 
-[`Script(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L339)
+[`Script(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L524)
 
 - **class function description**: the lines of the script as one text
 

@@ -52,7 +52,8 @@ __all__ = [
     'TkinterEditDictionaryWithTypeInfo', 'EditDictionaryWithTypeInfo', 'TkinterEditDictionary',
     'EditDictionary', 'dialogScreenMargin', 'StoreDialogPositions', 'RestoreWindowGeometry',
     'RememberWindowGeometry', 'StoreGeometryString', 'StoreWindowGeometry',
-    'ApplyDialogWindowSettings', 'rendererHelpText', 'ShowHelpDialog', 'pythonCommandExamples',
+    'ApplyDialogWindowSettings', 'rendererHelpText', 'ShowHelpDialog', 'ShowTextHelp', 'HelpButton',
+    'settingsDialogHelpText', 'pythonCommandExamples',
     'ModelScope', 'ShowPythonCommandDialog', 'ShowVisualizationSettingsDialog',
     'ShowRightMouseSelectionDialog', 'AskQuitDialog', 'StoreVisualizationSettings',
     'ApplyStoredVisualizationSettings',
@@ -848,6 +849,8 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         self.closeButton = tk.Button(self.buttonFrame, text='close',
                                      command=lambda: self.parentFrame.destroy())
         self.closeButton.grid(row=0, column=9, padx=(2, 4), pady=(0, 4))
+        self.helpButton = HelpButton(self.buttonFrame, 'Help on the settings dialog', settingsDialogHelpText)
+        self.helpButton.grid(row=0, column=10, padx=(2, 4), pady=(0, 4))
 
         for (button, description) in [
                 (self.copyButton, 'copy the line above, which sets the selected setting'),
@@ -869,7 +872,8 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                 (self.resetButton, 'reset to default'),
                 (self.revertButton, 'revert to state when dialog opened'),
                 (self.undoButton, 'undo the last change, a reset or a revert'),
-                (self.closeButton, 'close the dialog (same as ESCAPE)')]:
+                (self.closeButton, 'close the dialog (same as ESCAPE)'),
+                (self.helpButton, 'what the rows, columns, keys and buttons of this dialog do')]:
             if button is not None:
                 self.buttonTooltip.Bind(button, description)
 
@@ -2328,6 +2332,83 @@ def ShowHelpDialog():
         root.wait_window(tkWindow)
     else:
         tk.mainloop()
+
+
+def ShowTextHelp(parent, title, text):
+    """a window with a help text, not modal: lines starting with '#' are headings, '- ' items of a list, **text**
+    is bold (the Markdown of the help texts of the Qt dialogs, as far as a text widget shows it)
+
+    Args:
+        parent: the tkinter window it belongs to
+        title: the window title
+        text: the help text
+    Returns:
+        the window (tk.Toplevel)
+    """
+    window = tk.Toplevel(parent)
+    window.title(title)
+    window.bind('<Escape>', lambda event: window.destroy())
+    window.grid_columnconfigure(0, weight=1)
+    window.grid_rowconfigure(0, weight=1)
+    font = tkFont.nametofont('TkDefaultFont')
+    size = font.cget('size')
+    textW = tk.Text(window, height=30, width=90, wrap=tk.WORD, background='gray98', font=font, padx=8, pady=6)
+    scrollW = ttk.Scrollbar(window, orient='vertical', command=textW.yview)
+    textW.configure(yscrollcommand=scrollW.set)
+    textW.grid(row=0, column=0, sticky=tk.NSEW, padx=(8, 0), pady=8)
+    scrollW.grid(row=0, column=1, sticky=tk.NS, padx=(0, 8), pady=8)
+    family = font.cget('family')
+    textW.tag_configure('h1', font=(family, int(abs(size)*1.5), 'bold'), spacing3=4)
+    textW.tag_configure('h2', font=(family, int(abs(size)*1.2), 'bold'), spacing1=6, spacing3=2)
+    textW.tag_configure('bold', font=(family, abs(size), 'bold'))
+    textW.tag_configure('item', lmargin1=12, lmargin2=26)
+    for line in text.strip().split('\n'):
+        tags = ()
+        if line.startswith('## '):
+            (line, tags) = (line[3:], ('h2',))
+        elif line.startswith('# '):
+            (line, tags) = (line[2:], ('h1',))
+        elif line.startswith('- '):
+            (line, tags) = ('\u2022 ' + line[2:], ('item',))
+        elif line.startswith('  ') and line.strip():
+            (line, tags) = (line.strip(), ('item',))
+            textW.delete('end-2c') #a continued item: no line break
+            textW.insert(tk.END, ' ')
+        for (k, piece) in enumerate(re.split(r'\*\*', line.replace('`', ''))):
+            textW.insert(tk.END, piece, tags + (('bold',) if k % 2 == 1 else ()))
+        textW.insert(tk.END, '\n', tags)
+    textW.configure(state='disabled')
+    tk.Button(window, text='close', command=window.destroy).grid(row=1, column=0, columnspan=2, pady=(0, 8))
+    window.lift()
+    return window
+
+
+def HelpButton(parent, title, text):
+    """a button '?' that opens ShowTextHelp with the title and the text; place it with grid or pack"""
+    return tk.Button(parent, text='?', width=2, command=lambda: ShowTextHelp(parent, title, text))
+
+
+#the help of the settings dialog (visualizationSettings, simulationSettings, ...)
+settingsDialogHelpText = """# The settings dialog
+
+The tree shows the settings by group; open a group with its arrow. The value of a setting is changed in its row,
+and the render window or the solver takes it at once.
+
+## Rows and values
+- **Double click** a value (or RETURN) to edit it; a bool is switched by a double click.
+- A changed value is shown in color; the line at the bottom is the line of a script that sets the selected
+  setting - **copy line** copies it.
+- **find**: CTRL+F, then type; the names are searched first, the descriptions second; RETURN jumps to the next.
+
+## Buttons
+- **diff to default**, **changes since start**: windows with the lines of a script of what differs.
+- **store settings**: the settings that differ from the defaults into the settings file, so that every run starts
+  with them; you are shown what will be written first.
+- **store positions**: the size and position of the open windows.
+- **store model view**: the line that sets the current view of the render window.
+- **reset** to the defaults, **revert** to the state when the dialog opened, **undo** the last change.
+- **close** or ESCAPE closes the dialog.
+"""
 
 
 #the examples shown under the command input; they are what people ask for most often while a

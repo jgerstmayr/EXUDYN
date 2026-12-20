@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.525.dev1
+- Exudyn version = 1.14.529.dev1
 - last change = 2026-12-20
 - Number of issues = 4307
-- Number of resolved issues = 4278 (525 in current version)
+- Number of resolved issues = 4282 (529 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12616,20 +12616,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` modifiedNewtonInLocalFrame acts only where modified Newton is used, measured as the default (#4305)
   - description: The setting newton.modifiedNewtonLocalFrame is renamed modifiedNewtonInLocalFrame and acts only where the solver uses modified Newton, instead of switching it on; measured as the default True on the test suites (iterations and Jacobians per test model) for the decision of the maintainer. Maintainer 2026-12-20.
   - date raised: 2026-12-20
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` visualizationSettings view0.window.showRendererDiagnosis switches the renderer diagnosis of CTRL+F2 (#4304)
-  - description: A setting so that the renderer diagnosis in the status line can be switched on from a script or the settings dialog, also on macOS; CTRL+F2 toggles it. Maintainer 2026-12-20.
-  - date raised: 2026-12-20
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` CreateMultibodyModel: FFRF reduced and nonlinear FEM bodies from the model description (#4303)
   - description: Parts with the body type ffrf or fem in the model description become reduced FFRF bodies or nonlinear ObjectSolidFEM bodies, meshed by netgen, with their interfaces from the faces with roles. Maintainer 2026-12-20, CADgeometry.md section 5.11.
-  - date raised: 2026-12-20
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` GeometryViewer: the model description as a dict, printed and saved as JSON beside the script (#4302)
-  - description: The settings of the parts, faces and pairs are kept in a model description dict with queries instead of ids, printed and saved as a JSON file beside the script, read again by the viewer and by CreateMultibodyModel(description=...); ffrf and fem parts are refused until they are built. Maintainer 2026-12-20, G14 and G15.
-  - date raised: 2026-12-20
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` GeometryViewer: the parts as a tree with their faces, several parts assigned at once, couplings by part pair, view options (#4301)
-  - description: The Qt dialog shows the parts as a tree with their faces, with show, transparency, color and body type per part and per face group; several selected parts are assigned in one property panel; the couplings are set per part pair; a view options panel adjusts the transparency, edges, tessellation and explosion. Maintainer 2026-12-20, CADgeometry.md section 5.11.
-  - date raised: 2026-12-20
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` GeometryViewer on Qt: a compatibility module for PySide6, PyQt6 and PyQt5, and a help button (#4300)
-  - description: The GeometryViewer dialog moves to Qt through a compatibility module that takes the binding already imported, else QT\_API, else PySide6, PyQt6, PyQt5; the dialog gets a help button showing a Markdown help; the help helper is offered for the other Exudyn dialogs as well. Maintainer 2026-12-20.
   - date raised: 2026-12-20
 - `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry (#4293)
   - description: A third demo for the release and the publication from the features of exudyn.geometry: a STEP assembly imported, its contact pairs with the switches of the couplings, the multibody model by CreateMultibodyModel, driven and shown with a realistic look. Plan step revision1.15 step RG1.16.8.

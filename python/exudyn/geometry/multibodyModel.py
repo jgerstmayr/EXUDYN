@@ -55,11 +55,12 @@ def _GroundSolids(geometry, ground):
                          ', '.join(sorted({str(geometry._SolidName(s)) for s in range(len(names))}))[:300])
     return ids
 
-def _BodyName(geometry, solids, used):
-    """a unique name of a body from the names of its solids"""
+def _BodyName(geometry, solids, used, description=None):
+    """a unique name of a body from the names of its solids, or of its parts in the description"""
     names = []
     for s in solids:
-        n = geometry._SolidName(s) or 'solid' + str(s)
+        n = (description.parts[description.PartOfSolid(s)]['name'] if description is not None else
+             geometry._SolidName(s) or 'solid' + str(s))
         if n not in names:
             names.append(n)
     name = '+'.join(names[:3]) + ('+...' if len(names) > 3 else '')
@@ -91,19 +92,21 @@ def _Joint(pairs, tol):
     return ('spherical', point, None, used, [p for p in pairs if not any(p is u for u in used)])
 
 
-def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravity=[0., 0., 0.], colors=None,
-                         addEdges=True, showJoints=True, deflection=None, angle=None):
+def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, gravity=[0., 0., 0.], colors=None,
+                         addEdges=True, showJoints=True, deflection=None, angle=None, description=None):
     """the multibody model of an assembly: the solids tied to each other (coupling 'tie' or 'shared' of the contact
     pairs) and the solids of one part form one rigid body with its exact mass, inertia and graphics; the solids of
     ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies (the
     pairs of a shaft in two bearings give one revolute joint); the pairs with other couplings ('contact', ...) are
-    listed as skipped; the bodies are placed where the parts are, at rest
+    listed as skipped; the bodies are placed where the parts are, at rest; with a ModelDescription, the densities,
+    the ground, the couplings and the colors come from it
 
     Args:
         mbs: the MainSystem to which the bodies and joints are added
         geometry: a Geometry with several solids: an assembly from STEP or of Assembly
         density: the density in kg/m^3 of all solids, or a dict {name: density} of the names of solids or parts
-            (wildcards * and ?), the first matching; a solid without a match raises an error
+            (wildcards * and ?), the first matching; a solid without a match raises an error; not given with a
+            description
         pairs: the contact pairs, as ContactPairs gives them, possibly with the coupling changed (by FaceRoles or
             in the script); default geometry.ContactPairs()
         ground: the solids fixed to the ground: a Selection of solids, or a name or a list of names of solids or
@@ -115,6 +118,9 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
         showJoints: if True, the joints are drawn
         deflection, angle: of the tessellation, see Geometry.Tessellate; angle default 0.15, and 0.5 for more than
             2000 faces (as GeometryViewer: a large assembly is tessellated faster, with coarser curved faces)
+        description: a ModelDescription of the geometry (edited in the GeometryViewer or read from JSON): the
+            density and body type of each part (the parts 'ground' fixed), the couplings of the pairs and the colors
+            of the parts; the body types 'ffrf' and 'fem' are not built yet and raise an error
 
     Returns:
         dict with 'bodies' (a list of dicts with 'objectNumber', 'name', 'solids' (a Selection), 'mass'), 'ground'
@@ -136,6 +142,24 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
     nSolids = len(geometry._entities['solid'])
     if nSolids == 0:
         raise ValueError('CreateMultibodyModel: the geometry has no solid')
+    partOfSolid = None
+    if description is not None:
+        from exudyn.geometry.modelDescription import ModelDescription
+        if not isinstance(description, ModelDescription) or description.geometry is not geometry:
+            raise ValueError('CreateMultibodyModel: description must be a ModelDescription of the geometry')
+        if density is not None or ground is not None:
+            raise ValueError('CreateMultibodyModel: density and ground come from the description; do not give them')
+        flexible = [p['name'] + " ('" + p['bodyType'] + "')" for p in description.parts if p['bodyType'] in ('ffrf', 'fem')]
+        if flexible:
+            raise ValueError('CreateMultibodyModel: the body types ffrf and fem are not built yet; set the parts ' +
+                             ', '.join(flexible[:10]) + (', ...' if len(flexible) > 10 else '') + " to 'rigid' or 'ground'")
+        partOfSolid = description._partOfSolid
+        if pairs is None:
+            pairs = description.Pairs()
+        groundIds = [s for p in description.parts if p['bodyType'] == 'ground' for s in p['solids']]
+        ground = Selection(geometry, 'solid', groundIds) if groundIds else None
+    elif density is None:
+        raise ValueError('CreateMultibodyModel: give density (or a description)')
     if pairs is None:
         pairs = geometry.ContactPairs()
     tol = 1e-6*geometry._diagonal
@@ -146,7 +170,7 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
 
     #the solids of a body: tied pairs, the solids of one part, the ground
     links = [tuple(p['solids']) for p in pairs if p['coupling'] in _mergeCouplings]
-    for part in geometry._parts:
+    for part in (geometry._parts if description is None else description.parts):
         links += [(part['solids'][0], s) for s in part['solids'][1:]]
     gs = sorted(groundSolids)
     links += [(gs[0], s) for s in gs[1:]]
@@ -154,6 +178,8 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
 
     #the density of each solid
     def Density(s):
+        if description is not None:
+            return description.parts[partOfSolid[s]]['density']
         if not isinstance(density, dict):
             return float(density)
         names = [geometry._table['solid']['name'][s], geometry._SolidName(s)]
@@ -178,13 +204,15 @@ def CreateMultibodyModel(mbs, geometry, density, pairs=None, ground=None, gravit
             groundDict = {'objectNumber': oGround, 'solids': sel}
             continue
         densities = {Density(s) for s in group}
-        name = _BodyName(geometry, group, usedNames)
+        name = _BodyName(geometry, group, usedNames, description)
+        color = colorList[len(bodies) % len(colorList)]
+        if description is not None and colors is None:
+            color = list(description.parts[partOfSolid[group[0]]]['color'][:3]) + [1.]
         if len(densities) == 1:
             rho = densities.pop()
-            d = geometry.RigidBodyParameters(rho, color=colorList[len(bodies) % len(colorList)], addEdges=addEdges,
-                                             solids=sel, **tess)
+            d = geometry.RigidBodyParameters(rho, color=color, addEdges=addEdges, solids=sel, **tess)
         else:
-            d = _MixedBody(geometry, group, Density, colorList[len(bodies) % len(colorList)], addEdges, tess)
+            d = _MixedBody(geometry, group, Density, color, addEdges, tess)
         oBody = mbs.CreateRigidBody(name=name, **d, gravity=gravity)
         for s in group:
             solidBodies[s] = len(bodies)

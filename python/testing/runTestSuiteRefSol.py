@@ -267,6 +267,7 @@ def TestExamplesReferenceSolution():
         'geometryTest.py':0.8279482049889354, #changed 2026-12-19 by 8e-14 with the shapes in millimeters (#4289); new 2026-12-19: exudyn.geometry on netgen.occ - generated parts, queries, STEP and dict, tessellation, a link as a pendulum on the axis of a named bore (#4279, #4280, #4281, #4282)
         'geometryContactPairsTest.py':52.78240746107115, #changed 2026-12-19 by 5e-15 with the shapes in millimeters (#4289); new 2026-12-19: exudyn.geometry - Assembly, ContactPairs (planar, cylindrical with and without clearance, spherical, conical, shared), Selection.Query of every entity, the script of FaceRoles run on a copy (#4284, #4285)
         'geometryMultibodyTest.py':0.3143794446563318, #new 2026-12-19: exudyn.geometry - CreateMultibodyModel of an assembly: bodies of tied parts, ground, one revolute joint of two bearings, spherical joint, densities per part, a double pendulum swinging (#4288)
+        'geometryModelDescriptionTest.py':-0.33311501433466634, #new 2026-12-20: exudyn.geometry - ModelDescription of an assembly: parts, faces and couplings as JSON and script lines, the model built from it, the scene of the viewer (#4302)
         'sparseFactorizationTest.py':3.721307528200534, #new 2026-12-09: exudyn.solver.SparseFactorization by PARDISO (types 2, -2, 11, the inertia of K - sigma M) and backend='pardiso' of ComputeEigenmodes and ComputeHurtyCraigBamptonModes against scipy; the same with and without MKL (#3998)
         'NGsolveTetrahedraImportTest.py':0, #2026-12-18: the same mesh imported twice (#4267); new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
@@ -740,6 +741,7 @@ def OptionalPackageTests():
         'geometryTest.py': 'netgen',
         'geometryContactPairsTest.py': 'netgen',
         'geometryMultibodyTest.py': 'netgen',
+        'geometryModelDescriptionTest.py': 'netgen',
         'FEMmaterialArgumentsTest.py': 'ngsolve',
         'allExudynModulesTest.py': 'stable_baselines3',  #the RL part; skipped without it
         }

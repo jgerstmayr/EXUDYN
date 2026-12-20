@@ -22,45 +22,49 @@ from exudyn.geometry.geometryCore import Geometry, Selection, _pairCouplings
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = ['GeometryScene', 'RenderImage', 'FaceRoles', 'GeometryViewer']
 
-#the named colors of the parts, given to the parts in turn and chosen in the dialog of GeometryViewer
-_namedColors = {'steel blue': [0.55, 0.65, 0.80], 'orange': [0.85, 0.60, 0.40], 'green': [0.55, 0.78, 0.55],
-                'violet': [0.80, 0.55, 0.75], 'yellow': [0.85, 0.80, 0.45], 'cyan': [0.50, 0.75, 0.80],
-                'rose': [0.75, 0.50, 0.50], 'grey': [0.65, 0.65, 0.65], 'blue': [0.25, 0.40, 0.85],
-                'red': [0.90, 0.25, 0.25], 'dark green': [0.20, 0.55, 0.25], 'purple': [0.55, 0.30, 0.70],
-                'gold': [0.90, 0.70, 0.15], 'teal': [0.10, 0.60, 0.60], 'brown': [0.55, 0.35, 0.20],
-                'pink': [0.95, 0.60, 0.75], 'olive': [0.55, 0.55, 0.20], 'navy': [0.15, 0.20, 0.50],
-                'lime': [0.65, 0.90, 0.30], 'salmon': [0.95, 0.55, 0.45], 'sky': [0.55, 0.80, 0.95],
-                'lavender': [0.75, 0.70, 0.95], 'sand': [0.85, 0.75, 0.60], 'dark grey': [0.35, 0.35, 0.35],
-                'white': [0.95, 0.95, 0.95], 'black': [0.10, 0.10, 0.10]}
-_partColors = [c + [1.] for c in list(_namedColors.values())[:-2]] #the parts in turn: not white and black
+from exudyn.geometry.modelDescription import namedColors as _namedColors, partColors as _partColorsRGB, faceRoles as _faceRoles
+_partColors = [c + [1.] for c in _partColorsRGB]
+
+#the options of the view of a GeometryScene, with their defaults
+_viewOptions = {'explode': 0., 'explodeBy': 'part', 'transparency': 0.2, 'edges': True, 'names': True,
+                'useColors': True, 'deflection': None, 'angle': None, 'edgeColor': [0.1, 0.1, 0.1, 1.],
+                'highlightColor': [0.95, 0.15, 0.15, 1.], 'nameColor': [0., 0., 0., 1.]}
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class GeometryScene:
     """the parts of one or several geometries as ground objects of their own SystemContainer, to be shown or rendered
-    without a mesh; each part has a name, a color, a transparency, a visibility and a shift of the explosion view,
-    and Update() writes them into the graphics of its ground object; used by GeometryViewer and RenderImage
+    without a mesh; a part has a name, its faces, a color, a visibility and a transparency, and each face may have
+    its own; the options of the view (explosion by part or by face, the transparency, edges, names, the
+    tessellation) are in options; Update() writes them into the graphics of the ground objects; used by
+    GeometryViewer and RenderImage
 
     Args:
         geometries: a Geometry or a list of them
         parts: 'solids' (a part per solid; a geometry without solids is one part), 'parts' (a part per part of an
             assembly read from STEP, see Geometry.Parts; per solid without them), 'faces' (a part per face) or
-            'geometries' (a part per geometry)
+            'geometries' (a part per geometry); not used with a description
         showNames: if True, the name of each part is written at its center
-        useColors: if True, the colors of the faces in the geometries; otherwise a color per part
+        useColors: if True, the colors of the faces in the geometries for the faces without a color of their own;
+            otherwise the color of the part
         addEdges: if True, the edges of the B-rep as lines
         deflection, angle: of the tessellation, see Geometry.Tessellate; deflection default 1e-3 of the diagonal of
             each geometry; angle default 0.15, and 0.5 for more than 2000 faces
+        description: a ModelDescription of one geometry: its parts are the parts of the scene and their settings
+            (color, show, transparent; the faces in description.faces) are those of the description
 
     Example:
         scene = GeometryScene(geo, parts='solids')
-        scene.explode = 0.5
+        scene.options['explode'] = 0.5
         scene.Update()
         image = scene.Image(fileName='parts.png')
     """
 
     def __init__(self, geometries, parts='solids', showNames=True, useColors=True, addEdges=True, deflection=None,
-                 angle=None):
+                 angle=None, description=None):
+        if description is not None:
+            geometries = [description.geometry]
+            parts = description.partsMode
         if isinstance(geometries, Geometry):
             geometries = [geometries]
         for g in geometries:
@@ -70,45 +74,68 @@ class GeometryScene:
             raise ValueError("GeometryScene: parts must be 'solids', 'parts', 'faces' or 'geometries'; got '" +
                              str(parts) + "'")
         self.geometries = list(geometries)
-        self.showNames = showNames
-        self.addEdges = addEdges
-        self.useColors = useColors
-        self.explode = 0.
+        self.partsMode = parts
+        self.description = description
+        self.options = dict(_viewOptions)
+        if description is not None:
+            self.options.update({k: v for (k, v) in description.view.items() if k in _viewOptions})
+        self.options.update({'names': showNames, 'useColors': useColors, 'edges': addEdges})
+        if deflection is not None:
+            self.options['deflection'] = deflection
+        if angle is None and self.options['angle'] is None:
+            #the angle sets the triangles of the small curved faces: 0.5 draws an assembly of 10000 faces with 350000
+            #triangles in 20 s, 0.15 with 2.2 million in 120 s
+            angle = 0.15 if sum(len(g.Faces()) for g in self.geometries) <= 2000 else 0.5
+        if angle is not None:
+            self.options['angle'] = angle
         self.roles = None #the FaceRoles of GeometryViewer
-        self.parts = [] #dict per part: name, geometry, faces (Selection), center, color, alpha, show
-        for (k, g) in enumerate(self.geometries):
-            gName = g.name or ('geometry ' + str(k))
-            if parts == 'faces':
-                selections = [(gName + ': face ' + str(i) + (" '" + f.Names()[0] + "'" if f.Names()[0] else ''), f)
-                              for (i, f) in enumerate(g.Faces())]
-            elif parts == 'parts' and len(g.Parts()):
-                selections = [(gName + ': ' + p['instance'], g.Faces(ofSolids=p['solids'])) for p in g.Parts()]
-            elif parts in ('solids', 'parts') and len(g.Solids()):
-                selections = [(gName + ': ' + (s.Names()[0] or 'solid ' + str(i)), g.Faces(ofSolids=s))
-                              for (i, s) in enumerate(g.Solids())]
-            else:
-                selections = [(gName, g.Faces())]
-            for (name, faces) in selections:
-                center = faces.Center() if len(faces) else np.zeros(3)
-                self.parts.append({'name': name, 'geometry': g, 'faces': faces, 'center': center,
-                                   'color': list(_partColors[len(self.parts) % len(_partColors)]), 'alpha': 1.,
-                                   'show': True})
+        self.highlighted = set() #(geometry index, face id) drawn in the highlight color
+        #the settings of single faces: (geometry index, face id) -> dict with 'color', 'show', 'transparent'; with a
+        #description those of description.faces
+        self.faceSettings = {}
+        self.parts = [] #dict per part: name, geometry, geometryIndex, faces (Selection), center, color, show, transparent
+        if description is not None:
+            g = description.geometry
+            for p in description.parts:
+                faces = Selection(g, 'solid', p['solids']).Faces()
+                p.update({'geometry': g, 'geometryIndex': 0, 'faces': faces,
+                          'center': faces.Center() if len(faces) else np.zeros(3)})
+                self.parts.append(p) #the parts of the scene are those of the description
+        else:
+            for (k, g) in enumerate(self.geometries):
+                gName = g.name or ('geometry ' + str(k))
+                if parts == 'faces':
+                    selections = [(gName + ': face ' + str(i) + (" '" + f.Names()[0] + "'" if f.Names()[0] else ''), f)
+                                  for (i, f) in enumerate(g.Faces())]
+                elif parts == 'parts' and len(g.Parts()):
+                    selections = [(gName + ': ' + p['instance'], p['solids'].Faces()) for p in g.Parts()]
+                    inParts = {s for p in g.Parts() for s in p['solids'].Ids()}
+                    selections += [(gName + ': ' + (g._SolidName(s) or 'solid ' + str(s)),
+                                    Selection(g, 'solid', [s]).Faces()) for s in range(len(g.Solids())) if s not in inParts]
+                elif parts in ('solids', 'parts') and len(g.Solids()):
+                    selections = [(gName + ': ' + (s.Names()[0] or 'solid ' + str(i)), s.Faces())
+                                  for (i, s) in enumerate(g.Solids())]
+                else:
+                    selections = [(gName, g.Faces())]
+                for (name, faces) in selections:
+                    self.parts.append({'name': name, 'geometry': g, 'geometryIndex': k, 'faces': faces,
+                                       'center': faces.Center() if len(faces) else np.zeros(3),
+                                       'color': list(_partColorsRGB[len(self.parts) % len(_partColorsRGB)]),
+                                       'show': True, 'transparent': False})
         allCenters = np.array([p['center'] for p in self.parts]) if self.parts else np.zeros((1, 3))
         boxes = np.array([np.array(g.BoundingBox()) for g in self.geometries])
         self.center = 0.5*(np.min(boxes[:, 0], axis=0) + np.max(boxes[:, 1], axis=0)) if len(boxes) else np.mean(allCenters, axis=0)
         self.size = float(cMath.norm(np.max(boxes[:, 1], axis=0) - np.min(boxes[:, 0], axis=0))) if len(boxes) else 1.
-        if angle is None:
-            #the angle sets the triangles of the small curved faces: 0.5 draws an assembly of 10000 faces with 350000
-            #triangles in 20 s, 0.15 with 2.2 million in 120 s
-            angle = 0.15 if sum(len(g.Faces()) for g in self.geometries) <= 2000 else 0.5
-        self._tessellation = {'deflection': deflection, 'angle': angle}
+        self._tess = {} #geometry index -> the tessellation sorted by faces
+        self._drawn = {} #part index -> (points, triangles, face of each triangle) as drawn, for picking
 
         self.SC = exudyn.SystemContainer()
         self.mbs = self.SC.AddSystem()
         self.groundObjects = []
-        for p in self.parts:
-            self.groundObjects.append(self.mbs.CreateGround(name=_ItemName(p['name'], len(self.groundObjects)),
-                                                            graphicsDataList=self._Graphics(p)))
+        for (i, p) in enumerate(self.parts):
+            self.groundObjects.append(self.mbs.CreateGround(name=_ItemName(p['name'], i),
+                                                            graphicsDataList=self._Graphics(i)))
+        self._objectToPart = {int(o): i for (i, o) in enumerate(self.groundObjects)}
         self.mbs.Assemble()
         v = self.SC.visualizationSettings
         v.general.drawWorldBasis = False
@@ -119,34 +146,163 @@ class GeometryScene:
         v.openGL.lineWidth = 1.5
         v.raytracer.multiSampling = 2
 
-    def _Graphics(self, p):
-        """the graphicsDataList of a part: its faces (shifted by the explosion), its edges and its name"""
+    #the options as attributes, as before the options dict
+    explode = property(lambda self: self.options['explode'], lambda self, x: self.options.__setitem__('explode', float(x)))
+    showNames = property(lambda self: self.options['names'], lambda self, x: self.options.__setitem__('names', bool(x)))
+    addEdges = property(lambda self: self.options['edges'], lambda self, x: self.options.__setitem__('edges', bool(x)))
+    useColors = property(lambda self: self.options['useColors'], lambda self, x: self.options.__setitem__('useColors', bool(x)))
+
+    def FaceSettings(self, partIndex, face):
+        """the dict of the settings of a face of a part ('color', 'show', 'transparent'; missing keys: those of the
+        part), created if needed; with a description the entry of description.faces"""
+        p = self.parts[partIndex]
+        if self.description is not None:
+            return self.description.faces.setdefault(int(face), {'name': None, 'role': ''})
+        return self.faceSettings.setdefault((p['geometryIndex'], int(face)), {})
+
+    def _Tess(self, k):
+        """the tessellation of geometry k, its triangles sorted by face, with the slices per face and per edge"""
+        key = (self.options['deflection'], self.options['angle'])
+        if k in self._tess and self._tess[k]['key'] == key:
+            return self._tess[k]
+        g = self.geometries[k]
+        t = g.Tessellate(deflection=self.options['deflection'], angle=self.options['angle'])
+        nFaces = len(g.Faces())
+        order = np.argsort(t['faceIds'], kind='stable')
+        faceStarts = np.searchsorted(t['faceIds'][order], np.arange(nFaces + 1))
+        segOrder = np.argsort(t['edgeIds'], kind='stable')
+        nEdges = len(g._edgeFaces)
+        edgeStarts = np.searchsorted(t['edgeIds'][segOrder], np.arange(nEdges + 1))
+        faceEdges = [[] for _ in range(nFaces)]
+        for (j, faces) in enumerate(g._edgeFaces):
+            for f in faces:
+                faceEdges[f].append(j)
+        self._tess[k] = {'key': key, 'points': t['points'], 'normals': t['normals'],
+                         'triangles': t['triangles'][order], 'faceStarts': faceStarts,
+                         'segments': t['segments'][segOrder], 'edgeStarts': edgeStarts, 'faceEdges': faceEdges}
+        return self._tess[k]
+
+    def _Graphics(self, i):
+        """the graphicsDataList of part i: its faces shown, in their colors, shifted by the explosion, its edges and
+        its name"""
         import exudyn.graphics as graphics
-        if not p['show']:
+        self._drawn.pop(i, None)
+        p = self.parts[i]
+        if not p['show'] or not len(p['faces']):
             return []
+        o = self.options
         g = p['geometry']
-        color = list(p['color'][:3]) + [p['alpha']]
-        gData = g.GraphicsData(color=color, useColors=self.useColors and p['alpha'] == 1., faces=p['faces'],
-                               addEdges=self.addEdges, deflection=self._tessellation['deflection'],
-                               angle=self._tessellation['angle'])
-        shift = self.explode*(p['center'] - self.center)
-        if self.explode != 0.:
-            gData = graphics.Move(gData, shift, np.eye(3))
-        result = [gData]
-        if self.showNames:
-            result.append(graphics.Text(point=list(p['center'] + shift), text=p['name'], color=[0., 0., 0., 1.]))
+        k = p['geometryIndex']
+        T = self._Tess(k)
+        tableColors = g._table['face']['color']
+        partShift = o['explode']*(p['center'] - self.center)
+        byFace = o['explodeBy'] == 'face' and o['explode'] != 0.
+        faceCenters = g._table['face']['center']
+        partColor = list(p['color'][:3])
+        partAlpha = o['transparency'] if p['transparent'] else 1.
+        shown, colors, shifts = [], [], []
+        for f in p['faces'].Ids():
+            fs = (self.description.faces.get(f, {}) if self.description is not None else
+                  self.faceSettings.get((k, f), {}))
+            if not fs.get('show', True):
+                continue
+            alpha = o['transparency'] if fs.get('transparent', p['transparent']) else 1.
+            if (k, f) in self.highlighted:
+                color = list(o['highlightColor'][:3])
+                alpha = max(alpha, 0.6) #a highlighted transparent face stays visible
+            elif 'color' in fs:
+                color = list(fs['color'][:3])
+            elif o['useColors'] and tableColors[f] is not None and alpha == 1. and alpha == partAlpha:
+                color = list(tableColors[f][:3])
+            else:
+                color = partColor
+            shown.append(f)
+            colors.append(color + [alpha])
+            shifts.append(partShift + (o['explode']*(faceCenters[f] - p['center']) if byFace else 0.))
+        if not shown:
+            return []
+        starts = T['faceStarts']
+        triList = [T['triangles'][starts[f]:starts[f + 1]] for f in shown]
+        counts = np.array([len(t) for t in triList])
+        trigs = np.concatenate(triList) if len(triList) else np.zeros((0, 3), dtype=int)
+        faceOfTri = np.repeat(np.arange(len(shown)), counts) #the index into shown
+        #the points per face and point, so that each face has its color and shift
+        nPoints = len(T['points'])
+        keys = (faceOfTri[:, None].astype(np.int64)*nPoints + trigs).ravel()
+        (uniqueKeys, inverse) = np.unique(keys, return_inverse=True)
+        pointIds = uniqueKeys % nPoints
+        pointFaces = uniqueKeys // nPoints
+        shiftArray = np.array(shifts, dtype=float).reshape(len(shown), 3)
+        points = T['points'][pointIds] + shiftArray[pointFaces]
+        triangles = inverse.reshape(-1, 3)
+        colorArray = np.array(colors, dtype=float)[pointFaces]
+        data = {'type': 'TriangleList', 'points': points.flatten(), 'normals': T['normals'][pointIds].flatten(),
+                'colors': colorArray.flatten(), 'triangles': triangles.flatten()}
+        self._drawn[i] = (points, triangles, np.array(shown)[faceOfTri])
+        if o['edges']:
+            shownIndex = {f: j for (j, f) in enumerate(shown)}
+            edgeShift = {}
+            for f in shown:
+                for e in T['faceEdges'][f]:
+                    edgeShift.setdefault(e, shownIndex[f])
+            if edgeShift:
+                es = T['edgeStarts']
+                segList = [T['segments'][es[e]:es[e + 1]] + shiftArray[j] for (e, j) in edgeShift.items()]
+                seg = np.concatenate(segList).reshape(-1, 3) if segList else np.zeros((0, 3))
+                if len(seg):
+                    n0 = len(points)
+                    edgeColor = np.array(o['edgeColor'], dtype=float)
+                    data['points'] = np.concatenate([data['points'], seg.flatten()])
+                    data['normals'] = np.concatenate([data['normals'], np.zeros(seg.size)])
+                    data['colors'] = np.concatenate([data['colors'], np.tile(edgeColor, len(seg))])
+                    data['edges'] = np.arange(n0, n0 + len(seg))
+                    data['edgeColor'] = edgeColor
+        result = [data]
+        if o['names']:
+            result.append(graphics.Text(point=list(p['center'] + partShift), text=p['name'], color=o['nameColor']))
         return result
 
     def Update(self, partIndices=None):
-        """write name, color, transparency, visibility and explosion of the parts into their ground objects
+        """write the settings of the parts, of their faces and of the view into the ground objects
 
         Args:
             partIndices: the indices of the parts to update; default all
         """
         indices = range(len(self.parts)) if partIndices is None else partIndices
         for i in indices:
-            self.mbs.SetObjectParameter(self.groundObjects[i], 'VgraphicsData', self._Graphics(self.parts[i]))
+            self.mbs.SetObjectParameter(self.groundObjects[i], 'VgraphicsData', self._Graphics(i))
         self.SC.renderer.SendRedrawSignal() #a running render window takes the new graphics
+
+    def PartOfObject(self, objectIndex):
+        """the index of the part of a ground object, or -1"""
+        return self._objectToPart.get(int(objectIndex), -1)
+
+    def PartOfFace(self, geometryIndex, face):
+        """the index of the part that contains a face, or -1"""
+        for (i, p) in enumerate(self.parts):
+            if p['geometryIndex'] == geometryIndex and int(face) in p['faces'].Ids():
+                return i
+        return -1
+
+    def FaceAt(self, partIndex, point):
+        """the id of the face of part partIndex as drawn (shifted by the explosion) that is closest to the point, or
+        None"""
+        if partIndex not in self._drawn or point is None:
+            return None
+        (points, triangles, faces) = self._drawn[partIndex]
+        if not len(triangles):
+            return None
+        d = _PointTriangleDistances(np.array(point, dtype=float), points[triangles[:, 0]], points[triangles[:, 1]],
+                                    points[triangles[:, 2]])
+        return int(faces[int(np.argmin(d))])
+
+    def Highlight(self, faces):
+        """draw these faces in the highlight color: a list of (geometry index, face id); the faces highlighted
+        before return to their colors"""
+        new = set((int(k), int(f)) for (k, f) in faces)
+        changed = {self.PartOfFace(k, f) for (k, f) in (new ^ self.highlighted)}
+        self.highlighted = new
+        self.Update(sorted(i for i in changed if i >= 0))
 
     def Image(self, fileName='', size=[800, 600], modelRotation=None):
         """the scene raytraced without a window, as numpy array (height, width, 3); written to fileName if given
@@ -154,10 +310,42 @@ class GeometryScene:
         right above"""
         from exudyn.interactive import ShowImage
         if modelRotation is None:
-            from exudyn.rigidBodyUtilities import RotationMatrixX, RotationMatrixZ
-            modelRotation = RotationMatrixZ(0.15*np.pi) @ RotationMatrixX(0.35*np.pi) #z up, from the front right
+            modelRotation = _ViewRotation()
         return ShowImage(self.SC, size=size, modelRotation=modelRotation, zoomAll=True, show=False,
                          fileName=fileName)
+
+
+def _ViewRotation():
+    """the rotation of the view of the scene: z up, from the front right above"""
+    from exudyn.rigidBodyUtilities import RotationMatrixX, RotationMatrixZ
+    return RotationMatrixZ(0.15*np.pi) @ RotationMatrixX(0.35*np.pi)
+
+
+def _PointTriangleDistances(p, a, b, c):
+    """the distances of the point p to the triangles (a, b, c) (arrays of n points each), vectorized"""
+    ab, ac, ap = b - a, c - a, p - a
+    n = np.cross(ab, ac)
+    nn = np.einsum('ij,ij->i', n, n)
+    nn = np.where(nn > 0., nn, 1.)
+    #the projection on the plane, inside if its barycentric coordinates are >= 0
+    dist = np.einsum('ij,ij->i', ap, n)/np.sqrt(nn)
+    q = p - (dist/np.sqrt(nn))[:, None]*n
+    v0, v1, v2 = ab, ac, q - a
+    d00, d01, d11 = np.einsum('ij,ij->i', v0, v0), np.einsum('ij,ij->i', v0, v1), np.einsum('ij,ij->i', v1, v1)
+    d20, d21 = np.einsum('ij,ij->i', v2, v0), np.einsum('ij,ij->i', v2, v1)
+    den = d00*d11 - d01*d01
+    den = np.where(np.abs(den) > 0., den, 1.)
+    v = (d11*d20 - d01*d21)/den
+    w = (d00*d21 - d01*d20)/den
+    inside = (v >= 0.) & (w >= 0.) & (v + w <= 1.)
+    result = np.abs(dist)
+    #outside: the distance to the closest edge
+    def SegmentDistance(x, y):
+        xy = y - x
+        t = np.clip(np.einsum('ij,ij->i', p - x, xy)/np.maximum(np.einsum('ij,ij->i', xy, xy), 1e-300), 0., 1.)
+        return np.linalg.norm(p - (x + t[:, None]*xy), axis=1)
+    edgeDist = np.minimum(np.minimum(SegmentDistance(a, b), SegmentDistance(b, c)), SegmentDistance(c, a))
+    return np.where(inside, result, edgeDist)
 
 
 def _ItemName(name, index):
@@ -197,9 +385,6 @@ def RenderImage(geometries, fileName='', size=[800, 600], modelRotation=None, pa
         scene.Update()
     return scene.Image(fileName=fileName, size=size, modelRotation=modelRotation)
 
-
-#the roles of a face that FaceRoles and the dialog offer (the couplings of a pair: _pairCouplings)
-_faceRoles = ['', 'RBE2', 'RBE3', 'FlexibleIE', 'fixed', 'load']
 
 class FaceRoles:
     """the names and FEM roles of the faces of a geometry and the couplings of its contact pairs, chosen in the
@@ -341,344 +526,92 @@ class FaceRoles:
         return '\n'.join(self.Lines())
 
 
-def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, addEdges=True, explode=0.,
-                   title='', fontSize=0, maxListedParts=200, pairs=None, roles=None):
-    """show one or several geometries in the render window with a dialog of their parts, to check a geometry
-    before it is used: a table of the parts, a row per part with show, transparent and color in columns (a click on
-    a cell changes it), the names at the parts, and an explosion view; the parts are ground objects of a separate
-    SystemContainer, so that the mouse selects them in the render window (their item names are the names of the
-    parts); returns when the dialog or the window is closed; with parts='faces' and one geometry, a face selected in
-    the render window (double click) selects its row and is named and given a FEM role in the table or below it, and
-    the contact pairs are accepted with a coupling in a second table: 'print script' prints the lines for the script
-    (FaceRoles)
+def GeometryViewer(geometries, parts='parts', showNames=True, useColors=True, addEdges=True, explode=0.,
+                   title='', pairs=None, roles=None, description=None, fileName=None, pairOptions=None,
+                   density=7850.):
+    """show one or several geometries in the render window with a dialog (Qt) to check them and to describe the
+    multibody model of an assembly: the parts as a tree with their faces, with show, transparent and color per part
+    and per face, the body type and density per part, names and FEM roles of faces, the contact pairs grouped by part
+    pair with their couplings and the bodies they give, the options of the view, and the model description saved as
+    JSON; several rows are set at once; a double click in the render window selects the part and the face under the
+    mouse; returns when the dialog or the render window is closed; '?' in the dialog explains it
 
     Args:
-        geometries: a Geometry or a list of them
-        parts: 'solids' (a part per solid), 'parts' (a part per part of an assembly), 'faces' (a part per face) or
-            'geometries' (a part per geometry)
+        geometries: a Geometry or a list of them; the model description needs one geometry with solids
+        parts: 'parts' (a part per part of the STEP structure, else per solid), 'solids', 'faces' (a part per face)
+            or 'geometries' (a part per geometry); a description needs 'parts' or 'solids'
         showNames: if True, the names of the parts at their centers
         useColors: if True, the colors of the faces in the geometry, otherwise a color per part
         addEdges: if True, the edges of the B-rep as lines
         explode: the initial factor of the explosion view
         title: the title of the dialog
-        fontSize: the font size of the dialog in points; 0: the size of the dialogs of Exudyn, with the display scaling
-            and visualizationSettings.dialogs.fontScaling
-        maxListedParts: the largest number of parts (and pairs) in the tables of the dialog; the other parts are
-            shown and switched with 'all'
-        pairs: the contact pairs of Geometry.ContactPairs, listed in the dialog with their suggested coupling, to be
-            accepted or changed; 'show' colors their two faces (with parts='faces')
-        roles: a FaceRoles of the geometry to continue with; default a new one
+        pairs: the contact pairs of Geometry.ContactPairs; default computed for the description with pairOptions
+        roles: a FaceRoles of the geometry to continue with (parts='faces')
+        description: a ModelDescription of the geometry to continue with; default a new one for one geometry with
+            solids and parts 'parts' or 'solids'
+        fileName: a JSON file of a model description: read if it exists (G14: the file beside the script), the default
+            of 'save...'
+        pairOptions: the arguments of ContactPairs of a new description
+        density: the density of the parts of a new description
 
     Returns:
-        the GeometryScene, with the settings of the parts as they were at the end, and with parts='faces' or pairs
-        its FaceRoles as scene.roles
+        the GeometryScene, with the settings as they were at the end; scene.description is the ModelDescription
+        (or None), scene.roles a FaceRoles with the names, roles and couplings of the faces (one geometry)
 
     Example:
         import exudyn.geometry as eg
         geo = eg.ImportSTEP('engine.step')
-        eg.GeometryViewer(geo, explode=0.2)
+        scene = eg.GeometryViewer(geo, fileName='engine.json', pairOptions={'clearance': 2e-4})
+        model = eg.CreateMultibodyModel(mbs, geo, description=scene.description)
 
     Note:
-        a line 'geo.Solids(...)' or 'geo.Faces(...)' of a part is printed when its name is clicked in the table, to
-        be copied into the script; with EXUDYN_SUPPRESS_UI_WINDOW_OPEN set, nothing is opened and the scene is
-        returned
+        the dialog needs a Qt binding: PySide6, PyQt6 or PyQt5 (pip install PySide6-Essentials); the one already
+        imported is used, else the one named by the environment variable QT_API; with EXUDYN_SUPPRESS_UI_WINDOW_OPEN
+        set, nothing is opened and the scene is returned
     """
+    import os
     from exudyn.basicUtilities import UIWindowSuppressed
-    scene = GeometryScene(geometries, parts=parts, showNames=showNames, useColors=useColors, addEdges=addEdges)
-    if explode != 0.:
-        scene.explode = explode
+    from exudyn.geometry.modelDescription import ModelDescription
+    geometryList = [geometries] if isinstance(geometries, Geometry) else list(geometries)
+    if description is None and len(geometryList) == 1 and parts in ('parts', 'solids') and len(geometryList[0].Solids()):
+        if fileName is not None and os.path.isfile(fileName):
+            description = ModelDescription.Load(fileName, geometryList[0], pairs=pairs)
+        else:
+            description = ModelDescription(geometryList[0], parts=parts, pairs=pairs, pairOptions=pairOptions,
+                                           density=density)
+    if description is not None:
+        if explode != 0.:
+            description.view['explode'] = explode
+        scene = GeometryScene(None, showNames=showNames, useColors=useColors, addEdges=addEdges,
+                              description=description)
+    else:
+        scene = GeometryScene(geometryList, parts=parts, showNames=showNames, useColors=useColors, addEdges=addEdges)
+        if explode != 0.:
+            scene.options['explode'] = explode
+    if scene.options['explode'] != 0.:
         scene.Update()
-    picking = parts == 'faces' and len(scene.geometries) == 1
     if roles is not None:
         if not isinstance(roles, FaceRoles) or roles.geometry is not scene.geometries[0]:
             raise ValueError('GeometryViewer: roles must be a FaceRoles of the (first) geometry')
         scene.roles = roles
         if pairs is not None:
             roles.pairs = list(pairs)
-    elif picking or pairs is not None:
-        scene.roles = FaceRoles(scene.geometries[0], pairs=pairs)
-    if UIWindowSuppressed('Renderer', 'GeometryViewer'):
-        return scene
-
-    import tkinter as tk
-    from tkinter import ttk
-    import tkinter.font as tkFont
-    from exudyn.misc.GUI import GetTkRootAndNewWindow, DialogScaling, DialogFontSize, DialogRowMetrics
-    from exudyn.interactive import _pollEventsInTkCallback
-    SC = scene.SC
-    SC.renderer.Start()
-    SC.renderer.ZoomAll()
-
-    #the window with the display scaling of the dialogs of Exudyn
-    [root, window, tkRuns] = GetTkRootAndNewWindow()
-    window.title(title or 'GeometryViewer: ' + ', '.join(g.name or 'geometry' for g in scene.geometries))
-    [_, fontFactor] = DialogScaling(root)
-    font = tkFont.Font(root=root, size=fontSize if fontSize > 0 else DialogFontSize(fontFactor))
-    boldFont = tkFont.Font(root=root, size=font.cget('size'), weight='bold')
-    [rowHeight, _] = DialogRowMetrics(root, fontFactor)
-    rowHeight = max(rowHeight, font.metrics('linespace') + 4)
-    style = ttk.Style(window)
-    style.configure('GeometryViewer.Treeview', font=font, rowheight=rowHeight)
-    style.configure('GeometryViewer.Treeview.Heading', font=boldFont)
-    checked = {True: '\u2611', False: '\u2610'}  #the check boxes in the cells
-    em = font.measure('m')
-
-    #the explosion and the names
-    top = tk.Frame(window)
-    top.pack(fill='x', padx=4, pady=4)
-    tk.Label(top, text='explode', font=font).pack(side='left')
-    explodeVar = tk.DoubleVar(value=scene.explode)
-
-    def SetExplode(value):
-        scene.explode = float(value)
-        scene.Update()
-    tk.Scale(top, from_=0., to=2., resolution=0.01, orient='horizontal', variable=explodeVar, command=SetExplode,
-             length=16*em, font=font).pack(side='left')
-    namesVar = tk.IntVar(value=int(scene.showNames))
-
-    def SetNames():
-        scene.showNames = bool(namesVar.get())
-        scene.Update()
-    tk.Checkbutton(top, text='names', variable=namesVar, command=SetNames, font=font).pack(side='left')
-
-    def Table(parent, columns, headings, widths, height, showTree=True):
-        """a ttk.Treeview with a vertical scroll bar; the first column is the tree column if showTree"""
-        frame = tk.Frame(parent)
-        frame.pack(fill='both', expand=True, padx=4, pady=2)
-        tree = ttk.Treeview(frame, columns=columns, height=height, style='GeometryViewer.Treeview',
-                            show='tree headings' if showTree else 'headings', selectmode='browse')
-        bar = ttk.Scrollbar(frame, orient='vertical', command=tree.yview)
-        tree.configure(yscrollcommand=bar.set)
-        for (column, heading, width) in zip(['#0'] + list(columns) if showTree else columns, headings, widths):
-            tree.heading(column, text=heading, anchor='w')
-            tree.column(column, width=int(width*em), stretch=(width == max(widths)), anchor='w')
-        tree.pack(side='left', fill='both', expand=True)
-        bar.pack(side='right', fill='y')
-        return tree
-
-    def Popup(event, choices, Choose):
-        """a menu of the choices at the mouse; Choose(choice) is called with the one taken"""
-        menu = tk.Menu(window, tearoff=0, font=font)
-        for c in choices:
-            menu.add_command(label=c if c else '(none)', command=lambda c=c: Choose(c))
-        menu.tk_popup(event.x_root, event.y_root)
-
-    #the table of the parts: a row per part, the choices in columns; a click on a cell changes it
-    fr = scene.roles
-    colorNames = _namedColors
-    columns = ['show', 'transparent', 'color'] + (['name', 'role'] if picking else [])
-    listed = scene.parts[:maxListedParts]
-    partTable = Table(window, columns, ['part', 'show', 'transparent', 'color', 'name', 'role'][:len(columns) + 1],
-                      [22, 5, 8, 9, 16, 8][:len(columns) + 1], height=min(20, max(len(listed), 3)))
-    colorOf = [min(colorNames, key=lambda k: cMath.norm(np.array(colorNames[k]) - np.array(p['color'][:3])))
-               for p in listed]
-    transparent = [False]*len(listed)
-
-    def PartRow(i):
-        p = scene.parts[i]
-        values = [checked[p['show']], checked[transparent[i]], colorOf[i]]
-        if picking:
-            values += [fr.FaceName(i), fr.faces.get(i, {}).get('role', '')]
-        partTable.item(str(i), values=values)
-    for (i, p) in enumerate(listed):
-        partTable.insert('', 'end', iid=str(i), text=p['name'])
-        PartRow(i)
-
-    def Changed(i):
-        p = scene.parts[i]
-        p['alpha'] = 0.3 if transparent[i] else 1.
-        p['color'] = colorNames[colorOf[i]] + [1.]
-        highlighted.pop(i, None)
-        scene.Update([i])
-        PartRow(i)
-
-    def PrintQuery(i):
-        #the line of a script that selects the part, printed to be copied
-        p = scene.parts[i]
-        faces = p['faces']
-        names = ', '.join(sorted(set(n for n in faces.Names() if n))) or '-'
-        c = faces.Center() if len(faces) else p['center']
-        if parts == 'faces':
-            print(faces.Query('geo') + '  #' + p['name'])
-        elif parts == 'solids':
-            print("geo.Solids(near=[%.6g, %.6g, %.6g]).Expect(1)  #%s; its faces are named: %s" %
-                  (c[0], c[1], c[2], p['name'], names))
-        else:
-            print('#' + p['name'] + ': ' + str(len(faces)) + ' faces, named: ' + names)
-
-    highlighted = {} #part index -> color before
-    def Highlight(indices):
-        for (i, color) in highlighted.items():
-            scene.parts[i]['color'] = color
-            scene.Update([i])
-        highlighted.clear()
-        for i in indices:
-            highlighted[i] = scene.parts[i]['color']
-            scene.parts[i]['color'] = [0.9, 0.15, 0.15, 1.]
-            scene.Update([i])
-
-    picked = {'face': None}
-    def Pick(i, fromRenderer=False):
-        #a face picked in the render window or in the table: highlighted, its row selected, its text printed
-        picked['face'] = i
-        Highlight([i])
-        if i < len(listed):
-            partTable.selection_set(str(i))
-            partTable.see(str(i))
-        nameVar.set(fr.FaceName(i))
-        roleVar.set(fr.faces.get(i, {}).get('role', ''))
-        pickText.configure(text=fr.FaceText(i))
-        if fromRenderer:
-            print(fr.FaceText(i))
-
-    def PartClick(event):
-        row = partTable.identify_row(event.y)
-        if row == '' or partTable.identify_region(event.x, event.y) not in ('tree', 'cell'):
-            return
-        i = int(row)
-        column = partTable.identify_column(event.x)
-        name = 'part' if column == '#0' else columns[int(column[1:]) - 1]
-        p = scene.parts[i]
-        if name == 'part':
-            PrintQuery(i)
-            if picking:
-                Pick(i)
-        elif name == 'show':
-            p['show'] = not p['show']
-            Changed(i)
-        elif name == 'transparent':
-            transparent[i] = not transparent[i]
-            Changed(i)
-        elif name == 'color':
-            def Choose(c):
-                colorOf[i] = c
-                Changed(i)
-            Popup(event, colorNames, Choose)
-        elif name == 'role':
-            def ChooseRole(c):
-                fr.SetFace(i, role=c)
-                PartRow(i)
-                if picked['face'] == i:
-                    Pick(i)
-            Popup(event, _faceRoles, ChooseRole)
-        elif name == 'name':
-            Pick(i)
-            nameEntry.focus_set()
-            nameEntry.select_range(0, 'end')
-    partTable.bind('<ButtonRelease-1>', PartClick)
-
-    #the picked face: its name and role
-    if fr is not None and picking:
-        pickFrame = tk.LabelFrame(window, text='face (double click in the render window, or click its row)', font=font)
-        pickFrame.pack(fill='x', padx=4, pady=4)
-        pickText = tk.Label(pickFrame, text='-', font=font, justify='left', anchor='w')
-        pickText.grid(row=0, column=0, columnspan=5, sticky='w')
-        tk.Label(pickFrame, text='name', font=font).grid(row=1, column=0)
-        nameVar = tk.StringVar()
-        nameEntry = tk.Entry(pickFrame, textvariable=nameVar, font=font, width=24)
-        nameEntry.grid(row=1, column=1)
-        tk.Label(pickFrame, text='role', font=font).grid(row=1, column=2)
-        roleVar = tk.StringVar(value='')
-        roleMenu = tk.OptionMenu(pickFrame, roleVar, *_faceRoles)
-        roleMenu.configure(font=font)
-        roleMenu['menu'].configure(font=font)
-        roleMenu.grid(row=1, column=3)
-
-        def SetFace(event=None):
-            i = picked['face']
-            if i is not None:
-                fr.SetFace(i, name=nameVar.get() or None, role=roleVar.get())
-                pickText.configure(text=fr.FaceText(i))
-                if i < len(listed):
-                    PartRow(i)
-        nameEntry.bind('<Return>', SetFace)
-        tk.Button(pickFrame, text='set', font=font, command=SetFace).grid(row=1, column=4)
-        objectToPart = {int(o): k for (k, o) in enumerate(scene.groundObjects)}
-        SC.visualizationSettings.interactive.advanced.selectionLeftMouseItemTypes = 2 #objects only
-
-    #the table of the contact pairs: used, coupling, the pair; a click on a row shows its faces
-    if fr is not None and fr.pairs:
-        tk.Label(window, text='contact pairs: click "use" to accept, "coupling" to change, the row to show its faces',
-                 font=font, anchor='w').pack(fill='x', padx=4)
-        pairLines = scene.geometries[0].DescribePairs(fr.pairs, maxLines=maxListedParts).split('\n')
-        listedPairs = fr.pairs[:maxListedParts]
-        pairTable = Table(window, ['use', 'coupling', 'pair'], ['use', 'coupling', 'pair'], [4, 9, 60],
-                          height=min(10, max(len(listedPairs), 2)), showTree=False)
-
-        def PairRow(k):
-            pairTable.item(str(k), values=[checked[k in fr.couplings],
-                                           fr.couplings.get(k, fr.pairs[k]['coupling']), pairLines[k]])
-        for k in range(len(listedPairs)):
-            pairTable.insert('', 'end', iid=str(k))
-            PairRow(k)
-        chosen = {} #pair index -> coupling chosen while it is not used
-        def PairClick(event):
-            row = pairTable.identify_row(event.y)
-            if row == '' or pairTable.identify_region(event.x, event.y) != 'cell':
-                return
-            k = int(row)
-            column = pairTable.identify_column(event.x)
-            coupling = fr.couplings.get(k, chosen.get(k, fr.pairs[k]['coupling']))
-            if column == '#1':
-                fr.SetPair(k, None if k in fr.couplings else coupling)
-                PairRow(k)
-            elif column == '#2':
-                def Choose(c):
-                    chosen[k] = c
-                    if k in fr.couplings:
-                        fr.SetPair(k, c)
-                    pairTable.item(str(k), values=[checked[k in fr.couplings], c, pairLines[k]])
-                Popup(event, _pairCouplings, Choose)
-            if picking:
-                Highlight(fr.pairs[k]['faces'])
-        pairTable.bind('<ButtonRelease-1>', PairClick)
-
-        def UseAll():
-            for k in range(len(listedPairs)):
-                fr.SetPair(k, fr.couplings.get(k, chosen.get(k, fr.pairs[k]['coupling'])))
-                PairRow(k)
-
-    bottom = tk.Frame(window)
-    bottom.pack(fill='x', padx=4, pady=4)
-    if fr is not None:
-        tk.Button(bottom, text='print script', font=font, command=lambda: print(fr.Script())).pack(side='left')
-        if fr.pairs:
-            tk.Button(bottom, text='use all pairs', font=font, command=UseAll).pack(side='left')
-
-    def SetAll(show):
-        for p in scene.parts:
-            p['show'] = show
-        scene.Update()
-        for i in range(len(listed)):
-            PartRow(i)
-    tk.Button(bottom, text='show all', font=font, command=lambda: SetAll(True)).pack(side='left')
-    tk.Button(bottom, text='hide all', font=font, command=lambda: SetAll(False)).pack(side='left')
-
-    closed = {'done': False}
-    def Close():
-        if not closed['done']:
-            closed['done'] = True
-            window.destroy()
-    tk.Button(bottom, text='close', font=font, command=Close).pack(side='right')
-    window.protocol('WM_DELETE_WINDOW', Close)
-
-    #the event loop of the render window runs with that of the dialog, as in the SolutionViewer
-    def Idle():
-        if closed['done']:
-            return
-        if not SC.renderer.IsActive() or scene.mbs.GetRenderEngineStopFlag():
-            Close()
-            return
-        SC.renderer.DoIdleTasks(0, pollEvents=_pollEventsInTkCallback)
-        if fr is not None and picking:
-            (_, itemType, index, _) = SC.renderer.GetItemSelection(resetSelection=True)
-            if itemType == exudyn.ItemType.Object and int(index) in objectToPart:
-                Pick(objectToPart[int(index)], fromRenderer=True) #a part is a face of the one geometry, by its id
-        window.after(50, Idle)
-    window.after(50, Idle)
-    if tkRuns:
-        window.wait_window()
-    else:
-        window.mainloop()
-    SC.renderer.Stop()
+    elif len(scene.geometries) == 1 and (parts == 'faces' or pairs is not None or description is not None):
+        scene.roles = FaceRoles(scene.geometries[0], pairs=description.pairs if description is not None else pairs)
+    if not UIWindowSuppressed('Renderer', 'GeometryViewer'):
+        from exudyn.geometry.geometryDialog import RunDialog
+        RunDialog(scene, title=title, fileName=fileName)
+    _RolesFromScene(scene)
     return scene
+
+
+def _RolesFromScene(scene):
+    """the names, roles and couplings of the description into the FaceRoles of the scene"""
+    d, fr = scene.description, scene.roles
+    if d is None or fr is None:
+        return
+    for (i, e) in d.faces.items():
+        if e.get('name') or e.get('role'):
+            fr.SetFace(i, name=e.get('name') or None, role=e.get('role', ''))
+    for (k, c) in enumerate(d.couplings):
+        fr.SetPair(k, c)

@@ -2,10 +2,14 @@
   "number": 4300,
   "title": "GeometryViewer on Qt: a compatibility module for PySide6, PyQt6 and PyQt5, and a help button",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "The GeometryViewer dialog moves to Qt through a compatibility module that takes the binding already imported, else QT_API, else PySide6, PyQt6, PyQt5; the dialog gets a help button showing a Markdown help; the help helper is offered for the other Exudyn dialogs as well. Maintainer 2026-12-20.",
   "dateRaised": "2026-12-20",
-  "deadline": "2027-06-18"
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 16:53",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.misc.qtCompat gives the Qt binding in use - PySide6, PyQt6 or PyQt5, the one already imported first, else the one named by QT_API - with the differences of the bindings smoothed and a Markdown help window; the GeometryViewer dialog runs on it. The settings dialog, AnimateModes and SolutionViewer have a '?' button that explains them.",
+  "resolvedInVersion": "1.14.526"
 }

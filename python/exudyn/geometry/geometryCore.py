@@ -403,6 +403,37 @@ class Geometry:
                            radius=radius, inBox=inBox, near=near, extreme=extreme, size=size, ofFaces=ofFaces,
                            angleTolerance=angleTolerance)
 
+    def Select(self, query, count=1):
+        """the entities of a query given as data (Selection.QueryArgs, as stored in a JSON file), as a Selection
+        checked by Expect(count)
+
+        Args:
+            query: a dict with 'kind' ('solid', 'face', 'edge') and the arguments of Solids, Faces or Edges, or 'id'
+            count: the expected number of entities, or a range [min, max]; None: no check
+
+        Example:
+            geo.Select({'kind': 'face', 'surfaceType': 'cylinder', 'radius': 0.006, 'near': [0.08, 0.02, 0.01]})
+        """
+        if not isinstance(query, dict) or query.get('kind') not in _kinds:
+            raise ValueError("Geometry.Select: query must be a dict with 'kind' 'solid', 'face' or 'edge'; got " +
+                             str(query))
+        kind = query['kind']
+        if 'id' in query:
+            i = int(query['id'])
+            if not 0 <= i < len(self._entities[kind]):
+                raise ValueError('Geometry.Select: id ' + str(i) + ' out of range')
+            sel = Selection(self, kind, [i])
+        else:
+            kwargs = {k: v for (k, v) in query.items() if k != 'kind'}
+            if 'ofSolids' in kwargs:
+                kwargs['ofSolids'] = self.Select(kwargs['ofSolids'], count=None)
+            method = {'solid': self.Solids, 'face': self.Faces, 'edge': self.Edges}[kind]
+            try:
+                sel = method(**kwargs)
+            except TypeError as e:
+                raise ValueError('Geometry.Select: the query ' + str(query) + ' has an unknown argument: ' + str(e))
+        return sel if count is None else sel.Expect(count)
+
     def _Query(self, kind, where, name=None, entityType=None, normal=None, direction=None, axis=None, radius=None,
                inBox=None, near=None, extreme=None, size=None, ofSolids=None, ofFaces=None, angleTolerance=1e-6):
         """the ids of the entities of the kind that fulfil all conditions"""
@@ -1574,19 +1605,27 @@ class Selection:
         """
         if len(self._ids) != 1:
             return ' | '.join(s.Query(variable) for s in self) if self._ids else ''
+        return _QueryText(self.QueryArgs(), variable)
+
+    def QueryArgs(self):
+        """the query of one entity as data, which Geometry.Select runs again: a dict with 'kind' ('solid', 'face',
+        'edge') and the arguments of Solids, Faces or Edges ('ofSolids' as such a dict), or with 'id' where nothing
+        else separates the entity; the form of the queries in a JSON file, as a text needs eval
+
+        Returns:
+            e.g. {'kind': 'face', 'surfaceType': 'cylinder', 'radius': 0.006, 'near': [0.02, 0.02, 0.005]}
+        """
+        if len(self._ids) != 1:
+            raise ValueError('Selection.QueryArgs: the selection must have one entity; it has ' + str(len(self._ids)))
         g = self.geometry
         i = self._ids[0]
         t = g._table[self.kind]
         method = {'solid': 'Solids', 'face': 'Faces', 'edge': 'Edges'}[self.kind]
         name = t['name'][i]
         if name and not any(c in name for c in '*?[') and t['name'].count(name) == 1:
-            return variable + '.' + method + '(name=' + repr(name) + ').Expect(1)'
+            return {'kind': self.kind, 'name': name}
         def Num(x, digits):
             return float(('%.' + str(digits) + 'g') % x) + 0. if abs(x) > 1e-12*g._diagonal else 0.
-        def Text(kwargs):
-            return ', '.join(k + '=' + (v.Query(variable) if isinstance(v, Selection) else repr(v) if isinstance(v, str)
-                                        else ('[' + ', '.join(repr(x) for x in v) + ']' if np.ndim(v) else repr(v)))
-                             for (k, v) in kwargs.items())
         #the solid of a face, for two faces of the same type and center in different solids (a cone in a cup)
         solids = g._FaceSolids()[i] if self.kind == 'face' else []
         ofSolids = [None] + ([Selection(g, 'solid', solids[:1])] if len(solids) == 1 else [])
@@ -1603,8 +1642,30 @@ class Selection:
                 if solid is not None:
                     kwargs['ofSolids'] = solid
                 if getattr(g, method)(**kwargs).Ids() == [i]:
-                    return variable + '.' + method + '(' + Text(kwargs) + ').Expect(1)'
-        return variable + '.' + method + '()[' + str(i) + ']' #two entities of the same type and center: by the id
+                    if solid is not None:
+                        kwargs['ofSolids'] = solid.QueryArgs()
+                    return dict({'kind': self.kind}, **kwargs)
+        return {'kind': self.kind, 'id': i} #two entities of the same type and center: by the id
+
+    def Faces(self):
+        """the faces of the solids of this selection, as a Selection (a selection of faces gives itself)"""
+        if self.kind == 'face':
+            return self
+        g = self.geometry
+        if self.kind == 'solid':
+            ids = set(self._ids)
+            return Selection(g, 'face', [f for (f, solids) in enumerate(g._FaceSolids()) if ids.intersection(solids)])
+        return Selection(g, 'face', sorted({f for j in self._ids for f in g._edgeFaces[j]}))
+
+    def Solids(self):
+        """the solids that contain the faces (or edges) of this selection, as a Selection (a selection of solids gives
+        itself)"""
+        if self.kind == 'solid':
+            return self
+        g = self.geometry
+        faces = self._ids if self.kind == 'face' else sorted({f for j in self._ids for f in g._edgeFaces[j]})
+        fs = g._FaceSolids()
+        return Selection(g, 'solid', sorted({s for f in faces for s in fs[f]}))
 
     def __repr__(self):
         return ('Selection of ' + str(len(self._ids)) + ' ' + _kinds[self.kind][1] +
@@ -1750,6 +1811,21 @@ class Selection:
     def Shapes(self):
         """the backend shapes of the entities (netgen.occ faces, ...), for functions of the backend"""
         return self.geometry.Shapes(self.kind, self._ids)
+
+
+def _QueryText(args, variable):
+    """the expression of a script of a query given as data by Selection.QueryArgs"""
+    method = {'solid': 'Solids', 'face': 'Faces', 'edge': 'Edges'}[args['kind']]
+    if 'id' in args:
+        return variable + '.' + method + '()[' + str(args['id']) + ']'
+    def Value(k, v):
+        if k == 'ofSolids':
+            return _QueryText(v, variable)
+        if isinstance(v, str):
+            return repr(v)
+        return '[' + ', '.join(repr(x) for x in v) + ']' if np.ndim(v) else repr(v)
+    return (variable + '.' + method + '(' + ', '.join(k + '=' + Value(k, v) for (k, v) in args.items() if k != 'kind') +
+            ').Expect(1)')
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

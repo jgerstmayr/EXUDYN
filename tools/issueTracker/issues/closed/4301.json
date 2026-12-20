@@ -1,0 +1,15 @@
+{
+  "number": 4301,
+  "title": "GeometryViewer: the parts as a tree with their faces, several parts assigned at once, couplings by part pair, view options",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "The Qt dialog shows the parts as a tree with their faces, with show, transparency, color and body type per part and per face group; several selected parts are assigned in one property panel; the couplings are set per part pair; a view options panel adjusts the transparency, edges, tessellation and explosion. Maintainer 2026-12-20, CADgeometry.md section 5.11.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 16:53",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "GeometryViewer: the parts as a tree with their faces (show, transparent and color per part and per face, body type and density per part), several rows set at once, the couplings by part pair, explosion by part or by face, a window of view options (transparency, edges, tessellation); a double click selects the part and the face. SC.renderer.GetSelectionPosition() gives the point in global coordinates on the surface of the selected item, exact in the modern renderer.",
+  "resolvedInVersion": "1.14.527"
+}

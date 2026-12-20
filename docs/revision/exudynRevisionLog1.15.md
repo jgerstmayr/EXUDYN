@@ -13737,3 +13737,129 @@ elements, 1 s:
 | Radau5, local frame | 567 / 202 / 0.83 | 562 / 181 / 0.77 |
 
 The tips agree to 1e-6.
+
+<a id="rg28-18-1"></a>
+### RG28.18.1 — The setting view0.window.showRendererDiagnosis (2026-12-20, #4304, sub-agent)
+
+Branch rg28-18-1, commit 5c5921691 (venvP315).
+
+**Found.** The renderer diagnosis of RG28.18 was switched by a flag of the renderer (`RendererService::showDiagnosis`,
+an atomic bool for all views), set only by CTRL+F2 and by the icon of the mouse coordinates with CTRL; a script, the
+settings dialog and a stored configuration could not reach it, and `GetDiagnosis()['shown']` reported that flag.
+
+**Done.**
+- `VSettingsWindow.showRendererDiagnosis` (bool, default False), i.e. `view0.window.showRendererDiagnosis` to
+  `view3.window....`, next to `showRenderStateInfo`; the path `view0.window` existed as asked.
+- The flag of the renderer is removed; the setting of the view is its source. `DiagnosisUpdateText` (the render
+  thread, each frame, both the OpenGL 1.x and the modern renderer - they share it) reads the setting of the view from the
+  settings snapshot, and resets the counts of the view while it is off, so that they are counted anew when switched on.
+  CTRL+F2 (and the icon, which sends CTRL+F2) toggles the setting of the view of the key through `ChangeViewSettings`,
+  as F3/CTRL+F3 do - so it is now per view, not for all views at once. `VisualizationSystemContainer::GetRendererDiagnosis`
+  sets `shown` from the setting, so `SC.renderer.GetDiagnosis()['shown']` is the setting also without a window.
+- GUI.md *Renderer diagnosis*: the view instead of every view; the setting, with a one-line example, and that on macOS
+  it shows the diagnosis from the start. The description of `GetDiagnosis` (`shown`) and of the CTRL+F2 key binding
+  updated.
+- rendererDiagnosisTest.py extended: default False; set True on view0 gives `shown` for view0, not for view1, the same
+  counts and text; the setting through `GetDictionary`/`SetDictionary` (as stored settings restore it); off again.
+  The result stays 356 (no change of runTestSuiteRefSol.py); the interactive part sets the setting before Start.
+
+**Gates.** Build OK (1m40s); regenerate: only the intended generated files changed (VisualizationSettings.h, the
+dictionaries, pybind, stubs, Renderer.md, keyBindings.md, VisualizationSettings.md, the test model page);
+runTestSuite.py --parallel: 621 of 622 ok, rendererDiagnosisTest 356 ok; allExudynModulesTest.py fails in venvP315
+only because netgen is not installed there (exudyn.geometry.netgenBackend needs netgen.occ) - environment, not this
+change; pytest of the settings, key binding, icon bar, renderer state, modern renderer, user settings, GUI values and
+description tests: 245 passed.
+
+<a id="rg30-13"></a>
+### RG30.13 — GeometryViewer on Qt: the compatibility module and the help buttons (2026-12-20, #4300)
+
+**Done.** `exudyn.misc.qtCompat` takes the Qt binding already imported in the process (`X.QtCore` in sys.modules),
+else the one named by `QT_API`, else PySide6, PyQt6, PyQt5, and exports QtCore, QtGui, QtWidgets, Qt, Signal,
+QAction, QShortcut, QUndoStack, QUndoCommand, `Application()`, `Exec()` and `ShowHelp(parent, title, markdown)` (the
+help as Markdown in a QTextBrowser). The scoped enums (`Qt.ItemDataRole.UserRole`, ...) work in all three bindings,
+so the dialog uses them everywhere. With PyQt5 the application font is the system font of the dialogs (the tree
+came out larger than the other widgets). The GeometryViewer dialog is on Qt (`exudyn/geometry/geometryDialog.py`);
+the tkinter dialog of RG30.12 is removed, with its arguments fontSize and maxListedParts. tkinter help buttons:
+`GUI.ShowTextHelp`, `GUI.HelpButton`, the '?' of the settings dialog, `InteractiveDialog(helpText=...)` with the
+texts of AnimateModes and SolutionViewer.
+
+**Found.** venvExuP313 has the Qt6 DLLs of conda in Library/bin; pip's PySide6 and PyQt6 then fail with "DLL load
+failed", and the module falls back to PyQt5 there. venvP314 loads PySide6 and PyQt6.
+
+**Test.** python/testing/test_geometryDialog.py: the dialog offscreen in a child process per binding (build, the
+tree, apply to several parts, the pairs, the description roundtrip, help), and that an imported binding is kept;
+PyQt5 passed in venvExuP313, PySide6 and PyQt6 in venvP314. By hand with windows (PyQt5 and PySide6): picking,
+render, help and the view options; the fonts consistent in PySide6.
+
+<a id="rg30-14"></a>
+### RG30.14 — GeometryViewer: the tree of parts and faces, several parts at once, couplings by part pair (2026-12-20, #4301)
+
+**Done.** `GeometryScene` rewritten: one ground object per part, settings per part and per face (show, color,
+transparent), the options (explode, explodeBy 'part'/'face', transparency 0.2, edges, names, colors, deflection,
+angle, colors of edges, highlight and names), the tessellation sorted by face and cached per geometry, the points
+keyed by (face, point) so that a face has its own color and shift; `FaceAt(part, point)` by a vectorized
+point-triangle distance, `Highlight`. The dialog: a tree of the parts with lazily added faces, columns show,
+transparent, color, body, density, role/name; multi-selection with a panel and 'apply'; a tab of the pairs grouped
+by part pair; explosion slider by part or by face, a transparency slider, a window of view options; the filter;
+load/save/print; a timer of 30 ms runs DoIdleTasks and polls the selection; the start view isometric.
+A double click selects the part by `GetItemSelection` and the face by `SC.renderer.GetSelectionPosition` (the
+part of the renderer, done by a sub-agent: see RG30.14 (part) below).
+
+**Measured** on Jez_gearbox (257 parts, 707 pairs, venvP314): import 43 s, description with the pairs 53 s, scene
+23 s, update of all parts 0.36 s, of one part 5 ms; dialog 0.14 s, applying to all parts 0.41 s.
+
+<a id="rg30-15"></a>
+### RG30.15 — GeometryViewer: the model description as JSON beside the script (2026-12-20, #4302)
+
+**Done.** `exudyn.geometry.ModelDescription`: the parts (STEP parts or solids) with body type, density, color,
+transparency and visibility, named faces with roles, the couplings by part pair (by face pair only where a part pair
+differs inside), the pair options; stored by queries (`Selection.QueryArgs()`, run by `Geometry.Select(query)`, no
+eval), a coupling only where it differs from the suggestion. ToDict/FromDict/Save/Load, `Script()` (the lines that
+make it), `BodiesText()` and `BodyGroups()` (the bodies and joints without building them). `CreateMultibodyModel(...,
+description=desc)` takes density, ground, couplings, colors and body names from it and refuses 'ffrf' and 'fem'
+(G15). `GeometryViewer(geo, fileName=...)` loads or creates it; `scene.description`.
+
+**Test.** python/TestModels/geometry/geometryModelDescriptionTest.py (suite, netgen): the JSON roundtrip, the
+script lines run on the geometry, the couplings by part and by face pair, the model built from it, the refusal of
+ffrf, the colors of the scene. The five assemblies of tmp/geometryModels (workflow.py, ex1-ex5) moved to the API:
+ex1 1 body/1 joint, ex2 3/3, ex3 4/3, ex4 8/11 (couplings of ex4 still wrong, the suggestion), ex2 rendered with
+windows in the isometric view with explosion.
+
+<a id="rg30-14-part"></a>
+### RG30.14 (part) — the selected point in global coordinates (2026-12-20, #4301, sub-agent)
+
+**What was needed.** The GeometryViewer draws one ground object per part, with all its CAD faces in one TriangleList;
+GetItemSelection names the part, not the face. Python needs the point of the surface under the mouse to find the face
+(nearest triangle of the part).
+
+**What was done.** `SC.renderer.GetSelectionPosition(viewID=0)` returns `[x, y, z]` in global coordinates on the
+surface of the item of the last selection, at the selected pixel, or None if the selection found nothing. It is kept
+until the next selection, also when GetItemSelection(resetSelection=True) resets the selection, so both can be read in
+either order. RenderState holds it (`mouseSelectionPosition`, `mouseSelectionHasPosition`, not part of GetState,
+reset with the render state). RenderBackend::SelectItem returns the point; `RenderBackend::UnprojectPoint` solves
+the 4x4 system for the homogeneous point (x and y from the normalized device coordinates, the third row from the
+window depth or from z in eye coordinates), in double.
+
+- Modern renderer: the pixel of the ID target the selection takes, at its center. A first version from the window
+  depth of the ID target lay **one pixel's depth slope behind** a slanted face (0.5 pixel along the normal on a face
+  turned by 30 degrees): the depth includes the bias of the face pipelines (`depth.bias = bias_slope_scale = 1`,
+  as glPolygonOffset, so that edges win over their faces), and gl_FragCoord.z / SV_Position.z carry it. The ID
+  shader of the faces (`id_fs`) now also writes the z of the fragment in eye coordinates (`vPosition.z`, unbiased,
+  interpolated perspective-correctly), marked by 2 in the last component; lines and texts have no bias and keep the
+  window depth. The clip space: sokol-shdc's `fixup_clipspace` maps OpenGL's [-1, 1] to [0, 1] on Direct3D 11 and
+  Metal, so the window depth is in [0, 1] on every backend and the projection of ComputeProjection stays OpenGL's.
+- OpenGL 1.x renderer: GL_SELECT gives only the minimal depth of the item in the select area (3 pixels high, 3*ratio
+  wide); the mouse pixel is unprojected with it through the projection and model view of the view without the select
+  area (glGetDoublev). On a slanted face the minimal depth is that of the area's corner: the point lies **one pixel**
+  in front of the face (measured 1.00 pixel at 30 degrees), exact on a face facing the camera.
+
+**Measured** (hidden window 320x240, scene about 3, pixel 0.013, Direct3D 11): face facing the camera: modern 0 / 1.5e-8
+(orthographic / perspective 0.5), OpenGL 1.x 4.7e-7 / 2.6e-4; face turned by 30 degrees, distance from the plane:
+modern 3.2e-6 / 7.6e-6 (2e-4 / 6e-4 pixels), OpenGL 1.x 0.0130 / 0.0127 (1.0 / 0.93 pixels); two pixels 40 apart in the
+orthographic view: 0.52071153 against 40 pixel sizes 0.52071154.
+
+**Test**: python/testing/test_selectionPosition.py (pytest, a child process with a hidden window, both renderers,
+orthographic and perspective): the point on the front face (1e-3 of the scene), 40 pixels apart, on the turned face
+(1e-3 of the scene for the modern renderer, 2 pixels for the OpenGL 1.x renderer), None on the background, kept after
+GetItemSelection(resetSelection=True). Documentation: GUI.md (Mouse input), the descriptions of GetItemSelection,
+GetSelectionPosition and special.renderer.SelectAt.

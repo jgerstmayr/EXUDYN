@@ -388,7 +388,7 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
-- **CAD geometry: `exudyn.geometry`** (#4279-#4285, #4288-#4291), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
+- **CAD geometry: `exudyn.geometry`** (#4279-#4285, #4288-#4291, #4300-#4302), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
   built in a script (`Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, booleans,
   `Fillet`, `Chamfer`, `Move`, `Rotate`), with a table of their solids, faces and edges (surface and curve types,
   normals, axes, radii), queries that select and name them (`geo.Faces(surfaceType='cylinder', radius=0.006).Expect(2)`),
@@ -399,10 +399,13 @@ The development versions after 1.14.6, which lead to 1.15.
   tied parts and joints from the pairs (`CreateMultibodyModel`), exact
   mass properties, `RigidBodyParameters` for `mbs.CreateRigidBody`, `GraphicsData` with
   the normals of the exact surface, `SaveSTEP` and `ToDict` with the names; `GeometryViewer` shows the parts with a
-  dialog in the display scaling of the dialogs, a table of the parts (hide, transparent, color; names, explosion view)
-  and, per face, names and FEM roles (RBE2, RBE3, FlexibleIE, fixed, load), a face picked in the render window
-  selecting its row, and a table of the couplings of the pairs, printed as script lines (`FaceRoles`), `RenderImage`
-  raytraces them without a window. Every function is in meters; the shapes of netgen.occ are kept in millimeters,
+  Qt dialog (PySide6, PyQt6 or PyQt5): a tree of the parts with their faces (show, transparent and color per part
+  and per face, several rows at once; names, explosion view by part or by face, the view options), body type and
+  density per part, names and FEM roles of faces (RBE2, RBE3, FlexibleIE, fixed, load), a face picked by a double
+  click in the render window selecting its row, and the couplings of the pairs by part pair; what is chosen is a
+  `ModelDescription`, saved as JSON beside the script, printed as script lines and taken by
+  `CreateMultibodyModel(description=...)`; `FaceRoles` gives the roles as script lines, `RenderImage`
+  raytraces the parts without a window. Every function is in meters; the shapes of netgen.occ are kept in millimeters,
   for which its tolerances are made. The chapter goes by task, with complete examples and rules for scripts written
   by people and AI tools. It needs
   netgen.occ (`pip install netgen-mesher`). The test models of it are in the new folder `python/TestModels/geometry`.
@@ -486,6 +489,13 @@ The development versions after 1.14.6, which lead to 1.15.
   the frames and graphics updates per second with their times and the triangles, lines, texts and instances drawn
   ({ref}`sec-gui-rendererdiagnosis`); `SC.renderer.GetDiagnosis()` gives them as a dictionary, the counts also without
   a window. The keyboard input of {ref}`sec-graphicsvisualization` lists the function keys macOS takes and how to reach their functions there (the icon bar).
+  The diagnosis is the visualization setting `window.showRendererDiagnosis` of each view (#4304), set also from a
+  script, the settings dialog or a stored configuration; CTRL+F2 switches it for its view.
+- **The point of a selection** (#4301): `SC.renderer.GetSelectionPosition()` gives the point in global coordinates
+  on the surface of the item selected in the render window, under the mouse; exact in the modern renderer.
+- **Help in the dialogs** (#4300): the settings dialog, `AnimateModes` and `SolutionViewer` have a '?' button that
+  explains them. `exudyn.misc.qtCompat` gives the Qt binding in use - PySide6, PyQt6 or PyQt5, the one already
+  imported first - for dialogs on Qt.
 - **The forces on bodies and in the joints of a kinematic tree by sensors** (#1989): with the output `Force`, a `SensorBody` on
   `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`, `ObjectRigidBody` or `ObjectRigidBody2D` gives the force that
   acts on the body, from the connectors, the constraints (their reaction forces), the loads and a `GeneralContact`

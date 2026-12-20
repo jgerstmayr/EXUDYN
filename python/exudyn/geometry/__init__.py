@@ -5,8 +5,8 @@
 #           script - with named solids, faces and edges, queries by type, direction, position and size, exact mass
 #           properties, and STEP export. The backend is netgen.occ (pip install netgen-mesher), loaded on first use.
 #           The package consists of geometryCore (Geometry, Selection, the generation functions, the backend contract),
-#           netgenBackend, geometryViewer (GeometryViewer, RenderImage, GeometryScene, FaceRoles) and multibodyModel
-#           (CreateMultibodyModel).
+#           netgenBackend, modelDescription (ModelDescription), geometryViewer (GeometryViewer, RenderImage, GeometryScene,
+#           FaceRoles; its Qt dialog in geometryDialog) and multibodyModel (CreateMultibodyModel).
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -16,6 +16,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 from .geometryCore import *                                                      # noqa: F403
+from .modelDescription import *                                                  # noqa: F403
 from .geometryViewer import *                                                    # noqa: F403
 from .multibodyModel import *                                                    # noqa: F403
 
@@ -26,6 +27,8 @@ __all__ = [
     'GeometryBackend', 'Geometry', 'Box', 'Cylinder', 'Sphere', 'Cone',
     'Torus', 'ExtrudePolygon', 'RevolvePolygon', 'Assembly', 'FromDict', 'Selection', 'ImportSTEP',
     'ImportIGES', 'ImportBREP',
+    #modelDescription
+    'ModelDescription',
     #geometryViewer
     'GeometryScene', 'RenderImage', 'FaceRoles', 'GeometryViewer',
     #multibodyModel

@@ -50,6 +50,7 @@ FEM.FFRF
 FEM.legacy
 FEM.nonlinear
 geometry
+geometry.modelDescription
 geometry.geometryViewer
 geometry.multibodyModel
 graphics

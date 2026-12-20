@@ -312,7 +312,7 @@ class InteractiveDialog:
                  doTimeIntegration = True, runOnStart = False, 
                  addLabelStringVariables=False, addSliderVariables=False, 
                  checkRenderEngineStopFlag = True, userOnChange=None, useSysVariables=False,
-                 windowSize=None, userSpaceKey=None):
+                 windowSize=None, userSpaceKey=None, helpText=''):
         """initialize an InteractiveDialog
 
         Args:
@@ -339,6 +339,7 @@ class InteractiveDialog:
 
         Note:
             detailed description of dialogItems and plots list/dictionary is given in commented the example below
+            helpText: a help text (Markdown headings, lists and bold) shown by a button '?' of the dialog; '' for no button
         """
         #an automated run must not open a dialog that waits for a human (#2477); the object is
         #created but does nothing, so that a caller holding on to it does not fail
@@ -573,6 +574,11 @@ class InteractiveDialog:
         
         #across all columns, so that it follows the width of the window as the sliders do
         self.Run.grid(column=0, columnspan=max(1, nColumns), sticky=tkinterNESW)
+        if helpText:
+            from exudyn.misc.GUI import HelpButton
+            helpButton = HelpButton(self.tkWindow, 'Help: ' + (title or 'dialog'), helpText)
+            helpButton.configure(font=defaultFont)
+            helpButton.grid(column=max(1, nColumns) - 1, sticky=tkinter.E)
         self.Run['command'] = self.StartSimulation
         self.Run.focus_set() #does not work
         
@@ -907,6 +913,44 @@ def _SetModeShapeCoordinates(mbs, selectedMode, amplitude):
             mbs.systemData.SetODE1Coordinates(amplitude * modeVector[ode2Size:ode2Size+ode1Size],
                                               exudyn.ConfigurationType.Visualization)
 
+#the help texts of the dialogs of AnimateModes and SolutionViewer
+_animateModesHelpText = """# Animate mode shapes
+
+The render window shows the mode shape chosen here, moving with the amplitude.
+
+## The rows
+- **Mode shape**: the number of the mode, 0 the first.
+- **Contour plot**: the quantity drawn in colors on the mesh (none, displacement, stress, ...);
+  **Contour Component**: its component, -1 the norm.
+- **Amplitude**: the size of the motion, relative; **positive** / **negative** its sign.
+- **update period**: the time between two images, in seconds.
+- **Continuous run** moves the mode until stopped, **Static continuous** shows it deformed at rest, **One cycle**
+  moves it once, **Static once** shows it once.
+- **Mesh+Faces**, **Faces only**, **Mesh only**: what of a finite element mesh is drawn.
+- **Record frames**: the images are written to files, for a video.
+
+## Keys
+- **Run** / SPACE starts and stops; ESCAPE or Q closes the dialog and the render window.
+- In the render window, H shows its keys and mouse commands.
+"""
+
+_solutionViewerHelpText = """# Solution viewer
+
+The render window shows the stored solution of a simulation, step by step.
+
+## The rows
+- **Solution steps**: the step shown; drag it to go to a time.
+- **Increment**: the steps skipped between two images, for a faster run.
+- **update period**: the time between two images, in seconds.
+- **Continuous run** repeats the solution, **One cycle** runs it once, **Static** shows the step of the slider.
+- **Record frames**: the images are written to files; **Make mp4** makes a video of them (needs ffmpeg).
+
+## Keys
+- **Run** / SPACE starts and stops; ESCAPE or Q closes the dialog and the render window.
+- In the render window, H shows its keys and mouse commands; the time of the step is shown there.
+"""
+
+
 def AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPerPeriod = 30, showTime = True, 
                  renderWindowText = '', runOnStart = False, runMode=0, scaleAmplitude = 1, title='', fontSize = 12,
                  checkRenderEngineStopFlag = True, systemEigenVectors=None):
@@ -1086,7 +1130,7 @@ def AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPe
                       showTime=False,#done in UFshowModes
                       runOnStart=runOnStart, 
                       checkRenderEngineStopFlag=checkRenderEngineStopFlag,
-                      fontSize=fontSize,
+                      fontSize=fontSize, helpText=_animateModesHelpText,
                       useSysVariables=True, #use mbs.sys, not to bloat the mbs.variables of the user
                       )
     
@@ -1275,7 +1319,7 @@ def SolutionViewer(mainSystem, solution=None, rowIncrement = 1, timeout=0.04, ru
                       showTime=False, runOnStart=runOnStart, windowSize=windowSize,
                       checkRenderEngineStopFlag=checkRenderEngineStopFlag,
                       useSysVariables=True, #use mbs.sys, not to bloat the mbs.variables of the user
-                      userSpaceKey=UFspaceKey,
+                      userSpaceKey=UFspaceKey, helpText=_solutionViewerHelpText,
                       )
 
 
