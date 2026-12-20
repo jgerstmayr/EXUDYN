@@ -479,6 +479,13 @@ bool RendererService::StartRenderer(Index verbose, bool hidden, bool useModern, 
     lastTryCloseWindow = rendererStartTime - 1000; //
     iconBarStandardUpdateInterval = -1.f; //taken when the icon bar is drawn first (#3026)
 	for (Index viewID = 0; viewID < renderViews.NumberOfViews(); viewID++) { renderViews.View(viewID).iconBarState.startShownUntil = -1.; } //shown again when the window opens (#3396)
+	{
+		std::lock_guard<std::mutex> lock(diagnosisMutex); //the rates of this run
+		for (Index viewID = 0; viewID < renderViews.NumberOfViews(); viewID++) { renderViews.View(viewID).diagnosisFrames = ViewWindow::DiagnosisFrames(); }
+		diagnosisBuildStart = 0.;
+		diagnosisUpdatesPerSecond = 0.f;
+		diagnosisBuildTime = 0.f;
+	}
 
 	globalPyRuntimeErrorFlag = false; //if previous renderer crashed, this allows to relase this error even if the old renderer is still running
 
@@ -965,6 +972,11 @@ void RendererService::InitCreateWindow()
 
 		//special behavior for main view:
 		modernRendererActive = false; //decided below, with the device or the context of the main window
+		{
+			std::lock_guard<std::mutex> lock(diagnosisMutex);
+			modernPlatformInfo.clear();
+			legacyGLInfo.clear(); //read at the first frame of the legacy renderer
+		}
 		modernWindowsWithoutAPI = false;
 #ifdef EXUDYN_MODERN_RENDERER
 		//a backend with a device of its own (Direct3D 11) is set up before the first window, which is then created
@@ -1007,6 +1019,10 @@ void RendererService::InitCreateWindow()
 			{
 				modernBackend->Initialize(viewID);
 				modernRendererActive = true;
+				{
+					std::lock_guard<std::mutex> lock(diagnosisMutex);
+					modernPlatformInfo = platformInfo;
+				}
 				if (verboseRenderer) { PrintDelayed(STDstring("modern renderer active (") + ModernPlatform::BackendName() + "): " + platformInfo); }
 			}
 			else
@@ -1164,7 +1180,10 @@ void RendererService::DoRendererTasks(bool graphicsUpdateAndRender)
 		GetCallBackRefreshSignal() ||
 		graphicsUpdateAndRender)
 	{
+		const uint64_t buildsBefore = basicVisualizationSystemContainer->GraphicsDataBuildCounter();
+		const double buildStart = EXUstd::GetTimeInSeconds();
 		basicVisualizationSystemContainer->UpdateGraphicsData(*visSettings); //the build reads the snapshot (#4184)
+		DiagnosisCountBuild(basicVisualizationSystemContainer->GraphicsDataBuildCounter() != buildsBefore, EXUstd::GetTimeInSeconds() - buildStart);
 		bool maxSceneComputed = false;
 		if (basicVisualizationSystemContainer->GetComputeMaxSceneRequest())
 		{
@@ -1355,8 +1374,18 @@ void RendererService::Render(GLFWwindow* window)
 	//the scene and the static overlay by the backend of the view (#4183); no second Render from the events a long
 	//frame polls (the raytracer with keepWindowActive)
 	RenderBackend& backend = useRaytracer ? static_cast<RenderBackend&>(raytraceBackend) : RealtimeBackend();
+	if (!modernRendererActive && legacyGLInfo.empty()) //the context of the legacy renderer is current
+	{
+		const char* version = (const char*)glGetString(GL_VERSION);
+		const char* renderer = (const char*)glGetString(GL_RENDERER);
+		std::lock_guard<std::mutex> lock(diagnosisMutex);
+		legacyGLInfo = STDstring(version ? version : "?") + " / " + (renderer ? renderer : "?");
+	}
+	DiagnosisUpdateText(viewID);
 	glfwSetWindowRefreshCallback(window, NULL);
+	const double drawStart = EXUstd::GetTimeInSeconds();
 	backend.RenderView(viewID, width, height);
+	DiagnosisCountFrame(viewID, EXUstd::GetTimeInSeconds() - drawStart);
 	glfwSetWindowRefreshCallback(window, window_refresh_callback);
 	if (controlsInImages && !useRaytracer) { RenderScopes(viewID, width, height); } //the raytracer draws them into its image
 
@@ -1385,6 +1414,102 @@ void RendererService::Render(GLFWwindow* window)
 	//++++++++++++++++++++++++++++++++++++++++++
 	EXUstd::ReleaseSemaphore(renderFunctionRunning);
 
+}
+
+//! the frame of a view for the diagnosis, see GlfwClient.h
+void RendererService::DiagnosisCountFrame(Index viewID, double drawSeconds)
+{
+	std::lock_guard<std::mutex> lock(diagnosisMutex);
+	ViewWindow::DiagnosisFrames& frames = renderViews.View(viewID).diagnosisFrames;
+	const double now = EXUstd::GetTimeInSeconds();
+	if (frames.start == 0.) { frames.start = now; } //the first frame begins the count
+	frames.frames++;
+	frames.drawSeconds += drawSeconds;
+	if (now - frames.start >= OverlayBuilder::diagnosisInterval)
+	{
+		frames.framesPerSecond = (float)(frames.frames / (now - frames.start));
+		frames.drawTime = (float)(frames.drawSeconds / frames.frames);
+		frames.start = now;
+		frames.frames = 0;
+		frames.drawSeconds = 0.;
+		frames.countsValid = false; //the scene is counted again
+	}
+}
+
+//! a build of the render loop for the diagnosis, see GlfwClient.h
+void RendererService::DiagnosisCountBuild(bool built, double buildSeconds)
+{
+	std::lock_guard<std::mutex> lock(diagnosisMutex);
+	const double now = EXUstd::GetTimeInSeconds();
+	if (diagnosisBuildStart == 0.)
+	{
+		diagnosisBuildStart = now;
+		diagnosisBuildCounter = basicVisualizationSystemContainer->GraphicsDataBuildCounter();
+		diagnosisBuildsTimed = 0;
+		diagnosisBuildSeconds = 0.;
+		return;
+	}
+	if (built)
+	{
+		diagnosisBuildsTimed++;
+		diagnosisBuildSeconds += buildSeconds;
+	}
+	if (now - diagnosisBuildStart >= OverlayBuilder::diagnosisInterval)
+	{
+		const uint64_t counter = basicVisualizationSystemContainer->GraphicsDataBuildCounter();
+		diagnosisUpdatesPerSecond = (float)((double)(counter - diagnosisBuildCounter) / (now - diagnosisBuildStart));
+		diagnosisBuildTime = diagnosisBuildsTimed ? (float)(diagnosisBuildSeconds / diagnosisBuildsTimed) : 0.f;
+		diagnosisBuildStart = now;
+		diagnosisBuildCounter = counter;
+		diagnosisBuildsTimed = 0;
+		diagnosisBuildSeconds = 0.;
+	}
+}
+
+//! the diagnosis of a view, see GlfwClient.h
+OverlayBuilder::RendererDiagnosis RendererService::Diagnosis(Index viewID)
+{
+	OverlayBuilder::RendererDiagnosis diagnosis;
+	diagnosis.shown = showDiagnosis;
+	std::lock_guard<std::mutex> lock(diagnosisMutex);
+	if (viewID < 0 || viewID >= renderViews.NumberOfViews() || !IsGlfwInitAndRendererActive() || basicVisualizationSystemContainer == nullptr)
+	{
+		diagnosis.drawingMode = "no render window";
+		return diagnosis;
+	}
+	const RenderState& state = basicVisualizationSystemContainer->GetRenderState(viewID);
+	if (visSettings && GetSettingsView(viewID, *visSettings).camera.useRaytracer) { diagnosis.drawingMode = "raytracer"; }
+	else if (modernRendererActive) { diagnosis.drawingMode = "modern renderer, " + modernPlatformInfo; }
+	else { diagnosis.drawingMode = "OpenGL 1.x renderer, " + legacyGLInfo; }
+	const ViewWindow::DiagnosisFrames& frames = renderViews.View(viewID).diagnosisFrames;
+	diagnosis.framesPerSecond = frames.framesPerSecond;
+	diagnosis.drawTime = frames.drawTime;
+	diagnosis.updatesPerSecond = diagnosisUpdatesPerSecond;
+	diagnosis.buildTime = diagnosisBuildTime;
+	diagnosis.width = state.currentWindowSize[0];
+	diagnosis.height = state.currentWindowSize[1];
+	diagnosis.displayScaling = state.displayScaling;
+	return diagnosis;
+}
+
+//! the lines of the diagnosis of a view in its RenderState, see GlfwClient.h; in the render thread, the state locked
+void RendererService::DiagnosisUpdateText(Index viewID)
+{
+	RenderState* state = renderViews.State(viewID);
+	if (!showDiagnosis)
+	{
+		state->rendererDiagnosis.clear();
+		return;
+	}
+	OverlayBuilder::RendererDiagnosis diagnosis = Diagnosis(viewID);
+	ViewWindow::DiagnosisFrames& frames = renderViews.View(viewID).diagnosisFrames;
+	if (!frames.countsValid) //once per interval: the count visits every triangle of the meshes
+	{
+		frames.counts = OverlayBuilder::CountScenePrimitives(viewID, basicVisualizationSystemContainer, *visSettings);
+		frames.countsValid = true;
+	}
+	diagnosis.counts = frames.counts;
+	state->rendererDiagnosis = OverlayBuilder::RendererDiagnosisText(diagnosis);
 }
 
 bool RendererService::DrawImageWithoutWindow(Index viewID, bool useSoftwareDevice, STDstring& error)

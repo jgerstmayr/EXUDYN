@@ -5033,6 +5033,15 @@ class Renderer:
         """
         ...
     @overload
+    def GetDiagnosis(self, viewID: int=0) -> dict: 
+        """The renderer diagnosis of a view, which CTRL+F2 shows in the status line of the render window, as a dictionary: `text`, the lines of the status line; `shown`, True while CTRL+F2 has switched it on; `drawingMode`, the renderer and its device (`modern renderer, Direct3D 11 ...`, `OpenGL 1.x renderer, <version> / <graphics card>`, `raytracer`, or `no render window`); `framesPerSecond` of the window and `drawTime`, the mean time in seconds the CPU takes to draw the scene of a frame, `graphicsUpdatesPerSecond`, the builds of the graphics data, and `buildTime`, the mean time of a build in the render loop, each measured over 0.5 seconds (0 without a render window); `windowSize` and `displayScaling`; the counts of the scene as the renderer draws it, each primitive once and without the texts and lines of the status line and the coordinate system: `triangles` (all faces, also those of the instances and of the spheres), `instanceTriangles`, `sphereTriangles`, `lines` (lines, the segments of circles, the edges of the faces, the sensor traces, spheres drawn as points), `texts`, `spheres` and `instances` (bodies drawn as an instance of their mesh); the counts follow the switches of the scene of the view (`showFaces`, `showFaceEdges`, `showLines`, ...) and are computed also without a render window.
+        
+        Examples:
+            d = SC.renderer.GetDiagnosis()
+            print(d['triangles'], 'triangles,', d['lines'], 'lines')
+        """
+        ...
+    @overload
     def GetState(self, viewID: int=0) -> dict: 
         """Get dictionary with current render state (openGL zoom, modelview, etc.).
         

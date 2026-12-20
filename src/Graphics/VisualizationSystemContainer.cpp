@@ -227,6 +227,17 @@ bool VisualizationSystemContainer::DrawImageWithoutWindow(Index viewID, bool use
 #endif
 }
 
+//! the renderer diagnosis of a view without the counts, see VisualizationSystemContainer.h
+void VisualizationSystemContainer::GetRendererDiagnosis(Index viewID, OverlayBuilder::RendererDiagnosis& diagnosis) const
+{
+#ifdef USE_GLFW_GRAPHICS
+	diagnosis = rendererService.Diagnosis(viewID);
+#else
+	diagnosis = OverlayBuilder::RendererDiagnosis();
+	diagnosis.drawingMode = "no render window";
+#endif
+}
+
 //! check GLFW if renderer is running
 bool VisualizationSystemContainer::RendererIsRunning() const
 {

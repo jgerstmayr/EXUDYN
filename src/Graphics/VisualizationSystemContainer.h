@@ -32,6 +32,7 @@
 #include "Graphics/VisualizationSystem.h"
 #include "Graphics/ScopePlot.h"
 #include "Graphics/RendererControls.h"
+namespace OverlayBuilder { struct RendererDiagnosis; } //OverlayBuilder.h
 
 
 //! the graphics data of a ground object, rigid body, mass point or a link of a kinematic tree: a handle to its
@@ -196,6 +197,9 @@ public:
 
 	//! check GLFW if renderer is running
 	bool RendererIsRunning() const;
+	//! the renderer diagnosis of a view (CTRL+F2) without the counts of the scene: the drawing mode and the rates of the
+	//! running renderer, else 'no render window'
+	void GetRendererDiagnosis(Index viewID, OverlayBuilder::RendererDiagnosis& diagnosis) const;
 	//! true if the modern renderer draws the windows; it also draws the images of enabled views without a window (#4234)
 	bool ModernRendererActive() const;
 	//! the image of a view by the modern renderer without Start(), into the image data of the view; false with the
@@ -358,6 +362,12 @@ public:
 	{
 		uint64_t counter = 0;
 		for (auto item : visualizationSystems) { if (item->postProcessData) { counter += item->postProcessData->updateCounter; } }
+		return counter;
+	}
+	virtual uint64_t GraphicsDataBuildCounter() override
+	{
+		uint64_t counter = 0;
+		for (auto item : visualizationSystems) { counter += item->numberOfBuilds; }
 		return counter;
 	}
 	virtual bool SimulationIsPaused() override

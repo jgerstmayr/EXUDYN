@@ -24,7 +24,7 @@ Metal) are `docs/dev/design/modernRenderer.md`.
 | `src/Graphics/RenderBackend.h` | the interface `RenderBackend`: `Initialize`, `RenderView`, `Shutdown` |
 | `src/Graphics/LegacyGLBackend.cpp` | `LegacyGLBackend` (declared in `GlfwClient.h`): the OpenGL 1.x drawing of the scene and the static overlay, the shadows, the fonts, the display lists of spheres and meshes, the scene textures, the selection buffer, `DrawOverlay` |
 | `src/Graphics/RaytraceBackend.cpp` | `RaytraceBackend`: its `Raytracer`, the image shown through `ViewWindow::PresentImage` |
-| `src/Graphics/OverlayGraphics.h`, `OverlayBuilder.h/.cpp` | `OverlayGraphics` (rectangles, lines, texts, images in pixels of the window); the namespace `OverlayBuilder`: the static overlay in modelview coordinates (`GetGraphicsDataStatic`, `AddRuler`, `ItemColorBarData`), `SensorTraceLines` |
+| `src/Graphics/OverlayGraphics.h`, `OverlayBuilder.h/.cpp` | `OverlayGraphics` (rectangles, lines, texts, images in pixels of the window); the namespace `OverlayBuilder`: the static overlay in modelview coordinates (`GetGraphicsDataStatic`, `AddRuler`, `ItemColorBarData`), `SensorTraceLines`, the renderer diagnosis (`CountScenePrimitives`, `RendererDiagnosisText`, 6) |
 | `src/Graphics/ScopePlot.h/.cpp`, `RendererControls.h/.cpp`, `IconBar.cpp` | the scopes, the controls and the icons, built on the CPU |
 | `src/Graphics/TextureStore.h`, `GlfwClientBitmapText.h`, `characterBitmap.cpp` | the process-wide textures with versions; the bitmap font |
 | `src/Main/rendererPythonInterface.cpp` | the queues from the render thread to the Python main thread (dialogs, executable strings, key press user function) |
@@ -184,6 +184,20 @@ reader that needs them, as a renderer that re-splits is also a writer of the sho
   box, the ruler, the color bar - is a `GraphicsData` in the modelview coordinates of the orthographic frame
   (`OverlayBuilder::GetGraphicsDataStatic`), the sensor traces are scene lines (`SensorTraceLines`): both have 3D
   content that pixel primitives cannot carry, and both renderers draw them.
+- The renderer diagnosis (CTRL+F2, `KeyRendererDiagnosis`; the icon of the mouse coordinates with CTRL) is a state of
+  the service, `showDiagnosis`, for all views - not a visualization setting. The rates are measured always:
+  `DiagnosisCountFrame` counts the frames of a view and the time of its `RenderView` (`ViewWindow::diagnosisFrames`),
+  `DiagnosisCountBuild` the builds of the graphics data by `GraphicsDataBuildCounter()` of the container (the sum of
+  `VisualizationSystem::numberOfBuilds`, also the builds of the Python thread) and the time of those of the render
+  loop, each over `OverlayBuilder::diagnosisInterval` (0.5 s), under `diagnosisMutex`. `Render` writes the lines into
+  `RenderState::rendererDiagnosis` before the backend draws (`DiagnosisUpdateText`), and `GetGraphicsDataStatic`
+  appends them to the status message. The counts (`OverlayBuilder::CountScenePrimitives`) follow the drawing rules of
+  both renderers - the faces by `showFaces`/`showMeshFaces` and `isFiniteElement`, the edges without the hidden ones,
+  the instances counted once per mesh, the spheres by their resolution (4 * 4^r triangles, r at most 7) or as points,
+  the circles by their segments, the sensor traces - once per interval, as they visit every triangle.
+  `SC.renderer.GetDiagnosis` gives the same from the Python thread (`RendererService::Diagnosis`), the counts also
+  without a window. The drawing mode is the device string of `ModernPlatform::Initialize`, or `GL_VERSION` and
+  `GL_RENDERER` read at the first frame of the legacy renderer.
 
 ## 7. The backends
 

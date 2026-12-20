@@ -73,6 +73,7 @@ void LegacyGLBackend::RenderStaticOverlay(Index viewID, int width, int height)
 	if (GetSettingsView(viewID, *visSettings).window.showComputationInfo ||
 		GetSettingsView(viewID, *visSettings).window.showMouseCoordinates ||
 		GetSettingsView(viewID, *visSettings).window.showRenderStateInfo ||
+		state->rendererDiagnosis.size() != 0 ||
 		(visSettings->contour.advanced.showColorBar && (visSettings->contour.outputVariable != OutputVariableType::_None ||
 			OverlayBuilder::ItemColorBarData(basicVisualizationSystemContainer, *visSettings))) ||
 		GetSettingsView(viewID, *visSettings).scene.drawCoordinateSystem)

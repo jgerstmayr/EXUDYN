@@ -38,6 +38,7 @@ public: //declared as public for direct access via pybind
     GraphicsData graphicsData;			//!< the graphics data being built: the items draw into it in UpdateGraphicsData
 	GraphicsData graphicsDataShown;		//!< the graphics data the renderers read, linked into the list of the container; exchanged with graphicsData at the end of every build (GraphicsData::Swap)
 	uint64_t graphicsDataCounter = 0;	//!< the updateCounter of postProcessData at the last build; a new build only for a higher one
+	std::atomic<uint64_t> numberOfBuilds{ 0 };	//!< the builds of the graphics data, for the rate of the renderer diagnosis (CTRL+F2)
 	PostProcessData* postProcessData;	//!< link to postProcessData of CSystem ==> communication between the two threads
 	CSystemData* systemData;			//!< REMOVE: link to CSystemData; this is a temporary access, before visualization objects are introduced
 

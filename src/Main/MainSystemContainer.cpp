@@ -1097,6 +1097,40 @@ void MainRenderer::ZoomAll(bool computeMaxScene, Index viewID)
 	}
 }
 
+//! the renderer diagnosis of a view as a dictionary, see MainSystemContainer.h
+py::dict MainRenderer::GetDiagnosis(Index viewID)
+{
+	if (viewID < 0 || viewID >= MAX_VIEWS_GLFW) { PyError("renderer.GetDiagnosis: the view must be 0 to " + EXUstd::ToString(MAX_VIEWS_GLFW - 1) + ", but is " + EXUstd::ToString(viewID), PyErrorType::indexError); }
+	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
+	OverlayBuilder::RendererDiagnosis diagnosis;
+	VSC.GetRendererDiagnosis(viewID, diagnosis);
+	if (!IsActive()) { UpdateGraphicsDataWithoutWindow(); } //the scene as the renderer would draw it
+	diagnosis.counts = OverlayBuilder::CountScenePrimitives(viewID, &VSC, VSC.GetVisualizationSettings());
+	const OverlayBuilder::ScenePrimitiveCounts& counts = diagnosis.counts;
+
+	py::dict d;
+	d["text"] = OverlayBuilder::RendererDiagnosisText(diagnosis);
+	d["shown"] = diagnosis.shown;
+	d["drawingMode"] = diagnosis.drawingMode;
+	d["framesPerSecond"] = diagnosis.framesPerSecond;
+	d["drawTime"] = diagnosis.drawTime;
+	d["graphicsUpdatesPerSecond"] = diagnosis.updatesPerSecond;
+	d["buildTime"] = diagnosis.buildTime;
+	py::list windowSize;
+	windowSize.append(diagnosis.width);
+	windowSize.append(diagnosis.height);
+	d["windowSize"] = windowSize;
+	d["displayScaling"] = diagnosis.displayScaling;
+	d["triangles"] = counts.triangles;
+	d["instanceTriangles"] = counts.instanceTriangles;
+	d["sphereTriangles"] = counts.sphereTriangles;
+	d["lines"] = counts.lines;
+	d["texts"] = counts.texts;
+	d["spheres"] = counts.spheres;
+	d["instances"] = counts.instances;
+	return d;
+}
+
 void MainRenderer::UpdateGraphicsDataWithoutWindow()
 {
 	//an error, e.g. of a graphics user function, goes to the caller, as no render window shows it (#4092)

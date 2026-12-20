@@ -153,6 +153,7 @@ public:
 		std::array<float, 4> box = {};					//!< its plot area [left, bottom, right, top] in pixels from the bottom left corner
 	};
 	std::array<ScopeView, 3> scopeViews;	//!< per scope of the view, ScopePlot::numberOfScopes
+	STDstring rendererDiagnosis;			//!< the lines of the renderer diagnosis (CTRL+F2) for the status line, set by the renderer for each frame; empty if it is off; not part of GetState
 
 
 	//! minimal distance of the near plane from the eye in a camera-centric perspective view (the model-centric one: see
@@ -576,6 +577,7 @@ public:
 	virtual ScopePlot::StaticGraphics& GetScopeStaticGraphics() = 0; //!< the static items of the scopes (#3237)
 	virtual RendererControls::ControlList& GetRendererControls() = 0; //!< the buttons, sliders and labels of the render window (#3400)
 	virtual uint64_t StateUpdateCounter() = 0; //!< the sum of the update counters of the states of the systems: it changes with every new state (#3401)
+	virtual uint64_t GraphicsDataBuildCounter() = 0; //!< the sum of the builds of the graphics data of the systems, for the renderer diagnosis (CTRL+F2)
 	virtual bool SimulationIsPaused() = 0; //!< a system is paused (SPACE) (#3401)
 	virtual bool SimulationIsRunning() = 0; //!< a solver runs for a system (#3779)
 	virtual void CopyMaterialsFromVisualizationSettings() = 0;

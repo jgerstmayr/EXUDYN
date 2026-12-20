@@ -663,6 +663,7 @@ The test models of [graphics](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 | {doc}`raytracerTransparentPlaneTest.py <raytracerTransparentPlaneTest>` | A large transparent plane in the raytracer, seen at a skew angle (#4026): the ray through the plane starts off the ... |
 | {doc}`raytracerUserFunctionErrorTest.py <raytracerUserFunctionErrorTest>` | An error in a graphicsDataUserFunction reaches the script when the graphics are built without a window (#4092): ... |
 | {doc}`rendererControlsTest.py <rendererControlsTest>` | The buttons, sliders and labels of the render window (#3400, #4101, #4125, #4127, #4141, #4154), without a window: ... |
+| {doc}`rendererDiagnosisTest.py <rendererDiagnosisTest>` | SC.renderer.GetDiagnosis, the renderer diagnosis that CTRL+F2 shows in the status line: a scene of a ground with a ... |
 | {doc}`rendererDictionaryTest.py <rendererDictionaryTest>` | SC.renderer.GetDictionary and SetDictionary (#2075): the materials, the static graphics of the scopes and the render ... |
 | {doc}`rendererItemChangesTest.py <rendererItemChangesTest>` | mbs.Reset(), adding, deleting and modifying items and setting visualization parameters while the renderer runs (#3239): ... |
 | {doc}`rendererMaterialsTest.py <rendererMaterialsTest>` | The materials of the raytracer in both of their places (#3490): the ten predefined materials are ... |

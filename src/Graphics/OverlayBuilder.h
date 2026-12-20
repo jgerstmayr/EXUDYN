@@ -1,6 +1,7 @@
 /** ***********************************************************************************************
 * @brief        The parts of the overlay of a view that both renderers build on the CPU as scene items: the static
-*               overlay (texts, coordinate system, color bar, ruler, mouse cross) and the sensor traces; the pixel
+*               overlay (texts, coordinate system, color bar, ruler, mouse cross), the sensor traces and the renderer
+*               diagnosis (CTRL+F2); the pixel
 *               overlays - scopes, controls, icon bar - are built into OverlayGraphics by their own builders
 *
 * @author       Gerstmayr Johannes (Maintainer / Prompting)
@@ -37,6 +38,43 @@ namespace OverlayBuilder
 	//! viewID >= 0: none if the system of the traces is hidden in that view (#3442)
 	void SensorTraceLines(VisualizationSystemContainerBase* visualizationSystemContainer, const VisualizationSettings& visSettings,
 		ResizableArray<GLLine>& lines, Index viewID = -1);
+
+	//! the primitives the real-time renderers draw for the scene of a view, each once (no shadow or selection pass), the
+	//! static overlay not counted
+	struct ScenePrimitiveCounts
+	{
+		Index triangles = 0;			//!< all faces: the triangles, the split 6-node triangles, the textured triangles, the triangles of the instances and of the spheres
+		Index instanceTriangles = 0;	//!< of which the triangles of the instances (bodies drawn from their meshes, the small shapes)
+		Index sphereTriangles = 0;		//!< of which the triangles of the spheres, at their resolution
+		Index lines = 0;				//!< the lines, the split quadratic lines, the segments of the circles, the edges of the faces, the sensor traces, the spheres drawn as points (3 each)
+		Index texts = 0;				//!< the texts of the items
+		Index spheres = 0;				//!< the spheres, also those drawn as points
+		Index instances = 0;			//!< the instances
+	};
+
+	//! the counts of ScenePrimitiveCounts for view viewID, by the switches of its scene (showFaces, showMeshFaces,
+	//! showFaceEdges, showMeshEdges, showLines, hideMbs) as both renderers apply them; makes the split of the curved
+	//! shapes as a renderer does; holds a read guard of the graphics data meanwhile
+	ScenePrimitiveCounts CountScenePrimitives(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainer,
+		const VisualizationSettings& settings);
+
+	//! the renderer diagnosis of a view (CTRL+F2): what draws, the rates and the scene
+	struct RendererDiagnosis
+	{
+		bool shown = false;				//!< switched on by CTRL+F2: the lines are shown in the status line
+		STDstring drawingMode;			//!< the renderer and its device, e.g. 'modern renderer: Direct3D 11 (feature level 11.1) / <adapter> / samples 4'
+		float framesPerSecond = 0.f;	//!< the frames of the view per second, over at least diagnosisInterval
+		float drawTime = 0.f;			//!< the mean time in seconds the CPU takes to draw the scene of a frame (the backend's RenderView)
+		float updatesPerSecond = 0.f;	//!< the builds of the graphics data per second, of all systems, over at least diagnosisInterval
+		float buildTime = 0.f;			//!< the mean time in seconds of a build of the graphics data in the render loop
+		Index width = 0, height = 0;	//!< the size of the frame in pixels
+		float displayScaling = 1.f;		//!< the display scaling of the window
+		ScenePrimitiveCounts counts;
+	};
+	constexpr double diagnosisInterval = 0.5;	//!< seconds over which the rates of the diagnosis are measured
+
+	//! the lines of the diagnosis as the status line shows them
+	STDstring RendererDiagnosisText(const RendererDiagnosis& diagnosis);
 }
 
 #endif

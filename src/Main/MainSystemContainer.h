@@ -191,6 +191,10 @@ public:
 	//! the drawing elements of the scene as a dictionary of numpy arrays, built without a window (#2700)
 	py::dict GetGraphicsData(bool flatShapes = false);
 
+	//! the renderer diagnosis of a view (CTRL+F2) as a dictionary: the lines of the status line, the drawing mode, the
+	//! rates and the counts of the scene; the counts also without a window
+	py::dict GetDiagnosis(Index viewID = VisualizationSystemContainer::mainViewID);
+
 	//! get render state dictionary
 	py::dict GetState(Index viewID = VisualizationSystemContainer::mainViewID) const;
 

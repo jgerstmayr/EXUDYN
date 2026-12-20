@@ -356,7 +356,11 @@ void RendererService::IconBarExecute(GLFWwindow* window, Index viewID, Index ico
 		break;
 	}
 	case IconBar::Icon::Ruler: Key(GLFW_KEY_F5, 0); break;
-	case IconBar::Icon::MouseCoordinates: Key(GLFW_KEY_F3, 0); break;
+	case IconBar::Icon::MouseCoordinates: //the function keys macOS takes for itself are reached here as well
+		if (control) { Key(GLFW_KEY_F2, GLFW_MOD_CONTROL); }
+		else if (shift) { Key(GLFW_KEY_F3, GLFW_MOD_CONTROL); }
+		else { Key(GLFW_KEY_F3, 0); }
+		break;
 	case IconBar::Icon::UpdateSpeed: { //the next interval; the keys 1 to 5 do not reach the interval of the model
 		std::vector<float> intervals = IconBarUpdateIntervals();
 		float interval = intervals[(size_t)((IconBarUpdateInterval() + 1) % (Index)intervals.size())];

@@ -180,7 +180,7 @@ namespace IconBar
 			"zoom to a region: click two of its corners (or SHIFT+drag; CTRL+A zooms to the selected item)",
 			"views in the planes XY, YX, YZ, ZY, XZ, ZX and the 3D view (CTRL+1 to CTRL+7; SHIFT: from behind)",
 			"ruler (F5)",
-			"mouse coordinates (F3)",
+			"mouse coordinates (F3); SHIFT: the model view (CTRL+F3); CTRL: the renderer diagnosis (CTRL+F2)",
 			"display: lines, edges, faces, transparent faces, shadow; click: the settings of camera, scene and window",
 			"contour plot: the output variable; click: the settings of the contour plot",
 			"contour plot: the component of the output variable; click: the next one",

@@ -2129,7 +2129,7 @@ void ModernBackend::DrawStaticOverlay(Index viewID, int width, int height, float
 	const bool colorBar = visSettings->contour.advanced.showColorBar && (visSettings->contour.outputVariable != OutputVariableType::_None
 		|| OverlayBuilder::ItemColorBarData(basicVisualizationSystemContainer, *visSettings));
 	if (!(settingsView.window.showComputationInfo || settingsView.window.showMouseCoordinates || settingsView.window.showRenderStateInfo
-		|| colorBar || settingsView.scene.drawCoordinateSystem)) { return; }
+		|| state->rendererDiagnosis.size() != 0 || colorBar || settingsView.scene.drawCoordinateSystem)) { return; }
 	OverlayBuilder::GetGraphicsDataStatic(viewID, basicVisualizationSystemContainer, *visSettings, graphicsDataStatic,
 		renderViews.View(viewID).input, service.selection, true);
 	if (graphicsDataList && graphicsDataList->NumberOfItems() > 1 && visSettings->contour.advanced.showColorBar

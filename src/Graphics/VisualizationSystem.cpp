@@ -630,6 +630,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 			graphicsData.ClearLock();
 			building = false;
 			graphicsDataShown.Swap(graphicsData); //shown from the next frame on; waits for the frame that reads the old one
+			numberOfBuilds++;
 			graphicsData.glInstances.clear(); //the meshes of the frame before are released now, not at the next build (#4179)
 		}
 	}

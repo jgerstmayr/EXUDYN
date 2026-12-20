@@ -20,6 +20,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <unordered_map>
 
 namespace OverlayBuilder
 {
@@ -332,6 +333,11 @@ namespace OverlayBuilder
 				", rot=[" + F2Str(rotationVector[0]) + "," + F2Str(rotationVector[1]) + "," + F2Str(rotationVector[2]) + "]" +
 				", center=[" + F2Str(translationMV[0]) + "," + F2Str(translationMV[1]) + "]";
 		}
+		if (state->rendererDiagnosis.size() != 0) //CTRL+F2
+		{
+			if (statusMessage.size() != 0) { statusMessage += "\n"; }
+			statusMessage += state->rendererDiagnosis;
+		}
 
 
 		if (statusMessage.size() != 0)
@@ -512,6 +518,120 @@ namespace OverlayBuilder
 
 		}
 
+	}
+
+	//! the number of segments of a circle, as the renderers step around it
+	inline Index CircleSegments(const GLCircleXY& circle, const VisualizationSettings& settings)
+	{
+		float nSeg = (float)circle.numberOfSegments;
+		if (nSeg == 0.f) { nSeg = (float)settings.general.circleTiling; }
+		Index points = 0;
+		for (float phi = 0; phi <= 2.f * EXUstd::pi_f + 1e-5; phi += 2.f * EXUstd::pi_f / nSeg) { points++; }
+		return EXUstd::Maximum((Index)0, points - 1);
+	}
+
+	//! the edges of a triangle that are drawn as edges: those not hidden
+	inline Index VisibleEdges(const GLTriangle& trig)
+	{
+		Index n = 0;
+		for (Index i = 0; i < 3; i++) { if (!(trig.hiddenEdges & (1 << i))) { n++; } }
+		return n;
+	}
+
+	//! the counts of the scene of a view, see OverlayBuilder.h
+	ScenePrimitiveCounts CountScenePrimitives(Index viewID, VisualizationSystemContainerBase* basicVisualizationSystemContainer,
+		const VisualizationSettings& settings)
+	{
+		ScenePrimitiveCounts counts;
+		if (basicVisualizationSystemContainer == nullptr) { return counts; }
+		const VSettingsView& settingsView = GetSettingsView(viewID, settings);
+		const bool showFaces = settingsView.scene.showFaces;
+		const bool showMeshFaces = settingsView.scene.showMeshFaces;
+		const bool showFaceEdges = settingsView.scene.showFaceEdges;
+		const bool showMeshEdges = settingsView.scene.showMeshEdges;
+		//a face or its edges is drawn by the switch of its kind, the finite elements by the mesh switches
+		auto FaceShown = [&](const GLTriangle& trig) { return trig.isFiniteElement ? showMeshFaces : showFaces; };
+		auto EdgesShown = [&](const GLTriangle& trig) { return trig.isFiniteElement ? showMeshEdges : showFaceEdges; };
+
+		//the triangles of a sphere at resolution r: 2^r tiles along the half circle, two triangles per tile (EXUvis::DrawSphereTriangles)
+		const Index maxSphereResolution = 7; //the largest of the display lists and of the meshes of the modern renderer
+		auto SphereTriangles = [](Index resolution) { Index n = (Index)1 << resolution; return 4 * n * n; };
+
+		ResizableArray<GraphicsData*>& graphicsDataList = basicVisualizationSystemContainer->GetGraphicsDataList();
+		GraphicsDataListReadGuard readGuard(&graphicsDataList);
+		for (Index system = 0; system < graphicsDataList.NumberOfItems(); system++)
+		{
+			if (SystemHiddenInView(viewID, system, settings)) { continue; }
+			GraphicsData& data = *graphicsDataList[system];
+			EXUvis::SplitCurvedIfChanged(data, settings, showFaceEdges, showMeshEdges); //as the renderers draw them
+
+			for (const ResizableArray<GLTriangle>* list : { &data.glTriangles, &data.triangles6Split })
+			{
+				for (const GLTriangle& trig : *list) { if (FaceShown(trig)) { counts.triangles++; } }
+			}
+			for (const GLTexturedTriangle& trig : data.glTexturedTriangles) { if (FaceShown(trig)) { counts.triangles++; } }
+			for (const GLTriangle& trig : data.glTriangles) { if (EdgesShown(trig)) { counts.lines += VisibleEdges(trig); } }
+			for (const GLTexturedTriangle& trig : data.glTexturedTriangles) { if (EdgesShown(trig)) { counts.lines += VisibleEdges(trig); } }
+			if (showFaceEdges) { counts.lines += data.triangles6FaceEdges.NumberOfItems(); }
+			if (showMeshEdges) { counts.lines += data.triangles6MeshEdges.NumberOfItems(); }
+
+			//the instances: their faces with showFaces, their edges with showFaceEdges; counted once per mesh
+			std::unordered_map<const GraphicsMesh*, std::pair<Index, Index>> meshCounts; //faces, edges
+			for (const GLInstance& instance : data.glInstances)
+			{
+				auto found = meshCounts.find(instance.mesh.get());
+				if (found == meshCounts.end())
+				{
+					std::pair<Index, Index> faceEdges(0, 0);
+					for (const GLTriangle& trig : instance.mesh->glTriangles)
+					{
+						if (FaceShown(trig)) { faceEdges.first++; }
+						faceEdges.second += VisibleEdges(trig);
+					}
+					found = meshCounts.emplace(instance.mesh.get(), faceEdges).first;
+				}
+				counts.instances++;
+				counts.instanceTriangles += found->second.first;
+				if (showFaceEdges) { counts.lines += found->second.second; }
+			}
+			for (const GLSphere& sphere : data.glSpheres)
+			{
+				counts.spheres++;
+				Index resolution = EXUvis::SphereResolution(sphere, settings);
+				if (showFaces && resolution >= 1 && sphere.radius > 0.f) { counts.sphereTriangles += SphereTriangles(EXUstd::Minimum(resolution, maxSphereResolution)); }
+				else { counts.lines += 3; } //drawn as a point: a cross of 3 lines
+			}
+			for (const GLCircleXY& circle : data.glCirclesXY) { counts.lines += CircleSegments(circle, settings); }
+			if (settingsView.scene.showLines) { counts.lines += data.glLines.NumberOfItems() + data.lines3Split.NumberOfItems(); }
+			counts.texts += data.glTexts.NumberOfItems();
+		}
+		counts.triangles += counts.instanceTriangles + counts.sphereTriangles;
+
+		ResizableArray<GLLine> traceLines;
+		SensorTraceLines(basicVisualizationSystemContainer, settings, traceLines, viewID);
+		counts.lines += traceLines.NumberOfItems();
+		return counts;
+	}
+
+	//! the lines of the diagnosis, see OverlayBuilder.h
+	STDstring RendererDiagnosisText(const RendererDiagnosis& diagnosis)
+	{
+		const Index nCharMax = 160;
+		char buffer[nCharMax];
+		STDstring text = "renderer: " + diagnosis.drawingMode;
+		if (diagnosis.width > 0)
+		{
+			std::snprintf(buffer, nCharMax, "; window %dx%d, scaling %.2g", (int)diagnosis.width, (int)diagnosis.height, diagnosis.displayScaling);
+			text += buffer;
+		}
+		std::snprintf(buffer, nCharMax, "\nframes/s: %.1f (draw %.2f ms), graphics updates/s: %.1f (build %.2f ms)",
+			diagnosis.framesPerSecond, 1000.f * diagnosis.drawTime, diagnosis.updatesPerSecond, 1000.f * diagnosis.buildTime);
+		text += buffer;
+		const ScenePrimitiveCounts& counts = diagnosis.counts;
+		text += "\nscene: " + EXUstd::ToString(counts.triangles) + " triangles (instances " + EXUstd::ToString(counts.instanceTriangles) +
+			", spheres " + EXUstd::ToString(counts.sphereTriangles) + "), " + EXUstd::ToString(counts.lines) + " lines, " +
+			EXUstd::ToString(counts.texts) + " texts, " + EXUstd::ToString(counts.instances) + " instances";
+		return text;
 	}
 
 }

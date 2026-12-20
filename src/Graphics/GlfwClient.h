@@ -177,6 +177,18 @@ public:
 	GLuint imageTexture = 0;	//!< the texture that shows the frame of the raytracer, made at the first PresentImage (#4183)
 	Index imageTextureWidth = 0;
 	Index imageTextureHeight = 0;
+	//! the frames of the view for the renderer diagnosis (CTRL+F2), counted over at least OverlayBuilder::diagnosisInterval
+	struct DiagnosisFrames
+	{
+		double start = 0.;				//!< the time the count began
+		Index frames = 0;				//!< the frames since
+		double drawSeconds = 0.;		//!< the time their scenes took to draw
+		float framesPerSecond = 0.f;	//!< of the last interval
+		float drawTime = 0.f;			//!< the mean draw time of a frame of the last interval
+		bool countsValid = false;		//!< counts are those of the last interval
+		OverlayBuilder::ScenePrimitiveCounts counts;	//!< the scene, counted once per interval while the diagnosis is shown
+	};
+	DiagnosisFrames diagnosisFrames;
 
 	ViewWindow() : window(nullptr), renderState(nullptr), windowShouldBeCreated(false), viewID(0), service(nullptr) {}
 	//! the window, the state link and the flag; the view number, the renderer and the per-view states stay
@@ -770,6 +782,18 @@ private:
 	std::atomic_flag renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
 	std::atomic_flag showMessageSemaphore = ATOMIC_FLAG_INIT;   //!< semaphore to prevent calling ShowMessage twice
 
+	//the renderer diagnosis (CTRL+F2), measured always, shown in the status line of every view while showDiagnosis is on
+	std::atomic<bool> showDiagnosis{ false };	//!< switched by CTRL+F2 and by the icon of the mouse coordinates with CTRL; not a visualization setting
+	std::mutex diagnosisMutex;					//!< held while the rates are written by the render thread or read by Diagnosis
+	STDstring modernPlatformInfo;				//!< the device of the modern renderer of this run, as ModernPlatform::Initialize describes it
+	STDstring legacyGLInfo;						//!< the version and the renderer string of the OpenGL context of the legacy renderer, read at its first frame
+	double diagnosisBuildStart = 0.;			//!< the time the count of the builds of the graphics data began
+	uint64_t diagnosisBuildCounter = 0;			//!< GraphicsDataBuildCounter() then
+	Index diagnosisBuildsTimed = 0;				//!< the builds of the render loop since, which are timed
+	double diagnosisBuildSeconds = 0.;			//!< the time they took
+	float diagnosisUpdatesPerSecond = 0.f;		//!< the builds per second of the last interval, of the render loop and of the Python thread
+	float diagnosisBuildTime = 0.f;				//!< the mean time of a build of the render loop in the last interval
+
 
 	//! a choice of the second layer of an icon (#3592, #3593)
 	struct IconBarChoice
@@ -847,6 +871,9 @@ public:
 	Index NumberOfModernMeshes();
 	//! the transparent triangles the last frame of the modern renderer sorted on the graphics card, for the tests
 	Index NumberOfGpuSortedTriangles();
+	//! the renderer diagnosis of a view (CTRL+F2): the drawing mode, the rates and the size of the window; the counts of
+	//! the scene are not part of it (OverlayBuilder::CountScenePrimitives); for the Python thread as well
+	OverlayBuilder::RendererDiagnosis Diagnosis(Index viewID);
 	//! the samples per pixel the views of the last start were drawn with (1: no multisampling); 0 before the first start
 	Index NumberOfSamples() const { return drawSamples; }
 	//! make the context of a view current: its own, or with the modern renderer the one of the main window on the
@@ -1117,6 +1144,7 @@ private: //to be called internally only!
 	void KeyShowMouseCoordinates(KeyEvent& e);
 	void KeyShowRuler(KeyEvent& e);
 	void KeyShowRenderStateInfo(KeyEvent& e);
+	void KeyRendererDiagnosis(KeyEvent& e);
 	void KeyRaytracer(KeyEvent& e);
 	void KeyAutoRotate(KeyEvent&);
 	//! the items of one kind (numbers=false) or their numbers, which also shows the items
@@ -1184,6 +1212,12 @@ private: //to be called internally only!
 
 	//! Render function called for every update of OpenGl window
 	void Render(GLFWwindow* window);
+	//! the frame of a view and the time its scene took to draw, for the diagnosis; at the end of an interval its rates
+	void DiagnosisCountFrame(Index viewID, double drawSeconds);
+	//! a pass of the render loop that updated the graphics data (built: GraphicsDataBuildCounter() changed), for the diagnosis
+	void DiagnosisCountBuild(bool built, double buildSeconds);
+	//! the lines of the diagnosis in the RenderState of the view, for its status line; cleared if the diagnosis is off
+	void DiagnosisUpdateText(Index viewID);
 
 	//! where the window was, written back into the settings of its view when it closes (#2689), see GlfwClient.cpp
 	void RecordWindowGeometry(Index viewID);

@@ -100,6 +100,55 @@ same table as the help dialog, which opens with the key **H**:
 ```{include} /docs/generated/keyBindings.md
 ```
 
+**Keys that macOS takes.** macOS keeps some keys of the render window for itself, so that they do not reach it (from
+the default shortcuts of macOS, *System Settings - Keyboard - Keyboard Shortcuts*, not checked on every version):
+
+- the top row of an Apple keyboard sends its special functions - F1 and F2 the brightness, **F3 Mission Control**
+  (it switches to the overview of the windows and desktops), F4 Spotlight or Launchpad, F5 the dictation or the
+  keyboard light, F7 to F12 the media and the volume - unless **fn** is held or *Use F1, F2, etc. keys as standard
+  function keys* is switched on in the keyboard settings; then **F2**, **F3** and **F5** reach the renderer, except
+  F11 (*Show Desktop*);
+- **CTRL+F2** (*Move focus to the menu bar*), **CTRL+F3** (*Move focus to the Dock*) and the other CTRL+F1 to CTRL+F8
+  of keyboard navigation, also with fn;
+- **CTRL+LEFT**, **CTRL+RIGHT** (*Move a space left/right*), **CTRL+UP** (*Mission Control*) and **CTRL+DOWN**
+  (*Application windows*): the small steps of the arrow keys; and CTRL+1 to CTRL+7 where *Switch to Desktop n* is on.
+
+Their functions are reached by the icon bar: the icon **mouse coordinates** switches the mouse coordinates (F3), with
+SHIFT the model view parameters (CTRL+F3) and with CTRL the renderer diagnosis (CTRL+F2), the icon **ruler** the ruler
+(F5); the model view is stored also by the button *store model view* of the visualization settings dialog (key V),
+and ignoring the keys (F2) is `interactive.ignoreKeys` there. A shortcut of macOS can also be switched off in the
+keyboard settings, so that the key reaches the renderer again.
+
+(sec-gui-rendererdiagnosis)=
+#### Renderer diagnosis
+
+CTRL+F2 shows three lines in the status line of every view, and CTRL+F2 again hides them; for example for a ground with
+two spheres and three bodies under gravity, whose loads are drawn as arrows, in a real-time simulation:
+
+```
+renderer: modern renderer, Direct3D 11 (feature level 11.1) / NVIDIA GeForce RTX 5090 / samples 1; window 1024x768, scaling 1
+frames/s: 31.9 (draw 0.17 ms), graphics updates/s: 31.9 (build 0.02 ms)
+scene: 176 triangles (instances 48, spheres 128), 51 lines, 1 texts, 4 instances
+```
+
+- **renderer**: the modern renderer with its backend and graphics device (Direct3D 11, Metal or OpenGL 4.1), the
+  OpenGL 1.x renderer with the version and the graphics card of its context, or the raytracer, which a view uses with
+  CTRL+R; then the size of the window in pixels and its display scaling;
+- **frames/s**: the frames the window draws per second and the time the CPU takes to draw the scene of one frame
+  (the graphics card may still work after it); **graphics updates/s**: how often the graphics data of the systems is
+  built anew from the state of the simulation, and the time of a build. Both are measured over half a second. The
+  frames follow `general.graphicsUpdateInterval` (keys 1 to 5) and are fewer than the updates where drawing takes
+  longer; a paused or finished simulation draws without updates;
+- **scene**: what the renderer draws of the scene of the view, each primitive once (not again for the shadows or
+  the selection): the **triangles** of the faces - with those of the bodies drawn as instances of their meshes and of
+  the spheres at their tiling - the **lines** - lines, the segments of the circles, the edges of the faces, the
+  sensor traces and the spheres drawn as points -, the **texts** of the items and the **instances**. The counts follow
+  `showFaces`, `showFaceEdges`, `showLines` and the other switches of the scene of the view; the status line, the
+  coordinate system and the icon bar are not counted.
+
+`SC.renderer.GetDiagnosis()` gives the same as a dictionary, with the counts also without a render window. The
+diagnosis is a state of the renderer, not a visualization setting: it is switched only by the key and the icon bar.
+
 (sec-gui-sec-iconbar)=
 ### Icon bar
 
@@ -120,7 +169,8 @@ settings for display and contour plot, with only the groups of the icon expanded
   SHIFT held does the same without the icon; CTRL+A zooms to the selected item;
 - **views**: the second layer has the views in the planes XY, YX, YZ, ZY, XZ and ZX and the 3D view (CTRL+1,
   CTRL+4, CTRL+3, CTRL+6, CTRL+2, CTRL+5, CTRL+7); with SHIFT, the view in a plane from behind;
-- **ruler** (F5) and **mouse coordinates** (F3);
+- **ruler** (F5) and **mouse coordinates** (F3); with SHIFT the model view parameters (CTRL+F3), with CTRL the
+  renderer diagnosis (CTRL+F2), see {ref}`sec-gui-rendererdiagnosis` - the keys that macOS takes;
 - **display**: the second layer switches the **lines**, **edges** and **faces** of the scene, **transparent faces**
   and the **shadow** - 0.25 for `openGL.light0`, or no shadow of any light; a click on the icon opens the dialog of
   the visualization settings with `camera`, `scene` and `window` of the view of the window expanded;
@@ -525,7 +575,8 @@ SC.visualizationSettings.general.autoFitScene = False #ZoomAll at the start woul
 
 The **simplest way to store the model view** is to **press CTRL-F3** when the renderer is running, to get the code for setting the model view printed to the console, e.g.,
 (on macOS, CTRL+F3 is a shortcut of the system, *Move focus to the Dock*, and does not reach the renderer; use the
-button **store model view** of the visualization settings dialog, key `V`, or switch the shortcut off in the system
+button **store model view** of the visualization settings dialog, key `V`, SHIFT and the icon mouse coordinates of the
+icon bar, or switch the shortcut off in the system
 settings, *Keyboard - Keyboard Shortcuts - Keyboard*):
 
 - `Set current view: SC.renderer.SetModelView(zoom=8.8,rotationVector=` `[-0.8120557,0.4727261,0.7176849],centerPoint=[1.562,-1.526,0])`

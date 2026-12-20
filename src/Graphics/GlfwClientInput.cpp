@@ -56,6 +56,7 @@ InputController::InputController()
 		{ GLFW_KEY_SPACE, 0, 0, Repeat, Regular, [](R& r, E& e) { r.KeyPause(e); } },
 		{ GLFW_KEY_F3, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyShowMouseCoordinates(e); } },
 		{ GLFW_KEY_F3, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyShowRenderStateInfo(e); } },
+		{ GLFW_KEY_F2, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyRendererDiagnosis(e); } },
 		{ GLFW_KEY_F5, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyShowRuler(e); } },
 		{ GLFW_KEY_R, 0, 0, Once, Regular, [](R& r, E& e) { r.KeyAutoRotate(e); } },
 		{ GLFW_KEY_R, GLFW_MOD_CONTROL, 0, Once, Regular, [](R& r, E& e) { r.KeyRaytracer(e); } },
@@ -287,6 +288,16 @@ void RendererService::KeyShowRenderStateInfo(KeyEvent& e)
 		PrintDelayed(str);
 	}
 	selection.rendererMessage = "";
+}
+
+//! the renderer diagnosis in the status line of every view: the drawing mode, the frames and the graphics updates per
+//! second, the triangles and lines of the scene; a state of the renderer, not a visualization setting
+void RendererService::KeyRendererDiagnosis(KeyEvent&)
+{
+	showDiagnosis = !showDiagnosis;
+	ForEachWindowOpen([&](Index viewID) { renderViews.View(viewID).diagnosisFrames.countsValid = false; });
+	selection.rendererMessage = "";
+	UpdateGraphicsDataNow(); //a redraw, so that the lines appear or go
 }
 
 void RendererService::KeyRaytracer(KeyEvent& e)

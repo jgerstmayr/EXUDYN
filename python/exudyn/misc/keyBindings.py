@@ -220,6 +220,13 @@ keyBindings = [
                'after the renderer started',
                'zoom, rotationVector and centerPoint, as SetModelView takes them',
                'GLFW_KEY_F3+CONTROL'),
+    KeyBinding('CTRL+F2', 'show renderer diagnosis',
+               'shown in the status line of every view: the renderer and its graphics device, the window size, '
+               'the frames per second and the draw time, the graphics data updates per second and their build '
+               'time, and the triangles, lines, texts and instances of the scene, see '
+               '{ref}`sec-gui-rendererdiagnosis`',
+               'renderer, frames/s, graphics updates/s, triangles and lines of the scene',
+               'GLFW_KEY_F2+CONTROL'),
     ]
 
 
