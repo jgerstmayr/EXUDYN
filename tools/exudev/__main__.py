@@ -289,9 +289,10 @@ def IssueParser(subParsers, globalParser):
 
     plot = verbs.add_parser('plot', parents=[globalParser],
         help='the issues over time as a matplotlib figure',
-        description='Total, closed and open issues on the left axis, bugs and fixes (total and open) '
-                    'on the right axis, one step per day (#2752).')
-    plot.add_argument('--save', metavar='FILE', help='write the figure to FILE (png, pdf, svg) instead of showing it')
+        description='Two plots side by side, one step per day: total, closed and open issues left, bugs '
+                    'and fixes (total and open) right; the title names the version (#2752).')
+    plot.add_argument('--save', metavar='FILE', help='write the figure to FILE instead of showing it: pdf, svg '
+                      '(vector graphics in Word 2016 and later), emf (needs Inkscape) or png')
 
     verbs.add_parser('html', parents=[globalParser],
         help='write the HTML overview of the issues, trackerlog.html',
