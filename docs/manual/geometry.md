@@ -240,22 +240,80 @@ model = eg.CreateMultibodyModel(mbs, geo, description=desc, gravity=[0, 0, -9.81
 `GeometryViewer(geo, fileName='gearbox.json')` opens the viewer with the description of the file if it exists;
 'save...' writes it, 'print' prints it with the lines of a script that make it (`desc.Script()`), and the returned
 scene has it as `scene.description`. The parts are the parts of the STEP structure (`parts='parts'`) or the solids
-(`parts='solids'`); the body types `'ffrf'` (a reduced flexible body) and `'fem'` (nonlinear finite elements) are
-recorded, and `CreateMultibodyModel` refuses them until it builds them.
+(`parts='solids'`); the body types `'ffrf'` (a reduced flexible body) and `'fem'` (nonlinear finite elements) give
+flexible bodies, below.
 
-## Meshing
+## Flexible bodies
 
-`Selection.MeshSize(maxh)` sets the mesh size of faces in meters. netgen meshes `geo.shape` directly; the names of the
-faces become the names of the boundaries of the mesh, and the mesh is in millimeters, as the shape:
+A part of the body type `'ffrf'` or `'fem'` in the description becomes a flexible body of its solid, meshed by netgen
+(`FEMmodel.MeshFromGeometry`, below) with the density of the part and its `options`:
+
+| option | default | for |
+|---|---|---|
+| `nModes` | 8 | `'ffrf'`: the eigenmodes beside the static modes of the interfaces |
+| `maxh` | a tenth of the diagonal of the part | the largest element size in meters |
+| `order` | 2 | 1: Tet4, 2: Tet10 with the mid nodes on the exact surface |
+| `youngsModulus`, `poissonsRatio` | 2.1e11, 0.3 | the material, `MaterialSolidBasic` with the density of the part |
+
+- `'ffrf'`: a reduced body, `ObjectFFRFreducedOrder` of `mbs.CreateFFRFReducedOrderObject`, with the
+  Hurty-Craig-Bampton modes of its interfaces (the free-free eigenmodes if it has none); its frame follows the first
+  interface.
+- `'fem'`: the nonlinear finite elements of the mesh, one `ObjectSolidFEM` (`FEM.nonlinear.CreateSolidFEM`).
+
+**The interfaces** of a flexible body are chosen on the geometry: the faces of each of its joints (the faces of the
+pairs of one joint together) and the faces with a role. A joint face takes the interface type of its role
+(`'RBE2'`, `'RBE3'`, `'FlexibleIE'`), else RBE3; a face of the role `'load'` is an RBE3 interface for loads and
+sensors; a face of the role `'fixed'` is fixed to the ground - an RBE2 interface with a fixed joint for `'ffrf'`, its
+nodes fixed for `'fem'`. Every interface has a `MarkerSuperElementRigid` (with the best-fit rotation on `'fem'`
+bodies); a joint acts on the marker of its interface at the point of the joint. Two flexible or a flexible and a
+rigid part touching with the coupling `'tie'` are not one body: the tie is a fixed joint (`ObjectJointGeneric`) on
+the interfaces of the touching faces.
 
 ```python
-from netgen.occ import OCCGeometry
-link.Faces(name='bore*').MeshSize(0.002)
-mesh = OCCGeometry(link.shape).GenerateMesh(maxh=10)   #maxh in mm; the coordinates in mm
-print(mesh.GetRegionNames(codim=1))                    #'default', ..., 'bottom', ..., 'boreLeft', ...
+desc = eg.ModelDescription(asm, pairOptions={'clearance': 0.0005})
+desc.SetPart('base', bodyType='ground')
+desc.SetPart('arm', bodyType='ffrf', options={'nModes': 6, 'maxh': 0.01})
+desc.SetPart('link', bodyType='fem', options={'maxh': 0.01, 'youngsModulus': 1e9})
+desc.SetFace(asm.Faces(normal=[0, 0, -1], ofSolids=asm.Solids(name='link')).Expect(1), name='tip', role='RBE3')
+model = eg.CreateMultibodyModel(mbs, asm, description=desc, gravity=[0, -9.81, 0])
+print(model['text'])
+#multibody model of 'flexiblePendulum': 2 bodies, 2 joints, 1 solids fixed
+#body 0 'link' (fem: 220 nodes; interfaces tip, link_13): 1 solid, mass 0.1099 kg
+#body 1 'arm' (ffrf: 1372 nodes, 12 modes; interfaces arm_14, arm_12): 1 solid, mass 0.2445 kg
+#revolute joint ground - 'arm' at [0.005, 0, 0], axis [1, 0, 0]; pairs 0
+#fixed joint 'link' - 'arm' at [0.005, 0, -0.15]; pairs 1
+link = next(b for b in model['bodies'] if b['name'] == 'link')
+mTip = link['markers']['tip']          #for loads and sensors
 ```
 
-The mesh of a geometry with its named faces as node sets for `exudyn.FEM` is not yet part of `exudyn.geometry`.
+A body of the result has its `'bodyType'`, the `FEMmodel` of its mesh (`'fem'`), its markers by the names of the
+interfaces (`'markers'`; the name of a face, or of the faces of a joint joined by `+`, an unnamed face named by its
+solid and id) and, for `'fem'`, the nodes of the mesh in the system (`'nodeNumbers'`). A flexible part is one solid;
+its mesh is not joined to the meshes of other parts.
+
+(sec-geometry-meshing)=
+## Meshing
+
+`FEMmodel.MeshFromGeometry` meshes the solids of a geometry with netgen, without NGsolve, in meters: Tet4 or Tet10
+(`order=2`, the default), the mid nodes on the exact surface. Each named face becomes a node set (with the weights of
+the surface areas) and a surface set of its name, each solid an element set; `metaData['geometry']` keeps the type,
+area, normal, axis and radius of the named faces, exact from the geometry. `Selection.MeshSize(maxh)` and `localSize`
+make the mesh finer at faces:
+
+```python
+from exudyn.FEM import FEMmodel
+beam.Faces(normal=[-1, 0, 0]).Expect(1).Name('clamped')
+fem = FEMmodel()
+fem.MeshFromGeometry(beam, maxh=0.008, order=2, localSize={'bore*': 0.003})
+fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+interface = fem.GetInterface('clamped')                #the nodes and weights of the node set
+print(fem.metaData['geometry']['entities']['clamped']) #surfaceType, area, center, normal
+```
+
+`solids` meshes a selection of the solids, `faceNames` names faces for the sets without naming them in the geometry
+(as the model description does). The mesh does not depend on what was meshed or drawn before. netgen alone meshes
+`geo.shape` as well, in millimeters, its boundaries named as the faces
+(`OCCGeometry(geo.shape).GenerateMesh(maxh=10)`).
 
 ## Formats
 
@@ -274,6 +332,7 @@ OpenCASCADE, has neither names nor a unit: `ImportBREP(fileName, unit=0.001)`. T
 | [geometryContactPairsTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryContactPairsTest.py) | all kinds of contact pairs, `Selection.Query` of every entity, the script of `FaceRoles` run again |
 | [geometryMultibodyTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryMultibodyTest.py) | `CreateMultibodyModel` checked against the drawing: bodies, masses, joints, densities per part |
 | [geometryModelDescriptionTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) | the model description as JSON and as script lines, the model built from it, the scene of the viewer |
+| [geometryFlexibleBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryFlexibleBodiesTest.py) | `MeshFromGeometry` with the sets of the named faces; cantilevers of the body types `'ffrf'` and `'fem'` against the beam theory; a pendulum of a reduced and a finite element body against the rigid one |
 
 ## Rules for scripts
 

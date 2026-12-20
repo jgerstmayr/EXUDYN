@@ -13,9 +13,9 @@ You can view and download this file on Github: [geometryModelDescriptionTest.py]
 # Details:  exudyn.geometry on netgen.occ: the model description of an assembly (ModelDescription) - the parts with
 #           body type and density, a named face with a role, a coupling set on a part pair - as JSON and back, as
 #           the lines of a script run on a copy, and built by CreateMultibodyModel(description=...) into the same
-#           model as with the arguments density and ground; flexible body types refused; the queries as data
-#           (Selection.QueryArgs, Geometry.Select) for every face and solid; the scene of the viewer with the
-#           description: a hidden face, a transparent part, the explosion by face, the face at a point; the
+#           model as with the arguments density and ground; an unknown option of a flexible part refused; the
+#           queries as data (Selection.QueryArgs, Geometry.Select) for every face and solid; the scene of the viewer
+#           with the description: a hidden face, a transparent part, the explosion by face, the face at a point; the
 #           pendulum swings. Run as a script, it opens the GeometryViewer with the description. The result is the
 #           sum of the coordinates of the bob at the end plus the number of failed checks.
 #
@@ -96,19 +96,20 @@ namespace = {'geo': asm2, 'eg': eg}
 exec(desc.Script(), namespace)
 Check(namespace['desc'].ToDict() == d, 'the script makes the same description:\n' + desc.Script())
 
-#a coupling on a part pair; flexible bodies are refused
+#a coupling on a part pair; an unknown option of a flexible part is refused
 desc3 = eg.ModelDescription(asm, pairOptions={'clearance': 0.0005})
 desc3.SetPart('base*', bodyType='ground')
 desc3.SetCoupling('contact', parts=['link', 'bob'])
 Check(desc3.BodiesText().split('\n')[0] == '3 bodies, 2 joints, 2 parts fixed', 'the bob in contact only')
 Check(eg.ModelDescription.FromDict(desc3.ToDict(), asm).couplings == desc3.couplings and
       desc3.ToDict()['couplings'] == [{'parts': ['link', 'bob'], 'coupling': 'contact'}], 'the coupling of the part pair')
-desc3.SetPart('link', bodyType='ffrf')
+desc3.SetPart('link', bodyType='ffrf', options={'modes': 4})
 try:
     eg.CreateMultibodyModel(exu.SystemContainer().AddSystem(), asm, description=desc3)
-    Check(False, 'ffrf refused')
+    Check(False, 'the unknown option refused')
 except ValueError as e:
-    Check('ffrf' in str(e) and 'link' in str(e), 'ffrf refused with the name of the part')
+    Check("'link'" in str(e) and 'modes' in str(e) and 'nModes' in str(e), 'the unknown option refused with the name '
+          'of the part and the options: ' + str(e))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the model from the description, the same as from the arguments

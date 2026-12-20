@@ -97,13 +97,13 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
   - `color`: a name of namedColors or [r, g, b]
   - `transparent`: True (the default) draws the part transparent in the viewer
   - `show`: False hides it in the viewer
-  - `options`: a dict of the options of the body type (ffrf: number of modes, ...)
+  - `options`: a dict of the options of the flexible body types, read by CreateMultibodyModel: for 'ffrf' nModes (the number of eigenmodes beside the static modes of the interfaces, default 8), maxh (the mesh size in meters, default a tenth of the diagonal of the part), order (1: Tet4, 2: Tet10, the default), youngsModulus (default 2.1e11) and poissonsRatio (default 0.3); for 'fem' the same without nModes
 
 
 (sec-geometry-modeldescription-setface)=
 ### Class function: SetFace
 
-[`SetFace(self, face, name = None, role = None, color = None, transparent = None, show = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L208)
+[`SetFace(self, face, name = None, role = None, color = None, transparent = None, show = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L212)
 
 - **class function description**: name a face, give it a role or set how it is drawn; None keeps a value
 - **input**:
@@ -116,7 +116,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-facename)=
 ### Class function: FaceName
 
-[`FaceName(self, face)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L242)
+[`FaceName(self, face)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L246)
 
 - **class function description**: the name of a face: the one set, the one from CAD, or the name of its solid with the id
 
@@ -124,7 +124,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-partpairs)=
 ### Class function: PartPairs
 
-[`PartPairs(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L255)
+[`PartPairs(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L259)
 
 - **class function description**: the contact pairs grouped by the two parts: a dict (part index a, part index b), a < b, -> list of pair indices; pairs within one part are under (a, a)
 
@@ -132,7 +132,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-setcoupling)=
 ### Class function: SetCoupling
 
-[`SetCoupling(self, coupling, pair = None, parts = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L264)
+[`SetCoupling(self, coupling, pair = None, parts = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L268)
 
 - **class function description**: set the coupling of one contact pair (its index) or of all pairs between two parts (names or indices)
 - **input**:
@@ -144,7 +144,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-pairof)=
 ### Class function: PairOf
 
-[`PairOf(self, face1, face2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L287)
+[`PairOf(self, face1, face2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L291)
 
 - **class function description**: the index of the contact pair of two faces (ids or Selections of one face)
 
@@ -152,7 +152,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-pairs)=
 ### Class function: Pairs
 
-[`Pairs(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L295)
+[`Pairs(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L299)
 
 - **class function description**: the contact pairs with the couplings as set, for CreateMultibodyModel
 
@@ -160,15 +160,15 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-bodygroups)=
 ### Class function: BodyGroups
 
-[`BodyGroups(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L304)
+[`BodyGroups(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L308)
 
-- **class function description**: the bodies the model would have, without building it: (list of lists of part indices of the moving bodies, list of part indices fixed to the ground); parts tied by a coupling 'tie' or 'shared' form one body, a part tied to a ground part is fixed
+- **class function description**: the bodies the model would have, without building it: (list of lists of part indices of the moving bodies, list of part indices fixed to the ground); parts tied by a coupling 'tie' or 'shared' form one body, a part tied to a ground part is fixed; a flexible part (ffrf, fem) is a body of its own, its ties are fixed joints
 
 
 (sec-geometry-modeldescription-bodiestext)=
 ### Class function: BodiesText
 
-[`BodiesText(self, maxLines = 30)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L326)
+[`BodiesText(self, maxLines = 30)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L336)
 
 - **class function description**: a short text of the bodies and joints the model would have
 
@@ -176,7 +176,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-todict)=
 ### Class function: ToDict
 
-[`ToDict(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L358)
+[`ToDict(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L367)
 
 - **class function description**: the description as a dict of plain types, as written to JSON: the parts with their queries, the named faces with theirs, the couplings that differ from the suggestion (by part pair where all pairs of two parts have it, else by face pair), the options of ContactPairs and of the view
 
@@ -184,7 +184,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-save)=
 ### Class function: Save
 
-[`Save(self, fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L397)
+[`Save(self, fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L406)
 
 - **class function description**: write the description to a JSON file
 
@@ -192,7 +192,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-load)=
 ### Class function: Load
 
-[`Load(fileName, geometry, pairs = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L403)
+[`Load(fileName, geometry, pairs = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L412)
 
 - **class function description**: read a description from a JSON file for the geometry (see FromDict)
 
@@ -200,7 +200,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-fromdict)=
 ### Class function: FromDict
 
-[`FromDict(d, geometry, pairs = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L410)
+[`FromDict(d, geometry, pairs = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L419)
 
 - **class function description**: a description from its dict (ToDict) for the geometry: the queries of the parts and faces are run on the geometry and raise an error if a part or face is not found again; the pairs are computed with the stored pairOptions unless given; parts of the geometry that the dict does not name get the defaults
 - **output**: the ModelDescription
@@ -209,9 +209,9 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 (sec-geometry-modeldescription-script)=
 ### Class function: Script
 
-[`Script(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L458)
+[`Script(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/modelDescription.py#L467)
 
 - **class function description**: the lines of a script that make the same description, for the user who prefers the script
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryModelDescriptionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryFlexibleBodiesTest.py) (TM), [`geometryModelDescriptionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) (TM)

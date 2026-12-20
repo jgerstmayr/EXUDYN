@@ -32,7 +32,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMStutorial
 (sec-fem-interfacequadrature)=
 ## Function: InterfaceQuadrature
 
-[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2429)
+[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2436)
 
 - **function description**: the integration points and weights of a simplified section of an interface, for the layer of ObjectConnectorInterfaceSpringDamper: the section in the plane of the interface, its coordinates along the in-plane axes of the interface from its center; a polygon in triangles (ear clipping), each split into subdivisions^2 triangles, with the rule of the order on each; a circle, ellipse or tube with Gauss points along the radius and equally spaced points along the circumference
 - **input**:
@@ -230,8 +230,8 @@ The methods of the class FEMmodel defined in this module; the class is described
 
 - **class function description**: the data of an interface of the mesh for the interface elements of ComputeHurtyCraigBamptonModes: its frame, the coordinates (u, v) of its nodes and the polynomial fields of FlexibleIE and PolynomialIE; the fields are displacement fields of the interface nodes, orthogonal to the rigid motions and to each other in the inner product weighted by the node weights, with the norm 1, so that their amplitudes in a displacement are its weighted projection on them
 - **input**:
-  - `nodeList`: the mesh node numbers of the interface
-  - `weights`: the weights of the nodes, e.g. of GetNodeWeightsFromSurfaceAreas; None: those of GetNodeWeightsFromSurfaceAreas if the mesh has a surface, equal weights otherwise; normalized to the sum 1
+  - `nodeList`: the mesh node numbers of the interface, or the name of a node set (e.g. of a named face of MeshFromGeometry), whose nodes and weights are taken
+  - `weights`: the weights of the nodes, e.g. of GetNodeWeightsFromSurfaceAreas; None: those of the node set given by name, else those of GetNodeWeightsFromSurfaceAreas if the mesh has a surface, equal weights otherwise; normalized to the sum 1
   - `fields`: the polynomial fields: a list of 'stretch' (the two in-plane stretches u along u and v along v), 'shear' (the in-plane shear), 'warping' (w = u v) and 'bending' (w = u^2 and w = v^2, the bending of the cross-section); or a degree d: all fields of the three components with the monomials u^a v^b, 1 <= a + b <= d; fields that depend on the others or on the rigid motions on these nodes are left out
 - **output**: a dict with 'nodes', 'weights' (normalized), 'center' (the weighted mean of the nodes), 'axes' (3 x 3, the columns the in-plane principal axes of the weighted nodes, the larger second moment first, and the normal), 'length' (the radius of gyration about the center, the unit of u and v), 'uv' (n x 2, the coordinates of the nodes along the in-plane axes over length), 'fields' (3n x k, the k fields, x, y, z per node), 'coefficients' (3k x m: the fields as polynomials in (u, v), row 3 j + c the component c of field j, the columns the m monomials u^a v^(e-a) of the degrees e = 0, ..., d in the order a = e, ..., 0, d the degree of the fields (2 for the named ones); the weighted least-squares fit of the fields at the nodes, exact for a plane interface) and 'projector' ((6 + k) x 3n: the weighted least-squares translation, rotation and field amplitudes of a displacement of the interface nodes, the translation and rotation in global coordinates)
 
@@ -239,7 +239,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computemassandstiffnessmatrices)=
 ### Class function: ComputeMassAndStiffnessMatrices
 
-[`ComputeMassAndStiffnessMatrices(self, material = None, numberOfIntegrationPoints = 0, lumpedMass = False, enforceFullIntegration = False, prestressState = None, meanDilatation = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1365)
+[`ComputeMassAndStiffnessMatrices(self, material = None, numberOfIntegrationPoints = 0, lumpedMass = False, enforceFullIntegration = False, prestressState = None, meanDilatation = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1372)
 
 - **class function description**: the mass and stiffness matrices of the mesh from the elements of one ObjectSolidFEM of all its types, with linear kinematics, at the reference configuration, without NGsolve (CreateSolidFEM); or, with prestressState, the tangent stiffness of the nonlinear kinematics at a deformed state, which contains the geometric stiffness of its stress, e.g. of a membrane tension or of a centrifugal load; stored in massMatrix and stiffnessMatrix, so that the eigenmodes, the Hurty-Craig-Bampton modes, the reduced bodies and the other computations of the FEMmodel follow; the rows are the coordinates x, y, z of the nodes in the order of nodes['Position']; the new matrices clear what was computed from the former ones - modeBasis, eigenValues, postProcessingModes, the stiffening matrices and the hyper-reduction -, as an assigned massMatrix or stiffnessMatrix does
 - **input**:
@@ -267,7 +267,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computeeigenmodes)=
 ### Class function: ComputeEigenmodes
 
-[`ComputeEigenmodes(self, nEigenModes, excludeRigidBodyModes = 0, useSparseSolver = True, backend = 'native', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1453)
+[`ComputeEigenmodes(self, nEigenModes, excludeRigidBodyModes = 0, useSparseSolver = True, backend = 'native', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1460)
 
 - **class function description**: compute nEigenModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
 - **input**:
@@ -291,7 +291,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computeeigenmodeswithboundarynodes)=
 ### Class function: ComputeEigenmodesWithBoundaryNodes
 
-[`ComputeEigenmodesWithBoundaryNodes(self, boundaryNodes, nEigenModes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1486)
+[`ComputeEigenmodesWithBoundaryNodes(self, boundaryNodes, nEigenModes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1493)
 
 - **class function description**: compute eigenmodes, using a set of boundary nodes that are all fixed; very similar to ComputeEigenmodes, but with additional definition of (fixed) boundary nodes.
 - **input**:
@@ -304,7 +304,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computehurtycraigbamptonmodes)=
 ### Class function: ComputeHurtyCraigBamptonModes
 
-[`ComputeHurtyCraigBamptonModes(self, interfaces, nEigenModes, useSparseSolver = True, computationMode = None, excludeRigidBodyMotion = None, RBE3secondMomentOfAreaWeighting = True, numberOfRigidBodyModes = None, verbose = False, interfaceFields = (), backend = 'native', frame = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1513)
+[`ComputeHurtyCraigBamptonModes(self, interfaces, nEigenModes, useSparseSolver = True, computationMode = None, excludeRigidBodyMotion = None, RBE3secondMomentOfAreaWeighting = True, numberOfRigidBodyModes = None, verbose = False, interfaceFields = (), backend = 'native', frame = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1520)
 
 - **class function description**: compute static and eigen modes based on Hurty-Craig-Bampton, for details see the theory part {ref}`sec-theory-cms`; for large meshes, backend='pardiso' or 'ngsolve' factorize faster than the default
 - **input**:
@@ -336,7 +336,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computeinertiareliefmodes)=
 ### Class function: ComputeInertiaReliefModes
 
-[`ComputeInertiaReliefModes(self, loadVectors, appendToBasis = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1697)
+[`ComputeInertiaReliefModes(self, loadVectors, appendToBasis = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1704)
 
 - **class function description**: the inertia-relief modes of load vectors: the static deformation of the free body under each load, balanced by the inertia of the rigid-body motion it causes, K x = P F with P F = F - M R (R^T M R)^-1 R^T F, R the rigid-body directions of GetRigidBodyDirections; the modes fulfill the mean-axis conditions R^T M x = 0 and do not depend on a support of the body; e.g. the deformation of a free body by a centrifugal field, by loads at its interfaces or at single nodes, for a basis of the mean-axis frame, see {ref}`sec-theory-cms-referenceconditions`; the ties of TieSurfaces are constraints
 - **input**:
@@ -358,7 +358,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computestaticresponsemodes)=
 ### Class function: ComputeStaticResponseModes
 
-[`ComputeStaticResponseModes(self, loadVectors, fixedNodes, appendToBasis = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1741)
+[`ComputeStaticResponseModes(self, loadVectors, fixedNodes, appendToBasis = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1748)
 
 - **class function description**: the static response modes of load vectors: the static deformation of the mesh under each load with fixedNodes held in all directions, K x = F; e.g. the centrifugal stretch of a blade or an arm clamped at its root, with the loads of GetInertiaLoadVectors, for a basis of Hurty-Craig-Bampton modes with frame='firstInterface', whose first interface is clamped; for a free body see ComputeInertiaReliefModes; the ties of TieSurfaces are constraints
 - **input**:
@@ -381,7 +381,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computefreeinterfacemodes)=
 ### Class function: ComputeFreeInterfaceModes
 
-[`ComputeFreeInterfaceModes(self, interfaces, nEigenModes, computationMode = HCBstaticModeSelection.RBE3, useSparseSolver = True, interfaceFields = (), verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1777)
+[`ComputeFreeInterfaceModes(self, interfaces, nEigenModes, computationMode = HCBstaticModeSelection.RBE3, useSparseSolver = True, interfaceFields = (), verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1784)
 
 - **class function description**: the free-interface modes of Herting and Rubin, for a reduced body in the mean-axis frame: the free-free eigenmodes without the six rigid-body modes, and the residual modes of the interfaces - the inertia-relief modes (ComputeInertiaReliefModes) of the unit loads of each interface, distributed to its nodes by the weights as the loads of a MarkerSuperElementRigid (RBE3) and, for FlexibleIE, of its fields, without their part in the eigenmodes; all modes are mass-orthonormal, stiffness-orthogonal and fulfill the mean-axis conditions, so that the free-free eigenfrequencies of the reduced body include those of the eigenmodes exactly; the interfaces stay free in all modes, which suits interfaces loaded by forces or soft joints, while the fixed-interface modes of ComputeHurtyCraigBamptonModes suit interfaces held by stiff joints, see {ref}`sec-theory-cms-referenceconditions`
 - **input**:
@@ -406,7 +406,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-checkmeanaxisconditions)=
 ### Class function: CheckMeanAxisConditions
 
-[`CheckMeanAxisConditions(self, modes = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1854)
+[`CheckMeanAxisConditions(self, modes = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1861)
 
 - **class function description**: how far modes are from the mean-axis frame, whose linearized (Tisserand, Buckens) conditions R^T M x = 0 hold for each mode x, R the rigid-body directions of GetRigidBodyDirections: the largest cosine, in the inner product of the mass matrix, between a mode and the space of the rigid-body motions; 0 for the modes of ComputeFreeInterfaceModes and ComputeInertiaReliefModes, the free-free eigenmodes and the Hurty-Craig-Bampton modes in the mean-axis frame, larger for a frame attached to an interface, up to 1 for a rigid-body motion
 - **input**:
@@ -417,7 +417,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-geteigenfrequencieshz)=
 ### Class function: GetEigenFrequenciesHz
 
-[`GetEigenFrequenciesHz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1880)
+[`GetEigenFrequenciesHz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1887)
 
 - **class function description**: return list of eigenvalues in Hz of previously computed eigenmodes
 
@@ -425,7 +425,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getrigidbodydirections)=
 ### Class function: GetRigidBodyDirections
 
-[`GetRigidBodyDirections(self, center = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1886)
+[`GetRigidBodyDirections(self, center = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1893)
 
 - **class function description**: the coordinate vectors of the six unit rigid-body motions of the mesh: the translations along x, y, z and the small rotations about x, y, z through center, the directions of ComputeModalMasses
 - **input**:
@@ -436,7 +436,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computemodalmasses)=
 ### Class function: ComputeModalMasses
 
-[`ComputeModalMasses(self, directions = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1906)
+[`ComputeModalMasses(self, directions = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1913)
 
 - **class function description**: the participation factors and effective masses of the modes of modeBasis with the mass matrix of the mesh, by exudyn.analysis.modal.ComputeModalMasses; e.g. the share of the mass that the modes of a clamped body move
 - **input**:
@@ -447,7 +447,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-checkmassorthogonality)=
 ### Class function: CheckMassOrthogonality
 
-[`CheckMassOrthogonality(self, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1922)
+[`CheckMassOrthogonality(self, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1929)
 
 - **class function description**: the largest off-diagonal entry of the modal mass matrix of modeBasis, normalized; eigenmodes are orthogonal, Hurty-Craig-Bampton modes are not (their static modes couple); by exudyn.analysis.modal.CheckMassOrthogonality
 - **input**:
@@ -458,7 +458,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computemac)=
 ### Class function: ComputeMAC
 
-[`ComputeMAC(self, modes = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1935)
+[`ComputeMAC(self, modes = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1942)
 
 - **class function description**: the modal assurance criterion of the modes of modeBasis against other modes of the mesh, weighted with the mass matrix, by exudyn.analysis.modal.ComputeMAC; e.g. to compare the modes of two meshes, solvers or settings
 - **input**:
@@ -469,7 +469,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computefreefreedampingratios)=
 ### Class function: ComputeFreeFreeDampingRatios
 
-[`ComputeFreeFreeDampingRatios(self, measuredFrequenciesHz, measuredDampingRatios, measuredNodes = None, measuredModes = None, minimumMAC = 0.5, frequencyTolerance = 0.2, accuracyTolerance = 0.05, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1948)
+[`ComputeFreeFreeDampingRatios(self, measuredFrequenciesHz, measuredDampingRatios, measuredNodes = None, measuredModes = None, minimumMAC = 0.5, frequencyTolerance = 0.2, accuracyTolerance = 0.05, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1955)
 
 - **class function description**: the damping ratios of the reduced body of modeBasis from damping ratios measured on the free body, e.g. hung on strings, for dampingRatios of mbs.CreateFFRFReducedOrderObject (dampingModes='freeFree'): the measured modes are paired with the flexible free-free modes of the reduced body, the six rigid-body motions of its frame with modeBasis, which has no rigid-body motion (Hurty-Craig-Bampton modes with the frame at the first interface, whose reduced matrices alone are those of the body held there, or in the mean-axis frame, free-interface modes, or free-free eigenmodes without the rigid ones); paired by the frequency or, with measured mode shapes, by the MAC (exudyn.analysis.modal.PairModes); a free-free mode without a measured one gets None, the Rayleigh damping; the free-free modes are accurate up to about the highest eigenfrequency of the eigenmodes of the basis, the fixed-interface modes of Hurty-Craig-Bampton modes; for a basis without eigenmodes (only static modes) the range is estimated from the residuals of the free-free modes in the full matrices, up to the last of the lowest modes whose estimated frequency error is at most accuracyTolerance; a paired measured mode above the range gives a warning
 - **input**:
@@ -496,7 +496,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-checkstaticresponse)=
 ### Class function: CheckStaticResponse
 
-[`CheckStaticResponse(self, forces, fixedNodes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2050)
+[`CheckStaticResponse(self, forces, fixedNodes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2057)
 
 - **class function description**: the static displacements of the mesh under nodal forces with fixedNodes held, by the full stiffness matrix and in the span of modeBasis (its combinations that hold the fixed nodes, as the reduced body held by a joint): how well the modes represent a static load case, e.g. loads on an interface whose static modes are in the basis
 - **input**:
@@ -509,7 +509,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computepostprocessingmodes)=
 ### Class function: ComputePostProcessingModes
 
-[`ComputePostProcessingModes(self, material = None, outputVariableType = exu.OutputVariableType.StressLocal, numberOfThreads = 0, backend = 'native')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2138)
+[`ComputePostProcessingModes(self, material = None, outputVariableType = exu.OutputVariableType.StressLocal, numberOfThreads = 0, backend = 'native')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2145)
 
 - **class function description**: compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder: the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of several element types, of one material at a node of several, the first of them in metaData['materials'] (as ObjectSolidFEM), with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++ (exudyn.cFEM.MeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 - **input**:
@@ -523,7 +523,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getcircumferentialharmonics)=
 ### Class function: GetCircumferentialHarmonics
 
-[`GetCircumferentialHarmonics(self, displacements, rotationAxis = 2, maxHarmonic = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2236)
+[`GetCircumferentialHarmonics(self, displacements, rotationAxis = 2, maxHarmonic = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2243)
 
 - **class function description**: the circumferential harmonic n and the turning sense s of modes of a mesh of revolution about a global axis: the dominant k of the radial, tangential and axial displacements ~ exp(i k theta) on the rings of nodes about the axis, n = |k|; for the time factor exp(i omega t) the wave turns positively about the axis (s = 1) for k < 0; a mode at the frequency f in a frame turning with the speed Omega has |f + s n Omega/(2 pi)| in the fixed frame
 - **input**:
@@ -536,7 +536,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computecampbelldiagram)=
 ### Class function: ComputeCampbellDiagram
 
-[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False, trackModes = False, reduced = False, geometricStiffening = False, parametricStiffening = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2257)
+[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False, trackModes = False, reduced = False, geometricStiffening = False, parametricStiffening = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2264)
 
 - **class function description**: the Campbell diagram of the free mesh rotating about a global axis: its eigenfrequencies over the speed Omega, from the linear equations of the frame turning with it, M q'' + 2 Omega X M q' + (K - Omega^2 M_perp) q = 0, with X M of GetGyroscopicMatrix and the spin softening M_perp, the mass matrix of the displacements normal to the axis, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; the zero frequencies of the rigid body motions are left out; with reduced=True the same equations projected on modeBasis, q = Psi zeta, the free reduced body of CreateFFRFReducedOrderObject with its frame turning with the speed; with geometricStiffening=True the reduced body gets the stress stiffening of the centrifugal prestress, Omega^2 Kbar of the products omega_i omega_j of ComputeGeometricStiffeningMatrices about the axis, as the object with geometricStiffnessMatrices; with parametricStiffening=True the stiffness Kbar_0 + p Kbar_1 + ... + p^d Kbar_d, p = (Omega/Omega_ref)^2, of the large prestress of ComputeParametricStiffeningMatrices; the mesh itself has no stress stiffening here: its prestressed tangent at a speed comes from ComputeMassAndStiffnessMatrices(prestressState=...)
 - **input**:

@@ -491,6 +491,10 @@ The development versions after 1.14.6, which lead to 1.15.
   a window. The keyboard input of {ref}`sec-graphicsvisualization` lists the function keys macOS takes and how to reach their functions there (the icon bar).
   The diagnosis is the visualization setting `window.showRendererDiagnosis` of each view (#4304), set also from a
   script, the settings dialog or a stored configuration; CTRL+F2 switches it for its view.
+- **Flexible bodies from CAD geometry** (#4303): a part of the body type `'ffrf'` or `'fem'` in a `ModelDescription`
+  becomes a reduced FFRF body or an `ObjectSolidFEM` in `CreateMultibodyModel`, meshed by netgen
+  (`FEMmodel.MeshFromGeometry`, with node and surface sets by face name), its faces with a role and its joint faces
+  the interfaces with markers for the joints.
 - **The point of a selection** (#4301): `SC.renderer.GetSelectionPosition()` gives the point in global coordinates
   on the surface of the item selected in the render window, under the mouse; exact in the modern renderer.
 - **Help in the dialogs** (#4300): the settings dialog, `AnimateModes` and `SolutionViewer` have a '?' button that

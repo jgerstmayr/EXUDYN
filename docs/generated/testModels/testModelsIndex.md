@@ -353,6 +353,7 @@ The test models of [geometry](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 | file | what it shows |
 |---|---|
 | {doc}`geometryContactPairsTest.py <geometryContactPairsTest>` | exudyn.geometry on netgen.occ: an assembly built in the script (Assembly) of a shaft in a hub (pressed), a bearing with ... |
+| {doc}`geometryFlexibleBodiesTest.py <geometryFlexibleBodiesTest>` | exudyn.geometry and exudyn.FEM on netgen: FEMmodel.MeshFromGeometry - the tetrahedra of a part, its named faces as node ... |
 | {doc}`geometryModelDescriptionTest.py <geometryModelDescriptionTest>` | exudyn.geometry on netgen.occ: the model description of an assembly (ModelDescription) - the parts with body type and ... |
 | {doc}`geometryMultibodyTest.py <geometryMultibodyTest>` | exudyn.geometry on netgen.occ: the multibody model of an assembly built in the script (CreateMultibodyModel): a shaft ... |
 | {doc}`geometryTest.py <geometryTest>` | exudyn.geometry on netgen.occ: parts generated in the script (Box, Cylinder, Cone, Sphere, Torus, ExtrudePolygon, ... |

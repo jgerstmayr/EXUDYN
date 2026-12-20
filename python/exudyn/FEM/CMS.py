@@ -1254,9 +1254,11 @@ class _CMSMixin:
         weighted projection on them
 
         Args:
-            nodeList: the mesh node numbers of the interface
-            weights: the weights of the nodes, e.g. of GetNodeWeightsFromSurfaceAreas; None: those of
-                GetNodeWeightsFromSurfaceAreas if the mesh has a surface, equal weights otherwise; normalized to the sum 1
+            nodeList: the mesh node numbers of the interface, or the name of a node set (e.g. of a named face of
+                MeshFromGeometry), whose nodes and weights are taken
+            weights: the weights of the nodes, e.g. of GetNodeWeightsFromSurfaceAreas; None: those of the node set
+                given by name, else those of GetNodeWeightsFromSurfaceAreas if the mesh has a surface, equal weights
+                otherwise; normalized to the sum 1
             fields: the polynomial fields: a list of 'stretch' (the two in-plane stretches u along u and v along v),
                 'shear' (the in-plane shear), 'warping' (w = u v) and 'bending' (w = u^2 and w = v^2, the bending of the
                 cross-section); or a degree d: all fields of the three components with the monomials u^a v^b,
@@ -1273,6 +1275,11 @@ class _CMSMixin:
             interface) and 'projector' ((6 + k) x 3n: the weighted least-squares translation, rotation and field
             amplitudes of a displacement of the interface nodes, the translation and rotation in global coordinates)
         """
+        if isinstance(nodeList, str):
+            entry = self._SetEntry('node', nodeList, 'GetInterface')
+            if weights is None and 'NodeWeights' in entry:
+                weights = entry['NodeWeights']
+            nodeList = entry['NodeNumbers']
         nodes = np.array(nodeList, dtype=int)
         n = len(nodes)
         if n < 3:

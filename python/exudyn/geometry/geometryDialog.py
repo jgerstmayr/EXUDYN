@@ -41,11 +41,11 @@ you set here is the **model description**, which `CreateMultibodyModel(mbs, geo,
 ## The tree of the parts
 
 - A row per **part** (a part of the STEP structure, or a solid); open it (the arrow) for its **faces**.
-- **show**, **transp.**: click the box. On a part row it acts on the part, on a face row on that face only.
+- **show**, **transp.**: click the box. On a part row it acts on the part and its faces, on a face row on that face only.
 - **color**: click the cell for the named colors, or *other...* for any color; *part color* gives a face the color
   of its part again.
 - **body**: click the cell - *rigid* (a rigid body), *ground* (fixed), *ffrf* (a reduced flexible body) or *fem*
-  (nonlinear finite elements); ffrf and fem are recorded, but not built yet.
+  (nonlinear finite elements), meshed by netgen; its faces with a role become the interfaces of the joints.
 - **density**: double click the cell and type the value in kg/m^3.
 - **role / name** of a face: click for the FEM role (RBE2, RBE3, FlexibleIE, fixed, load); the name is set in the
   panel below.

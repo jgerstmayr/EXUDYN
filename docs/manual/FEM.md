@@ -29,6 +29,7 @@ FEMsolids
 | `exudyn.FEM` | `FEMmodel` with its data, its sets and materials, `SaveToFile` and `LoadFromFile`, the access to the matrices, `CreateLinearFEMObjectGenericODE2` |
 | `exudyn.FEM.meshGenerators` | structured meshes without a mesher: blocks, extruded 2D quad meshes of profiles, cylinders, tubes and rotors |
 | `exudyn.FEM.importAbaqus`, `.importAnsys`, `.importGmsh`, `.importers` | meshes, sets, materials and matrices of Abaqus, Ansys, gmsh and Matrix Market files |
+| `exudyn.FEM.meshFromGeometry` | the mesh of a CAD geometry of `exudyn.geometry` with its named faces as sets |
 | `exudyn.FEM.ngsolveInterface` | the import of meshes of NETGEN/NGsolve with their matrices, and NGsolve as backend of the modes |
 | `exudyn.FEM.mesh` | node selection, node weights, surfaces and patches, faces of the elements, placing, merging and tying meshes, embedded points, `CheckMesh` |
 | `exudyn.FEM.meshExport` | the export of a mesh with its sets and materials as an Abaqus input file |
@@ -78,6 +79,7 @@ an optional homogeneous transformation:
 | Abaqus | `ReadMassMatrixFromAbaqus`, `ReadStiffnessMatrixFromAbaqus` | the matrices of `*MATRIX OUTPUT`, mapped to the nodes by their labels |
 | Ansys | [`ImportFromAnsysArchive`](#sec-fem-femmodel-importfromansysarchive) | an archive file (.cdb): the nodes, the solid elements, the components as sets and the isotropic materials; the text exports by `ReadMassMatrixFromAnsys`, ... |
 | gmsh | [`ImportFromGmsh`](#sec-fem-femmodel-importfromgmsh) | a .msh file of version 4 ASCII, linear and quadratic elements, the physical groups as element, surface and node sets |
+| CAD geometry | [`MeshFromGeometry`](#sec-fem-femmodel-meshfromgeometry) | the tetrahedra of netgen (without NGsolve) of the solids of an `exudyn.geometry` Geometry, Tet10 with the mid nodes on the exact surface; the named faces as node and surface sets, the solids as element sets, the type, axis and radius of the named faces in `metaData['geometry']` ({ref}`sec-geometry-meshing`) |
 | Matrix Market | [`ReadMassMatrixFromMatrixMarket`](#sec-fem-femmodel-readmassmatrixfrommatrixmarket), `ReadStiffnessMatrixFromMatrixMarket` | the matrices of `.mtx` files, as many FEM programs write them, with an optional mapping of the rows to the node coordinates |
 
 An imported mesh keeps the labels of its nodes in `metaData['nodeLabels']`; the nodes of Exudyn are numbered from 0.

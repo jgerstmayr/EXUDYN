@@ -40,6 +40,7 @@ FEM.meshGenerators
 FEM.importAbaqus
 FEM.importAnsys
 FEM.importGmsh
+FEM.meshFromGeometry
 FEM.meshExport
 FEM.importers
 FEM.ngsolveInterface

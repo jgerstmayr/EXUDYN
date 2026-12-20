@@ -176,7 +176,11 @@ class ModelDescription:
             color: a name of namedColors or [r, g, b]
             transparent: True (the default) draws the part transparent in the viewer
             show: False hides it in the viewer
-            options: a dict of the options of the body type (ffrf: number of modes, ...)
+            options: a dict of the options of the flexible body types, read by CreateMultibodyModel: for 'ffrf'
+                nModes (the number of eigenmodes beside the static modes of the interfaces, default 8), maxh (the
+                mesh size in meters, default a tenth of the diagonal of the part), order (1: Tet4, 2: Tet10, the
+                default), youngsModulus (default 2.1e11) and poissonsRatio (default 0.3); for 'fem' the same without
+                nModes
         """
         if isinstance(part, str) and any(c in part for c in '*?['):
             indices = self.PartsOf(part)
@@ -304,12 +308,14 @@ class ModelDescription:
     def BodyGroups(self):
         """the bodies the model would have, without building it: (list of lists of part indices of the moving
         bodies, list of part indices fixed to the ground); parts tied by a coupling 'tie' or 'shared' form one body,
-        a part tied to a ground part is fixed"""
+        a part tied to a ground part is fixed; a flexible part (ffrf, fem) is a body of its own, its ties are fixed
+        joints"""
         n = len(self.parts)
         uf = _UnionFind(n)
         for (p, c) in zip(self.pairs, self.couplings):
-            if c in ('tie', 'shared'):
-                uf.Union(self.PartOfSolid(p['solids'][0]), self.PartOfSolid(p['solids'][1]))
+            (a, b) = (self.PartOfSolid(p['solids'][0]), self.PartOfSolid(p['solids'][1]))
+            if c in ('tie', 'shared') and not self._Flexible(a) and not self._Flexible(b):
+                uf.Union(a, b)
         groundParts = [i for (i, p) in enumerate(self.parts) if p['bodyType'] == 'ground']
         for i in groundParts[1:]:
             uf.Union(groundParts[0], i)
@@ -323,6 +329,10 @@ class ModelDescription:
                 bodies.append(list(grp))
         return (bodies, fixed)
 
+    def _Flexible(self, part):
+        """True if the part (an index) has a flexible body type"""
+        return self.parts[part]['bodyType'] in ('ffrf', 'fem')
+
     def BodiesText(self, maxLines=30):
         """a short text of the bodies and joints the model would have"""
         (bodies, fixed) = self.BodyGroups()
@@ -332,17 +342,16 @@ class ModelDescription:
                 bodyOf[i] = j
         joints = set()
         for (p, c) in zip(self.pairs, self.couplings):
-            if c in ('revolute', 'spherical'):
-                (a, b) = (bodyOf.get(self.PartOfSolid(p['solids'][0]), -1), bodyOf.get(self.PartOfSolid(p['solids'][1]), -1))
+            (pa, pb) = (self.PartOfSolid(p['solids'][0]), self.PartOfSolid(p['solids'][1]))
+            if c in ('revolute', 'spherical') or (c in ('tie', 'shared') and (self._Flexible(pa) or self._Flexible(pb))):
+                (a, b) = (bodyOf.get(pa, -1), bodyOf.get(pb, -1))
                 if a != b:
                     joints.add((min(a, b), max(a, b)))
         names = lambda grp: '+'.join(self.parts[i]['name'] for i in grp[:3]) + ('+...' if len(grp) > 3 else '')
         lines = [str(len(bodies)) + ' bodies, ' + str(len(joints)) + ' joints, ' + str(len(fixed)) + ' parts fixed']
-        other = [p['name'] + ' (' + p['bodyType'] + ')' for p in self.parts if p['bodyType'] in ('ffrf', 'fem')]
-        if other:
-            lines.append('not built yet: ' + ', '.join(other))
         for (j, grp) in enumerate(bodies[:maxLines]):
-            lines.append('body ' + str(j) + ': ' + names(grp))
+            kind = self.parts[grp[0]]['bodyType']
+            lines.append('body ' + str(j) + ': ' + names(grp) + (' (' + kind + ')' if self._Flexible(grp[0]) else ''))
         if len(bodies) > maxLines:
             lines.append('...')
         return '\n'.join(lines)

@@ -2,7 +2,9 @@
 # This is an EXUDYN python utility library
 #
 # Details:  The multibody model of an assembly: one rigid body per group of parts that are tied together, the parts
-#           named as ground fixed, and joints from the contact pairs with a revolute or spherical coupling.
+#           named as ground fixed, joints from the contact pairs with a revolute or spherical coupling; with a model
+#           description, the parts of the body types 'ffrf' and 'fem' meshed by netgen as reduced flexible bodies
+#           (ObjectFFRFreducedOrder) or nonlinear finite element bodies (ObjectSolidFEM), their joints on interfaces.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -23,6 +25,13 @@ __all__ = ['CreateMultibodyModel']
 #the couplings that become joints, and those that join the solids of a body
 _jointCouplings = ('revolute', 'spherical')
 _mergeCouplings = ('tie', 'shared')
+
+#the flexible body types, the options of each in the parts of a ModelDescription with their defaults, and the roles
+#of faces that are interfaces of the reduction
+_flexibleTypes = ('ffrf', 'fem')
+_bodyOptions = {'ffrf': {'nModes': 8, 'maxh': None, 'order': 2, 'youngsModulus': 2.1e11, 'poissonsRatio': 0.3},
+                'fem': {'maxh': None, 'order': 2, 'youngsModulus': 2.1e11, 'poissonsRatio': 0.3}}
+_interfaceRoles = ('RBE2', 'RBE3', 'FlexibleIE')
 
 
 def _Groups(n, links):
@@ -72,9 +81,13 @@ def _BodyName(geometry, solids, used, description=None):
     return name
 
 def _Joint(pairs, tol):
-    """the one joint of the joint pairs between two bodies: (type, point, axis, pairs used, pairs left over); revolute
-    pairs on one axis give one revolute joint at their mean point, spherical pairs at one point a spherical joint, a
+    """the one joint of the joint pairs between two bodies: (type, point, axis, pairs used, pairs left over); pairs
+    'fixed' (ties of a flexible body) give one fixed joint at their mean point, which takes all pairs; revolute pairs
+    on one axis give one revolute joint at their mean point, spherical pairs at one point a spherical joint, a
     spherical pair on the axis of revolute pairs adds nothing"""
+    fixed = [p for p in pairs if p['coupling'] == 'fixed']
+    if fixed:
+        return ('fixed', np.mean([np.array(p['point'], dtype=float) for p in fixed], axis=0), None, list(pairs), [])
     revolute = [p for p in pairs if p['coupling'] == 'revolute']
     spherical = [p for p in pairs if p['coupling'] == 'spherical']
     if revolute:
@@ -91,6 +104,24 @@ def _Joint(pairs, tol):
     used = [p for p in spherical if cMath.norm(np.array(p['point']) - point) <= tol]
     return ('spherical', point, None, used, [p for p in pairs if not any(p is u for u in used)])
 
+def _FlexibleParts(description):
+    """the indices of the parts of the flexible body types, their options checked and completed by the defaults"""
+    flexible = {}
+    for (i, p) in enumerate(description.parts):
+        if p['bodyType'] not in _flexibleTypes:
+            continue
+        defaults = _bodyOptions[p['bodyType']]
+        unknown = [key for key in p['options'] if key not in defaults]
+        if unknown:
+            raise ValueError("CreateMultibodyModel: the part '" + p['name'] + "' of body type '" + p['bodyType'] +
+                             "' has the unknown options " + ', '.join(unknown) + '; the options are ' +
+                             ', '.join(key + '=' + repr(v) for (key, v) in defaults.items()))
+        if len(p['solids']) != 1:
+            raise ValueError("CreateMultibodyModel: the part '" + p['name'] + "' of body type '" + p['bodyType'] +
+                             "' has " + str(len(p['solids'])) + ' solids; a flexible body is meshed from one solid')
+        flexible[i] = {**defaults, **p['options']}
+    return flexible
+
 
 def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, gravity=[0., 0., 0.], colors=None,
                          addEdges=True, showJoints=True, deflection=None, angle=None, description=None):
@@ -99,7 +130,19 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies (the
     pairs of a shaft in two bearings give one revolute joint); the pairs with other couplings ('contact', ...) are
     listed as skipped; the bodies are placed where the parts are, at rest; with a ModelDescription, the densities,
-    the ground, the couplings and the colors come from it
+    the ground, the couplings and the colors come from it, and the parts of the body types 'ffrf' and 'fem' become
+    flexible bodies, each of one solid, meshed by netgen (FEMmodel.MeshFromGeometry, Tet10 by default) with the
+    material of the density of the part and its options youngsModulus and poissonsRatio:
+    - 'ffrf': a reduced body (ObjectFFRFreducedOrder of mbs.CreateFFRFReducedOrderObject) with the Hurty-Craig-Bampton
+      modes of its interfaces and nModes eigenmodes (the free-free eigenmodes without interfaces), its frame at the
+      first interface;
+    - 'fem': the nonlinear finite elements of the mesh (ObjectSolidFEM of FEM.nonlinear.CreateSolidFEM), its
+      interface markers with the best-fit rotation;
+    the interfaces of a flexible body are the faces of its joints (the faces of the pairs of one joint together) and
+    its named faces with a role of the description: 'RBE2', 'RBE3', 'FlexibleIE', 'load' (RBE3) and 'fixed', fixed to
+    the ground (RBE2 and a fixed joint for 'ffrf', the nodes fixed for 'fem'); a joint face takes the type of its role,
+    else RBE3; each interface has a MarkerSuperElementRigid; a tied pair ('tie', 'shared') of a flexible part does not
+    join it to the other body, it becomes a fixed joint (ObjectJointGeneric) on the interface of its faces
 
     Args:
         mbs: the MainSystem to which the bodies and joints are added
@@ -119,15 +162,22 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         deflection, angle: of the tessellation, see Geometry.Tessellate; angle default 0.15, and 0.5 for more than
             2000 faces (as GeometryViewer: a large assembly is tessellated faster, with coarser curved faces)
         description: a ModelDescription of the geometry (edited in the GeometryViewer or read from JSON): the
-            density and body type of each part (the parts 'ground' fixed), the couplings of the pairs and the colors
-            of the parts; the body types 'ffrf' and 'fem' are not built yet and raise an error
+            density and body type of each part (the parts 'ground' fixed, 'ffrf' and 'fem' flexible), the options
+            of the flexible parts (ffrf: nModes 8, maxh None (a tenth of the diagonal of the part), order 2,
+            youngsModulus 2.1e11, poissonsRatio 0.3; fem: the same without nModes), the names and roles of the
+            faces, the couplings of the pairs and the colors of the parts
 
     Returns:
-        dict with 'bodies' (a list of dicts with 'objectNumber', 'name', 'solids' (a Selection), 'mass'), 'ground'
-        (the dict of the fixed solids with 'objectNumber' and 'solids', or None), 'joints' (a list of dicts with
-        'objectNumber', 'type', 'bodies' (indices into 'bodies', -1 for the ground), 'point', 'axis', 'pairs'
-        (indices into pairs)), 'skipped' (a list of (pair index, reason)), 'solidBodies' (the body index of each
-        solid, -1 for the ground) and 'text' (a description of the model, ending with the bodies without a joint)
+        dict with 'bodies' (a list of dicts with 'objectNumber', 'name', 'solids' (a Selection), 'mass',
+        'bodyType' ('rigid', 'ffrf' or 'fem'); the flexible ones also with 'fem' (the FEMmodel with the mesh and its
+        sets), 'markers' (a dict {interface name: MarkerSuperElementRigid}, the name that of the face, or of the faces
+        of a joint joined by '+'), 'interfaces' (a list of dicts with 'name', 'faces' (face ids), 'type', 'nodes' and
+        'weights' (of the mesh) and 'center') and, for 'fem', 'nodeNumbers' (the nodes of the mesh in mbs)), 'ground' (the dict of
+        the fixed solids with 'objectNumber' and 'solids', or None), 'joints' (a list of dicts with 'objectNumber',
+        'type' ('revolute', 'spherical' or 'fixed'), 'bodies' (indices into 'bodies', -1 for the ground), 'point',
+        'axis', 'pairs' (indices into pairs)), 'skipped' (a list of (pair index, reason)), 'solidBodies' (the body
+        index of each solid, -1 for the ground) and 'text' (a description of the model, ending with the bodies
+        without a joint)
 
     Example:
         geo = eg.ImportSTEP('pendulum.step')
@@ -135,6 +185,11 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         model = eg.CreateMultibodyModel(mbs, geo, density=7850, pairs=pairs, ground='Base*', gravity=[0, 0, -9.81])
         print(model['text'])
         mbs.Assemble()
+        #flexible parts by the description: the link a reduced body with 10 modes
+        desc = eg.ModelDescription(geo, pairOptions={'clearance': 2e-4})
+        desc.SetPart('link', bodyType='ffrf', options={'nModes': 10, 'maxh': 0.004})
+        model = eg.CreateMultibodyModel(mbs, geo, description=desc)
+        markers = model['bodies'][1]['markers'] #the interface markers of the link, for loads and sensors
     """
     import exudyn.graphics as graphics
     if not isinstance(geometry, Geometry):
@@ -143,16 +198,14 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     if nSolids == 0:
         raise ValueError('CreateMultibodyModel: the geometry has no solid')
     partOfSolid = None
+    flexible = {} #part index -> options
     if description is not None:
         from exudyn.geometry.modelDescription import ModelDescription
         if not isinstance(description, ModelDescription) or description.geometry is not geometry:
             raise ValueError('CreateMultibodyModel: description must be a ModelDescription of the geometry')
         if density is not None or ground is not None:
             raise ValueError('CreateMultibodyModel: density and ground come from the description; do not give them')
-        flexible = [p['name'] + " ('" + p['bodyType'] + "')" for p in description.parts if p['bodyType'] in ('ffrf', 'fem')]
-        if flexible:
-            raise ValueError('CreateMultibodyModel: the body types ffrf and fem are not built yet; set the parts ' +
-                             ', '.join(flexible[:10]) + (', ...' if len(flexible) > 10 else '') + " to 'rigid' or 'ground'")
+        flexible = _FlexibleParts(description)
         partOfSolid = description._partOfSolid
         if pairs is None:
             pairs = description.Pairs()
@@ -162,14 +215,21 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         raise ValueError('CreateMultibodyModel: give density (or a description)')
     if pairs is None:
         pairs = geometry.ContactPairs()
+    flexibleSolids = {s for i in flexible for s in description.parts[i]['solids']}
     tol = 1e-6*geometry._diagonal
     if angle is None:
         angle = 0.15 if len(geometry._entities['face']) <= 2000 else 0.5
     tess = {'deflection': deflection, 'angle': angle}
     groundSolids = _GroundSolids(geometry, ground)
 
+    #the coupling of each pair as modeled: a tie of a flexible solid becomes a fixed joint
+    def Coupling(p):
+        if p['coupling'] in _mergeCouplings and (p['solids'][0] in flexibleSolids or p['solids'][1] in flexibleSolids):
+            return 'fixed'
+        return p['coupling']
+
     #the solids of a body: tied pairs, the solids of one part, the ground
-    links = [tuple(p['solids']) for p in pairs if p['coupling'] in _mergeCouplings]
+    links = [tuple(p['solids']) for p in pairs if Coupling(p) in _mergeCouplings]
     for part in (geometry._parts if description is None else description.parts):
         links += [(part['solids'][0], s) for s in part['solids'][1:]]
     gs = sorted(groundSolids)
@@ -189,74 +249,145 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
                 return float(value)
         raise ValueError("CreateMultibodyModel: no density for the solid '" + str(geometry._SolidName(s)) + "'")
 
-    colorList = list(colors) if colors is not None else list(graphics.colorList)
+    #the body of each solid: -1 for the ground; the groups of the bodies in order
     solidBodies = [-1]*nSolids
-    bodies, groundDict, usedNames = [], None, set()
+    bodyGroups, groundGroup = [], None
     for group in groups:
-        sel = Selection(geometry, 'solid', group)
         if groundSolids & set(group):
-            if not groundSolids >= set(group):
-                #a moving solid tied to a fixed one is fixed as well
-                groundSolids |= set(group)
-            gData = geometry.GraphicsData(color=[0.6, 0.6, 0.6, 1.], faces=geometry.Faces(ofSolids=sel),
-                                          addEdges=addEdges, **tess)
-            oGround = mbs.CreateGround(name='ground', graphicsDataList=[gData])
-            groundDict = {'objectNumber': oGround, 'solids': sel}
+            groundSolids |= set(group) #a moving solid tied to a fixed one is fixed as well
+            groundGroup = group
             continue
-        densities = {Density(s) for s in group}
-        name = _BodyName(geometry, group, usedNames, description)
-        color = colorList[len(bodies) % len(colorList)]
-        if description is not None and colors is None:
-            color = list(description.parts[partOfSolid[group[0]]]['color'][:3]) + [1.]
-        if len(densities) == 1:
-            rho = densities.pop()
-            d = geometry.RigidBodyParameters(rho, color=color, addEdges=addEdges, solids=sel, **tess)
-        else:
-            d = _MixedBody(geometry, group, Density, color, addEdges, tess)
-        oBody = mbs.CreateRigidBody(name=name, **d, gravity=gravity)
         for s in group:
-            solidBodies[s] = len(bodies)
-        bodies.append({'objectNumber': oBody, 'name': name, 'solids': sel, 'mass': d['inertia'].mass})
+            solidBodies[s] = len(bodyGroups)
+        bodyGroups.append(group)
+    if groundGroup is not None and groundSolids & flexibleSolids:
+        raise ValueError('CreateMultibodyModel: a flexible part is fixed to the ground')
 
     #the joints: per two bodies one
     skipped = []
     jointPairs = {}
     for (k, p) in enumerate(pairs):
         (a, b) = (solidBodies[p['solids'][0]], solidBodies[p['solids'][1]])
-        if p['coupling'] in _mergeCouplings:
+        coupling = Coupling(p)
+        if coupling in _mergeCouplings:
             continue
         if a == b:
             skipped.append((k, 'both solids in one body'))
-        elif p['coupling'] not in _jointCouplings:
-            skipped.append((k, "coupling '" + str(p['coupling']) + "' is not modeled"))
-        elif p['point'] is None or (p['coupling'] == 'revolute' and p['axis'] is None):
-            skipped.append((k, "coupling '" + p['coupling'] + "' without " + ('point' if p['point'] is None else 'axis')))
+        elif coupling not in _jointCouplings + ('fixed',):
+            skipped.append((k, "coupling '" + str(coupling) + "' is not modeled"))
+        elif p['point'] is None or (coupling == 'revolute' and p['axis'] is None):
+            skipped.append((k, "coupling '" + coupling + "' without " + ('point' if p['point'] is None else 'axis')))
         else:
             jointPairs.setdefault((min(a, b), max(a, b)), []).append(k)
     joints = []
     t = geometry._table['face']
     for ((a, b), ks) in sorted(jointPairs.items()):
-        left = [pairs[k] for k in ks]
+        left = [dict(pairs[k], coupling=Coupling(pairs[k])) for k in ks]
+        copies = list(left)
         while left:
             (jointType, point, axis, used, left) = _Joint(left, tol)
-            usedIds = [k for k in ks if any(pairs[k] is u for u in used)]
+            usedIds = [k for (k, c) in zip(ks, copies) if any(c is u for u in used)]
             if joints and any(j['bodies'] == [a, b] for j in joints):
                 skipped += [(k, 'a second joint between the same bodies') for k in usedIds]
                 continue
             point = np.where(np.abs(point) > 1e-12*geometry._diagonal, point, 0.) #the round-off of the mean
-            items = [groundDict['objectNumber'] if i < 0 else bodies[i]['objectNumber'] for i in (a, b)]
-            r = min(float(t['radius'][f]) for k in usedIds for f in pairs[k]['faces'])
-            if not np.isfinite(r):
-                r = 0.01*geometry._diagonal #the joint size of a pair of planes
-            if jointType == 'revolute':
-                oJoint = mbs.CreateRevoluteJoint(bodyNumbers=items, position=list(point), axis=list(axis),
-                                                 useGlobalFrame=True, show=showJoints, axisRadius=0.5*r,
-                                                 axisLength=3*r)
-            else:
-                oJoint = mbs.CreateSphericalJoint(bodyNumbers=items, position=list(point), useGlobalFrame=True,
-                                                  show=showJoints, jointRadius=0.5*r)
-            joints.append({'objectNumber': oJoint, 'type': jointType, 'bodies': [a, b], 'point': point, 'axis': axis,
+            joints.append({'objectNumber': None, 'type': jointType, 'bodies': [a, b], 'point': point, 'axis': axis,
                            'pairs': usedIds})
+
+    #the interfaces of the flexible bodies: the faces of their joints and the faces with a role
+    interfaces = {} #body index -> list of dicts with 'name', 'faces', 'type', 'fixed', 'joint'
+    faceSolids = geometry._FaceSolids()
+    for (j, joint) in enumerate(joints):
+        for i in joint['bodies']:
+            if i < 0 or bodyGroups[i][0] not in flexibleSolids:
+                continue
+            own = [(f, g) for k in joint['pairs'] for (f, g) in (pairs[k]['faces'], pairs[k]['faces'][::-1])
+                   if bodyGroups[i][0] in faceSolids[f]] #the face of the body and the face it touches
+            interfaces.setdefault(i, []).append({'faces': sorted({f for (f, g) in own}), 'joint': j, 'fixed': False,
+                                                 'touching': own, 'gap': max(abs(pairs[k]['gap']) for k in joint['pairs'])})
+    if description is not None:
+        roleFaces = {}
+        for (f, entry) in sorted(description.faces.items()):
+            role = entry.get('role', '')
+            solids = [s for s in faceSolids[f] if s in flexibleSolids]
+            if role and solids:
+                roleFaces.setdefault((solidBodies[solids[0]], description.FaceName(f), role), []).append(f)
+        for ((i, name, role), faces) in roleFaces.items():
+            if not any(set(faces) <= set(x['faces']) for x in interfaces.get(i, [])):
+                interfaces.setdefault(i, []).append({'faces': faces, 'joint': None, 'fixed': role == 'fixed'})
+    for (i, items) in interfaces.items():
+        for x in items:
+            roles = [description.faces.get(f, {}).get('role', '') for f in x['faces']]
+            x['type'] = 'RBE2' if x['fixed'] else next((r for r in roles if r in _interfaceRoles), 'RBE3')
+            (base, k) = ('+'.join(description.FaceName(f) for f in x['faces']), 1)
+            x['name'] = base
+            while any(y is not x and y.get('name') == x['name'] for y in items):
+                k += 1
+                x['name'] = base + '-' + str(k) #a face in two joints, e.g. a shaft in a bearing and a hub
+
+    #the bodies and the ground
+    colorList = list(colors) if colors is not None else list(graphics.colorList)
+    bodies, groundDict, usedNames = [], None, set()
+    for group in groups:
+        sel = Selection(geometry, 'solid', group)
+        if group is groundGroup:
+            gData = geometry.GraphicsData(color=[0.6, 0.6, 0.6, 1.], faces=geometry.Faces(ofSolids=sel),
+                                          addEdges=addEdges, **tess)
+            oGround = mbs.CreateGround(name='ground', graphicsDataList=[gData])
+            groundDict = {'objectNumber': oGround, 'solids': sel}
+            continue
+        name = _BodyName(geometry, group, usedNames, description)
+        color = colorList[len(bodies) % len(colorList)]
+        if description is not None and colors is None:
+            color = list(description.parts[partOfSolid[group[0]]]['color'][:3]) + [1.]
+        if group[0] in flexibleSolids:
+            iPart = partOfSolid[group[0]]
+            bodies.append(_FlexibleBody(mbs, geometry, description, iPart, flexible[iPart], name, sel,
+                                        interfaces.get(len(bodies), []), color, gravity))
+            continue
+        densities = {Density(s) for s in group}
+        if len(densities) == 1:
+            rho = densities.pop()
+            d = geometry.RigidBodyParameters(rho, color=color, addEdges=addEdges, solids=sel, **tess)
+        else:
+            d = _MixedBody(geometry, group, Density, color, addEdges, tess)
+        oBody = mbs.CreateRigidBody(name=name, **d, gravity=gravity)
+        bodies.append({'objectNumber': oBody, 'name': name, 'solids': sel, 'mass': d['inertia'].mass,
+                       'bodyType': 'rigid', 'referencePosition': np.array(d['referencePosition'], dtype=float)})
+
+    #the joint objects
+    groundForJoints = [None if groundDict is None else groundDict['objectNumber']]
+    def Ground():
+        if groundForJoints[0] is None:
+            groundForJoints[0] = mbs.CreateGround(name='ground')
+        return groundForJoints[0]
+    for (j, joint) in enumerate(joints):
+        (a, b) = joint['bodies']
+        (point, axis, jointType) = (joint['point'], joint['axis'], joint['type'])
+        usedIds = joint['pairs']
+        r = min(float(t['radius'][f]) for k in usedIds for f in pairs[k]['faces'])
+        if not np.isfinite(r):
+            r = 0.01*geometry._diagonal #the joint size of a pair of planes
+        if all(i < 0 or bodies[i]['bodyType'] == 'rigid' for i in (a, b)):
+            items = [Ground() if i < 0 else bodies[i]['objectNumber'] for i in (a, b)]
+            if jointType == 'revolute':
+                joint['objectNumber'] = mbs.CreateRevoluteJoint(itemNumbers=items, position=list(point), axis=list(axis),
+                                                                useGlobalFrame=True, show=showJoints, axisRadius=0.5*r,
+                                                                axisLength=3*r)
+            else:
+                joint['objectNumber'] = mbs.CreateSphericalJoint(itemNumbers=items, position=list(point),
+                                                                 useGlobalFrame=True, show=showJoints, jointRadius=0.5*r)
+            continue
+        markers = [_JointMarker(mbs, None if i < 0 else bodies[i], j, Ground, point, axis) for i in (a, b)]
+        joint['markers'] = markers
+        joint['objectNumber'] = _AddJoint(mbs, jointType, markers, showJoints, r)
+    for (i, body) in enumerate(bodies):
+        for x in body.get('fixedInterfaces', []):
+            #a face with the role 'fixed' of a reduced body: its interface fixed to the ground
+            m0 = _RigidMarker(mbs, Ground(), x['center'], np.eye(3))
+            mbs.AddObject(_JointItem('fixed', [m0, body['markers'][x['name']]], showJoints, 0.01*geometry._diagonal))
+        body.pop('fixedInterfaces', None)
+        body.pop('rotationMode', None)
 
     #the text
     def BodyText(i):
@@ -266,8 +397,14 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
              (', ' + str(len(groundDict['solids'])) + ' solids fixed' if groundDict else ', no ground')]
     for (i, body) in enumerate(bodies):
         n = len(body['solids'])
-        lines.append('body ' + str(i) + " '" + body['name'] + "': " + str(n) + (' solid' if n == 1 else ' solids') + ', mass ' +
-                     _Fmt(body['mass']) + ' kg')
+        kind = ''
+        if body['bodyType'] != 'rigid':
+            fem = body['fem']
+            kind = (' (' + body['bodyType'] + ': ' + str(fem.NumberOfNodes()) + ' nodes' +
+                    (', ' + str(fem.modeBasis['matrix'].shape[1]) + ' modes' if body['bodyType'] == 'ffrf' else '') +
+                    ('; interfaces ' + ', '.join(body['markers']) if body['markers'] else '') + ')')
+        lines.append('body ' + str(i) + " '" + body['name'] + "'" + kind + ': ' + str(n) + (' solid' if n == 1 else ' solids') +
+                     ', mass ' + _Fmt(body['mass']) + ' kg')
     for j in joints:
         lines.append(j['type'] + ' joint ' + BodyText(j['bodies'][0]) + ' - ' + BodyText(j['bodies'][1]) + ' at ' +
                      _Fmt(j['point']) + ('' if j['axis'] is None else ', axis ' + _Fmt(j['axis'])) + '; pairs ' +
@@ -275,9 +412,12 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     for (k, reason) in skipped:
         lines.append('pair ' + str(k) + ' skipped: ' + reason)
     jointBodies = {i for j in joints for i in j['bodies']}
-    free = [i for i in range(len(bodies)) if i not in jointBodies]
+    fixedBodies = {i for (i, items) in interfaces.items() if any(x['fixed'] for x in items)}
+    free = [i for i in range(len(bodies)) if i not in jointBodies and i not in fixedBodies]
     if free:
         lines.append('without a joint, moving freely: ' + ', '.join(BodyText(i) for i in free))
+    for body in bodies:
+        body.pop('referencePosition', None)
     return {'bodies': bodies, 'ground': groundDict, 'joints': joints, 'skipped': skipped,
             'solidBodies': solidBodies, 'text': '\n'.join(lines)}
 
@@ -298,3 +438,137 @@ def _MixedBody(geometry, group, Density, color, addEdges, tess):
     gData = graphics.Move(geometry.GraphicsData(color=color, faces=geometry.Faces(ofSolids=sel), addEdges=addEdges,
                                                 **tess), -com, np.eye(3))
     return {'referencePosition': com.tolist(), 'inertia': bodyInertia, 'graphicsDataList': [gData]}
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the flexible bodies and their joints
+def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfaces, color, gravity):
+    """the body of a part of the body type 'ffrf' or 'fem': its mesh, its interfaces (node sets and markers) and its
+    object; returns the dict of the body in the result of CreateMultibodyModel"""
+    import exudyn as exu
+    import exudyn.itemInterface as eii
+    from exudyn.FEM import FEMmodel
+    part = description.parts[iPart]
+    bodyType = part['bodyType']
+    where = "CreateMultibodyModel: the part '" + part['name'] + "' (" + bodyType + ')'
+    material = eii.MaterialSolidBasic(density=part['density'], youngsModulus=float(options['youngsModulus']),
+                                      poissonsRatio=float(options['poissonsRatio']))
+    faceNames = {f: description.FaceName(f) for x in interfaces for f in x['faces']}
+    partFaces = set(geometry.Faces(ofSolids=sel).Ids())
+    faceNames.update({f: description.FaceName(f) for f in description.faces if f in partFaces})
+    fem = FEMmodel()
+    fem.MeshFromGeometry(geometry, solids=sel, maxh=options['maxh'], order=int(options['order']), faceNames=faceNames)
+    positions = fem.GetNodePositionsAsArray()
+    for x in interfaces:
+        if x['joint'] is None:
+            nodes = np.unique(np.concatenate([fem.GetNodeSet(faceNames[f]) for f in x['faces']]))
+        else: #the nodes of the faces where they touch the other body: inside the box of the face touched
+            margin = x['gap'] + 1e-6*geometry._diagonal
+            selected = []
+            for (f, g) in x['touching']:
+                faceNodes = fem.GetNodeSet(faceNames[f])
+                (lower, upper) = geometry._table['face']['box'][g]
+                inside = np.all((positions[faceNodes] >= lower - margin) & (positions[faceNodes] <= upper + margin), axis=1)
+                selected.append(faceNodes[inside])
+            nodes = np.unique(np.concatenate(selected))
+        if len(nodes) < 3:
+            raise ValueError(where + ": the interface '" + x['name'] + "' has fewer than 3 nodes; make the mesh finer (maxh)")
+        x['nodes'] = nodes
+        x['weights'] = fem.GetNodeWeightsFromSurfaceAreas(nodes)
+        x['center'] = x['weights'] @ positions[nodes]
+    mass = geometry.MassProperties(part['density'], solids=sel).mass
+    body = {'objectNumber': None, 'name': name, 'solids': sel, 'mass': mass, 'bodyType': bodyType, 'fem': fem,
+            'markers': {}, 'interfaces': interfaces}
+    if bodyType == 'ffrf':
+        fem.ComputeMassAndStiffnessMatrices(material)
+        nModes = int(options['nModes'])
+        if interfaces:
+            fem.ComputeHurtyCraigBamptonModes(interfaces=[dict(fem.GetInterface(x['nodes'], x['weights']), type=x['type'])
+                                                          for x in interfaces], nEigenModes=nModes)
+        else:
+            fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6)
+        d = mbs.CreateFFRFReducedOrderObject(name=name, femInterface=fem, gravity=list(gravity), color=list(color))
+        body['objectNumber'] = d['FFRFReducedOrderObjectDict']['oFFRFreducedOrder']
+        rotationMode = exu.MarkerRotationMode.Alternative
+    else:
+        from exudyn.FEM.nonlinear import CreateSolidFEM
+        fem.SetMaterial(material)
+        [oMesh, nodeNumbers] = CreateSolidFEM(mbs, fem, color=list(color))
+        body['objectNumber'] = oMesh
+        body['nodeNumbers'] = nodeNumbers
+        if np.any(np.array(gravity, dtype=float) != 0.):
+            mbs.AddLoad(eii.LoadMassProportional(markerNumber=mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=oMesh)),
+                                                 loadVector=list(gravity)))
+        rotationMode = exu.MarkerRotationMode.BestFit
+    body['rotationMode'] = rotationMode
+    fixedInterfaces = []
+    for x in interfaces:
+        if x['joint'] is not None:
+            continue #the marker of a joint is made with the joint, at its point and with its axes
+        if x['fixed'] and bodyType == 'fem':
+            _FixNodes(mbs, [body['nodeNumbers'][n] for n in x['nodes']])
+            continue
+        body['markers'][x['name']] = mbs.AddMarker(eii.MarkerSuperElementRigid(
+            name=name + ':' + x['name'], bodyNumber=body['objectNumber'], meshNodeNumbers=[int(n) for n in x['nodes']],
+            weightingFactors=list(x['weights']), rotationMode=rotationMode))
+        if x['fixed']:
+            fixedInterfaces.append(x)
+    body['fixedInterfaces'] = fixedInterfaces
+    return body
+
+def _FixNodes(mbs, nodeNumbers):
+    """the coordinates of the nodes fixed to a ground node"""
+    import exudyn.itemInterface as eii
+    nGround = mbs.AddNode(eii.NodePointGround())
+    mGround = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
+    for n in nodeNumbers:
+        for c in range(3):
+            mbs.AddObject(eii.CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(
+                eii.MarkerNodeCoordinate(nodeNumber=n, coordinate=c))]))
+
+def _JointAxes(axis):
+    """the rotation of the joint frame: the axis as its z axis (as in CreateRevoluteJoint), the identity without axis"""
+    if axis is None:
+        return np.eye(3)
+    from exudyn.rigidBodyUtilities import ComputeOrthonormalBasis
+    B = ComputeOrthonormalBasis(np.array(axis, dtype=float))
+    return np.column_stack([-B[:, 2], B[:, 1], B[:, 0]])
+
+def _RigidMarker(mbs, objectNumber, localPosition, rotation):
+    """a MarkerBodyRigid of a rigid body or the ground"""
+    import exudyn as exu
+    import exudyn.itemInterface as eii
+    return mbs.AddMarker(eii.MarkerBodyRigid(bodyNumber=objectNumber, localHT=exu.HT(rotation=rotation,
+                                                                                     translation=list(localPosition))))
+
+def _JointMarker(mbs, body, jointIndex, Ground, point, axis):
+    """the marker of a joint at the point with the joint axes: on the ground (body None), on a rigid body, or on the
+    interface of a flexible body"""
+    import exudyn as exu
+    import exudyn.itemInterface as eii
+    A = _JointAxes(axis)
+    if body is None:
+        return _RigidMarker(mbs, Ground(), point, A)
+    if body['bodyType'] == 'rigid':
+        return _RigidMarker(mbs, body['objectNumber'], np.array(point) - body['referencePosition'], A)
+    x = next(x for x in body['interfaces'] if x['joint'] == jointIndex)
+    marker = mbs.AddMarker(eii.MarkerSuperElementRigid(
+        name=body['name'] + ':' + x['name'], bodyNumber=body['objectNumber'], meshNodeNumbers=[int(n) for n in x['nodes']],
+        weightingFactors=list(x['weights']), rotationMode=body['rotationMode'],
+        localHT=exu.HT(rotation=A, translation=list(np.array(point) - x['center']))))
+    body['markers'][x['name']] = marker
+    return marker
+
+def _JointItem(jointType, markers, show, r):
+    """the joint object of two rigid markers at the same point with the joint axes"""
+    import exudyn.itemInterface as eii
+    if jointType == 'revolute':
+        return eii.ObjectJointRevoluteZ(markerNumbers=markers, visualization=eii.VRevoluteJointZ(
+            show=show, axisRadius=0.5*r, axisLength=3*r))
+    if jointType == 'spherical':
+        return eii.ObjectJointSpherical(markerNumbers=markers, visualization=eii.VSphericalJoint(show=show, jointRadius=0.5*r))
+    return eii.ObjectJointGeneric(markerNumbers=markers, constrainedAxes=[1]*6, visualization=eii.VGenericJoint(
+        show=show, axesRadius=0.5*r, axesLength=3*r))
+
+def _AddJoint(mbs, jointType, markers, show, r):
+    return mbs.AddObject(_JointItem(jointType, markers, show, r))

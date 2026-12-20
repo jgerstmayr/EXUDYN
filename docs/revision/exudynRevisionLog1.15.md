@@ -14102,3 +14102,43 @@ device pixel ratio of 2 (rounded); PySide6 gives Segoe UI 9 points. **Done**:
 - Parts start transparent (GeometryScene, ModelDescription); `ModelDescription.Script` writes `transparent=False`
   for an opaque part. geometryModelDescriptionTest.py checks the default and an opaque part (reference unchanged),
   test_geometryDialog.py the faces following the part (PyQt5 here; PySide6 and PyQt6 do not load in venvExuP313).
+
+<a id="rg30-16"></a>
+### RG30.16 — Flexible bodies (ffrf, fem) from CAD geometry (2026-12-21, #4303, sub-agent)
+
+Maintainer 2026-12-20: L5 of FEMredesign.md is built, so nothing blocked MeshFromGeometry (G8). Sub-agent in venvP314
+(netgen/ngsolve 6.2.2608).
+
+- **MeshFromGeometry** (new `python/exudyn/FEM/meshFromGeometry.py`, mixin `_GeometryMeshMixin` of FEMmodel):
+  `fem.MeshFromGeometry(geometry, solids=None, maxh=None, order=2, faceNames=None, localSize=None, mesher='netgen',
+  verbose=False)` meshes the solids of a Geometry with netgen into Tet4/Tet10 (units m, Abaqus node order), with one
+  element set per solid, a surface set (Trigs/Trigs6) and a node set with area weights per face name, and
+  metaData['geometry'] (name, source, unit, solids, entities with kind, ids, area and the surface type, center,
+  normal, axis, radius of a single face). Needs netgen only; the matrices come from the native kernel
+  (ComputeMassAndStiffnessMatrices), as the design says.
+- The backend contract got `GeometryBackend.MeshSolids(solids, faces, maxh, order, faceSizes)`; NetgenBackend meshes
+  a copy of the shape (`Scale(1)`), since netgen reuses a triangulation stored in the shape by an earlier mesh or
+  tessellation: the same part gave 1372, 1382 or 1375 nodes in one process before.
+- **CreateMultibodyModel**: parts with bodyType 'ffrf' become an ObjectFFRFreducedOrder (HCB modes, nModes per
+  interface set, interfaces from the joint faces and the faces with a role), 'fem' an ObjectSolidFEM with gravity as
+  LoadMassProportional; each interface is a MarkerSuperElementRigid (`body['markers'][name]`), joints use them with
+  the joint frame in localHT. A tie or shared pair of a flexible part becomes a fixed joint; a face with role 'fixed'
+  becomes an RBE2 interface fixed to ground (ffrf) or fixed nodes (fem). Joint interfaces take the face nodes inside
+  the box of the touching partner face, so one cylindrical face in two joints gives two interfaces. Options of a part:
+  nModes 8, maxh, order 2, youngsModulus 2.1e11, poissonsRatio 0.3; unknown options are refused. Rigid parts and the
+  rigid model are unchanged (all geometry tests give their reference values); the rigid joints now use
+  `itemNumbers=` instead of the deprecated `bodyNumbers=`.
+- `GetInterface` accepts a node set name and takes its weights.
+- Test model `geometryFlexibleBodiesTest.py` (netgen): the mesh of a beam with a bore (mass of Tet10 to 1.2e-6, nodes
+  on the exact cylinder), cantilevers ffrf and fem against Euler-Bernoulli (0.5 %), the shaft in a bearing and a hub,
+  a pendulum ground + arm (ffrf) + link (fem) swinging as its rigid model does (difference 1.3e-7 m of 0.26 m).
+  Raytraced images of the pendulum (start, end, against the rigid end) and of the shaft/hub machine were looked at.
+- Docs: geometry.md sections *Flexible bodies* and *Meshing*, FEM.md, femPackage.md.
+
+Gates (venvP314): build ok; regeneration consistent (only the intended generated pages); runTestSuite --parallel
+625 test models and 134 mini examples successful; pytest of the FEM and geometry files passed; checkAll ok (the
+`__all__` order note of solver.py is from before).
+
+Open: the new argument `faceNames` and the option keys; RBE3 as default interface type; one solid per flexible
+part; the netgen mesh is not kept for stress modes; the geometric frame of metaData is not used for the interface
+frame; RBE2 on fem is averaging, not rigid.

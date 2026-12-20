@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 528 | 1.14.534 |
+| 1.14 | Parker | 529 | 1.14.535 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.535** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateMultibodyModel: FFRF reduced and nonlinear FEM bodies from the model description (#4303)
+  - description: Parts with the body type ffrf or fem in the model description become reduced FFRF bodies or nonlinear ObjectSolidFEM bodies, meshed by netgen, with their interfaces from the faces with roles. Maintainer 2026-12-20, CADgeometry.md section 5.11.
+  - **notes:** Parts of a CAD geometry become flexible bodies: a part of the body type 'ffrf' or 'fem' of a ModelDescription is meshed by netgen (FEMmodel.MeshFromGeometry, with node and surface sets by face name) and built by CreateMultibodyModel as a reduced FFRF body or an ObjectSolidFEM, with a marker per interface for its joints.
+  - date resolved: **2026-12-21 00:06**, date raised: 2026-12-20
 - **1.14.534** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GeometryViewer dialog: fonts by the display scaling, the show of a part passed to its faces, transparency on by default (#4310)
   - description: The Qt dialog of the GeometryViewer draws parts of its text much smaller than the settings dialogs, which follow the display scaling; switching show of a part does not switch its faces, while transparency does; transparency should be on for all parts by default. Maintainer 2026-12-20.
   - **notes:** GeometryViewer dialog: the font follows the display scaling also with PyQt5 on Windows and is scaled by dialogs.fontScaling; show and transparent of a part pass to its faces; the parts start transparent.
