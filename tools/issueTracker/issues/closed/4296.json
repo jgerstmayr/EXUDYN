@@ -2,10 +2,14 @@
   "number": 4296,
   "title": "macOS reserves F3 and other function keys of the renderer: noted in the GUI docs, the switch by the icon bar or the settings dialog",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "LOW",
   "description": "Maintainer 2026-12-20: on macOS F3 (and CTRL+F3, and possibly other function keys used by the renderer) are taken by the system (Mission Control, Dock focus) and do not reach the renderer; the GUI docs say which keys, and that the function is then reached by the icon bar or the visualization settings dialog. Plan step revision1.15 step RG28.18.",
   "dateRaised": "2026-12-20",
-  "deadline": "2027-06-18"
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 12:36",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "GUI.md lists the function keys macOS takes (F3 Mission Control, CTRL+F2 and CTRL+F3 keyboard navigation, the arrow keys with CTRL, ...) and how to reach their functions there: the icon bar (CTRL+F2 with CTRL, CTRL+F3 with SHIFT on the mouse coordinates icon), the settings dialog, fn, or the shortcut switched off",
+  "resolvedInVersion": "1.14.522"
 }

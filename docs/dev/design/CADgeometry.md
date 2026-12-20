@@ -403,6 +403,80 @@ Planned (maintainer 2026-12-19): `ContactPairs` with a test on generated assembl
 with the printed lines and the pairs as RG30.8; the FEM side - `MeshFromGeometry`, `GetInterface(name)` and the
 viewer of a mesh - after FEMredesign L5 (G8).
 
+### 5.11 The revised viewer: parts with their faces, body types and a model description (proposal 2026-12-20)
+
+The maintainer tried `GeometryViewer` with `geometryFacePicking.py` (2026-12-20): the double click works, but the
+interface is not self-explanatory, and the faces of the four parts in one flat list do not show what belongs
+together. Requested: a help button, the faces grouped by part with show, transparent and color per part, the explosion
+per part, the couplings per part, a body type per part (rigid, reduced FFRF, nonlinear FEM; their options later), a
+selection of several parts with one dialog to assign body type, color and transparency, and the result as a data
+structure that is printed and saved to a file. The dialog changes reached the render window only at the next zoom
+(fixed: `GeometryScene.Update` sends the redraw signal), and 9 colors were too few (now 26 named colors).
+
+**The tool**, `GeometryViewer(geo, pairs=..., description=None)`:
+- **One table as a tree**: a row per part (the solids of a part of the STEP structure, or a solid), its faces as
+  child rows, collapsed by default. Show, transparent and color on a part row act on all its faces; on a face row,
+  on that face. The double click in the render window opens the part and selects the face row.
+- **Columns of a part row**: show, transparent, color, body type (rigid, ground, ffrf, fem; '-' for a part tied into
+  another body, which takes the body type of that body), density or material. Face rows: show, transparent, color,
+  name, role (as now).
+- **Several rows selected** (CTRL, SHIFT, a rubber band in the table): the button 'assign...' opens a small dialog
+  for body type, color, transparency, density of all of them.
+- **Explosion**: 'by part' (default) or 'by face', one switch.
+- **Couplings by part pair**: the contact pairs grouped by the two parts, one row per part pair ('shaft - hub:
+  2 cylindrical, tie'), the coupling chosen there acts on its face pairs, which are child rows that may be set one by
+  one. A part pair row shows the bodies that result ('shaft+hub', joints), updated with each change - the
+  `CreateMultibodyModel` grouping runs in milliseconds without the tessellation.
+- **The help button '?'**: a short text of what the rows, columns, clicks and keys do. The same button, with one
+  helper in `exudyn.misc.GUI`, in the SolutionViewer, the visualization settings dialog and AnimateModes.
+- **Load, save, print**: 'save' writes the model description to a JSON file, 'load' continues one, 'print' prints
+  the lines of the script.
+
+**The model description**, a dict and its JSON file (revises G11, which allowed no side file; the queries keep the
+names valid for a changed CAD file, as the script does):
+
+```
+{'format': 'exudyn.geometry.ModelDescription 1', 'geometry': {'file': 'engine.step', 'unit': 0.001, 'hash': ...},
+ 'parts':  [{'name': 'crank', 'query': "geo.Solids(name='Part9*')", 'bodyType': 'rigid',
+             'density': 7850, 'color': 'steel blue', 'alpha': 1., 'show': True,
+             'options': {}}],                   #ffrf: nModes, reduction type ('HCB', 'eigen'), ...; fem: element type
+ 'faces':  {'boreLeft': {'query': "geo.Faces(surfaceType='cylinder', radius=0.006, near=[...]).Expect(1)",
+                         'role': 'RBE3'}},
+ 'pairs':  [{'parts': ['crank', 'conrod'], 'faces': ['crankPin', 'conrodBore'], 'kind': 'cylindrical',
+             'gap': 0.005, 'suggested': 'contact', 'coupling': 'revolute'}],
+ 'view':   {'explode': 0.3, 'explodeBy': 'part'}}
+```
+
+- `ModelDescription.FromGeometry(geo, pairs)`, `.Save(file)`, `.Load(file, geo)` - the queries run on the geometry
+  and fail with their `Expect` when the CAD file changed so much that a part or face is not found again.
+- `CreateMultibodyModel(mbs, geo, description=...)` builds from it: ground and densities from the parts, the
+  couplings from the pairs; 'ffrf' and 'fem' bodies after `MeshFromGeometry` (G8): until then they are refused with
+  a clear message (or built rigid with a warning - to decide).
+- The script stays the primary record (G11): `description.Script()` gives the lines that make the same model, for the
+  user who prefers the script or an AI tool.
+
+**Trying it**: `tmp/geometryModels` (untracked) has a prototype of the workflow with the existing functions - import,
+the viewer, the description written to and read from JSON, edited by hand, the model built - on five assemblies: the
+machine of geometryFacePicking.py, the generated two-stage gearbox of RG1.16.8, OneStrokeEngine, CAT excavator and
+Jez_gearbox (GrabCAD files, not for the repository).
+
+**Proposed steps** (RG30.13-RG30.16, for the maintainer's approval):
+1. **RG30.13 The help button '?'** in the GeometryViewer, the SolutionViewer, the visualization settings dialog and
+   AnimateModes: one helper in `misc/GUI.py`, a text per dialog. S.
+2. **RG30.14 The parts with their faces as a tree**, show, transparent and color per part, explosion by part or face,
+   several rows selected and 'assign...', the couplings by part pair. M.
+3. **RG30.15 The model description**: the dict and JSON, save and load in the viewer, the body types in the table,
+   `CreateMultibodyModel(description=...)`, a test model with a description file, geometryFacePicking.py with parts.
+   M.
+4. **RG30.16 The body types ffrf and fem** from the description: the parts meshed by netgen and reduced (FFRF) or kept
+   as ObjectSolidFEM, interfaces at the joints; after the FEM side of G8. L.
+
+**Questions for the maintainer**:
+- G14: the model description as a JSON side file, beside the script (revises G11)? Recommended: yes, with queries,
+  not ids.
+- G15: 'ffrf' and 'fem' in `CreateMultibodyModel` before RG30.16: refused, or rigid with a warning? Recommended:
+  refused, so that no model is silently wrong.
+
 ---
 
 ## 6. The data flow

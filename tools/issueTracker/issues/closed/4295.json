@@ -2,10 +2,14 @@
   "number": 4295,
   "title": "Renderer diagnosis in the status bar, switched by CTRL+F2: frame rate, triangles and lines of the scene, the drawing backend",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Maintainer 2026-12-20: a diagnosis of the renderer in the multi-line status bar, switched on and off by CTRL+F2: at least the frames per second of the render window (which may be lower than the rate of the graphics data updates), the total number of triangles and lines in the scene, the drawing mode (legacy OpenGL 1.x, modern renderer with Direct3D 11, Metal or OpenGL); further useful quantities proposed. Plan step revision1.15 step RG28.18.",
   "dateRaised": "2026-12-20",
-  "deadline": "2027-06-18"
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 12:36",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "CTRL+F2 shows a renderer diagnosis in the status line of every view, in the OpenGL 1.x and the modern renderer: the renderer and its graphics device, frames and graphics updates per second with their times, the triangles, lines, texts and instances drawn; SC.renderer.GetDiagnosis gives it as a dictionary, the counts also without a window; the icon of the mouse coordinates reaches it with CTRL",
+  "resolvedInVersion": "1.14.521"
 }

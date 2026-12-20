@@ -482,6 +482,10 @@ The development versions after 1.14.6, which lead to 1.15.
   `python/Examples/publications/MSD2024Gerstmayr` writes the multithreaded performance of a run of `runAll.py` as a
   page of {ref}`sec-overview-basics-performancereports`, the first one of 1.13 on a Ryzen 9 9950X under Windows;
   `runAll.py --module fast` runs every model with the fast module.
+- **A renderer diagnosis by CTRL+F2** (#4295, #4296): the status line shows the renderer and its graphics device,
+  the frames and graphics updates per second with their times and the triangles, lines, texts and instances drawn
+  ({ref}`sec-gui-rendererdiagnosis`); `SC.renderer.GetDiagnosis()` gives them as a dictionary, the counts also without
+  a window. The keyboard input of {ref}`sec-graphicsvisualization` lists the function keys macOS takes and how to reach their functions there (the icon bar).
 - **The forces on bodies and in the joints of a kinematic tree by sensors** (#1989): with the output `Force`, a `SensorBody` on
   `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`, `ObjectRigidBody` or `ObjectRigidBody2D` gives the force that
   acts on the body, from the connectors, the constraints (their reaction forces), the loads and a `GeneralContact`

@@ -13212,3 +13212,192 @@ tessellation itself and are the same triangles to round-off.
 - Open: the reports of WSL (fast module), macOS and the i9; whether the scripts move to python/PerformanceModels
   (maintainer; the scripts need no change, the docs, testRunnerTools.py, aiUseHeaders.py and checkExtras.py name the
   folder).
+
+<a id="rg28-18"></a>
+### RG28.18 — Renderer diagnosis in the status bar by CTRL+F2; the function keys macOS reserves (2026-12-20, #4295, #4296)
+
+**Found.** CTRL+F2 was free: F2 is handled before the key table only without a modifier (`mods == 0`, ignore keys),
+the table of `GlfwClientInput.cpp`, `keyBindings.py` and GUI.md had no CTRL+F2. On macOS (from the default shortcuts,
+not checked on a Mac) the top row sends brightness, Mission Control (F3), Spotlight/Launchpad (F4), dictation (F5),
+media and volume unless fn is held or "Use F1, F2, etc. keys as standard function keys" is on; F11 is Show Desktop;
+CTRL+F1..F8 are keyboard navigation - CTRL+F2 *Move focus to the menu bar* and CTRL+F3 *Move focus to the Dock* also
+with fn; CTRL+LEFT/RIGHT/UP/DOWN are Mission Control (spaces, overview, application windows), which takes the small
+steps of the arrow keys. So the new key itself does not reach the renderer on a Mac.
+
+**Done.**
+- CTRL+F2 toggles `RendererService::showDiagnosis` (a state of the renderer for all views, not a visualization
+  setting); `Render` writes three lines into `RenderState::rendererDiagnosis` before the backend draws, and
+  `GetGraphicsDataStatic` appends them to the status message - one path for the OpenGL 1.x renderer, the modern
+  renderer (all backends) and the raytracer. The early returns of the static overlay of both real-time backends
+  include the diagnosis.
+- Line 1: the drawing mode - the device string of `ModernPlatform::Initialize` (e.g. `Direct3D 11 (feature level
+  11.1) / NVIDIA GeForce RTX 5090 / samples 1`), `GL_VERSION / GL_RENDERER` of the legacy context, or `raytracer`;
+  the window size and display scaling. Line 2: frames/s of the view and the CPU time of `RenderView`, graphics data
+  builds/s (new `VisualizationSystem::numberOfBuilds`, summed by `GraphicsDataBuildCounter()`, also the builds of the
+  Python thread) and the time of a build in the render loop, each over 0.5 s, always measured. Line 3: the scene as
+  drawn, each primitive once (`OverlayBuilder::CountScenePrimitives`): triangles with the FE/non-FE face switches,
+  instances counted once per mesh, spheres at their resolution (4*4^r, r <= 7) or as 3-line points, circle segments,
+  face edges without the hidden ones, split 6-node triangles and quadratic lines, sensor traces, texts, instances;
+  the status line, coordinate system and icon bar are not counted. Counted once per interval, not per frame.
+- Icon bar, mouse coordinates icon: SHIFT = CTRL+F3 (model view), CTRL = CTRL+F2 (diagnosis), the way on macOS.
+- `SC.renderer.GetDiagnosis(viewID=0)`: the dict with the text, the mode, the rates and the counts; the counts also
+  without a window (the test hook).
+- Docs: GUI.md - a note on the keys macOS takes and how to reach their functions (icon bar, dialog, fn, switching the
+  shortcut off), the section *Renderer diagnosis*, the icon bar entry; keyBindings.py (help dialog, generated table);
+  docs/dev/internals/renderer.md section 6.
+- Test model `graphics/rendererDiagnosisTest.py` (result 356): ground brick + 2 spheres (nTiles 4) + lines + circle
+  (16 segments) + text, 3 bodies with one brick mesh; 176 triangles (48 of 4 instances, 128 of the spheres), 18 lines;
+  +144 with showFaceEdges, 0 triangles and +6 lines without faces, 16 lines without showLines; checked against
+  GetGraphicsData.
+
+**Numbers.** Hidden window, 1024x768, real-time simulation, graphicsUpdateInterval 0.02: modern (D3D11, RTX 5090)
+31.9 frames/s, draw 0.17 ms; OpenGL 1.x 51.7 frames/s, draw 0.07 ms; builds 0.01-0.02 ms. The status lines were
+checked in images of both renderers (default temporarily on, reverted).
+
+<a id="rg29-9"></a>
+### RG29.9 — Modified Newton in the local frame: special spring-dampers, beams and plates (2026-12-20, #4298)
+
+Stage 5 of docs/dev/design/localFrameNewton.md, reduced by the maintainer 2026-12-20 (contact stays out). Measured
+`newton.modifiedNewtonLocalFrame` against modified and full Newton, generalized-alpha (spectral radius 0.8,
+EigenSparse), 1 s, default update rules unless stated; entries are Newton iterations / Jacobians / CPU time [s]
+(perf_counter of SolveDynamic, venvP315, the machine shared with another agent: times +-20 %); the last column is
+the largest difference of the tip position to full Newton (modified, local). Scripts: `beams1.py`, `springs1.py`,
+`static1.py`, `static2.py`, `static3.py`, `rules.py` with `lfBench.py` in `C:\DATA\cpp\ClaudeTemp_nosync\wt_RG29.9_out`
+(untracked).
+
+**Found.** Every node of the beams and plates already gives a frame (NodeRigidBody2D, NodeRigidBodyRotVecLG,
+NodePoint2DSlope1, NodePointSlope1, NodePointSlope23, NodePointSlope12), so nothing had to be added in C++. The
+rotating beams and plates keep the gain fully (1-4 Jacobians instead of 150-500). The spring-dampers with a part of
+the Jacobian fixed in space lose nothing while that part is small against `beta' M ~ m/h^2`; where it is comparable
+(stiff anisotropic bearings at 5 ms) the local frame is about as good as modified Newton, slightly worse. This is the
+nature of these items (a stiffness per global axis); no cheap remedy - documented in solver.md. The static solver
+works with the local frame but gains only where the structure turns more than it deforms: without the mass term,
+modified Newton needs a Jacobian in most iterations for slender beams in either frame.
+
+**Beams and plates, h = 1e-3** (16 elements, EA 1e5, EI 2, mass 1 kg/m, length 1; plate 1 x 0.25, t 5 mm, E 2e8):
+
+| model | unknowns | full Newton | modified Newton | local frame | diff. (mod., local) |
+|---|---|---|---|---|---|
+| GE beam 2D, hinged, spinning 1 rev/s, gravity | 51 | 2000 / 2000 / 0.072 | 6615 / 154 / 0.035 | 4254 / 1 / 0.023 | 5e-10, 3e-09 |
+| GE beam 3D (Lie group nodes), hinged, spinning, gravity | 102 | 2000 / 2000 / 0.402 | 6569 / 212 / 0.349 | 4774 / 1 / 0.247 | 2e-09, 2e-09 |
+| ANCF cable 2D, hinged, spinning, gravity | 68 | 2000 / 2000 / 0.146 | 6824 / 174 / 0.063 | 4305 / 1 / 0.039 | 5e-10, 7e-09 |
+| ANCF cable 3D, hinged, spinning, gravity | 102 | 2000 / 2000 / 0.444 | 6790 / 237 / 0.120 | 4731 / 1 / 0.056 | 4e-10, 8e-10 |
+| ANCF beam 3D, hinged, spinning, gravity | 153 | 2000 / 2000 / 1.653 | 6704 / 290 / 0.730 | 5128 / 1 / 0.391 | 8e-10, 4e-10 |
+| ANCF thin plate 8x2, spherical joint at a corner, spinning, gravity | 243 | 2000 / 2000 / 5.403 | 8183 / 387 / 5.843 | 7148 / 4 / 3.999 | 4e-09, 3e-09 |
+| rotor blade GE beam 3D on a free hub (generic joint), 2 rev/s, gravity | 109 | 2138 / 2138 / 0.438 | 7649 / 315 / 0.423 | 5688 / 1 / 0.289 | 5e-08, 5e-08 |
+| rotor blade ANCF beam 3D on a free hub | 160 | 2000 / 2000 / 1.394 | 7815 / 504 / 0.947 | 5642 / 1 / 0.468 | 2e-08, 2e-08 |
+| rotor blade ANCF thin plate 8x2 on a free hub | 250 | 2405 / 2405 / 6.198 | 7987 / 258 / 4.271 | 7029 / 60 / 3.292 | 3e-08, 1e-08 |
+| GE beam 2D, clamped, spinning velocity field 2 rev/s (whipping) | 51 | 2600 / 2600 / 0.114 | 7945 / 690 / 0.066 | 8139 / 388 / 0.042 | 2e-09, 6e-09 |
+| GE beam 3D, clamped, spinning field | 102 | 2640 / 2640 / 0.614 | 8108 / 710 / 0.587 | 8171 / 410 / 0.597 | 2e-09, 6e-09 |
+| ANCF beam 3D, clamped, spinning field | 153 | 2941 / 2941 / 2.422 | 8199 / 1051 / 1.536 | 7941 / 451 / 1.111 | 2e-08, 3e-09 |
+| ANCF thin plate 8x2, clamped, spinning field | 243 | 3156 / 3156 / 10.87 | 7143 / 148 / 4.973 | 7228 / 5 / 4.626 | 8e-09, 4e-09 |
+| GE beam 2D, clamped, tip torque 2 pi EI (rolls up, dynamic) | 51 | 3063 / 3063 / 0.148 | 8486 / 959 / 0.090 | 8789 / 667 / 0.085 | 3e-07, 9e-07 |
+
+The GE beam 3D rolled up dynamically fails with every method at h = 1e-3. In the thin plate the residual dominates
+(modified Newton slower than full Newton); the local frame saves 30 %. The clamped "whipping" beams are
+deformation-dominated: neutral to 2x fewer Jacobians.
+
+**Spring-dampers, h = 1e-3** (rigid rotor: cylinder 10 kg, 50 rad/s about z, lateral perturbation, unbalance 2 mm;
+chain: 10 rigid links, spinning 1 rev/s; robot: 7 links of modifiedNewtonLocalFrameTest.py):
+
+| model | full Newton | modified Newton | local frame | diff. |
+|---|---|---|---|---|
+| rotor, 2 CartesianSpringDampers to the ground, isotropic 1e5 | 2000 / 2000 / 0.015 | 7937 / 207 / 0.010 | 2998 / 1 / 0.004 | 4e-09, 1e-10 |
+| rotor, CartesianSpringDampers 1e5 / 2e5 / 1e6 | 2000 / 2000 / 0.015 | 7931 / 207 / 0.010 | 3848 / 1 / 0.005 | 4e-09, 3e-10 |
+| rotor, CartesianSpringDampers 1e7 / 2e7 / 1e8 | 2181 / 2181 / 0.015 | 7615 / 190 / 0.009 | 7564 / 105 / 0.009 | 1e-08, 8e-09 |
+| rotor, RigidBodySpringDamper to the ground, rot. 2e3 / 1e3 / 0 | 2010 / 2010 / 0.024 | 7929 / 207 / 0.011 | 3394 / 1 / 0.005 | 2e-09, 5e-11 |
+| rotor, RigidBodySpringDamper 1e7 / 2e7 / 1e8, rot. 2e5 / 1e5 / 0 | 2036 / 2036 / 0.024 | 7511 / 175 / 0.009 | 7256 / 48 / 0.008 | 2e-08, 1e-09 |
+| chain, SpringDamper | 2000 / 2000 / 0.112 | 6711 / 25 / 0.046 | 5717 / 1 / 0.044 | 4e-09, 5e-10 |
+| chain, CartesianSpringDamper between links, isotropic 1e4 | 2472 / 2472 / 0.129 | 7082 / 68 / 0.049 | 5745 / 1 / 0.043 | 1e-06, 1e-06 |
+| chain, CartesianSpringDamper between links 1e4 / 2e4 / 1e4 | 2549 / 2549 / 0.132 | 7107 / 73 / 0.050 | 7283 / 11 / 0.053 | 2e-04, 2e-05 |
+| chain, CoordinateSpringDamper on global x, k 10 / 1000 | 2316 / 2316 / 0.131 | 6863 / 18 / 0.050 | 7055 / 1 / 0.055 | 2e-09, 1e-09 |
+| | 2000 / 2000 / 0.114 | 6545 / 12 / 0.048 | 5664 / 2 / 0.046 | 3e-09, 1e-10 |
+| chain, damper in global x, d 1 / 50 | 2025 / 2025 / 0.135 | 7649 / 6 / 0.069 | 6615 / 6 / 0.065 | 4e-08, 3e-08 |
+| | 2548 / 2548 / 0.168 | 7177 / 49 / 0.069 | 7357 / 39 / 0.073 | 3e-08, 1e-08 |
+| robot | 2992 / 2992 / 0.129 | 7822 / 125 / 0.048 | 6904 / 23 / 0.045 | 2e-09, 1e-09 |
+| robot, TorsionalSpringDamper 100 at the joints | 2956 / 2956 / 0.208 | 7804 / 125 / 0.063 | 6470 / 7 / 0.052 | 2e-10, 3e-10 |
+| ANCF cable 3D hinged spinning, CoordinateSpringDamper on global x per node, k 1 / 100 | 2000 / 2000 / 0.478 | 6841 / 201 / 0.126 | 5110 / 1 / 0.073 | 3e-10, 2e-09 |
+| | 2000 / 2000 / 0.474 | 6366 / 169 / 0.116 | 4964 / 1 / 0.067 | 3e-10, 7e-09 |
+| ANCF cable 3D, damper in global x per node, d 0.1 / 5 | 2000 / 2000 / 0.486 | 6778 / 168 / 0.125 | 4916 / 1 / 0.070 | 2e-10, 4e-10 |
+| | 2000 / 2000 / 0.487 | 6231 / 81 / 0.100 | 5626 / 1 / 0.079 | 2e-11, 2e-09 |
+
+At h = 5e-3 (Jacobians, modified -> local): rotor 1e5/2e5/1e6 200 -> 59; rotor isotropic 1e7 154 -> 1; rotor
+1e7/2e7/1e8 164 -> **199**; RigidBodySpringDamper stiff 160 -> 115, soft 200 -> 5; chain SpringDamper 83 -> 73;
+chain CartesianSpringDamper isotropic 97 -> **136**, anisotropic 120 -> **176** (at h = 2e-3: 66 -> 25); chain
+CoordinateSpringDamper k 1000 76 -> 76; robot with TorsionalSpringDamper 145 -> 2; cable with CoordinateSpringDamper
+k 100 190 -> 44, with damper d 5 150 -> 13; robot 189 -> 21, cable 200 -> 36. The chain at 5 ms is deformation-
+dominated (spring 1e4 against m/h^2 ~ 1e4 per link), the larger counts there come with the relative motion of the
+links, not with the fixed-space part (the isotropic Cartesian spring is equivariant).
+
+**The static solver (Q10)**, `staticSolver.newton.modifiedNewtonLocalFrame`, adaptiveStep off. A beam rolled into a
+circle by a tip torque 2 pi EI/L:
+
+| model | load steps | full Newton | modified Newton | local frame |
+|---|---|---|---|---|
+| GE beam 2D, 16 el. | 10 / 20 / 50 | 100 / 120 / 200 Jac. | 140/111, 200/141, 400/251 | 142/111, 202/141, 402/251 |
+| ANCF cable 2D, 16 el. | 10 / 20 / 50 | 60 / 80 / 200 | 100/71, 160/101, 400/251 | 98/68, 160/101, 411/251 |
+| ANCF beam 3D, 16 el. | 10 / 20 / 50 | 100 / 135 / 250 | 140/111, 215/156, 450/301 | 140/111, 214/155, 450/301 |
+| ANCF thin plate 16x2 | 10 / 20 / 50 | 100 / 160 / 250 | 140/111, 240/181, 450/301 | 140/111, 239/180, 453/301 |
+
+(iterations / Jacobians; GE beam 3D with Lie group nodes: not supported by the static solver.) Modified Newton needs a
+Jacobian in about 3 of 4 iterations in both frames: without the mass term, the change of the geometry per load step
+acts on the axial stiffness (EA/EI = 5e4). A beam on a hinge with a rotational spring turned by about 60 degrees by a
+lateral tip force (50 load steps, Jacobians modified -> local): EA 1e5: GE 2D 205 -> 179, ANCF beam 241 -> 200;
+EA 1e3: 52 -> 30, 71 -> 32; EA 1e2: 27 -> 12, 30 -> 12. The solution is the same to 1e-9.
+
+**The update rules** (h = 1e-3; maxModifiedNewtonIterations 4 / 6 / 8 (default) / 12, then modifiedNewtonContractivity
+0.25 / 0.75 at 8):
+
+| model | method | 4 | 6 | 8 | 12 | c 0.25 | c 0.75 |
+|---|---|---|---|---|---|---|---|
+| rotor blade ANCF beam | modified | 5944 / 1000 / 1.08 | 7189 / 555 / 0.89 | 7815 / 504 / 0.93 | 8930 / 393 / 1.16 | 6269 / 684 / 1.13 | 8457 / 462 / 1.21 |
+| | local | 4803 / 80 / 0.58 | 5642 / 1 / 0.61 | 5642 / 1 / 0.57 | 5642 / 1 / 0.52 | 5626 / 3 / 0.51 | 5642 / 1 / 0.53 |
+| rotor blade plate | modified | 5755 / 760 / 5.3 | 6965 / 409 / 5.8 | 7987 / 258 / 5.8 | 9806 / 167 / 6.4 | 6714 / 342 / 5.2 | 8012 / 257 / 5.6 |
+| | local | 5461 / 517 / 5.1 | 6355 / 185 / 4.6 | 7029 / 60 / 4.6 | 8094 / 14 / 4.9 | 6403 / 155 / 3.9 | 7170 / 50 / 4.4 |
+| ANCF beam clamped, whipping | modified | 6183 / 1620 / 1.56 | 7392 / 1253 / 1.46 | 8199 / 1051 / 1.18 | 8946 / 855 / 1.20 | 6279 / 1106 / 1.35 | 9258 / 1081 / 1.58 |
+| | local | 5806 / 980 / 1.27 | 6971 / 602 / 1.11 | 7941 / 451 / 1.10 | 9414 / 313 / 1.13 | 6858 / 488 / 1.12 | 8307 / 470 / 1.22 |
+| GE beam 2D clamped, whipping | modified | 5996 / 1195 / 0.090 | 7256 / 890 / 0.083 | 7945 / 690 / 0.078 | 8469 / 538 / 0.073 | 6271 / 767 / 0.072 | 8718 / 697 / 0.080 |
+| | local | 5723 / 814 / 0.062 | 7002 / 523 / 0.069 | 8139 / 388 / 0.070 | 9734 / 239 / 0.071 | 7155 / 408 / 0.064 | 8352 / 387 / 0.071 |
+| robot | modified | 5997 / 1000 / 0.119 | 6745 / 250 / 0.077 | 7822 / 125 / 0.050 | 9665 / 69 / 0.057 | 7822 / 125 / 0.050 | 7822 / 125 / 0.049 |
+| | local | 4743 / 98 / 0.037 | 5806 / 41 / 0.049 | 6904 / 23 / 0.076 | 7193 / 22 / 0.079 | 6114 / 35 / 0.067 | 6969 / 20 / 0.076 |
+| rotor, stiff anisotropic bearings | modified | 5600 / 674 / 0.015 | 6621 / 291 / 0.014 | 7615 / 190 / 0.014 | 9446 / 114 / 0.017 | 7217 / 195 / 0.009 | 7615 / 190 / 0.014 |
+| | local | 5479 / 484 / 0.012 | 6406 / 195 / 0.014 | 7564 / 105 / 0.015 | 9589 / 58 / 0.017 | 7564 / 105 / 0.015 | 7564 / 105 / 0.015 |
+
+No setting wins everywhere: where the kept Jacobian fits (blades), the limits hardly matter; smaller limits trade
+Jacobians for iterations and pay only where the Jacobian is cheap against the residual (plate: contractivity 0.25
+saves 15 %). The defaults 8 / 0.5 stay; 6 remains the advice for costly iterations (solver.md).
+
+**Done.** No C++ change. `modifiedNewtonLocalFrameTest.py`: (e) a rotor blade of 8 (suite) / 16
+ObjectBeamGeometricallyExact elements (Lie group nodes) clamped to a free hub, 1 Jacobian; (f) a rigid rotor on two
+anisotropic CartesianSpringDampers, 1 Jacobian; (g) the static solver, a GE beam 2D on a hinge with a rotational
+spring, 50 load steps, 30 Jacobians (modified 52); suite time of the test 0.09 s; reference value updated. solver.md,
+Newton iteration item 6: the items it acts on and those whose part of the Jacobian is fixed in space, the static
+solver, a table. Design note: short results in Q6, Q7, Q10. Suite (parallel, venvP315): all pass except
+allExudynModulesTest.py (netgen not installed in venvP315, unrelated).
+
+**Recommendation on the default.** In all dynamic cases the local frame was neutral or better in Jacobians and time,
+except at large steps with a dominating fixed-space stiffness (rotor 1e7/2e7 at 5 ms: 199 against 164 Jacobians) or a
+deformation-dominated chain at 5 ms (136 against 97), where the time difference stays within 20 %. A default True for
+`timeIntegration.newton` is justified by the measurements; it changes the iteration path, hence the results within
+the Newton tolerance, of every test model using modified Newton (the default), so the reference values of many test
+models would move by about 1e-10 and the suite would need a review of the tolerances. As True switches to modified
+Newton whatever `useModifiedNewton` says (Q9), a default True would also turn every `useModifiedNewton = False` of
+users and tests into modified Newton; the default needs the rule changed to "the local frame acts when modified
+Newton is used" first. For `staticSolver.newton`
+(modified Newton off by default) True would switch the static solver to modified Newton and is not recommended as a
+default. The maintainer decides.
+
+<a id="rg30-12-check"></a>
+### RG30.12 — the maintainer's check of the GeometryViewer (2026-12-20, #4291)
+
+**Found by the maintainer** with geometryFacePicking.py: the double click works; the changes in the dialog reached the
+render window only at the next zoom (A); 9 colors were too few; the interface is not self-explanatory - a help button,
+the faces grouped by part with show, transparent and color per part, the explosion by part, couplings per part, body
+types per part with a selection of several parts, and the result as a data structure saved to a file.
+
+**Done.** `GeometryScene.Update` sends the redraw signal of the renderer, so that a running render window builds the
+new graphics at once (`SetObjectParameter` alone changes the item, and the render window took it only when something
+else asked for new graphics); 26 named colors (24 given to the parts in turn). The revised concept is
+CADgeometry.md section 5.11, with the steps RG30.13-RG30.16 proposed and the questions G14, G15; a prototype of the
+workflow (import, viewer, the description as JSON, edited by hand, the model built) on five assemblies is in
+tmp/geometryModels (untracked).

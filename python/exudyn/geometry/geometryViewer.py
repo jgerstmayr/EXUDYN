@@ -22,9 +22,17 @@ from exudyn.geometry.geometryCore import Geometry, Selection, _pairCouplings
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = ['GeometryScene', 'RenderImage', 'FaceRoles', 'GeometryViewer']
 
-#the colors of the parts, in turn
-_partColors = [[0.55, 0.65, 0.80, 1.], [0.85, 0.60, 0.40, 1.], [0.55, 0.78, 0.55, 1.], [0.80, 0.55, 0.75, 1.],
-               [0.85, 0.80, 0.45, 1.], [0.50, 0.75, 0.80, 1.], [0.75, 0.50, 0.50, 1.], [0.65, 0.65, 0.65, 1.]]
+#the named colors of the parts, given to the parts in turn and chosen in the dialog of GeometryViewer
+_namedColors = {'steel blue': [0.55, 0.65, 0.80], 'orange': [0.85, 0.60, 0.40], 'green': [0.55, 0.78, 0.55],
+                'violet': [0.80, 0.55, 0.75], 'yellow': [0.85, 0.80, 0.45], 'cyan': [0.50, 0.75, 0.80],
+                'rose': [0.75, 0.50, 0.50], 'grey': [0.65, 0.65, 0.65], 'blue': [0.25, 0.40, 0.85],
+                'red': [0.90, 0.25, 0.25], 'dark green': [0.20, 0.55, 0.25], 'purple': [0.55, 0.30, 0.70],
+                'gold': [0.90, 0.70, 0.15], 'teal': [0.10, 0.60, 0.60], 'brown': [0.55, 0.35, 0.20],
+                'pink': [0.95, 0.60, 0.75], 'olive': [0.55, 0.55, 0.20], 'navy': [0.15, 0.20, 0.50],
+                'lime': [0.65, 0.90, 0.30], 'salmon': [0.95, 0.55, 0.45], 'sky': [0.55, 0.80, 0.95],
+                'lavender': [0.75, 0.70, 0.95], 'sand': [0.85, 0.75, 0.60], 'dark grey': [0.35, 0.35, 0.35],
+                'white': [0.95, 0.95, 0.95], 'black': [0.10, 0.10, 0.10]}
+_partColors = [c + [1.] for c in list(_namedColors.values())[:-2]] #the parts in turn: not white and black
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -138,6 +146,7 @@ class GeometryScene:
         indices = range(len(self.parts)) if partIndices is None else partIndices
         for i in indices:
             self.mbs.SetObjectParameter(self.groundObjects[i], 'VgraphicsData', self._Graphics(self.parts[i]))
+        self.SC.renderer.SendRedrawSignal() #a running render window takes the new graphics
 
     def Image(self, fileName='', size=[800, 600], modelRotation=None):
         """the scene raytraced without a window, as numpy array (height, width, 3); written to fileName if given
@@ -456,13 +465,11 @@ def GeometryViewer(geometries, parts='solids', showNames=True, useColors=True, a
 
     #the table of the parts: a row per part, the choices in columns; a click on a cell changes it
     fr = scene.roles
-    colorNames = {'blue': [0.55, 0.65, 0.80], 'orange': [0.85, 0.60, 0.40], 'green': [0.55, 0.78, 0.55],
-                  'violet': [0.80, 0.55, 0.75], 'yellow': [0.85, 0.80, 0.45], 'cyan': [0.50, 0.75, 0.80],
-                  'red': [0.90, 0.25, 0.25], 'grey': [0.65, 0.65, 0.65], 'white': [0.95, 0.95, 0.95]}
+    colorNames = _namedColors
     columns = ['show', 'transparent', 'color'] + (['name', 'role'] if picking else [])
     listed = scene.parts[:maxListedParts]
     partTable = Table(window, columns, ['part', 'show', 'transparent', 'color', 'name', 'role'][:len(columns) + 1],
-                      [22, 5, 8, 7, 16, 8][:len(columns) + 1], height=min(20, max(len(listed), 3)))
+                      [22, 5, 8, 9, 16, 8][:len(columns) + 1], height=min(20, max(len(listed), 3)))
     colorOf = [min(colorNames, key=lambda k: cMath.norm(np.array(colorNames[k]) - np.array(p['color'][:3])))
                for p in listed]
     transparent = [False]*len(listed)

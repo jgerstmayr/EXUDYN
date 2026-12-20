@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 514 | 1.14.520 |
+| 1.14 | Parker | 516 | 1.14.522 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.522** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` macOS reserves F3 and other function keys of the renderer: noted in the GUI docs, the switch by the icon bar or the settings dialog (#4296)
+  - description: Maintainer 2026-12-20: on macOS F3 (and CTRL+F3, and possibly other function keys used by the renderer) are taken by the system (Mission Control, Dock focus) and do not reach the renderer; the GUI docs say which keys, and that the function is then reached by the icon bar or the visualization settings dialog. Plan step revision1.15 step RG28.18.
+  - **notes:** GUI.md lists the function keys macOS takes (F3 Mission Control, CTRL+F2 and CTRL+F3 keyboard navigation, the arrow keys with CTRL, ...) and how to reach their functions there: the icon bar (CTRL+F2 with CTRL, CTRL+F3 with SHIFT on the mouse coordinates icon), the settings dialog, fn, or the shortcut switched off
+  - date resolved: **2026-12-20 12:36**, date raised: 2026-12-20
+- **1.14.521** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Renderer diagnosis in the status bar, switched by CTRL+F2: frame rate, triangles and lines of the scene, the drawing backend (#4295)
+  - description: Maintainer 2026-12-20: a diagnosis of the renderer in the multi-line status bar, switched on and off by CTRL+F2: at least the frames per second of the render window (which may be lower than the rate of the graphics data updates), the total number of triangles and lines in the scene, the drawing mode (legacy OpenGL 1.x, modern renderer with Direct3D 11, Metal or OpenGL); further useful quantities proposed. Plan step revision1.15 step RG28.18.
+  - **notes:** CTRL+F2 shows a renderer diagnosis in the status line of every view, in the OpenGL 1.x and the modern renderer: the renderer and its graphics device, frames and graphics updates per second with their times, the triangles, lines, texts and instances drawn; SC.renderer.GetDiagnosis gives it as a dictionary, the counts also without a window; the icon of the mouse coordinates reaches it with CTRL
+  - date resolved: **2026-12-20 12:36**, date raised: 2026-12-20
 - **1.14.520** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The output of the implicit Runge-Kutta solvers between the steps: errors 2-3 times those at the steps for LobattoIIIA4 with joints (#4294)
   - description: Maintainer 2026-12-19 on the figure of solverOutputInterpolation.py: the interpolated angular velocity of LobattoIIIA4 at h=0.08 wiggles between the steps, the errors are large; investigated against refined solutions on more test cases, the cause found and a solution proposed. Plan step revision1.15 step RG29.7.6.
   - **notes:** The manual (output of the solution and the sensors) and the example solverOutputInterpolation.py show that the output of LobattoIIIA4 between its steps has about three times the error at the steps where joints constrain the bodies - the interpolation is exact for the solution of the method, whose inner stages are less accurate - and the check with half the step size and with Radau5, whose error between the steps is close to that at the steps.
