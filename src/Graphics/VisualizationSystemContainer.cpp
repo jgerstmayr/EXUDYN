@@ -236,6 +236,7 @@ void VisualizationSystemContainer::GetRendererDiagnosis(Index viewID, OverlayBui
 	diagnosis = OverlayBuilder::RendererDiagnosis();
 	diagnosis.drawingMode = "no render window";
 #endif
+	diagnosis.shown = GetSettingsView(viewID, settings).window.showRendererDiagnosis;
 }
 
 //! check GLFW if renderer is running

@@ -1136,6 +1136,8 @@ class VSettingsWindow:
     """True: the icon bar folds in when the mouse comes near the right border of the render window, without a button pressed; its icons do what keys do; a setting of each view, while the look and the timing of the bar are those of visualizationSettings.general.iconBar for all views."""
     showMouseCoordinates: bool
     """True: show OpenGL coordinates and distance to last left mouse button pressed position in renderer status message; switched on/off with key 'F3'; only works for axis-aligned ortho-projections."""
+    showRendererDiagnosis: bool
+    """True: show the renderer diagnosis in the status message of this view: the renderer and its graphics device, the frames and graphics updates per second with their times, the triangles, lines, texts and instances drawn; switched on/off with 'CTRL-F2' or the icon of the mouse coordinates with CTRL, which macOS reaches; ``SC.renderer.GetDiagnosis()`` gives the values as a dictionary, also without a window."""
     showRenderStateInfo: bool
     """True: show renderer.state infos regarding zoom, offset and rotation in renderer status message; switched on/off with 'CTRL-F3'."""
     showRuler: bool

@@ -14,7 +14,8 @@ You can view and download this file on Github: [rendererDiagnosisTest.py](https:
 #           ground with a brick, two spheres, lines, a circle and a text, and three rigid bodies with the same brick,
 #           drawn as instances of one mesh; the triangles and lines counted without a window, checked against the
 #           elements of SC.renderer.GetGraphicsData and the tiling of the spheres and the circle, with the faces,
-#           the edges and the lines switched; the lines of the status line; a wrong view refused.
+#           the edges and the lines switched; the lines of the status line; the setting window.showRendererDiagnosis
+#           of a view, which CTRL+F2 switches, as 'shown' and through the dictionary of the settings; a wrong view refused.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -99,6 +100,22 @@ dNoLines = SC.renderer.GetDiagnosis()
 Check(dNoLines['lines'] == 16 and dNoLines['triangles'] == d['triangles'], 'without lines, the circle only: ' + str(dNoLines['lines']))
 scene.showLines = True
 
+#the setting of the view: shown in the status line of view0 only, the same counts without a window
+Check(v.view0.window.showRendererDiagnosis == False, 'the setting is off by default')
+v.view0.window.showRendererDiagnosis = True
+dShown = SC.renderer.GetDiagnosis()
+Check(v.view0.window.showRendererDiagnosis == True and dShown['shown'], 'the setting of view0 is shown: ' + str(dShown['shown']))
+Check(not SC.renderer.GetDiagnosis(viewID=1)['shown'], 'the setting of view1 stays off')
+Check(dShown['triangles'] == d['triangles'] and dShown['lines'] == d['lines'] and dShown['text'] == d['text'],
+      'the setting changes no count: ' + dShown['text'])
+settingsDict = v.GetDictionary()
+Check(settingsDict['view0']['window']['showRendererDiagnosis'] == True, 'the setting in the dictionary of the settings')
+v.view0.window.showRendererDiagnosis = False
+v.SetDictionary(settingsDict) #as stored settings restore it
+Check(v.view0.window.showRendererDiagnosis == True and SC.renderer.GetDiagnosis()['shown'], 'the setting restored from the dictionary')
+v.view0.window.showRendererDiagnosis = False
+Check(not SC.renderer.GetDiagnosis()['shown'], 'the setting switched off')
+
 try:
     SC.renderer.GetDiagnosis(viewID=4)
     Check(False, 'a wrong view is not refused')
@@ -110,7 +127,8 @@ exu.Print('solution of rendererDiagnosisTest=', u)
 
 exu.sys['testResult'] = u
 
-if not testIsActive: #the scene with the diagnosis: press CTRL+F2 in the window (on macOS CTRL and the icon mouse coordinates)
+if not testIsActive: #the scene with the diagnosis in the status line; CTRL+F2 switches it (on macOS CTRL and the icon mouse coordinates)
+    v.view0.window.showRendererDiagnosis = True
     SC.renderer.Start()
     SC.renderer.DoIdleTasks()
     exu.Print(SC.renderer.GetDiagnosis()['text'])

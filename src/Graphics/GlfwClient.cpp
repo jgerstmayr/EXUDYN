@@ -1470,7 +1470,6 @@ void RendererService::DiagnosisCountBuild(bool built, double buildSeconds)
 OverlayBuilder::RendererDiagnosis RendererService::Diagnosis(Index viewID)
 {
 	OverlayBuilder::RendererDiagnosis diagnosis;
-	diagnosis.shown = showDiagnosis;
 	std::lock_guard<std::mutex> lock(diagnosisMutex);
 	if (viewID < 0 || viewID >= renderViews.NumberOfViews() || !IsGlfwInitAndRendererActive() || basicVisualizationSystemContainer == nullptr)
 	{
@@ -1496,13 +1495,15 @@ OverlayBuilder::RendererDiagnosis RendererService::Diagnosis(Index viewID)
 void RendererService::DiagnosisUpdateText(Index viewID)
 {
 	RenderState* state = renderViews.State(viewID);
-	if (!showDiagnosis)
+	ViewWindow::DiagnosisFrames& frames = renderViews.View(viewID).diagnosisFrames;
+	if (!GetSettingsView(viewID, *visSettings).window.showRendererDiagnosis)
 	{
 		state->rendererDiagnosis.clear();
+		frames.countsValid = false; //counted anew when it is switched on
 		return;
 	}
 	OverlayBuilder::RendererDiagnosis diagnosis = Diagnosis(viewID);
-	ViewWindow::DiagnosisFrames& frames = renderViews.View(viewID).diagnosisFrames;
+	diagnosis.shown = true;
 	if (!frames.countsValid) //once per interval: the count visits every triangle of the meshes
 	{
 		frames.counts = OverlayBuilder::CountScenePrimitives(viewID, basicVisualizationSystemContainer, *visSettings);

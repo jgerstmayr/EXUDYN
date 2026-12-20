@@ -61,7 +61,7 @@ namespace OverlayBuilder
 	//! the renderer diagnosis of a view (CTRL+F2): what draws, the rates and the scene
 	struct RendererDiagnosis
 	{
-		bool shown = false;				//!< switched on by CTRL+F2: the lines are shown in the status line
+		bool shown = false;				//!< window.showRendererDiagnosis of the view (CTRL+F2): the lines are shown in the status line
 		STDstring drawingMode;			//!< the renderer and its device, e.g. 'modern renderer: Direct3D 11 (feature level 11.1) / <adapter> / samples 4'
 		float framesPerSecond = 0.f;	//!< the frames of the view per second, over at least diagnosisInterval
 		float drawTime = 0.f;			//!< the mean time in seconds the CPU takes to draw the scene of a frame (the backend's RenderView)

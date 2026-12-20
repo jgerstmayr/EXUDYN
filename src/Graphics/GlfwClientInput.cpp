@@ -290,12 +290,11 @@ void RendererService::KeyShowRenderStateInfo(KeyEvent& e)
 	selection.rendererMessage = "";
 }
 
-//! the renderer diagnosis in the status line of every view: the drawing mode, the frames and the graphics updates per
-//! second, the triangles and lines of the scene; a state of the renderer, not a visualization setting
-void RendererService::KeyRendererDiagnosis(KeyEvent&)
+//! the renderer diagnosis in the status line of the view: the drawing mode, the frames and the graphics updates per
+//! second, the triangles and lines of the scene; window.showRendererDiagnosis of the view
+void RendererService::KeyRendererDiagnosis(KeyEvent& e)
 {
-	showDiagnosis = !showDiagnosis;
-	ForEachWindowOpen([&](Index viewID) { renderViews.View(viewID).diagnosisFrames.countsValid = false; });
+	ChangeViewSettings(e.viewID, [](VSettingsView& v) { v.window.showRendererDiagnosis = !v.window.showRendererDiagnosis; });
 	selection.rendererMessage = "";
 	UpdateGraphicsDataNow(); //a redraw, so that the lines appear or go
 }

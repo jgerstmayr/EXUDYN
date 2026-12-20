@@ -122,7 +122,7 @@ keyboard settings, so that the key reaches the renderer again.
 (sec-gui-rendererdiagnosis)=
 #### Renderer diagnosis
 
-CTRL+F2 shows three lines in the status line of every view, and CTRL+F2 again hides them; for example for a ground with
+CTRL+F2 shows three lines in the status line of the view, and CTRL+F2 again hides them; for example for a ground with
 two spheres and three bodies under gravity, whose loads are drawn as arrows, in a real-time simulation:
 
 ```
@@ -146,8 +146,14 @@ scene: 176 triangles (instances 48, spheres 128), 51 lines, 1 texts, 4 instances
   `showFaces`, `showFaceEdges`, `showLines` and the other switches of the scene of the view; the status line, the
   coordinate system and the icon bar are not counted.
 
-`SC.renderer.GetDiagnosis()` gives the same as a dictionary, with the counts also without a render window. The
-diagnosis is a state of the renderer, not a visualization setting: it is switched only by the key and the icon bar.
+`SC.renderer.GetDiagnosis()` gives the same as a dictionary, with the counts also without a render window.
+CTRL+F2 and the icon bar switch the visualization setting `window.showRendererDiagnosis` of the view
+(`view0.window.showRendererDiagnosis` for the first one), which a script, the settings dialog and a stored
+configuration set as well - on macOS, where the system may take CTRL+F2, the setting shows the diagnosis from the start:
+
+```python
+SC.visualizationSettings.view0.window.showRendererDiagnosis = True
+```
 
 (sec-gui-sec-iconbar)=
 ### Icon bar

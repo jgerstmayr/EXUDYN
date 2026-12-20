@@ -782,8 +782,7 @@ private:
 	std::atomic_flag renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice)
 	std::atomic_flag showMessageSemaphore = ATOMIC_FLAG_INIT;   //!< semaphore to prevent calling ShowMessage twice
 
-	//the renderer diagnosis (CTRL+F2), measured always, shown in the status line of every view while showDiagnosis is on
-	std::atomic<bool> showDiagnosis{ false };	//!< switched by CTRL+F2 and by the icon of the mouse coordinates with CTRL; not a visualization setting
+	//the renderer diagnosis (CTRL+F2), measured always, shown in the status line of a view with window.showRendererDiagnosis
 	std::mutex diagnosisMutex;					//!< held while the rates are written by the render thread or read by Diagnosis
 	STDstring modernPlatformInfo;				//!< the device of the modern renderer of this run, as ModernPlatform::Initialize describes it
 	STDstring legacyGLInfo;						//!< the version and the renderer string of the OpenGL context of the legacy renderer, read at its first frame
