@@ -270,7 +270,11 @@ orthogonal flag. **Decision**: the function is `CNode::GetLocalNewtonFrame(confi
 stiffness per axis, a RigidBodySpringDamper with rotational stiffness to the ground, contact with a fixed plane).
 Their part of the Jacobian is constant in the fixed frame, so it drifts in the local frame. The update rules catch
 it, at the cost of Jacobian updates. **Recommendation**: no special treatment; one such model in the evaluation of
-stage 5.
+stage 5. **Result (RG29.9)**: no special treatment needed while the fixed part is small against `beta' M`: a rigid
+rotor at 50 rad/s on two CartesianSpringDampers of 1e5/2e5/1e6 N/m (or a RigidBodySpringDamper to the ground) keeps
+1 Jacobian against 207 (h = 1e-3); with bearings of 1e7/2e7/1e8 N/m 105 against 190, at h = 5e-3 199 against 164
+(slightly worse). A CartesianSpringDamper of 1e4/2e4/1e4 between the links of a spinning chain: 11 against 73
+Jacobians, but 3 % more iterations. It is the nature of these items; documented in solver.md.
 
 **Q7. Velocity-dependent terms.** Analysis:
 - The increments of velocity and acceleration take the same `T` as `dq` (section 1).
@@ -281,7 +285,10 @@ stage 5.
   different values per global axis.
 - Their part enters the Jacobian with `gamma' ~ 1/h`, the mass with `beta' ~ 1/h^2`, so their drift weighs less.
 
-**Recommendation**: no special treatment; a model with a global anisotropic damper in stage 5.
+**Recommendation**: no special treatment; a model with a global anisotropic damper in stage 5. **Result (RG29.9)**:
+confirmed; a damper in global x at every node of the spinning ANCF cable 3D (d = 0.1 and 5 per node) and a
+CoordinateSpringDamper on the global x coordinate (k = 1 and 100) keep 1 Jacobian against 81-201 (h = 1e-3), at
+h = 5e-3 13 and 44 against 150 and 190. A large damper in x on a spinning rigid chain (d = 50): 39 against 49.
 
 **Q8. Objects that give frames (tetrahedra, hexahedra).** **Recommendation**: a later stage (stage 4), with the rule
 of 3.5: one best-fit rotation per body first, the polar factor per node patch second, the first object wins.
@@ -297,7 +304,11 @@ modified Newton in the local frame by itself, independently of `useModifiedNewto
 
 **Q10. The static solver.** It shares `CSolverBase::Newton`, and a static solve with large rotations over load steps
 gains in the same way. **Recommendation**: enable it through `staticSolver.newton` as well. Test it in stage 5 with a
-beam rolled up into a circle.
+beam rolled up into a circle. **Result (RG29.9)**: it works, but the roll-up gains nothing: modified Newton needs
+about one Jacobian per 1.3 iterations in both frames (GE 2D, ANCF 2D, ANCF beam 3D, plate; 10-50 load steps), as
+without the mass term the change of the geometry acts on the axial stiffness (EA/EI = 5e4). A beam on a hinge with
+a rotational spring, turned by 60 degrees: EA = 1e5 205 -> 179 Jacobians, EA = 1e3 52 -> 30, EA = 1e2 27 -> 12
+(50 load steps). The GE beam 3D with Lie group nodes is not supported by the static solver.
 
 **Q11. The Lie-group nodes.** With modified Newton they needed more Jacobians than the Euler-parameter bodies (robot:
 0.395 against 0.125). **Recommendation**: stage 1 with their positions only, and measure the robot with them in

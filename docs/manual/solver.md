@@ -446,6 +446,33 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    by a constraint on single coordinates (`CoordinateConstraint` on `MarkerNodeCoordinate`, or another coordinate
    marker of the node) is not transformed, as such a constraint does not turn with the node; the other blocks of the
    node keep their frame.
+
+   **The items it acts on.** All nodes of rigid bodies, beams and plates give a frame: `NodeRigidBodyEP`,
+   `NodeRigidBodyRxyz`, `NodeRigidBodyRotVecLG`, `NodeRigidBody2D` (rigid bodies and the geometrically exact beams
+   `ObjectBeamGeometricallyExact`, `ObjectBeamGeometricallyExact2D`), `NodePoint2DSlope1`, `NodePointSlope1`,
+   `NodePointSlope23` (`ObjectANCFCable2D`, `ObjectANCFCable`, `ObjectANCFBeam`) and `NodePointSlope12`
+   (`ObjectANCFThinPlate`). Connectors that write their stiffness and damping along the current geometry or in the
+   frame of a moving marker turn with the bodies: `SpringDamper`, and `RigidBodySpringDamper` and
+   `TorsionalSpringDamper` between bodies. The part of the Jacobian that is fixed in space does not turn: a
+   `CartesianSpringDamper` with a stiffness or damping per global axis, a `RigidBodySpringDamper` to the ground, a
+   `CoordinateSpringDamper` on a global coordinate, and contact with the ground. The kept Jacobian still fits while
+   this part is small against the mass term, of the order $m/h^2$; where it is comparable, the local frame needs about
+   as many Jacobians as modified Newton (a rotor of 10 kg on bearings of 1e7 and 2e7 N/m at 5 ms steps: 199 against
+   164). Without a mass term, the static solver (`staticSolver.newton.modifiedNewtonLocalFrame`) gains where a
+   structure turns more than it deforms, such as a beam on a soft hinge; a slender beam bent over the load steps needs
+   a Jacobian in most iterations in either frame, as the change of its geometry acts on its axial stiffness, which is
+   large against its bending stiffness. 1000 steps of 1 ms, iterations / Jacobians / computation time; the rows of
+   the beam of `ObjectBeamGeometricallyExact`, the rigid rotor and the static beam are models of
+   `modifiedNewtonLocalFrameTest.py` (`maxModifiedNewtonIterations` = 6), the others take the default of 8:
+
+   | model | full Newton | modified Newton | local frame |
+   |---|---|---|---|
+   | rotor blade, 16 `ObjectBeamGeometricallyExact` on a free hub, 2 rev/s, gravity | 2138 / 2138 / 0.44 s | 6839 / 452 / 0.41 s | 5582 / 3 / 0.29 s |
+   | rotor blade, 16 `ObjectANCFBeam` | 2000 / 2000 / 1.39 s | 7815 / 504 / 0.95 s | 5642 / 1 / 0.47 s |
+   | rotor blade, 8 x 2 `ObjectANCFThinPlate` | 2405 / 2405 / 6.2 s | 7987 / 258 / 4.3 s | 7029 / 60 / 3.3 s |
+   | rigid rotor, 50 rad/s, two `CartesianSpringDamper` of 1e5, 2e5, 1e6 N/m | 2000 / 2000 / 0.015 s | 6918 / 337 / 0.010 s | 3848 / 1 / 0.006 s |
+   | beam on a hinge with a rotational spring, static, 50 load steps | 177 / 177 / 0.006 s | 391 / 52 / 0.003 s | 339 / 30 / 0.002 s |
+
 7. **Failure.** After `maxIterations` (25, including those after restarts), or when the iteration was stopped, the
    step has failed: with `adaptiveStep` the solver repeats it with a smaller step size, down to `minimumStepSize`,
    otherwise it stops.
