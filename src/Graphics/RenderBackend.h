@@ -16,6 +16,9 @@
 #define RENDERBACKEND__H
 
 #include "Utilities/BasicDefinitions.h"
+#include <array>
+#include <cmath>
+#include <utility>
 
 class OverlayGraphics;
 template<class T> class ResizableArray;
@@ -40,8 +43,55 @@ public:
 	//! bottom left of the frame buffer of width x height; a backend that draws no overlay leaves it out
 	virtual void DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines) {}
 	//! the item under the mouse of a view, at the pixel (mouseX, mouseY) from the top left of the window: its itemID
-	//! (0: none) and the depth of its nearest fragment in [0, 1]; a backend without selection finds nothing
-	virtual void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth) { itemID = 0; zDepth = 0.f; }
+	//! (0: none), the depth of its nearest fragment in [0, 1] and that point of its surface in global coordinates,
+	//! hasPosition false if there is none; a backend without selection finds nothing
+	virtual void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth,
+		std::array<double, 3>& position, bool& hasPosition) { itemID = 0; zDepth = 0.f; hasPosition = false; }
+
+	//! the point p in global coordinates drawn at (ndcX, ndcY) in normalized device coordinates [-1, 1], from
+	//! projection and modelView, column-major as OpenGL holds them: with eyeDepth false, depth is the window depth in
+	//! [0, 1] of the depth buffer (OpenGL's default depth range, also on Direct3D 11 and Metal, whose shaders map the
+	//! clip space of OpenGL to theirs); with eyeDepth true, depth is the z-coordinate of p in eye coordinates; false if
+	//! the equations are singular
+	static bool UnprojectPoint(const double* projection, const double* modelView, double ndcX, double ndcY,
+		double depth, bool eyeDepth, std::array<double, 3>& point)
+	{
+		double pmv[4][4]; //projection*modelView (row, column)
+		for (int row = 0; row < 4; row++)
+		{
+			for (int col = 0; col < 4; col++)
+			{
+				pmv[row][col] = 0.;
+				for (int k = 0; k < 4; k++) { pmv[row][col] += projection[k * 4 + row] * modelView[col * 4 + k]; }
+			}
+		}
+		//the homogeneous point p = (x, y, z, 1): clip.x = ndcX*clip.w, clip.y = ndcY*clip.w, and clip.z = ndcZ*clip.w
+		//or eye.z = depth*eye.w, augmented by the right-hand side
+		double a[4][5];
+		for (int col = 0; col < 4; col++)
+		{
+			a[0][col] = pmv[0][col] - ndcX * pmv[3][col];
+			a[1][col] = pmv[1][col] - ndcY * pmv[3][col];
+			a[2][col] = eyeDepth ? modelView[col * 4 + 2] - depth * modelView[col * 4 + 3] : pmv[2][col] - (2. * depth - 1.) * pmv[3][col];
+			a[3][col] = col == 3 ? 1. : 0.;
+		}
+		for (int row = 0; row < 4; row++) { a[row][4] = row == 3 ? 1. : 0.; }
+		for (int col = 0; col < 4; col++) //Gauss-Jordan elimination with partial pivoting
+		{
+			int pivot = col;
+			for (int row = col + 1; row < 4; row++) { if (std::fabs(a[row][col]) > std::fabs(a[pivot][col])) { pivot = row; } }
+			if (a[pivot][col] == 0.) { return false; }
+			if (pivot != col) { for (int k = 0; k < 5; k++) { std::swap(a[col][k], a[pivot][k]); } }
+			for (int row = 0; row < 4; row++)
+			{
+				if (row == col) { continue; }
+				const double factor = a[row][col] / a[col][col];
+				for (int k = col; k < 5; k++) { a[row][k] -= factor * a[col][k]; }
+			}
+		}
+		for (int i = 0; i < 3; i++) { point[i] = a[i][4] / a[i][i]; }
+		return true;
+	}
 	//! the frame of a view into an offscreen target of width x height, independent of the window, for an image; the
 	//! pixel overlays drawn by DrawOverlay until EndImage go into the target; presentedImage: the last image of
 	//! PresentImage instead of the frame (a raytraced view); false if the backend draws no images of its own: the

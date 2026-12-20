@@ -426,6 +426,8 @@ void VisualizationSystemContainer::InitializeRenderState(bool validInitializatio
 		renderState.mouseSelectionItemType = ItemType::_None;
 		renderState.mouseSelectionItemID = 0;
 		renderState.mouseSelectionZdepth = 0.f;
+		renderState.mouseSelectionPosition.SetAll(0.);
+		renderState.mouseSelectionHasPosition = false;
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	}

@@ -426,7 +426,9 @@ bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Inde
 	selection.highlightTimeout = 0.;
 
 	float zDepth;
-	RealtimeBackend().SelectItem(viewID, mouseX, mouseY, itemID, zDepth);
+	std::array<double, 3> position = { 0., 0., 0. };
+	bool hasPosition = false;
+	RealtimeBackend().SelectItem(viewID, mouseX, mouseY, itemID, zDepth, position, hasPosition);
 
 	const Real timeOutHighlightItem = 2.; //long enough to see which item it is (#2877)
 	ItemID2IndexType(itemID, selection.highlightIndex, selection.highlightType, selection.highlightMbsNumber);
@@ -435,6 +437,8 @@ bool RendererService::MouseSelect(Index viewID, Index mouseX, Index mouseY, Inde
 	state->mouseSelectionItemType = selection.highlightType;
 	state->mouseSelectionItemID = selection.highlightIndex;
 	state->mouseSelectionZdepth = zDepth;
+	state->mouseSelectionHasPosition = hasPosition && itemID != 0;
+	state->mouseSelectionPosition = Vector3D({ position[0], position[1], position[2] });
 
 	if (selection.highlightType != ItemType::_None && selection.highlightIndex != EXUstd::InvalidIndex)
 	{

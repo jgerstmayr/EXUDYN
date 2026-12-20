@@ -488,8 +488,11 @@ public:
 	void SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble deltax, GLdouble deltay, GLint viewport[4]);
 	
 	//! function to evaluate selection of items
-	void MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth);
-	void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth) override { MouseSelectOpenGL(viewID, mouseX, mouseY, itemID, zDepth); }
+	void MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth, std::array<double, 3>& position, bool& hasPosition);
+	void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth, std::array<double, 3>& position, bool& hasPosition) override
+	{
+		MouseSelectOpenGL(viewID, mouseX, mouseY, itemID, zDepth, position, hasPosition);
+	}
 
 	//! set background for scene (gradient background)
 	void AddGradientBackground(float zoom, float ratio);

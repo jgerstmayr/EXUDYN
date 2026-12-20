@@ -1424,7 +1424,11 @@ class Renderer:
         ...
     @overload
     def GetItemSelection(self, resetSelection: bool=True, viewID: int=0) -> [int,int,int,float]: 
-        """Get selected item in render state; option to reset selected item afterwards; item is selected in the render window with the left mouse button (visualizationSettings.interactive.advanced.selectionDoubleClick); returns [mbs number, ItemType, ItemIndex, depth] where depth is the Z-depth in the current view; note that only items of the categories activated in visualizationSettings.interactive.selectionLeftMouseItemTypes are returned; NOTE: if itemType == 0, no item has been selected."""
+        """Get selected item in render state; option to reset selected item afterwards; item is selected in the render window with the left mouse button (visualizationSettings.interactive.advanced.selectionDoubleClick); returns [mbs number, ItemType, ItemIndex, depth] where depth is the Z-depth in the current view; note that only items of the categories activated in visualizationSettings.interactive.selectionLeftMouseItemTypes are returned; NOTE: if itemType == 0, no item has been selected; GetSelectionPosition gives the point of the item's surface at the selected pixel."""
+        ...
+    @overload
+    def GetSelectionPosition(self, viewID: int=0) -> Union[List[float], None]: 
+        """Get the point [x, y, z] in global coordinates on the surface of the item of the last selection in the render window (by the mouse, or exudyn.special.renderer.SelectAt), at the selected pixel, from the depth buffer of the renderer: accurate to the depth resolution, and within about one pixel on a surface seen at a slant with the OpenGL 1.x renderer, whose selection has the minimal depth of an area of 3 pixels; e.g. to find the face of a part under the mouse; returns None if the last selection found no item; the point is kept until the next selection, also if GetItemSelection resets the selection."""
         ...
     @overload
     def ResetState(self) -> None: 
@@ -1923,7 +1927,7 @@ class SpecialRenderer:
         ...
     @overload
     def SelectAt(self, x: int, y: int, viewID: int=0) -> None: 
-        """Select the item drawn at the pixel (x, y) of the window of a view, counted from its top left, at the next frame, as a click of the mouse does: the item is highlighted and named in the window, and renderer.GetState() carries it as mouseSelectionItemType, mouseSelectionItemID, mouseSelectionMbsNumber and mouseSelectionZdepth after the frame (renderer.DoIdleTasks); raises if the renderer does not run; for tests of the selection."""
+        """Select the item drawn at the pixel (x, y) of the window of a view, counted from its top left, at the next frame, as a click of the mouse does: the item is highlighted and named in the window, and renderer.GetState() carries it as mouseSelectionItemType, mouseSelectionItemID, mouseSelectionMbsNumber and mouseSelectionZdepth after the frame (renderer.DoIdleTasks), and renderer.GetSelectionPosition() the point of its surface; raises if the renderer does not run; for tests of the selection."""
         ...
 class SpecialDeprecations:
     """how a deprecated name - a setting, an item parameter, a function - is reported: a DeprecationWarning once per session and name, or on every use; every use is counted in exudyn.diagnostics.deprecation; see the C++ code class PySpecialDeprecations"""

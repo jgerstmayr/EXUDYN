@@ -447,7 +447,8 @@ flat in vec2 vItemID;
 void main() { Clip(vWorld); }
 @end
 
-// the ID pass: the itemID of the primitive and the depth of the fragment, into an RGBA32UI target
+// the ID pass: the itemID of the primitive and the depth of the fragment, into an RGBA32UI target; the faces add
+// their z in eye coordinates, marked by 2 in the last component, as their depth includes the bias of their pipeline
 @fs id_fs
 @include_block fs_uniforms
 in vec3 vPosition;
@@ -460,7 +461,7 @@ out uvec4 fragID;
 void main() {
     Clip(vWorld);
     uint id = uint(vItemID.x + 0.5) + (uint(vItemID.y + 0.5) << 16u);
-    fragID = uvec4(id, floatBitsToUint(gl_FragCoord.z), 0u, 1u);
+    fragID = uvec4(id, floatBitsToUint(gl_FragCoord.z), floatBitsToUint(vPosition.z), 2u);
 }
 @end
 

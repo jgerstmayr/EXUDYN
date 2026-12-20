@@ -456,7 +456,7 @@ pb.DefPyFunctionAccess(cClass='', pyName='special.renderer.ModernRendererSelfTes
                         returnType='dict',
                         )
 pb.DefPyFunctionAccess(cClass='', pyName='special.renderer.SelectAt', cName='unused',
-                        description='select the item drawn at the pixel (x, y) of the window of a view, counted from its top left, at the next frame, as a click of the mouse does: the item is highlighted and named in the window, and renderer.GetState() carries it as mouseSelectionItemType, mouseSelectionItemID, mouseSelectionMbsNumber and mouseSelectionZdepth after the frame (renderer.DoIdleTasks); raises if the renderer does not run; for tests of the selection',
+                        description='select the item drawn at the pixel (x, y) of the window of a view, counted from its top left, at the next frame, as a click of the mouse does: the item is highlighted and named in the window, and renderer.GetState() carries it as mouseSelectionItemType, mouseSelectionItemID, mouseSelectionMbsNumber and mouseSelectionZdepth after the frame (renderer.DoIdleTasks), and renderer.GetSelectionPosition() the point of its surface; raises if the renderer does not run; for tests of the selection',
                         argList=['x', 'y', 'viewID'],
                         defaultArgs=['', '', '0'],
                         argTypes=['int', 'int', 'int'],

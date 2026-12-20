@@ -84,6 +84,13 @@ The following table includes the mouse functions; it is generated from the one t
 
 Current mouse coordinates can be obtained via `SystemContainer.renderer.GetMouseCoordinates()`.
 
+The item selected by the double click is returned by `SC.renderer.GetItemSelection()` as `[mbs number, ItemType,
+index, depth]`, and `SC.renderer.GetSelectionPosition()` returns the point `[x, y, z]` in global coordinates on the
+surface of that item at the selected pixel, or `None` if nothing was selected - for example to find which face of a
+part drawn as one ground object was clicked. Both renderers take the point from their depth buffer; the OpenGL 1.x
+renderer takes the nearest depth within 3 pixels around the mouse, so on a surface seen at a slant its point may lie
+up to about one pixel in front of the surface.
+
 #### 6D mouse
 
 Graphics engines, especially in CAD and finite elements allow input of special 3D or 6D mouse devices.

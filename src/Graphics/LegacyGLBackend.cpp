@@ -214,8 +214,9 @@ void LegacyGLBackend::SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble delX
 }
 
 //! function to evaluate selection of items
-void LegacyGLBackend::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth)
+void LegacyGLBackend::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth, std::array<double, 3>& position, bool& hasPosition)
 {
+	hasPosition = false;
 	RenderState* state = renderViews.State(viewID);
 	GLFWwindow* window = renderViews.GetWindow(viewID);
 
@@ -316,6 +317,29 @@ void LegacyGLBackend::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY
 
 	itemID = itemIDnearest;
 	zDepth = (float)minimalDepth/(float)(4294967295); //2^32-1
+
+	//the point of the surface at the mouse: the mouse pixel, the center of the select area, with the minimal depth
+	//of the item in that area, through the matrices of the view without the select area
+	if (itemID != 0 && viewport[2] > 0 && viewport[3] > 0)
+	{
+		GLdouble projection[16], modelView[16];
+		glMatrixMode(GL_PROJECTION);
+		glPushMatrix();
+		glLoadIdentity();
+		SetProjection(viewID, width, height, ratio, zoom);
+		glGetDoublev(GL_PROJECTION_MATRIX, projection);
+		glPopMatrix();
+		glMatrixMode(GL_MODELVIEW);
+		glPushMatrix();
+		glLoadIdentity();
+		SetModelRotationTranslation(viewID);
+		glGetDoublev(GL_MODELVIEW_MATRIX, modelView);
+		glPopMatrix();
+		const double windowX = (double)mouseX - viewport[0];
+		const double windowY = (double)(viewport[3] - mouseY) - viewport[1];
+		hasPosition = UnprojectPoint(projection, modelView, 2. * windowX / viewport[2] - 1., 2. * windowY / viewport[3] - 1.,
+			(double)minimalDepth / 4294967295., false, position);
+	}
 }
 
 //load GL_PROJECTION and set according to zoom, perspective, etc.

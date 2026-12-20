@@ -1515,6 +1515,19 @@ py::list MainRenderer::GetItemSelection(bool resetSelection, Index viewID)
 	return itemSelection;
 }
 
+//! the point on the surface of the last selected item; kept when GetItemSelection resets the selection, so that both
+//! can be read in either order
+py::object MainRenderer::GetSelectionPosition(Index viewID)
+{
+	RendererInActiveError("GetSelectionPosition");
+	ViewDisabledError(viewID, "GetSelectionPosition");
+
+	const RenderState& state = mainSystemContainer->GetVisualizationSystemContainer().GetRenderViewData(viewID).renderState;
+	if (!state.mouseSelectionHasPosition) { return py::none(); }
+	const Vector3D& p = state.mouseSelectionPosition;
+	return py::cast(std::vector<Real>({ p[0], p[1], p[2] }));
+}
+
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

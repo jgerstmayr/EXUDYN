@@ -204,8 +204,9 @@ public:
 	//! quads, smoothed by the multisampling
 	void DrawOverlay(int width, int height, const OverlayGraphics& overlay, bool smoothLines) override;
 	//! the item under the mouse: the scene drawn into the ID target, the pixels around the mouse read back; the
-	//! nearest to the mouse of the types interactive.advanced.selectionLeftMouseItemTypes, its depth in zDepth
-	void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth) override;
+	//! nearest to the mouse of the types interactive.advanced.selectionLeftMouseItemTypes, its depth in zDepth and
+	//! the point of that pixel on its surface in global coordinates in position
+	void SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth, std::array<double, 3>& position, bool& hasPosition) override;
 	//! the frame of a view, or the last image of PresentImage, drawn into an offscreen target of width x height; the
 	//! pixel overlays drawn after it by DrawOverlay go into the target until EndImage
 	bool BeginImage(Index viewID, int width, int height, bool presentedImage = false) override;

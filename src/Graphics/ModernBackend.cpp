@@ -2917,10 +2917,11 @@ void ModernBackend::DrawOverlay(int width, int height, const OverlayGraphics& ov
 //! itemID and the depth of the nearest primitive, then the pixels around the mouse read back by the platform (sokol
 //! has no read-back); the pixel nearest to the mouse with an item of the types asked for wins, as the legacy
 //! GL_SELECT in its area of 3 pixels
-void ModernBackend::SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth)
+void ModernBackend::SelectItem(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth, std::array<double, 3>& position, bool& hasPosition)
 {
 	itemID = 0;
 	zDepth = 0.f;
+	hasPosition = false;
 	if (!initialized || !renderViews.IsValidWindow(viewID)) { return; }
 	service.MakeContextCurrent(viewID);
 	GLFWwindow* window = renderViews.GetWindow(viewID);
@@ -2982,6 +2983,8 @@ void ModernBackend::SelectItem(Index viewID, Index mouseX, Index mouseY, Index& 
 	//the nearest pixel to the mouse with an item of the types asked for
 	const int centerX = (int)mouseX - x0, centerY = (height - (int)mouseY) - y0;
 	int bestDistance = -1;
+	int bestX = 0, bestY = 0; //the pixel of the selection in the frame, from its bottom left
+	const unsigned int* bestPixel = nullptr;
 	for (int iy = 0; iy < ny; iy++)
 	{
 		for (int ix = 0; ix < nx; ix++)
@@ -2998,12 +3001,29 @@ void ModernBackend::SelectItem(Index viewID, Index mouseX, Index mouseY, Index& 
 			typeIndex = typeIndex == 0 ? 0 : 1 << (typeIndex - 1); //the binary flags of the setting
 			if (!EXUstd::IsOfTypeAndNotNone(visSettings->interactive.advanced.selectionLeftMouseItemTypes, typeIndex)) { continue; }
 			bestDistance = distance;
+			bestX = x0 + ix;
+			bestY = y0 + iy;
+			bestPixel = pixel;
 			itemID = candidate;
 			unsigned int depthBits = pixel[1];
 			float depth;
 			memcpy(&depth, &depthBits, sizeof(float));
 			zDepth = depth;
 		}
+	}
+
+	//the point of the surface at the center of that pixel, through the matrices of the ID pass: for a face from its z
+	//in eye coordinates (marked by 2), as its depth is moved back by the bias of the faces, by about the depth that
+	//one pixel spans on a slanted face; for a line or a text from its depth
+	if (bestPixel != nullptr)
+	{
+		double projection[16], modelView[16];
+		for (int i = 0; i < 16; i++) { projection[i] = vertexUniforms.projection[i]; modelView[i] = vertexUniforms.modelView[i]; }
+		const bool eyeDepth = bestPixel[3] == 2u;
+		float depth = zDepth;
+		if (eyeDepth) { memcpy(&depth, &bestPixel[2], sizeof(float)); }
+		hasPosition = UnprojectPoint(projection, modelView, 2. * (bestX + 0.5) / width - 1., 2. * (bestY + 0.5) / height - 1.,
+			(double)depth, eyeDepth, position);
 	}
 }
 

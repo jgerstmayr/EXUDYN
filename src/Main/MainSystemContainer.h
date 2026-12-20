@@ -217,6 +217,9 @@ public:
 	//! get infor about item selection and reset selection if flag is set true
 	py::list GetItemSelection(bool resetSelection = true, Index viewID = VisualizationSystemContainer::mainViewID);
 
+	//! the point [x, y, z] in global coordinates on the surface of the last selected item, or None
+	py::object GetSelectionPosition(Index viewID = VisualizationSystemContainer::mainViewID);
+
 	//! renderer functionality, to allow user to reset the RenderState using visulizationSettings
 	void ResetState();
 

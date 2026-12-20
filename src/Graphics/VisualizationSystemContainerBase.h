@@ -134,6 +134,8 @@ public:
 	ItemType mouseSelectionItemType;//!< item type of last selected item (None if no selection)
 	Index mouseSelectionItemID;		//!< item ID of last selected item
 	float mouseSelectionZdepth;		//!< Z-depth of last selected item
+	Vector3D mouseSelectionPosition;	//!< the point of the surface of the last selected item at the selected pixel, in global coordinates; kept until the next selection, also when GetItemSelection resets the selection
+	bool mouseSelectionHasPosition = false;	//!< mouseSelectionPosition holds the point of the last selection; false if it selected nothing; not part of GetState
 
 	//for space mouse (3D position + 3D rotation):
 	Vector3D joystickPosition;		//!< stored position of joystick, if available

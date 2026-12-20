@@ -216,11 +216,19 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMouseCoordinates', cName='Get
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetItemSelection', cName='GetItemSelection', 
-                        description="Get selected item in render state; option to reset selected item afterwards; item is selected in the render window with the left mouse button (visualizationSettings.interactive.advanced.selectionDoubleClick); returns [mbs number, ItemType, ItemIndex, depth] where depth is the Z-depth in the current view; note that only items of the categories activated in visualizationSettings.interactive.selectionLeftMouseItemTypes are returned; NOTE: if itemType == 0, no item has been selected",
+                        description="Get selected item in render state; option to reset selected item afterwards; item is selected in the render window with the left mouse button (visualizationSettings.interactive.advanced.selectionDoubleClick); returns [mbs number, ItemType, ItemIndex, depth] where depth is the Z-depth in the current view; note that only items of the categories activated in visualizationSettings.interactive.selectionLeftMouseItemTypes are returned; NOTE: if itemType == 0, no item has been selected; GetSelectionPosition gives the point of the item's surface at the selected pixel",
                         argList=['resetSelection','viewID'],
                         argTypes=['bool','int'],
                         defaultArgs=['True',mainViewID],
                         returnType='[int,int,int,float]',
+                        )
+
+pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSelectionPosition', cName='GetSelectionPosition', 
+                        description="Get the point [x, y, z] in global coordinates on the surface of the item of the last selection in the render window (by the mouse, or exudyn.special.renderer.SelectAt), at the selected pixel, from the depth buffer of the renderer: accurate to the depth resolution, and within about one pixel on a surface seen at a slant with the OpenGL 1.x renderer, whose selection has the minimal depth of an area of 3 pixels; e.g. to find the face of a part under the mouse; returns None if the last selection found no item; the point is kept until the next selection, also if GetItemSelection resets the selection",
+                        argList=['viewID'],
+                        argTypes=['int'],
+                        defaultArgs=[mainViewID],
+                        returnType='Union[List[float], None]',
                         )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='ResetState', cName='ResetState', 
