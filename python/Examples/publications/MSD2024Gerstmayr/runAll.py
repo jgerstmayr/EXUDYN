@@ -38,24 +38,24 @@ threadsDefault = '1,2,4,8,12,16,24,32' #a processor with 16 cores and 32 logical
 #the estimates are the paper's i9 times divided by 2 (2.5-3 for belt drive and robots), measured: primary series 44 min, secondary 20 min
 jobs = [
     #primary: as in the paper - MSD and robots with the fast module (paper: sys.exudynFast=True), the others with the regular one
-    ('msd',          'paperParameterVariation.py', ['--case','msd','--sizes','1,2,5,10,20,50,100,200,500,1000,2000','--fast'], 3, 4.3, 'primary'),
-    ('msd10000',     'paperParameterVariation.py', ['--case','msd','--sizes','10000','--stepFactor','0.1','--fast'],           3, 1.0, 'primary'),
-    ('robots',       'paperParameterVariation.py', ['--case','robots','--fast'],                                              2, 5.8, 'primary'),
-    ('robotsKT',     'paperParameterVariation.py', ['--case','robotsKT','--fast'],                                            3, 0.4, 'primary'),
-    ('partsSmall',   'paperPARTS.py',              ['--size','small'],                                                        3, 0.3, 'primary'),
-    ('partsLarge',   'paperPARTS.py',              ['--size','large'],                                                        3, 0.3, 'primary'),
-    ('beltDrive',    'paperBeltDrive.py',          [],                                                                        2, 2.9, 'primary'),
-    ('enginePrepare','paperPistonEngine.py',       ['--prepare','--ngThreads','16'],                                          1, 1.5, 'primary'),
-    ('engine',       'paperPistonEngine.py',       [],                                                                        2, 2.6, 'primary'),
-    ('particles',    'paperParticlesSilo.py',      ['--particles','100000','--tEnd','0.1'],                                   2, 5.5, 'primary'),
+    ('msd',            'paperMassSpringDampers.py', ['--sizes','1,2,5,10,20,50,100,200,500,1000,2000','--fast'],              3, 4.3, 'primary'),
+    ('msd10000',       'paperMassSpringDampers.py', ['--sizes','10000','--stepFactor','0.1','--fast'],                        3, 1.0, 'primary'),
+    ('robots',         'paperRobots.py',            ['--fast'],                                                               2, 5.8, 'primary'),
+    ('robotsKT',       'paperRobots.py',            ['--kinematicTree','--fast'],                                             3, 0.4, 'primary'),
+    ('partsSmall',     'paperPARTS.py',             ['--size','small'],                                                       3, 0.3, 'primary'),
+    ('partsLarge',     'paperPARTS.py',             ['--size','large'],                                                       3, 0.3, 'primary'),
+    ('beltDrive',      'paperBeltDrive.py',         [],                                                                       2, 2.9, 'primary'),
+    ('enginePrepare',  'paperPistonEngine.py',      ['--prepare','--ngThreads','16'],                                         1, 1.5, 'primary'),
+    ('engine',         'paperPistonEngine.py',      [],                                                                       2, 2.6, 'primary'),
+    ('particles',      'paperParticlesSilo.py',     ['--particles','100000','--tEnd','0.1'],                                  2, 5.5, 'primary'),
     #secondary: the other module, and useLoadBalancing=0 as the nearest thing to the paper's micro-threading
-    ('msdRegular',      'paperParameterVariation.py', ['--case','msd','--sizes','1,2,5,10,20,50,100,200,500,1000,2000'],    1, 5.0, 'secondary'),
-    ('robotsRegular',   'paperParameterVariation.py', ['--case','robots'],                                                  1, 7.0, 'secondary'),
-    ('robotsKTRegular', 'paperParameterVariation.py', ['--case','robotsKT'],                                                1, 0.5, 'secondary'),
-    ('msdNoLB',         'paperParameterVariation.py', ['--case','msd','--sizes','1,2,5,10,20,50,100,200,500,1000,2000','--fast','--loadBalancing','0'], 1, 4.3, 'secondary'),
-    ('robotsNoLB',      'paperParameterVariation.py', ['--case','robots','--fast','--loadBalancing','0'],                   1, 5.8, 'secondary'),
-    ('partsFast',       'paperPARTS.py',              ['--size','small,large','--fast'],                                   1, 0.5, 'secondary'),
-    ('beltDriveFast',   'paperBeltDrive.py',          ['--fast'],                                                          1, 2.3, 'secondary'),
+    ('msdRegular',     'paperMassSpringDampers.py', ['--sizes','1,2,5,10,20,50,100,200,500,1000,2000'],                       1, 5.0, 'secondary'),
+    ('robotsRegular',  'paperRobots.py',            [],                                                                       1, 7.0, 'secondary'),
+    ('robotsKTRegular','paperRobots.py',            ['--kinematicTree'],                                                      1, 0.5, 'secondary'),
+    ('msdNoLB',        'paperMassSpringDampers.py', ['--sizes','1,2,5,10,20,50,100,200,500,1000,2000','--fast','--loadBalancing','0'],1, 4.3, 'secondary'),
+    ('robotsNoLB',     'paperRobots.py',            ['--fast','--loadBalancing','0'],                                         1, 5.8, 'secondary'),
+    ('partsFast',      'paperPARTS.py',             ['--size','small,large','--fast'],                                        1, 0.5, 'secondary'),
+    ('beltDriveFast',  'paperBeltDrive.py',         ['--fast'],                                                               1, 2.3, 'secondary'),
     #optional: the paper's largest particle run (supercomputer size) is not part of any series; measured: primary series 44 min, secondary 20 min
 ]
 

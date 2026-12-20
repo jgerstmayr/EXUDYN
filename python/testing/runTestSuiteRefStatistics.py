@@ -358,7 +358,7 @@ def ReferenceStatistics():
         'mecanumWheelRollingDiscTest.py': (22653, 40),
         'modalDampingTest.py': (0, 0),
         'modelLibraryTest.py': (39589, 383),
-        'modifiedNewtonLocalFrameTest.py': (7240, 72),
+        'modifiedNewtonInLocalFrameTest.py': (7240, 72),
         'movingGroundRobotTest.py': (458, 458),
         'multithreadingUserFunctionTest.py': (0, 0),
         'newtonRoundOffFloorTest.py': (1325, 338),

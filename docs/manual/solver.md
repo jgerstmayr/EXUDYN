@@ -428,7 +428,7 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    exact for a rigid rotation of the whole system, so that the Jacobian is computed only for the deformation and
    the change of the forces. The implicit Runge-Kutta solvers use it as well, see {ref}`sec-solver-irk-newton`.
    A smaller `maxModifiedNewtonIterations`, such as 6, may lower the number of iterations at the cost of a few more
-   Jacobians, which pays where the iterations are costly. The models of `modifiedNewtonLocalFrameTest.py` (run
+   Jacobians, which pays where the iterations are costly. The models of `modifiedNewtonInLocalFrameTest.py` (run
    directly), 1000 steps of 1 ms, `maxModifiedNewtonIterations` = 6, iterations / Jacobians / computation time on a
    desktop PC:
 
@@ -472,7 +472,7 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    a Jacobian in most iterations in either frame, as the change of its geometry acts on its axial stiffness, which is
    large against its bending stiffness. 1000 steps of 1 ms, iterations / Jacobians / computation time; the rows of
    the beam of `ObjectBeamGeometricallyExact`, the rigid rotor and the static beam are models of
-   `modifiedNewtonLocalFrameTest.py` (`maxModifiedNewtonIterations` = 6), the others take the default of 8:
+   `modifiedNewtonInLocalFrameTest.py` (`maxModifiedNewtonIterations` = 6), the others take the default of 8:
 
    | model | full Newton | modified Newton | local frame |
    |---|---|---|---|

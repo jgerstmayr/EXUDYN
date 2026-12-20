@@ -142,9 +142,36 @@ def SetThreads(simulationSettings, numberOfThreads, args):
     simulationSettings.parallel.numberOfThreads = numberOfThreads
     simulationSettings.parallel.useLoadBalancing = bool(args.loadBalancing)
 
+def SetLowerLimits(simulationSettings):
+    """the paper sets all lower limits to 1, "needed to activate multithreading for all sizes" """
+    simulationSettings.parallel.multithreadedLowerLimitResiduals = 1
+    simulationSettings.parallel.multithreadedLowerLimitMassMatrices = 1
+    simulationSettings.parallel.multithreadedLowerLimitJacobians = 1
+    simulationSettings.parallel.multithreadedLowerLimitLoads = 1
+
+explicitSolvers = ['ExplicitEuler', 'ExplicitMidpoint', 'RK33', 'RK44', 'RK67', 'ODE23', 'DOPRI5']
+
+def SolverName(simulationSettings, solverType=None, static=False):
+    """a short name of the time integration and the linear solver, e.g. 'GeneralizedAlpha, EigenSparse'"""
+    ti = simulationSettings.timeIntegration
+    if static:
+        name = 'static'
+    elif solverType is not None:
+        name = str(solverType).split('.')[-1]
+    else:
+        name = 'Newmark' if ti.generalizedAlpha.useNewmark else 'GeneralizedAlpha'
+        if ti.generalizedAlpha.useIndex2Constraints:
+            name += ' (index 2)'
+    if name in explicitSolvers:
+        return name
+    if ti.newton.useModifiedNewton:
+        name += ', modified Newton'
+    return name + ', ' + str(simulationSettings.linearSolver.solverType).split('.')[-1]
+
 def TimedSolve(mbs, simulationSettings, solverType=None, static=False):
     """solve and return a dict with wall clock time, the solver's own total timer (the number the paper reports),
-    the timer breakdown (non-zero only with show.computationTime and the regular module) and the iteration counts"""
+    the timer breakdown (non-zero only with show.computationTime and the regular module), the iteration counts,
+    the end time and the solver"""
     t0 = time.perf_counter()
     if static:
         ok = mbs.SolveStatic(simulationSettings)
@@ -154,7 +181,9 @@ def TimedSolve(mbs, simulationSettings, solverType=None, static=False):
         ok = mbs.SolveDynamic(simulationSettings, solverType=solverType)
     wall = time.perf_counter() - t0
     solver = mbs.sys['staticSolver' if static else 'dynamicSolver']
-    res = {'success': bool(ok), 'wallTime': wall, 'timerTotal': solver.timer.total}
+    res = {'success': bool(ok), 'wallTime': wall, 'timerTotal': solver.timer.total,
+           'numberOfSteps': int(simulationSettings.timeIntegration.numberOfSteps),
+           'tEnd': simulationSettings.timeIntegration.endTime, 'solver': SolverName(simulationSettings, solverType, static)}
     res['timers'] = {name: getattr(solver.timer, name) for name in timerNames if hasattr(solver.timer, name)}
     it = solver.it
     res['steps'] = int(it.currentStepIndex) if hasattr(it, 'currentStepIndex') else None
@@ -167,9 +196,24 @@ def TimedSolve(mbs, simulationSettings, solverType=None, static=False):
         pass
     return res
 
+#the object types that are bodies; a KinematicTree counts its links
+bodyTypes = ['MassPoint', 'MassPoint2D', 'Mass1D', 'RigidBody', 'RigidBody2D', 'ANCFCable2D', 'ANCFCable',
+             'ANCFBeam', 'BeamGeometricallyExact', 'BeamGeometricallyExact2D', 'FFRF', 'FFRFreducedOrder',
+             'SolidFEM', 'GenericODE2']
+
+def NumberOfBodies(mbs):
+    n = 0
+    for i in range(mbs.systemData.NumberOfObjects()):
+        item = mbs.GetObject(i)
+        if item['objectType'] == 'KinematicTree':
+            n += len(item['jointTypes'])
+        elif item['objectType'] in bodyTypes:
+            n += 1
+    return n
+
 def SystemSize(mbs):
     sd = mbs.systemData
-    return {'nODE2': sd.ODE2Size(), 'nODE1': sd.ODE1Size(), 'nAE': sd.AEsize(),
+    return {'nODE2': sd.ODE2Size(), 'nODE1': sd.ODE1Size(), 'nAE': sd.AEsize(), 'nBodies': NumberOfBodies(mbs),
             'nObjects': sd.NumberOfObjects(), 'nNodes': sd.NumberOfNodes(), 'nMarkers': sd.NumberOfMarkers(),
             'nLoads': sd.NumberOfLoads()}
 

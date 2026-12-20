@@ -55,8 +55,20 @@ def Summarize(fileNames):
                                                for s in sorted({k[0] for k in best}, key=str)},
                                      'paper': ({str(s): {str(t): d[s] for t, d in sorted(p.items()) if s in d}
                                                 for s in sorted({s for d in p.values() for s in d}, key=str)} if p else {}),
-                                     'paperName': pName}
+                                     'paperName': pName,
+                                     'models': {str(s): m for (s, m) in ModelData(res).items()}}
     return summary
+
+def ModelData(res):
+    """{size: the steps, end time, solver, bodies and coordinates of the model}, of the first run of each size"""
+    models = {}
+    for r in res['runs']:
+        if r['size'] not in models and 'solver' in r: #results of runs before the solver was recorded have none
+            sy = r['system']
+            models[r['size']] = {'steps': r.get('numberOfSteps'), 'tEnd': r.get('tEnd'),
+                                 'solver': r.get('solver'), 'bodies': sy.get('nBodies'),
+                                 'nODE2': sy.get('nODE2'), 'nAE': sy.get('nAE')}
+    return models
 
 def Speedups(times):
     """{threads: speedup} of {threads (str): time}"""

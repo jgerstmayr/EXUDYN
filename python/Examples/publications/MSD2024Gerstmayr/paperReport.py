@@ -144,6 +144,7 @@ def Report(summary, note=''):
             title, job, 'fast' if j['fastModule'] else 'regular', F(t1), F(tBest), nBest,
             '{:.2f}'.format(speedup) if speedup else '-', F(p1),
             '{:.2f} ({})'.format(pSpeedup, pThreads) if pSpeedup else '-'))
+    lines += ModelLines(summary, rows)
     if threads:
         lines += ['', '## Speedup over the number of threads', '', 'The best of each model in bold.', '',
                   '| model | job | ' + ' | '.join(str(t) for t in threads) + ' |', '|---|---' + '|---' * len(threads) + '|']
@@ -162,6 +163,22 @@ def Report(summary, note=''):
             for size in SortedSizes(j['times'].keys()):
                 lines.append('| {} | {} | '.format(size, F(j['times'][size].get('1'))) + SpeedupCells(j['times'][size], threads) + ' |')
     return '\n'.join(lines) + '\n'
+
+def ModelLines(summary, rows):
+    """the table of the models: steps, end time, bodies, coordinates and solver; empty for results without them"""
+    cells = []
+    for (job, size, title) in rows:
+        m = summary['jobs'][job].get('models', {}).get(size)
+        if m:
+            bodies = str(m['bodies'])
+            if re.fullmatch(r'[0-9]+', size) and m['bodies'] and m['bodies'] != int(size) and m['bodies'] % int(size) == 0:
+                bodies = '{} x {}'.format(m['bodies']//int(size), size) #e.g. 6 links of each robot
+            cells.append('| {} | {} | {:g} | {} | {} / {} | {} |'.format(title, m['steps'], m['tEnd'], bodies,
+                                                                         m['nODE2'], m['nAE'], m['solver']))
+    if not cells:
+        return []
+    return ['', '## The models', '', '| model | steps | tEnd [s] | bodies | ODE2 / AE coordinates | solver |',
+            '|---|---|---|---|---|---|'] + cells
 
 def SpeedupCells(times, threads):
     if '1' not in times:

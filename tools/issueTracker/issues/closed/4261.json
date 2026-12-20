@@ -10,6 +10,6 @@
   "deadline": "2027-06-15",
   "dateResolved": "2026-12-17 21:31",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "modifiedNewtonLocalFrameTest.py: four 3D models (rigid chain, robot, hinged and clamped ANCF cable) with the count of Jacobians checked; timings in solver.md",
+  "releaseNotes": "modifiedNewtonInLocalFrameTest.py: four 3D models (rigid chain, robot, hinged and clamped ANCF cable) with the count of Jacobians checked; timings in solver.md",
   "resolvedInVersion": "1.14.491"
 }

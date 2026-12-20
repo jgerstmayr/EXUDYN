@@ -327,8 +327,10 @@ Speedup of the mass-spring-damper chains over the number of threads, by the numb
 #### Running the tests: a report per processor and platform
 
 The scripts are in `python/Examples/publications/MSD2024Gerstmayr` of the repository (they are not part of the pip
-package); the engine needs `ngsolve` for its mesh. Run them on a quiet machine - no other programs running, a
-notebook on mains power - from that folder:
+package), one per model: `paperMassSpringDampers.py`, `paperRobots.py` (`--kinematicTree` for the robots as
+KinematicTree), `paperPARTS.py`, `paperBeltDrive.py`, `paperPistonEngine.py` and `paperParticlesSilo.py`; the engine
+needs `ngsolve` for its mesh. Run them on a quiet machine - no other programs running, a notebook on mains power -
+from that folder:
 
 ```
 python runAll.py --dryRun              # the commands and the estimated time
@@ -347,8 +349,8 @@ python runAll.py --quick               # a smoke run of every model on 1 thread,
   ```
 
   Several results files (the primary and the secondary series) give one report. The report is a brief page with
-  the machine (processor, cores, platform, Python, Exudyn version, the module of each model), per model the time on
-  1 thread, the best time, its number of threads and the speedup, the speedup on every number of threads and by
+  the machine (processor, cores, platform, Python, Exudyn version, the module of each model), the models (steps, end
+  time, bodies, ODE2 and AE coordinates, solver), per model the time on 1 thread, the best time, its number of threads and the speedup, the speedup on every number of threads and by
   the size of the model, and the paper's numbers beside them.
 - The report goes to `docs/manual/performanceReports/<processor>_<platform>.md` (`AMD-Ryzen-9-9950X_Windows.md`;
   the platform is `Windows`, `Linux`, `WSL` or `macOS`), with `_fast` or `_regular` added if every model used the

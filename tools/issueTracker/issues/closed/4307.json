@@ -1,0 +1,15 @@
+{
+  "number": 4307,
+  "title": "The scripts of the Exudyn paper's performance tests: one per model, the relics removed, the models in the report",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-20: the robot tests are not visible in the folder MSD2024Gerstmayr, as paperParameterVariation.py runs the mass-spring-dampers and both robot cases; relics such as the factor ff (now fixed) are to be removed. The report of a run should name per model the number of steps, the end time, the bodies (e.g. 6 x robots), the ODE2 and AE coordinates and the solver, in a few lines.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 18:46",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The scripts of the performance tests of the Exudyn paper (python/Examples/publications/MSD2024Gerstmayr) are one per model - paperMassSpringDampers.py, paperRobots.py, paperPARTS.py, paperBeltDrive.py, paperPistonEngine.py, paperParticlesSilo.py - without the relics of the original scripts; the report of a run lists per model the steps, the end time, the bodies, the ODE2 and AE coordinates and the solver.",
+  "resolvedInVersion": "1.14.531"
+}

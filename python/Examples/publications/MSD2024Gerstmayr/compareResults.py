@@ -29,8 +29,8 @@ def PaperTable(job, res, paper):
         if key in r0: a[key] = r0[key]
     if 'size' in r0 and script == 'paperParticlesSilo': a['particles'] = r0['size']
     if 'size' in r0 and script == 'paperPistonEngine': a['meshSize'] = r0['size']
-    if script.startswith('paperParameterVariation'):
-        case = {'msd': 'MassSpringDampers', 'robots': 'Robots', 'robotsKT': 'RobotsKT'}[a['case']]
+    if script in ('paperMassSpringDampers', 'paperRobots', 'paperRobotsKT'):
+        case = {'paperMassSpringDampers': 'MassSpringDampers', 'paperRobots': 'Robots', 'paperRobotsKT': 'RobotsKT'}[script]
         mt = 'MicroThreading' if not a.get('loadBalancing', 1) else 'NGsolve'
         sf = a.get('stepFactor', 1.)
         return {int(t): {int(s): v*sf for s, v in d.items()} for t, d in paper.get(case+'_'+mt, {}).items()}, case+'_'+mt

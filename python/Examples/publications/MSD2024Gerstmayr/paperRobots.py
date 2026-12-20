@@ -1,18 +1,17 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  port of supplementary/testfilesMultithreading/parameterVariationTests.py (Exudyn paper, V1.6.0)
-#           to the current API: mass-spring-damper chain ('msd'), Puma560 robots with redundant
-#           coordinates ('robots', generalized-alpha) and robots as KinematicTree ('robotsKT', RK44);
-#           the model physics is that of the paper; graphics, plots and ParameterVariation are removed
-#           (the paper ran the variation serially, useMultiProcessing=False)
+# Details:  the Puma560 robots of the Exudyn paper, ported from
+#           supplementary/testfilesMultithreading/parameterVariationTests.py (V1.6.0) to the current API: N uncoupled
+#           robots of 6 links, driven by PD controllers along constant-acceleration trajectories, as rigid bodies
+#           with redundant coordinates and joints (generalized-alpha) or with --kinematicTree as one KinematicTree
+#           per robot (RK44); the variation runs serially, graphics and plots are removed
 #
-# Paper:    msd:      masses 1..10000, 100000 steps, tEnd=100 s, generalized-alpha (rho=1), modified Newton,
-#                     dense below 20 masses, EigenSparse from 20; threads 1,4,8,12,14; sys.exudynFast=True
-#           robots:   robots 1..500, 1000 steps, tEnd=1 s, generalized-alpha (rho=1), EigenSparse
-#           robotsKT: robots 1..500, 1000 steps, tEnd=1 s, RK44, computeMassMatrixInversePerBody
+# Paper:    redundant coordinates: robots 1..500, 1000 steps, tEnd=1 s, generalized-alpha (rho=1), EigenSparse
+#           KinematicTree:         robots 1..500, 1000 steps, tEnd=1 s, RK44, computeMassMatrixInversePerBody
+#           threads 1,4,8,12,14; sys.exudynFast=True
 #
-# Usage:    python paperParameterVariation.py --case msd --sizes 1,10,100 --threads 1,4 [--fast] [--quick]
+# Usage:    python paperRobots.py --sizes 1,10,100 --threads 1,4 [--kinematicTree] [--fast] [--quick]
 #
 # Study:    the performance section of
 #           J. Gerstmayr, Exudyn - a C++-based Python package for flexible multibody systems, Multibody System
@@ -20,7 +19,7 @@
 #
 # Author:   Johannes Gerstmayr (Original implementation / Maintainer / Prompting)
 # AI-use:   Modified by Anthropic Claude Code
-# Date:     2026-11-14
+# Date:     2026-12-20
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #
@@ -30,12 +29,13 @@ import sys, os, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paperCommon as pc
 
-parser = argparse.ArgumentParser(description='Exudyn paper: mass-spring-dampers and robots')
-parser.add_argument('--case', type=str, default='msd', choices=['msd', 'robots', 'robotsKT'])
-parser.add_argument('--sizes', type=str, default='', help='masses or robots, comma separated; default: the paper list')
+parser = argparse.ArgumentParser(description='Exudyn paper: Puma560 robots')
+parser.add_argument('--kinematicTree', action='store_true', help='one KinematicTree per robot (RK44) instead of '
+                    'rigid bodies with redundant coordinates (generalized-alpha)')
+parser.add_argument('--sizes', type=str, default='', help='numbers of robots, comma separated; default: the paper list')
 parser.add_argument('--stepFactor', type=float, default=1.,
                     help='factor on the number of steps AND the end time (step size kept); paper: 1')
-args = pc.ParseArguments(parser, 'paperParameterVariation_' + parser.parse_known_args()[0].case)
+args = pc.ParseArguments(parser, 'paperRobots' + ('KT' if parser.parse_known_args()[0].kinematicTree else ''))
 
 import numpy as np
 import exudyn as exu
@@ -45,67 +45,11 @@ from exudyn.robotics.motion import Trajectory, ProfileConstantAcceleration
 from exudyn.robotics.models import ManipulatorPuma560
 from math import sqrt, pi
 
-paperSizes = {'msd': [1,2,5,10,20,50,100,200,500,1000,2000,10000],
-              'robots': [1,2,5,10,20,50,100,200,500],
-              'robotsKT': [1,2,5,10,20,50,100,200,500]}
+paperSizes = [1,2,5,10,20,50,100,200,500]
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 
-def SetParallel(simulationSettings, numberOfThreads):
-    pc.SetThreads(simulationSettings, numberOfThreads, args)
-    #the paper sets all lower limits to 1: "needed to activate multithreading for all sizes"
-    simulationSettings.parallel.multithreadedLowerLimitResiduals = 1
-    simulationSettings.parallel.multithreadedLowerLimitMassMatrices = 1
-    simulationSettings.parallel.multithreadedLowerLimitJacobians = 1
-    simulationSettings.parallel.multithreadedLowerLimitLoads = 1
-
-#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def MassSpringDamper(N, numberOfThreads, stepFactor):
-    """1D chain of N mass-spring-dampers, the first spring fixed to ground, load 10 N on the last mass"""
-    mbs.Reset()
-    lSpring = 0.2
-    spring = 800    #stiffness
-    mass = 1
-    damper = 2
-
-    nGround = mbs.AddNode(NodePointGround(referenceCoordinates=[0,0,0]))
-    mbs.AddObject(ObjectGround())
-    groundMarker = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
-    prevMarker = groundMarker
-    for i in range(N):
-        node = mbs.AddNode(Node1D(referenceCoordinates=[lSpring*(1+i)], initialCoordinates=[0.], initialVelocities=[0.]))
-        mbs.AddObject(Mass1D(nodeNumber=node, mass=mass, referencePosition=[0,0,0]))
-        nodeMarker = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=node, coordinate=0))
-        mbs.AddObject(CoordinateSpringDamper(markerNumbers=[prevMarker, nodeMarker], stiffness=spring, damping=damper))
-        prevMarker = nodeMarker
-    mbs.AddLoad(LoadCoordinate(markerNumber=nodeMarker, load=10))
-    mbs.Assemble()
-
-    ff = 100 #paper: 100 = accurate (100000 steps, 100 s)
-    steps = int(1000*ff*stepFactor)
-    tEnd = 1*ff*stepFactor
-
-    simulationSettings = exu.SimulationSettings()
-    simulationSettings.solution.file.write = False
-    simulationSettings.solution.sensors.writePeriod = 1
-    simulationSettings.timeIntegration.numberOfSteps = steps
-    simulationSettings.timeIntegration.endTime = tEnd
-    simulationSettings.timeIntegration.newton.useModifiedNewton = True
-    simulationSettings.timeIntegration.verboseMode = args.verbose
-    simulationSettings.show.computationTime = True #paper: displayComputationTime=True (no effect with the fast module)
-    simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1 #no damping
-    if N >= 20:
-        simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-    SetParallel(simulationSettings, numberOfThreads)
-
-    res = pc.TimedSolve(mbs, simulationSettings)
-    res['checkValues'] = {'lastMassDisplacement': float(np.atleast_1d(mbs.GetNodeOutput(N, exu.OutputVariableType.Coordinates))[0]),
-                          'staticReference': N*10/spring}
-    res['system'] = pc.SystemSize(mbs)
-    return res
-
-#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def Robots(N, numberOfThreads, useKinematicTree, stepFactor):
     """N uncoupled Puma560 robots driven by PD controllers (spring-dampers) along constant-acceleration trajectories"""
     mbs.Reset()
@@ -116,7 +60,7 @@ def Robots(N, numberOfThreads, useKinematicTree, stepFactor):
     mbs.AddObject(ObjectGround())
 
     robotDef = ManipulatorPuma560() #get dictionary that defines kinematics
-    robotDef['links'][0]['inertia'] = np.diag([1e-4,0.35,1e-4]) #as in the paper
+    robotDef['links'][0]['inertia'] = np.diag([1e-4,0.35,1e-4]) #as in the paper; not a physical inertia, so RigidBodyInertia warns once per model
     #the inertia of link 2 of ManipulatorPuma560 changed after V1.6.0 (Izz 0.0125 -> 0.025); the V1.6.0 value keeps the paper's model
     robotDef['links'][2]['inertia'] = np.diag([0.066, 0.086, 0.0125])
     fc = 0.5
@@ -124,7 +68,6 @@ def Robots(N, numberOfThreads, useKinematicTree, stepFactor):
     Dcontrol = fc*np.array([400,   400,   100,   1,   1,   0.1])
 
     oKTrobotList = []
-    q0list = []
     robotDicts = []
     for iRobot in range(N):
         xOff = (iRobot%Nx) * dist
@@ -141,56 +84,50 @@ def Robots(N, numberOfThreads, useKinematicTree, stepFactor):
                                     PDcontrol=(Pcontrol[cnt], Dcontrol[cnt]),
                                     visualization=VRobotLink(showCOM=False, showMBSjoint=False)))
 
-        vOff = 0*np.array([0,0,0,0,0,0])
         q0 = [       0, 0.5*pi, 0.8*pi,0,0,0]
         q1 = [-0.35*pi, 0.5*pi, 1.5*pi,0,0,0] #absolute angles, controlled
         q2 = [-0.35*pi,   1*pi, 1.0*pi,0,0,0]
         q3 = [-0.35*pi,0.25*pi,1.25*pi,0,0,0]
-        robot.referenceConfiguration = vOff+q0
+        robot.referenceConfiguration = np.array(q0)
 
         robotTrajectory = Trajectory(initialCoordinates=q0, initialTime=0.)
         robotTrajectory.Add(ProfileConstantAcceleration(q1,0.5))
         robotTrajectory.Add(ProfileConstantAcceleration(q2,0.5))
         robotTrajectory.Add(ProfileConstantAcceleration(q3,0.5))
 
-        q0list += [vOff]
         if useKinematicTree:
             robotDict = robot.CreateKinematicTree(mbs)
             oKTrobot = robotDict['objectKinematicTree']
             oKTrobotList += [oKTrobot]
-            mbs.SetObjectParameter(oKTrobot, 'jointPositionOffsetVector', vOff+q0)
+            mbs.SetObjectParameter(oKTrobot, 'jointPositionOffsetVector', q0)
         else:
             objectGroundBase = mbs.AddObject(ObjectGround(referencePosition=HT2translation(robot.GetBaseHT())))
             baseMarker = mbs.AddMarker(MarkerBodyRigid(bodyNumber=objectGroundBase))
             robotDict = robot.CreateRedundantCoordinateMBS(mbs, baseMarker=baseMarker) #paper: createJointTorqueLoads=False (now the default)
             robotDicts += [robotDict]
             torsionalSDlist = robotDict['springDamperList']
-            for k in range(len(vOff)):
-                mbs.SetObjectParameter(torsionalSDlist[k], 'offset', q0[k]+vOff[k])
+            for k in range(len(q0)):
+                mbs.SetObjectParameter(torsionalSDlist[k], 'offset', q0[k])
 
     def PreStepUF(mbs, t):
         if int(t*1000)%10 != 0: return True #reduce Python part (as in the paper)
         [u,v,a] = robotTrajectory.Evaluate(t)
         if useKinematicTree:
-            for i, oKTrobot in enumerate(oKTrobotList):
-                mbs.SetObjectParameter(oKTrobot, 'jointPositionOffsetVector', list(u+q0list[i]))
+            for oKTrobot in oKTrobotList:
+                mbs.SetObjectParameter(oKTrobot, 'jointPositionOffsetVector', list(u))
                 mbs.SetObjectParameter(oKTrobot, 'jointVelocityOffsetVector', v)
         else:
-            for i in range(len(q0list)):
-                vOff = q0list[i]
-                torsionalSDlist = robotDicts[i]['springDamperList']
-                for k in range(len(vOff)):
-                    tsd = torsionalSDlist[k]
-                    mbs.SetObjectParameter(tsd, 'offset', u[k]+vOff[k])
+            for robotDict in robotDicts:
+                for (k, tsd) in enumerate(robotDict['springDamperList']):
+                    mbs.SetObjectParameter(tsd, 'offset', u[k])
                     mbs.SetObjectParameter(tsd, 'velocityOffset', v[k])
         return True
 
     mbs.SetPreStepUserFunction(PreStepUF)
     mbs.Assemble()
 
-    ff = 10 #paper: 10 (1000 steps, 1 s)
-    steps = int(100*ff*stepFactor)
-    tEnd = 0.1*ff*stepFactor
+    steps = int(1000*stepFactor) #paper: 1000 steps, 1 s
+    tEnd = 1*stepFactor
 
     simulationSettings = exu.SimulationSettings()
     simulationSettings.solution.file.write = False
@@ -202,7 +139,8 @@ def Robots(N, numberOfThreads, useKinematicTree, stepFactor):
     simulationSettings.show.computationTime = True
     simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1 #no damping
     simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse #always sparse
-    SetParallel(simulationSettings, numberOfThreads)
+    pc.SetThreads(simulationSettings, numberOfThreads, args)
+    pc.SetLowerLimits(simulationSettings)
 
     if useKinematicTree:
         simulationSettings.timeIntegration.explicit.computeMassMatrixInversePerBody = True
@@ -221,24 +159,20 @@ def Robots(N, numberOfThreads, useKinematicTree, stepFactor):
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 if __name__ == '__main__':
-    sizes = pc.IntList(args.sizes) if args.sizes else paperSizes[args.case]
+    sizes = pc.IntList(args.sizes) if args.sizes else paperSizes
     stepFactor = args.stepFactor
     if args.quick:
         sizes = sizes[:2] if args.sizes else [1, 20]
-        stepFactor = 0.01 if args.case == 'msd' else 0.05 #1000 steps (msd) / 50 steps (robots)
-    experiment = {'msd': 'MassSpringDampers', 'robots': 'Robots (redundant coordinates)',
-                  'robotsKT': 'Robots (KinematicTree)'}[args.case]
-    print('Exudyn', exu.config.Version(True), '| case', args.case, '| sizes', sizes, '| threads', args.threadsList,
+        stepFactor = 0.05 #50 steps
+    experiment = 'Robots (KinematicTree)' if args.kinematicTree else 'Robots (redundant coordinates)'
+    print('Exudyn', exu.config.Version(True), '|', experiment, '| robots', sizes, '| threads', args.threadsList,
           '| fast module', bool(sys.exudynFast), flush=True)
     runs = []
     pc.WriteResults(args, exu, experiment, runs)
     for nt in args.threadsList:
         for size in sizes:
             for rep in range(args.repeat):
-                if args.case == 'msd':
-                    r = MassSpringDamper(size, nt, stepFactor)
-                else:
-                    r = Robots(size, nt, args.case == 'robotsKT', stepFactor)
+                r = Robots(size, nt, args.kinematicTree, stepFactor)
                 r.update({'size': size, 'threads': nt, 'repetition': rep, 'stepFactor': stepFactor})
                 runs.append(r)
                 pc.PrintRun(r)

@@ -281,5 +281,5 @@ else:
 testResult += np.sum(tip)
 
 testResult += 10*errors
-exu.Print('solution of modifiedNewtonLocalFrameTest=', testResult)
+exu.Print('solution of modifiedNewtonInLocalFrameTest=', testResult)
 exu.sys['testResult'] = testResult

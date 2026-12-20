@@ -49,74 +49,40 @@ if args.quick:
     tEnd = 0.0196 #196 steps; V1.6.0 printed at STEP196: Nit/step = 4.27041, jac/step = 0.0153061
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-improvedBelt = True
-#Parameters for the belt
-gVec = [0,-9.81*1,0]     # gravity
-Emodulus=1e7*1           # Young's modulus of ANCF element in N/m^2
-b=0.08                   # width of rectangular ANCF element in m
-hc = 0.01                # height (geometric) of rectangular ANCF element in m
-hcStiff = 0.01           # stiffness relevant height
-rhoBeam=1036.            # density of ANCF element in kg/m^3
-A=b*hcStiff              # cross sectional area of ANCF element in m^2
-I=(b*hcStiff**3)/12      # second moment of area of ANCF element in m^4
-EI = Emodulus*I
+#the belt: the improved belt of the paper (pre-stretched, soft in bending, a bristle-like friction)
+gVec = [0,-9.81,0]       # gravity
+Emodulus = 1e7           # Young's modulus of ANCF element in N/m^2
+b = 0.08                 # width of rectangular ANCF element in m
+hc = 1e-4                # height of the belt for the contact offset and the drawing in m
+hStiff = 0.01            # height of the belt for the stiffness in m
+rhoBeam = 1036.          # density of ANCF element in kg/m^3
+A = b*hStiff             # cross sectional area of ANCF element in m^2
+I = (b*hStiff**3)/12     # second moment of area of ANCF element in m^4
+EI = Emodulus*I*0.02     # bending stiffness, reduced
 EA = Emodulus*A
 rhoA = rhoBeam*A
-dEI = 0*1e-3*Emodulus*I
-dEA = 1
+dEA = 1                  # axial damping
+preStretch = -0.05       # reference axial strain: the belt is pre-stretched by 5%
 
-useContact = True
-doDynamic = True
-velocityControl = True
-staticEqulibrium = False
-useBristleModel = improvedBelt
-preCurved = False
-strainIsRelativeToReference = 1.
-useContactCircleFriction = True
-movePulley = False
-
-stepSize = 0.25*1e-4
-if improvedBelt:
-    stepSize = 1e-4
+stepSize = 1e-4
 discontinuousIterations = 3
 
-tAccStart = 0.05
+tAccStart = 0.05         # the left pulley is accelerated by a velocity constraint
 tAccEnd = 0.6
 omegaFinal = 12
 
-useFriction = True
 dryFriction = 0.5
-contactStiffness = 1e8
-contactDamping = 0
-
-nSegments = 2
+nSegments = 2            # contact segments per ANCF element
 nANCFnodes = args.elements
 
 wheelMass = 50
 wheelInertia = 0.25
-rotationDampingWheels = 0
+rotationDampingWheels = 2
 
-initialDisplacement = -0.0025
-initialDisplacement0 = initialDisplacement*int(1-movePulley)
 radiusPulley = 0.09995
 positionPulley2x = 0.1*pi
-initialDistance = positionPulley2x - 0
-initialLength = 2*initialDistance +2* pi*(radiusPulley + hcStiff/2)
-finalLength = initialLength - 2* initialDisplacement0
-preStretch = -(finalLength - initialLength)/ initialLength
-factorStriplen = (2*initialDistance+2*pi*radiusPulley)/(2*initialDistance+2*pi*(radiusPulley + hcStiff/2))
-preStretch += (1-1./factorStriplen) #this is due to an error in the original paper 2013
 
-if improvedBelt:
-    rotationDampingWheels = 2
-    preStretch = -0.05
-    initialDisplacement0 = 0
-    staticEqulibrium = True
-    strainIsRelativeToReference = False
-    hc *= 0.01
-    EI *= 0.02
-
-circleList = [[[initialDisplacement0,0], radiusPulley,'L'],
+circleList = [[[0,0], radiusPulley,'L'],
               [[positionPulley2x,0], radiusPulley,'L']]
 
 reevingDict = CreateReevingCurve(circleList, drawingLinesPerCircle = 64,
@@ -131,33 +97,27 @@ mCoordinateGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coord
 cableTemplate = Cable2D(massPerLength = rhoA,
                         bendingStiffness = EI,
                         axialStiffness = EA,
-                        bendingDamping = dEI,
                         axialDamping = dEA,
-                        referenceAxialStrain = preStretch*int(improvedBelt), #prestretch
-                        referenceCurvature = 0.,
+                        referenceAxialStrain = preStretch,
                         useReducedOrderIntegration = 2,
-                        strainIsRelativeToReference = strainIsRelativeToReference,
+                        strainIsRelativeToReference = False,
                         visualization=VCable2D(drawHeight=hc))
 
 ancf = PointsAndSlopes2ANCFCable2D(mbs, reevingDict['ancfPointsSlopes'],
                                    reevingDict['elementLengths'],
                                    cableTemplate, massProportionalLoad=gVec,
-                                   fixedConstraintsNode0=[1*staticEqulibrium,0,0,0],
+                                   fixedConstraintsNode0=[1,0,0,0], #released after the static solution
                                    elementCurvatures  = elementCurvatures,
                                    firstNodeIsLastNode=True, graphicsSizeConstraints=0.01)
 
+#the contact parameters per contact segment
 lElem = reevingDict['totalLength'] / nANCFnodes
-cFact=b*lElem/nSegments
-contactStiffness*=cFact
-contactDamping = 2000*cFact
-frictionStiffness = 1e8*cFact
+cFact = b*lElem/nSegments
 massSegment = rhoA*lElem/nSegments
-frictionVelocityPenalty = 1*sqrt(frictionStiffness*massSegment)
-if improvedBelt:
-    frictionStiffness *= 10*5
-    frictionVelocityPenalty *= 10
-    contactStiffness *= 10*4
-    contactDamping *=10*4
+contactStiffness = 1e8*cFact*40
+contactDamping = 2000*cFact*40
+frictionVelocityPenalty = sqrt(1e8*cFact*massSegment)*10
+frictionStiffness = 1e8*cFact*50
 
 #sensors as in the paper (they are evaluated at sensors.writePeriod = 1 s)
 sMidVel = []
@@ -219,28 +179,24 @@ for i, wheel in enumerate(circleList):
             v = omegaFinal
         return v
 
-    if doDynamic:
-        if i == 0:
-            mCoordinateWheel = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nMass, coordinate=2))
-            velControl = mbs.AddObject(CoordinateConstraint(markerNumbers=[mCoordinateGround, mCoordinateWheel],
-                                                            velocityLevel=True, offsetUserFunction_t= UFvelocityDrive,
-                                                            visualization=VCoordinateConstraint(show = False)))
-        if i == 1:
-            mCoordinateWheel = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nMass, coordinate=2))
-            mbs.AddObject(CoordinateSpringDamper(markerNumbers=[mCoordinateGround, mCoordinateWheel],
-                                                 damping = rotationDampingWheels,
-                                                 visualization=VCoordinateSpringDamper(show = False)))
-            def UFforce(mbs, t, load):
-                tau = 0.
-                tau +=  25.*(SmoothStep(t, 1., 1.5, 0., 1.) - SmoothStep(t, 3.5, 4., 0., 1.))
-                return -tau
-            mbs.AddLoad(LoadCoordinate(markerNumber=mCoordinateWheel, load = 0, loadUserFunction = UFforce))
-
-    if staticEqulibrium:
+    if i == 0: #the driven pulley
         mCoordinateWheel = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nMass, coordinate=2))
-        csd = mbs.AddObject(CoordinateConstraint(markerNumbers=[mCoordinateGround, mCoordinateWheel],
-                                                 visualization=VCoordinateConstraint(show = False)))
-        wheelSprings += [csd]
+        velControl = mbs.AddObject(CoordinateConstraint(markerNumbers=[mCoordinateGround, mCoordinateWheel],
+                                                        velocityLevel=True, offsetUserFunction_t= UFvelocityDrive,
+                                                        visualization=VCoordinateConstraint(show = False)))
+    else: #the pulley with a damper and a load torque (from 1 s, after the end time of the paper)
+        mCoordinateWheel = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nMass, coordinate=2))
+        mbs.AddObject(CoordinateSpringDamper(markerNumbers=[mCoordinateGround, mCoordinateWheel],
+                                             damping = rotationDampingWheels,
+                                             visualization=VCoordinateSpringDamper(show = False)))
+        def UFforce(mbs, t, load):
+            return -25.*(SmoothStep(t, 1., 1.5, 0., 1.) - SmoothStep(t, 3.5, 4., 0., 1.))
+        mbs.AddLoad(LoadCoordinate(markerNumber=mCoordinateWheel, load = 0, loadUserFunction = UFforce))
+
+    #the pulley fixed for the static solution
+    mCoordinateWheel = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nMass, coordinate=2))
+    wheelSprings += [mbs.AddObject(CoordinateConstraint(markerNumbers=[mCoordinateGround, mCoordinateWheel],
+                                                        visualization=VCoordinateConstraint(show = False)))]
 
     gContact.AddSphereWithMarker(mNode, radius=r, contactStiffness=contactStiffness,
                                  contactDamping=contactDamping, frictionMaterialIndex=0)
@@ -259,13 +215,13 @@ for i, wheel in enumerate(circleList):
                                                               contactDamping=contactDamping,
                                                               frictionVelocityPenalty = frictionVelocityPenalty,
                                                               frictionStiffness = frictionStiffness,
-                                                              frictionCoefficient=int(useFriction)*dryFriction,
+                                                              frictionCoefficient=dryFriction,
                                                               circleRadius = r,
                                                               visualization=VObjectContactFrictionCircleCable2D(showContactCircle=False)))
         contactObjects[i] += [co]
 
 frictionMatrix = np.zeros((2,2))
-frictionMatrix[0,0]=int(useFriction)*dryFriction
+frictionMatrix[0,0]=dryFriction
 gContact.SetFrictionPairings(frictionMatrix)
 
 sContactDisp = [[],[]]

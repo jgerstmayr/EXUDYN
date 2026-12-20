@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 524 | 1.14.530 |
+| 1.14 | Parker | 525 | 1.14.531 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.531** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The scripts of the Exudyn paper's performance tests: one per model, the relics removed, the models in the report (#4307)
+  - description: Maintainer 2026-12-20: the robot tests are not visible in the folder MSD2024Gerstmayr, as paperParameterVariation.py runs the mass-spring-dampers and both robot cases; relics such as the factor ff (now fixed) are to be removed. The report of a run should name per model the number of steps, the end time, the bodies (e.g. 6 x robots), the ODE2 and AE coordinates and the solver, in a few lines.
+  - **notes:** The scripts of the performance tests of the Exudyn paper (python/Examples/publications/MSD2024Gerstmayr) are one per model - paperMassSpringDampers.py, paperRobots.py, paperPARTS.py, paperBeltDrive.py, paperPistonEngine.py, paperParticlesSilo.py - without the relics of the original scripts; the report of a run lists per model the steps, the end time, the bodies, the ODE2 and AE coordinates and the solver.
+  - date resolved: **2026-12-20 18:46**, date raised: 2026-12-20
 - **1.14.530** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Solver statistics in exudyn.diagnostics, per test model in the overview of the suite logs (#4306)
   - description: A diagnostics category solverStatistics with the counts of solves, steps, Newton iterations, Jacobians, discontinuous iterations and rejected steps over every solve, Reset as the other categories; runTestSuite resets it per model and writes iterations / Jacobians into the overview of the test models and mini examples, with a column of stored reference counts; a JSON only on request, for comparisons. Maintainer 2026-12-20.
   - **notes:** exudyn.diagnostics.solverStatistics counts the solves, steps, rejected steps, Newton iterations, Jacobians and discontinuous iterations of every solve since import or Reset(). runTestSuite.py writes the iterations and Jacobians of each test model and mini example, with reference counts, into the overview of its log; the counts as JSON and their comparison on request.
@@ -57,7 +61,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-20 13:04**, date raised: 2026-12-20
 - **1.14.524** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: special spring-dampers, beams and plates (#4298)
   - description: Maintainer 2026-12-20, stage 5 of docs/dev/design/localFrameNewton.md reduced: contact stays out (difficult for Newton); the spring-dampers with a direction fixed in space or a rotational stiffness (CartesianSpringDamper, RigidBodySpringDamper to the ground, CoordinateSpringDamper) and the geometrically exact beams and the ANCF beams and plates evaluated and, where they lose the gain, given what they need. Plan step revision1.15 step RG29.9.
-  - **notes:** the local-frame modified Newton measured on spring-dampers fixed in space, beams, plates and the static solver: no change needed, rotating beams and plates 1-4 Jacobians instead of 150-500; a part of the Jacobian fixed in space fits while it is small against the mass; solver.md says which items gain; three cases in modifiedNewtonLocalFrameTest.py
+  - **notes:** the local-frame modified Newton measured on spring-dampers fixed in space, beams, plates and the static solver: no change needed, rotating beams and plates 1-4 Jacobians instead of 150-500; a part of the Jacobian fixed in space fits while it is small against the mass; solver.md says which items gain; three cases in modifiedNewtonInLocalFrameTest.py
   - date resolved: **2026-12-20 13:04**, date raised: 2026-12-20
 - **1.14.523** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: frames of the point nodes of ObjectSolidFEM (#4297)
   - description: Maintainer 2026-12-20, stage 4 of docs/dev/design/localFrameNewton.md: ObjectSolidFEM assigns a frame to its point nodes, first one best-fit (Kabsch) rotation per body, then per node by the polar factor of the deformation gradients of the elements at the node; tried as suggested on the Hex8 rotor of the evaluation, kept if it gains. Plan step revision1.15 step RG29.8.
@@ -81,7 +85,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-19 20:22**, date raised: 2026-12-19
 - **1.14.518** `IMPROVEMENT` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The local-frame modified Newton for the implicit Runge-Kutta solvers: a pre-evaluation (#4266)
   - description: The implicit Runge-Kutta solvers (LobattoIIIA4, RadauIIA3/5 and the others) compute and factorize the stage Jacobian - s times larger than that of generalized-alpha - in every step, while they are accurate enough for larger steps; near their largest stable step size rotating models need many Jacobian updates. Pre-evaluation: keep the stage Jacobian over the steps (constant step size first) with a contraction check, and turn it with the rotations of the nodes as in newton.modifiedNewtonLocalFrame - options: one rotation per node for all stages (at the start of the step), a rotation per stage (at the stage configurations), the Lie group nodes with their tangent operator; measured on the existing test models extended for this case; the variable step size later.
-  - **notes:** The implicit Runge-Kutta solvers keep the stage Jacobian over the steps with newton.modifiedNewtonLocalFrame, turned with the node frames, also with automatic step size, and compute a new one within a step when the Newton iteration does not contract; 1.5 to 3 times faster on rotating models.
+  - **notes:** The implicit Runge-Kutta solvers keep the stage Jacobian over the steps with newton.modifiedNewtonInLocalFrame, turned with the node frames, also with automatic step size, and compute a new one within a step when the Newton iteration does not contract; 1.5 to 3 times faster on rotating models.
   - date resolved: **2026-12-19 20:22**, date raised: 2026-12-17
 - **1.14.516** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry keeps the shapes of netgen.occ in millimeters; every function takes and gives meters (#4289)
   - description: Maintainer 2026-12-19: OCC and netgen are tuned for millimeters (absolute tolerances of booleans, fillets, BRepMesh; the tessellation already ran on a copy in mm because it crashed in meters); the netgen backend keeps imported and generated shapes in mm and converts at its functions, Geometry(shape, unit=...) for shapes built in a script, ToDict with the unit of the BREP text.
@@ -181,7 +185,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-17 22:06**, date raised: 2026-12-17
 - **1.14.491** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The test models of the local-frame modified Newton into the regular tests (#4261)
   - description: After the evaluation of the third stage, the test models of the local-frame modified Newton move into the regular test models of the suite, with the count of Jacobians in the checked result.
-  - **notes:** modifiedNewtonLocalFrameTest.py: four 3D models (rigid chain, robot, hinged and clamped ANCF cable) with the count of Jacobians checked; timings in solver.md
+  - **notes:** modifiedNewtonInLocalFrameTest.py: four 3D models (rigid chain, robot, hinged and clamped ANCF cable) with the count of Jacobians checked; timings in solver.md
   - date resolved: **2026-12-17 21:31**, date raised: 2026-12-17
 - **1.14.490** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The macOS wheels on GitHub on a single runner (#4257)
   - description: The wheel workflow runs one macOS job per Python version; macOS runners on GitHub are scarce and a macOS build takes about 10 minutes. All macOS jobs (wheels of all Python versions, their tests, the renderer images) shall run on one macOS runner, in sequence, so that a release waits for one runner instead of five.
@@ -197,7 +201,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-17 17:03**, date raised: 2026-12-17
 - **1.14.487** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modified Newton in the local frame: the solver, the setting and the rigid body nodes (#4258)
   - description: The local-frame modified Newton of the design note localFrameNewton.md: the setting newton.modifiedNewtonLocalFrame (switches to modified Newton independently of useModifiedNewton), the relative transformation of residual and increment around the solve in CSolverBase::Newton, the node function CNode::GetLocalNewtonFrame with NodeRigidBodyEP, NodeRigidBody2D and the positions of the Lie group nodes; test model: falling and spinning chains of rigid bodies with springs.
-  - **notes:** newton.modifiedNewtonLocalFrame switches to modified Newton in the local frame; the frames of the rigid body nodes with Euler parameters, of NodeRigidBody2D and of the positions of the Lie group nodes
+  - **notes:** newton.modifiedNewtonInLocalFrame turns the Jacobian of modified Newton with the local frames of the nodes; the frames of the rigid body nodes with Euler parameters, of NodeRigidBody2D and of the positions of the Lie group nodes
   - date resolved: **2026-12-17 17:03**, date raised: 2026-12-17
 - **1.14.486** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Modern renderer M9: the Metal backend on macOS (#4196)
   - description: The Objective-C glue with a CAMetalLayer per window, the shaders of sokol-shdc. docs/dev/design/modernRenderer.md sections 1, 5. Plan step revision1.15 step RG28.10.
@@ -205,7 +209,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-17 17:03**, date raised: 2026-12-14
 - **1.14.485** `EXTENSION` `HIGH EFF` `resolved by: Claude-JG` solver (#2110)
   - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
-  - **notes:** newton.modifiedNewtonLocalFrame: modified Newton with the kept Jacobian turned with the local frames of the nodes and of the joint equations; a rotating structure needs far fewer Jacobians (a robot spinning at 5 rev/s: 125 -\> 3 per 500 steps, an ANCF pendulum over the top: 675 -\> 5 per 1000 steps)
+  - **notes:** newton.modifiedNewtonInLocalFrame: modified Newton with the kept Jacobian turned with the local frames of the nodes and of the joint equations; a rotating structure needs far fewer Jacobians (a robot spinning at 5 rev/s: 125 -\> 3 per 500 steps, an ANCF pendulum over the top: 675 -\> 5 per 1000 steps)
   - date resolved: **2026-12-17 17:02**, date raised: 2025-06-24
 - **1.14.484** `EXTENSION` `LOW` `MEDIUM EFF` `raised by: SW` `resolved by: Claude-JG` MacOS fast module (#3813)
   - description: Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore (proposed 2026-11-30 by SW)

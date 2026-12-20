@@ -10,6 +10,6 @@
   "deadline": "2027-06-15",
   "dateResolved": "2026-12-17 17:03",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "newton.modifiedNewtonLocalFrame switches to modified Newton in the local frame; the frames of the rigid body nodes with Euler parameters, of NodeRigidBody2D and of the positions of the Lie group nodes",
+  "releaseNotes": "newton.modifiedNewtonInLocalFrame turns the Jacobian of modified Newton with the local frames of the nodes; the frames of the rigid body nodes with Euler parameters, of NodeRigidBody2D and of the positions of the Lie group nodes",
   "resolvedInVersion": "1.14.487"
 }

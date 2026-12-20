@@ -13991,3 +13991,24 @@ of perfConnectorInterface and perfAccessFunctionsAD by 3e-9 .. 2e-6 (they fail a
 geometry models fail on the netgen of venvP311), pytest, checkAll.
 
 revisions.md (already adapted in the entry of #2110): "It acts where modified Newton is used (`useModifiedNewton`)".
+
+<a id="rg5-29-1"></a>
+### RG5.29.1 — The paper scripts one per model, the relics removed, the models in the report (2026-12-20, #4307)
+
+**Done.** `paperParameterVariation.py` (the mass-spring-dampers and both robot cases by `--case`) is split into
+`paperMassSpringDampers.py` and `paperRobots.py` (`--kinematicTree` for the KinematicTree with RK44); the job names of
+runAll.py stay, compareResults.py dispatches on the new script names; the lower limits of multithreading are
+`paperCommon.SetLowerLimits`. Relics removed: the factor `ff` (steps and end time now written as the paper's 100000
+steps / 100 s and 1000 steps / 1 s, times `--stepFactor`), the zero offsets `vOff` of the robots, and in
+paperBeltDrive.py the switches that were constant (`improvedBelt`, `useContact`, `doDynamic`, `velocityControl`,
+`staticEqulibrium`, `useFriction`, `movePulley`, ...) with the parameters they overwrote - the belt is written with the
+values of the improved belt. `TimedSolve` records `numberOfSteps`, `tEnd` and `solver` (time integration, modified
+Newton, linear solver; the explicit ones by name), `SystemSize` the bodies (a KinematicTree counts its links).
+paperReport.py has a table "The models": steps, tEnd, bodies (`6 x 20` for 20 robots), ODE2 / AE coordinates,
+solver; results of older runs have none and give no table. performanceErrors.md names the script of each model.
+
+**Checked.** The quick runs (`--quick`) of the mass-spring-dampers, both robot cases, PARTS, the belt drive (also its
+static solution) and 2000 particles give the same check values, Newton iterations and Jacobians before and after
+(venvExuP313); the engine runs in venvP314 (20 steps, 37 bodies, 567 / 37 coordinates). The warning of
+RigidBodyInertia in the robot runs comes from the paper's inertia of link 0 (diag(1e-4, 0.35, 1e-4)), kept for the
+paper's model and commented.

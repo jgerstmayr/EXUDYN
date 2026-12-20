@@ -10,6 +10,6 @@
   "deadline": "2027-06-18",
   "dateResolved": "2026-12-20 13:04",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "the local-frame modified Newton measured on spring-dampers fixed in space, beams, plates and the static solver: no change needed, rotating beams and plates 1-4 Jacobians instead of 150-500; a part of the Jacobian fixed in space fits while it is small against the mass; solver.md says which items gain; three cases in modifiedNewtonLocalFrameTest.py",
+  "releaseNotes": "the local-frame modified Newton measured on spring-dampers fixed in space, beams, plates and the static solver: no change needed, rotating beams and plates 1-4 Jacobians instead of 150-500; a part of the Jacobian fixed in space fits while it is small against the mass; solver.md says which items gain; three cases in modifiedNewtonInLocalFrameTest.py",
   "resolvedInVersion": "1.14.524"
 }
