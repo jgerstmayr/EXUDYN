@@ -1,0 +1,11 @@
+{
+  "number": 4300,
+  "title": "GeometryViewer on Qt: a compatibility module for PySide6, PyQt6 and PyQt5, and a help button",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The GeometryViewer dialog moves to Qt through a compatibility module that takes the binding already imported, else QT_API, else PySide6, PyQt6, PyQt5; the dialog gets a help button showing a Markdown help; the help helper is offered for the other Exudyn dialogs as well. Maintainer 2026-12-20.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18"
+}

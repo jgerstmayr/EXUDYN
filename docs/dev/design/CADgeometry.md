@@ -451,7 +451,7 @@ names valid for a changed CAD file, as the script does):
   and fail with their `Expect` when the CAD file changed so much that a part or face is not found again.
 - `CreateMultibodyModel(mbs, geo, description=...)` builds from it: ground and densities from the parts, the
   couplings from the pairs; 'ffrf' and 'fem' bodies after `MeshFromGeometry` (G8): until then they are refused with
-  a clear message (or built rigid with a warning - to decide).
+  a clear message (G15).
 - The script stays the primary record (G11): `description.Script()` gives the lines that make the same model, for the
   user who prefers the script or an AI tool.
 
@@ -460,8 +460,8 @@ the viewer, the description written to and read from JSON, edited by hand, the m
 machine of geometryFacePicking.py, the generated two-stage gearbox of RG1.16.8, OneStrokeEngine, CAT excavator and
 Jez_gearbox (GrabCAD files, not for the repository).
 
-**Proposed steps** (RG30.13-RG30.16, for the maintainer's approval):
-1. **RG30.13 The help button '?'** in the GeometryViewer, the SolutionViewer, the visualization settings dialog and
+**The steps** (RG30.13-RG30.16):
+1. **RG30.13 Qt and the help button '?'**: the compatibility module, the dialog on Qt; the help button in the GeometryViewer, the SolutionViewer, the visualization settings dialog and
    AnimateModes: one helper in `misc/GUI.py`, a text per dialog. S.
 2. **RG30.14 The parts with their faces as a tree**, show, transparent and color per part, explosion by part or face,
    several rows selected and 'assign...', the couplings by part pair. M.
@@ -471,11 +471,16 @@ Jez_gearbox (GrabCAD files, not for the repository).
 4. **RG30.16 The body types ffrf and fem** from the description: the parts meshed by netgen and reduced (FFRF) or kept
    as ObjectSolidFEM, interfaces at the joints; after the FEM side of G8. L.
 
-**Questions for the maintainer**:
-- G14: the model description as a JSON side file, beside the script (revises G11)? Recommended: yes, with queries,
-  not ids.
-- G15: 'ffrf' and 'fem' in `CreateMultibodyModel` before RG30.16: refused, or rigid with a warning? Recommended:
-  refused, so that no model is silently wrong.
+**Decided by the maintainer** (2026-12-20): the four steps RG30.13-RG30.16 as proposed; G14 yes (the JSON file
+beside the script, with queries); G15 yes (refused until RG30.16). The dialog is built on Qt (G16).
+
+- **G16 - the dialog on Qt.** The GeometryViewer is an editor of a tree and tables, which tkinter does badly
+  (no checkboxes or editors in the cells of `ttk.Treeview`, no undo, no layout that keeps its panels). Its dialog is
+  built on Qt through `exudyn.misc.qtCompat`, which takes the binding already imported in the process (so that it
+  never loads a second one next to matplotlib or Spyder), else the one named by the environment variable `QT_API`,
+  else PySide6, PyQt6 or PyQt5, and smooths their differences for the classes used. Qt is an optional dependency;
+  the geometry, the model description and `CreateMultibodyModel` work without it. The other dialogs stay on tkinter
+  until the Qt dialog has proven itself.
 
 ---
 
