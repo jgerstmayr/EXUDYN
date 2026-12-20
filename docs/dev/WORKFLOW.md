@@ -524,6 +524,14 @@ below. `runPerformanceTests.py` excludes nothing.
 the events that are new or grew against `python/testing/diagnosticsBaseline.json` - a remark, not a failure.
 `--write-diagnostics-baseline` makes the totals of the run the baseline.
 
+**The solver statistics of a run.** The overview tables of `runTestSuite.py` show per test model and mini example the
+Newton iterations / Jacobians of `exudyn.diagnostics.solverStatistics` (column `it / jac`) and the reference counts of
+`python/testing/runTestSuiteRefStatistics.py` (column `reference`), with the totals below each table; a change of a
+solver setting or of its default shows there. `--record-statistics` writes the counts of the run as the reference (the
+models that did not run keep theirs), `--statistics-json=FILE` writes all counts per model into a file, and
+`runTestSuite.py --compare-statistics A B [--threshold=0.1]` lists the models whose iterations or Jacobians differ by
+more than the threshold (and at least 5) between two such files, or a file and `runTestSuiteRefStatistics.py`.
+
 Not every test is reproducible across machines:
 
 - **contact and friction models** are chaotic; a different machine gives a materially different

@@ -2060,9 +2060,13 @@ class Diagnostics:
     def warnings(self) -> DiagnosticsCategory:
         """a category: the warnings of the C++ core and of the Python library that have no category of their own, counted by their class ``<area>.<name>``, e.g. ``solver.minimumStepSize``, ``system.deleteNodeUsed``, ``FEM.numpy2``; the records carry the place ``file:line`` in the user's script as item; reportLevel 2, maxPrintedEvents 10 and maxReportedRecords 1000 by default, so that the first 10 warnings of each class are printed; a warning from Python by diagnostics.Warn."""
         ...
+    @property
+    def solverStatistics(self) -> DiagnosticsCategory:
+        """statistics, not events: the counts of the static and dynamic solvers summed over every solve since the import of exudyn or the last Reset() - ``solves``, ``steps`` (accomplished), ``rejectedSteps`` (repeated with a smaller step size), ``newtonIterations``, ``jacobians`` (computed and factorized), ``discontinuousIterations``; the explicit solvers count no Newton iterations and Jacobians. Always counted, without records and without printing; not part of Summary() and HasEvents(), cleared by Reset(); e.g. ``exu.diagnostics.solverStatistics.counts['jacobians']``."""
+        ...
     @overload
     def Summary(self, asText: bool=False) -> Union[dict, str]: 
-        """The non-zero counts of all categories: a dict of the category name to its dict of counts, or with asText=True a text with one line per category."""
+        """The non-zero counts of all categories of events (without solverStatistics): a dict of the category name to its dict of counts, or with asText=True a text with one line per category."""
         ...
     @overload
     def Warn(self, event: str, message: str) -> None: 
@@ -2070,11 +2074,11 @@ class Diagnostics:
         ...
     @overload
     def HasEvents(self) -> bool: 
-        """True if any category has counted an event since the import of exudyn or the last Reset()."""
+        """True if any category of events (not solverStatistics) has counted an event since the import of exudyn or the last Reset()."""
         ...
     @overload
     def Reset(self) -> None: 
-        """Clear the counts and the records of all categories; the report settings stay."""
+        """Clear the counts and the records of all categories, solverStatistics included; the report settings stay."""
         ...
 class Experimental:
     """Experimental features, not intended for regular users; for available features, see the C++ code class PyExperimental"""

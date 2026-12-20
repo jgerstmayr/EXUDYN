@@ -69,6 +69,13 @@ void DiagnosticsCategory::Event(const std::string& event, const std::string& ite
 	}
 }
 
+void DiagnosticsCategory::AddCount(const std::string& event, Index n)
+{
+	std::lock_guard<std::mutex> lock(mutex);
+	numberOfEvents += n;
+	counts[event] += n;
+}
+
 std::map<std::string, Index> DiagnosticsCategory::GetCounts() const
 {
 	std::lock_guard<std::mutex> lock(mutex);
@@ -128,6 +135,7 @@ PyDiagnostics::PyDiagnostics() :
 	solver("solver", "events of the solvers, e.g. initial conditions that violate the constraints, a fallback of the linear solver", 2, 1),
 	deprecation("deprecation", "the uses of deprecated names, by source and name", 0, 10),
 	warnings("warnings", "the warnings without a category of their own, by their class '<area>.<name>', from the C++ core and from the Python library", 2, 10, "", "", 1000),
+	solverStatistics("solverStatistics", "the counts of the static and dynamic solvers: solves, steps, Newton iterations, Jacobians, discontinuous iterations, rejected steps", 0, 0),
 	contextSystemNumber(-1), contextTime(std::numeric_limits<Real>::quiet_NaN()), eventsAtStartOfSolve(0)
 {
 }
@@ -147,6 +155,7 @@ Index PyDiagnostics::NumberOfEvents()
 void PyDiagnostics::Reset()
 {
 	for (DiagnosticsCategory* category : Categories()) { category->Reset(); }
+	solverStatistics.Reset();
 }
 
 void PyDiagnostics::FlushMessages()

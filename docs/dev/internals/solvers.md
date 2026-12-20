@@ -308,7 +308,7 @@ Jacobian.
 
 ## 10. Modified Newton in the local frame
 
-`newton.modifiedNewtonLocalFrame` keeps the Jacobian of modified Newton in a frame that turns with the nodes, so that a
+`newton.modifiedNewtonInLocalFrame` keeps the Jacobian of modified Newton in a frame that turns with the nodes, so that a
 structure with large rotations needs few Jacobian updates; what it does for the user and the measured gains are in
 {ref}`sec-solvers` (the Newton iteration, item 6, and the implicit Runge-Kutta solvers).
 
@@ -336,7 +336,8 @@ the velocity and acceleration increments take the same `T`, as `gamma'` and `bet
   residual) and on the increment (`dR`) around `data.systemJacobian->Solve` in `Newton()`. A converged solution is
   always right: only the iteration matrix changes.
 - The switch acts in `Newton()` of every solver that uses it (generalized-alpha, TrapezoidalIndex2, the static
-  solver through `staticSolver.newton`) and switches modified Newton on by itself.
+  solver through `staticSolver.newton`) and in the implicit Runge-Kutta solvers, only together with
+  `useModifiedNewton`: with full Newton it has no effect (#4305).
 - `coordinateWithoutFrame`: per ODE2 coordinate, set once per run - a coordinate under a constraint on single
   coordinates (`CoordinateConstraint` on `MarkerNodeCoordinate`, other coordinate markers of the node) does not turn
   with the node, so its block gets no frame (the other blocks of the node keep theirs).

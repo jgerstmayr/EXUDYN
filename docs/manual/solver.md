@@ -416,8 +416,9 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    A step size changed by the solver does not request a Jacobian; the contraction does when the Jacobian no longer
    fits.
 
-   With `modifiedNewtonLocalFrame`, modified Newton is used whatever `useModifiedNewton` says, and the kept Jacobian
-   $\Jm_0$ is turned with the structure: each node gives a transformation $\Tm$ of its coordinates, the rotation of its
+   With `modifiedNewtonInLocalFrame`, the kept Jacobian $\Jm_0$ of modified Newton is turned with the structure; it
+   acts only where modified Newton is used (`useModifiedNewton`, True for `timeIntegration` and False for
+   `staticSolver` by default) and has no effect with full Newton: each node gives a transformation $\Tm$ of its coordinates, the rotation of its
    position and of its slopes, the left multiplication $\Lm(\pv)$ of its Euler parameters or $\Gm_{local}^{-1}$ of its
    Tait-Bryan angles, and a joint whose equations form a vector in the global frame the rotation of its markers on
    moving bodies (their average for two); the table below lists the items. With $\Tm$ at the start of the step and $\Tm_0$ at the last Jacobian update, the increment is
@@ -465,7 +466,8 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    fixed frame. A part of the Jacobian fixed in space still fits the kept Jacobian while it is small against the mass
    term, of the order $m/h^2$; where it is comparable, the local frame needs about
    as many Jacobians as modified Newton (a rotor of 10 kg on bearings of 1e7 and 2e7 N/m at 5 ms steps: 199 against
-   164). Without a mass term, the static solver (`staticSolver.newton.modifiedNewtonLocalFrame`) gains where a
+   164). Without a mass term, the static solver (`staticSolver.newton.modifiedNewtonInLocalFrame` together with
+   `staticSolver.newton.useModifiedNewton`) gains where a
    structure turns more than it deforms, such as a beam on a soft hinge; a slender beam bent over the load steps needs
    a Jacobian in most iterations in either frame, as the change of its geometry acts on its axial stiffness, which is
    large against its bending stiffness. 1000 steps of 1 ms, iterations / Jacobians / computation time; the rows of
@@ -631,6 +633,22 @@ if exu.diagnostics.HasEvents():
     print(exu.diagnostics.Summary(asText=True))
     for record in exu.diagnostics.localIterations.GetRecords()[:5]:
         print(record['item'], record['itemNumber'], record['time'], record['iterations'], record['residual'])
+```
+
+**Solver statistics.** `exu.diagnostics.solverStatistics` is a category of the same kind that holds statistics, not
+events: the counts of the static and dynamic solvers, summed over every solve since the import or the last `Reset()`:
+`solves`, `steps` (accomplished), `rejectedSteps` (repeated with a smaller step size, by `adaptiveStep` or the
+automatic step size), `newtonIterations`, `jacobians` (computed and factorized) and `discontinuousIterations`; the
+explicit solvers count no Newton iterations and Jacobians. They are always counted, without records and without printing, and are
+not part of `Summary()` and `HasEvents()`; `exu.diagnostics.Reset()` clears them. The iteration data of a solver,
+`solver.it` ({ref}`sec-solveriterationdata`), holds the counts of its last run only.
+
+```python
+exu.diagnostics.Reset()
+mbs.SolveDynamic(simulationSettings)
+mbs.SolveStatic(simulationSettings)
+counts = exu.diagnostics.solverStatistics.counts #e.g. {'solves': 2, 'steps': 1010, 'jacobians': 54, ...}
+print(counts['newtonIterations'], '/', counts['jacobians'])
 ```
 
 (sec-explicitsolver)=
@@ -1323,7 +1341,7 @@ $10^{-12}$ also with steps of $10^{-5}$.
 The Newton iteration solves for the unknowns of all implicit stages at once, with the stage Jacobian of the system at
 the end of the step for all stages. With modified Newton (`useModifiedNewton`, the default) it is computed once per
 step and again when the residual grows within the step; it contracts slower than the Jacobian of generalized-alpha, as
-it is the same at all stages. Full Newton computes it in every iteration. With `modifiedNewtonLocalFrame` the
+it is the same at all stages. Full Newton computes it in every iteration. With modified Newton and `modifiedNewtonInLocalFrame` the
 factorization is kept over the steps and turned with the nodes, as in
 {ref}`sec-solver-newton-iteration` (6.): the residual and the increment of each stage with $\Delta\Rm$ of the node at
 the predicted end of the step; it is computed again when the contraction exceeds `modifiedNewtonContractivity`, after

@@ -2,7 +2,7 @@
 # This is an EXUDYN example
 #
 # Details:  The implicit Runge-Kutta solvers with modified Newton in the local frame
-#           (newton.modifiedNewtonLocalFrame): the factorized stage Jacobian is kept over the steps and turned with
+#           (newton.modifiedNewtonInLocalFrame): the factorized stage Jacobian is kept over the steps and turned with
 #           the nodes, so that a rotating model needs a few Jacobians instead of one per step. Two
 #           models: (a) a robot of 7 rigid links (Euler parameters) with revolute joints, spinning about the vertical
 #           axis under gravity; (b) an ANCF cable (NodePointSlope1), hinged by a spherical joint, spinning under
@@ -80,7 +80,7 @@ def Solve(model, solverType, localFrame, endTime, stepSize, automaticStepSize=Fa
     simulationSettings.timeIntegration.numberOfSteps = int(round(endTime/stepSize))
     simulationSettings.timeIntegration.automaticStepSize = automaticStepSize
     simulationSettings.timeIntegration.verboseMode = 0
-    simulationSettings.timeIntegration.newton.modifiedNewtonLocalFrame = localFrame
+    simulationSettings.timeIntegration.newton.modifiedNewtonInLocalFrame = localFrame
     simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     simulationSettings.solution.file.write = False
     simulationSettings.solution.sensors.writePeriod = 0.01

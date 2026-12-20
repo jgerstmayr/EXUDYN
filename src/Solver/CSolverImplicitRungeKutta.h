@@ -15,7 +15,7 @@
 *				- unknowns per implicit stage: the accelerations and the ODE1 velocities, the multipliers (and mu
 *				  with GGL); the Newton iteration with the Jacobian of the system at the last stage, the term
 *				  (C_q v)_q left out; the ODE2 rows scaled by h^2, the multipliers by 1/h^2; with modified Newton
-*				  computed again when the residual grows (#4271), with newton.modifiedNewtonLocalFrame
+*				  computed again when the residual grows (#4271), with newton.modifiedNewtonInLocalFrame
 *				  kept over the steps, also when the step size changes up to a factor of 2, and turned with the
 *				  nodes (#4266)
 *				- velocity-level constraints and constraints whose equation is their multiplier (inactive ones):

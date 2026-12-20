@@ -85,8 +85,11 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	ArrayIndex outputLieGroupNodes; //!< the Lie group nodes, whose rotations are interpolated in the Lie algebra in the output within the step (#3389)
 	ExuThreading::WorkersAcquired workersAcquired = ExuThreading::workersNotAcquired; //!< the threads this solver took and gives back in StopThreadsAndCloseFiles (#3437)
 	Index workersTicket = 0; //!< identifies the threads taken, so that only they are given back (#2237, #3437)
+	Index acceptedStepsCount = 0; //!< the steps accomplished since InitializeSolver, for exudyn.diagnostics.solverStatistics
+	Index rejectedStepsCount = 0; //!< the steps repeated with a smaller step size since InitializeSolver
+	Index statisticsReported[5] = { 0, 0, 0, 0, 0 }; //!< the counts of this run already added to exudyn.diagnostics.solverStatistics (AddSolverStatistics)
 
-	//! a block of a node's local frame for the modified Newton in the local frame (newton.modifiedNewtonLocalFrame, #2110)
+	//! a block of a node's local frame for the modified Newton in the local frame (newton.modifiedNewtonInLocalFrame, #2110)
 	struct LocalFrameBlock
 	{
 		Index globalIndex = 0;				//!< the global index of the block's first ODE2 coordinate
@@ -241,6 +244,9 @@ public:
 
 	//! write concluding information (timer statistics, messages) and close files
 	virtual void FinalizeSolver(CSystem& computationalSystem, const SimulationSettings& simulationSettings);
+
+	//! add the counts of this run since the last call to exudyn.diagnostics.solverStatistics; at the end of SolveSteps and in FinalizeSolver
+	void AddSolverStatistics();
 
 	//! finalize task manager and close open files (e.g. in FinalizeSolver or Destructor)
 	virtual void StopThreadsAndCloseFiles();

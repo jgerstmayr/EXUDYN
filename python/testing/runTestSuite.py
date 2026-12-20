@@ -54,6 +54,16 @@ if useFastModule:
 import numpy as np
 import testRunnerTools
 
+#--compare-statistics A B [--threshold=0.1]: the models whose Newton iterations or Jacobians changed between two files
+#of --statistics-json (or runTestSuiteRefStatistics.py); runs no test (#4306)
+if '--compare-statistics' in sys.argv:
+    i = sys.argv.index('--compare-statistics')
+    threshold = [float(a.split('=')[1]) for a in sys.argv if a.startswith('--threshold=')]
+    print(testRunnerTools.CompareSolverStatistics(testRunnerTools.LoadSolverStatistics(sys.argv[i+1]),
+                                                  testRunnerTools.LoadSolverStatistics(sys.argv[i+2]),
+                                                  threshold=threshold[0] if threshold else 0.1))
+    sys.exit(0)
+
 #the suite drives python/TestModels/ and runs IN it: the models are in its subfolders (#4019), their output goes
 #to solution/ in it and the log to ../logs/ next to it. Where the suite was STARTED from does not
 #matter (#2512, #2513)
@@ -103,6 +113,8 @@ TSScope.parallel = False
 TSScope.numberOfProcesses = 0 #0: chosen by testRunnerTools.RunModelsInParallel
 otherCompiler = False #--other-compiler: the module is not built by the compiler of the reference values (#3495)
 writeDiagnosticsBaseline = False #--write-diagnostics-baseline: the totals of exudyn.diagnostics of this run become the baseline
+recordStatistics = False #--record-statistics: the iterations and Jacobians of this run become the reference counts (#4306)
+statisticsJsonFile = '' #--statistics-json=FILE: the counts of exudyn.diagnostics.solverStatistics per model into FILE
 
 if len(sys.argv) > 1:
     for i in range(len(sys.argv)-1):
@@ -129,6 +141,10 @@ if len(sys.argv) > 1:
             otherCompiler = True
         elif sys.argv[i+1] == '--write-diagnostics-baseline':
             writeDiagnosticsBaseline = True
+        elif sys.argv[i+1] == '--record-statistics':
+            recordStatistics = True
+        elif sys.argv[i+1].startswith('--statistics-json='):
+            statisticsJsonFile = os.path.abspath(sys.argv[i+1].split('=', 1)[1]) #the suite changes the directory
         elif sys.argv[i+1] == '--compile-exports':
             #the test models that compile C++ (symbolicSystemExportTest) compile it; for the release tests (#3798)
             os.environ['EXUDYN_TEST_COMPILE_EXPORTS'] = '1'
@@ -269,6 +285,8 @@ TSScope.examplesTestErrorList={}
 TSScope.examplesTestTimeList={}     #per-test runtime, for the overview at the end of the log
 TSScope.initialConstraintsViolations={} #per test model: the time integrations whose initial conditions violate the constraints (#2234)
 TSScope.diagnosticsCounts={} #per model: the counts of exudyn.diagnostics, testRunnerTools.DiagnosticsCounts()
+TSScope.solverStatistics={} #per model: exudyn.diagnostics.solverStatistics, testRunnerTools.SolverStatistics() (#4306)
+TSScope.referenceStatistics=testRunnerTools.ReferenceStatistics() #per model: (iterations, Jacobians)
 TSScope.examplesTestTolList={}      #effective tolerance actually applied, varies per test
 TSScope.examplesTestFinalErrorList={} #error vs reference solution, after recomputation
 TSScope.examplesFailedNames=set()   #names rather than indices, for the overview
@@ -421,6 +439,8 @@ if TSScope.runTestExamples:
                                                        testRunnerTools.DiagnosticsCounts())
             if TSScope.diagnosticsCounts[TSScope.name]:
                 exu.Print('  ' + testRunnerTools.DiagnosticsLine(TSScope.diagnosticsCounts[TSScope.name]))
+            TSScope.solverStatistics[TSScope.name] = (TSScope.modelRun.get('solverStatistics', {}) if ranInParallel else
+                                                      testRunnerTools.SolverStatistics())
 
             TSScope.examplesTestErrorList[TSScope.name] = TSScope.testError
             TSScope.examplesTestSolList[TSScope.name] = TSScope.testResult
@@ -536,6 +556,7 @@ if TSScope.runMiniExamples:
             TSScope.diagnosticsCounts['MiniExamples/' + name] = testRunnerTools.DiagnosticsCounts()
             if TSScope.diagnosticsCounts['MiniExamples/' + name]:
                 exu.Print('  ' + testRunnerTools.DiagnosticsLine(TSScope.diagnosticsCounts['MiniExamples/' + name]))
+            TSScope.solverStatistics['MiniExamples/' + name] = testRunnerTools.SolverStatistics()
             TSScope.testError = TSScope.testResult-miniExamplesRefSol[name]
             if abs(TSScope.testError) < TSScope.testTolerance:
                 exu.Print('  MINI EXAMPLE ' + str(testExamplesCnt) + ' ("' + file + '") FINISHED SUCCESSFUL')
@@ -665,7 +686,9 @@ if TSScope.runTestExamples:
         times=TSScope.examplesTestTimeList,
         failedNames=TSScope.examplesFailedNames,
         sensitiveNames=TSScope.sensitiveTests,
-        unresolvedNames=TSScope.unresolvedTests))
+        unresolvedNames=TSScope.unresolvedTests,
+        statistics={name: TSScope.solverStatistics.get(name, {}) for name in TSScope.testFileList},
+        referenceStatistics=TSScope.referenceStatistics))
 
 #the models whose initial conditions do not fulfill their constraints, with the number of such time integrations;
 #not a failure, the solver warns (#2234)
@@ -684,7 +707,20 @@ if TSScope.runMiniExamples:
         errors=miniExamplesTestErrorList,
         tolerances=miniExamplesTestTolList,
         times=miniExamplesTestTimeList,
-        failedNames=miniExamplesFailedNames))
+        failedNames=miniExamplesFailedNames,
+        statistics={name: TSScope.solverStatistics.get('MiniExamples/' + name, {}) for name in miniExamplesFileList},
+        referenceStatistics={name[len('MiniExamples/'):]: value for (name, value) in TSScope.referenceStatistics.items()
+                             if name.startswith('MiniExamples/')}))
+
+#the counts of exudyn.diagnostics.solverStatistics per model: the reference counts, a JSON file for comparisons (#4306)
+if recordStatistics:
+    exu.Print('reference statistics written: ' + testRunnerTools.WriteReferenceStatistics(TSScope.solverStatistics,
+              'Exudyn ' + exu.config.Version() + ', ' + platformString + ', ' + dateStr))
+if statisticsJsonFile:
+    import json
+    with open(statisticsJsonFile, 'w', encoding='utf-8') as file:
+        json.dump(TSScope.solverStatistics, file, indent=1)
+    exu.Print('solver statistics written: ' + statisticsJsonFile)
 exu.config.printToConsole = True
 
 #NOTE: the number of fails used to be appended to the file name as '-F<NN>'. It was dropped

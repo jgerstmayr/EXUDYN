@@ -517,7 +517,7 @@ The development versions after 1.14.6, which lead to 1.15.
   `exudev build --fast`) builds `exudynCPPfast` on macOS as well, without range checks and without vector extensions;
   it gives the same results as the regular module and is about 1.25 times faster on Apple silicon. The macOS wheels do
   not contain it.
-- **Modified Newton in the local frame** (#2110): `newton.modifiedNewtonLocalFrame = True` (of
+- **Modified Newton in the local frame** (#2110): `newton.modifiedNewtonInLocalFrame = True` (of
   `simulationSettings.timeIntegration` or `staticSolver`) keeps the Jacobian of the modified Newton turned with the
   nodes, so that a rotating structure - a spinning or tumbling chain, a robot, a flexible pendulum - needs far fewer
   Jacobians and somewhat fewer iterations: 0.25 -> 0.006 Jacobians per step for a redundant robot spinning at 5
@@ -526,7 +526,7 @@ The development versions after 1.14.6, which lead to 1.15.
   spinning Hex8 bar, also when held by a joint, #4297) and the global vector equations of ObjectJointRevoluteZ,
   ObjectJointSpherical, ObjectJointGeneric and ObjectJointRevolute2D; beams, plates and spring-dampers keep the gain,
   a part of the Jacobian fixed in space while it is small against the mass (#4298); {ref}`sec-solver-newton-iteration`
-  lists the items it acts on. It switches to modified Newton by itself; with
+  lists the items it acts on. It acts where modified Newton is used (`useModifiedNewton`); with
   `maxModifiedNewtonIterations = 6` it needs fewer iterations ({ref}`sec-solver-newton-iteration`, item 6, with
   the timings). The implicit Runge-Kutta solvers use it as well (#4266): the stage Jacobian is kept over the steps and
   turned, also when the automatic step size changes the step, 1000 -> 15 Jacobians for a spinning robot with `Radau5`

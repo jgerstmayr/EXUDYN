@@ -921,8 +921,8 @@ bool CSolverImplicitRungeKutta::Step(CSolverImplicitSecondOrderTimeInt& solver, 
 	//the steps and turned with the nodes from the frames of its state to those of the predicted end of the step, and
 	//computed again when the iteration with the kept Jacobian does not contract or takes too many
 	//iterations (#4266)
-	const bool modifiedNewton = newton.useModifiedNewton || newton.modifiedNewtonLocalFrame;
-	const bool localFrameNewton = newton.modifiedNewtonLocalFrame;
+	const bool modifiedNewton = newton.useModifiedNewton;
+	const bool localFrameNewton = modifiedNewton && newton.modifiedNewtonInLocalFrame; //acts only with modified Newton (#4305)
 	//also when the step size control changed the step size, up to a factor of 2 from that of the factorization: the
 	//kept Jacobian is an approximation anyway, and its contraction is checked (#4266)
 	const bool keptStepSizeFits = h <= 2. * keptH && keptH <= 2. * h;

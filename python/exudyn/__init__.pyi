@@ -1532,10 +1532,10 @@ class NewtonSettings:
     """maximum number of iterations for modified Newton after a Jacobian update; after that number of iterations, the full Newton method is started for this step."""
     modifiedNewtonContractivity: float
     """maximum contractivity (=reduction of error in every Newton iteration) accepted by modified Newton; if contractivity is greater, a Jacobian update is computed."""
+    modifiedNewtonInLocalFrame: bool
+    """True: modified Newton in the local frame - where the solver uses modified Newton (useModifiedNewton), the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed; no effect with full Newton; a smaller maxModifiedNewtonIterations, such as 6, may lower the number of iterations at the cost of a few more Jacobians, which pays where the iterations are costly; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, and by the implicit Runge-Kutta solvers, which keep the stage Jacobian over the steps, also when the automatic step size changes the step size."""
     modifiedNewtonJacUpdatePerStep: bool
     """True: compute Jacobian at every time step (or static step), but not in every Newton iteration (except for bad convergence ==> switch to full Newton)."""
-    modifiedNewtonLocalFrame: bool
-    """True: modified Newton in the local frame - the kept Jacobian is turned with the nodes: the residual and the increment are transformed by the rotation of each node since the last Jacobian update, so that a rotating structure needs far fewer Jacobian updates; nodes without a frame, such as point nodes, are not transformed; switches the solver to modified Newton, independently of useModifiedNewton; a smaller maxModifiedNewtonIterations, such as 6, may lower the number of iterations at the cost of a few more Jacobians, which pays where the iterations are costly; used by GeneralizedAlpha, TrapezoidalIndex2 and the static solver, and by the implicit Runge-Kutta solvers, which keep the stage Jacobian over the steps, also when the automatic step size changes the step size."""
     relativeTolerance: float
     """relative tolerance of residual for Newton (general goal of Newton is to decrease the residual by this factor)."""
     residualMode: int
@@ -5640,9 +5640,13 @@ class Diagnostics:
     def warnings(self) -> DiagnosticsCategory:
         """a category: the warnings of the C++ core and of the Python library that have no category of their own, counted by their class ``<area>.<name>``, e.g. ``solver.minimumStepSize``, ``system.deleteNodeUsed``, ``FEM.numpy2``; the records carry the place ``file:line`` in the user's script as item; reportLevel 2, maxPrintedEvents 10 and maxReportedRecords 1000 by default, so that the first 10 warnings of each class are printed; a warning from Python by diagnostics.Warn."""
         ...
+    @property
+    def solverStatistics(self) -> DiagnosticsCategory:
+        """statistics, not events: the counts of the static and dynamic solvers summed over every solve since the import of exudyn or the last Reset() - ``solves``, ``steps`` (accomplished), ``rejectedSteps`` (repeated with a smaller step size), ``newtonIterations``, ``jacobians`` (computed and factorized), ``discontinuousIterations``; the explicit solvers count no Newton iterations and Jacobians. Always counted, without records and without printing; not part of Summary() and HasEvents(), cleared by Reset(); e.g. ``exu.diagnostics.solverStatistics.counts['jacobians']``."""
+        ...
     @overload
     def Summary(self, asText: bool=False) -> Union[dict, str]: 
-        """The non-zero counts of all categories: a dict of the category name to its dict of counts, or with asText=True a text with one line per category."""
+        """The non-zero counts of all categories of events (without solverStatistics): a dict of the category name to its dict of counts, or with asText=True a text with one line per category."""
         ...
     @overload
     def Warn(self, event: str, message: str) -> None: 
@@ -5650,11 +5654,11 @@ class Diagnostics:
         ...
     @overload
     def HasEvents(self) -> bool: 
-        """True if any category has counted an event since the import of exudyn or the last Reset()."""
+        """True if any category of events (not solverStatistics) has counted an event since the import of exudyn or the last Reset()."""
         ...
     @overload
     def Reset(self) -> None: 
-        """Clear the counts and the records of all categories; the report settings stay."""
+        """Clear the counts and the records of all categories, solverStatistics included; the report settings stay."""
         ...
 
 class Experimental:

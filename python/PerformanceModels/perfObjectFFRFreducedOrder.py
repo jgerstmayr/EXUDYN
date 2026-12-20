@@ -167,8 +167,8 @@ simulationSettings.timeIntegration.verboseMode = 1
 simulationSettings.timeIntegration.newton.useModifiedNewton = True
 #the kept Jacobian turned with the reference frame: one Jacobian instead of about 5500, half the iterations (#4262);
 #the versions before 1.14.489, run by exudev perf --env, do not have the setting
-if hasattr(simulationSettings.timeIntegration.newton, 'modifiedNewtonLocalFrame'):
-    simulationSettings.timeIntegration.newton.modifiedNewtonLocalFrame = True
+if hasattr(simulationSettings.timeIntegration.newton, 'modifiedNewtonInLocalFrame'):
+    simulationSettings.timeIntegration.newton.modifiedNewtonInLocalFrame = True
 
 simulationSettings.solution.sensors.writePeriod = 0.1
 simulationSettings.solution.file.name = "solution/coordinatesSolutionCMStest.txt"

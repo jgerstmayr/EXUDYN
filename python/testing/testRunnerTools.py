@@ -465,9 +465,11 @@ def CheckTestCoverage(modelsDir, refSolNames, deliberatelyNotRun):
 
 #%%******************************************************************************************************
 def FormatTestOverview(title, names, results, errors, tolerances=None, times=None,
-                       failedNames=None, sensitiveNames=None, unresolvedNames=None):
+                       failedNames=None, sensitiveNames=None, unresolvedNames=None,
+                       statistics=None, referenceStatistics=None):
     """
-    One fixed-width line per test: value, error, effective tolerance and runtime.
+    One fixed-width line per test: value, error, effective tolerance and runtime; with statistics also the Newton
+    iterations / Jacobians of the model and of its reference (StatisticsText, #4306).
 
     Fixed width so that the table greps and diffs cleanly across machines - comparing per-test
     errors between platforms is how the sensitive-test list in runTestSuiteRefSol.py has to be
@@ -478,9 +480,12 @@ def FormatTestOverview(title, names, results, errors, tolerances=None, times=Non
     sensitiveNames = sensitiveNames if sensitiveNames is not None else set()
     unresolvedNames = unresolvedNames if unresolvedNames is not None else set()
 
+    withStatistics = statistics is not None
+    referenceStatistics = referenceStatistics if referenceStatistics is not None else {}
     s = '\n+++++ ' + title + ' +++++\n'
-    s += '{:<44s}{:<9s}{:<28s}{:<13s}{:<13s}{:>9s}\n'.format(
+    s += '{:<44s}{:<9s}{:<28s}{:<13s}{:<13s}{:>9s}'.format(
          'name', 'status', 'result', 'error', 'tol', 'time[s]')
+    s += '{:>17s}{:>17s}\n'.format('it / jac', 'reference') if withStatistics else '\n'
 
     for name in names:
         status = 'FAILED' if name in failedNames else 'ok'
@@ -501,7 +506,15 @@ def FormatTestOverview(title, names, results, errors, tolerances=None, times=Non
              ('' if error is None else '{:.3e}'.format(error)),
              ('' if tol is None else '{:.1e}'.format(tol)),
              ('' if t is None else '{:.2f}'.format(t)))
+        if withStatistics:
+            s = s[:-1] + '{:>17s}{:>17s}\n'.format(StatisticsText(statistics.get(name)),
+                                                  StatisticsText(referenceStatistics.get(name)))
 
+    if withStatistics:
+        total = [sum(c.get(k, 0) for c in statistics.values()) for k in ('newtonIterations', 'jacobians')]
+        reference = [sum(r[k] for (name, r) in referenceStatistics.items() if name in names) for k in (0, 1)]
+        s += 'it / jac: the Newton iterations / Jacobians of exudyn.diagnostics.solverStatistics; total %d / %d, reference %d / %d\n' % (
+            total[0], total[1], reference[0], reference[1])
     if len(sensitiveNames) != 0:
         s += '* marked SENSITIVE in runTestSuiteRefSol.py: chaotic or unseeded, so a failure is\n'
         s += '  reported but does not set the exit code\n'
@@ -1060,14 +1073,15 @@ def PrintDiagnosticsCounts():
     import json                                                                # noqa: PLC0415
     print(diagnosticsMarker, json.dumps(DiagnosticsCounts()), flush=True)
 
-def SplitDiagnosticsCounts(output):
-    """the output of a worker without the line of PrintDiagnosticsCounts, and the counts of that line ({} if none)"""
+def SplitDiagnosticsCounts(output, marker=diagnosticsMarker):
+    """the output of a worker without the line of PrintDiagnosticsCounts (or of another marker, as
+    solverStatisticsMarker), and the counts of that line ({} if none)"""
     import json                                                                # noqa: PLC0415
     counts, kept = {}, []
     for line in output.split('\n'):
-        if line.startswith(diagnosticsMarker):
+        if line.startswith(marker):
             try:
-                counts = json.loads(line[len(diagnosticsMarker):])
+                counts = json.loads(line[len(marker):])
             except ValueError:
                 pass
         else:
@@ -1134,6 +1148,109 @@ def DiagnosticsReport(countsPerModel, runner, writeBaseline=False):
 
 
 #%%******************************************************************************************************
+#the counts of exudyn.diagnostics.solverStatistics per model (#4306): runTestSuite.py writes the Newton iterations and
+#Jacobians of each model into the overview tables of its log, next to the reference counts of
+#runTestSuiteRefStatistics.py (--record-statistics writes them), and all counts into a JSON file on request
+#(--statistics-json=FILE); --compare-statistics A B lists the models whose counts changed between two such files
+solverStatisticsMarker = '#__EXUDYN_SOLVER_STATISTICS__'
+refStatisticsFile = os.path.join(testingDir, 'runTestSuiteRefStatistics.py')
+
+def SolverStatistics():
+    """the counts of exudyn.diagnostics.solverStatistics since its last Reset(), as a dict"""
+    import exudyn as exu                                                       # noqa: PLC0415
+    return dict(exu.diagnostics.solverStatistics.counts)
+
+def PrintSolverStatistics():
+    """print the counts of SolverStatistics() behind solverStatisticsMarker, for the runner of a worker process"""
+    import json                                                                # noqa: PLC0415
+    print(solverStatisticsMarker, json.dumps(SolverStatistics()), flush=True)
+
+def StatisticsText(counts):
+    """'iterations / Jacobians' of a dict of SolverStatistics() or of a reference tuple; '' for None"""
+    if counts is None:
+        return ''
+    if isinstance(counts, dict):
+        counts = (counts.get('newtonIterations', 0), counts.get('jacobians', 0))
+    return '%d / %d' % tuple(counts)
+
+def ReferenceStatistics():
+    """the reference counts (iterations, Jacobians) per model of runTestSuiteRefStatistics.py; {} if there are none"""
+    if not os.path.isfile(refStatisticsFile):
+        return {}
+    import importlib.util                                                      # noqa: PLC0415
+    spec = importlib.util.spec_from_file_location('runTestSuiteRefStatistics', refStatisticsFile)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ReferenceStatistics()
+
+def WriteReferenceStatistics(statisticsPerModel, header):
+    """write the iterations and Jacobians of statisticsPerModel (name -> SolverStatistics()) into
+    runTestSuiteRefStatistics.py; the models of the file that did not run keep their values"""
+    reference = ReferenceStatistics()
+    for (name, counts) in statisticsPerModel.items():
+        reference[name] = (counts.get('newtonIterations', 0), counts.get('jacobians', 0))
+    lines = ['#this file is written by python/testing/runTestSuite.py --record-statistics; do not edit',
+             '#the Newton iterations and Jacobians of exudyn.diagnostics.solverStatistics per test model and mini example,',
+             '#the reference counts in the overview tables of the log of runTestSuite.py (#4306)',
+             '#' + header,
+             '', '', 'def ReferenceStatistics():', '    return {']
+    for name in sorted(reference, key=lambda name: (name.startswith('MiniExamples/'), name.lower())):
+        lines += ['        %r: (%d, %d),' % (name, reference[name][0], reference[name][1])]
+    lines += ['    }', '']
+    with open(refStatisticsFile, 'w', encoding='utf-8') as file:
+        file.write('\n'.join(lines))
+    return refStatisticsFile
+
+def LoadSolverStatistics(fileName):
+    """the counts per model of a JSON file of --statistics-json, or of runTestSuiteRefStatistics.py (a .py file),
+    as name -> dict of counts"""
+    if fileName.endswith('.py'):
+        import importlib.util                                                  # noqa: PLC0415
+        spec = importlib.util.spec_from_file_location('statisticsReference', fileName)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return {name: {'newtonIterations': it, 'jacobians': jac}
+                for (name, (it, jac)) in module.ReferenceStatistics().items()}
+    import json                                                                # noqa: PLC0415
+    with open(fileName, encoding='utf-8') as file:
+        return json.load(file)
+
+def CompareSolverStatistics(countsA, countsB, threshold=0.1, minimumDifference=5):
+    """
+    The models whose Newton iterations or Jacobians differ between two runs by more than the relative threshold
+    and at least minimumDifference, as a text table with the totals of the models in both runs.
+
+    Args:
+        countsA (dict): name -> dict of counts (SolverStatistics()), e.g. by LoadSolverStatistics
+        countsB (dict): the same for the run compared against A
+        threshold (float): the relative change, of the larger of both counts, that is listed
+        minimumDifference (int): the absolute change below which a model is not listed
+
+    Returns:
+        str: the table
+    """
+    def Changed(a, b):
+        return abs(a - b) >= minimumDifference and abs(a - b) > threshold*max(a, b)
+
+    names = [name for name in countsA if name in countsB]
+    lines = ['%-58s %19s %19s' % ('model (A -> B)', 'iterations', 'Jacobians')]
+    totals = [0, 0, 0, 0]
+    for name in sorted(names, key=lambda name: (name.startswith('MiniExamples/'), name.lower())):
+        a, b = countsA[name], countsB[name]
+        itA, itB = a.get('newtonIterations', 0), b.get('newtonIterations', 0)
+        jacA, jacB = a.get('jacobians', 0), b.get('jacobians', 0)
+        totals = [totals[0] + itA, totals[1] + itB, totals[2] + jacA, totals[3] + jacB]
+        if Changed(itA, itB) or Changed(jacA, jacB):
+            lines += ['%-58s %19s %19s' % (name[:58], '%d -> %d' % (itA, itB), '%d -> %d' % (jacA, jacB))]
+    lines += ['%d of %d models changed by more than %g and at least %d; totals: iterations %d -> %d, Jacobians %d -> %d'
+              % (len(lines) - 1, len(names), threshold, minimumDifference, totals[0], totals[1], totals[2], totals[3])]
+    onlyOne = sorted(set(countsA) ^ set(countsB))
+    if onlyOne:
+        lines += ['in one of the runs only: ' + ', '.join(onlyOne)]
+    return '\n'.join(lines)
+
+
+#%%******************************************************************************************************
 #the marker the bootstrap below prints, so that the result survives the process boundary
 resultMarker = '#__EXUDYN_TEST_RESULT__'
 
@@ -1167,6 +1284,7 @@ finally:
     print({resultMarker!r}, repr(_testResult), repr(time.perf_counter()-start),
           repr(float(exu.sys.get('testTolerance', 0.))), repr(exu.diagnostics.solver.counts.get('initialConstraintsViolations', 0)))
     testRunnerTools.PrintDiagnosticsCounts()
+    testRunnerTools.PrintSolverStatistics()
 """
 
 
@@ -1233,7 +1351,8 @@ def RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=1800,
 
     Returns:
         dict with 'result', 'seconds', 'output' (everything the model printed), 'failed', 'tolerance',
-        'initialConstraintsViolations' (#2234) and 'diagnostics', the counts of DiagnosticsCounts()
+        'initialConstraintsViolations' (#2234), 'diagnostics', the counts of DiagnosticsCounts(), and 'solverStatistics',
+        those of SolverStatistics() (#4306)
     """
     import subprocess
 
@@ -1255,8 +1374,10 @@ def RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=1800,
         failed = completed.returncode != 0
     except subprocess.TimeoutExpired:
         return {'result': invalidResult, 'seconds': time.perf_counter()-start,
-                'output': 'TIMEOUT after ' + str(timeout) + ' seconds', 'failed': True, 'diagnostics': {}}
+                'output': 'TIMEOUT after ' + str(timeout) + ' seconds', 'failed': True, 'diagnostics': {},
+                'solverStatistics': {}}
     output, diagnostics = SplitDiagnosticsCounts(output)
+    output, solverStatistics = SplitDiagnosticsCounts(output, solverStatisticsMarker)
 
     result = invalidResult
     tolerance = 0.       #a tolerance the model asked for; 0 means it asked for none
@@ -1278,7 +1399,7 @@ def RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=1800,
 
     return {'result': result, 'seconds': seconds, 'output': '\n'.join(keptLines).rstrip(),
             'failed': failed, 'tolerance': tolerance, 'initialConstraintsViolations': initialConstraintsViolations,
-            'diagnostics': diagnostics}
+            'diagnostics': diagnostics, 'solverStatistics': solverStatistics}
 
 
 #%%******************************************************************************************************

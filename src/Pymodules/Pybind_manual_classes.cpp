@@ -959,6 +959,8 @@ void Init_Pybind_manual_classes(py::module& m) {
 			"the uses of deprecated names, counted by 'source.name', e.g. 'simulationSettings.parallel.numberOfThreadsMax', also when no warning is shown")
 		.def_property_readonly("warnings", [](PyDiagnostics& item) { return &item.warnings; }, py::return_value_policy::reference,
 			"the warnings of the C++ core and of the Python library without a category of their own, counted by their class '<area>.<name>', e.g. 'solver.minimumStepSize'; the first 10 of each class are printed (reportLevel 2, maxPrintedEvents 10), at most 1000 records are stored")
+		.def_property_readonly("solverStatistics", [](PyDiagnostics& item) { return &item.solverStatistics; }, py::return_value_policy::reference,
+			"statistics, not events: the counts of the static and dynamic solvers over every solve since the import or Reset() - solves, steps, rejectedSteps, newtonIterations, jacobians, discontinuousIterations; no records, no printing, not in Summary() and HasEvents()")
 		.def("Warn", [](PyDiagnostics&, const STDstring& event, const STDstring& message) {
 			if (event.empty()) { PyError("exudyn.diagnostics.Warn: event must be a name such as 'myModule.myWarning'", PyErrorType::valueError); }
 			PyWarning(event, message);

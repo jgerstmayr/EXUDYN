@@ -12,7 +12,7 @@ Python library reaches it, and how the test runners report the counts. What a us
 | `src/Main/Stdoutput.cpp` | `PyWarning(event, message[, file])`, `PyDeprecated`, the flag `suppressWarnings` of `exudyn.config.suppressWarnings` |
 | `src/Pymodules/Pybind_manual_classes.cpp` | the bindings: `DiagnosticsCategory` (`counts`, `reportLevel`, `maxReportedRecords`, `maxPrintedEvents`, `GetRecords`, `Reset`), `Diagnostics` (the categories, `Warn`, `Summary`, `HasEvents`, `Reset`) |
 | `src/Solver/CSolverBase.cpp` | the context (system, time of the step), `FlushMessages` after each step, the summary at the end of a run |
-| `python/testing/testRunnerTools.py` | `DiagnosticsCounts`, `DiagnosticsLine`, `DiagnosticsReport`; `python/testing/diagnosticsBaseline.json` |
+| `python/testing/testRunnerTools.py` | `DiagnosticsCounts`, `DiagnosticsLine`, `DiagnosticsReport`; `python/testing/diagnosticsBaseline.json`; the solver statistics of the suite: `SolverStatistics`, `CompareSolverStatistics`, `python/testing/runTestSuiteRefStatistics.py` |
 
 ## 2. Categories, events, records
 
@@ -26,6 +26,7 @@ prints the first `maxPrintedEvents` of each event name, with a last line saying 
 | `solver` | e.g. `initialConstraintsViolations`, `pardisoFallback` (PARDISO to SparseLU), `newtonRoundOff` | 2, 1, 100000 | the solvers, the linear solvers |
 | `deprecation` | `source.name`, e.g. `simulationSettings.parallel.numberOfThreadsMax` | 0, 10, 100000 | `PyDeprecated`, `special.deprecations.Warn` |
 | `warnings` | the class of the warning, `<area>.<name>`: `solver.minimumStepSize`, `system.deleteNodeUsed`, `FEM...` | 2, 10, 1000 | `PyWarning` in C++, `exudyn.diagnostics.Warn` in Python |
+| `solverStatistics` | `solves`, `steps`, `rejectedSteps`, `newtonIterations`, `jacobians`, `discontinuousIterations` | 0, 0, - (no records) | `CSolverBase::AddSolverStatistics` |
 
 - A record (`DiagnosticsRecord`) holds the event, the item (the type of the item, the source of a deprecated name, or
   `file:line` of a warning), the item number, the system number and the time of the step being solved, two values of
@@ -39,6 +40,13 @@ prints the first `maxPrintedEvents` of each event name, with a last line saying 
   `verboseMode >= 1` and new events it prints the counts since the import or the last `Reset()` at its end.
 - The categories are one class each, members of `PyDiagnostics`; `Categories()` gives them in the order of the summary,
   so that a new category is a member, a line in the constructor and one in `Categories()`, and its binding.
+- **Statistics** (`solverStatistics`, #4306) are a member of `PyDiagnostics` but not in `Categories()`: they are not
+  events, so `Summary()`, `HasEvents()`, `NumberOfEvents()` and the summary at the end of a run leave them out;
+  `PyDiagnostics::Reset` clears them with the categories. `DiagnosticsCategory::AddCount(event, n)` adds to a count
+  without a record. The solver keeps its counts of the run (`it.newtonStepsCount`, `it.newtonJacobiCount`,
+  `it.discontinuousIterationsCount`, and `acceptedStepsCount`, `rejectedStepsCount` of `CSolverBase`) and
+  `AddSolverStatistics` adds what is new since its last call, at the end of `SolveSteps` and in `FinalizeSolver`, so
+  that a loop of `SolveSteps` is counted once and no step pays for a lock; `InitializeSolver` counts the solve.
 
 ## 3. Warnings: one path for C++ and Python
 
@@ -85,6 +93,13 @@ category is its `reportLevel`.
   and the events that are new or grew by more than a factor 2 and at least 10 against
   `python/testing/diagnosticsBaseline.json` (a key per runner) - a remark, not a failure.
   `--write-diagnostics-baseline` writes the totals of the run as the baseline.
+- `runTestSuite.py` writes the iterations / Jacobians of `solverStatistics` per model into the columns `it / jac` and
+  `reference` of its overview tables (`FormatTestOverview`, `StatisticsText`); a worker prints them behind a marker
+  line of their own (`PrintSolverStatistics`). The reference counts are `python/testing/runTestSuiteRefStatistics.py`,
+  written by `--record-statistics` (`WriteReferenceStatistics`; the models that did not run keep theirs);
+  `--statistics-json=FILE` writes all counts per model, and `--compare-statistics A B [--threshold=0.1]` lists the
+  models whose iterations or Jacobians differ between two such files or the reference file
+  (`CompareSolverStatistics`) and runs no test.
 
 ## 6. Decisions
 

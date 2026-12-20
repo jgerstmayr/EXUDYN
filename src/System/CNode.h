@@ -50,7 +50,7 @@ enum class CNodeGroup {
 //keep these lists synchronized with PybindModule.cpp lists
 };
 
-//! the local frame of a node for the modified Newton in the local frame (newton.modifiedNewtonLocalFrame, #2110): up to
+//! the local frame of a node for the modified Newton in the local frame (newton.modifiedNewtonInLocalFrame, #2110): up to
 //! three blocks, each a range of the node's ODE2 coordinates and a square matrix T, relating the increments of the
 //! coordinates to those in the local frame, dq = T dx; T is the tangent map of a global rotation acting on the coordinates
 class LocalNewtonFrame

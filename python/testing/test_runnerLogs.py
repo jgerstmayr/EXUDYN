@@ -87,3 +87,19 @@ def testTheParallelTestModelsGetOneThread(monkeypatch):
                                                              names=['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'])
     assert environment['OMP_NUM_THREADS'] == '1' and environment['MKL_NUM_THREADS'] == '1'
     assert environment['OPENBLAS_NUM_THREADS'] == '1' and 'NGS_NUM_THREADS' not in environment
+
+#the solver statistics in the overview of runTestSuite.py and their comparison (#4306)
+def testTheOverviewShowsTheSolverStatistics():
+    text = testRunnerTools.FormatTestOverview('T', ['a.py', 'b.py'], {'a.py': 1., 'b.py': 2.}, {'a.py': 0., 'b.py': 0.},
+                                              statistics={'a.py': {'newtonIterations': 2100, 'jacobians': 54}, 'b.py': {}},
+                                              referenceStatistics={'a.py': (2000, 60)})
+    assert '2100 / 54' in text and '2000 / 60' in text and '0 / 0' in text
+    assert 'total 2100 / 54, reference 2000 / 60' in text
+
+def testTheComparisonListsTheChangedModels():
+    a = {'same.py': {'newtonIterations': 100, 'jacobians': 10}, 'fewer.py': {'newtonIterations': 1000, 'jacobians': 500},
+         'onlyA.py': {'newtonIterations': 1, 'jacobians': 1}}
+    b = {'same.py': {'newtonIterations': 102, 'jacobians': 10}, 'fewer.py': {'newtonIterations': 1100, 'jacobians': 5}}
+    text = testRunnerTools.CompareSolverStatistics(a, b, threshold=0.1)
+    assert 'fewer.py' in text and '500 -> 5' in text and 'same.py' not in text
+    assert '1 of 2 models changed' in text and 'in one of the runs only: onlyA.py' in text

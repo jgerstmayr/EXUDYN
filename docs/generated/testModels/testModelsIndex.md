@@ -576,7 +576,7 @@ The test models of [solvers](https://github.com/jgerstmayr/EXUDYN/tree/master/py
 | {doc}`generalizedAlphaODE1OrderTest.py <generalizedAlphaODE1OrderTest>` | The order of the generalized-alpha solver for an ODE1 coordinate coupled to ODE2 coordinates (#3258): the genericDAE ... |
 | {doc}`implicitRungeKuttaErrorEstimateTest.py <implicitRungeKuttaErrorEstimateTest>` | timeIntegration.errorEstimate of the implicit Runge-Kutta solvers (#3287): the automatic step size of LobattoIIIA4 and ... |
 | {doc}`implicitRungeKuttaLieGroupTest.py <implicitRungeKuttaLieGroupTest>` | Lie group nodes in the implicit Runge-Kutta solvers (#3288): the spatial slider crank of modelLibrary.py with ... |
-| {doc}`implicitRungeKuttaLocalFrameTest.py <implicitRungeKuttaLocalFrameTest>` | The implicit Runge-Kutta solvers with modified Newton in the local frame (newton.modifiedNewtonLocalFrame): the ... |
+| {doc}`implicitRungeKuttaLocalFrameTest.py <implicitRungeKuttaLocalFrameTest>` | The implicit Runge-Kutta solvers with modified Newton in the local frame (newton.modifiedNewtonInLocalFrame): the ... |
 | {doc}`implicitRungeKuttaSmallStepTest.py <implicitRungeKuttaSmallStepTest>` | The implicit Runge-Kutta solvers LobattoIIIA4 and Radau3 with small constant steps and tight Newton tolerances (#3307): ... |
 | {doc}`implicitRungeKuttaSolversTest.py <implicitRungeKuttaSolversTest>` | The implicit Runge-Kutta solvers of the C++ core (#3261): DynamicSolverType.TrapezoidalGGL, LobattoIIIA4, ... |
 | {doc}`initialAccelerationsTest.py <initialAccelerationsTest>` | The initial accelerations of the generalized-alpha method, timeIntegration.generalizedAlpha |
@@ -591,7 +591,7 @@ The test models of [solvers](https://github.com/jgerstmayr/EXUDYN/tree/master/py
 | {doc}`linearSolverDropThresholdTest.py <linearSolverDropThresholdTest>` | simulationSettings.linearSolver.dropThreshold (#3448): a chain of 20 rigid bodies on rigid body spring-dampers, falling ... |
 | {doc}`manualExplicitIntegrator.py <manualExplicitIntegrator>` | ANCF Cable2D cantilever bent with manual explicit integrator |
 | {doc}`modelLibraryTest.py <modelLibraryTest>` | The models of modelLibrary.py, each by GetModel and simulated with the settings of its fast run (generalized-alpha), ... |
-| {doc}`modifiedNewtonLocalFrameTest.py <modifiedNewtonLocalFrameTest>` | Modified Newton in the local frame (newton.modifiedNewtonLocalFrame): the kept Jacobian is turned with the rotations of ... |
+| {doc}`modifiedNewtonLocalFrameTest.py <modifiedNewtonLocalFrameTest>` | Modified Newton in the local frame (newton.modifiedNewtonInLocalFrame): the kept Jacobian is turned with the rotations ... |
 | {doc}`multithreadingUserFunctionTest.py <multithreadingUserFunctionTest>` | Multithreading with connectors that have user functions (#3093): a chain of 100 mass points and spring-dampers, the ... |
 | {doc}`newtonRoundOffFloorTest.py <newtonRoundOffFloorTest>` | The Newton iteration at the round-off level of its residual (#3792), with the default tolerances: (a) the two-link ... |
 | {doc}`newtonRoundOffTest.py <newtonRoundOffTest>` | The Newton iteration at the round-off level of its residual: a mass hangs on three stiff springs (10^9 N/m) far from ... |
@@ -604,6 +604,7 @@ The test models of [solvers](https://github.com/jgerstmayr/EXUDYN/tree/master/py
 | {doc}`solverExplicitODE1ODE2test.py <solverExplicitODE1ODE2test>` | test model for ODE1 and ODE2 coordinates test explicit integrators |
 | {doc}`solverFailureMessageTest.py <solverFailureMessageTest>` | The exception of a failed SolveDynamic or SolveStatic carries the whole message (#1977): a solver that stops without an ... |
 | {doc}`solverOutputWithinStepTest.py <solverOutputWithinStepTest>` | The output of the C++ solvers at the multiples of the write periods, interpolated within the step (#3286): a mass on a ... |
+| {doc}`solverStatisticsTest.py <solverStatisticsTest>` | exudyn.diagnostics.solverStatistics, the counts of the solvers over every solve since the import of exudyn or the last ... |
 | {doc}`sparseFactorizationTest.py <sparseFactorizationTest>` | exudyn.solver.SparseFactorization, the factorization of a sparse matrix by Intel MKL PARDISO for many right-hand sides, ... |
 | {doc}`sparseMatrixSpringDamperTest.py <sparseMatrixSpringDamperTest>` | Spring damper model for test of sparse matrix and sparse solver |
 | {doc}`staticSolverODE1Test.py <staticSolverODE1Test>` | SolveStatic with ODE1 coordinates, next to a spring-mass system of ODE2 coordinates: with ... |

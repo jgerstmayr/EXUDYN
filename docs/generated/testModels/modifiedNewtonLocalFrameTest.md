@@ -10,7 +10,7 @@ You can view and download this file on Github: [modifiedNewtonLocalFrameTest.py]
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Modified Newton in the local frame (newton.modifiedNewtonLocalFrame): the kept Jacobian is turned with
+# Details:  Modified Newton in the local frame (newton.modifiedNewtonInLocalFrame): the kept Jacobian is turned with
 #           the rotations of the nodes and of the joints' equations, so that a structure with large rotations needs
 #           far fewer Jacobian updates than with modified Newton. Seven models, generalized-alpha:
 #           (a) a chain of rigid bodies (Euler parameters) connected by springs, spinning about the ground point;
@@ -22,7 +22,7 @@ You can view and download this file on Github: [modifiedNewtonLocalFrameTest.py]
 #               the Jacobian is fixed in space, but small against the mass;
 #           (g) a free bar of Hex8 elements (ObjectSolidFEM, 243 unknowns), spinning: the mesh gives each point node
 #               the rotation of the deformation gradients of its elements as its frame;
-#           and the static solver (staticSolver.newton.modifiedNewtonLocalFrame): (h) a beam on a hinge with a
+#           and the static solver (staticSolver.newton.modifiedNewtonInLocalFrame): (h) a beam on a hinge with a
 #           rotational spring, turned by about 60 degrees by a tip force over 50 load steps.
 #           newton.maxModifiedNewtonIterations = 6 lowers the number of iterations against the default of 8 at the
 #           cost of a few more Jacobians. Run directly, the full models (1000 steps, 40 links, 64 elements) print
@@ -192,8 +192,8 @@ def HingedBeamStatic(method, nElements=16, loadSteps=50):
     simulationSettings.staticSolver.numberOfLoadSteps = loadSteps
     simulationSettings.staticSolver.adaptiveStep = False
     newton = simulationSettings.staticSolver.newton
-    newton.useModifiedNewton = (method == 'modified')
-    newton.modifiedNewtonLocalFrame = (method == 'local')
+    newton.useModifiedNewton = (method in ['modified', 'local']) #the local frame acts only with modified Newton
+    newton.modifiedNewtonInLocalFrame = (method == 'local')
     start = time.perf_counter()
     mbs.SolveStatic(simulationSettings)
     cpuTime = time.perf_counter() - start
@@ -228,8 +228,8 @@ def Solve(model, method, endTime, stepSize, maxModifiedNewtonIterations=6):
     simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.8
     simulationSettings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     newton = simulationSettings.timeIntegration.newton
-    newton.useModifiedNewton = (method == 'modified')
-    newton.modifiedNewtonLocalFrame = (method == 'local')
+    newton.useModifiedNewton = (method in ['modified', 'local']) #the local frame acts only with modified Newton
+    newton.modifiedNewtonInLocalFrame = (method == 'local')
     if method != 'full':
         newton.maxModifiedNewtonIterations = maxModifiedNewtonIterations
     simulationSettings.solution.file.write = False
@@ -272,7 +272,7 @@ for name, modelFull, modelSuite, maxJacobians in cases:
         mbs.SolutionViewer() #the run with the local frame
     testResult += np.sum(tip)
 
-#the static solver, staticSolver.newton.modifiedNewtonLocalFrame: 50 load steps
+#the static solver, staticSolver.newton.modifiedNewtonInLocalFrame: 50 load steps
 if testIsActive:
     statistics, tip = HingedBeamStatic('local')
     exu.Print('hinged beam, static: local frame, iterations', statistics['iterations'], ', Jacobians', statistics['jacobians'])

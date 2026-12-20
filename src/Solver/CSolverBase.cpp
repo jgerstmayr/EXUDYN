@@ -116,6 +116,10 @@ bool CSolverBase::InitializeSolver(CSystem& computationalSystem, const Simulatio
 	initializationComputationTime = 0.;
 	stepsStarted = false;
 	pyDiagnostics.eventsAtStartOfSolve = pyDiagnostics.NumberOfEvents();
+	pyDiagnostics.solverStatistics.AddCount("solves", 1);
+	acceptedStepsCount = 0;
+	rejectedStepsCount = 0;
+	for (Index& count : statisticsReported) { count = 0; }
 	computationalSystem.GetSystemData().GetCData().visualizationStateFromUser = false; //a solve draws its own states (#3661)
 
 	//start timers at the very beginning to see all contributions to cpuStartTime
@@ -838,11 +842,27 @@ bool CSolverBase::SolveSystem(CSystem& computationalSystem, const SimulationSett
 }
 
 
+void CSolverBase::AddSolverStatistics()
+{
+	//the counts of the run, which SolveSteps continues when it is called again; the explicit solvers have no Newton iterations
+	const char* names[] = { "steps", "rejectedSteps", "newtonIterations", "jacobians", "discontinuousIterations" };
+	const Index counts[] = { acceptedStepsCount, rejectedStepsCount, it.newtonStepsCount, it.newtonJacobiCount, it.discontinuousIterationsCount };
+	for (Index i = 0; i < 5; i++)
+	{
+		if (counts[i] != statisticsReported[i] || counts[i] == 0)
+		{
+			pyDiagnostics.solverStatistics.AddCount(names[i], counts[i] - statisticsReported[i]);
+			statisticsReported[i] = counts[i];
+		}
+	}
+}
+
 //! write concluding information (timer statistics, messages) and close files
 //! main solver part: calls multiple InitializeStep(...)/PerformStep(...); do step reduction if necessary; return true if success, false else
 void CSolverBase::FinalizeSolver(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
 	output.simulationStoppedByUser = SimulationStoppedByUser(computationalSystem);
+	AddSolverStatistics();
 
 	//the events of this run: the waiting lines, and the counts of all categories if there were new events
 	pyDiagnostics.FlushMessages();
@@ -1171,6 +1191,7 @@ bool CSolverBase::SolveSteps(CSystem& computationalSystem, const SimulationSetti
 
 				if (it.adaptiveStep || it.automaticStepSize)
 				{
+					rejectedStepsCount++;
 					computationalSystem.GetSystemData().GetCData().currentState = computationalSystem.GetSystemData().GetCData().startOfStepState; //completely reset state including data variables and time
 					data.aAlgorithmic.CopyFrom(data.startOfStepStateAAlgorithmic); //the predictor of the rejected step changed it (#3717)
 					conv.jacobianUpdateRequested = true; //not the Jacobian of the rejected iterations, for the new step size (#3717)
@@ -1204,6 +1225,7 @@ bool CSolverBase::SolveSteps(CSystem& computationalSystem, const SimulationSetti
 			else
 			{
 				stepAccomplished = true;
+				acceptedStepsCount++;
 				FinishStep(computationalSystem, simulationSettings); //visualization, console output, file output, ...
 
 				//in case of good Newton convergence, increase step size
@@ -1239,6 +1261,7 @@ bool CSolverBase::SolveSteps(CSystem& computationalSystem, const SimulationSetti
 	}//time integration loop
 
 	output.simulationStoppedByUser = SimulationStoppedByUser(computationalSystem);
+	AddSolverStatistics();
 
     output.finishedSuccessfully = !conv.stepReductionFailed; //if only SolveSteps is called
 	return !conv.stepReductionFailed; //return success (true) or fail (false)
@@ -1939,7 +1962,9 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 
 	
 	StartLagrangeMultipliers(computationalSystem);
-	if (newton.modifiedNewtonLocalFrame) { LocalFrameStartOfStep(computationalSystem); }
+	const bool useModifiedNewton = newton.useModifiedNewton;
+	const bool localFrameNewton = useModifiedNewton && newton.modifiedNewtonInLocalFrame; //acts only with modified Newton (#4305)
+	if (localFrameNewton) { LocalFrameStartOfStep(computationalSystem); }
 	STOPTIMER(timer.overhead);
 
 	//compute initial residual:
@@ -1969,7 +1994,6 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 	conv.lastResidual = initialResidual;			//to determine contractivity
 	conv.contractivity = 0;							//contractivity = geometric decay of error in every step
 	bool modifiedNewtonRestarted = false;			//flag, which signals that modified Newton method has already been restarted
-	const bool useModifiedNewton = newton.useModifiedNewton || newton.modifiedNewtonLocalFrame; //the local frame switches to modified Newton by itself
 	bool fullNewtonRequested = !useModifiedNewton; //in every step, the modified Newton method can switch to full Newton's method
 	conv.stopNewton = false;						//flag which tells that Newton shall be stopped (Jacobian singular, full Newton not converged, ?)
 	//conv.errorCoordinateFactor = 1.;				//2021-02-06: removed, because is treated in InitializeSolverData(...)
@@ -2058,7 +2082,7 @@ bool CSolverBase::Newton(CSystem& computationalSystem, const SimulationSettings&
 
 			it.newtonJacobiCount++;
 			conv.jacobianUpdateRequested = false;
-			if (newton.modifiedNewtonLocalFrame) { LocalFrameJacobianUpdated(); }
+			if (localFrameNewton) { LocalFrameJacobianUpdated(); }
 		}
 
 		//+++++++++++++++++++++++++++++

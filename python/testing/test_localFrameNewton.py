@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN test file
 #
-# Details:  newton.modifiedNewtonLocalFrame, the modified Newton with the kept Jacobian turned with the
+# Details:  newton.modifiedNewtonInLocalFrame, the modified Newton with the kept Jacobian turned with the
 #           local frames of the nodes and of the joints' equations: per node type and per joint, a chain
 #           spins about the ground; in the local frame the kept Jacobian fits (nearly) all steps, so the run
 #           needs far fewer Jacobians, with the same solution within the Newton tolerance. A node without a
@@ -36,7 +36,7 @@ def Solve(mbs, localFrame, tEnd=0.5, stepSize=1e-3):
     settings.timeIntegration.numberOfSteps = int(round(tEnd/stepSize))
     settings.timeIntegration.verboseMode = 0
     settings.solution.file.write = False
-    settings.timeIntegration.newton.modifiedNewtonLocalFrame = localFrame
+    settings.timeIntegration.newton.modifiedNewtonInLocalFrame = localFrame
     mbs.SolveDynamic(settings)
     solver = mbs.sys['dynamicSolver']
     return solver.it.newtonStepsCount, solver.it.newtonJacobiCount, mbs.systemData.GetODE2Coordinates()
@@ -179,8 +179,9 @@ def test_aNodeWithoutAFrameIsNotTransformed():
     assert np.array_equal(q, qModified)
 
 
-def test_theLocalFrameSwitchesToModifiedNewton():
-    """with useModifiedNewton=False the local frame still keeps the Jacobian"""
+@pytest.mark.parametrize('useModifiedNewton', [True, False])
+def test_theLocalFrameActsOnlyWithModifiedNewton(useModifiedNewton):
+    """with useModifiedNewton=False the local frame has no effect: full Newton, a Jacobian in every iteration"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0.1, 0, 0], initialVelocities=[0, 1, 10]))
@@ -191,10 +192,14 @@ def test_theLocalFrameSwitchesToModifiedNewton():
     settings.timeIntegration.numberOfSteps = 100
     settings.timeIntegration.verboseMode = 0
     settings.solution.file.write = False
-    settings.timeIntegration.newton.useModifiedNewton = False
-    settings.timeIntegration.newton.modifiedNewtonLocalFrame = True
+    settings.timeIntegration.newton.useModifiedNewton = useModifiedNewton
+    settings.timeIntegration.newton.modifiedNewtonInLocalFrame = True
     mbs.SolveDynamic(settings)
-    assert mbs.sys['dynamicSolver'].it.newtonJacobiCount == 1
+    it = mbs.sys['dynamicSolver'].it
+    if useModifiedNewton:
+        assert it.newtonJacobiCount == 1
+    else:
+        assert it.newtonJacobiCount == it.newtonStepsCount
 
 
 def test_aCoordinateConstraintKeepsOnlyTheBlocksItActsOn():

@@ -65,6 +65,10 @@ public:
 	Index CountAndStore(const std::string& event, const std::string& item, Index itemNumber, const std::string& message,
 		Real value0 = std::numeric_limits<Real>::quiet_NaN(), Real value1 = std::numeric_limits<Real>::quiet_NaN());
 
+	//! add n to the count of event, without a record and without printing: the statistics of solverStatistics; may be
+	//! called from any thread
+	void AddCount(const std::string& event, Index n);
+
 	//! the counts by event name
 	std::map<std::string, Index> GetCounts() const;
 	//! the stored records
@@ -104,6 +108,7 @@ public:
 	DiagnosticsCategory solver;           //!< events of the solvers: initial conditions, fallbacks
 	DiagnosticsCategory deprecation;      //!< the uses of deprecated names
 	DiagnosticsCategory warnings;         //!< the warnings without a category of their own, from C++ (PyWarning) and Python (diagnostics.Warn)
+	DiagnosticsCategory solverStatistics; //!< the counts of the solvers - solves, steps, iterations, Jacobians; statistics, not events, so not in Categories()
 
 	std::atomic<Index> contextSystemNumber; //!< the system of the running solver, -1 outside
 	std::atomic<Real> contextTime;          //!< the time of the step being computed, NaN outside a solver
@@ -111,11 +116,11 @@ public:
 
 	PyDiagnostics();
 
-	//! all categories, in the order of the summary
+	//! the categories of events, in the order of the summary; without solverStatistics
 	std::vector<DiagnosticsCategory*> Categories();
 	//! the number of events of all categories
 	Index NumberOfEvents();
-	//! clear all categories
+	//! clear all categories and solverStatistics
 	void Reset();
 	//! print the lines of all categories that wait; only from the main thread
 	void FlushMessages();
