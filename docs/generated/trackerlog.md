@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.532.dev1
+- Exudyn version = 1.14.534.dev1
 - last change = 2026-12-20
-- Number of issues = 4309
-- Number of resolved issues = 4285 (532 in current version)
+- Number of issues = 4311
+- Number of resolved issues = 4287 (534 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,6 +12612,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` modifiedNewtonInLocalFrame acts only where modified Newton is used, measured as the default (#4305)
   - description: The setting newton.modifiedNewtonLocalFrame is renamed modifiedNewtonInLocalFrame and acts only where the solver uses modified Newton, instead of switching it on; measured as the default True on the test suites (iterations and Jacobians per test model) for the decision of the maintainer. Maintainer 2026-12-20.
+  - **remarks:** Maintainer 2026-12-20: the default becomes True; the journal bearing and rolling disc models are checked and improved first, then the references re-recorded.
   - date raised: 2026-12-20
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` CreateMultibodyModel: FFRF reduced and nonlinear FEM bodies from the model description (#4303)
   - description: Parts with the body type ffrf or fem in the model description become reduced FFRF bodies or nonlinear ObjectSolidFEM bodies, meshed by netgen, with their interfaces from the faces with roles. Maintainer 2026-12-20, CADgeometry.md section 5.11.

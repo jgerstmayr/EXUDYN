@@ -1,0 +1,15 @@
+{
+  "number": 4310,
+  "title": "GeometryViewer dialog: fonts by the display scaling, the show of a part passed to its faces, transparency on by default",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The Qt dialog of the GeometryViewer draws parts of its text much smaller than the settings dialogs, which follow the display scaling; switching show of a part does not switch its faces, while transparency does; transparency should be on for all parts by default. Maintainer 2026-12-20.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 23:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "GeometryViewer dialog: the font follows the display scaling also with PyQt5 on Windows and is scaled by dialogs.fontScaling; show and transparent of a part pass to its faces; the parts start transparent.",
+  "resolvedInVersion": "1.14.534"
+}

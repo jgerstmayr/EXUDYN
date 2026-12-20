@@ -301,7 +301,7 @@ Helper functions and classes for graphical interaction with Exudyn
 (sec-gui-helpbutton)=
 ## Function: HelpButton
 
-[`HelpButton(parent, title, text)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2386)
+[`HelpButton(parent, title, text)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2392)
 
 - **function description**: a button '?' that opens ShowTextHelp with the title and the text; place it with grid or pack
 
@@ -309,7 +309,7 @@ Helper functions and classes for graphical interaction with Exudyn
 (sec-gui-modelscope)=
 ## Function: ModelScope
 
-[`ModelScope()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2432)
+[`ModelScope()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2438)
 
 - **function description**: the namespace a command of the command window runs in: the one the MODEL lives in `__main__` is the script the user started, or the console they are typing in, so this is where `mbs`, `SC` and everything else the model defined are. The command window used to be a Python string that the C++ executed in exactly this namespace; as a function of this module it would otherwise see the module's own globals, where there is no `mbs`.
 - **output**: the dictionary of `__main__`, which is written to as well as read: an assignment in the command window has to survive the command
@@ -318,7 +318,7 @@ Helper functions and classes for graphical interaction with Exudyn
 (sec-gui-showpythoncommanddialog)=
 ## Function: ShowPythonCommandDialog
 
-[`ShowPythonCommandDialog()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2448)
+[`ShowPythonCommandDialog()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2454)
 
 - **function description**: A window that executes a Python command in the global scope of the running model; opened with X in the render window. CTRL+RETURN runs what is in the text area.
 - **output**: None
@@ -327,7 +327,7 @@ Helper functions and classes for graphical interaction with Exudyn
 (sec-gui-showvisualizationsettingsdialog)=
 ## Function: ShowVisualizationSettingsDialog
 
-[`ShowVisualizationSettingsDialog(openGroups = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2536)
+[`ShowVisualizationSettingsDialog(openGroups = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2542)
 
 - **function description**: The settings tree of the renderer; opened with V in the render window, and by the icons Contour and Display of the icon bar with only their groups open.
 - **input**:
@@ -338,7 +338,7 @@ Helper functions and classes for graphical interaction with Exudyn
 (sec-gui-showrightmouseselectiondialog)=
 ## Function: ShowRightMouseSelectionDialog
 
-[`ShowRightMouseSelectionDialog()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2555)
+[`ShowRightMouseSelectionDialog()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2561)
 
 - **function description**: The properties of the item the right mouse button selected, read-only; the renderer has put them into exudyn.sys['currentRendererSelectionDict'] before calling this.
 - **output**: None
@@ -347,7 +347,7 @@ Helper functions and classes for graphical interaction with Exudyn
 (sec-gui-askquitdialog)=
 ## Function: AskQuitDialog
 
-[`AskQuitDialog()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2570)
+[`AskQuitDialog()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2576)
 
 - **function description**: Ask whether a long running simulation really shall be stopped; the answer goes back to the renderer in exudyn.sys['quitResponse'], as 2 (do not quit) or 3 (quit).
 - **output**: None
@@ -356,7 +356,7 @@ Helper functions and classes for graphical interaction with Exudyn
 (sec-gui-storevisualizationsettings)=
 ## Function: StoreVisualizationSettings
 
-[`StoreVisualizationSettings(SC = None, CFG = None, storeSettings = True, storeModelView = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2614)
+[`StoreVisualizationSettings(SC = None, CFG = None, storeSettings = True, storeModelView = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2620)
 
 - **function description**: Store the visualization settings that differ from the defaults, and the model view, in `~/.exudyn/config.json`.
 - **input**:
@@ -379,7 +379,7 @@ Helper functions and classes for graphical interaction with Exudyn
 (sec-gui-applystoredvisualizationsettings)=
 ## Function: ApplyStoredVisualizationSettings
 
-[`ApplyStoredVisualizationSettings(CFG, SC = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2660)
+[`ApplyStoredVisualizationSettings(CFG, SC = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/GUI.py#L2666)
 
 - **function description**: Switch to one of the configurations CFG0 to CFG3 stored in `~/.exudyn/config.json`: if it stores settings, every visualization setting goes to its default and then to what it stores; if it stores a model view, the view goes to it. A part that is not stored changes nothing.
 - **input**:

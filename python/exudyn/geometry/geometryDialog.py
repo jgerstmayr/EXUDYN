@@ -18,7 +18,7 @@ import sys
 import numpy as np
 
 import exudyn
-from exudyn.misc.qtCompat import QtCore, QtGui, QtWidgets, Qt, Application, Exec, ShowHelp
+from exudyn.misc.qtCompat import QtCore, QtGui, QtWidgets, Qt, Application, Exec, ShowHelp, ScaleFont
 from exudyn.geometry.geometryCore import Selection, _pairCouplings
 from exudyn.geometry.modelDescription import ModelDescription, namedColors, bodyTypes, faceRoles
 
@@ -265,6 +265,7 @@ class GeometryDialog(QtWidgets.QWidget):
         bottom.addWidget(closeButton)
 
         self.UpdateBodies()
+        ScaleFont(self, scene.SC.visualizationSettings.dialogs.fontScaling)
         self.resize(760, 820)
         self.timer = QtCore.QTimer(self)
         self.timer.timeout.connect(self.Idle)
@@ -293,7 +294,7 @@ class GeometryDialog(QtWidgets.QWidget):
         p = self.scene.parts[i]
         fs = self._FaceSettings(i, f, create=False)
         self._updating = True
-        self._SetCheck(item, _cShow, fs.get('show', True))
+        self._SetCheck(item, _cShow, fs.get('show', p['show']))
         self._SetCheck(item, _cTransparent, fs.get('transparent', p['transparent']))
         color = fs.get('color', p['color'])
         item.setIcon(_cColor, _ColorIcon(color))
@@ -302,6 +303,13 @@ class GeometryDialog(QtWidgets.QWidget):
         role = fs.get('role', '')
         item.setText(_cRole, (role + ' ' if role else '') + name)
         self._updating = False
+
+    def _SetPart(self, i, key, value):
+        """show or transparent of part i, passed to its faces: their own values of the key are dropped"""
+        p = self.scene.parts[i]
+        p[key] = value
+        for f in p['faces'].Ids():
+            self._FaceSettings(i, f, create=False).pop(key, None)
 
     def _FaceSettings(self, i, f, create=True):
         if create:
@@ -355,10 +363,8 @@ class GeometryDialog(QtWidgets.QWidget):
         if data[0] == 'part':
             i = data[1]
             p = self.scene.parts[i]
-            if column == _cShow:
-                p['show'] = checked
-            elif column == _cTransparent:
-                p['transparent'] = checked
+            if column in (_cShow, _cTransparent):
+                self._SetPart(i, 'show' if column == _cShow else 'transparent', checked)
             elif column == _cDensity and self.desc is not None:
                 try:
                     self.desc.SetPart(i, density=float(item.text(_cDensity)))
@@ -504,9 +510,9 @@ class GeometryDialog(QtWidgets.QWidget):
         for i in parts:
             p = self.scene.parts[i]
             if Value(show) is not None:
-                p['show'] = Value(show)
+                self._SetPart(i, 'show', Value(show))
             if Value(transparent) is not None:
-                p['transparent'] = Value(transparent)
+                self._SetPart(i, 'transparent', Value(transparent))
             if color is not None:
                 p['color'] = list(color)
             if self.desc is not None and (body is not None or density is not None):
@@ -565,9 +571,10 @@ class GeometryDialog(QtWidgets.QWidget):
             item.setHidden(bool(pattern) and not fnmatch.fnmatch(self.scene.parts[i]['name'].lower(), pattern.lower()))
 
     def ShowAll(self, show):
-        for (i, p) in enumerate(self.scene.parts):
-            p['show'] = show
+        for i in range(len(self.scene.parts)):
+            self._SetPart(i, 'show', show)
             self._PartRow(i)
+            self._RefreshFaces(i)
         self.scene.Update()
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

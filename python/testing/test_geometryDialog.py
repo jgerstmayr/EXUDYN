@@ -3,9 +3,10 @@
 #
 # Details:  The Qt dialog of the GeometryViewer with each installed Qt binding (PySide6, PyQt6, PyQt5), offscreen
 #           (QT_QPA_PLATFORM=offscreen) and without the render window, in a child process per binding: the tree of
-#           the parts and their faces, a box clicked, several parts set at once, a coupling of a part pair, the
-#           bodies text, the explosion and the transparency, the help and the view windows; exudyn.misc.qtCompat
-#           takes the binding named by QT_API and keeps one already imported.
+#           the parts and their faces, a box clicked (show and transparency of a part passed to its faces), several
+#           parts set at once, a coupling of a part pair, the bodies text, the explosion and the transparency, the
+#           help and the view windows; exudyn.misc.qtCompat takes the binding named by QT_API and keeps one already
+#           imported.
 #
 #           Skipped without netgen; a binding that is not installed (or does not load) is skipped.
 #
@@ -53,13 +54,21 @@ result['rows'] = tree.topLevelItemCount()
 shaftItem = dlg._partItems[2]
 shaftItem.setExpanded(True)
 result['faceRows'] = shaftItem.childCount()
-#a box clicked: the part transparent
-shaftItem.setCheckState(2, Qt.CheckState.Checked)
+#a box clicked: the part not transparent (transparent by default), its faces follow
 result['transparent'] = desc.parts[2]['transparent']
+shaftItem.setCheckState(2, Qt.CheckState.Unchecked)
+result['transparent'] = [result['transparent'], desc.parts[2]['transparent'],
+                         shaftItem.child(0).checkState(2) == Qt.CheckState.Unchecked]
 #a face hidden by its box
 shaftItem.child(0).setCheckState(1, Qt.CheckState.Unchecked)
 face = shaftItem.child(0).data(0, Qt.ItemDataRole.UserRole)[2]
 result['faceHidden'] = desc.faces[face]['show'] is False
+#the part hidden and shown again: its faces follow, the hidden face too
+shaftItem.setCheckState(1, Qt.CheckState.Unchecked)
+hidden = [shaftItem.child(k).checkState(1) == Qt.CheckState.Unchecked for k in range(shaftItem.childCount())]
+shaftItem.setCheckState(1, Qt.CheckState.Checked)
+shown = [shaftItem.child(k).checkState(1) == Qt.CheckState.Checked for k in range(shaftItem.childCount())]
+result['partShow'] = all(hidden) and all(shown) and 'show' not in desc.faces[face]
 #two parts set to ground at once
 dlg._partItems[0].setSelected(True)
 dlg._partItems[1].setSelected(True)
@@ -109,7 +118,8 @@ def test_geometryDialog(binding, tmp_path):
     result = json.load(open(resultFile))
     assert result['binding'] == name
     assert result['rows'] == 4 and result['faceRows'] == 3
-    assert result['transparent'] is True and result['faceHidden'] is True
+    assert result['transparent'] == [True, False, True] and result['faceHidden'] is True
+    assert result['partShow'] is True
     assert result['ground'] == ['ground', 'ground', 'rigid', 'rigid']
     assert result['bodies'] == '1 bodies, 1 joints, 2 parts fixed', result['bodies']
     assert result['view'] == [0.5, 'face', 0.1] and result['windows'] == [True, True]

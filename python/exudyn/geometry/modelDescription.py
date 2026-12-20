@@ -137,7 +137,7 @@ class ModelDescription:
     def _AddPart(self, name, solids, select, density):
         self.parts.append({'name': name, 'solids': list(solids), 'select': select, 'bodyType': 'rigid',
                            'density': float(density), 'color': list(partColors[len(self.parts) % len(partColors)]),
-                           'transparent': False, 'show': True, 'options': {}})
+                           'transparent': True, 'show': True, 'options': {}})
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #the parts
@@ -174,7 +174,7 @@ class ModelDescription:
             bodyType: 'rigid', 'ground', 'ffrf' (a reduced flexible body) or 'fem' (nonlinear finite elements)
             density: in kg/m^3
             color: a name of namedColors or [r, g, b]
-            transparent: True draws the part transparent in the viewer
+            transparent: True (the default) draws the part transparent in the viewer
             show: False hides it in the viewer
             options: a dict of the options of the body type (ffrf: number of modes, ...)
         """
@@ -468,8 +468,8 @@ class ModelDescription:
                 args.append('density=' + repr(p['density']))
             if ColorName(p['color']) != ColorName(partColors[i % len(partColors)]):
                 args.append('color=' + repr(ColorName(p['color'])))
-            if p['transparent']:
-                args.append('transparent=True')
+            if not p['transparent']:
+                args.append('transparent=False')
             if not p['show']:
                 args.append('show=False')
             if p['options']:

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 526 | 1.14.532 |
+| 1.14 | Parker | 528 | 1.14.534 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.534** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GeometryViewer dialog: fonts by the display scaling, the show of a part passed to its faces, transparency on by default (#4310)
+  - description: The Qt dialog of the GeometryViewer draws parts of its text much smaller than the settings dialogs, which follow the display scaling; switching show of a part does not switch its faces, while transparency does; transparency should be on for all parts by default. Maintainer 2026-12-20.
+  - **notes:** GeometryViewer dialog: the font follows the display scaling also with PyQt5 on Windows and is scaled by dialogs.fontScaling; show and transparent of a part pass to its faces; the parts start transparent.
+  - date resolved: **2026-12-20 23:41**, date raised: 2026-12-20
+- **1.14.533** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Settings dialog: the help window opens behind the dialog, which stays on top (#4309)
+  - description: The '?' button of the visualization and simulation settings dialog opens its help behind the dialog, which is always on top, so the button seems to do nothing; the help window has to come in front of it. Found by the maintainer 2026-12-20 after \#4300.
+  - **notes:** The help window of the '?' button of the settings dialog opens in front of the dialog, which stays on top.
+  - date resolved: **2026-12-20 23:41**, date raised: 2026-12-20
 - **1.14.532** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` allExudynModulesTest.py fails without a Qt binding or netgen, so the Linux release build returns an error (#4308)
   - description: Found in the WSL run of revision1.15 step RG5.29: in the manylinux container (no Qt, no netgen) allExudynModulesTest.py fails on importing exudyn.misc.qtCompat and exudyn.geometry.geometryDialog (new with \#4300) and exudyn.geometry.netgenBackend, which raise without their optional dependency; exudev linux then returns 1. The test skips the modules of a missing optional dependency, as it does for tkinter and stable-baselines3.
   - **notes:** allExudynModulesTest.py skips the modules of an optional dependency that is not installed - the Qt dialogs without a Qt binding, the netgen backend without netgen - so the test suite passes in the manylinux container of the Linux release build.

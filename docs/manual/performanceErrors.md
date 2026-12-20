@@ -360,6 +360,17 @@ python runAll.py --quick               # a smoke run of every model on 1 thread,
 - **A report of another machine** is welcome: add the file to `docs/manual/performanceReports` in a pull request,
   it appears below without further changes.
 
+**WSL and Windows** on the same Ryzen 9 9950X, the reports `AMD-Ryzen-9-9950X_WSL_fast` and
+`AMD-Ryzen-9-9950X_Windows`, compared for the models that ran with the fast module on both (all except the particles
+and the engine):
+
+- On 1 thread the Linux module in WSL is 4-38 % faster than the Windows module.
+- The best times are about equal (WSL from 1 % slower to 24 % faster), as the speedups in WSL are lower.
+- The best number of threads is 8 in WSL (12 for 10000 masses), against 12-16 on Windows (8 for 2000 masses).
+- 24 and 32 threads are much slower in WSL: on 32 threads the speedup of 2000 mass-spring-dampers is 1.40 against
+  2.84 on Windows, that of the belt drive 1.35 against 2.35.
+- The processes of the primary series in WSL spent more system time than user time (200 min against 150 min).
+
 ```{toctree}
 :glob:
 :maxdepth: 1

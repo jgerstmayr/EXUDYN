@@ -135,14 +135,15 @@ iShaft = desc.PartIndex('shaft')
 nShaft = len(scene._drawn[iShaft][1])
 top = asm.Faces(surfaceType='cylinder', radius=r, ofSolids=asm.Solids(name='shaft')).Expect(1).Ids()[0]
 scene.FaceSettings(iShaft, top)['show'] = False
-desc.SetPart('arm', transparent=True)
+desc.SetPart('bob', transparent=False)
 scene.options['explode'] = 0.5
 scene.options['explodeBy'] = 'face'
 scene.Update()
 Check(len(scene._drawn[iShaft][1]) < nShaft, 'the hidden face is not drawn')
 iArm = desc.PartIndex('arm')
 colors = scene._Graphics(iArm)[0]['colors']
-Check(Near(colors[3], scene.options['transparency']), 'the transparent part')
+Check(Near(colors[3], scene.options['transparency']), 'the parts transparent by default')
+Check(Near(scene._Graphics(desc.PartIndex('bob'))[0]['colors'][3], 1.), 'the part set not transparent')
 pinEnd = asm.Faces(surfaceType='plane', normal=[1, 0, 0], ofSolids=asm.Solids(name='pin')).Expect(1)
 iPin = desc.PartIndex('pin')
 p = scene.parts[iPin]

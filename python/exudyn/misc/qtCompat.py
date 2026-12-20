@@ -20,7 +20,7 @@ import sys
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'binding', 'QtCore', 'QtGui', 'QtWidgets', 'Signal', 'qtVersion', 'Qt', 'QAction', 'QUndoStack',
-    'QUndoCommand', 'QShortcut', 'Application', 'Exec', 'ShowHelp',
+    'QUndoCommand', 'QShortcut', 'Application', 'ScaleFont', 'Exec', 'ShowHelp',
     ]
 
 #the bindings in the order of preference, with the names of QT_API (as matplotlib and qtpy use them)
@@ -78,9 +78,23 @@ def Application():
             QtWidgets.QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
         app = QtWidgets.QApplication(sys.argv[:1])
         if binding == 'PyQt5':
-            #Qt5 gives the item views another font than the other widgets; the font of the system for all
-            app.setFont(QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.GeneralFont))
+            #Qt5 gives the item views another font than the other widgets, the font of the system for all; on
+            #Windows with a display scaling it divides that font by the scaling (4.7 instead of 8.25 points at
+            #175 percent), so the font of Qt6 there
+            font = QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.GeneralFont)
+            if sys.platform == 'win32':
+                font = QtGui.QFont('Segoe UI', 9)
+            app.setFont(font)
     return app
+
+
+def ScaleFont(widget, fontScaling):
+    """the font of a widget and its children times fontScaling (as dialogs.fontScaling of the visualization
+    settings; 0 or less is 1)"""
+    if fontScaling > 0 and fontScaling != 1:
+        font = widget.font()
+        font.setPointSizeF(font.pointSizeF()*fontScaling)
+        widget.setFont(font)
 
 
 def Exec(obj, *args):
@@ -100,6 +114,8 @@ def ShowHelp(parent, title, markdown, size=(640, 560)):
     """
     window = QtWidgets.QDialog(parent)
     window.setWindowTitle(title)
+    if parent is not None:
+        window.setFont(parent.font())
     layout = QtWidgets.QVBoxLayout(window)
     text = QtWidgets.QTextBrowser(window)
     text.setOpenExternalLinks(True)

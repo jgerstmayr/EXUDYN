@@ -50,7 +50,7 @@ The names and colors of faces and solids come from the STEP file and go back int
 of a file: the box shows whether the unit is right, the volume whether the solids are closed, the faces by type what
 there is to select. `GeometryViewer(geo)` shows the parts in the render window of a separate system, with a dialog:
 a tree of the parts with their faces - a part or a single face is hidden, made transparent or colored by a click on its
-cell, several rows are set at once -, the names at the parts, an explosion view by part or by face, and a window of
+cell, show and transparent of a part pass to its faces, several rows are set at once; the parts start transparent -, the names at the parts, an explosion view by part or by face, and a window of
 the view options (transparency, edges, the tessellation, the background); a double click in the render window
 selects the part and the face under the mouse, and its query is printed, to be copied into the script. The '?' button
 explains the dialog. It needs a Qt binding - PySide6, PyQt6 or PyQt5 (`pip install PySide6-Essentials`); the one

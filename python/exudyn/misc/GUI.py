@@ -2379,7 +2379,13 @@ def ShowTextHelp(parent, title, text):
         textW.insert(tk.END, '\n', tags)
     textW.configure(state='disabled')
     tk.Button(window, text='close', command=window.destroy).grid(row=1, column=0, columnspan=2, pady=(0, 8))
+    try:                            #a topmost dialog would cover its help window
+        if parent.winfo_toplevel().attributes('-topmost'):
+            window.attributes('-topmost', True)
+    except tk.TclError:
+        pass
     window.lift()
+    window.focus_force()
     return window
 
 

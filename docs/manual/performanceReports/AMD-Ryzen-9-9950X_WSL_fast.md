@@ -1,6 +1,6 @@
 # Performance report: AMD Ryzen 9 9950X, WSL
 
-The primary series of runAll.py with --module fast, without the engine (ngsolve is not installed in this WSL environment); WSL 2 under Windows 11 on the machine of the Windows report.
+The primary series of runAll.py with --module fast; WSL 2 under Windows 11 on the machine of the Windows report.
 
 The performance tests of the Exudyn paper, see {ref}`sec-overview-basics-performancepaper`.
 
@@ -27,6 +27,7 @@ The times are the solver's `timer.total` in seconds, the minimum over the repeti
 | PARTS, large | `partsLarge` | fast | 2.46 | 0.463 | 8 | 5.32 | 8.19 | 3.87 (12) |
 | belt drive, 480 elements | `beltDrive` | fast | 25.5 | 10.2 | 8 | 2.50 | 97.8 | 3.03 (12) |
 | 100000 particles | `particles` | fast | 78.5 | 16.4 | 16 | 4.80 | 195 | 8.59 (32) |
+| 18-piston engine, mesh size 0.01 | `engine` | fast | 2.67 | 1.27 | 4 | 2.10 | 76.7 | 4.30 (12) |
 
 ## The models
 
@@ -40,6 +41,7 @@ The times are the solver's `timer.total` in seconds, the minimum over the repeti
 | PARTS, large | 1000 | 20 | 576 | 1728 / 1553 | Newmark (index 2), modified Newton, EigenSparse |
 | belt drive, 480 elements | 5000 | 0.5 | 482 | 1926 / 8 | TrapezoidalIndex2, modified Newton, EigenSparse |
 | 100000 particles | 1000 | 0.1 | 100000 | 600000 / 0 | ExplicitEuler |
+| 18-piston engine, mesh size 0.01 | 2000 | 0.05 | 37 | 567 / 37 | GeneralizedAlpha, modified Newton, EigenSparse |
 
 ## Speedup over the number of threads
 
@@ -55,6 +57,7 @@ The best of each model in bold.
 | PARTS, large | `partsLarge` | 1.71 | 2.82 | **5.32** | 4.25 | 4.27 | 4.22 | 3.11 |
 | belt drive, 480 elements | `beltDrive` | 1.48 | 2.03 | **2.50** | 2.41 | 2.31 | 2.10 | 1.35 |
 | 100000 particles | `particles` | 1.76 | 2.90 | 4.11 | 4.57 | **4.80** | 4.65 | 3.69 |
+| 18-piston engine, mesh size 0.01 | `engine` | 1.56 | **2.10** | 1.79 | 1.88 | 1.85 | 1.83 | 1.37 |
 
 ## Speedup by the size of the model
 

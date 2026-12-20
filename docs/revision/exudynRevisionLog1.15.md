@@ -14049,6 +14049,26 @@ paper's model and commented.
   threads, and 32 threads lose much more than on Windows (2000 masses: 1.40 against 2.84). Small models pay more
   for threads in WSL (1 mass on 2 threads: 0.19 against 0.41).
 
+<a id="rg5-29-wsl-engine"></a>
+### RG5.29 (WSL, engine) - the engine in the WSL report, the WSL thread scaling in the manual (2026-12-20, #4292, sub-agent)
+
+- **Installed** in WSL `~/miniconda3/envs/venvExuP313` from PyPI: ngsolve 6.2.2608 (with netgen-mesher 6.2.2608,
+  netgen-occt 7.8.1, ngsolve-openblas 0.3.33) and psutil 7.2.2; numpy stays 2.5.3, exudyn 1.14.531.dev1 (fast module).
+- **Run**: `runAll.py --module fast --jobs enginePrepare,engine --label RG529wsl_fast_engine` in `~/paperRG529`,
+  1.4 min (prepare 41 s, engine 44 s), exit codes 0, no load warning (psutil now present). 366768 unreduced FE
+  coordinates, 13825 Newton iterations and 25 Jacobians on every number of threads.
+- **Engine, fast module, WSL**: 1 thread 2.67 s, best 1.27 s on 4 threads, speedup 2.10; on 8-24 threads 1.79-1.88,
+  on 32 threads 1.37. Windows (regular module, 1.13): 3.64 s, best 1.30 s on 16 threads, speedup 2.79 - not the same
+  module, so not part of the comparison.
+- **Report** `AMD-Ryzen-9-9950X_WSL_fast.md` regenerated with `paperReport.py` from both results files
+  (`allResults_RG529wsl_fast.json`, `allResults_RG529wsl_fast_engine.json`): the engine row in the three tables
+  (after the particles, the order of the files), the note without the missing engine; the rest unchanged.
+- **Manual** performanceErrors.md, after the description of the reports: WSL against Windows for the models with the
+  fast module on both (checked against the two reports): 1 thread 4-38 % faster in WSL, best times from 1 % slower to
+  24 % faster, the best number of threads 8 in WSL (12 for 10000 masses) against 12-16 on Windows (8 for 2000
+  masses), on 32 threads 2000 masses 1.40 against 2.84 and the belt drive 1.35 against 2.35, system time 200 min
+  against user time 150 min in the primary series.
+
 <a id="rg30-13-1"></a>
 ### RG30.13.1 — allExudynModulesTest.py without Qt or netgen (2026-12-20, #4308)
 
@@ -14058,3 +14078,27 @@ allExudynModulesTest.py failed and `exudev linux` returned 1 (also venvP315 fail
 **Done**: the test skips these modules when `importlib.util.find_spec` finds no Qt binding or no netgen, as it skips
 GUI.py without tkinter. Checked in venvP315 (neither installed, built at this state): all imports successful with the
 three skipped; venvExuP313: none skipped.
+
+<a id="rg30-13-2"></a>
+### RG30.13.2 — Settings dialog: the help window in front of the dialog (2026-12-20, #4309)
+
+Found by the maintainer: the '?' button of the settings dialog opened its help behind the dialog, which is topmost
+(dialogs.alwaysTopmost), so the button seemed to do nothing. **Done**: `GUI.ShowTextHelp` makes the help window
+topmost when the window of its parent is, lifts and focuses it (as the tooltips of #2639); AnimateModes and
+SolutionViewer use the same function.
+
+<a id="rg30-14-1"></a>
+### RG30.14.1 — GeometryViewer dialog: fonts, show of a part to its faces, transparency on (2026-12-20, #4310)
+
+Found by the maintainer when trying the viewer (screenshot with PyQt5 at 175 % display scaling): the buttons, labels
+and fields of the dialog much smaller than the text of the settings dialogs. **Cause**: PyQt5 5.15.2 on Windows with
+high-DPI scaling gives the system font as 4.71 points instead of 8.25 (divided by the scaling 1.75), rendered at a
+device pixel ratio of 2 (rounded); PySide6 gives Segoe UI 9 points. **Done**:
+- `qtCompat.Application` sets Segoe UI 9 points with PyQt5 on Windows (as Qt6); `qtCompat.ScaleFont` scales a
+  widget by `dialogs.fontScaling`, which the GeometryViewer dialog takes from its SystemContainer; the help window
+  takes the font of its dialog. The dialog grabbed at 175 % (PyQt5): all widgets in the same 9 points.
+- Show and transparent of a part pass to its faces: a click on the part's box (or apply, show all, hide all) drops
+  the faces' own values of the key, so the face rows follow (before: transparency followed by inheritance, show not).
+- Parts start transparent (GeometryScene, ModelDescription); `ModelDescription.Script` writes `transparent=False`
+  for an opaque part. geometryModelDescriptionTest.py checks the default and an opaque part (reference unchanged),
+  test_geometryDialog.py the faces following the part (PyQt5 here; PySide6 and PyQt6 do not load in venvExuP313).

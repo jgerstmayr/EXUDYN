@@ -78,10 +78,10 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **CreateMultibodyModel: FFRF reduced and nonlinear FEM bodies from the model description** (RG30.16): the Qt viewer with the part tree and the model description as JSON are done; to be tried by the maintainer first on the assemblies of tmp/geometryModels.
-2. **The local-frame modified Newton as the default: the maintainer decides on the measurement** (RG29.11): 25 % fewer Jacobians in total, but 115 test models move beyond their tolerances and the journal bearing models get slower.
-3. **Reduced-FEM demos: wind turbine and robot arm, and a demo from a CAD assembly** (RG1.16, RG1.16.8): for the release and the publication.
-4. **The performance tests of the Exudyn paper with a report per processor** (RG5.29): implemented; the runs on Windows and in WSL by the maintainer (runAll.py, about an hour each), then paperReport.py.
+1. **The local-frame modified Newton as the default** (RG29.11): decided by the maintainer; the journal bearing and rolling disc models checked first, then the references re-recorded.
+2. **CreateMultibodyModel: FFRF reduced and nonlinear FEM bodies from the model description** (RG30.16): MeshFromGeometry first, as L5 of the FEM redesign is built.
+3. **A demo from a CAD assembly with the interfaces and body types selected in the viewer** (RG1.16.8): after RG30.16, for the release and the publication.
+4. **The performance tests of the Exudyn paper with a report per processor** (RG5.29): the Windows run at the release.
 
 RG28 is finished before the release 1.15 (maintainer, 2026-12-14): RG1.11, the closing of the plan, comes after it.
 
@@ -519,6 +519,8 @@ Done 2026-12-17 (#4257 resolved): wheels.yml builds macOS in the job build_wheel
 #### **OPEN_RG1.16.8** A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry
 
 #4293. Maintainer 2026-12-19: a further demo that results from the features of RG30 - a STEP assembly imported, its contact pairs with the switches of the couplings (RG30.10.1), the multibody model by CreateMultibodyModel, driven and shown with a realistic look. M.
+
+Maintainer 2026-12-20, after trying the viewer: the demo runs so that the user selects the interfaces and the body types in the viewer, and then simulates the selected model; the loads are defined in the script in the usual way. After RG30.16.
 
 #4274. Spurious peaks of the Mises stress at the trailing edges, from elements 1 mm wide and 110 mm long there; the blades should show their bending stresses, the tower lower ones (maintainer 2026-12-18). S.
 
@@ -1035,7 +1037,7 @@ Done 2026-12-16 (#4225 resolved): TraverseGrid starts at tStart, the parameter o
 Done 2026-12-16 (#4239 resolved): the overview (pytest -n 8 --durations): 733 s of test time, of it 541 s test_testModels.py, which runs the 431 test models and mini examples of runTestSuite.py once more; the renderer image tests 46 s, about 6 s of the wall time. The measure: the pytest of the gates is `exudev pytest`, which leaves test_testModels.py out (as WORKFLOW.md says): 47 s instead of 165 s; the image tests stay in the gates, skipping them would save about 6 s. [log](exudynRevisionLog1.15.md#rg5-28)
 ### **OPEN_RG5.29** The performance tests of the Exudyn paper in PerformanceModels, evaluated by one command into a report per processor and platform
 
-WSL 2026-12-20 (sub-agent, [log](exudynRevisionLog1.15.md#rg5-29-wsl)): the report AMD-Ryzen-9-9950X_WSL_fast.md of the primary series with the Linux fast module, without the engine (no ngsolve in WSL); 1 thread 4-38 % faster than on Windows, the best times about equal, the optimum at 8 threads. Open: the Windows run of 1.15, the engine in WSL, macOS and the i9 by others.
+WSL 2026-12-20 (sub-agent, [log](exudynRevisionLog1.15.md#rg5-29-wsl)): the report AMD-Ryzen-9-9950X_WSL_fast.md of the primary series with the Linux fast module, without the engine (no ngsolve in WSL); 1 thread 4-38 % faster than on Windows, the best times about equal, the optimum at 8 threads. The engine added after ngsolve was installed in WSL (best 1.27 s on 4 threads, [log](exudynRevisionLog1.15.md#rg5-29-wsl-engine)); performanceErrors.md states the WSL thread scaling. Open: the Windows run of 1.15, macOS and the i9 by others.
 
 #### **CLOSED_RG5.29.1** The paper scripts one per model, the relics removed, the models in the report
 
@@ -3270,6 +3272,8 @@ Done 2026-12-20 (#4299 resolved): solver.md, item 6 of the Newton iteration, wit
 
 Implemented 2026-12-20 (sub-agent), the default open for the maintainer: renamed newton.modifiedNewtonInLocalFrame; it acts only with useModifiedNewton (also in the implicit Runge-Kutta solvers); the committed default stays False. Measured with True: the Jacobians of the test models 1169275 -> 883493, the iterations 9573192 -> 10190851; 115 test models and 13 mini examples move beyond their tolerances (45 below 1e-10, 13 above 1e-4, several by counts or internal checks); fewer Jacobians e.g. ffrfRotorTwoDisksTest 14969 -> 13, lyapunovExponentTest 292922 -> 21242 (iterations x2.6); more in the journal bearing models (journalBearingTemperatureTest 5 -> 40001, 2 times slower), bicycleLinearizationTest 7 -> 422, bricardMechanism 6 -> 151. [log](exudynRevisionLog1.15.md#rg29-11)
 
+Maintainer 2026-12-20, after the measurement: the default becomes True; first the journal bearing and rolling disc models, which need many more Jacobians with it, are checked and improved; then the references are re-recorded. The measurement files are kept in tmp/RG29.11_measurement.
+
 #### **CLOSED_RG29.11.1** Solver statistics in exudyn.diagnostics, per test model in the overview of the suite logs
 
 Done 2026-12-20 (#4306 resolved, sub-agent): exu.diagnostics.solverStatistics counts solves, steps, rejected steps, Newton iterations, Jacobians and discontinuous iterations of every solve (no records, not in Summary; Reset clears); runTestSuite.py writes "it / jac" and the reference counts in both overview tables, with totals, also in parallel; --record-statistics writes runTestSuiteRefStatistics.py (recorded with modifiedNewtonInLocalFrame False), --statistics-json and --compare-statistics on request; solverStatisticsTest.py. [log](exudynRevisionLog1.15.md#rg29-11-1)
@@ -3374,11 +3378,23 @@ Done 2026-12-20 (#4300 resolved): exudyn.misc.qtCompat (the binding already impo
 
 Done 2026-12-20 (#4308 resolved): the test skips the modules of a missing Qt binding or netgen, as it does for tkinter. [log](exudynRevisionLog1.15.md#rg30-13-1)
 
+#### **CLOSED_RG30.13.2** Settings dialog: the help window in front of the dialog, which stays on top
+
+#4309. Maintainer 2026-12-20: the '?' button of the settings dialog opens its help behind the dialog, which is always on top, so the button seems to do nothing. S.
+
+Done 2026-12-20 (#4309 resolved): GUI.ShowTextHelp makes the help window topmost when its dialog is, and focuses it. [log](exudynRevisionLog1.15.md#rg30-13-2)
+
 ### **CLOSED_RG30.14** GeometryViewer: the parts as a tree with their faces, several parts assigned at once, couplings by part pair, view options
 
 #4301. Maintainer 2026-12-20, CADgeometry.md section 5.11: the parts as a tree with their faces (show, transparency, color, body type per part and per face group), several selected parts assigned in one panel, explosion by part or by face, the couplings per part pair, a panel of view options (the transparency, edges, the tessellation, the explosion); a pick in the render window selects in the tree. M-L.
 
 Done 2026-12-20 (#4301 resolved): GeometryScene with settings per part and per face, the tessellation cached and sorted by face, FaceAt and Highlight; the dialog with a tree of parts and faces, multiple selection with an apply panel, the pairs by part pair, explosion by part or face, a transparency slider and a window of view options, the isometric start view; the face of a double click from SC.renderer.GetSelectionPosition (new, both renderers, exact in the modern one). Jez_gearbox (257 parts): an update of one part 5 ms, of all 0.36 s. [log](exudynRevisionLog1.15.md#rg30-14)
+
+#### **CLOSED_RG30.14.1** GeometryViewer dialog: fonts by the display scaling, the show of a part passed to its faces, transparency on by default
+
+#4310. Maintainer 2026-12-20, trying the viewer: parts of the text much smaller than in the settings dialogs, which follow the display scaling; show of a part does not switch its faces, while transparency does; transparency on for all parts by default. S.
+
+Done 2026-12-20 (#4310 resolved): PyQt5 on Windows divided the system font by the display scaling (4.7 points); qtCompat.Application sets Segoe UI 9 points as Qt6, ScaleFont applies dialogs.fontScaling; show and transparent of a part drop the faces' own values; parts start transparent. [log](exudynRevisionLog1.15.md#rg30-14-1)
 
 ### **CLOSED_RG30.15** GeometryViewer: the model description as a dict, printed and saved as JSON beside the script
 
@@ -3389,3 +3405,5 @@ Done 2026-12-20 (#4302 resolved): exudyn.geometry.ModelDescription - parts, face
 ### **OPEN_RG30.16** CreateMultibodyModel: FFRF reduced and nonlinear FEM bodies from the model description
 
 #4303. Maintainer 2026-12-20, CADgeometry.md section 5.11: parts with the body type ffrf or fem become reduced FFRF bodies or nonlinear ObjectSolidFEM bodies, meshed by netgen, with their interfaces from the faces with roles. L.
+
+Maintainer 2026-12-20: L5 of FEMredesign.md (the named sets of the FEMmodel) is built, so nothing blocks MeshFromGeometry (G8): it is built first, then the two body types.

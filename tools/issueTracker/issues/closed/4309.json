@@ -1,0 +1,15 @@
+{
+  "number": 4309,
+  "title": "Settings dialog: the help window opens behind the dialog, which stays on top",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The '?' button of the visualization and simulation settings dialog opens its help behind the dialog, which is always on top, so the button seems to do nothing; the help window has to come in front of it. Found by the maintainer 2026-12-20 after #4300.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 23:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The help window of the '?' button of the settings dialog opens in front of the dialog, which stays on top.",
+  "resolvedInVersion": "1.14.533"
+}

@@ -95,7 +95,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
   - `bodyType`: 'rigid', 'ground', 'ffrf' (a reduced flexible body) or 'fem' (nonlinear finite elements)
   - `density`: in kg/m^3
   - `color`: a name of namedColors or [r, g, b]
-  - `transparent`: True draws the part transparent in the viewer
+  - `transparent`: True (the default) draws the part transparent in the viewer
   - `show`: False hides it in the viewer
   - `options`: a dict of the options of the body type (ffrf: number of modes, ...)
 

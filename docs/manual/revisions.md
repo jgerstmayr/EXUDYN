@@ -399,8 +399,8 @@ The development versions after 1.14.6, which lead to 1.15.
   tied parts and joints from the pairs (`CreateMultibodyModel`), exact
   mass properties, `RigidBodyParameters` for `mbs.CreateRigidBody`, `GraphicsData` with
   the normals of the exact surface, `SaveSTEP` and `ToDict` with the names; `GeometryViewer` shows the parts with a
-  Qt dialog (PySide6, PyQt6 or PyQt5): a tree of the parts with their faces (show, transparent and color per part
-  and per face, several rows at once; names, explosion view by part or by face, the view options), body type and
+  Qt dialog (PySide6, PyQt6 or PyQt5; its font scaled by `dialogs.fontScaling`): a tree of the parts with their
+  faces (show, transparent - the default - and color per part, passed to its faces, and per face, several rows at once; names, explosion view by part or by face, the view options), body type and
   density per part, names and FEM roles of faces (RBE2, RBE3, FlexibleIE, fixed, load), a face picked by a double
   click in the render window selecting its row, and the couplings of the pairs by part pair; what is chosen is a
   `ModelDescription`, saved as JSON beside the script, printed as script lines and taken by

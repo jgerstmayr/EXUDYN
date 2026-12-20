@@ -121,7 +121,7 @@ class GeometryScene:
                     self.parts.append({'name': name, 'geometry': g, 'geometryIndex': k, 'faces': faces,
                                        'center': faces.Center() if len(faces) else np.zeros(3),
                                        'color': list(_partColorsRGB[len(self.parts) % len(_partColorsRGB)]),
-                                       'show': True, 'transparent': False})
+                                       'show': True, 'transparent': True})
         allCenters = np.array([p['center'] for p in self.parts]) if self.parts else np.zeros((1, 3))
         boxes = np.array([np.array(g.BoundingBox()) for g in self.geometries])
         self.center = 0.5*(np.min(boxes[:, 0], axis=0) + np.max(boxes[:, 1], axis=0)) if len(boxes) else np.mean(allCenters, axis=0)
