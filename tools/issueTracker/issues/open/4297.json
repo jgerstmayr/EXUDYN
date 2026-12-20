@@ -1,0 +1,11 @@
+{
+  "number": 4297,
+  "title": "Modified Newton in the local frame: frames of the point nodes of ObjectSolidFEM",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-20, stage 4 of docs/dev/design/localFrameNewton.md: ObjectSolidFEM assigns a frame to its point nodes, first one best-fit (Kabsch) rotation per body, then per node by the polar factor of the deformation gradients of the elements at the node; tried as suggested on the Hex8 rotor of the evaluation, kept if it gains. Plan step revision1.15 step RG29.8.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18"
+}

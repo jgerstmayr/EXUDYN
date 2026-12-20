@@ -1,0 +1,11 @@
+{
+  "number": 4295,
+  "title": "Renderer diagnosis in the status bar, switched by CTRL+F2: frame rate, triangles and lines of the scene, the drawing backend",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-20: a diagnosis of the renderer in the multi-line status bar, switched on and off by CTRL+F2: at least the frames per second of the render window (which may be lower than the rate of the graphics data updates), the total number of triangles and lines in the scene, the drawing mode (legacy OpenGL 1.x, modern renderer with Direct3D 11, Metal or OpenGL); further useful quantities proposed. Plan step revision1.15 step RG28.18.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18"
+}

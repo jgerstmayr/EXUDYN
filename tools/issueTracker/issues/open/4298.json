@@ -1,0 +1,11 @@
+{
+  "number": 4298,
+  "title": "Modified Newton in the local frame: special spring-dampers, beams and plates",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-20, stage 5 of docs/dev/design/localFrameNewton.md reduced: contact stays out (difficult for Newton); the spring-dampers with a direction fixed in space or a rotational stiffness (CartesianSpringDamper, RigidBodySpringDamper to the ground, CoordinateSpringDamper) and the geometrically exact beams and the ANCF beams and plates evaluated and, where they lose the gain, given what they need. Plan step revision1.15 step RG29.9.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18"
+}

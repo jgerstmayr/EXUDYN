@@ -9,8 +9,8 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 General information on current version:
 
 - Exudyn version = 1.14.520.dev1
-- last change = 2026-12-19
-- Number of issues = 4295
+- last change = 2026-12-20
+- Number of issues = 4300
 - Number of resolved issues = 4273 (520 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,21 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `LOW EFF` `raised by: Claude-JG` Modified Newton in the local frame: a table of the items it acts on in solver.md, the design note into docs/dev/internals/solvers.md (#4299)
+  - description: Maintainer 2026-12-20: the user documentation in solver.md gets a table of the nodes, objects and connectors with what the local-frame modified Newton does for them; what is built moves from docs/dev/design/localFrameNewton.md into docs/dev/internals/solvers.md, and the design note is reduced to what remains open. Plan step revision1.15 step RG29.10.
+  - date raised: 2026-12-20
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modified Newton in the local frame: special spring-dampers, beams and plates (#4298)
+  - description: Maintainer 2026-12-20, stage 5 of docs/dev/design/localFrameNewton.md reduced: contact stays out (difficult for Newton); the spring-dampers with a direction fixed in space or a rotational stiffness (CartesianSpringDamper, RigidBodySpringDamper to the ground, CoordinateSpringDamper) and the geometrically exact beams and the ANCF beams and plates evaluated and, where they lose the gain, given what they need. Plan step revision1.15 step RG29.9.
+  - date raised: 2026-12-20
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Modified Newton in the local frame: frames of the point nodes of ObjectSolidFEM (#4297)
+  - description: Maintainer 2026-12-20, stage 4 of docs/dev/design/localFrameNewton.md: ObjectSolidFEM assigns a frame to its point nodes, first one best-fit (Kabsch) rotation per body, then per node by the polar factor of the deformation gradients of the elements at the node; tried as suggested on the Hex8 rotor of the evaluation, kept if it gains. Plan step revision1.15 step RG29.8.
+  - date raised: 2026-12-20
+- `DOCU` `LOW EFF` `raised by: Claude-JG` macOS reserves F3 and other function keys of the renderer: noted in the GUI docs, the switch by the icon bar or the settings dialog (#4296)
+  - description: Maintainer 2026-12-20: on macOS F3 (and CTRL+F3, and possibly other function keys used by the renderer) are taken by the system (Mission Control, Dock focus) and do not reach the renderer; the GUI docs say which keys, and that the function is then reached by the icon bar or the visualization settings dialog. Plan step revision1.15 step RG28.18.
+  - date raised: 2026-12-20
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Renderer diagnosis in the status bar, switched by CTRL+F2: frame rate, triangles and lines of the scene, the drawing backend (#4295)
+  - description: Maintainer 2026-12-20: a diagnosis of the renderer in the multi-line status bar, switched on and off by CTRL+F2: at least the frames per second of the render window (which may be lower than the rate of the graphics data updates), the total number of triangles and lines in the scene, the drawing mode (legacy OpenGL 1.x, modern renderer with Direct3D 11, Metal or OpenGL); further useful quantities proposed. Plan step revision1.15 step RG28.18.
+  - date raised: 2026-12-20
 - `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry (#4293)
   - description: A third demo for the release and the publication from the features of exudyn.geometry: a STEP assembly imported, its contact pairs with the switches of the couplings, the multibody model by CreateMultibodyModel, driven and shown with a realistic look. Plan step revision1.15 step RG1.16.8.
   - date raised: 2026-12-19
