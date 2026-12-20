@@ -52,6 +52,17 @@ except ImportError:
     exu.Print('tkinter not available: skip GUI.py')
     excludeModules.append('GUI.py')
 
+#modules of optional dependencies, which fail on import without them: the Qt dialogs and the CAD kernel
+import importlib.util
+def Installed(*names):
+    return any(importlib.util.find_spec(name) is not None for name in names)
+if not Installed('PySide6', 'PyQt6', 'PyQt5'):
+    exu.Print('no Qt binding available: skip qtCompat.py, geometryDialog.py')
+    excludeModules += ['qtCompat.py', 'geometryDialog.py']
+if not Installed('netgen'):
+    exu.Print('netgen not available: skip netgenBackend.py')
+    excludeModules.append('netgenBackend.py')
+
 #test all modules
 for moduleCheck in allModules: #moduleCheck converts to string as path+fileName
     if moduleCheck.name in excludeModules:

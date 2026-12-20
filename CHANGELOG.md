@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 525 | 1.14.531 |
+| 1.14 | Parker | 526 | 1.14.532 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.532** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` allExudynModulesTest.py fails without a Qt binding or netgen, so the Linux release build returns an error (#4308)
+  - description: Found in the WSL run of revision1.15 step RG5.29: in the manylinux container (no Qt, no netgen) allExudynModulesTest.py fails on importing exudyn.misc.qtCompat and exudyn.geometry.geometryDialog (new with \#4300) and exudyn.geometry.netgenBackend, which raise without their optional dependency; exudev linux then returns 1. The test skips the modules of a missing optional dependency, as it does for tkinter and stable-baselines3.
+  - **notes:** allExudynModulesTest.py skips the modules of an optional dependency that is not installed - the Qt dialogs without a Qt binding, the netgen backend without netgen - so the test suite passes in the manylinux container of the Linux release build.
+  - date resolved: **2026-12-20 19:47**, date raised: 2026-12-20
 - **1.14.531** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The scripts of the Exudyn paper's performance tests: one per model, the relics removed, the models in the report (#4307)
   - description: Maintainer 2026-12-20: the robot tests are not visible in the folder MSD2024Gerstmayr, as paperParameterVariation.py runs the mass-spring-dampers and both robot cases; relics such as the factor ff (now fixed) are to be removed. The report of a run should name per model the number of steps, the end time, the bodies (e.g. 6 x robots), the ODE2 and AE coordinates and the solver, in a few lines.
   - **notes:** The scripts of the performance tests of the Exudyn paper (python/Examples/publications/MSD2024Gerstmayr) are one per model - paperMassSpringDampers.py, paperRobots.py, paperPARTS.py, paperBeltDrive.py, paperPistonEngine.py, paperParticlesSilo.py - without the relics of the original scripts; the report of a run lists per model the steps, the end time, the bodies, the ODE2 and AE coordinates and the solver.

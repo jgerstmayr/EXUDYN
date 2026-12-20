@@ -1035,6 +1035,8 @@ Done 2026-12-16 (#4225 resolved): TraverseGrid starts at tStart, the parameter o
 Done 2026-12-16 (#4239 resolved): the overview (pytest -n 8 --durations): 733 s of test time, of it 541 s test_testModels.py, which runs the 431 test models and mini examples of runTestSuite.py once more; the renderer image tests 46 s, about 6 s of the wall time. The measure: the pytest of the gates is `exudev pytest`, which leaves test_testModels.py out (as WORKFLOW.md says): 47 s instead of 165 s; the image tests stay in the gates, skipping them would save about 6 s. [log](exudynRevisionLog1.15.md#rg5-28)
 ### **OPEN_RG5.29** The performance tests of the Exudyn paper in PerformanceModels, evaluated by one command into a report per processor and platform
 
+WSL 2026-12-20 (sub-agent, [log](exudynRevisionLog1.15.md#rg5-29-wsl)): the report AMD-Ryzen-9-9950X_WSL_fast.md of the primary series with the Linux fast module, without the engine (no ngsolve in WSL); 1 thread 4-38 % faster than on Windows, the best times about equal, the optimum at 8 threads. Open: the Windows run of 1.15, the engine in WSL, macOS and the i9 by others.
+
 #### **CLOSED_RG5.29.1** The paper scripts one per model, the relics removed, the models in the report
 
 #4307. Maintainer 2026-12-20: the robot tests are not visible in the folder (paperParameterVariation.py ran the mass-spring-dampers and both robot cases); relics such as the fixed factor ff removed; the report names per model the steps, the end time, the bodies, the ODE2 and AE coordinates and the solver in a few lines. S.
@@ -3365,6 +3367,12 @@ Closed 2026-12-20: the maintainer checked the redraw by hand; the revised concep
 #4300. Maintainer 2026-12-20, CADgeometry.md section 5.11: a small module that takes the Qt binding already imported, else the one named by QT_API, else PySide6, PyQt6, PyQt5, and smooths their differences for the classes used; the GeometryViewer dialog on it, the tkinter dialog not developed further; a help button with a Markdown help, the helper usable by the other dialogs (SolutionViewer, visualizationSettings, AnimateModes); an offscreen test of the dialog with each installed binding. M.
 
 Done 2026-12-20 (#4300 resolved): exudyn.misc.qtCompat (the binding already imported, else QT_API, else PySide6, PyQt6, PyQt5; the scoped enums in all three; ShowHelp as Markdown); the GeometryViewer dialog on it in geometry/geometryDialog.py, the tkinter dialog removed; '?' buttons with help texts in the settings dialog, AnimateModes and SolutionViewer (tkinter, GUI.HelpButton); test_geometryDialog.py offscreen per binding. In venvExuP313 the Qt6 DLLs of conda break pip's PySide6 and PyQt6, and the module takes PyQt5 there. [log](exudynRevisionLog1.15.md#rg30-13)
+
+#### **CLOSED_RG30.13.1** allExudynModulesTest.py without Qt or netgen
+
+#4308. Found in the WSL run of RG5.29 (2026-12-20): without a Qt binding or netgen, as in the manylinux container, the import of qtCompat, geometryDialog and netgenBackend fails the test, and exudev linux returns 1. S.
+
+Done 2026-12-20 (#4308 resolved): the test skips the modules of a missing Qt binding or netgen, as it does for tkinter. [log](exudynRevisionLog1.15.md#rg30-13-1)
 
 ### **CLOSED_RG30.14** GeometryViewer: the parts as a tree with their faces, several parts assigned at once, couplings by part pair, view options
 

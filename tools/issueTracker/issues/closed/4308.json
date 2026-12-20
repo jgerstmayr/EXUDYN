@@ -1,0 +1,16 @@
+{
+  "number": 4308,
+  "title": "allExudynModulesTest.py fails without a Qt binding or netgen, so the Linux release build returns an error",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "Found in the WSL run of revision1.15 step RG5.29: in the manylinux container (no Qt, no netgen) allExudynModulesTest.py fails on importing exudyn.misc.qtCompat and exudyn.geometry.geometryDialog (new with #4300) and exudyn.geometry.netgenBackend, which raise without their optional dependency; exudev linux then returns 1. The test skips the modules of a missing optional dependency, as it does for tkinter and stable-baselines3.",
+  "dateRaised": "2026-12-20",
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 19:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/TestModels/system/allExudynModulesTest.py",
+  "releaseNotes": "allExudynModulesTest.py skips the modules of an optional dependency that is not installed - the Qt dialogs without a Qt binding, the netgen backend without netgen - so the test suite passes in the manylinux container of the Linux release build.",
+  "resolvedInVersion": "1.14.532"
+}

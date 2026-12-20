@@ -14012,3 +14012,49 @@ static solution) and 2000 particles give the same check values, Newton iteration
 (venvExuP313); the engine runs in venvP314 (20 steps, 37 bodies, 567 / 37 coordinates). The warning of
 RigidBodyInertia in the robot runs comes from the paper's inertia of link 0 (diag(1e-4, 0.35, 1e-4)), kept for the
 paper's model and commented.
+
+<a id="rg5-29-wsl"></a>
+### RG5.29 (WSL) — the performance tests of the Exudyn paper in WSL with the Linux fast module (2026-12-20, #4292, sub-agent)
+
+- **Wheel**: `exudev --no-conda linux --py 313 --fast` from the worktree at 4acf2fe82 built
+  `exudyn-1.14.531.dev1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl` with `exudynCPP` and
+  `exudynCPPfast` in docker (14m40s including the test suite in the container). The driver returned 1: the suite in the
+  container failed in `allExudynModulesTest.py` only (623 of 624 passed), because `exudyn/misc/qtCompat.py` and
+  `exudyn/geometry/geometryDialog.py` raise on import without Qt (and `geometry/netgenBackend.py` without netgen) -
+  the manylinux image has neither (#4308, RG30.13.1).
+- **Environment**: WSL 2 (kernel 6.18.40.1), `~/miniconda3/envs/venvExuP313`, Python 3.13.9, numpy 2.5.3; the wheel
+  installed with `pip --no-index --no-deps --force-reinstall` (1.14.443 -> 1.14.531.dev1); `EXUDYN_MODULE=fast` and
+  `sys.exudynFast=True` load `exudyn.exudynCPPfast`. `ngsolve` and `psutil` are not installed: the engine jobs
+  (`enginePrepare`, `engine`) were left out, and `runAll.py` gave no load warnings (it needs psutil for them). Windows
+  CPU load before the start 15 %.
+- **Run**: `runAll.py --module fast --jobs msd,msd10000,robots,robotsKT,partsSmall,partsLarge,beltDrive,particles`
+  in `~/paperRG529` (Linux filesystem), label `RG529wsl_fast`, 35.7 min (estimate 47 min), every job exit code 0;
+  user 150 min, sys 200 min - more kernel than user time, the worker threads' waiting under WSL.
+- **Report** `docs/manual/performanceReports/AMD-Ryzen-9-9950X_WSL_fast.md` (picked up by the glob toctree of
+  performanceErrors.md):
+
+  | model | 1 thread | best | threads | speedup | Windows 1 thread / best (threads) |
+  |---|---|---|---|---|---|
+  | 2000 mass-spring-dampers | 17.5 | 6.07 | 8 | 2.89 | 23.8 / 6.75 (8) |
+  | 10000 mass-spring-dampers | 7.64 | 2.85 | 12 | 2.69 | 12.4 / 3.12 (16) |
+  | 500 robots, redundant | 26.4 | 8.13 | 8 | 3.25 | 27.4 / 8.76 (16) |
+  | 500 robots, KinematicTree | 2.54 | 0.523 | 8 | 4.86 | 2.71 / 0.516 (16) |
+  | PARTS, small | 2.37 | 0.587 | 8 | 4.04 | 3.1 / 0.687 (16), partsFast |
+  | PARTS, large | 2.46 | 0.463 | 8 | 5.32 | 3.2 / 0.612 (16), partsFast |
+  | belt drive, 480 elements | 25.5 | 10.2 | 8 | 2.50 | 28.8 / 10.7 (12), beltDriveFast |
+  | 100000 particles | 78.5 | 16.4 | 16 | 4.80 | 150 / 17.7 (32), regular module |
+
+- **Found**: on 1 thread the Linux build (GCC) is 4-38 % faster than the Windows build (MSVC) of the same module; the
+  best times are about the same (WSL 0-25 % faster), because the speedups are lower: the optimum moves from 12-16 to 8
+  threads, and 32 threads lose much more than on Windows (2000 masses: 1.40 against 2.84). Small models pay more
+  for threads in WSL (1 mass on 2 threads: 0.19 against 0.41).
+
+<a id="rg30-13-1"></a>
+### RG30.13.1 — allExudynModulesTest.py without Qt or netgen (2026-12-20, #4308)
+
+**Found** in the WSL run of RG5.29: the manylinux container has no Qt binding and no netgen; `exudyn.misc.qtCompat`
+and `exudyn.geometry.geometryDialog` (RG30.13) and `exudyn.geometry.netgenBackend` raise on import without them, so
+allExudynModulesTest.py failed and `exudev linux` returned 1 (also venvP315 failed for netgen since RG30.1).
+**Done**: the test skips these modules when `importlib.util.find_spec` finds no Qt binding or no netgen, as it skips
+GUI.py without tkinter. Checked in venvP315 (neither installed, built at this state): all imports successful with the
+three skipped; venvExuP313: none skipped.
