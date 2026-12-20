@@ -2,6 +2,9 @@
 #the Newton iterations and Jacobians of exudyn.diagnostics.solverStatistics per test model and mini example,
 #the reference counts in the overview tables of the log of runTestSuite.py (#4306)
 #Exudyn 1.14.525.dev1, win32-x86-64bit-P3.11, 2026-12-20 16:22:11
+#
+#Author:   Johannes Gerstmayr (Maintainer / Prompting)
+#AI-use:   Implemented by Anthropic Claude Code
 
 
 def ReferenceStatistics():

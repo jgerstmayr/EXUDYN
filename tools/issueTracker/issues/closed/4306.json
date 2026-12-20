@@ -2,10 +2,14 @@
   "number": 4306,
   "title": "Solver statistics in exudyn.diagnostics, per test model in the overview of the suite logs",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "MEDIUM",
   "description": "A diagnostics category solverStatistics with the counts of solves, steps, Newton iterations, Jacobians, discontinuous iterations and rejected steps over every solve, Reset as the other categories; runTestSuite resets it per model and writes iterations / Jacobians into the overview of the test models and mini examples, with a column of stored reference counts; a JSON only on request, for comparisons. Maintainer 2026-12-20.",
   "dateRaised": "2026-12-20",
-  "deadline": "2027-06-18"
+  "deadline": "2027-06-18",
+  "dateResolved": "2026-12-20 17:00",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.diagnostics.solverStatistics counts the solves, steps, rejected steps, Newton iterations, Jacobians and discontinuous iterations of every solve since import or Reset(). runTestSuite.py writes the iterations and Jacobians of each test model and mini example, with reference counts, into the overview of its log; the counts as JSON and their comparison on request.",
+  "resolvedInVersion": "1.14.530"
 }

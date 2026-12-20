@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 523 | 1.14.529 |
+| 1.14 | Parker | 524 | 1.14.530 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.530** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Solver statistics in exudyn.diagnostics, per test model in the overview of the suite logs (#4306)
+  - description: A diagnostics category solverStatistics with the counts of solves, steps, Newton iterations, Jacobians, discontinuous iterations and rejected steps over every solve, Reset as the other categories; runTestSuite resets it per model and writes iterations / Jacobians into the overview of the test models and mini examples, with a column of stored reference counts; a JSON only on request, for comparisons. Maintainer 2026-12-20.
+  - **notes:** exudyn.diagnostics.solverStatistics counts the solves, steps, rejected steps, Newton iterations, Jacobians and discontinuous iterations of every solve since import or Reset(). runTestSuite.py writes the iterations and Jacobians of each test model and mini example, with reference counts, into the overview of its log; the counts as JSON and their comparison on request.
+  - date resolved: **2026-12-20 17:00**, date raised: 2026-12-20
 - **1.14.529** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` visualizationSettings view0.window.showRendererDiagnosis switches the renderer diagnosis of CTRL+F2 (#4304)
   - description: A setting so that the renderer diagnosis in the status line can be switched on from a script or the settings dialog, also on macOS; CTRL+F2 toggles it. Maintainer 2026-12-20.
   - **notes:** The renderer diagnosis is the visualization setting window.showRendererDiagnosis of each view, set from a script, the settings dialog or a stored configuration (useful on macOS, where CTRL+F2 may be taken); CTRL+F2 and the icon bar switch it for the view.

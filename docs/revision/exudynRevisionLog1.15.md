@@ -13863,3 +13863,131 @@ orthographic and perspective): the point on the front face (1e-3 of the scene), 
 (1e-3 of the scene for the modern renderer, 2 pixels for the OpenGL 1.x renderer), None on the background, kept after
 GetItemSelection(resetSelection=True). Documentation: GUI.md (Mouse input), the descriptions of GetItemSelection,
 GetSelectionPosition and special.renderer.SelectAt.
+
+<a id="rg29-11-1"></a>
+### RG29.11.1 — Solver statistics in exudyn.diagnostics, per test model in the overview of the suite logs (2026-12-20, #4306, sub-agent)
+
+Maintainer decisions 2026-12-20: a category `solverStatistics` of `exudyn.diagnostics`, counts kept always over every
+solve, no records and no printing; the suite writes iterations / Jacobians per model with reference counts.
+
+**Done.**
+- C++: `DiagnosticsCategory::AddCount(event, n)` (a count without a record); `PyDiagnostics::solverStatistics`, a
+  member but not in `Categories()` - statistics, not events: not in `Summary()`, `HasEvents()`, `NumberOfEvents()` and
+  the summary printed at the end of a run; `Reset()` clears it. `CSolverBase` counts `acceptedStepsCount` and
+  `rejectedStepsCount` (a step repeated with a smaller step size by `adaptiveStep` or the automatic step size, all
+  solvers incl. the explicit and implicit Runge-Kutta ones) and `AddSolverStatistics` adds the counts new since its
+  last call (`steps`, `rejectedSteps`, `newtonIterations` = `it.newtonStepsCount`, `jacobians` = `it.newtonJacobiCount`,
+  `discontinuousIterations`) at the end of `SolveSteps` and in `FinalizeSolver`; `InitializeSolver` counts `solves`.
+  No lock per step: one `AddCount` per counter and `SolveSteps`. The explicit solvers count no iterations and
+  Jacobians (their discontinuous iterations are counted, one per step).
+- Definitions (`pybindModule.py`, `diagnostics.solverStatistics`), binding, manual solver.md (*Diagnostics*, a
+  paragraph *Solver statistics* with an example), internals/diagnostics.md, WORKFLOW.md §5.
+- Test model `python/TestModels/solvers/solverStatisticsTest.py`: a double pendulum with generalized-alpha (200 steps:
+  1537 iterations / 43 Jacobians, equal to `solver.it`), a loop InitializeSolver/SolveSteps/FinalizeSolver (counted
+  once), a mass on a spring with DOPRI5 at automatic step size (199 steps, 1 rejected, no Newton) and the static
+  solver (4 load steps); not in Summary()/HasEvents(), Reset() clears. Result 1980.
+- runTestSuite.py: resets before each model (as before, `exu.diagnostics.Reset()`), columns `it / jac` and
+  `reference` in both OVERVIEW tables, totals below each; workers print the counts behind
+  `#__EXUDYN_SOLVER_STATISTICS__` (`PrintSolverStatistics`), so `--parallel` works. Options `--record-statistics`
+  (writes `python/testing/runTestSuiteRefStatistics.py`, iterations and Jacobians per model; models not run keep
+  theirs), `--statistics-json=FILE` (all counts per model), `--compare-statistics A B [--threshold=0.1]` (A, B: JSON
+  files or the reference .py; lists models whose iterations or Jacobians changed by more than the threshold and at
+  least 5, with the totals; runs no test). Helpers in testRunnerTools (`SolverStatistics`, `StatisticsText`,
+  `ReferenceStatistics`, `WriteReferenceStatistics`, `LoadSolverStatistics`, `CompareSolverStatistics`); two pytest
+  tests in test_runnerLogs.py.
+- Reference counts recorded with the present defaults (`modifiedNewtonInLocalFrame` False), venvP311, parallel run;
+  the serial run gives identical counts (compare: 0 of 757 models changed). Totals: test models 9573199 / 1169277,
+  mini examples 134140 / 1604.
+
+**Gates.** Build OK (venvP311); regeneration clean apart from the intended files; runTestSuite.py --parallel: 621 of
+623 test models and 134 mini examples pass - geometryTest.py and geometryMultibodyTest.py fail in venvP311 on its
+netgen (`OCCGeometry` has no attribute `faces`), independent of the change; pytest test_localFrameNewton.py,
+test_runnerLogs.py OK; tools/checkAll.py OK (one pre-existing remark: solver.py `__all__` order).
+
+Merged into v2-dev with the GeometryViewer commit before it; gates in venvExuP313: 624 test models and 134 mini
+examples, pytest after re-recording parameterConversionReference.txt (the renamed setting), checkAll. The writer of
+runTestSuiteRefStatistics.py writes the Author and AI-use lines of the header itself.
+
+<a id="rg29-11"></a>
+### RG29.11 — modifiedNewtonInLocalFrame acts only where modified Newton is used, measured as the default (2026-12-20, #4305, sub-agent; the default open)
+
+Maintainer 2026-12-20: the rule changed first and the setting renamed (not released, no deprecation alias); the default
+True measured on the test suites with the iterations and Jacobians per model (RG29.11.1); the maintainer decides.
+
+**Done.**
+- `newton.modifiedNewtonLocalFrame` renamed `newton.modifiedNewtonInLocalFrame` (definitions, C++, test models,
+  pytest, windTurbineFlexible.py, perfObjectFFRFreducedOrder.py, solver.md, internals/solvers.md section 10, design
+  note localFrameNewton.md, revisions.md). The closed issues (#2110, #4258, #4261, #4262, #4264, #4266, #4298) and
+  CHANGELOG.md still name the old name in their texts; the test model file keeps its name
+  `modifiedNewtonLocalFrameTest.py`.
+- The rule: `CSolverBase::Newton` and the implicit Runge-Kutta solvers apply the local frame only with
+  `useModifiedNewton`; the setting no longer switches modified Newton on. `timeIntegration.newton.useModifiedNewton` is
+  True by default, `staticSolver.newton.useModifiedNewton` False, so a default True would not act in the static
+  solver. modifiedNewtonLocalFrameTest.py sets `useModifiedNewton` for the local frame (static case (h) and the
+  dynamic Solve), its reference stays; test_localFrameNewton.py: the test of the switch now checks that full Newton
+  stays full Newton (a Jacobian per iteration) with the setting True. Docs: solver.md item 6 and the implicit
+  Runge-Kutta section, internals/solvers.md section 10, design note §1.
+- Committed default stays False.
+
+**Measured: default True against False** (a temporary change of the default in the definitions, rebuilt, venvP311,
+serial runs of runTestSuite.py with `--statistics-json`, then runPerformanceTests.py; files in
+`C:\DATA\cpp\ClaudeTemp_nosync\wt_RG29.11_out`: statsFalse_ser.json, statsTrue_ser.json, logFalse_ser.txt,
+logTrue_ser.txt, perfLogFalse.txt, perfLogTrue.txt, cmpLogs.txt, cmpStats.txt).
+
+Totals, iterations / Jacobians:
+
+| | default False | default True |
+|---|---|---|
+| test models (623) | 9573192 / 1169275 | 10190851 / 883493 |
+| mini examples (134) | 134140 / 1604 | 125816 / 1864 |
+
+Of 757 models, 128 need fewer Jacobians, 49 more; 105 change iterations or Jacobians by more than 30 % (and at least 5).
+Steps and rejected steps hardly change (rejected 1830 -> 1844, in 7 contact/robot models).
+
+Results: 115 test models and 13 mini examples fail against the present references. Relative change of the result:
+45 below 1e-10, 44 in 1e-10..1e-8, 15 in 1e-8..1e-6 (the Newton tolerance), 11 in 1e-6..1e-4, 13 above 1e-4. The
+largest:
+- the result contains counts or internal checks: solidFEMElementTypesTest, solidFEMMixedMeshTest,
+  solidFEMMixedMeshSolversTest, solidFEMTest (mesh against single elements: the mesh nodes get frames, the single
+  elements none, so the two dynamic runs differ by the Newton tolerance and the tight checks fail),
+  jointAxisFeaturesMarkersTest (bodies against markers), symbolicUserItemsCreateExamplesTest (1 check),
+  implicitRungeKuttaLieGroupTest (5 checks on counts, 16 -> 24.3), slidingJointReactionTest, jointCurveTest (2
+  checks), compareFullModifiedNewton (0.039 -> 0.0061), solverStatisticsTest (counts: 1980 -> 1779);
+- contact, impacts and chaotic models, 1e-6 .. 3e-4: convexEdgeContactTest 3.3e-4, rigidBodySpringDamperIntrinsic
+  3.0e-4, solidFEMRotorTurningFrameTest 9.6e-5, roboticsMobileKinematicsTest 7.3e-5, createJointAxisFeaturesTest
+  3.2e-5, contactPrimitivesTableTest 2.2e-5, ffrfRotorTwoDisksTest 1.2e-5, journalBearingMixedFrictionTest 9.4e-6,
+  sphereTriangleTest2 9.1e-6, createSphereTriangleContact 3.4e-6, createSphereQuadContact 1.7e-6,
+  contactBeamImpactTest 1.5e-6, kinematicTreeAndMBStest 1.2e-6; ANCFbeltDrive 7.2e-7 absolute (6e-4 of its small
+  result).
+
+Fewer Jacobians (False -> True, it / jac): lyapunovExponentTest 607664 / 292922 -> 1554959 / 21242 (iterations x2.6);
+ffrfRotorTwoDisksTest 273742 / 14969 -> 130340 / 13; implicitRungeKuttaSmallStepTest 14806 / 8002 -> 22940 / 34;
+implicitRungeKuttaSolversTest 10551 / 4271 -> 18682 / 285; implicitRungeKuttaErrorEstimateTest 3936 / 3936 ->
+9040 / 56; automaticStepLieGroupTest 11230 / 3605 -> 22537 / 78; ffrfGeometricStiffeningTest 68876 / 3838 ->
+50524 / 663; jointCurveTracksTest 91098 / 3391 -> 110518 / 313; helicalJointTest 47289 / 4369 -> 38809 / 1809;
+solidFEMFrameMotionTest 11861 / 2521 -> 9349 / 178; ffrfSpinUpSolidTest 23722 / 2550 -> 21197 / 209;
+sensorRotationVectorTest 33455 / 1382 -> 18824 / 56; NodeRigidBodyEP.py (mini) 772 / 10 -> 200 / 1.
+
+More Jacobians: journalBearingTemperatureTest 279269 / 5 -> 234988 / 40001 (a Jacobian in about every step);
+journalBearingTest 20476 / 2004 -> 26126 / 7866; journalBearingMixedFrictionTest 6351 -> 7379; ObjectJournalBearing.py
+(mini) 7318 / 10 -> 8648 / 342; bicycleLinearizationTest 5275 / 7 -> 8243 / 422; createRollingDiscTest 84 -> 331;
+bricardMechanism 5969 / 6 -> 4179 / 151; sphereTriangleTest2, contactSphereSurfaceTest, contactCylinderTriangle-
+RollingTest, ballBearingTest, rolling disc penalty models +50 to +100. More iterations with fewer Jacobians:
+contactCurveCirclesFrictionTest 3001 -> 9704 (2 Jacobians each).
+
+Times (machine shared with other agents, +-30 % between equal runs: userKinematicTreeTest with identical counts
+14.5 / 19.4 s): suite serial 343.6 s (False) and 287.3 s (True), the sum of the model times 342.2 -> 286.0 s - most
+of this difference is noise (femGeometricStiffeningTest, without Newton, 11.0 -> 1.5 s). Re-timed alone (best of 2),
+False -> True: ffrfRotorTwoDisksTest 6.09 -> 5.30 s, solidFEMFrameMotionTest 4.81 -> 4.00, journalBearingTest
+0.84 -> 2.99, journalBearingTemperatureTest 0.54 -> 1.10, lyapunovExponentTest 3.24 -> 5.39, ffrfSpinUpSolidTest
+2.31 -> 2.98, helicalJointTest 0.48 -> 0.50, jointCurveTracksTest 0.19 -> 0.22.
+
+Performance tests (runPerformanceTests.py, CPU time False -> True): total 60.9 -> 46.4 s; perfRigidPendulum
+4.91 -> 3.30 s (5714119 / 71291 -> 3125206 / 2067); the models without Newton changed by up to 40 % as well
+(perfLargeMassSpringChain 17.4 -> 10.3, generalContactSpheresPerf 10.8 -> 8.8): noise. Results that differ: 6 runs
+of perfConnectorInterface and perfAccessFunctionsAD by 3e-9 .. 2e-6 (they fail against their references).
+
+**Gates** (committed default False): see RG29.11.1 - build, regeneration, suite --parallel (621/623, the two
+geometry models fail on the netgen of venvP311), pytest, checkAll.
+
+revisions.md (already adapted in the entry of #2110): "It acts where modified Newton is used (`useModifiedNewton`)".

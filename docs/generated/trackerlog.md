@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.529.dev1
+- Exudyn version = 1.14.530.dev1
 - last change = 2026-12-20
 - Number of issues = 4307
-- Number of resolved issues = 4282 (529 in current version)
+- Number of resolved issues = 4283 (530 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Solver statistics in exudyn.diagnostics, per test model in the overview of the suite logs (#4306)
-  - description: A diagnostics category solverStatistics with the counts of solves, steps, Newton iterations, Jacobians, discontinuous iterations and rejected steps over every solve, Reset as the other categories; runTestSuite resets it per model and writes iterations / Jacobians into the overview of the test models and mini examples, with a column of stored reference counts; a JSON only on request, for comparisons. Maintainer 2026-12-20.
-  - date raised: 2026-12-20
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` modifiedNewtonInLocalFrame acts only where modified Newton is used, measured as the default (#4305)
   - description: The setting newton.modifiedNewtonLocalFrame is renamed modifiedNewtonInLocalFrame and acts only where the solver uses modified Newton, instead of switching it on; measured as the default True on the test suites (iterations and Jacobians per test model) for the decision of the maintainer. Maintainer 2026-12-20.
   - date raised: 2026-12-20

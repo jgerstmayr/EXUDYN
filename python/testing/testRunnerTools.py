@@ -1193,6 +1193,9 @@ def WriteReferenceStatistics(statisticsPerModel, header):
              '#the Newton iterations and Jacobians of exudyn.diagnostics.solverStatistics per test model and mini example,',
              '#the reference counts in the overview tables of the log of runTestSuite.py (#4306)',
              '#' + header,
+             '#',
+             '#Author:   Johannes Gerstmayr (Maintainer / Prompting)',
+             '#AI-use:   Implemented by Anthropic Claude Code',
              '', '', 'def ReferenceStatistics():', '    return {']
     for name in sorted(reference, key=lambda name: (name.startswith('MiniExamples/'), name.lower())):
         lines += ['        %r: (%d, %d),' % (name, reference[name][0], reference[name][1])]
