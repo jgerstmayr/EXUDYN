@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 529 | 1.14.535 |
+| 1.14 | Parker | 532 | 1.14.538 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.538** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Contact pairs: the coupling 'none'; the mesh size of flexible parts named maxMeshSize (#4312)
+  - description: Maintainer 2026-12-21 after RG30.16 (\#4303): the couplings of a pair offer no way to leave the parts unconnected - a coupling 'none'; the option and argument maxh of the flexible parts and of MeshFromGeometry read maxMeshSize, as the names of Exudyn; the other decisions of RG30.16 confirmed.
+  - **notes:** Contact pairs have the coupling 'none', which leaves the parts unconnected; the mesh size of flexible parts and of MeshFromGeometry is maxMeshSize.
+  - date resolved: **2026-12-21 00:35**, date raised: 2026-12-21
+- **1.14.537** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GeometryViewer dialog in a QApplication made by a console (Spyder): one font, sliders by the font (#4311)
+  - description: After \#4310: started from Spyder, the dialog with PyQt5 still shows tiny texts on buttons, labels and fields and small sliders, while from a console it is right; the QApplication of the Spyder kernel is made without the display scaling of Qt5 and its font is the system font divided by the scaling. Maintainer 2026-12-21.
+  - **notes:** GeometryViewer dialog: one font, scaled with the display, and sliders sized by it also in a QApplication made by a console such as Spyder with PyQt5.
+  - date resolved: **2026-12-21 00:35**, date raised: 2026-12-21
+- **1.14.536** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The performance tests of the Exudyn paper in PerformanceModels, evaluated by one command into a report per processor and platform (#4292)
+  - description: The performance tests of the paper (tmp/ExudynPaperRechecked) simplified and cleaned in a subfolder of python/PerformanceModels; started by hand, evaluated by one command line call that writes a brief Markdown report for the processor and platform (the multithreaded performance on a given processor, the module, the versions); the reports kept in the documentation, the performance section of the manual referring to them. Run on Windows and in WSL with the fast module; others can run them on macOS and on the i9 of the paper. Plan step revision1.15 step RG5.29.
+  - **notes:** The performance tests of the Exudyn paper are in python/Examples/publications/MSD2024Gerstmayr, one script per model, run by runAll.py and evaluated by paperReport.py into a report per processor and platform in the manual (Ryzen 9 9950X: Windows 1.13, WSL with the Linux fast module).
+  - date resolved: **2026-12-21 00:35**, date raised: 2026-12-19
 - **1.14.535** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateMultibodyModel: FFRF reduced and nonlinear FEM bodies from the model description (#4303)
   - description: Parts with the body type ffrf or fem in the model description become reduced FFRF bodies or nonlinear ObjectSolidFEM bodies, meshed by netgen, with their interfaces from the faces with roles. Maintainer 2026-12-20, CADgeometry.md section 5.11.
   - **notes:** Parts of a CAD geometry become flexible bodies: a part of the body type 'ffrf' or 'fem' of a ModelDescription is meshed by netgen (FEMmodel.MeshFromGeometry, with node and surface sets by face name) and built by CreateMultibodyModel as a reduced FFRF body or an ObjectSolidFEM, with a marker per interface for its joints.

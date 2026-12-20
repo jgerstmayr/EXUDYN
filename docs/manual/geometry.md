@@ -199,7 +199,8 @@ mbs.CreateRevoluteJoint(bodyNumbers=[oGround, body], position=point, axis=axis)
 An assembly becomes a multibody model with `CreateMultibodyModel`: the solids tied to each other and the solids of one
 part form one rigid body, the solids given as `ground` are fixed, and each pair with the coupling `'revolute'` or
 `'spherical'` becomes a joint - one per two bodies, so that a shaft in two bearings gets one revolute joint. The pairs
-with other couplings (`'contact'`, ...) are listed as skipped, to be modeled in the script.
+with the coupling `'none'` connect nothing; those with other couplings (`'contact'`, ...) are listed as skipped, to be
+modeled in the script.
 
 ```python
 pairs = asm.ContactPairs(clearance=0.0005)
@@ -251,7 +252,7 @@ A part of the body type `'ffrf'` or `'fem'` in the description becomes a flexibl
 | option | default | for |
 |---|---|---|
 | `nModes` | 8 | `'ffrf'`: the eigenmodes beside the static modes of the interfaces |
-| `maxh` | a tenth of the diagonal of the part | the largest element size in meters |
+| `maxMeshSize` | a tenth of the diagonal of the part | the largest element size in meters |
 | `order` | 2 | 1: Tet4, 2: Tet10 with the mid nodes on the exact surface |
 | `youngsModulus`, `poissonsRatio` | 2.1e11, 0.3 | the material, `MaterialSolidBasic` with the density of the part |
 
@@ -272,8 +273,8 @@ the interfaces of the touching faces.
 ```python
 desc = eg.ModelDescription(asm, pairOptions={'clearance': 0.0005})
 desc.SetPart('base', bodyType='ground')
-desc.SetPart('arm', bodyType='ffrf', options={'nModes': 6, 'maxh': 0.01})
-desc.SetPart('link', bodyType='fem', options={'maxh': 0.01, 'youngsModulus': 1e9})
+desc.SetPart('arm', bodyType='ffrf', options={'nModes': 6, 'maxMeshSize': 0.01})
+desc.SetPart('link', bodyType='fem', options={'maxMeshSize': 0.01, 'youngsModulus': 1e9})
 desc.SetFace(asm.Faces(normal=[0, 0, -1], ofSolids=asm.Solids(name='link')).Expect(1), name='tip', role='RBE3')
 model = eg.CreateMultibodyModel(mbs, asm, description=desc, gravity=[0, -9.81, 0])
 print(model['text'])
@@ -304,7 +305,7 @@ make the mesh finer at faces:
 from exudyn.FEM import FEMmodel
 beam.Faces(normal=[-1, 0, 0]).Expect(1).Name('clamped')
 fem = FEMmodel()
-fem.MeshFromGeometry(beam, maxh=0.008, order=2, localSize={'bore*': 0.003})
+fem.MeshFromGeometry(beam, maxMeshSize=0.008, order=2, localSize={'bore*': 0.003})
 fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
 interface = fem.GetInterface('clamped')                #the nodes and weights of the node set
 print(fem.metaData['geometry']['entities']['clamped']) #surfaceType, area, center, normal

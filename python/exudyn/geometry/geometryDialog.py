@@ -97,6 +97,7 @@ class GeometryDialog(QtWidgets.QWidget):
 
     def __init__(self, scene, title='', fileName=None, pollEvents=True):
         super().__init__()
+        ScaleFont(self, scene.SC.visualizationSettings.dialogs.fontScaling) #before the widgets, which measure it
         self.scene = scene
         self.desc = scene.description
         self.fileName = fileName
@@ -127,11 +128,18 @@ class GeometryDialog(QtWidgets.QWidget):
         self.alphaSlider.setValue(int(round(100*scene.options['transparency'])))
         self.alphaSlider.setToolTip('the opacity of the transparent parts and faces')
         self.alphaSlider.valueChanged.connect(self.SetTransparency)
+        #the sliders sized by the font: a QApplication without the display scaling of Qt5 (made by a console such as
+        #Spyder) draws their handles in pixels of 96 dpi
+        h = self.fontMetrics().height()
+        for slider in (self.explodeSlider, self.alphaSlider):
+            slider.setStyleSheet('QSlider::groove:horizontal {height: %dpx; background: #c8c8c8; border-radius: %dpx;}'
+                                 'QSlider::handle:horizontal {width: %dpx; margin: -%dpx 0; background: #0078d7; '
+                                 'border-radius: %dpx;}' % (max(2, h//5), max(1, h//10), max(8, (2*h)//3), max(3, h//4), max(2, h//6)))
         bar.addWidget(self.alphaSlider, 1)
         viewButton = QtWidgets.QPushButton('view...')
         viewButton.clicked.connect(self.ViewOptions)
         bar.addWidget(viewButton)
-        helpButton = QtWidgets.QPushButton('?')
+        helpButton = QtWidgets.QPushButton('?', self) #with the font of the dialog, which its width measures
         helpButton.setToolTip('what the rows, columns and clicks do')
         helpButton.setFixedWidth(helpButton.fontMetrics().horizontalAdvance('?')*4)
         helpButton.clicked.connect(self.Help)
@@ -265,7 +273,6 @@ class GeometryDialog(QtWidgets.QWidget):
         bottom.addWidget(closeButton)
 
         self.UpdateBodies()
-        ScaleFont(self, scene.SC.visualizationSettings.dialogs.fontScaling)
         self.resize(760, 820)
         self.timer = QtCore.QTimer(self)
         self.timer.timeout.connect(self.Idle)
@@ -401,6 +408,7 @@ class GeometryDialog(QtWidgets.QWidget):
     def _Menu(self, choices, icons=None):
         """a menu of the choices at the mouse; the choice taken or None"""
         menu = QtWidgets.QMenu(self)
+        menu.setFont(self.font())
         actions = []
         for (k, c) in enumerate(choices):
             a = menu.addAction(icons[k], c) if icons is not None and icons[k] is not None else menu.addAction(c)
@@ -662,6 +670,7 @@ class GeometryDialog(QtWidgets.QWidget):
         o = self.scene.options
         v = self.scene.SC.visualizationSettings
         w = QtWidgets.QDialog(self)
+        w.setFont(self.font())
         w.setWindowTitle('view options')
         form = QtWidgets.QFormLayout(w)
         edges = QtWidgets.QCheckBox()

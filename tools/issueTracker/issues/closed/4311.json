@@ -1,0 +1,15 @@
+{
+  "number": 4311,
+  "title": "GeometryViewer dialog in a QApplication made by a console (Spyder): one font, sliders by the font",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "After #4310: started from Spyder, the dialog with PyQt5 still shows tiny texts on buttons, labels and fields and small sliders, while from a console it is right; the QApplication of the Spyder kernel is made without the display scaling of Qt5 and its font is the system font divided by the scaling. Maintainer 2026-12-21.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 00:35",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "GeometryViewer dialog: one font, scaled with the display, and sliders sized by it also in a QApplication made by a console such as Spyder with PyQt5.",
+  "resolvedInVersion": "1.14.537"
+}

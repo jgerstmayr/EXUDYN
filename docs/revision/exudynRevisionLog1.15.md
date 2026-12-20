@@ -14142,3 +14142,34 @@ Gates (venvP314): build ok; regeneration consistent (only the intended generated
 Open: the new argument `faceNames` and the option keys; RBE3 as default interface type; one solid per flexible
 part; the netgen mesh is not kept for stress modes; the geometric frame of metaData is not used for the interface
 frame; RBE2 on fem is averaging, not rigid.
+
+<a id="rg30-14-2"></a>
+### RG30.14.2 — GeometryViewer dialog in a QApplication made by a console (2026-12-21, #4311)
+
+Maintainer: started from Spyder, the dialog (PyQt5) still showed tiny texts on buttons, labels and fields, while from
+a console it was right. **Cause**: the QApplication exists already in the Spyder kernel, made without the display
+scaling of Qt5 (device pixel ratio 1, 288 dpi at 300 %), and its font is the system font divided by the scaling,
+2.75 points; the fix of RG30.14.1 acted only in a QApplication made by qtCompat.Application. The item views kept a
+font of 9 points, so only the tree looked right. **Done**: `qtCompat.DialogFont` (Segoe UI 9 points with PyQt5 on
+Windows, the system font with PyQt5 elsewhere, the font of the application with Qt6); `ScaleFont` sets it times
+`dialogs.fontScaling` on the dialog before its widgets are made; the menus and the view window take the font of the
+dialog, the '?' button is measured with it, the sliders are drawn by a style sheet sized by the font height (their
+handles were in pixels of 96 dpi). Checked by grabbing the dialog in an application made like Spyder's (no display
+scaling) and in one with it: the same layout, all texts 9 points.
+
+<a id="rg30-16-1"></a>
+### RG30.16.1 — The coupling 'none'; maxMeshSize (2026-12-21, #4312)
+
+Maintainer after RG30.16: a pair could not be left unconnected; `maxh` reads `maxMeshSize`, as Exudyn's names; the
+other choices of RG30.16 confirmed (the option keys, RBE3 as the default interface, a tie of a flexible part as a
+fixed joint, one solid per flexible part). **Done**: the coupling `'none'` in `_pairCouplings` - in the switches of
+`ContactPairs`, `ModelDescription.SetCoupling` and the menu of the dialog; `CreateMultibodyModel` skips such pairs
+without listing them; geometryModelDescriptionTest.py checks it (reference unchanged).
+`FEMmodel.MeshFromGeometry(maxMeshSize=...)` and the part option `maxMeshSize`; `localSize` and
+`Selection.MeshSize` keep their names.
+
+<a id="rg5-29-closed"></a>
+### RG5.29 closed (2026-12-21, #4292)
+
+The scripts (RG5.29.1), paperReport.py, the 1.13 report and the WSL report with the engine are done; the Windows run
+of 1.15 moved into RG1.17 (#4313) as a task before the release (maintainer).

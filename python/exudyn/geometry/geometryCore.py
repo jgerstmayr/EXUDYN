@@ -248,7 +248,7 @@ class _UnionFind:
 _couplingDefaults = {'looseFit': None, 'shaft': 'tie', 'cylinder': 'tie', 'thrust': 'tie'}
 _couplingPresets = {'machine': {'looseFit': 0.01, 'shaft': 'revolute', 'thrust': 'contact'}}
 #the couplings of a contact pair, as ContactPairs suggests them and FaceRoles accepts them
-_pairCouplings = ['tie', 'revolute', 'cylindrical', 'spherical', 'planar', 'contact', 'interface', 'shared']
+_pairCouplings = ['tie', 'revolute', 'cylindrical', 'spherical', 'planar', 'contact', 'interface', 'shared', 'none']
 
 def _CouplingRules(couplings):
     """the switches of ContactPairs: the defaults updated by a dict or by the name of a preset"""
@@ -636,7 +636,7 @@ class Geometry:
                 normal to the axis of a revolute pair of one of their solids that would tie the two sides of a
                 revolute pair into one body (the shoulder of a shaft against its bearing; a washer, a nut or a
                 circlip stays 'tie'), default 'tie'; a hub held on its shaft only by friction then rotates freely and
-                needs its pair set to 'tie' in the script
+                needs its pair set to 'tie' in the script; 'none' leaves the pairs of a switch unconnected
 
         Returns:
             a list of dicts, sorted by the solids and faces, with 'faces' [i, j] and 'solids' [a, b] (ids, a < b; face

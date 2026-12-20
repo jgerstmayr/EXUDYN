@@ -1,0 +1,15 @@
+{
+  "number": 4312,
+  "title": "Contact pairs: the coupling 'none'; the mesh size of flexible parts named maxMeshSize",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-21 after RG30.16 (#4303): the couplings of a pair offer no way to leave the parts unconnected - a coupling 'none'; the option and argument maxh of the flexible parts and of MeshFromGeometry read maxMeshSize, as the names of Exudyn; the other decisions of RG30.16 confirmed.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 00:35",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Contact pairs have the coupling 'none', which leaves the parts unconnected; the mesh size of flexible parts and of MeshFromGeometry is maxMeshSize.",
+  "resolvedInVersion": "1.14.538"
+}

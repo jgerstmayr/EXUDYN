@@ -32,7 +32,7 @@ def _Plain(x):
 class _GeometryMeshMixin:
     """the mesh of a geometry of exudyn.geometry; a part of FEMmodel, which holds the data"""
 
-    def MeshFromGeometry(self, geometry, solids=None, maxh=None, order=2, faceNames=None, localSize=None,
+    def MeshFromGeometry(self, geometry, solids=None, maxMeshSize=None, order=2, faceNames=None, localSize=None,
                          mesher='netgen', verbose=False):
         """the tetrahedral mesh of the solids of a Geometry of exudyn.geometry, by netgen (without NGsolve), in meters:
         the nodes, the elements (Tet4 for order 1, Tet10 for order 2, the mid nodes on the exact surface), the surface
@@ -48,12 +48,12 @@ class _GeometryMeshMixin:
             geometry: a Geometry of exudyn.geometry
             solids: None for all solids of the geometry, or a Selection of its solids; solids that touch are meshed
                 separately, their meshes are not joined
-            maxh: the largest element size in meters; None: a tenth of the diagonal of the box of the solids;
+            maxMeshSize: the largest element size in meters; None: a tenth of the diagonal of the box of the solids;
                 the mesh sizes of the faces (Selection.MeshSize) and localSize make it smaller there
             order: 1 for Tet4, 2 for Tet10
             faceNames: None, or a dict {face id: name} that names faces for the sets beyond (or instead of) their
                 names in the geometry, e.g. the names of a ModelDescription
-            localSize: None, or a dict {name pattern: maxh} (wildcards * and ?) of the mesh size at the named faces
+            localSize: None, or a dict {name pattern: mesh size} (wildcards * and ?) of the mesh size at the named faces
             mesher: 'netgen' (the backend of the geometry)
             verbose: if True, the numbers of nodes, elements and sets are printed
 
@@ -66,7 +66,7 @@ class _GeometryMeshMixin:
             geo = eg.Box([0, -0.01, -0.01], [0.2, 0.01, 0.01], name='beam')
             geo.Faces(normal=[-1, 0, 0]).Expect(1).Name('clamped')
             fem = FEMmodel()
-            fem.MeshFromGeometry(geo, maxh=0.005, order=2)
+            fem.MeshFromGeometry(geo, maxMeshSize=0.005, order=2)
             fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
             interface = fem.GetInterface('clamped') #the nodes and weights of the node set
         """
@@ -93,11 +93,11 @@ class _GeometryMeshMixin:
         for (i, name) in (faceNames or {}).items():
             if int(i) in faceIds and name:
                 names[int(i)] = str(name)
-        if maxh is None:
+        if maxMeshSize is None:
             box = np.array([geometry._table['solid']['box'][s] for s in solidIds])
-            maxh = 0.1*float(exu.cMath.norm(np.max(box[:, 1], axis=0) - np.min(box[:, 0], axis=0)))
-        if not float(maxh) > 0:
-            raise ValueError(where + ': maxh must be > 0; got ' + str(maxh))
+            maxMeshSize = 0.1*float(exu.cMath.norm(np.max(box[:, 1], axis=0) - np.min(box[:, 0], axis=0)))
+        if not float(maxMeshSize) > 0:
+            raise ValueError(where + ': maxMeshSize must be > 0; got ' + str(maxMeshSize))
         faceSizes = {}
         for (pattern, h) in (localSize or {}).items():
             if not float(h) > 0:
@@ -110,7 +110,7 @@ class _GeometryMeshMixin:
                 faceSizes[faceIds.index(i)] = min(float(h), faceSizes.get(faceIds.index(i), np.inf))
 
         faces = [geometry._entities['face'][i] for i in faceIds]
-        m = geometry.backend.MeshSolids([geometry._entities['solid'][s] for s in solidIds], faces, float(maxh), order,
+        m = geometry.backend.MeshSolids([geometry._entities['solid'][s] for s in solidIds], faces, float(maxMeshSize), order,
                                         faceSizes)
         elementType = 'Tet4' if order == 1 else 'Tet10'
         self.nodes = {'Position': m['points']}

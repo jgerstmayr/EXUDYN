@@ -177,7 +177,7 @@ class ModelDescription:
             transparent: True (the default) draws the part transparent in the viewer
             show: False hides it in the viewer
             options: a dict of the options of the flexible body types, read by CreateMultibodyModel: for 'ffrf'
-                nModes (the number of eigenmodes beside the static modes of the interfaces, default 8), maxh (the
+                nModes (the number of eigenmodes beside the static modes of the interfaces, default 8), maxMeshSize (the
                 mesh size in meters, default a tenth of the diagonal of the part), order (1: Tet4, 2: Tet10, the
                 default), youngsModulus (default 2.1e11) and poissonsRatio (default 0.3); for 'fem' the same without
                 nModes
@@ -270,7 +270,7 @@ class ModelDescription:
 
         Args:
             coupling: 'tie', 'revolute', 'cylindrical', 'spherical', 'planar', 'contact' (not modeled), 'interface',
-                'shared', or None for the suggestion of ContactPairs
+                'shared', 'none' (the parts are not connected at the pair), or None for the suggestion of ContactPairs
             pair: the index of a pair in pairs
             parts: [part1, part2] by name or index
         """

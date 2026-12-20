@@ -96,13 +96,17 @@ namespace = {'geo': asm2, 'eg': eg}
 exec(desc.Script(), namespace)
 Check(namespace['desc'].ToDict() == d, 'the script makes the same description:\n' + desc.Script())
 
-#a coupling on a part pair; an unknown option of a flexible part is refused
+#a coupling on a part pair, no coupling ('none'); an unknown option of a flexible part is refused
 desc3 = eg.ModelDescription(asm, pairOptions={'clearance': 0.0005})
 desc3.SetPart('base*', bodyType='ground')
 desc3.SetCoupling('contact', parts=['link', 'bob'])
 Check(desc3.BodiesText().split('\n')[0] == '3 bodies, 2 joints, 2 parts fixed', 'the bob in contact only')
 Check(eg.ModelDescription.FromDict(desc3.ToDict(), asm).couplings == desc3.couplings and
       desc3.ToDict()['couplings'] == [{'parts': ['link', 'bob'], 'coupling': 'contact'}], 'the coupling of the part pair')
+desc3.SetCoupling('none', parts=['link', 'bob'])
+modelNone = eg.CreateMultibodyModel(exu.SystemContainer().AddSystem(), asm, description=desc3)
+Check(len(modelNone['joints']) == 2 and not any(k in desc3.PartPairs()[tuple(sorted([desc3.PartIndex('link'), desc3.PartIndex('bob')]))]
+                                          for (k, reason) in modelNone['skipped']), 'no coupling: no joint and not skipped')
 desc3.SetPart('link', bodyType='ffrf', options={'modes': 4})
 try:
     eg.CreateMultibodyModel(exu.SystemContainer().AddSystem(), asm, description=desc3)

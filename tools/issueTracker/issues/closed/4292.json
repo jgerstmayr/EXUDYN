@@ -2,10 +2,14 @@
   "number": 4292,
   "title": "The performance tests of the Exudyn paper in PerformanceModels, evaluated by one command into a report per processor and platform",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXAMPLE",
   "effort": "MEDIUM",
   "description": "The performance tests of the paper (tmp/ExudynPaperRechecked) simplified and cleaned in a subfolder of python/PerformanceModels; started by hand, evaluated by one command line call that writes a brief Markdown report for the processor and platform (the multithreaded performance on a given processor, the module, the versions); the reports kept in the documentation, the performance section of the manual referring to them. Run on Windows and in WSL with the fast module; others can run them on macOS and on the i9 of the paper. Plan step revision1.15 step RG5.29.",
   "dateRaised": "2026-12-19",
-  "deadline": "2027-06-17"
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-21 00:35",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The performance tests of the Exudyn paper are in python/Examples/publications/MSD2024Gerstmayr, one script per model, run by runAll.py and evaluated by paperReport.py into a report per processor and platform in the manual (Ryzen 9 9950X: Windows 1.13, WSL with the Linux fast module).",
+  "resolvedInVersion": "1.14.536"
 }

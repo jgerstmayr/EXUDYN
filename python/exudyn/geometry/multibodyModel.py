@@ -29,8 +29,8 @@ _mergeCouplings = ('tie', 'shared')
 #the flexible body types, the options of each in the parts of a ModelDescription with their defaults, and the roles
 #of faces that are interfaces of the reduction
 _flexibleTypes = ('ffrf', 'fem')
-_bodyOptions = {'ffrf': {'nModes': 8, 'maxh': None, 'order': 2, 'youngsModulus': 2.1e11, 'poissonsRatio': 0.3},
-                'fem': {'maxh': None, 'order': 2, 'youngsModulus': 2.1e11, 'poissonsRatio': 0.3}}
+_bodyOptions = {'ffrf': {'nModes': 8, 'maxMeshSize': None, 'order': 2, 'youngsModulus': 2.1e11, 'poissonsRatio': 0.3},
+                'fem': {'maxMeshSize': None, 'order': 2, 'youngsModulus': 2.1e11, 'poissonsRatio': 0.3}}
 _interfaceRoles = ('RBE2', 'RBE3', 'FlexibleIE')
 
 
@@ -128,8 +128,8 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     """the multibody model of an assembly: the solids tied to each other (coupling 'tie' or 'shared' of the contact
     pairs) and the solids of one part form one rigid body with its exact mass, inertia and graphics; the solids of
     ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies (the
-    pairs of a shaft in two bearings give one revolute joint); the pairs with other couplings ('contact', ...) are
-    listed as skipped; the bodies are placed where the parts are, at rest; with a ModelDescription, the densities,
+    pairs of a shaft in two bearings give one revolute joint); the pairs with the coupling 'none' connect nothing,
+    those with other couplings ('contact', ...) are listed as skipped; the bodies are placed where the parts are, at rest; with a ModelDescription, the densities,
     the ground, the couplings and the colors come from it, and the parts of the body types 'ffrf' and 'fem' become
     flexible bodies, each of one solid, meshed by netgen (FEMmodel.MeshFromGeometry, Tet10 by default) with the
     material of the density of the part and its options youngsModulus and poissonsRatio:
@@ -163,7 +163,7 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
             2000 faces (as GeometryViewer: a large assembly is tessellated faster, with coarser curved faces)
         description: a ModelDescription of the geometry (edited in the GeometryViewer or read from JSON): the
             density and body type of each part (the parts 'ground' fixed, 'ffrf' and 'fem' flexible), the options
-            of the flexible parts (ffrf: nModes 8, maxh None (a tenth of the diagonal of the part), order 2,
+            of the flexible parts (ffrf: nModes 8, maxMeshSize None (a tenth of the diagonal of the part), order 2,
             youngsModulus 2.1e11, poissonsRatio 0.3; fem: the same without nModes), the names and roles of the
             faces, the couplings of the pairs and the colors of the parts
 
@@ -187,7 +187,7 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         mbs.Assemble()
         #flexible parts by the description: the link a reduced body with 10 modes
         desc = eg.ModelDescription(geo, pairOptions={'clearance': 2e-4})
-        desc.SetPart('link', bodyType='ffrf', options={'nModes': 10, 'maxh': 0.004})
+        desc.SetPart('link', bodyType='ffrf', options={'nModes': 10, 'maxMeshSize': 0.004})
         model = eg.CreateMultibodyModel(mbs, geo, description=desc)
         markers = model['bodies'][1]['markers'] #the interface markers of the link, for loads and sensors
     """
@@ -269,7 +269,7 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     for (k, p) in enumerate(pairs):
         (a, b) = (solidBodies[p['solids'][0]], solidBodies[p['solids'][1]])
         coupling = Coupling(p)
-        if coupling in _mergeCouplings:
+        if coupling in _mergeCouplings or coupling == 'none':
             continue
         if a == b:
             skipped.append((k, 'both solids in one body'))
@@ -457,7 +457,7 @@ def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfa
     partFaces = set(geometry.Faces(ofSolids=sel).Ids())
     faceNames.update({f: description.FaceName(f) for f in description.faces if f in partFaces})
     fem = FEMmodel()
-    fem.MeshFromGeometry(geometry, solids=sel, maxh=options['maxh'], order=int(options['order']), faceNames=faceNames)
+    fem.MeshFromGeometry(geometry, solids=sel, maxMeshSize=options['maxMeshSize'], order=int(options['order']), faceNames=faceNames)
     positions = fem.GetNodePositionsAsArray()
     for x in interfaces:
         if x['joint'] is None:
@@ -472,7 +472,7 @@ def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfa
                 selected.append(faceNodes[inside])
             nodes = np.unique(np.concatenate(selected))
         if len(nodes) < 3:
-            raise ValueError(where + ": the interface '" + x['name'] + "' has fewer than 3 nodes; make the mesh finer (maxh)")
+            raise ValueError(where + ": the interface '" + x['name'] + "' has fewer than 3 nodes; make the mesh finer (maxMeshSize)")
         x['nodes'] = nodes
         x['weights'] = fem.GetNodeWeightsFromSurfaceAreas(nodes)
         x['center'] = x['weights'] @ positions[nodes]

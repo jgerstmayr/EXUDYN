@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.535.dev1
+- Exudyn version = 1.14.538.dev1
 - last change = 2026-12-21
-- Number of issues = 4311
-- Number of resolved issues = 4288 (535 in current version)
+- Number of issues = 4314
+- Number of resolved issues = 4291 (538 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,15 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
+  - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
+  - date raised: 2026-12-21
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` modifiedNewtonInLocalFrame acts only where modified Newton is used, measured as the default (#4305)
   - description: The setting newton.modifiedNewtonLocalFrame is renamed modifiedNewtonInLocalFrame and acts only where the solver uses modified Newton, instead of switching it on; measured as the default True on the test suites (iterations and Jacobians per test model) for the decision of the maintainer. Maintainer 2026-12-20.
   - **remarks:** Maintainer 2026-12-20: the default becomes True; the journal bearing and rolling disc models are checked and improved first, then the references re-recorded.
   - date raised: 2026-12-20
 - `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry (#4293)
   - description: A third demo for the release and the publication from the features of exudyn.geometry: a STEP assembly imported, its contact pairs with the switches of the couplings, the multibody model by CreateMultibodyModel, driven and shown with a realistic look. Plan step revision1.15 step RG1.16.8.
-  - date raised: 2026-12-19
-- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper in PerformanceModels, evaluated by one command into a report per processor and platform (#4292)
-  - description: The performance tests of the paper (tmp/ExudynPaperRechecked) simplified and cleaned in a subfolder of python/PerformanceModels; started by hand, evaluated by one command line call that writes a brief Markdown report for the processor and platform (the multithreaded performance on a given processor, the module, the versions); the reports kept in the documentation, the performance section of the manual referring to them. Run on Windows and in WSL with the fast module; others can run them on macOS and on the i9 of the paper. Plan step revision1.15 step RG5.29.
   - date raised: 2026-12-19
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` GeometryViewer dialog: a table of the faces and pairs with scaled fonts, responsive, a pick in the render window selects the row (#4291)
   - description: The dialog of the GeometryViewer gets the fonts of the display scaling as the visualizationSettings dialog (they are tiny on a laptop), is responsive while the renderer runs (its event loop compared with the solution viewer and the settings dialog), and shows the faces and the contact pairs in a table with a vertical scroll bar, the choices (name, role, coupling) in columns; a face picked in the render window scrolls to and marks its row (a callback of the renderer for the mouse selection). The geometry test models open the viewer or the renderer when run as a script, and an example lets the user try the picking by hand. Plan step revision1.15 step RG30.12.
