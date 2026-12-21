@@ -1,0 +1,11 @@
+{
+  "number": 4328,
+  "title": "exudyn.geometry Fillet: the check before OCC refuses a fillet next to a short facet edge that OCC can make",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "Found by revision1.15 step RG1.16.11: the check that catches the crash cases of OCC before a fillet refused a fillet next to an 8.6 mm facet edge; the check is narrowed to the cases that crash, with a test.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19"
+}

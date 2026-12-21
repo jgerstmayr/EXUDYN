@@ -14561,3 +14561,89 @@ Commit on branch rg29-11-3: 5d03fbc57. The 1169 further modified files of the wo
 (regenerate.py writes LF into a CRLF checkout); nothing of content.
 
 Integration (main session, venvExuP313): merged without conflict; gates passed (suite 625 and 134, checkAll); pytest failed only in test_modernRenderer (the image size 320 x 240, the open #4275, twice in a row); the serial suite with --record-statistics passed and gave the counts above.
+
+<a id="rg1-16-11"></a>
+### RG1.16.11 — An excavator demo from a CAD assembly (2026-12-21, #4322, sub-agent)
+
+Sub-agent, worktree wt_RG1.16.11, branch rg1-16-11, venvP312 (netgen/ngsolve 6.2.2608), 2026-12-21.
+
+- **The demo** `python/Examples/demos/excavatorFromCAD.py` with its description `excavatorFromCAD.json`, built like
+  driveTrainFromCAD.py: a compact excavator of about 3.5 t generated with exudyn.geometry (netgen.occ) - the
+  undercarriage (frame with slewing ring, two tracks, dozer blade; ground), the slewing upper carriage (deck, counterweight
+  with a fillet, cab with filleted edges and window recesses colored as glass, tank, swing bracket with the clevises of
+  the boom and the boom cylinder), the bent boom (box profile around the polyline foot - bend - tip, fillet 0.25 m at the
+  bend, a narrowed nose), the stick (slot at the top for the nose of the boom and the eyes of two cylinders), the bucket
+  (shell of 12 mm, four teeth, two lugs with the pins), the rocker (two plates and the common pin) and the connecting
+  link, and three cylinders, each a barrel (with the bore of the rod) and a rod as separate parts - 16 solids, 413 faces;
+  written as STEP and read back. Pins have radius 30 mm and a radial gap of 0.3 mm in their bores; ContactPairs with
+  clearance 0.5 mm finds them as cylindrical pairs with the suggestion 'revolute'.
+- **The design of the arm** was done with a planar kinematics script first (scratch): the four-bar of the bucket
+  linkage (rocker 0.32 m, link 0.38 m, crank 0.20 m) chosen by a scan for the largest bucket rotation with a monotonic
+  cylinder length, a transmission angle within 55 deg of the optimum and a lever of at least 0.08 m: 183 deg over the
+  full range, 131 deg within the stroke used (bucket cylinder 0.72 m + 0.46 m stroke). Boom cylinder 0.80 m + 0.55 m
+  (bore 90/rod 50 mm), stick cylinder 1.24 m + 0.42 m (80/45), bucket cylinder 0.72 m + 0.46 m (70/40). The cycle poses
+  were found by a grid search over the three strokes for the targets of the cutting edge.
+- **The description**: undercarriage parts 'ground', the rest rigid; densities in one dict `densities` (upper carriage
+  1100, boom 3200, stick 2800 kg/m^3 as mass over drawn volume of a welded box section, the rest steel by the default
+  of ModelDescription) - masses: upper carriage 1838 kg, boom 250 kg, stick 135 kg, bucket 168 kg, cylinders 31-68 kg
+  barrel, 7-11 kg rod; colors of an excavator (yellow, black bucket and linkage, chrome rods, steel pins by face colors
+  in the geometry); the pairs barrel-rod and link-bucket set to the coupling 'none'; the faces of the actuators, the
+  slewing ring and the cutting edge with the role 'load'; the boom has the options of 'ffrf' (nModes 6, maxMeshSize
+  0.05), so that switching its body type in the viewer suffices.
+- **Closing the planar loops**: four closed loops of parallel revolute joints (three cylinders, the bucket four-bar)
+  would give 3 redundant constraints each in space. The script closes each loop by an ObjectJointGeneric that
+  constrains only the directions of the plane: barrel-rod a prismatic joint of the plane (constrainedAxes
+  [0,1,0,0,0,1], x along the cylinder axis), link-bucket a revolute joint of the plane ([1,1,0,0,0,0]); the joint frames
+  are copies of the role markers of the pin faces with the rotation in their localHT (works for every body type).
+  `ComputeSystemDegreeOfFreedom`: 4 DOF (slew, boom, stick, bucket), 0 redundant constraints. 12 bodies, 12 revolute
+  joints from the description.
+- **Hydraulics**: ObjectConnectorHydraulicActuatorSimple between the role markers of the barrel and rod eyes (pS 200
+  bar, pT 2 bar, hoses 1 l, oil 1.5e9 Pa, damping 3e4 N s/m, nominal flow scaled with the head area). Initial
+  pressures from a static solution with the cylinders locked by ObjectConnectorDistance (pressures held constant,
+  `constrainODE1Coordinates`), the loaded side from the lock force, the other side 20 bar: with closed valves the arm
+  stays exactly still (checked over 1 s). Proportional valves on the stroke error (band 0.04 m), targets smooth
+  between the poses of the cycle: reach out, into the soil, dig with the stick, curl, lift, swing -90 deg, dump, swing
+  back (11 s). The slewing drive is a coordinate spring-damper on a MarkerRelativeRotationCoordinate of the slewing ring
+  with a prescribed angle.
+- **Soil**: below z = 0 a force on the cutting edge against its velocity, min(6e4 N/m * depth, 10 kN), plus a support
+  6e4 N/m * depth upwards; set in the PreStepUserFunction (a load user function evaluated in every Newton iteration
+  gave 132000 memory allocations and the solver warning; set per step: no warning, solver 3.3 s -> 2.6 s).
+- **Results** (rigid): computation 8.8 s in all (geometry, STEP and pairs 4.4 s, solver 2.6 s, 11000 steps of 1 ms);
+  pressures 4.7-198.7 bar (boom), 15.5-171.1 (stick), 20.0-161.6 (bucket), no negative pressure; deepest cut 0.28 m,
+  largest soil force 19.6 kN. Boom as 'ffrf' (12204 nodes Tet10, 24 modes, 4 interfaces): runs through, solver 4.9 s,
+  total 13.6 s, the same pressures within 3 bar.
+- **Tuning found on the way**: (1) with a stiffer soil (support 2e5 N/m) the boom stalled with the rod side exactly at
+  system pressure and the head side at tank pressure, and Newton failed at the step size 1e-8 (see the findings);
+  (2) with the valve band 0.01-0.02 m and damping 5e3 the pressures oscillated by +-100 bar at about 5 Hz (hydraulic
+  stiffness of the chambers against the mass of the arm) and went down to -103 bar; band 0.04 m and damping 3e4 N s/m
+  keep all pressures between tank and system pressure.
+- **Checked**: raytraced images (scratch out folder, img/) at 0, 2, 4.5, 5.5, 6.5, 8, 9, 11 s: the linkage closes
+  when the bucket curls (5.5 s) and opens for dumping (9 s), no locking or flipping; a top view at 9 s shows the bucket
+  above the heap at (0.1, -2.9). runTestExamples worker for demos/excavatorFromCAD.py: passed, 7.7 s, solver reached
+  (the examples test runs all demos/ examples; no list to add it to).
+- **Docs**: the row in the table of complete examples of docs/manual/geometry.md; regenerated docs (the example page,
+  demosIndex, the cross links of the items and geometry modules).
+- **Gates**: regeneration (venvP312) gives only the expected pages; runTestSuite.py --parallel (venvP312): all 625
+  TestModel and 134 MiniExample tests successful, Newton iterations/Jacobians equal to the reference (124217 / 1470);
+  ruff (F rules) clean on the demo. Commit a7df93a6e on rg1-16-11.
+
+**Findings** (not fixed here):
+- `geometryViewer.py` line 141 (and `geometryDialog.py` lines 686, 719) use `visualizationSettings.general.drawWorldBasis`,
+  deprecated for `view0.scene.drawWorldBasis`: every run that calls GeometryViewer (also driveTrainFromCAD.py, also
+  with the window suppressed) counts a deprecation event in exudyn.diagnostics and in the examples log.
+- ObjectConnectorHydraulicActuatorSimple: when a chamber reaches the system or the tank pressure with its valve open
+  (an actuator stalled against a load), the flow term sqrts(pS - p) has an infinite derivative at the pressure
+  difference 0 and Newton fails down to the minimum step size. A laminar (linear) region of the valve characteristic
+  near zero pressure difference would remove it; the demo avoids stalls by its soil parameters.
+- ModelDescription.Save writes the geometry 'source' as the path given to ImportSTEP: with EXUDYN_OUTPUTDIRECTORY it
+  is the absolute path of the machine that wrote the file (the shipped JSON was written without it: 'solution/...');
+  driveTrainFromCAD.json has 'solution/solution/driveTrainFromCAD.step'.
+- The colors of faces in the description (SetFace color) are not used by CreateMultibodyModel; only the colors in the
+  geometry (Selection.Color, STEP) reach the bodies - the demo colors the windows and pins in the geometry.
+- Geometry.Fillet refused a fillet of 0.04 m on a long straight edge because an adjacent face of a faceted arc had an
+  edge of 8.6 mm at the end of it (the rule 'half the length of every non-parallel edge of the adjacent faces' is
+  conservative there); worked around by a polygon without the short facet.
+- Ideas: a joint 'of the plane' for planar loops in CreateMultibodyModel (or a coupling that leaves the out-of-plane
+  directions free), and a joint frame for a role marker (the demo copies the marker with a rotated localHT).
+
+Integration (main session, venvExuP313): the densities of the arms and the upper carriage became materials of the description (steel of the effective density, AddMaterial), the JSON converted; the run gives the same pressures, cut and soil force; the raytraced images looked at. The findings became #4325 (RG1.16.12), #4326, #4327, #4328 (RG30.17.5-RG30.17.7); the deprecated drawWorldBasis was #4318, done; the ideas are noted in RG30.17.

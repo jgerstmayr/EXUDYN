@@ -1,0 +1,453 @@
+{
+ "format": "exudyn.geometry.ModelDescription 1",
+ "geometry": {
+  "name": "excavatorFromCAD.step",
+  "source": "solution/excavatorFromCAD.step",
+  "solids": 16,
+  "faces": 413
+ },
+ "partsMode": "solids",
+ "pairOptions": {
+  "clearance": 0.0005
+ },
+ "material": "Steel",
+ "materials": {
+  "upperCarriageSteel": {
+   "density": 1100.0,
+   "youngsModulus": 210000000000.0,
+   "poissonsRatio": 0.3
+  },
+  "boomSteel": {
+   "density": 3200.0,
+   "youngsModulus": 210000000000.0,
+   "poissonsRatio": 0.3
+  },
+  "stickSteel": {
+   "density": 2800.0,
+   "youngsModulus": 210000000000.0,
+   "poissonsRatio": 0.3
+  }
+ },
+ "parts": [
+  {
+   "name": "upperCarriage",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "upperCarriage"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.95,
+    0.68,
+    0.05
+   ],
+   "transparent": true,
+   "show": true,
+   "material": "upperCarriageSteel"
+  },
+  {
+   "name": "trackRight",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "trackRight"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "trackLeft",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "trackLeft"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "frame",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "frame"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.22,
+    0.22,
+    0.23
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "boomCylinderBarrel",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "boomCylinderBarrel"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.95,
+    0.68,
+    0.05
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "blade",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "blade"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.95,
+    0.68,
+    0.05
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "boomCylinderRod",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "boomCylinderRod"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.86,
+    0.87,
+    0.89
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "boom",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "boom"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.95,
+    0.68,
+    0.05
+   ],
+   "transparent": true,
+   "show": true,
+   "options": {
+    "nModes": 6,
+    "maxMeshSize": 0.05
+   },
+   "material": "boomSteel"
+  },
+  {
+   "name": "stickCylinderBarrel",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "stickCylinderBarrel"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.95,
+    0.68,
+    0.05
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "stickCylinderRod",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "stickCylinderRod"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.86,
+    0.87,
+    0.89
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "stick",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "stick"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.95,
+    0.68,
+    0.05
+   ],
+   "transparent": true,
+   "show": true,
+   "material": "stickSteel"
+  },
+  {
+   "name": "bucketCylinderBarrel",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "bucketCylinderBarrel"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.95,
+    0.68,
+    0.05
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "bucket",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "bucket"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.18,
+    0.18,
+    0.19
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "bucketCylinderRod",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "bucketCylinderRod"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.86,
+    0.87,
+    0.89
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "rocker",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "rocker"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.18,
+    0.18,
+    0.19
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "link",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "link"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.18,
+    0.18,
+    0.19
+   ],
+   "transparent": true,
+   "show": true
+  }
+ ],
+ "faces": {
+  "slewRing": {
+   "query": {
+    "kind": "face",
+    "name": "slewRing"
+   },
+   "role": "load"
+  },
+  "boomCylinderBarrel": {
+   "query": {
+    "kind": "face",
+    "name": "boomCylinderBarrel"
+   },
+   "role": "load"
+  },
+  "stickCylinderBarrel": {
+   "query": {
+    "kind": "face",
+    "name": "stickCylinderBarrel"
+   },
+   "role": "load"
+  },
+  "boomCylinderRod": {
+   "query": {
+    "kind": "face",
+    "name": "boomCylinderRod"
+   },
+   "role": "load"
+  },
+  "stickCylinderRod": {
+   "query": {
+    "kind": "face",
+    "name": "stickCylinderRod"
+   },
+   "role": "load"
+  },
+  "bucketCylinderBarrel": {
+   "query": {
+    "kind": "face",
+    "name": "bucketCylinderBarrel"
+   },
+   "role": "load"
+  },
+  "cuttingEdge": {
+   "query": {
+    "kind": "face",
+    "name": "cuttingEdge"
+   },
+   "role": "load"
+  },
+  "linkBucketBore": {
+   "query": {
+    "kind": "face",
+    "name": "linkBucketBore"
+   },
+   "role": "load"
+  },
+  "bucketLinkPin": {
+   "query": {
+    "kind": "face",
+    "name": "bucketLinkPin"
+   },
+   "role": "load"
+  },
+  "bucketCylinderRod": {
+   "query": {
+    "kind": "face",
+    "name": "bucketCylinderRod"
+   },
+   "role": "load"
+  }
+ },
+ "couplings": [
+  {
+   "parts": [
+    "boomCylinderBarrel",
+    "boomCylinderRod"
+   ],
+   "coupling": "none"
+  },
+  {
+   "parts": [
+    "stickCylinderBarrel",
+    "stickCylinderRod"
+   ],
+   "coupling": "none"
+  },
+  {
+   "parts": [
+    "bucketCylinderBarrel",
+    "bucketCylinderRod"
+   ],
+   "coupling": "none"
+  },
+  {
+   "parts": [
+    "bucket",
+    "link"
+   ],
+   "coupling": "none"
+  }
+ ],
+ "view": {
+  "explode": 0.0,
+  "explodeBy": "part",
+  "transparency": 0.3,
+  "edges": true,
+  "names": true
+ }
+}

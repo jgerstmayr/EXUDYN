@@ -1,0 +1,11 @@
+{
+  "number": 4325,
+  "title": "ObjectConnectorHydraulicActuatorSimple: Newton fails at a stall when a chamber reaches the system or tank pressure with the valve open",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Found by the excavator demo of revision1.15 step RG1.16.11: the flow term with the square root of the pressure difference is singular when a chamber reaches the system or tank pressure while the valve is open; with a stiffer soil the cylinder stalls and Newton fails. A regularized flow law near zero pressure difference, with a test.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19"
+}

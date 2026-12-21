@@ -2,10 +2,14 @@
   "number": 4322,
   "title": "An excavator demo from a CAD assembly: mount, boom, arm, bucket, the bucket linkage and hydraulic actuators",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXAMPLE",
   "effort": "HIGH",
   "description": "Maintainer 2026-12-21: an excavator built like the CAD assembly of driveTrainFromCAD.py: a mount, the first arm (boom), the second arm (stick), the bucket with the typical linkage mechanism of the bucket, and hydraulic actuators; body types and interfaces chosen in the GeometryViewer, the actuators and loads in the script.",
   "dateRaised": "2026-12-21",
-  "deadline": "2027-06-19"
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 09:33",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "New demo demos/excavatorFromCAD.py: a compact excavator from a STEP assembly with its bucket linkage and three hydraulic cylinders, pins as revolute joints by the model description, a digging cycle with a soil force.",
+  "resolvedInVersion": "1.14.549"
 }

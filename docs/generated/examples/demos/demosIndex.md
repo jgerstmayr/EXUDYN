@@ -12,6 +12,7 @@ This section includes the demos: larger models that show what Exudyn can do - co
 | {doc}`craneReevingSystem.py <craneReevingSystem>` | A crane model using two objects ReevingSystemSprings for the rope and hoisting mechanism Tower as well as arm are ... |
 | {doc}`curveMarkersDemo.py <curveMarkersDemo>` | The curve markers in one model, and what to watch for with them: (a) two beads sliding through a valley on rigid wires ... |
 | {doc}`driveTrainFromCAD.py <driveTrainFromCAD>` | A drive train from a CAD assembly with exudyn.geometry: an electric motor, an elastic coupling, a two-stage spur ... |
+| {doc}`excavatorFromCAD.py <excavatorFromCAD>` | A compact excavator from a CAD assembly with exudyn.geometry: the undercarriage with tracks and a dozer blade, the ... |
 | {doc}`flexBodyDemoPlasticCantilever.py <flexBodyDemoPlasticCantilever>` | An elasto-plastic cantilever hit by a ball: an aluminium bar of TET10 elements (ObjectSolidFEM with LawPlasticityJ2), ... |
 | {doc}`flexBodyDemoSlidingRails.py <flexBodyDemoSlidingRails>` | A carriage sliding through a valley on two flexible rails: each rail is a bar of TET10 elements bent to a circular arc, ... |
 | {doc}`flexBodyDemoTiedBodies.py <flexBodyDemoTiedBodies>` | A flexible pendulum of three parts tied at their interfaces: a box-section bar of TET10 elements in three pieces, the ... |

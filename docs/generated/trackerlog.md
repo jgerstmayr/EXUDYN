@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.548.dev1
+- Exudyn version = 1.14.549.dev1
 - last change = 2026-12-21
-- Number of issues = 4325
-- Number of resolved issues = 4301 (548 in current version)
+- Number of issues = 4329
+- Number of resolved issues = 4302 (549 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` An excavator demo from a CAD assembly: mount, boom, arm, bucket, the bucket linkage and hydraulic actuators (#4322)
-  - description: Maintainer 2026-12-21: an excavator built like the CAD assembly of driveTrainFromCAD.py: a mount, the first arm (boom), the second arm (stick), the bucket with the typical linkage mechanism of the bucket, and hydraulic actuators; body types and interfaces chosen in the GeometryViewer, the actuators and loads in the script.
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` exudyn.geometry Fillet: the check before OCC refuses a fillet next to a short facet edge that OCC can make (#4328)
+  - description: Found by revision1.15 step RG1.16.11: the check that catches the crash cases of OCC before a fillet refused a fillet next to an 8.6 mm facet edge; the check is narrowed to the cases that crash, with a test.
   - date raised: 2026-12-21
 - `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` A gearbox demo from the GeometryViewer with flexible shafts and gears, torque and velocity profiles (#4321)
   - description: Maintainer 2026-12-21: the gearbox of driveTrainFromCAD.py, possibly refined, becomes a flexible demo: parts as ffrf bodies chosen in the GeometryViewer, a drive with a velocity profile and a load torque profile, the deformation visible.
@@ -12690,6 +12690,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` CreateMultibodyModel ignores the colors of faces set by ModelDescription.SetFace (#4327)
+  - description: Found by revision1.15 step RG1.16.11: a face color of the description is shown in the GeometryViewer but not used by the graphics of the bodies of CreateMultibodyModel.
+  - date raised: 2026-12-21
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ModelDescription.Save stores the geometry source path as given: absolute paths of the writing machine, solution/solution in driveTrainFromCAD.json (#4326)
+  - description: Found by revision1.15 step RG1.16.11: the 'source' of the geometry in a saved description is the path given to the geometry; with EXUDYN\_OUTPUTDIRECTORY it is an absolute path of the machine that wrote it, and driveTrainFromCAD.json holds solution/solution/driveTrainFromCAD.step. The source relative to the JSON file, or the file name only, resolved beside the JSON when loading.
+  - date raised: 2026-12-21
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: Newton fails at a stall when a chamber reaches the system or tank pressure with the valve open (#4325)
+  - description: Found by the excavator demo of revision1.15 step RG1.16.11: the flow term with the square root of the pressure difference is singular when a chamber reaches the system or tank pressure while the valve is open; with a stiffer soil the cylinder stalls and Newton fails. A regularized flow law near zero pressure difference, with a test.
+  - date raised: 2026-12-21
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The Jacobian of connectors on rigid-body markers leaves out the derivative of the angular velocity by the coordinates (#4319)
   - description: Found by revision1.15 step RG29.11: full Newton fails on python/Examples/serialRobotTSD.py from t=0.048 also without the local frame; ConnectorJacobianODE2RigidMarkers (automatic differentiation) leaves out d(omega)/dq, which matters for stiff torsional spring-dampers; a finite-difference check is off by 58000 against entries of 170000.
   - date raised: 2026-12-21
