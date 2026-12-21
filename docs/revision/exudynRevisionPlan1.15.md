@@ -3561,6 +3561,12 @@ Done 2026-12-21 (#4328 resolved, sub-agent): 60 cases in separate processes: OCC
 
 Maintainer 2026-12-21 (#4333, closed as a duplicate of #4331): in gearboxFlexibleFromCAD.py with the shafts ffrf the contour of the displacements works, the stresses cannot be shown. Done 2026-12-21 (#4331 resolved): CreateMultibodyModel computes the stress modes of every ffrf body (FEMmodel.ComputePostProcessingModes with the material of the part), without an option, as they cost little; the contour StressLocal shows the stresses; in the gearbox the output shaft has 18.6 MPa against 18.4 MPa of the torsion of a round bar of 12 mm under 50 Nm; geometryFlexibleBodiesTest.py checks the bending stress of the ffrf cantilever (0.7 % from the beam theory). [log](exudynRevisionLog1.15.md#rg30-17-8)
 
-#### **OPEN_RG30.17.9** MeshFromGeometry: the Tet10 elements checked after the second order
+#### **CLOSED_RG30.17.9** MeshFromGeometry: the Tet10 elements checked after the second order
 
 #4335. Found by RG1.16.15: netgen made an inverted Tet10 after SecondOrder() in a shaft of fused cylinders; CreateMultibodyModel stopped only at the stress modes, without the name of the part, after the matrices and modes were computed from that mesh; straight mid nodes for inverted elements or an error naming the part. S.
+
+Done 2026-12-21 (#4335 resolved, sub-agent): reproduced deterministically (three fused cylinders, 1 mm shoulders: 4-12 inverted Tet10 per shaft; 13 of 30 random stepped shafts with shoulders up to 1 mm); MeshFromGeometry checks each Tet10 at the corners and the centroid (cFEM.MeshJacobians, 1.4 ms for 6228 elements), straightens the mid nodes of inverted ones with the warning FEM.meshElementsStraightened naming the solids, and raises a ValueError naming them if an element stays invalid; geometryFlexibleBodiesTest.py meshes a stepped shaft (12 of 365 straightened, mass -0.26 %), test_femTet10Straightening.py. Finding: ImportMeshFromNGsolve has no such check (#4337, RG30.17.10). [log](exudynRevisionLog1.15.md#rg30-17-9)
+
+#### **OPEN_RG30.17.10** ImportMeshFromNGsolve: the Tet10 check after the second order
+
+#4337. Found by RG30.17.9: ImportMeshFromNGsolve converts a netgen mesh after SecondOrder() as MeshFromGeometry does and can get the same inverted Tet10, unchecked; _StraightenedTet10 reused. S.

@@ -2,11 +2,15 @@
   "number": 4335,
   "title": "MeshFromGeometry: a check of the Tet10 elements after the second order of netgen",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "Found by revision1.15 step RG1.16.15: a shaft built of three fused cylinders gave a netgen mesh with an inverted Tet10 after SecondOrder() (mid nodes projected onto the surface); CreateMultibodyModel stopped only at ComputePostProcessingModes with 'solid element Tet10: the reference configuration is inverted', without the name of the part, after the mass and stiffness matrices and the modes were computed from that mesh. MeshFromGeometry checks the elements after the second order: straight mid nodes for the inverted elements, or an error naming the part and suggesting a smaller maxMeshSize.",
   "dateRaised": "2026-12-21",
   "deadline": "2027-06-19",
-  "file": "python/exudyn/FEM/meshFromGeometry.py"
+  "dateResolved": "2026-12-21 17:15",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/meshFromGeometry.py",
+  "releaseNotes": "FEMmodel.MeshFromGeometry checks the Tet10 after the second order: elements inverted by mid nodes on curved faces get straight edges with a warning naming the solids; an element still invalid raises a ValueError naming them.",
+  "resolvedInVersion": "1.14.562"
 }

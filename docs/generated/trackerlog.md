@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.561.dev1
+- Exudyn version = 1.14.562.dev1
 - last change = 2026-12-21
-- Number of issues = 4337
-- Number of resolved issues = 4314 (561 in current version)
+- Number of issues = 4338
+- Number of resolved issues = 4315 (562 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,11 +12610,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ImportMeshFromNGsolve: the Tet10 check after the second order (#4337)
+  - description: Found by revision1.15 step RG30.17.9: ImportMeshFromNGsolve converts a netgen mesh after SecondOrder() with \_NetgenElements as MeshFromGeometry does, and can get the same Tet10 elements inverted by mid nodes on curved surfaces, without a check; it could reuse \_StraightenedTet10 of meshFromGeometry.py with its warning and error.
+  - date raised: 2026-12-21
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` machines.InvoluteGear: the involute sampled over the flank only (#4336)
   - description: Found by revision1.15 step RG1.16.13: GenerateHalfTooth samples the involute parameter from 0 to pi and keeps only the points before the middle of the tooth, so few maxSteps or many teeth leave the flank without points (now refused with a ValueError naming the smallest working maxSteps; 1000 teeth with the default 100 are refused, with 18 they work). Sampling from the root to the middle of the tooth gives a proper profile for any number of teeth and makes small maxSteps work, but changes every gear outline and the meshes of the CAD demos.
-  - date raised: 2026-12-21
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` MeshFromGeometry: a check of the Tet10 elements after the second order of netgen (#4335)
-  - description: Found by revision1.15 step RG1.16.15: a shaft built of three fused cylinders gave a netgen mesh with an inverted Tet10 after SecondOrder() (mid nodes projected onto the surface); CreateMultibodyModel stopped only at ComputePostProcessingModes with 'solid element Tet10: the reference configuration is inverted', without the name of the part, after the mass and stiffness matrices and the modes were computed from that mesh. MeshFromGeometry checks the elements after the second order: straight mid nodes for the inverted elements, or an error naming the part and suggesting a smaller maxMeshSize.
   - date raised: 2026-12-21
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.

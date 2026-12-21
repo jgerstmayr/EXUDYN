@@ -521,6 +521,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - `CreateMultibodyModel` draws the faces in the colors set in the `ModelDescription`, also on the mesh of flexible bodies.
 - `Geometry.Fillet` and `Chamfer` refuse only roundings of two selected edges that would meet on a face (the case that
   crashes OpenCASCADE); a rounding that OpenCASCADE cannot make raises a ValueError.
+- `FEMmodel.MeshFromGeometry` checks the Tet10 after the second order: an element that netgen's mid nodes on a curved
+  face invert (thin shoulders of stepped shafts) gets straight edges, with the warning `FEM.meshElementsStraightened`
+  naming the solids; an element still invalid raises a ValueError naming them.
 - **The point of a selection** (#4301): `SC.renderer.GetSelectionPosition()` gives the point in global coordinates
   on the surface of the item selected in the render window, under the mouse; exact in the modern renderer.
 - **Help in the dialogs** (#4300): the settings dialog, `AnimateModes` and `SolutionViewer` have a '?' button that

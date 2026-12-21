@@ -15039,3 +15039,33 @@ successful; pytest test_systemJacobians.py, test_connectorInterface.py, test_tes
 Commit 5a4a7974c on rg1-16-12.
 
 Integration (main session, venvExuP313): the parameter approved by the maintainer; cherry-picked onto v2-dev; excavatorFromCAD.py with the soil force 1, 3 and 10 times as stiff: all run through, the default run unchanged (pressures 4.7-198.7, 15.5-171.1, 20-161.6 bar, cut 0.28 m, 19.6 kN), x3: cut 0.087 m, x10: 0.027 m; gates passed; #4325 resolved.
+
+<a id="rg30-17-9"></a>
+### RG30.17.9 — MeshFromGeometry checks the Tet10 after the second order (#4335)
+
+**Found.** Reproduced with netgen 6.2.2608 on shafts of three fused cylinders (journal, seat, journal; radii as in
+gearboxFlexibleFromCAD.py with 1 mm shoulders, maxMeshSize 8 mm): after `SecondOrder()` the mid nodes on the cylinders
+invert Tet10 elements in the thin layer of a shoulder - 4, 10 and 12 elements in the three shafts, scaled Jacobians
+down to -0.77 at the corners. A sweep of 30 random stepped shafts (radii 6-15 mm, shoulders 0.5/1/2 mm, sizes 4-10 mm)
+had inverted elements in 13: all 0.5 and 1 mm shoulders, none of 2 mm (alone; in the assembly of RG1.16.15 the 2 mm
+shaft2 failed too). In 8 of them the integration points were inverted as well (the mass matrix or MeshEvaluator raises
+the ModelError "solid element Tet10: the reference configuration is inverted ... at an integration point", without the
+part), in 5 only the corners (CheckMesh fails, the nodal stresses are wrong, the kernel accepts it).
+
+**Done.** `FEMmodel.MeshFromGeometry` (order 2) checks every Tet10 by `exudyn.cFEM.MeshJacobians` at the corners and the
+centroid, as `CheckMesh` (scaled Jacobian <= 1e-6): the mid nodes of an invalid element go to the midpoints of its
+straight edges, the elements sharing a moved mid node are checked again, until all are valid
+(`_StraightenedTet10`, meshFromGeometry.py); a warning `FEM.meshElementsStraightened` names the solids and the number
+of elements; an element still invalid with straight edges (inverted corners) raises a ValueError naming the solids and
+suggesting a smaller maxMeshSize, localMaxMeshSize or order=1. Docs: the docstring of MeshFromGeometry, geometry.md
+§Meshing. Tests: geometryFlexibleBodiesTest.py meshes a stepped shaft (r 12.5 mm, 1 mm shoulders, maxMeshSize 10 mm:
+12 of 365 elements straightened, one warning, CheckMesh passes, mass within 0.26 % - the straight edges on the
+cylinders; without the check the mass matrix raises); test_femTet10Straightening.py (pytest) covers the straightening
+of a mid node shared by two elements, the inverted corners and the ValueError with the solid name.
+
+**Numbers.** In the sweep one pass straightened all invalid elements (no neighbour became invalid) and MeshEvaluator
+accepted every mesh afterwards. Cost: 1.4 ms for the check of a valid mesh of 10853 nodes (6228 Tet10), against 0.45 s
+for the meshing (0.3 %). The result of geometryFlexibleBodiesTest.py is unchanged (its other meshes have no invalid
+element).
+
+Integration (main session, venvExuP313): cherry-picked onto v2-dev; gates with the static CI checks passed; #4335 resolved; the finding on ImportMeshFromNGsolve is #4337 (RG30.17.10).

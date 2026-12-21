@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 554 | 1.14.561 |
+| 1.14 | Parker | 555 | 1.14.562 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.562** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MeshFromGeometry: a check of the Tet10 elements after the second order of netgen (#4335)
+  - description: Found by revision1.15 step RG1.16.15: a shaft built of three fused cylinders gave a netgen mesh with an inverted Tet10 after SecondOrder() (mid nodes projected onto the surface); CreateMultibodyModel stopped only at ComputePostProcessingModes with 'solid element Tet10: the reference configuration is inverted', without the name of the part, after the mass and stiffness matrices and the modes were computed from that mesh. MeshFromGeometry checks the elements after the second order: straight mid nodes for the inverted elements, or an error naming the part and suggesting a smaller maxMeshSize.
+  - **notes:** FEMmodel.MeshFromGeometry checks the Tet10 after the second order: elements inverted by mid nodes on curved faces get straight edges with a warning naming the solids; an element still invalid raises a ValueError naming them.
+  - date resolved: **2026-12-21 17:15**, date raised: 2026-12-21
 - **1.14.561** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: Newton fails at a stall when a chamber reaches the system or tank pressure with the valve open (#4325)
   - description: Found by the excavator demo of revision1.15 step RG1.16.11: the flow term with the square root of the pressure difference is singular when a chamber reaches the system or tank pressure while the valve is open; with a stiffer soil the cylinder stalls and Newton fails. A regularized flow law near zero pressure difference, with a test.
   - **notes:** ObjectConnectorHydraulicActuatorSimple: new parameter transitionPressureDifference (default 0.1 bar); below it the valve flow follows a cubic instead of the square root of the pressure difference, so that a cylinder stalled with an open valve converges.
