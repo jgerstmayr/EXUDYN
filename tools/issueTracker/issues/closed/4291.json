@@ -2,10 +2,14 @@
   "number": 4291,
   "title": "GeometryViewer dialog: a table of the faces and pairs with scaled fonts, responsive, a pick in the render window selects the row",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "MEDIUM",
   "description": "The dialog of the GeometryViewer gets the fonts of the display scaling as the visualizationSettings dialog (they are tiny on a laptop), is responsive while the renderer runs (its event loop compared with the solution viewer and the settings dialog), and shows the faces and the contact pairs in a table with a vertical scroll bar, the choices (name, role, coupling) in columns; a face picked in the render window scrolls to and marks its row (a callback of the renderer for the mouse selection). The geometry test models open the viewer or the renderer when run as a script, and an example lets the user try the picking by hand. Plan step revision1.15 step RG30.12.",
   "dateRaised": "2026-12-19",
-  "deadline": "2027-06-17"
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-21 20:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The GeometryViewer dialog in the display scaling of the Exudyn dialogs, responsive while the renderer runs, with tables of the parts and pairs; a face double-clicked in the render window selects its row; checked by the maintainer; the revised concept continues in revision1.15 steps RG30.13-RG30.16.",
+  "resolvedInVersion": "1.14.570"
 }

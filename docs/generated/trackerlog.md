@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.564.dev1
+- Exudyn version = 1.14.571.dev1
 - last change = 2026-12-21
-- Number of issues = 4338
-- Number of resolved issues = 4317 (564 in current version)
+- Number of issues = 4340
+- Number of resolved issues = 4324 (571 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,46 +12613,31 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
   - date raised: 2026-12-21
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` GeometryViewer dialog: a table of the faces and pairs with scaled fonts, responsive, a pick in the render window selects the row (#4291)
-  - description: The dialog of the GeometryViewer gets the fonts of the display scaling as the visualizationSettings dialog (they are tiny on a laptop), is responsive while the renderer runs (its event loop compared with the solution viewer and the settings dialog), and shows the faces and the contact pairs in a table with a vertical scroll bar, the choices (name, role, coupling) in columns; a face picked in the render window scrolls to and marks its row (a callback of the renderer for the mouse selection). The geometry test models open the viewer or the renderer when run as a script, and an example lets the user try the picking by hand. Plan step revision1.15 step RG30.12.
-  - date raised: 2026-12-19
 - `TESTING` `LOW EFF` `raised by: Claude-JG` test\_modernRenderer: the image of exportImages.imageSize sometimes at the window size (#4275)
   - description: In one of three gate runs on 2026-12-18 testModernRendererImages failed: the image modern\_large of exportImages.imageSize was 320 x 240 (the window) instead of 400 x 300; the two runs of the test file alone afterwards passed. A race between the setting of the image size and the offscreen drawing of the render thread, or the test reading the image before it is drawn at the new size.
   - **remarks:** 2026-12-21: failed in two runs in a row (320 x 240) in the gates of RG29.11.3, a solver change; the gates before passed the same day.
   - date raised: 2026-12-18
-- `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` Reduced-FEM demos: a wind turbine with speed-dependent stiffening of the rotor and a lightweight robot arm with flexible flange interfaces (#4263)
-  - description: Two demos of the reduced flexible bodies for the release 1.15, with near real-life geometry built by netgen.occ: (1) a small wind turbine - three twisted blades with hub and spinner cap as one ObjectFFRFreducedOrder with geometric stiffening, a nacelle (box with an opening for the rotor and hollow bearing plates inside) and a steel tower (hexahedra by the internal mesh function, or conical), as two or three reduced bodies; a sinusoidal wind load as an additional gravity load, so that the tower deforms; textured ground; the Campbell diagram optional. (2) a lightweight robot arm on a ground mount - hollow cast links with fillets and chamfers, FlexibleIE interface modes and ObjectJointInterface at the flange faces, compared with a rigid interface. Realistic look; the images checked before the maintainer records animations.
-  - **remarks:** Robot arm reworked (maintainer 2026-12-18): plastic links with the stress contour, six axes with a UR-type wrist, the pick-and-place by a Trajectory of exudyn.robotics (Cartesian lift and set-down by the analytic inverse kinematics, the transfer with the forearm about horizontal), the static sag of 44 mm compensated by the inverse kinematics to 0.001 mm; the rounded edges of the housings were concave.
-  - date raised: 2026-12-17
 - `IDEA` `HIGH EFF` `raised by: Claude-JG` One source for the C++ items, the symbolic user items and their documentation (#4252)
   - description: The equations of an item are written up to three times: the C++ item, the user item of exudyn.symbolics.userItems and the description of the reference manual. Three ways were considered (revision1.15 step RG12.71, closed without being done, maintainer 2026-12-17): recording the functions of some C++ items into exudyn.symbolic by templates on the scalar type; deriving C++ item implementations from the symbolic user items, readable and in sync; exporting the equations of the reference manual from the implementation of the user items. Where the C++ and the symbolic versions both stay, they are checked against each other numerically.
   - date raised: 2026-12-17
-- `TESTING` `LOW EFF` `raised by: Claude-JG` Renderer image test of scenes with a large aspect ratio, e.g. a long thin scene, at several sizes (#4235)
-  - description: Maintainer 2026-12-16: scenes whose extent is much larger in one direction than in the others (a long rail or beam with small objects on it, 100:1 and more) caused problems in the old renderer, depending on the size of the scene: the near and far planes, the depth resolution, the shadow map and the zoom to the scene's bounding box. test\_rendererScenes.py gets such scenes, long along x and along z, at the three scales, with the view of the whole scene and a close-up of one end, in the modern renderer (with shadows) and in the legacy renderer; the references looked at. The images of large aspect ratio (800x40, 40x800) stay as tests of the projection.
-  - date raised: 2026-12-16
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
-  - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
-  - date raised: 2026-12-11
 - `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The lists of the known platform differences re-measured: UnresolvedOnLinuxFastModule and the macOS entry of objectFFRFreducedOrderTest (#3926)
   - description: UnresolvedOnLinuxFastModule() of runTestSuiteRefSol.py holds four models measured on 2026-11-29; the AVX2 references moved since (2026-12-03), and standardMaterialsTest changed with RG15.2, so a Linux run of the fast module confirms or shrinks the list. UnresolvedOnMacOS() keeps objectFFRFreducedOrderTest with the reason that its modes come from numpy's eigenvalue solver; they come from ARPACK, which starts from a fixed vector since \#3808, so the entry goes if the next macOS run passes. Found by the cleanup review of group RG2.
   - date raised: 2026-12-07
 - `EXTENSION` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` SymbolicSystem with composeSystem=True for user functions that read mbs.symbolicVariables (#3919)
   - description: The recordings of a symbolic user function that reads a named variable of mbs.symbolicVariables (esym.Real(name, value, scope=mbs)) are now called by SymbolicSystem with mbs, so that Equations() and SymbolicSystem(mbs, composeSystem=False) contain the variable (\#3918, FirstLyapunovCoefficient). The composed system of the default composeSystem=True still refuses such a model: esym.Function of \_Compose raises 'the result depends on the variable mu, which is no input'. The variables of mbs.symbolicVariables could become inputs of the composed functions, as the parameters p of the parameter bindings are.
+  - **remarks:** Maintainer 2026-12-21: revision1.15 step RG12.78, with the case explained and a test model.
   - date raised: 2026-12-06
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
+  - **remarks:** Maintainer 2026-12-21: evaluated again as revision1.15 step RG5.30, with the fewer Jacobian updates of the present solver.
   - date raised: 2026-11-21
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `HIGH EFF` `raised by: Claude-JG` The export of a SymbolicSystem in the per-kind form, with the GPU stages (#3524)
   - description: SymbolicSystem.Export(form='kinds'): the equations of motion written per kind of item (one program per kind and a parameter table per item, form B of docs/dev/design/systemExport.md section 3), with the same scalar writer as the composed form (\#3520); the CPU reference and the input of the GPU stages of the uniform evaluation (CuPy, Numba). Separate from \#3520, which covers the composed form on the CPU.
   - **remarks:** 2026-12-16: the design note docs/dev/design/systemExport.md is removed; its section 3 (the per-kind form and the open parts of the export) is now in docs/dev/internals/symbolicSystem.md, section 7, end.
   - date raised: 2026-11-15
-- `IDEA` `HIGH EFF` `raised by: Claude-JG` Solve the systems of one SystemContainer in parallel (#3433)
-  - description: A model of independent parts can be split by the user into several MainSystems of one SystemContainer; they are solved one after the other today. Solving them in parallel, each on its own thread with its own solver, needs the shared resources of the SystemContainer (renderer, visualization data, Python user functions and the GIL, output files, the TaskManager) to be sorted out first; a study of what is shared, then a design.
-  - **remarks:** deferred until 2027-06-01 (Claude-JG, 2026-12-06): Paused by the maintainer 2026-12-06: probably not before the release 1.15
-  - date raised: 2026-11-11
 - `EXTENSION` <span class="textblue">`LOW`</span> `HIGH EFF` `raised by: Claude-JG` User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder for the advanced GPU tests (#3200)
   - description: For the advanced tests of the uniform evaluation on the GPU (revision2026c group RG14): user items of exudyn.symbolics.userItems that reproduce ObjectJointGeneric (free axes, so equations lambda = 0), ObjectConnectorHydraulicActuatorSimple (ODE1 pressures coupled with the ODE2 coordinates), ObjectConnectorReevingSystemSprings (a rope over several sheaves of rigid markers) and ObjectFFRFreducedOrder (modal coordinates, a large constant mass matrix and the quadratic velocity vector), each checked against the built-in item. Decided: low priority, after the symbolic core features; not a next step.
   - **remarks:** revision2026c step RG14.6.1 (2026-11-11): the evaluation of the user items, extended to the contact primitives sphere-triangle, cylinder-triangle, cylinder-cylinder and cylinder-sphere, the 3D geometrically exact beam, the kinematic tree and ObjectConnectorRollingDiscPenalty, in docs/dev/design/userItems2.md: per item the user item kind, the needed interface extension, effort and order.
@@ -12677,10 +12662,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: \* of two symbolic vectors (or with a matrix) raises a TypeError since the issue before, so that scripts change to dot(), @ and multiply(); in about two to three years, when the problems have shown up, \* becomes the component-wise product as in numpy, and the deprecation flag symbolicStarProduct is removed.
   - **remarks:** Delayed on purpose: the plan step RG12.6 is closed, the issue waits for its deadline 2029-01-01.; deferred until 2029-01-01 (Claude-JG, 2026-10-17): \* of symbolic vectors becomes the product of the components once the scripts that used it for the scalar product have shown up through the TypeError of \#3015
   - date raised: 2026-10-17
-- `CHANGE` <span class="textorange">`NORMAL`</span> `HUGE EFF` `raised by: Claude-JG` objects compute from coordinates passed in, instead of reading them from their nodes (#2746)
-  - description: The maintainer, 2026-09-29: CObject::ComputeODE2LHS (bodies, not connectors) getting the coordinates directly instead of retrieving them from the nodes, which enables simpler automatic differentiation. A real performance question with several cases: objects with one node (MassPoint, RigidBody, ...) can use linked data, while finite elements etc. would get displacement and velocity coordinates from the interface. First an evaluation step - what is there now, what are the best options. revision2026b group RG15.
-  - **remarks:** revision2026c step RG11.7 closed 2026-11-09: a remark in group RG5, a measured performance step only
-  - date raised: 2026-09-29
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` sanitizers\_linux on GitLab: the compile of Pybind\_manual\_classes.cpp fails without a message (#4339)
+  - description: In the pipeline of d5a1f1dd the sanitizer build stopped at Pybind\_manual\_classes.cpp, the last of 192 files, with exit status 1 and no message of the compiler in setuppy.output.txt, after a stall of two minutes; the same build passes in WSL. Its object with -g is 200 MB (build/ 3.2 GB): the disk or the memory of the runner, shared with the five wheel jobs, is the likely limit, and a full disk also swallows the message.
+  - date raised: 2026-12-21

@@ -15141,3 +15141,28 @@ straightened mesh); the result (failed checks) stays 0. Docs: the docstring of I
 module); a default of about 25 would keep the old sizes (14 teeth 741 points) at 5e-4.
 
 Integration (main session, venvExuP313): cherry-picked onto v2-dev; the raytraced images of the gear pair (maxSteps 3) and of the gearbox looked at; gates with the static CI checks passed; #4336 resolved; the default maxSteps left to the maintainer.
+
+<a id="rg1-12-5"></a>
+### RG1.12.5 — The GitLab pipeline of d5a1f1dd: wheels_linux and sanitizers_linux (2026-12-21, #4338, #4339)
+
+**wheels_linux** (all five Python versions): roboticsMobileKinematicsTest.py 21.791487030951355 against
+21.79205671599281 and convexEdgeContactTest.py 2.839122661450083 against 2.838187589184485; the rest of the suite and
+the mini examples passed. The runner reports `QEMU Virtual CPU version 2.5+ (avx, avx2)` - no FMA, so OpenBLAS (of
+numpy, also on Windows) runs its Sandybridge kernel instead of Haswell or SkylakeX. `OPENBLAS_CORETYPE=Sandybridge`
+on Windows gives both GitLab results to the last bit (Prescott and Nehalem as well); `NPY_DISABLE_CPU_FEATURES=X86_V3`
+changes nothing. The items of both models compared under the two kernels: only the start position of the box
+(`RotationMatrixY(tilt) @ [...]`, last bit of z) and the velocityOffset of two motors of the mobile platform
+(`MobileKinematics.GetWheelVelocities`, `self.Jacobian @ vDes`) differ; the models amplify that to 6e-4 and 9e-4
+(the friction iteration stopping at maxIterations, the box tipping over the edge). Fixed: MobileKinematics multiplies
+by its Jacobians as a sum of the columns times the components (`_MatrixTimesVector`, also for several vectors as
+columns), the test computes the start with cMath.sin and cos; both models now give the GitLab values under every
+kernel, the references re-recorded. Not done: the fast-module references (AVX2ReferenceSolutionUpdate) of the two
+models, at the release run. convexEdgeContactTest.py is in UnresolvedOnMacOS() (4.7e-4 on macos-15), likely the same
+cause; to be checked by the next macOS run.
+
+**sanitizers_linux**: the build stopped after 191 of 192 files at Pybind_manual_classes.cpp with exit status 1 and no
+message of the compiler in setuppy.output.txt, after a stall of two minutes in the log. Measured in WSL (gcc, the
+flags of the job): this one file needs 6.6 GB and writes 200 MB with `-g`, 4.5 GB and 110 MB with `-g1`; build/ is
+3.2 GB. The runner is shared with the five wheel jobs of the stage, so memory or disk ran out (a full disk also
+keeps the compiler from writing its message). buildSanitizers.sh: `-g1` (the line tables, which give file and line
+in the reports), and `df -h` and `free -m` printed when the build fails.

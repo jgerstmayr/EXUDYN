@@ -1,0 +1,16 @@
+{
+  "number": 4338,
+  "title": "wheels_linux on GitLab: roboticsMobileKinematicsTest and convexEdgeContactTest depend on the BLAS kernel of the CPU",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The GitLab runner (QEMU virtual CPU, AVX2 without FMA) runs the Sandybridge kernel of OpenBLAS, the local machines the Haswell or SkylakeX kernels; a matrix times a vector by @ rounds differently, and the two models amplify it (the discontinuous friction iteration, the box tipping over the edge) to 6e-4 and 9e-4. Reproduced on Windows with OPENBLAS_CORETYPE=Sandybridge, which gives the GitLab results to the last bit. MobileKinematics.GetWheelVelocities (the velocity offsets of the motors) and the start position of the box in convexEdgeContactTest computed with @.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 20:16",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/robotics/mobile.py",
+  "releaseNotes": "MobileKinematics multiplies by its Jacobians as a sum of columns instead of @, and convexEdgeContactTest computes the start of the box without @: both give the same bits with every BLAS kernel (checked with OPENBLAS_CORETYPE Sandybridge, Prescott and the default, equal to the GitLab results); the references re-recorded.",
+  "resolvedInVersion": "1.14.571"
+}
