@@ -42,6 +42,7 @@
 #                                            job with a timeout still uploads the log
 #
 # Author:   Johannes Gerstmayr
+# AI-use:   Modified by Anthropic Claude Code
 # Date:     2026-09-18
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #
@@ -93,11 +94,13 @@ echo "    asan       : $asanRuntime"
 #build
 #
 #-O1 and -fno-omit-frame-pointer: the sanitizers need frames to report a usable stack; -O0 would
-#make the suite unbearably slow and -O2 inlines the frames away. -g for file and line.
+#make the suite unbearably slow and -O2 inlines the frames away. -g1 for file and line: the line tables
+#only, which the reports need; the full debug information of -g made Pybind_manual_classes.o 200 MB and
+#build/ 3.2 GB, more than the GitLab runner had beside the wheel jobs (#4339)
 #-fno-sanitize-recover=undefined is deliberately NOT set: the first run should report EVERY
 #undefined operation rather than stopping at the first one.
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-sanitizerFlags="-fsanitize=address,undefined -fno-omit-frame-pointer -g -O1"
+sanitizerFlags="-fsanitize=address,undefined -fno-omit-frame-pointer -g1 -O1"
 
 export EXUDYN_EXTRA_COMPILE_ARGS="$sanitizerFlags"
 export EXUDYN_EXTRA_LINK_ARGS="$sanitizerFlags"
@@ -114,7 +117,14 @@ rm -rf "$wheelDirectory"
 
 #a sanitizer wheel must NEVER end up next to the shippable ones: it is slow, it depends on the
 #ASan runtime and it is useless to a user
-"$basePython" -m pip wheel . -w "$wheelDirectory" --no-deps --no-build-isolation
+#a compiler that runs out of disk or memory may fail without a message (it cannot write one to a full
+#disk): the space and the memory are printed with the failure
+if ! "$basePython" -m pip wheel . -w "$wheelDirectory" --no-deps --no-build-isolation; then
+    echo "the build failed; disk and memory of this machine:"
+    df -h . "${TMPDIR:-/tmp}" || true
+    free -m 2>/dev/null || cat /proc/meminfo 2>/dev/null | head -3 || true
+    exit 1
+fi
 
 sanitizerWheel="$(ls "$wheelDirectory"/exudyn-*.whl | head -n 1)"
 echo "=== wheel: $sanitizerWheel"
