@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 549 | 1.14.556 |
+| 1.14 | Parker | 553 | 1.14.560 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.560** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` gearboxFlexibleFromCAD.py: the tooth forces bend the shafts (#4334)
+  - description: Maintainer 2026-12-21: the gear meshes of the demo couple only the rotations, so the shafts twist but do not bend. If straightforward, the mesh adds the tooth force at the pitch point (along the line of action, with its radial part from the pressure angle) to both gears, so that it bends the shafts; at least for rigid gears. A specific rigid and flexible gear contact item comes later.
+  - **notes:** gearboxFlexibleFromCAD.py: the tooth forces act on the axes of the gears, bend the shafts and load the bearings, compared with a stepped beam and the statics.
+  - date resolved: **2026-12-21 15:30**, date raised: 2026-12-21
+- **1.14.559** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The torque part of the rigid connector Jacobians on NodeRigidBodyRotVecLG differs from the system-wide Jacobian by 3.5-6 % (#4332)
+  - description: Found by revision1.15 step RG29.11.2: on NodeRigidBodyRotVecLG the rows of the rotation of TorsionalSpringDamper and RigidBodySpringDamper differ from doSystemWideDifferentiation by 3.5 to 6 percent, also without damping; translational connectors on that node agree. Probably the derivative of the rotation Jacobian of the Lie group marker against the local composition. Checked with the two-body script of RG29.11.2 (C:/DATA/cpp/ClaudeTemp\_nosync/wt\_RG29.11.2\_out/checkJac.py).
+  - **notes:** The torque Jacobians on NodeRigidBodyRotVecLG are taken by the local rotation increment the solver uses; the rotation rows of rigid connectors agree with the numerical Jacobian.
+  - date resolved: **2026-12-21 15:30**, date raised: 2026-12-21
+- **1.14.558** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The time in the render window or raytraced image shows the last solved time after SetSolutionState (#4330)
+  - description: Found by revision1.15 step RG1.16.10: after mbs.systemData.SetSolutionState (or the state of a stored solution) and an image, the label time = ... still gives the last time solved, while the state shown is the one set.
+  - **notes:** SetSolutionState sets the time of the row also in the current state, so that the label time = ... of the render window and of images shows the time of the state drawn.
+  - date resolved: **2026-12-21 15:30**, date raised: 2026-12-21
+- **1.14.557** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` machines.InvoluteGear with maxSteps below 8 fails in GenerateTooth with a numpy error instead of a clear message (#4329)
+  - description: Found by revision1.15 step RG1.16.10: a gear with maxSteps \< 8 fails inside GenerateTooth with a matmul error of numpy; the argument is checked with a message naming the smallest value, or the tooth works with fewer steps.
+  - **notes:** machines.InvoluteGear refuses a maxSteps that leaves the tooth flank without a point, with a ValueError naming the smallest working value.
+  - date resolved: **2026-12-21 15:30**, date raised: 2026-12-21
 - **1.14.556** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry Fillet: the check before OCC refuses a fillet next to a short facet edge that OCC can make (#4328)
   - description: Found by revision1.15 step RG1.16.11: the check that catches the crash cases of OCC before a fillet refused a fillet next to an 8.6 mm facet edge; the check is narrowed to the cases that crash, with a test.
   - **notes:** Geometry.Fillet and Chamfer refuse only roundings of two selected edges that would meet on a face, the case that crashes OpenCASCADE; a rounding OpenCASCADE cannot make raises a ValueError.

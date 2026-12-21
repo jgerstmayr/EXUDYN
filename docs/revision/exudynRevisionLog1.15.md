@@ -14872,3 +14872,141 @@ driveTrainFromCAD, excavatorFromCAD, gearboxFlexibleFromCAD. Commits 2aeeac138 (
 aaea28786 (RG30.17.7, with the regenerated documentation of the three) on rg30-17-5.
 
 Integration (main session, venvExuP313): cherry-picked onto v2-dev without conflict; gates passed; #4326-#4328 resolved.
+
+<a id="rg29-11-4"></a>
+### RG29.11.4 — the torque Jacobians on NodeRigidBodyRotVecLG by the local rotation increment (2026-12-21, #4332, sub-agent)
+
+**Found.** The rotation rows of the rigid connector Jacobians on the Lie group node differed from
+`doSystemWideDifferentiation` (#4332) because of the node, not of the connectors. The system differentiates the rotation
+coordinates of NodeRigidBodyRotVecLG by the local composition $A(\theta\circ\delta) = A(\theta)\,\mathrm{Exp}(\delta)$ (#3217),
+as the solver updates it, and the node's rotation Jacobian is $G = A$ ($G_\mathrm{local} = I$) for this increment. But
+`CNodeRigidBodyRotVecLG::RotationVectorGTv_q` - behind `GetGTv_q` (MarkerBodyRigid through
+`CObjectRigidBody::GetJacobianDerivative`, the geometrically exact beam) and `GetRotationJacobianTTimesVector_q`
+(MarkerNodeRigid, MarkerBeamCurve) - differentiated $A^\mathrm{T}\tau$ by an additive change of the rotation vector, with
+automatic differentiation: $\widetilde{A^\mathrm{T}\tau}\,T(\theta)$ instead of $\widetilde{A^\mathrm{T}\tau}$, off by the
+tangent operator $T(\theta) - I \approx \tilde\theta/2$. The position part of the same Jacobian derivative was already
+formed with $G = A$ and agreed, which is why the translational connectors were right. So the numerical Jacobian of the
+coordinates (by the composition) is the right reference; only the derivative of the node was inconsistent with it.
+
+**Done.** `RotationVectorGTv_q` returns $\widetilde{A^\mathrm{T}v}$ (the autodiff helper removed); its description in
+`definitions/itemDefsNodes.py`, a line in `docs/dev/internals/systemJacobians.md`. Relative difference of the connector
+part of the ODE2 Jacobian by q against `doSystemWideDifferentiation`, two rotating bodies of RG29.11.2 (checkJac.py):
+
+| connector | before | after |
+|---|---|---|
+| TorsionalSpringDamper | 8.8e-2 | 2.8e-7 |
+| RigidBodySpringDamper | 4.8e-2 | 2.3e-7 |
+| RigidBodySpringDamper intrinsic | 4.5e-2 | 3.7e-7 |
+
+(without damping before: 6.2e-2 / 3.5e-2; the Euler parameter and Tait-Bryan rows and the translational connectors
+unchanged at 1e-7.) Test: `test_systemJacobians.py` gets `RigidBodiesLieGroup` (the spring-damper model on the Lie group
+node) and `TorqueSpringsLieGroup` (two bodies turned by up to 1 rad, stiff rotational springs), both in the local and in
+the at-velocities comparison; the latter fails with the old derivative (6.2e-4 against the tolerance 1e-4), the former
+would not (1.4e-5).
+
+Newton iterations: the test suite unchanged in every result and every count (753 models, the same as the build before
+the change in venvP311; no reference re-recorded) - its Lie group models are explicit, or carry no torque on a
+connector or marker of the node in an implicit solver where it matters. On the models of the test, 1000 steps of
+generalized-alpha, full Newton: TorqueSpringsLieGroup 2001 -> 1476 iterations (trapezoidal 2002 -> 1471), modified
+Newton 4219 -> 4196; RigidBodiesLieGroup 2000 -> 2000. Two bodies rotating at 1 to 4 rad/s (checkJac.py, 2000 steps):
+RigidBodySpringDamper full Newton 4076 -> 4031, intrinsic 4178 -> 4038 (chaotic, the end states differ).
+
+<a id="rg1-16-13"></a>
+### RG1.16.13 — machines.InvoluteGear with maxSteps below 8: a clear message (2026-12-21, #4329, sub-agent)
+
+**Found**: GenerateHalfTooth samples the involute parameter phi in maxSteps points from 0 to pi and keeps those
+before the middle of the tooth (the polar angle phi - atan(phi) < angleFullTooth/2, phi about 0.54 for 42 teeth).
+With few steps no sample falls on the flank: for 42 teeth (base circle below the root circle) the half tooth was
+empty and the rotation in GenerateTooth failed with the matmul error (maxSteps <= 6); for 200 teeth and maxSteps=8
+the half tooth was only its start point on the root circle and GenerateGear returned silently a polygon on the root
+circle (200 points); 1000 teeth with the default 100 the same (1000 points). The minimum is not monotonic in maxSteps
+(the sampling grid): 1000 teeth work with 18, not with 100.
+
+**Done**: the constructor checks that the half tooth gets a point of the involute besides its start on the root
+circle (the loop of GenerateHalfTooth moved into _HalfToothPoints, used by both) and raises
+`ValueError: InvoluteGear: maxSteps=5 gives the involute flank of this gear (nTeeth=42) no point; the smallest larger
+value that does is maxSteps=7`. The sampling itself is unchanged, so all outlines that worked are the same (sampling
+only the flank would let small maxSteps work but changes every gear and the meshes of the CAD demos). Smallest values:
+7 for 42 teeth, 8 for 100, 9 for 150/200; the demos (maxSteps 8 with 14/42 teeth, 24) pass. Docstring of maxSteps
+says what it is and that the error names the smallest value.
+- involuteGearMeshTest.py: maxSteps=6 for 42 teeth refused, 7 gives an outline; result unchanged 5.779880890315486.
+
+**Gates** (venvP315): regeneration: machines page and the test page; runTestSuite.py --parallel all successful;
+pytest test_graphicsRegression.py passed; gearBacklash.py and demos/involuteGearGraphics.py run. Commit 46f21f1ee.
+
+**Finding**: a gear with very many teeth (1000, module 1) and the default maxSteps=100 is now refused (it gave a
+degenerate outline); a sampling over the flank only (phi from the root to the middle of the tooth) would give a
+proper profile for any number of teeth - an issue if wanted.
+
+<a id="rg1-16-14"></a>
+### RG1.16.14 — The time label after SetSolutionState (2026-12-21, #4330, sub-agent)
+
+**Found**: the label is `time = ` + postProcessData->visualizationTime (VisualizationSystem::GetComputationMessage),
+set in UpdateGraphicsData from the time of the visualization state - correct for the Visualization configuration
+(SetSolutionState already set its time, and the solution viewer uses it). The gearbox images of RG1.16.10 used
+SetSolutionState(mbs, sol, row) with the default configuration Current, which set the coordinates but not the time:
+UpdateVisualizationStateForGraphics copies the current state with the last solved time (6 s). Reproduced: mass
+point, row 3 (t = 0.3) into Current: GetTime() 1.0, the raytraced label differs from that of the same row in the
+Visualization configuration, the geometry the same.
+
+**Done**: SetSolutionState sets the time of the row in every configuration (python/exudyn/basicUtilities.py, one
+line; docstring says that the row comes with its time, which the label shows). No C++ change.
+- visualizationStateGraphicsTest.py: a row into the current state gives GetTime() of the row and a raytraced image
+  (label included) identical to that of the row in the Visualization configuration; both checks fail with the old
+  code; result 6 -> 8 (two more checks).
+
+**Gates** (venvP315): build OK; regeneration: basicUtilities page and the test page; runTestSuite.py --parallel all
+617 TestModel and 134 MiniExample tests successful (also SetSolutionState into Current in solutionStorageTest
+unchanged). Commit a60ae9b07.
+
+<a id="rg1-16-15"></a>
+### RG1.16.15 — the tooth forces of the gearbox demo bend the shafts (2026-12-21, #4334, sub-agent)
+
+**Found.** The gear meshes of `demos/gearboxFlexibleFromCAD.py` were coordinate connectors
+(ObjectConnectorCoordinateSpringDamperExt) between the rotations of the gears: they transmit the torque, but no force
+acts on the axes, so the shafts twisted and did not bend, and the bearings carried only gravity. No existing item
+applies the tooth force of a mesh at the pitch point of two rotating bodies (a body-fixed marker at the pitch point
+turns away with the gear). Seen from the axis, though, the tooth force at the pitch point is the same force on the
+axis plus the torque Ft*r about it, which the connector already applies with its stiffness and Jacobian; only the force
+on the axis is missing, and it is decoupled from the rotations to first order (bending hardly changes the rotation
+about the axis).
+
+**Done.** The connectors stay, with the mesh stiffness of 14 N/(mm um) per face width (ISO 6336: single stiffness c'
+12 to 16 N/(mm um)). Each gear gets a LoadForceVector and a LoadTorqueVector on the marker of its named side face: the
+tooth force Ft = torque/pitch radius tangential, |Ft| tan(20 deg) radial pushing the gears apart (pressureAngle of
+machines.InvoluteGear), equal and opposite on pinion and wheel, plus the torque of the offset from the face of the
+marker to the middle of the gear. The loads are set in the PreStepUserFunction from the force of the connector at the
+start of the step (mbs.SetLoadParameter, no user function in the Newton iteration). First tried as
+loadVectorUserFunction evaluated in every residual: the force without its Jacobian made the modified Newton stall at
+the round-off limit (89794 iterations in 11790 steps, 989 newtonRoundOff events, solver 6.3 s -> 34.7 s); set per step,
+the solver takes 6.0 s as before. The results are new: the tooth force of the output wheel, the two bearing forces of
+the output shaft (from the force and the torque of its revolute joint, in global coordinates), the bending of the shaft
+under the wheel (the position of the shaft's marker of the fixed joint to the wheel, against the state at constant
+speed without load, 0.6 s to 0.95 s), and a fourth plot of the bending over time. The geometry is unchanged; helper
+GearHub and ShaftSegments give the dimensions to the geometry and to the estimates.
+
+**Numbers** (mean 2.0 s to 2.3 s, 50 Nm load): ratio 9.0013; motor 5.559 Nm against load/ratio 5.556 Nm; twist
+2.125 mrad against 2.231 mrad of the stepped bar (as before); tooth force [216.7, 0, 595.3] N, tangential = 50 Nm /
+0.084 m = 595.2 N, radial = tan 20 deg of it; bearing forces 234.1 N and 399.4 N, statics of the shaft in two
+bearings 234.1 N and 399.4 N, their sum equals the tooth force; bending 8.57 um against 9.15 um of a stepped
+Timoshenko beam simply supported in the middles of the bearings (bending and shear; 6 % lower, as the wheel and the
+bearings act over the length of the hub and of the journals and not at points). Rigid shafts and wheels (all
+'rigid' in the description): the same tooth and bearing forces, twist and bending 0, solver 0.7 s. Run time of the
+demo 21 to 24 s, solver 6 s; runTestExamples' run of the example (solver timeout 1 s) passes. Raytraced images at
+t = 0 and t = 2.2 s with DisplacementLocal and StressLocal looked at: the geometry as before, the output shaft
+deformed under the wheel, stresses up to 37 MPa in the shafts.
+
+**Findings.**
+- A shaft built of three fused cylinders (journal, seat, journal) instead of the journal through with the seat fused
+  on - the same solid, the same 691 faces of the assembly - gave a mesh of netgen with an inverted Tet10 after
+  SecondOrder() (mid nodes projected onto the surface) in shaft0, and CreateMultibodyModel stopped with the ModelError
+  of ComputePostProcessingModes ("solid element Tet10: the reference configuration is inverted ..."); the mass and
+  stiffness matrices and the modes before it were computed from that mesh without a check, and the message does not
+  name the part. A variant with 1 mm shoulders failed the same way in shaft0 and, with 2 mm shoulders, in shaft2.
+  Proposal: MeshFromGeometry checks the Tet10 after SecondOrder (straight mid nodes for the inverted elements, or an
+  error naming the part and suggesting a smaller maxMeshSize) - raise as an issue.
+- The interface of a joint of a flexible body takes the nodes of the face inside the box of the face it touches, so a
+  long journal face through the bearing and the disc hub gives separate interfaces for the bearing and the disc as
+  wanted; no change needed.
+
+Integration of RG29.11.4, RG1.16.13-RG1.16.15 (main session, venvExuP313): cherry-picked onto v2-dev without conflict; gates passed; #4329, #4330, #4332, #4334 resolved; the findings became #4335 (RG30.17.9) and #4336 (RG1.16.16).

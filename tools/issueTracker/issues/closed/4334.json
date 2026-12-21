@@ -2,11 +2,15 @@
   "number": 4334,
   "title": "gearboxFlexibleFromCAD.py: the tooth forces bend the shafts",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXAMPLE",
   "effort": "MEDIUM",
   "description": "Maintainer 2026-12-21: the gear meshes of the demo couple only the rotations, so the shafts twist but do not bend. If straightforward, the mesh adds the tooth force at the pitch point (along the line of action, with its radial part from the pressure angle) to both gears, so that it bends the shafts; at least for rigid gears. A specific rigid and flexible gear contact item comes later.",
   "dateRaised": "2026-12-21",
   "deadline": "2027-06-19",
-  "file": "python/Examples/demos/gearboxFlexibleFromCAD.py"
+  "dateResolved": "2026-12-21 15:30",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/demos/gearboxFlexibleFromCAD.py",
+  "releaseNotes": "gearboxFlexibleFromCAD.py: the tooth forces act on the axes of the gears, bend the shafts and load the bearings, compared with a stepped beam and the statics.",
+  "resolvedInVersion": "1.14.560"
 }

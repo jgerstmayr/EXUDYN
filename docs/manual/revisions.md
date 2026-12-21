@@ -21,6 +21,8 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What can break a script
 
+- **`SetSolutionState` sets the time of the row also in the current state** (#4330), so that the label `time = ...` of
+  the render window and of images shows the time of the state drawn; `mbs.systemData.GetTime()` then gives that time.
 - **The settings of EigenSparse are in `simulationSettings.linearSolver.eigenSparse`** (#4253), stored with the
   settings of a run: `solveByRows`, `parallelSubstitution`, `parallelSubstitutionPivotThreshold`,
   `parallelSubstitutionTreeDepth`, `levelSubstitution` and `levelSubstitutionMinimumWork`. `exu.special.solver.eigenSparse`
@@ -494,7 +496,9 @@ The development versions after 1.14.6, which lead to 1.15.
   script, the settings dialog or a stored configuration; CTRL+F2 switches it for its view.
 - New demo `demos/gearboxFlexibleFromCAD.py`: a two-stage gearbox from a STEP assembly with stepped shafts and wheels
   with hub, web and rim as reduced flexible bodies chosen in the GeometryViewer, the motor on a speed profile, a load
-  torque profile at the output, the twist of the shafts as contour and against the torsion of a stepped bar.
+  torque profile at the output, the twist of the shafts as contour and against the torsion of a stepped bar; the tooth
+  forces act on the axes of the gears, bend the shafts and load the bearings, compared with a stepped beam and the
+  statics.
 - New demo `demos/excavatorFromCAD.py`: a compact excavator from a STEP assembly - upper carriage, boom, stick,
   bucket with its linkage and three hydraulic cylinders of barrel and rod - whose pins become revolute joints by the
   model description; the planar loops are closed without redundant constraints and the hydraulic actuators follow a
@@ -1524,6 +1528,8 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### Errors that say more
 
+- **`machines.InvoluteGear` refuses a `maxSteps` that leaves the tooth flank without a point** (#4329), with a ValueError
+  naming the smallest working value, instead of a numpy error or, for many teeth, a polygon on the root circle.
 - **The solvers warn about combinations that likely converge badly** (#3981): at the start, the static solver and the
   implicit time integrators warn about a `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed` and about a
   `LoadDistributed` with the `Centrifugal` field (#3991) while they do not compute the Jacobian of the loads
@@ -1617,6 +1623,10 @@ The development versions after 1.14.6, which lead to 1.15.
 (#4319): full Newton converges on stiff damped spring-dampers between rotating bodies (serialRobotTSD.py diverged
 before); the Jacobian of such a connector takes up to 1.6 times as long, which modified Newton, the default, hardly
 computes.
+
+**The torque Jacobians on NodeRigidBodyRotVecLG are taken by the local rotation increment** (#4332), the composition
+with which the solver updates the node: the rotation rows of rigid connectors and of `MarkerNodeRigid` agree with the
+numerical Jacobian, and full Newton needs fewer iterations on stiff rotational springs between such nodes.
 
 **The graphics data of a system is double buffered** (#4178): the renderer builds the primitives of an update into a
 second buffer and exchanges the two at the end, after the frame that reads the old one; a frame, `GetGraphicsData` and

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.556.dev1
+- Exudyn version = 1.14.560.dev1
 - last change = 2026-12-21
-- Number of issues = 4335
-- Number of resolved issues = 4309 (556 in current version)
+- Number of issues = 4337
+- Number of resolved issues = 4313 (560 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` gearboxFlexibleFromCAD.py: the tooth forces bend the shafts (#4334)
-  - description: Maintainer 2026-12-21: the gear meshes of the demo couple only the rotations, so the shafts twist but do not bend. If straightforward, the mesh adds the tooth force at the pitch point (along the line of action, with its radial part from the pressure angle) to both gears, so that it bends the shafts; at least for rigid gears. A specific rigid and flexible gear contact item comes later.
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` machines.InvoluteGear: the involute sampled over the flank only (#4336)
+  - description: Found by revision1.15 step RG1.16.13: GenerateHalfTooth samples the involute parameter from 0 to pi and keeps only the points before the middle of the tooth, so few maxSteps or many teeth leave the flank without points (now refused with a ValueError naming the smallest working maxSteps; 1000 teeth with the default 100 are refused, with 18 they work). Sampling from the root to the middle of the tooth gives a proper profile for any number of teeth and makes small maxSteps work, but changes every gear outline and the meshes of the CAD demos.
+  - date raised: 2026-12-21
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` MeshFromGeometry: a check of the Tet10 elements after the second order of netgen (#4335)
+  - description: Found by revision1.15 step RG1.16.15: a shaft built of three fused cylinders gave a netgen mesh with an inverted Tet10 after SecondOrder() (mid nodes projected onto the surface); CreateMultibodyModel stopped only at ComputePostProcessingModes with 'solid element Tet10: the reference configuration is inverted', without the name of the part, after the mass and stiffness matrices and the modes were computed from that mesh. MeshFromGeometry checks the elements after the second order: straight mid nodes for the inverted elements, or an error naming the part and suggesting a smaller maxMeshSize.
   - date raised: 2026-12-21
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
@@ -12687,15 +12690,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The torque part of the rigid connector Jacobians on NodeRigidBodyRotVecLG differs from the system-wide Jacobian by 3.5-6 % (#4332)
-  - description: Found by revision1.15 step RG29.11.2: on NodeRigidBodyRotVecLG the rows of the rotation of TorsionalSpringDamper and RigidBodySpringDamper differ from doSystemWideDifferentiation by 3.5 to 6 percent, also without damping; translational connectors on that node agree. Probably the derivative of the rotation Jacobian of the Lie group marker against the local composition. Checked with the two-body script of RG29.11.2 (C:/DATA/cpp/ClaudeTemp\_nosync/wt\_RG29.11.2\_out/checkJac.py).
-  - date raised: 2026-12-21
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The time in the render window or raytraced image shows the last solved time after SetSolutionState (#4330)
-  - description: Found by revision1.15 step RG1.16.10: after mbs.systemData.SetSolutionState (or the state of a stored solution) and an image, the label time = ... still gives the last time solved, while the state shown is the one set.
-  - date raised: 2026-12-21
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` machines.InvoluteGear with maxSteps below 8 fails in GenerateTooth with a numpy error instead of a clear message (#4329)
-  - description: Found by revision1.15 step RG1.16.10: a gear with maxSteps \< 8 fails inside GenerateTooth with a matmul error of numpy; the argument is checked with a message naming the smallest value, or the tooth works with fewer steps.
-  - date raised: 2026-12-21
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: Newton fails at a stall when a chamber reaches the system or tank pressure with the valve open (#4325)
   - description: Found by the excavator demo of revision1.15 step RG1.16.11: the flow term with the square root of the pressure difference is singular when a chamber reaches the system or tank pressure while the valve is open; with a stiffer soil the cylinder stalls and Newton fails. A regularized flow law near zero pressure difference, with a test.
   - date raised: 2026-12-21
