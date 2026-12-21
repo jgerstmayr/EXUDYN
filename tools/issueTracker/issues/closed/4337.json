@@ -2,11 +2,15 @@
   "number": 4337,
   "title": "ImportMeshFromNGsolve: the Tet10 check after the second order",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "Found by revision1.15 step RG30.17.9: ImportMeshFromNGsolve converts a netgen mesh after SecondOrder() with _NetgenElements as MeshFromGeometry does, and can get the same Tet10 elements inverted by mid nodes on curved surfaces, without a check; it could reuse _StraightenedTet10 of meshFromGeometry.py with its warning and error.",
   "dateRaised": "2026-12-21",
   "deadline": "2027-06-19",
-  "file": "python/exudyn/FEM/ngsolveInterface.py"
+  "dateResolved": "2026-12-21 17:54",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/ngsolveInterface.py",
+  "releaseNotes": "ImportMeshFromNGsolve with meshOrder=2 checks the Tet10 after the second order: the mid nodes of elements inverted by them on a curved surface are moved to the midpoints of straight edges in the netgen mesh, before NGsolve assembles; a warning names the materials, an element still invalid raises a ValueError.",
+  "resolvedInVersion": "1.14.564"
 }

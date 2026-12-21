@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 556 | 1.14.563 |
+| 1.14 | Parker | 557 | 1.14.564 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.564** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ImportMeshFromNGsolve: the Tet10 check after the second order (#4337)
+  - description: Found by revision1.15 step RG30.17.9: ImportMeshFromNGsolve converts a netgen mesh after SecondOrder() with \_NetgenElements as MeshFromGeometry does, and can get the same Tet10 elements inverted by mid nodes on curved surfaces, without a check; it could reuse \_StraightenedTet10 of meshFromGeometry.py with its warning and error.
+  - **notes:** ImportMeshFromNGsolve with meshOrder=2 checks the Tet10 after the second order: the mid nodes of elements inverted by them on a curved surface are moved to the midpoints of straight edges in the netgen mesh, before NGsolve assembles; a warning names the materials, an element still invalid raises a ValueError.
+  - date resolved: **2026-12-21 17:54**, date raised: 2026-12-21
 - **1.14.563** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` machines.InvoluteGear: the involute sampled over the flank only (#4336)
   - description: Found by revision1.15 step RG1.16.13: GenerateHalfTooth samples the involute parameter from 0 to pi and keeps only the points before the middle of the tooth, so few maxSteps or many teeth leave the flank without points (now refused with a ValueError naming the smallest working maxSteps; 1000 teeth with the default 100 are refused, with 18 they work). Sampling from the root to the middle of the tooth gives a proper profile for any number of teeth and makes small maxSteps work, but changes every gear outline and the meshes of the CAD demos.
   - **notes:** machines.InvoluteGear samples the involute over the flank only: maxSteps is the number of points of one flank, from 3 on with the pitch point, so that any number of teeth gives a proper profile and the tooth thickness on the pitch circle is exact.

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.563.dev1
+- Exudyn version = 1.14.564.dev1
 - last change = 2026-12-21
 - Number of issues = 4338
-- Number of resolved issues = 4316 (563 in current version)
+- Number of resolved issues = 4317 (564 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ImportMeshFromNGsolve: the Tet10 check after the second order (#4337)
-  - description: Found by revision1.15 step RG30.17.9: ImportMeshFromNGsolve converts a netgen mesh after SecondOrder() with \_NetgenElements as MeshFromGeometry does, and can get the same Tet10 elements inverted by mid nodes on curved surfaces, without a check; it could reuse \_StraightenedTet10 of meshFromGeometry.py with its warning and error.
-  - date raised: 2026-12-21
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
   - date raised: 2026-12-21

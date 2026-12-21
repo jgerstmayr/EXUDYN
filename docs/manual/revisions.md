@@ -23,8 +23,9 @@ The development versions after 1.14.6, which lead to 1.15.
 
 - **`machines.InvoluteGear` samples the involute over the flank only** (#4336, #4329): `maxSteps` is the number of
   points of one flank (at least 2, a ValueError below); from 3 on the pitch point is one of them, so that the tooth
-  thickness on the pitch circle is exact. Every gear outline changes; gears with many teeth and small `maxSteps` work,
-  and the same `maxSteps` gives 3 to 5 times the points of before.
+  thickness on the pitch circle is exact. Every gear outline changes; gears with many teeth and small `maxSteps` work.
+  The default is 25 instead of 100, about the number of points of before, with the flank within 5e-4 of the module of
+  the exact involute; a given `maxSteps` gives 3 to 5 times the points of before.
 - **`SetSolutionState` sets the time of the row also in the current state** (#4330), so that the label `time = ...` of
   the render window and of images shows the time of the state drawn; `mbs.systemData.GetTime()` then gives that time.
 - **The settings of EigenSparse are in `simulationSettings.linearSolver.eigenSparse`** (#4253), stored with the
@@ -528,6 +529,7 @@ The development versions after 1.14.6, which lead to 1.15.
 - `FEMmodel.MeshFromGeometry` checks the Tet10 after the second order: an element that netgen's mid nodes on a curved
   face invert (thin shoulders of stepped shafts) gets straight edges, with the warning `FEM.meshElementsStraightened`
   naming the solids; an element still invalid raises a ValueError naming them.
+  `FEMmodel.ImportMeshFromNGsolve` with `meshOrder=2` does the same in the NGsolve mesh, naming the materials.
 - **The point of a selection** (#4301): `SC.renderer.GetSelectionPosition()` gives the point in global coordinates
   on the surface of the item selected in the render window, under the mouse; exact in the modern renderer.
 - **Help in the dialogs** (#4300): the settings dialog, `AnimateModes` and `SolutionViewer` have a '?' button that

@@ -15118,6 +15118,25 @@ and the cut tip corners of the old default.
 test models and 134 mini examples successful; runTestExamples.py: all 254 successful; pytest test_graphicsRegression.py
 19 passed; checkAll, checkExtras, checkPython (venvExuP313, ruff), pydoclint, regenerate --check pass. Commit 1f83ac79b.
 
+Maintainer 2026-12-21: the default maxSteps 25 instead of 100 - about the outline sizes of before (42 teeth: 1931 points before RG1.16.16), the flank within 5e-4 module of the involute; the InvoluteGear case of test_graphicsRegression.py re-recorded (7992 -> 2072 triangles); involuteGearMeshTest.py unchanged (its checks give maxSteps or do not depend on it).
+
+<a id="rg30-17-10"></a>
+### RG30.17.10 — ImportMeshFromNGsolve: the Tet10 check after the second order (2026-12-21, #4337)
+
+**Done** (python/exudyn/FEM/ngsolveInterface.py, `_StraightenNGsolveTet10`): with meshOrder=2, after `SecondOrder()`
+(or on a mesh already of second order), the Tet10 of the netgen mesh are checked by `_StraightenedTet10` of
+meshFromGeometry.py; the mid nodes it moves are written back into the netgen mesh (`ngmesh.Points()[PointId(i)] =
+MeshPoint(...)`), before the space and the matrices of NGsolve are set up. Probe: NGsolve takes the geometry of a
+second-order netgen mesh from its mid nodes, also in an `ngs.Mesh` made before the change - `Integrate(1, mesh)` of
+the stepped shaft 2.69912e-5 -> 2.69252e-5 m^3 after the straightening (-0.25 %, the straight edges on the
+cylinders). The warning `FEM.meshElementsStraightened` names the materials of the mesh (regions), an element still
+invalid raises a ValueError suggesting a smaller maxh, a refinement of the thin regions or meshOrder=1.
+
+Test: NGsolveTetrahedraImportTest.py imports the stepped shaft of RG30.17.9 (three cylinders of netgen.occ, 1 mm
+shoulders, maxh 10 mm): 12 of 365 elements straightened, one warning, CheckMesh passes, mass -0.26 % against the
+exact one, the volume of NGsolve times the density equal to the mass matrix (so NGsolve assembled on the
+straightened mesh); the result (failed checks) stays 0. Docs: the docstring of ImportMeshFromNGsolve, revisions.md.
+
 **Open**: the default maxSteps=100 now gives 100 points per flank (3-5 times the outline points of before, 3e-5 of the
 module); a default of about 25 would keep the old sizes (14 teeth 741 points) at 5e-4.
 
