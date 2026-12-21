@@ -1213,30 +1213,33 @@ class Geometry:
             raise ValueError(where + ': no edges selected')
         if not size > 0:
             raise ValueError(where + ': the ' + what + ' must be > 0')
-        #OCC crashes (ends the process) where fillets meet or overlap: a size of half the length of an edge of the
-        #faces at the selected edges, or a size that does not fit into such a face across the selected edge; the
-        #width of a face across an edge is bounded by half the length of each of its other edges that is not
-        #parallel to it, which is checked here
-        t = self._table['edge']
-        faceEdges = {}
-        for j in range(len(self._entities['edge'])):
-            for f in self._edgeFaces[j]:
-                faceEdges.setdefault(f, []).append(j)
-        for e in sel.Ids():
-            for f in self._edgeFaces[e]:
-                for j in faceEdges[f]:
-                    length = t['size'][j]
-                    if abs(size - 0.5*length) <= 1e-6*length:
-                        raise ValueError(where + ': the ' + what + ' ' + _Fmt(size) + ' is half the length of edge ' +
-                                         str(j) + ', at which the roundings meet in a point and OCC fails; use a '
-                                         'smaller ' + what)
-                    parallel = (t['type'][j] == 'line' and t['type'][e] == 'line' and
-                                abs(abs(t['axis'][j] @ t['axis'][e]) - 1.) < 1e-9)
-                    if j != e and not parallel and size >= 0.5*length:
+        #OCC crashes (ends the process) where the roundings of two selected edges of one face meet or overlap:
+        #a size of at least half the distance of two such edges that do not touch; a single rounding too large
+        #for its faces raises an error in OCC instead (_RoundedShape), and other edges of the faces do not matter
+        #(found by cases of boxes, slots, faceted faces and cylinders, netgen 6.2.2608, #4328)
+        selected = set(sel.Ids())
+        distances = {}
+        for f in sorted({f for e in selected for f in self._edgeFaces[e]}):
+            inFace = sorted(e for e in selected if f in self._edgeFaces[e])
+            for (k, e) in enumerate(inFace):
+                for j in inFace[k + 1:]:
+                    if (e, j) not in distances:
+                        distances[(e, j)] = self.backend.Distance(self._entities['edge'][e], self._entities['edge'][j])
+                    d = distances[(e, j)]
+                    if d > 1e-9*self._diagonal and size >= 0.5*d*(1. - 1e-9):
                         raise ValueError(where + ': the ' + what + ' ' + _Fmt(size) + ' does not fit into face ' +
-                                         str(f) + ' at edge ' + str(e) + ': it must be smaller than half the length '
-                                         'of its edge ' + str(j) + ' (' + _Fmt(0.5*length) + ')')
+                                         str(f) + ' between its selected edges ' + str(e) + ' and ' + str(j) +
+                                         ': it must be smaller than half their distance (' + _Fmt(0.5*d) + ')')
         return sel
+
+    def _RoundedShape(self, function, sel, size, where):
+        """the geometry rounded by the backend function (Fillet, Chamfer) at the edges of sel, checked"""
+        try:
+            shape = function(self.shape, sel.Shapes(), size)
+        except RuntimeError as e:
+            raise ValueError(where + ': OCC could not make it (' + str(e).strip() + '); the size ' + _Fmt(size) +
+                             ' is too large for the faces at the edges') from None
+        return self._CheckRounded(self._New(shape, where), where)
 
     def _CheckRounded(self, result, where):
         """result if its volume is plausible: a fillet or chamfer that OCC could not make gives an invalid solid
@@ -1257,8 +1260,7 @@ class Geometry:
             a new Geometry
         """
         sel = self._CheckRounding(edges, radius, 'Geometry.Fillet', 'radius')
-        return self._CheckRounded(self._New(self.backend.Fillet(self.shape, sel.Shapes(), float(radius)),
-                                            'Geometry.Fillet'), 'Geometry.Fillet')
+        return self._RoundedShape(self.backend.Fillet, sel, float(radius), 'Geometry.Fillet')
 
     def Chamfer(self, edges, distance):
         """the geometry with the edges of the selection chamfered by the distance; the new faces are named 'chamfer'
@@ -1271,8 +1273,7 @@ class Geometry:
             a new Geometry
         """
         sel = self._CheckRounding(edges, distance, 'Geometry.Chamfer', 'distance')
-        return self._CheckRounded(self._New(self.backend.Chamfer(self.shape, sel.Shapes(), float(distance)),
-                                            'Geometry.Chamfer'), 'Geometry.Chamfer')
+        return self._RoundedShape(self.backend.Chamfer, sel, float(distance), 'Geometry.Chamfer')
 
     def RigidBodyParameters(self, density, color=[0.7, 0.7, 0.7, 1.], faceColors=None, addEdges=True, solids=None,
                             deflection=None, angle=0.15):

@@ -419,8 +419,11 @@ where three fillets meet stay unnamed; other names survive. Pitfalls:
 
 - The edges must belong to the shape itself (not to a copy): otherwise `There are no suitable edges for chamfer or
   fillet`. Only edges are accepted: a face raises `Standard_TypeMismatch: TopoDS::Edge`.
-- A radius larger than half of an adjacent edge (`r=0.6` on a unit cube) returns an **invalid shape without an
-  error**, with a volume larger than the box; a radius exactly equal to half the edge length **crashes**.
+- Where the roundings of two listed edges of one face meet, the result is wrong: a radius of half their distance
+  (`r=0.5` on all edges of a unit cube) **crashes**, also `MakeChamfer`, and a larger one returns an **invalid shape
+  without an error** (`r=0.6`: a volume larger than the box). A single rounding too large for its faces raises
+  `StdFail_NotDone`; the other edges of the faces do not matter (a fillet next to a facet of 8.6 mm works; boxes,
+  slots, faceted faces and cylinders tried with netgen 6.2.2608).
 - The corners of `MakeChamfer` on three edges of a box corner are flat triangles; each corner removes `d^3/12` more
   than the sum of the edge chamfers.
 - There is no 2D fillet of a wire (round the profile with `WorkPlane.Arc` instead) and no draft angle.
@@ -815,7 +818,7 @@ assert np.sum(np.abs(X2[:, 0] - 1) < 1e-12) > 4                  #shared nodes o
 | call | situation |
 |---|---|
 | `Cone(ax, r1, r2, h, 0)` | creates an empty shape; its tessellation crashes |
-| `shape.MakeFillet(edges, r)` with `r` exactly half an edge length | crash in BRepFilletAPI |
+| `shape.MakeFillet(edges, r)`, `MakeChamfer` with `r` half the distance of two listed edges of one face | crash in BRepFilletAPI |
 | `occ.Face(wire)` of an open wire from `ConnectEdgesToWires` | crash |
 | `edge.Extend(point)` on a straight `Segment` | crash (works on spline edges) |
 | tessellation (`_visualizationData`) of the invalid result of `MakeThickSolid` on a filleted box | `cannot visualize face 27`, then a crash |
@@ -828,7 +831,7 @@ assert np.sum(np.abs(X2[:, 0] - 1) < 1e-12) > 4                  #shared nodes o
 | call | result |
 |---|---|
 | `Cone(..., angle=360)` (degrees by mistake) | a self-overlapping cone with volume 42.5 |
-| `MakeFillet` with `r` larger than half an edge | invalid solid with a volume larger than the box |
+| `MakeFillet` with `r` larger than half the distance of two listed edges of one face | invalid solid, e.g. with a volume larger than the box |
 | `MakeThickSolid` on filleted solids | invalid shell (a removed face still present, a face with negative area) |
 | `ThruSections` of sections with different edge counts | twisted, self-intersecting loft |
 | `Face.ProjectWire` of a circle onto a sphere | one incomplete edge |

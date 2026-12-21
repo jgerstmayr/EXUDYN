@@ -12,14 +12,16 @@ You can view and download this file on Github: [geometryModelDescriptionTest.py]
 #
 # Details:  exudyn.geometry on netgen.occ: the model description of an assembly (ModelDescription) - the materials
 #           (the standard ones and one added), the parts with body type and material, a named face with a role, a
-#           coupling set on a part pair - as JSON and back, as the lines of a script run on a copy, and built by
+#           coupling set on a part pair - as JSON and back (the source of the geometry relative to the JSON file, read
+#           from there by Load without a geometry), as the lines of a script run on a copy, and built by
 #           CreateMultibodyModel(description=...) into the same model as with the arguments density and ground; an
 #           unknown option of a flexible part and an unknown material refused; the queries as data
 #           (Selection.QueryArgs, Geometry.Select) for every face and solid; the scene of the viewer with the
 #           description: a hidden face, a transparent part, the explosion by face, the face at a point; the pendulum
 #           swings; the markers of the faces with a role on a rigid body and on the ground, each part drawn
-#           in its color. Run as a script, it opens the GeometryViewer with the description. The result is the
-#           sum of the coordinates of the bob at the end plus the number of failed checks.
+#           in its color and a face in the color set in the description. Run as a script, it opens the GeometryViewer
+#           with the description. The result is the sum of the coordinates of the bob at the end plus the number of
+#           failed checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -126,6 +128,34 @@ namespace = {'geo': asm2, 'eg': eg}
 exec(desc.Script(), namespace)
 Check(namespace['desc'].ToDict() == d, 'the script makes the same description:\n' + desc.Script())
 
+#the JSON file with the source of the geometry relative to it: read again with the geometry from its source
+import os
+from exudyn.basicUtilities import OutputFilePath
+stepFile = OutputFilePath('solution/geometryModelDescriptionTest.step')
+os.makedirs(os.path.join(os.path.dirname(stepFile), 'descriptions'), exist_ok=True)
+asm.SaveSTEP(stepFile)
+asmStep = eg.ImportSTEP(stepFile)
+descStep = eg.ModelDescription(asmStep, pairOptions={'clearance': 0.0005})
+descStep.SetPart(descStep.parts[-1]['name'], material='Aluminium')
+for (jsonFile, source) in [(OutputFilePath('solution/geometryModelDescriptionTest.json'), 'geometryModelDescriptionTest.step'),
+                           (OutputFilePath('solution/descriptions/geometryModelDescriptionTest.json'),
+                            '../geometryModelDescriptionTest.step')]:
+    descStep.Save(jsonFile)
+    with open(jsonFile, encoding='utf-8') as f:
+        Check(json.load(f)['geometry']['source'] == source, 'the source relative to the JSON file: ' + source)
+    descRead = eg.ModelDescription.Load(jsonFile)
+    Check(descRead.ToDict()['parts'] == descStep.ToDict()['parts'] and len(descRead.geometry.Faces()) == len(asmStep.Faces()),
+          'the description read with the geometry from its source beside the JSON file')
+dMissing = descStep.ToDict()
+dMissing['geometry']['source'] = 'missing.step'
+with open(jsonFile, 'w', encoding='utf-8') as f:
+    json.dump(dMissing, f)
+try:
+    eg.ModelDescription.Load(jsonFile)
+    Check(False, 'a missing source refused')
+except FileNotFoundError as e:
+    Check('missing.step' in str(e) and 'give the geometry' in str(e), 'a missing source refused: ' + str(e))
+
 #a coupling on a part pair, no coupling ('none'); an unknown option of a flexible part is refused
 desc3 = eg.ModelDescription(asm, pairOptions={'clearance': 0.0005})
 desc3.SetPart('base*', bodyType='ground')
@@ -157,7 +187,7 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 gravity = [0, -9.81, 0]
 pinEnd = asm.Faces(surfaceType='plane', normal=[1, 0, 0], ofSolids=asm.Solids(name='pin')).Expect(1)
-desc.SetFace(pinEnd, name='pinEnd', role='load') #a load face on a rigid body of three parts
+desc.SetFace(pinEnd, name='pinEnd', role='load', color='gold') #a load face on a rigid body of three parts, drawn in gold
 model = eg.CreateMultibodyModel(mbs, asm, description=desc, gravity=gravity)
 exu.Print(model['text'])
 #the markers of the faces with a role on rigid bodies and the ground, at the centers of the faces
@@ -171,8 +201,8 @@ def DrawnColors(objectNumber):
 def PartColors(names):
     return {tuple(float(x) for x in np.round(desc.parts[desc.PartIndex(n)]['color'], 3)) for n in names}
 Check(DrawnColors(model['ground']['objectNumber']) == PartColors(['baseLeft', 'baseRight']) and
-      DrawnColors(model['bodies'][iArmBody]['objectNumber']) == PartColors(['arm', 'shaft', 'pin']),
-      'each part drawn in its color: the ground of two parts, the body of three')
+      DrawnColors(model['bodies'][iArmBody]['objectNumber']) == PartColors(['arm', 'shaft', 'pin']) | {(0.9, 0.7, 0.15)},
+      'each part drawn in its color: the ground of two parts, the body of three with the face colored in gold')
 mbsRef = exu.SystemContainer().AddSystem()
 modelRef = eg.CreateMultibodyModel(mbsRef, asm, density={'bob': 2000., '*': 7850.}, pairs=desc.pairs, ground='base*',
                                    gravity=gravity)

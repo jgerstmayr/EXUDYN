@@ -79,7 +79,8 @@ link.SaveSTEP('link.step')   #for a CAD system, or to be read again
 ```
 
 `ExtrudePolygon` and `RevolvePolygon` take the polygon and its holes in either sense of rotation. The functions
-refuse what makes OpenCASCADE fail or crash, for example a fillet whose radius does not fit into a face at the edge.
+refuse what makes OpenCASCADE fail or crash, for example two fillets that would meet on a face (a radius of at least
+half the distance of two selected edges of one face) or a fillet whose radius does not fit into a face at the edge.
 A fuse makes a new solid that keeps the names of the faces but not the name of the solid: name it again with
 `part.Solids().Name('part')`.
 

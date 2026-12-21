@@ -5,8 +5,9 @@
 #           ExtrudePolygon, RevolvePolygon, booleans, Fillet, Move, Rotate) against their analytic volumes and
 #           centers; the entity table (surface and curve types, normals, axes, radii) and the queries with Expect,
 #           Sorted, the set operations, ofFaces and ofSolids; names through SaveSTEP and ImportSTEP and through
-#           ToDict and FromDict with the same ids, shapes in meters and millimeters; MassProperties; the guard of Fillet; the tessellation (closed and
-#           outward: its volume) and GraphicsData; a rigid body from RigidBodyParameters with a revolute joint on
+#           ToDict and FromDict with the same ids, shapes in meters and millimeters; MassProperties; the guard of
+#           Fillet (two fillets meeting on a face refused, a fillet next to a short facet made); the tessellation
+#           (closed and outward: its volume) and GraphicsData; a rigid body from RigidBodyParameters with a revolute joint on
 #           the axis of a named bore, simulated as a pendulum; GeometryScene with an explosion view.
 #           The result is the period of the pendulum in seconds plus the number of failed checks.
 #
@@ -137,8 +138,17 @@ Check(len(moved.Faces(name='bore*')) == 2, 'the names after Move and Rotate')
 filleted = link.Fillet(link.Edges(direction=[0, 0, 1], inBox=([a - 0.001, -1, -1], [1, 1, 1])), 0.004)
 Check(Near(filleted.Volume(), link.Volume() - 2*(1 - pi/4)*0.004**2*t), 'the fillet of two edges')
 Check(len(filleted.Faces(name='fillet')) == 2 and len(filleted.Faces(name='boreRight')) == 1, 'the names after the fillet')
-Raises(lambda: link.Fillet(link.Edges(direction=[0, 0, 1]), t/2), 'a fillet of half the length of an edge')
+#the guard of Fillet: two roundings that meet on a face crash OCC and are refused, other edges of the faces do not
+#matter: a fillet next to a facet of 8.6 mm at the end of the edge
+d = 0.0086/np.sqrt(2)
+faceted = eg.ExtrudePolygon([[0, 0], [0.5, 0], [0.5, 1.0], [d, 1.0], [0, 1.0 - d]], 0.3)
+filletedFacet = faceted.Fillet(faceted.Edges(direction=[0, 1, 0], inBox=([-0.01, -0.01, 0.29], [0.01, 2, 0.31])), 0.04)
+Check(Near(filletedFacet.Volume(), faceted.Volume() - (1 - pi/4)*0.04**2*(1 - d), 1e-5), 'the fillet next to a short facet')
+Raises(lambda: link.Fillet(link.Edges(direction=[0, 0, 1], inBox=([a - 0.001, -1, -1], [1, 1, 1])), b/2),
+       'two fillets that meet on the end face')
 Raises(lambda: link.Fillet(link.Edges(direction=[0, 0, 1], inBox=([a - 0.001, -1, -1], [1, 1, 1])), 0.03), 'a fillet larger than the end face')
+Raises(lambda: link.Fillet(link.Edges(direction=[1, 0, 0], inBox=([-1, -1, t - 0.001], [1, 0.001, 1])), 1.5*t),
+       'a fillet larger than the side face, refused by OCC')
 Raises(lambda: eg.Cone([0, 0, 0], [0, 0, 1], 0.1, 0.1, 1), 'a cone with equal radii')
 Raises(lambda: eg.Box([0, 0, 0], [1, 0, 1]), 'a flat box')
 
