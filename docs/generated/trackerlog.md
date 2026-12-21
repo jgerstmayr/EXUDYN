@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.571.dev1
+- Exudyn version = 1.14.572.dev1
 - last change = 2026-12-21
 - Number of issues = 4340
-- Number of resolved issues = 4324 (571 in current version)
+- Number of resolved issues = 4325 (572 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12665,6 +12665,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` sanitizers\_linux on GitLab: the compile of Pybind\_manual\_classes.cpp fails without a message (#4339)
-  - description: In the pipeline of d5a1f1dd the sanitizer build stopped at Pybind\_manual\_classes.cpp, the last of 192 files, with exit status 1 and no message of the compiler in setuppy.output.txt, after a stall of two minutes; the same build passes in WSL. Its object with -g is 200 MB (build/ 3.2 GB): the disk or the memory of the runner, shared with the five wheel jobs, is the likely limit, and a full disk also swallows the message.
-  - date raised: 2026-12-21

@@ -2,11 +2,15 @@
   "number": 4339,
   "title": "sanitizers_linux on GitLab: the compile of Pybind_manual_classes.cpp fails without a message",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "In the pipeline of d5a1f1dd the sanitizer build stopped at Pybind_manual_classes.cpp, the last of 192 files, with exit status 1 and no message of the compiler in setuppy.output.txt, after a stall of two minutes; the same build passes in WSL. Its object with -g is 200 MB (build/ 3.2 GB): the disk or the memory of the runner, shared with the five wheel jobs, is the likely limit, and a full disk also swallows the message.",
   "dateRaised": "2026-12-21",
   "deadline": "2027-06-19",
-  "file": "tools/ci/buildSanitizers.sh"
+  "dateResolved": "2026-12-21 21:20",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/ci/buildSanitizers.sh",
+  "releaseNotes": "The sanitizer build uses -g1 (the line tables, which give file and line in the reports): Pybind_manual_classes.cpp needs 4.5 instead of 6.6 GB and writes 110 instead of 200 MB; buildSanitizers.sh prints disk and memory when the build fails. The WSL run with -g1: 625 test models and 134 mini examples, no ASan or UBSan findings; the GitLab pipeline confirms it at the next push.",
+  "resolvedInVersion": "1.14.572"
 }

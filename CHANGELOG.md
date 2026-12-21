@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 562 | 1.14.571 |
+| 1.14 | Parker | 563 | 1.14.572 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.572** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` sanitizers\_linux on GitLab: the compile of Pybind\_manual\_classes.cpp fails without a message (#4339)
+  - description: In the pipeline of d5a1f1dd the sanitizer build stopped at Pybind\_manual\_classes.cpp, the last of 192 files, with exit status 1 and no message of the compiler in setuppy.output.txt, after a stall of two minutes; the same build passes in WSL. Its object with -g is 200 MB (build/ 3.2 GB): the disk or the memory of the runner, shared with the five wheel jobs, is the likely limit, and a full disk also swallows the message.
+  - **notes:** The sanitizer build uses -g1 (the line tables, which give file and line in the reports): Pybind\_manual\_classes.cpp needs 4.5 instead of 6.6 GB and writes 110 instead of 200 MB; buildSanitizers.sh prints disk and memory when the build fails. The WSL run with -g1: 625 test models and 134 mini examples, no ASan or UBSan findings; the GitLab pipeline confirms it at the next push.
+  - date resolved: **2026-12-21 21:20**, date raised: 2026-12-21
 - **1.14.571** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` wheels\_linux on GitLab: roboticsMobileKinematicsTest and convexEdgeContactTest depend on the BLAS kernel of the CPU (#4338)
   - description: The GitLab runner (QEMU virtual CPU, AVX2 without FMA) runs the Sandybridge kernel of OpenBLAS, the local machines the Haswell or SkylakeX kernels; a matrix times a vector by @ rounds differently, and the two models amplify it (the discontinuous friction iteration, the box tipping over the edge) to 6e-4 and 9e-4. Reproduced on Windows with OPENBLAS\_CORETYPE=Sandybridge, which gives the GitLab results to the last bit. MobileKinematics.GetWheelVelocities (the velocity offsets of the motors) and the start position of the box in convexEdgeContactTest computed with @.
   - **notes:** MobileKinematics multiplies by its Jacobians as a sum of columns instead of @, and convexEdgeContactTest computes the start of the box without @: both give the same bits with every BLAS kernel (checked with OPENBLAS\_CORETYPE Sandybridge, Prescott and the default, equal to the GitLab results); the references re-recorded.

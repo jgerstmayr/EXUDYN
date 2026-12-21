@@ -15166,3 +15166,5 @@ flags of the job): this one file needs 6.6 GB and writes 200 MB with `-g`, 4.5 G
 3.2 GB. The runner is shared with the five wheel jobs of the stage, so memory or disk ran out (a full disk also
 keeps the compiler from writing its message). buildSanitizers.sh: `-g1` (the line tables, which give file and line
 in the reports), and `df -h` and `free -m` printed when the build fails.
+
+WSL sanitizer run with -g1 on 0f2fb5338 and the script: 625 test models and 134 mini examples successful (the two models of #4338 with their new references on Linux as well), 0 ASan errors, 0 UBSan reports; a test program with an out-of-bounds read reports file and line with -g1. #4339 resolved; the GitLab pipeline confirms at the next push.
