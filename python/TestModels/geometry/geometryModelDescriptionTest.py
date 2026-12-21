@@ -3,7 +3,8 @@
 #
 # Details:  exudyn.geometry on netgen.occ: the model description of an assembly (ModelDescription) - the materials
 #           (the standard ones and one added), the parts with body type and material, a named face with a role, a
-#           coupling set on a part pair - as JSON and back, as the lines of a script run on a copy, and built by
+#           coupling set on a part pair - as JSON and back (the source of the geometry relative to the JSON file, read
+#           from there by Load without a geometry), as the lines of a script run on a copy, and built by
 #           CreateMultibodyModel(description=...) into the same model as with the arguments density and ground; an
 #           unknown option of a flexible part and an unknown material refused; the queries as data
 #           (Selection.QueryArgs, Geometry.Select) for every face and solid; the scene of the viewer with the
@@ -116,6 +117,34 @@ Check(asm2.Faces(name='boreLeft').Ids() == [] and desc2.FaceName(bore.Ids()[0]) 
 namespace = {'geo': asm2, 'eg': eg}
 exec(desc.Script(), namespace)
 Check(namespace['desc'].ToDict() == d, 'the script makes the same description:\n' + desc.Script())
+
+#the JSON file with the source of the geometry relative to it: read again with the geometry from its source
+import os
+from exudyn.basicUtilities import OutputFilePath
+stepFile = OutputFilePath('solution/geometryModelDescriptionTest.step')
+os.makedirs(os.path.join(os.path.dirname(stepFile), 'descriptions'), exist_ok=True)
+asm.SaveSTEP(stepFile)
+asmStep = eg.ImportSTEP(stepFile)
+descStep = eg.ModelDescription(asmStep, pairOptions={'clearance': 0.0005})
+descStep.SetPart(descStep.parts[-1]['name'], material='Aluminium')
+for (jsonFile, source) in [(OutputFilePath('solution/geometryModelDescriptionTest.json'), 'geometryModelDescriptionTest.step'),
+                           (OutputFilePath('solution/descriptions/geometryModelDescriptionTest.json'),
+                            '../geometryModelDescriptionTest.step')]:
+    descStep.Save(jsonFile)
+    with open(jsonFile, encoding='utf-8') as f:
+        Check(json.load(f)['geometry']['source'] == source, 'the source relative to the JSON file: ' + source)
+    descRead = eg.ModelDescription.Load(jsonFile)
+    Check(descRead.ToDict()['parts'] == descStep.ToDict()['parts'] and len(descRead.geometry.Faces()) == len(asmStep.Faces()),
+          'the description read with the geometry from its source beside the JSON file')
+dMissing = descStep.ToDict()
+dMissing['geometry']['source'] = 'missing.step'
+with open(jsonFile, 'w', encoding='utf-8') as f:
+    json.dump(dMissing, f)
+try:
+    eg.ModelDescription.Load(jsonFile)
+    Check(False, 'a missing source refused')
+except FileNotFoundError as e:
+    Check('missing.step' in str(e) and 'give the geometry' in str(e), 'a missing source refused: ' + str(e))
 
 #a coupling on a part pair, no coupling ('none'); an unknown option of a flexible part is refused
 desc3 = eg.ModelDescription(asm, pairOptions={'clearance': 0.0005})

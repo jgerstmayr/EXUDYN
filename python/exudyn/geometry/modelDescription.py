@@ -15,6 +15,7 @@
 
 import copy
 import json
+import os
 import numpy as np
 
 from exudyn.geometry.geometryCore import Geometry, Selection, _pairCouplings, _UnionFind
@@ -67,6 +68,38 @@ def ColorValue(color):
                              ', '.join(namedColors))
         return list(namedColors[color])
     return [float(c) for c in color[:3]]
+
+
+def _RelativeSource(source, fileName):
+    """the source file of a geometry relative to the folder of the JSON file fileName, with '/'; the file name only
+    if it is on another drive"""
+    if not source:
+        return source
+    try:
+        relative = os.path.relpath(os.path.abspath(source), os.path.dirname(os.path.abspath(fileName)))
+    except ValueError: #another drive on Windows
+        return os.path.basename(source)
+    return relative.replace(os.sep, '/')
+
+
+def _ReadSource(d, fileName):
+    """the Geometry read from the source of a description dict d of the JSON file fileName, relative to its folder"""
+    from exudyn.geometry.geometryCore import ImportSTEP, ImportIGES
+    where = "ModelDescription.Load('" + str(fileName) + "')"
+    info = d.get('geometry', {}) if isinstance(d, dict) else {}
+    source = info.get('source', '')
+    if not source:
+        raise ValueError(where + ': the file has no source of the geometry; give the geometry')
+    path = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(fileName)), source))
+    if not os.path.isfile(path):
+        raise FileNotFoundError(where + ": the source of the geometry '" + source + "' is not found at " + path +
+                                '; give the geometry')
+    extension = os.path.splitext(path)[1].lower()
+    if extension in ('.step', '.stp'):
+        return ImportSTEP(path, name=info.get('name', ''))
+    if extension in ('.iges', '.igs'):
+        return ImportIGES(path, name=info.get('name', ''))
+    raise ValueError(where + ": the source '" + source + "' is no STEP or IGES file; give the geometry")
 
 
 class ModelDescription:
@@ -485,15 +518,30 @@ class ModelDescription:
         return json.dumps(self.ToDict(), indent=1)
 
     def Save(self, fileName):
-        """write the description to a JSON file"""
+        """write the description to a JSON file; the source of the geometry (the file it was read from) is stored
+        relative to the folder of the JSON file, so that the two files can be moved together"""
+        d = self.ToDict()
+        d['geometry']['source'] = _RelativeSource(d['geometry']['source'], fileName)
         with open(fileName, 'w', encoding='utf-8') as f:
-            json.dump(self.ToDict(), f, indent=1)
+            json.dump(d, f, indent=1)
 
     @staticmethod
-    def Load(fileName, geometry, pairs=None):
-        """read a description from a JSON file for the geometry (see FromDict)"""
+    def Load(fileName, geometry=None, pairs=None):
+        """read a description from a JSON file for the geometry (see FromDict)
+
+        Args:
+            fileName: the JSON file written by Save
+            geometry: the Geometry of the description; None reads it from the source stored in the file, a STEP or
+                IGES file, relative to the folder of the JSON file
+            pairs: the contact pairs; default: computed with the stored pairOptions
+
+        Returns:
+            the ModelDescription; its geometry is desc.geometry
+        """
         with open(fileName, encoding='utf-8') as f:
             d = json.load(f)
+        if geometry is None:
+            geometry = _ReadSource(d, fileName)
         return ModelDescription.FromDict(d, geometry, pairs=pairs)
 
     @staticmethod

@@ -242,6 +242,8 @@ desc.Save('gearbox.json')                           #later: desc = eg.ModelDescr
 model = eg.CreateMultibodyModel(mbs, geo, description=desc, gravity=[0, 0, -9.81])
 ```
 
+The JSON file stores the file the geometry was read from relative to its own folder; `ModelDescription.Load('gearbox.json')`
+without a geometry reads the geometry from there (STEP or IGES), so that the two files are moved together.
 `GeometryViewer(geo, fileName='gearbox.json')` opens the viewer with the description of the file if it exists;
 'save...' writes it, 'print' prints it with the lines of a script that make it (`desc.Script()`), and the returned
 scene has it as `scene.description`. The parts are the parts of the STEP structure (`parts='parts'`) or the solids
