@@ -87,7 +87,7 @@ class InvoluteGear:
     r"""class InvoluteGear is based on github project py_gear_gen, but improved for compatibility with Exudyn; Note the involute profile is generated using the coordinates with parametrization phi (not the polar angle): $x = r_b (\cos(\varphi) + \varphi * \sin(\varphi))$, $y = r_b (\sin(\varphi) - \varphi * \cos(\varphi))$, which avoids numerical computation of the involute function
     """
     def __init__(self, module=1, nTeeth=12, pressureAngleDeg=20, fillet=0, backlash=0,
-                 maxSteps=100, arcStepSize=0.1, reductionToleranceDeg=0, 
+                 maxSteps=25, arcStepSize=0.1, reductionToleranceDeg=0, 
                  dedendumFactor=1.157, addendumFactor=1.0, isInternalGear=False,
                  tolerance = 1e-6):
         """Initialize class with involute gear parameters, to be then generated with GenerateGear()

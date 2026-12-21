@@ -276,7 +276,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBear
 (sec-machines-involutegear---init--)=
 ### Class function: __init__
 
-[`__init__(self, module = 1, nTeeth = 12, pressureAngleDeg = 20, fillet = 0, backlash = 0, maxSteps = 100, arcStepSize = 0.1, reductionToleranceDeg = 0, dedendumFactor = 1.157, addendumFactor = 1.0, isInternalGear = False, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L89)
+[`__init__(self, module = 1, nTeeth = 12, pressureAngleDeg = 20, fillet = 0, backlash = 0, maxSteps = 25, arcStepSize = 0.1, reductionToleranceDeg = 0, dedendumFactor = 1.157, addendumFactor = 1.0, isInternalGear = False, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L89)
 
 - **class function description**: Initialize class with involute gear parameters, to be then generated with GenerateGear()
 - **input**:
