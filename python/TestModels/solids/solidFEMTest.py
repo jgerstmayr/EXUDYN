@@ -85,6 +85,7 @@ def DynamicSettings(steps=10, endTime=2e-4, threads=1):
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.newton.useModifiedNewton = True
+    settings.timeIntegration.newton.modifiedNewtonInLocalFrame = False #the mesh nodes get a local frame, the single elements none: the same iteration in both runs
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     settings.solution.file.write = False
     settings.parallel.numberOfThreads = threads

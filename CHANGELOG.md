@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 534 | 1.14.540 |
+| 1.14 | Parker | 535 | 1.14.541 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.541** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` modifiedNewtonInLocalFrame acts only where modified Newton is used, measured as the default (#4305)
+  - description: The setting newton.modifiedNewtonLocalFrame is renamed modifiedNewtonInLocalFrame and acts only where the solver uses modified Newton, instead of switching it on; measured as the default True on the test suites (iterations and Jacobians per test model) for the decision of the maintainer. Maintainer 2026-12-20.
+  - **notes:** timeIntegration.newton.modifiedNewtonInLocalFrame is True by default and acts only where modified Newton is used; the nodes of rolling discs, rolling disc penalty connectors, ObjectContactConvexRoll and journal bearings keep the fixed frame; set it to False for the previous behaviour (results move within the Newton tolerance).
+  - date resolved: **2026-12-21 01:29**, date raised: 2026-12-20
 - **1.14.540** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` flexibleRobotArmFlanges.py fails in runTestExamples: no rest after the motion when the run stops early (#4314)
   - description: In runTestExamples the solver stops after its short time limit, before the pick-and-place motion ends; the rest phase is empty and np.max of the vibration raises. Found in the gates of RG1.16.8 (2026-12-21).
   - **notes:** flexibleRobotArmFlanges.py runs in the test of the examples, which stops the motion early.

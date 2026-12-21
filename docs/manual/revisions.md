@@ -541,7 +541,9 @@ The development versions after 1.14.6, which lead to 1.15.
   turned, also when the automatic step size changes the step, 1000 -> 15 Jacobians for a spinning robot with `Radau5`
   at a constant step, 1009 -> 47 for a spinning chain with automatic step size, 1.5 to 3 times faster on rotating
   models ({ref}`sec-solver-irk-newton`). Their modified Newton computes the stage Jacobian again when the
-  residual grows within a step, which made the step fail before (#4271).
+  residual grows within a step, which made the step fail before (#4271). It is the default (#4305); the nodes of
+  rolling discs and journal bearings keep the fixed frame; `False` gives the previous behaviour, the results move
+  within the Newton tolerance.
 - **Sensors that measure a rotation over several turns** (#3824): the output variable
   `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
   relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,

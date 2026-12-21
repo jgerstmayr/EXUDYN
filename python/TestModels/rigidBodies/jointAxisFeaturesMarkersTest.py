@@ -40,6 +40,7 @@ def Settings(tEnd, h):
     simulationSettings.timeIntegration.numberOfSteps = int(round(tEnd/h))
     simulationSettings.timeIntegration.endTime = tEnd
     simulationSettings.timeIntegration.verboseMode = 0
+    simulationSettings.timeIntegration.newton.relativeTolerance = 1e-10 #the switches of friction and limits amplify the differences of the iterations of bodies and markers
     simulationSettings.solution.file.write = False
     simulationSettings.solution.sensors.writePeriod = h
     return simulationSettings

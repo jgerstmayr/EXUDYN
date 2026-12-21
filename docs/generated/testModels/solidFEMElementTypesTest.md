@@ -84,6 +84,7 @@ def Settings(threads=1):
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.numberOfSteps = 10
     settings.timeIntegration.endTime = 0.05
+    settings.timeIntegration.newton.modifiedNewtonInLocalFrame = False #the mesh nodes get a local frame, the single elements none: the same iteration in both runs
     settings.parallel.numberOfThreads = threads
     return settings
 

@@ -118,7 +118,7 @@ mbs.SolveDynamic(simulationSettings)
 
 u = mbs.GetNodeOutput(nMass, exu.OutputVariableType.Position) #tip node
 if True:
-    errorSliderCrankIndex3 = u[0] - 1.3550008762955048 #2021-02-04: 1.3550008762955048
+    errorSliderCrankIndex3 = u[0] - 1.3550008762896366 #2026-12-21: modifiedNewtonInLocalFrame True by default (#4305); 2021-02-04: 1.3550008762955048
 else:
     errorSliderCrankIndex3 = u[0] - 1.353298442702153  #2019-12-26: 1.353298442702153; 15.12.2019: 1.3513750614337234; before 15.12.2019: 1.3513750614326427 #2019-11-22; previous: 1.3513750614331235 #x-position of slider
 exu.Print('solution SliderCrankIndex3  =',u[0])
@@ -131,7 +131,7 @@ simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints = True 
 mbs.SolveDynamic(simulationSettings)
 
 u = mbs.GetNodeOutput(nMass, exu.OutputVariableType.Position) #tip node
-errorSliderCrankIndex2 = u[0] - 1.3550413308333111 #2019-12-26: 1.3550413308333111; 15.12.2019: 1.352878631961969; before 15.12.2019: 1.3528786319585846 #2019-11-22; previous: 1.3528786319585837 #x-position of slider
+errorSliderCrankIndex2 = u[0] - 1.3550413308296418 #2026-12-21: modifiedNewtonInLocalFrame True by default (#4305); 2019-12-26: 1.3550413308333111; 15.12.2019: 1.352878631961969; before 15.12.2019: 1.3528786319585846 #2019-11-22; previous: 1.3528786319585837 #x-position of slider
 exu.Print('solution SliderCrankIndex2  =',u[0])
 exu.Print('error errorSliderCrankIndex2=',errorSliderCrankIndex2)
 

@@ -308,7 +308,7 @@ Jacobian.
 
 ## 10. Modified Newton in the local frame
 
-`newton.modifiedNewtonInLocalFrame` keeps the Jacobian of modified Newton in a frame that turns with the nodes, so that a
+`newton.modifiedNewtonInLocalFrame` (True by default) keeps the Jacobian of modified Newton in a frame that turns with the nodes, so that a
 structure with large rotations needs few Jacobian updates; what it does for the user and the measured gains are in
 {ref}`sec-solvers` (the Newton iteration, item 6, and the implicit Runge-Kutta solvers).
 
@@ -341,6 +341,12 @@ the velocity and acceleration increments take the same `T`, as `gamma'` and `bet
 - `coordinateWithoutFrame`: per ODE2 coordinate, set once per run - a coordinate under a constraint on single
   coordinates (`CoordinateConstraint` on `MarkerNodeCoordinate`, other coordinate markers of the node) does not turn
   with the node, so its block gets no frame (the other blocks of the node keep theirs).
+- `nodeWithoutFrame`: per node, set with `coordinateWithoutFrame` - the nodes of the markers of a connector with
+  `CObjectConnector::NodesWithoutLocalNewtonFrame()` (ObjectJointRollingDisc, ObjectConnectorRollingDiscPenalty,
+  ObjectContactConvexRoll, ObjectJournalBearing; for a body marker all nodes of the body) get no frame and give no
+  rotation to the markers of joints (`MarkerLocalNewtonRotation`). Their law is fixed in a frame of its own, the plane
+  or the bearing, against which the body spins: in the frame of the body the Jacobian turns by the spin angle (a
+  Jacobian in about every step of the journal bearing of journalBearingTemperatureTest.py, 5 in 40400 steps without).
 
 **The nodes** (`LocalNewtonFrame`: up to three blocks per node, each a coordinate range, a matrix of at most 4x4 and
 an orthogonal flag; the block of the position first, from which a marker takes its rotation):
@@ -359,8 +365,10 @@ an orthogonal flag; the block of the position first, from which a marker takes i
 
 **The connectors.** Equations that form a vector in the global frame (rows 0-2 of ObjectJointRevoluteZ, of
 ObjectJointSpherical and ObjectJointGeneric with all translations constrained, rows 0-1 of ObjectJointRevolute2D) and
-their multipliers take the rotation of the markers on moving bodies, for two the normalized sum of their Euler
-parameters; a marker on the ground gives none, and counting it as the identity would lose most of the gain. A marker
+their multipliers take the rotation of the markers on moving bodies, for two the normalized sum or difference of their
+Euler parameters - of these two averages, half a turn apart, the one nearer to `T0`, so that the frame does not jump
+when the relative rotation of the markers passes pi (with the jump, the Newton iteration of serialRobotTSD.py
+diverges); a marker on the ground gives none, and counting it as the identity would lose most of the gain. A marker
 takes the rotation of its node, or the single node of its body; on an ObjectSolidFEM a node marker that of its node, a
 superelement marker the mean of its nodes, another marker the rotation of the mesh. Scalar equations (rotations as
 scalar products, distances, CoordinateConstraint, the Euler parameter constraint) and equations in the frame of a

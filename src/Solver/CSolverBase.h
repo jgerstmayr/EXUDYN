@@ -117,6 +117,7 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	{
 		std::vector<LocalFrameBlock> blocks; //!< the blocks of all nodes with a frame
 		std::vector<bool> coordinateWithoutFrame; //!< per ODE2 coordinate: a constraint acts on it as a single coordinate, its block gets no frame (#4265); set at the first step of a run
+		std::vector<bool> nodeWithoutFrame;	//!< per node: a connector with NodesWithoutLocalNewtonFrame acts on it, it gets no frame and gives none to markers; set with coordinateWithoutFrame
 		std::vector<Matrix3D> rotations;	//!< the rotations that objects give to nodes without a frame of their own (CObject::GetLocalNewtonFrameNodes)
 		std::vector<Index> nodeRotation;	//!< per node the index of its rotation given by an object in rotations, or -1
 		std::vector<Index> objectRotation;	//!< per object the index of its body rotation in rotations, or -1; the frame of a marker on the object

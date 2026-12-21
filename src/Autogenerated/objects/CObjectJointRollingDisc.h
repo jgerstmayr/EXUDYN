@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-12-20  23:33:52 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -97,6 +97,12 @@ public: // AUTO:
     virtual bool IsPenaltyConnector() const override
     {
         return false;
+    }
+
+    //! AUTO:  the disc rolls on the plane of marker 0
+    virtual bool NodesWithoutLocalNewtonFrame() const override
+    {
+        return true;
     }
 
     //! AUTO:  Computational function: compute algebraic equations and write residual into 'algebraicEquations'; velocityLevel: equation provided at velocity level

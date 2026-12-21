@@ -188,6 +188,11 @@ public:
 	//! for the modified Newton in the local frame; false: none, as for scalar equations or equations in a frame of a marker
 	virtual bool GetLocalNewtonFrameEquations(Index& firstRow, Index& numberOfRows) const { return false; }
 
+	//! true, if the law of the connector is fixed in a frame that does not turn with the nodes of its markers (rolling on a
+	//! plane, a journal in its bearing): the Jacobian of a node spinning against that frame would not stay constant in the
+	//! node's frame, so the nodes of its markers get no local frame of the modified Newton
+	virtual bool NodesWithoutLocalNewtonFrame() const { return false; }
+
 	//! true, if the output variables are computed from the marker data structure alone - the markers, the time, the
 	//! Lagrange multipliers and the data coordinates in its configuration -, so also in the visualization configuration (#4120)
 	virtual bool OutputVariablesInVisualization() const { return false; }

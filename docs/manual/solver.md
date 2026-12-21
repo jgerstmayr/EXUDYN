@@ -416,9 +416,10 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    A step size changed by the solver does not request a Jacobian; the contraction does when the Jacobian no longer
    fits.
 
-   With `modifiedNewtonInLocalFrame`, the kept Jacobian $\Jm_0$ of modified Newton is turned with the structure; it
-   acts only where modified Newton is used (`useModifiedNewton`, True for `timeIntegration` and False for
-   `staticSolver` by default) and has no effect with full Newton: each node gives a transformation $\Tm$ of its coordinates, the rotation of its
+   With `modifiedNewtonInLocalFrame` (True by default), the kept Jacobian $\Jm_0$ of modified Newton is turned with
+   the structure; it acts only where modified Newton is used (`useModifiedNewton`, True for `timeIntegration` and
+   False for `staticSolver` by default) and has no effect with full Newton; `modifiedNewtonInLocalFrame = False`
+   keeps the Jacobian in the global frame. Each node gives a transformation $\Tm$ of its coordinates, the rotation of its
    position and of its slopes, the left multiplication $\Lm(\pv)$ of its Euler parameters or $\Gm_{local}^{-1}$ of its
    Tait-Bryan angles, and a joint whose equations form a vector in the global frame the rotation of its markers on
    moving bodies (their average for two); the table below lists the items. With $\Tm$ at the start of the step and $\Tm_0$ at the last Jacobian update, the increment is
@@ -457,13 +458,19 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    | `ObjectFFRFreducedOrder` | its reference node; the modal coordinates are in the body frame and need nothing |
    | other nodes: point nodes of mass points and of `ObjectSolidTetrahedron`, `NodeGenericODE2`, ODE1 and data nodes | none |
    | a node with a coordinate held by `CoordinateConstraint` (or another constraint on a `MarkerNodeCoordinate`) | none for the block of that coordinate |
+   | the nodes of the bodies of `ObjectJointRollingDisc`, `ObjectConnectorRollingDiscPenalty`, `ObjectContactConvexRoll` and `ObjectJournalBearing` | none; a joint on such a body takes the rotation of its other marker |
    | `ObjectJointRevoluteZ`, `ObjectJointSpherical` and `ObjectJointGeneric` with all translations constrained, `ObjectJointRevolute2D` | the position equations and their multipliers, by the rotation of the markers on moving bodies; on an `ObjectSolidFEM` a node marker that of its node, a superelement marker the mean of its nodes |
    | other joints and constraints (`ObjectJointPrismaticX`, distance and coordinate constraints) | nothing needed: scalar equations, or written in the frame of a marker |
    | `SpringDamper`; `RigidBodySpringDamper`, `TorsionalSpringDamper` between bodies | turn by their own geometry |
    | `CartesianSpringDamper` with a stiffness per global axis, `RigidBodySpringDamper` to the ground, `CoordinateSpringDamper` on a global coordinate, contact | their part of the Jacobian is fixed in space and does not turn |
 
    A constraint on single coordinates does not turn with the node, so the block of such a coordinate keeps the
-   fixed frame. A part of the Jacobian fixed in space still fits the kept Jacobian while it is small against the mass
+   fixed frame. A rolling disc and a journal act in a frame fixed in space (the plane, the bearing) against which their
+   body spins: in the frame of the body their Jacobian would turn by the angle of the spin, so their bodies keep the
+   fixed frame - the journal bearing of `journalBearingTemperatureTest.py` needs 5 Jacobians in 40400 steps, in the
+   frame of the journal it would need one per step. A joint between two moving bodies takes the average of the
+   rotations of its markers, of the two averages half a turn apart the one nearer to the kept Jacobian, so that its
+   frame does not jump where the joint passes half a turn. A part of the Jacobian fixed in space still fits the kept Jacobian while it is small against the mass
    term, of the order $m/h^2$; where it is comparable, the local frame needs about
    as many Jacobians as modified Newton (a rotor of 10 kg on bearings of 1e7 and 2e7 N/m at 5 ms steps: 199 against
    164). Without a mass term, the static solver (`staticSolver.newton.modifiedNewtonInLocalFrame` together with
@@ -1341,8 +1348,8 @@ $10^{-12}$ also with steps of $10^{-5}$.
 The Newton iteration solves for the unknowns of all implicit stages at once, with the stage Jacobian of the system at
 the end of the step for all stages. With modified Newton (`useModifiedNewton`, the default) it is computed once per
 step and again when the residual grows within the step; it contracts slower than the Jacobian of generalized-alpha, as
-it is the same at all stages. Full Newton computes it in every iteration. With modified Newton and `modifiedNewtonInLocalFrame` the
-factorization is kept over the steps and turned with the nodes, as in
+it is the same at all stages. Full Newton computes it in every iteration. With modified Newton and `modifiedNewtonInLocalFrame` (the
+default; False: once per step as above) the factorization is kept over the steps and turned with the nodes, as in
 {ref}`sec-solver-newton-iteration` (6.): the residual and the increment of each stage with $\Delta\Rm$ of the node at
 the predicted end of the step; it is computed again when the contraction exceeds `modifiedNewtonContractivity`, after
 `maxModifiedNewtonIterations`, after a rejected step, or when the step size differs by more than a factor of 2 from

@@ -95,6 +95,7 @@ def Settings(steps=20, endTime=0.02, perBody=False):
     settings.timeIntegration.verboseMode = 0
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.endTime = endTime
+    settings.timeIntegration.newton.modifiedNewtonInLocalFrame = False #the mesh nodes get a local frame, the single elements none: the same iteration in both runs
     settings.timeIntegration.explicit.computeMassMatrixInversePerBody = perBody
     return settings
 

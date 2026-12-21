@@ -70,6 +70,7 @@ def Momenta():
 p0, L0 = Momenta()
 settings = exu.SimulationSettings()
 settings.timeIntegration.verboseMode = 0
+settings.timeIntegration.newton.relativeTolerance = 1e-12 #the momentum to 1e-12: in the local frame of the modified Newton each iteration does not conserve it, the converged solution does
 settings.timeIntegration.endTime = 0.4
 settings.timeIntegration.numberOfSteps = 800
 settings.timeIntegration.generalizedAlpha.spectralRadius = 0.9

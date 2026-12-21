@@ -14244,3 +14244,147 @@ Found in the gates of RG1.16.8: runTestExamples stops the solver after its short
 pick-and-place motion ends, so the rest phase after the motion was empty and `np.max` of the vibration raised
 (also before RG1.16.8, in the log of 1.14.538). **Done**: the vibration in the rest is evaluated only when the run
 reaches it (0 otherwise); a full run is unchanged.
+
+<a id="rg29-11b"></a>
+### RG29.11 (b) — modifiedNewtonInLocalFrame True by default; rolling discs and journal bearings keep the fixed frame (2026-12-21, #4305, sub-agent)
+
+Maintainer 2026-12-20: the default True after the measurement of rg29-11; first the models where True needs many more
+Jacobians.
+
+**Found.** The journal bearing and rolling disc models needed many more Jacobians in the local frame because their
+connector acts in a frame fixed in space - the bearing, the ground plane - against which the body spins: the force of
+ObjectJournalBearing depends on the eccentricity in the bearing (radial / tangential, anisotropic film), the rows of
+ObjectJointRollingDisc and the force of ObjectConnectorRollingDiscPenalty are written in the plane. With the position
+(and rotation) block of the body's node turned by its spin, `T^T J T` of these terms turns by the spin angle, so the kept
+Jacobian goes stale within a fraction of a turn (journalBearingTemperatureTest: a Jacobian in about every step). In
+the global frame their Jacobian is constant. bicycleLinearizationTest is the same cause (rolling discs).
+bricardMechanism (151 Jacobians instead of 6; a variant without the redundant constraint 458, so not the redundancy)
+first looked like the half joint angle by which the averaged rotation of a joint lags its bodies; it was the jump of
+that average by half a turn, found with serialRobotTSD.py (next paragraph): fixed, 6061 / 6.
+
+**Found by runTestExamples: serialRobotTSD.py diverged** (`Matrix3D::GetInverse: matrix is singular` at t = 0.632)
+with the local frame. Cause: a joint between two moving bodies takes the average of its markers' rotations, the
+normalized sum of their Euler parameters with the sign of their scalar product; where the relative rotation of the
+markers passes pi, that sign flips and the average jumps by half a turn, so `dR` of the joint rows turns by pi against
+the kept Jacobian. In the Puma560 the joints 6 and 5 pass +-pi at t = 0.624 and 0.630; the steps 314 and 316 (the first
+start states past the crossing) diverged, the second beyond recovery. Fix: of the two averages (sum and difference)
+the one nearer to `T0` of the block (largest trace of `average T0^-1`), unless the difference is shorter than 1e-3.
+serialRobotTSD.py now: 4226 iterations / 77 Jacobians (False: 4622 / 214), the torque at the end 37.73262754 against
+37.73262792. Further moved by it: bricardMechanism 4179 / 151 -> 6061 / 6, serialRobotMultiTurnTest 4310 / 89 -> 4191 /
+73 (its result back to that of False within 1e-11, was 7.2e-7), sliderCrank3Dbenchmark, genericJointUserFunctionTest,
+fourBarMechanismIftomm (references re-recorded, below). No pytest case: small models (a rotor on a spinning arm, about
+z and x, with and without gravity; a whirling double pendulum) pass pi without harm in either build, so they do not
+test the fix; bricardMechanism (statistics) and serialRobotTSD.py (runTestExamples) do.
+A second finding, not fixed (outside the step): **full Newton fails on serialRobotTSD.py** from t = 0.048, also in
+the global frame, and with `doSystemWideDifferentiation` it converges: the AD Jacobian of connectors on rigid markers
+(`ConnectorJacobianODE2RigidMarkers`) neglects d(omega)/dq, which for the damping of the stiff PD
+TorsionalSpringDampers on Euler-parameter nodes is about a third of the stiffness entries (a finite-difference check of
+the ODE2 stiffness at t = 0.046: 58000 against 170000; at zero velocities the difference vanishes). With modified
+Newton the model runs because its Jacobian is mostly refreshed near converged iterates; a refresh at the start of a
+step diverges.
+
+**Done.**
+- `CObjectConnector::NodesWithoutLocalNewtonFrame()` (definitions: itemFunctions.py; True for ObjectJointRollingDisc,
+  ObjectConnectorRollingDiscPenalty, ObjectContactConvexRoll, ObjectJournalBearing): `LocalFrameStartOfStep` marks the
+  nodes of their markers (a body marker: all nodes of the body) once per run in `localFrame.nodeWithoutFrame`; such a
+  node gets no frame, and `MarkerLocalNewtonRotation` gives no rotation for it, so a joint on it takes the rotation of
+  its other marker (as for a marker on the ground).
+- Default `newton.modifiedNewtonInLocalFrame = True` (structureDefsSimulationSettings.py; acts only with
+  `useModifiedNewton`, so the static and kinematic solvers by default are not affected).
+- pytest test_localFrameNewton.py: `test_theNodesOfARollingDiscOrAJournalGetNoFrame` (journal bearing, rolling disc,
+  rolling disc with a pendulum on a revolute joint: the same iterations / Jacobians / solution as the global frame,
+  the pendulum case not more Jacobians).
+- Docs: solver.md item 6 (default, how to get the old behaviour, the new table row, the paragraph on rolling discs,
+  journals and the nearer average of a joint) and the implicit Runge-Kutta section; internals/solvers.md section 10
+  (`nodeWithoutFrame`, the nearer average of a joint); design note localFrameNewton.md §1 (the default is decided) and
+  §2 (joints that turn by large angles).
+
+**The critical models**, iterations / Jacobians, global frame (False) -> local frame before this fix (rg29-11) ->
+local frame now:
+
+| model | False | True (rg29-11) | True now |
+|---|---|---|---|
+| journalBearingTemperatureTest | 279269 / 5 | 234988 / 40001 | 279269 / 5 |
+| journalBearingTest | 20476 / 2004 | 26126 / 7866 | 20476 / 2004 |
+| journalBearingMixedFrictionTest | 114660 / 6351 | 112428 / 7379 | 114660 / 6351 |
+| journalBearingTorqueTest | 36226 / 71 | 37447 / 1 | 36226 / 71 |
+| MiniExamples/ObjectJournalBearing | 7318 / 10 | 8648 / 342 | 7318 / 10 |
+| createRollingDiscTest | 3747 / 84 | 2931 / 331 | 3747 / 84 |
+| createRollingDiscPenaltyTest | 12089 / 96 | 13017 / 154 | 12089 / 96 |
+| rollingDiscRollingFrictionTest | 14262 / 82 | 14191 / 107 | 14262 / 82 |
+| mecanumWheelRollingDiscTest | 22653 / 40 | 23761 / 67 | 22653 / 40 |
+| MiniExamples/ObjectJointRollingDisc | 795 / 34 | 893 / 50 | 795 / 34 |
+| MiniExamples/ObjectConnectorRollingDiscPenalty | 818 / 57 | 989 / 103 | 818 / 57 |
+| bicycleLinearizationTest | 5275 / 7 | 8243 / 422 | 5488 / 5 |
+| bricardMechanism | 5969 / 6 | 4179 / 151 | 6061 / 6 |
+| Examples/robotics/serialRobotTSD (not in the suite) | 4622 / 214 | diverges at t = 0.632 | 4226 / 77 |
+
+Times alone (venvP311): journalBearingTemperatureTest 0.48 -> 0.83 -> 0.41 s, journalBearingTest 0.75 -> 2.55 -> 0.72 s.
+The models whose bodies have no other frame run identically to False (bit-identical results).
+
+**Totals** (serial suite, venvP311), iterations / Jacobians:
+
+| | False | True (rg29-11) | True now |
+|---|---|---|---|
+| test models | 9573192 / 1169275 | 10190851 / 883493 | 10244007 / 839103 |
+| mini examples | 134140 / 1604 | 125816 / 1864 | 124217 / 1470 |
+
+Of 757 models, 125 need fewer Jacobians than with False, 34 more (slidingJointReactionTest +139 by its tighter
+tolerance, below; the rest contact: sphereTriangleTest2, contactSphereSurfaceTest,
+contactCylinderTriangleRollingTest, contactCurveTriangleTest, ballBearingTest, contactSphereCurveTest +76 .. +114;
+jointCurve2DTest +76, ANCFbeltDrive +29, roboticsMobileKinematicsTest +29; the others +27 or less). The iterations grow by 7 percent, mostly
+lyapunovExponentTest (607664 -> 1554959 with 292922 -> 21242 Jacobians).
+
+**Test models adapted** (so that they test what they meant):
+- mesh against single elements (solidFEMTest, solidFEMMixedMeshTest, solidFEMElementTypesTest,
+  solidFEMMixedMeshSolversTest), built-in items against user items (symbolicUserItemsCreateExamplesTest): the two runs
+  have different frames (single elements and user joints none), so `modifiedNewtonInLocalFrame = False` in both.
+- implicitRungeKuttaLieGroupTest: False - its check of at most 4 iterations per step detects a stalled iteration with
+  a stage Jacobian per step; with the kept stage Jacobian 4.3 .. 4.6.
+- checks below the Newton tolerance: slidingJointReactionTest (linear momentum to 1e-12; in the local frame a single
+  iteration does not conserve it, the converged solution does) relativeTolerance 1e-12; jointCurveTest (constraint
+  drift and the twist to 1e-10) 1e-12; jointAxisFeaturesMarkersTest (bodies against markers with friction and limits)
+  1e-10. Each passes with True at the tighter tolerance.
+- RigidPendulumTest and SliderCrank2DTest: the reference values inside the models re-recorded (9.6e-13, 5.9e-12 and
+  3.7e-12 absolute).
+- roboticsMobileKinematicsTest: the combined motion within 3 instead of 2 percent. The discontinuous iteration of the
+  roller friction stops at its maxIterations = 5 in most steps, so the result depends on the Newton iterates: 0.88 %
+  with full Newton or relativeTolerance 1e-12 (global frame), 1.07 % modified Newton False, 2.19 % True; with
+  discontinuous.maxIterations = 50 all three give 2.25 % (10x the iterations). The 2 percent were met only by the
+  unconverged discontinuous iteration (open question below).
+
+**References re-recorded** (runTestSuiteRefSol.py, serial run): 98 test models and 11 mini examples. Relative change
+(against False): 33 below 1e-10, 40 in 1e-10..1e-8, 16 in 1e-8..1e-6, 12 in 1e-6..1e-4, 8 above 1e-4. Above 1e-6:
+- counts or differences in the result: compareFullModifiedNewton (the difference of modified and full Newton, 0.039 ->
+  0.0061: the local frame is closer to full Newton), solverStatisticsTest (counts, 1980 -> 1779),
+  roboticsMobileKinematicsTest (above, 6.8e-4);
+- the Newton tolerance of the model (checked: with relativeTolerance 1e-12 False and True agree to 1e-8 relative or
+  better, and True is as close or closer to that value): rigidBodySpringDamperIntrinsic 5.4e-4 (converged 0.5473460;
+  False 0.5472368, True 0.5475338), solidFEMRotorTurningFrameTest 2.2e-4 (True 1.2e-5 from converged, False 2.3e-4),
+  ffrfRotorTwoDisksTest 2.0e-5 (6e-6 against 2.6e-5), kinematicTreeAndMBStest 1.2e-6 (1.5e-8 against 1.2e-6),
+  solidFEMFrameMotionTest 1.3e-6 (2e-6 against 3.4e-6), constraintDriftTest 2.0e-6 (the drift itself; both
+  9.7965045e-6 converged), jointAxisFeaturesMarkersTest 3.2e-6 (its tolerance 1e-10 now);
+- contact, impacts and switches, with adaptive steps and other step counts, which do not agree even at
+  relativeTolerance 1e-12: ANCFbeltDrive 6.1e-4 (of a small result, 7.2e-7 absolute), convexEdgeContactTest 3.3e-4,
+  createJointAxisFeaturesTest 3.2e-5 (friction, limits), contactPrimitivesTableTest 2.2e-5, sphereTriangleTest2
+  9.1e-6, ballBearingTest 4.7e-6, createSphereTriangleContact 3.4e-6, createSphereQuadContact 1.7e-6,
+  contactBeamImpactTest 1.5e-6.
+- with the nearer average of a joint, re-recorded again (against False): serialRobotMultiTurnTest 1e-11 (was 7.2e-7
+  with the jump), fourBarMechanismIftomm 4.9e-7, bricardMechanism 2.4e-8, genericJointUserFunctionTest 4.4e-9,
+  sliderCrank3Dbenchmark 8.4e-10; the bins above are of the run before.
+- runTestSuiteRefStatistics.py recorded (--record-statistics, serial run 5).
+
+**Gates** (venvP311): build ok; regeneration: no change to the working tree (the drift against HEAD is the committed change);
+serial suite (run 5, the reference, statistics recorded): 620 of 624 test models and all 134 mini examples pass, the four
+failures of the environment (allExudynModulesTest: PyQt6 DLL of venvP311; geometryTest, geometryMultibodyTest,
+geometryModelDescriptionTest: netgen's OCCGeometry has no `faces`); pytest: 3 failed (the same environment models), 29
+skipped, the rest passed (test_localFrameNewton 22, test_parameterConversion passed: parameterConversionReference
+unchanged); runTestExamples --parallel: 248 of 251, the 3 geometry examples (netgen); runPerformanceTests: all pass, CPU
+total 44.9 s against 60.9 s of perfLogFalse.txt (machine load differs between the runs; perfRigidPendulum 3125206 / 2067
+against 5714119 / 71291 iterations / Jacobians, 3.3 s against 4.9 s), the results within 2.2e-6 (perfAccessFunctionsAD
+rigidRxyz) of False, the references of 7 runs re-recorded.
+
+**Integration in the main repository** (venvExuP313 with netgen 6.2.2608): geometryTest, geometryMultibodyTest and
+geometryModelDescriptionTest, which venvP311 could not run, move by 8e-9, 1.8e-8 and 8e-11 with the new default
+(pendulums, within the Newton tolerance) and were re-recorded; runTestSuiteRefStatistics.py recorded again in the
+serial run of venvExuP313, now with the netgen models.

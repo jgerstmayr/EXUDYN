@@ -10,21 +10,11 @@ This note keeps only what is open.
 
 ## 1. The default
 
-`modifiedNewtonInLocalFrame` is False. In the dynamic cases measured (rigid chains and robots, ANCF cables, beams and
-plates, geometrically exact beams, ObjectSolidFEM, spring-dampers) it was neutral or better, apart from parts of the
-Jacobian fixed in space that are comparable to the mass term at large steps (slightly more Jacobians). Two questions
-before a default True:
-
-- **The rule of the switch.** The local frame acts only where modified Newton is used (`useModifiedNewton`; True by
-  default for `timeIntegration.newton`, False for `staticSolver.newton`), so that a default True leaves full Newton
-  alone (#4305).
-- **The cost of the change.** The iterations change, so the results move within the Newton tolerance (about 1e-10):
-  the reference values of many test models; the implicit Runge-Kutta solvers would keep their stage Jacobian over the
-  steps, a larger change of their behaviour.
-
-The default True is measured on the test suites (revision1.15 step RG29.11): the iterations and Jacobians per test
-model with `exudyn.diagnostics.solverStatistics`; the maintainer decides after the measurement. The static solver
-uses full Newton by default, so the setting does not act there unless `useModifiedNewton` is set.
+`modifiedNewtonInLocalFrame` is True; it acts only where modified Newton is used (`useModifiedNewton`; True by default
+for `timeIntegration.newton`, False for `staticSolver.newton`), so full Newton and the static solver by default are
+not affected (#4305). The nodes of rolling discs and journal bearings get no frame
+(`CObjectConnector::NodesWithoutLocalNewtonFrame`, internals/solvers.md section 10). The measurement of the default on
+the test suites is in the log of revision1.15, anchors rg29-11 and rg29-11b.
 
 ## 2. Not covered
 
@@ -33,5 +23,8 @@ uses full Newton by default, so the setting does not act there unless `useModifi
 - **Contact** stays out (maintainer 2026-12-20): difficult for the Newton iteration anyway.
 - **The implicit Runge-Kutta solvers with joints on ObjectSolidFEM**: Radau5 keeps 164 Jacobians for the Hex8 rotor
   held by a joint, generalized-alpha 1.
+- **Joints that turn by large angles**: a joint takes one rotation for its equations, the average of its markers, so
+  the coupling of its two bodies turns by about half the angle of the joint against the kept Jacobian; not seen to
+  cost Jacobians in the suites (bricardMechanism.py: 6, as in the global frame).
 - **Not measured**: index-2 constraints (TrapezoidalIndex2), ODE1 coordinates and data coordinates together with the
   local frame.

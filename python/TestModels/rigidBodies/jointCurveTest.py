@@ -43,6 +43,7 @@ g = 9.81
 def Settings(endTime, steps):
     settings = exu.SimulationSettings()
     settings.timeIntegration.verboseMode = 0
+    settings.timeIntegration.newton.relativeTolerance = 1e-12 #the constraints are checked to 1e-10, below the default Newton tolerance
     settings.timeIntegration.endTime = endTime
     settings.timeIntegration.numberOfSteps = steps
     settings.timeIntegration.generalizedAlpha.spectralRadius = 0.8

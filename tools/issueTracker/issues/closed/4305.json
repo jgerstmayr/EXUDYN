@@ -2,11 +2,14 @@
   "number": 4305,
   "title": "modifiedNewtonInLocalFrame acts only where modified Newton is used, measured as the default",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "The setting newton.modifiedNewtonLocalFrame is renamed modifiedNewtonInLocalFrame and acts only where the solver uses modified Newton, instead of switching it on; measured as the default True on the test suites (iterations and Jacobians per test model) for the decision of the maintainer. Maintainer 2026-12-20.",
   "dateRaised": "2026-12-20",
   "deadline": "2027-06-18",
-  "workingRemarks": "Maintainer 2026-12-20: the default becomes True; the journal bearing and rolling disc models are checked and improved first, then the references re-recorded."
+  "dateResolved": "2026-12-21 01:29",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "timeIntegration.newton.modifiedNewtonInLocalFrame is True by default and acts only where modified Newton is used; the nodes of rolling discs, rolling disc penalty connectors, ObjectContactConvexRoll and journal bearings keep the fixed frame; set it to False for the previous behaviour (results move within the Newton tolerance).",
+  "resolvedInVersion": "1.14.541"
 }

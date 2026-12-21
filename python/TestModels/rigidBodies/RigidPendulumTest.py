@@ -84,7 +84,7 @@ u = mbs.GetNodeOutput(nRigid, exu.OutputVariableType.Position) #tip node
 # if True:
 #     errorRigidPendulum = u[1] - (-0.49796067298096375 ) #2021-02-06: --0.49796067298096375 
 if True:
-    errorRigidPendulum = u[1] - (-0.4979606729809297) #2021-02-04: -0.4979606729809297
+    errorRigidPendulum = u[1] - (-0.49796067298189167) #2026-12-21: modifiedNewtonInLocalFrame True by default (#4305); 2021-02-04: -0.4979606729809297
 else:
     errorRigidPendulum = u[1] - (-0.4979662392961769) #2019-12-26(new initial acc): -0.4979662392961769; 15.12.2019: (-0.4980200584148534); before 15.12.2019: (-0.4980200584133354) # old test (load at tip)   0*(- 0.4905431986572512) #0*(-0.037344780490849015) #yield-displacement
 exu.Print('solution rigid pendulum=',u[1])

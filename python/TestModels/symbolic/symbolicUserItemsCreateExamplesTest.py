@@ -49,7 +49,10 @@ def UserItemsCode(code):
 def Run(code):
     """run an example; its nodes' positions and velocities at the end, and the CPU time of the solver"""
     space = {'UserItemCreator': UserItemCreator}
+    #the built-in joints turn their equations with the local frame of the modified Newton, the user items do not:
+    #both with the Jacobian in the global frame, so that they compare at the round-off of the solver
     source = code.replace('mbs.SolveDynamic(', 'simulationSettings.solution.file.write = False\n'
+                          'simulationSettings.timeIntegration.newton.modifiedNewtonInLocalFrame = False\n'
                           'startTime = time.perf_counter()\nmbs.SolveDynamic(')
     exec(source + '\nsolverTime = time.perf_counter() - startTime\n', {'time': time, **space}, space)
     mbs = space['mbs']

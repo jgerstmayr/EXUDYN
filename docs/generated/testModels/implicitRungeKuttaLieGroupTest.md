@@ -48,6 +48,7 @@ def Solve(nodeType, solverType, h=6.25e-5, endTime=0.005):
     settings = modelLibrary.SimulationSettings(mbs, stepSize=h, endTime=endTime)
     settings.timeIntegration.automaticStepSize = False
     settings.timeIntegration.adaptiveStep = False
+    settings.timeIntegration.newton.modifiedNewtonInLocalFrame = False #a stage Jacobian per step: a stalled iteration shows in its iterations
     mbs.SolveDynamic(settings, solverType=solverType)
     it = mbs.sys['dynamicSolver'].it
     values = []

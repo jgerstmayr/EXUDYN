@@ -676,6 +676,11 @@ objectFunctions = [
         args='Index& firstRow, Index& numberOfRows',
         description='the algebraic equations that form a vector in the global frame, for the modified Newton in the local frame; false: none'),
 
+    ItemFunctionLib(classType='Object', pythonName='NodesWithoutLocalNewtonFrame',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        description='true if the law of the connector is fixed in a frame that does not turn with the nodes of its markers (a plane, a bearing), so these nodes get no local frame of the modified Newton'),
+
     ItemFunctionLib(classType='Object', pythonName='ParametersHaveChanged',
         type=Tvoid, destination=DestComp,
         description='This flag is reset upon change of parameters; says that mass matrix (future: other pre-computed values) need to be recomputed'),

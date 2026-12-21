@@ -4,7 +4,7 @@
 *
 * @author       Manzl Peter
 * @date         2019-07-01 (generated)
-* @date         2026-12-11  20:34:37 (last modified)
+* @date         2026-12-20  23:33:51 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -185,6 +185,12 @@ public: // AUTO:
 
     //! AUTO:  true if the connector uses a penalty formulation; false if the constraint uses Lagrange multipliers
     virtual bool IsPenaltyConnector() const override
+    {
+        return true;
+    }
+
+    //! AUTO:  the roll rolls on the plane of marker 0
+    virtual bool NodesWithoutLocalNewtonFrame() const override
     {
         return true;
     }

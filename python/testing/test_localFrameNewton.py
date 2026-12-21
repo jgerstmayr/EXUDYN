@@ -24,7 +24,8 @@ from exudyn.utilities import (ObjectGround, NodeRigidBody2D, ObjectRigidBody2D, 
                               ObjectANCFCable2D, NodePointSlope1, ObjectANCFCable, NodePointSlope23, ObjectANCFBeam,
                               MarkerBodyPosition, MarkerNodePosition, ObjectJointRevolute2D, ObjectJointSpherical,
                               Force, NodePointGround, MarkerNodeCoordinate, CoordinateConstraint,
-                              MaterialSolidNeoHooke, MarkerSuperElementPosition)
+                              MaterialSolidNeoHooke, MarkerSuperElementPosition, MarkerBodyRigid, MarkerBodyMass,
+                              LoadMassProportional, ObjectJournalBearing, ObjectJointRollingDisc, InertiaCylinder)
 
 
 def Solve(mbs, localFrame, tEnd=0.5, stepSize=1e-3):
@@ -238,7 +239,50 @@ def test_aNodeDrivenByCoordinateConstraintsGetsNoFrame():
     assert jacobians <= jacobiansModified
     assert np.max(np.abs(q - qModified)) < 1e-6
 
-def SolidRotor(localFrame, linearKinematics=False, joint=False, twoObjects=False, omega=50.):
+
+def SpinningOnAFixedFrame(connector, localFrame):
+    """a body spinning against a frame fixed in space: a journal in its bearing on the ground, or a disc rolling on the
+    ground plane, also with a pendulum on a revolute joint at its center"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    oGround = mbs.AddObject(ObjectGround())
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    if connector == 'JournalBearing':
+        node = mbs.AddNode(NodeRigidBody2D(referenceCoordinates=[0, 0, 0], initialVelocities=[0, 0, 100]))
+        journal = mbs.AddObject(ObjectRigidBody2D(nodeNumber=node, mass=10., inertia=1e-3))
+        mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=journal)), loadVector=[0, -9.81, 0]))
+        mbs.AddObject(ObjectJournalBearing(markerNumbers=[mbs.AddMarker(MarkerBodyRigid(bodyNumber=journal)), mGround],
+                                           journalRadius=0.02-1e-4, bearingRadius=0.02, bearingLength=0.01,
+                                           viscosity=0.04, contactStiffness=1e8))
+        return Solve(mbs, localFrame)
+    r = 0.2
+    disc = mbs.CreateRigidBody(referencePosition=[0, 0, r], inertia=InertiaCylinder(1000., 0.05, r, axis=0),
+                               nodeType=exu.NodeType.RotationEulerParameters, initialVelocity=[0, -2, 0],
+                               initialAngularVelocity=[2/r, 0, 0], gravity=[0, 0, -9.81])
+    mbs.AddObject(ObjectJointRollingDisc(markerNumbers=[mGround, mbs.AddMarker(MarkerBodyRigid(bodyNumber=disc))],
+                                         discRadius=r, discAxis=[1, 0, 0], planeNormal=[0, 0, 1]))
+    if connector == 'RollingDiscWithPendulum': #a pendulum on a revolute joint at the center of the disc
+        pendulum = mbs.CreateRigidBody(referencePosition=[0.05, 0.05, r], inertia=InertiaCuboid(1000., [0.02, 0.1, 0.02]),
+                                       nodeType=exu.NodeType.RotationEulerParameters, initialVelocity=[0, -2, 0],
+                                       gravity=[0, 0, -9.81])
+        mbs.CreateRevoluteJoint(itemNumbers=[disc, pendulum], position=[0.05, 0, r], axis=[1, 0, 0], useGlobalFrame=True)
+    return Solve(mbs, localFrame)
+
+
+@pytest.mark.parametrize('connector', ['JournalBearing', 'RollingDisc', 'RollingDiscWithPendulum'])
+def test_theNodesOfARollingDiscOrAJournalGetNoFrame(connector):
+    """ObjectJournalBearing and ObjectJointRollingDisc act in a frame fixed in space, against which their body spins:
+    its nodes get no frame, so the run is that of modified Newton; joints on such a node take no rotation from it"""
+    iterationsModified, jacobiansModified, qModified = SpinningOnAFixedFrame(connector, localFrame=False)
+    iterations, jacobians, q = SpinningOnAFixedFrame(connector, localFrame=True)
+    assert jacobians <= jacobiansModified
+    assert np.max(np.abs(q - qModified)) < 1e-6
+    if connector != 'RollingDiscWithPendulum': #no other node with a frame
+        assert (iterations, jacobians) == (iterationsModified, jacobiansModified)
+        assert np.array_equal(q, qModified)
+
+
+def SolidRotor(localFrame,linearKinematics=False, joint=False, twoObjects=False, omega=50.):
     """a bar of Hex8 elements (ObjectSolidFEM) spinning about z: free about its center, or held at the face x = 0 by a
     spherical joint on MarkerSuperElementPosition; twoObjects: the two halves as two objects on shared nodes"""
     from exudyn.FEM import FEMmodel

@@ -1736,7 +1736,7 @@ static bool MarkerLocalNewtonRotation(const CSystemData& systemData, const CSolv
 		const CObject& object = *systemData.GetCObjects()[objectNumber];
 		if (object.GetNumberOfNodes() == 1) { nodeNumber = object.GetNodeNumber(0); }
 	}
-	if (nodeNumber == EXUstd::InvalidIndex) { return false; }
+	if (nodeNumber == EXUstd::InvalidIndex || localFrame.nodeWithoutFrame[nodeNumber]) { return false; }
 	frame.numberOfBlocks = 0;
 	if (!systemData.GetCNodes()[nodeNumber]->GetLocalNewtonFrame(ConfigurationType::Current, frame))
 	{
@@ -1780,7 +1780,7 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 	//gets no frame: the constraint rows do not turn with the node (#4265); MarkerNodeCoordinate marks its coordinate,
 	//the other coordinate markers of a node the whole node; they depend on the topology only, which is fixed within a run
 	std::vector<bool>& constrained = localFrame.coordinateWithoutFrame;
-	if ((Index)constrained.size() != data.nODE2)
+	if ((Index)constrained.size() != data.nODE2 || (Index)localFrame.nodeWithoutFrame.size() != systemData.GetCNodes().NumberOfItems())
 	{
 		constrained.assign(data.nODE2, false);
 		for (const CObject* object : systemData.GetCObjects())
@@ -1797,6 +1797,25 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 				const Index first = node->GetGlobalODE2CoordinateIndex();
 				if (dynamic_cast<const CMarkerNodeCoordinate*>(marker)) { constrained[first + marker->GetCoordinateNumber()] = true; }
 				else { for (Index i = 0; i < node->GetNumberOfODE2Coordinates(); i++) { constrained[first + i] = true; } }
+			}
+		}
+		//the nodes of the markers of a connector whose law is fixed in a frame of its own (rolling on a plane, a journal in
+		//its bearing) get no frame: a node spinning against that frame would turn the kept Jacobian away from it
+		std::vector<bool>& nodeWithoutFrame = localFrame.nodeWithoutFrame;
+		nodeWithoutFrame.assign(systemData.GetCNodes().NumberOfItems(), false);
+		for (const CObject* object : systemData.GetCObjects())
+		{
+			if (!((Index)object->GetType() & (Index)CObjectType::Connector) || !((const CObjectConnector*)object)->NodesWithoutLocalNewtonFrame()) { continue; }
+			const ArrayIndex& markerNumbers = ((const CObjectConnector*)object)->GetMarkerNumbers();
+			for (Index k = 0; k < markerNumbers.NumberOfItems(); k++)
+			{
+				const CMarker* marker = systemData.GetCMarkers()[markerNumbers[k]];
+				if (marker->GetType() & Marker::Node) { nodeWithoutFrame[marker->GetNodeNumber(0)] = true; }
+				else if (marker->GetType() & Marker::Body)
+				{
+					const CObject& body = *systemData.GetCObjects()[marker->GetObjectNumber()];
+					for (Index i = 0; i < body.GetNumberOfNodes(); i++) { nodeWithoutFrame[body.GetNodeNumber(i)] = true; }
+				}
 			}
 		}
 	}
@@ -1832,7 +1851,7 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 	for (Index i = 0; i < nNodes; i++)
 	{
 		const CNode* node = systemData.GetCNodes()[i];
-		if (!((Index)node->GetNodeGroup() & (Index)CNodeGroup::ODE2variables) || node->GetNumberOfODE2Coordinates() == 0) { continue; }
+		if (!((Index)node->GetNodeGroup() & (Index)CNodeGroup::ODE2variables) || node->GetNumberOfODE2Coordinates() == 0 || localFrame.nodeWithoutFrame[i]) { continue; }
 		frame.numberOfBlocks = 0;
 		if (!node->GetLocalNewtonFrame(ConfigurationType::Current, frame))
 		{
@@ -1851,7 +1870,9 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 		}
 	}
 	//the constraints: their equations that form a vector in the global frame, and their Lagrange multipliers, take the
-	//rotation of the markers on moving bodies, the average of the two (the normalized sum of their Euler parameters)
+	//rotation of the markers on moving bodies, the average of the two (the normalized sum of their Euler parameters);
+	//of the two averages, half a turn apart, the one nearer to the frame of the kept Jacobian, so that the frame does not
+	//jump by half a turn when the relative rotation of the markers passes pi (#4305)
 	for (const CObject* object : systemData.GetCObjects())
 	{
 		if (!((Index)object->GetType() & (Index)CObjectType::Constraint)) { continue; }
@@ -1859,6 +1880,7 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 		Index firstRow, numberOfRows;
 		if (!constraint->GetLocalNewtonFrameEquations(firstRow, numberOfRows)) { continue; }
 		const ArrayIndex& markerNumbers = constraint->GetMarkerNumbers();
+		const Index globalIndex = data.startAE + constraint->GetGlobalAECoordinateIndex() + firstRow;
 		Matrix3D rotation[2];
 		Index nRotations = 0;
 		for (Index k = 0; k < markerNumbers.NumberOfItems() && k < 2; k++)
@@ -1870,19 +1892,42 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 		{
 			Real p[2][4];
 			for (Index k = 0; k < 2; k++) { RigidBodyMath::RotationMatrix2EP(rotation[k], p[k][0], p[k][1], p[k][2], p[k][3]); }
-			Real sign = (p[0][0] * p[1][0] + p[0][1] * p[1][1] + p[0][2] * p[1][2] + p[0][3] * p[1][3] < 0.) ? -1. : 1.;
-			Real q[4];
-			for (Index i = 0; i < 4; i++) { q[i] = p[0][i] + sign * p[1][i]; }
-			Real norm = sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
-			if (norm == 0.) { continue; } //opposite rotations: no average
-			rotation[0] = RigidBodyMath::EP2RotationMatrix(q[0] / norm, q[1] / norm, q[2] / norm, q[3] / norm);
+			Real q[2][4]; //the sum and the difference
+			Real norm[2] = { 0., 0. };
+			for (Index s = 0; s < 2; s++)
+			{
+				for (Index i = 0; i < 4; i++) { q[s][i] = p[0][i] + (s == 0 ? 1. : -1.) * p[1][i]; norm[s] += q[s][i] * q[s][i]; }
+				norm[s] = sqrt(norm[s]);
+			}
+			Index larger = (norm[0] >= norm[1]) ? 0 : 1; //the average for the shorter way between the two rotations
+			Matrix3D average[2];
+			average[larger] = RigidBodyMath::EP2RotationMatrix(q[larger][0] / norm[larger], q[larger][1] / norm[larger], q[larger][2] / norm[larger], q[larger][3] / norm[larger]);
+			Index chosen = larger;
+			const Index smaller = 1 - larger;
+			const Index kept = nBlocks; //the block of the kept Jacobian, if it has the same place
+			if (sameBlocks && numberOfRows >= 2 && norm[smaller] > 0. && kept < (Index)localFrame.blocks.size() && localFrame.blocks[kept].globalIndex == globalIndex
+				&& localFrame.blocks[kept].T0inverse.NumberOfRows() == numberOfRows)
+			{
+				average[smaller] = RigidBodyMath::EP2RotationMatrix(q[smaller][0] / norm[smaller], q[smaller][1] / norm[smaller], q[smaller][2] / norm[smaller], q[smaller][3] / norm[smaller]);
+				const ConstSizeMatrix<16>& T0inverse = localFrame.blocks[kept].T0inverse;
+				Real trace[2] = { 0., 0. }; //trace(average T0^-1), larger for the nearer one
+				for (Index s = 0; s < 2; s++)
+				{
+					for (Index i = 0; i < numberOfRows; i++)
+					{
+						for (Index j = 0; j < numberOfRows; j++) { trace[s] += average[s](i, j) * T0inverse(j, i); }
+					}
+				}
+				if (trace[smaller] > trace[larger] && norm[smaller] > 1e-3) { chosen = smaller; } //1e-3: the difference of the Euler parameters accurate to 1e-13
+			}
+			rotation[0] = average[chosen];
 		}
 		ConstSizeMatrix<16> T(numberOfRows, numberOfRows);
 		for (Index i = 0; i < numberOfRows; i++)
 		{
 			for (Index j = 0; j < numberOfRows; j++) { T(i, j) = rotation[0](i, j); }
 		}
-		LocalFrameAddBlock(nBlocks, sameBlocks, data.startAE + constraint->GetGlobalAECoordinateIndex() + firstRow, T, true);
+		LocalFrameAddBlock(nBlocks, sameBlocks, globalIndex, T, true);
 	}
 	if (nBlocks != (Index)localFrame.blocks.size()) { sameBlocks = false; localFrame.blocks.resize(nBlocks); }
 

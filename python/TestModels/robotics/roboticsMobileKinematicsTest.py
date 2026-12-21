@@ -126,10 +126,12 @@ def SimulatePlatform(SC, wheelType, vCommand, tEnd):
 
 SC = exu.SystemContainer()
 tEnd = 1. if testIsActive else 4.
-#the pure motions within 1e-4 of the commanded velocity; the combined motion, a circle, within 2 percent: the
-#centripetal force needs slip in the regularized friction of the rollers
+#the pure motions within 1e-4 of the commanded velocity; the combined motion, a circle, within 3 percent: the
+#centripetal force needs slip in the regularized friction of the rollers; the discontinuous iteration of the friction
+#stops at its maxIterations = 5 in most steps, so the error depends on the Newton iterates (0.9 to 2.2 percent), and
+#is 2.25 percent with the discontinuous iteration converged
 for (wheelType, vCommand, tolerance) in [(0, [0.2, 0, 0], 1e-4), (0, [0, 0.2, 0], 1e-4), (0, [0, 0, 0.5], 1e-4),
-                                         (1, [0, 0.2, 0], 1e-4), (0, [0.2, 0.1, 0.5], 0.02)]:
+                                         (1, [0, 0.2, 0], 1e-4), (0, [0.2, 0.1, 0.5], 0.03)]:
     (mbs, vPlatform) = SimulatePlatform(SC, wheelType, vCommand, tEnd)
     error = np.max(np.abs(vPlatform - vCommand))/max(np.abs(vCommand))
     exu.Print('wheel type', wheelType, ', commanded', vCommand, ': simulated', vPlatform.round(5), ', relative error {:.3g}'.format(error))
