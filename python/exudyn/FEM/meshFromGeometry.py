@@ -15,7 +15,7 @@
 import fnmatch
 import exudyn as exu
 import numpy as np
-from .mesh import _solidElementFaces, _FaceCorners, _SplitTriangles6
+from .mesh import _solidElementFaces, _solidElementEdges, _FaceCorners, _SplitTriangles6
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = []
@@ -27,6 +27,31 @@ def _Plain(x):
         return None
     return float(a) if a.ndim == 0 else a.tolist()
 
+def _StraightenedTet10(positions, elements, tolerance=1e-6):
+    """the Tet10 elements checked by their scaled Jacobians at the corners and the centroid (exudyn.cFEM.MeshJacobians,
+    as FEMmodel.CheckMesh): the mid nodes of the inverted and degenerate elements are put on the midpoints of their
+    straight edges, and the elements of the moved mid nodes are checked again, until all are valid or all mid nodes of
+    the invalid ones are straight; returns (positions, the elements straightened, the elements still invalid)"""
+    from exudyn.cFEM import MeshJacobians
+    positions = np.array(positions, dtype=float) #a copy
+    edges = np.array(_solidElementEdges['Tet4']) #the edges of the mid nodes 4..9
+    def Invalid(rows):
+        return rows[np.min(MeshJacobians(positions, elements[rows])[1], axis=1) <= tolerance]
+    invalid = Invalid(np.arange(len(elements)))
+    straightened = set()
+    while len(invalid):
+        e = elements[invalid]
+        mids = e[:, 4:].ravel()
+        midpoints = 0.5*(positions[e[:, edges[:, 0]].ravel()] + positions[e[:, edges[:, 1]].ravel()])
+        moved = np.any(midpoints != positions[mids], axis=1)
+        if not np.any(moved): #straight elements with inverted or degenerate corners
+            break
+        positions[mids[moved]] = midpoints[moved]
+        straightened.update(invalid.tolist())
+        #a mid node is shared by the elements of its edge: those are checked again
+        invalid = Invalid(np.nonzero(np.isin(elements[:, 4:], mids[moved]).any(axis=1))[0])
+    return (positions, np.array(sorted(straightened), dtype=int), invalid)
+
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _GeometryMeshMixin:
@@ -35,7 +60,9 @@ class _GeometryMeshMixin:
     def MeshFromGeometry(self, geometry, solids=None, maxMeshSize=None, order=2, faceNames=None, localMaxMeshSize=None,
                          mesher='netgen', verbose=False):
         """the tetrahedral mesh of the solids of a Geometry of exudyn.geometry, by netgen (without NGsolve), in meters:
-        the nodes, the elements (Tet4 for order 1, Tet10 for order 2, the mid nodes on the exact surface), the surface
+        the nodes, the elements (Tet4 for order 1, Tet10 for order 2, the mid nodes on the exact surface; a Tet10
+        inverted or degenerate at a corner or its centroid by its mid nodes on a curved surface, as in a thin layer at
+        the shoulder of a shaft, gets straight edges, with a warning naming the solids), the surface
         (for drawing and the node weights), and for every named face a node set (with the weights of
         GetNodeWeightsFromSurfaceAreas) and a surface set ([element, face] rows) of that name - faces of one name in
         one set -, for every solid an element set named as the solid (the name of the solid, of its part, or 'solid'
@@ -50,7 +77,8 @@ class _GeometryMeshMixin:
                 separately, their meshes are not joined
             maxMeshSize: the largest element size in meters; None: a tenth of the diagonal of the box of the solids;
                 the mesh sizes of the faces (Selection.MeshSize) and localMaxMeshSize make it smaller there
-            order: 1 for Tet4, 2 for Tet10
+            order: 1 for Tet4, 2 for Tet10; a Tet10 mesh that stays inverted with straight edges raises a ValueError
+                naming the solids
             faceNames: None, or a dict {face id: name} that names faces for the sets beyond (or instead of) their
                 names in the geometry, e.g. the names of a ModelDescription
             localMaxMeshSize: None, or a dict {name pattern: mesh size} (wildcards * and ?) of the mesh size at the named
@@ -114,6 +142,19 @@ class _GeometryMeshMixin:
         m = geometry.backend.MeshSolids([geometry._entities['solid'][s] for s in solidIds], faces, float(maxMeshSize), order,
                                         faceSizes)
         elementType = 'Tet4' if order == 1 else 'Tet10'
+        if order == 2: #the mid nodes on the curved surface may invert an element of a thin layer, e.g. at a shoulder
+            (m['points'], straightened, invalid) = _StraightenedTet10(m['points'], m['elements'])
+            def SolidsOf(rows):
+                return ', '.join("'" + (geometry._SolidName(solidIds[k]) or 'solid' + str(solidIds[k])) + "'"
+                                 for k in np.unique(m['elementSolids'][rows]))
+            if len(invalid):
+                raise ValueError(where + ': ' + str(len(invalid)) + ' Tet10 elements of the mesh of ' + SolidsOf(invalid)
+                                 + ' are inverted or degenerate also with straight edges; make maxMeshSize smaller, refine '
+                                 'the thin regions with localMaxMeshSize, or use order=1')
+            if len(straightened):
+                exu.diagnostics.Warn('FEM.meshElementsStraightened', where + ': ' + str(len(straightened)) + ' of '
+                                     + str(len(m['elements'])) + ' Tet10 elements of ' + SolidsOf(straightened)
+                                     + ' inverted by their mid nodes on the curved surface; their edges made straight')
         self.nodes = {'Position': m['points']}
         self.elements = [{'Name': geometry.name or 'geometry', elementType: m['elements']}]
         self.massMatrix = None #clears the modes

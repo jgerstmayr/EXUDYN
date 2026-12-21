@@ -9,7 +9,8 @@
 #           the pin with clearance (ffrf, revolute joint on the interface of its bore) and a link bonded below the arm
 #           (fem, fixed joint on the interfaces of the touching faces), with a named face 'tip' of the role 'RBE3' -
 #           swings under gravity as the rigid model of the same description does; a shaft (fem) in a bearing and in
-#           a hub (ffrf) with an interface of each joint on its one cylindrical face. The result is the sum of the
+#           a hub (ffrf) with an interface of each joint on its one cylindrical face; a stepped shaft whose Tet10
+#           netgen inverts at the shoulders, straightened by MeshFromGeometry. The result is the sum of the
 #           coordinates of the tip at the end plus the number of failed checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -69,6 +70,25 @@ interface = fem.GetInterface('clamped')
 reference = fem.GetInterface(fem.GetNodeSet('clamped'), fem.nodeSets[1]['NodeWeights'])
 Check(Near(interface['projector'], reference['projector'], 1e-14) and Near(interface['center'], [0, 0, 0], 1e-14),
       'GetInterface by the name of a node set')
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
+#a stepped shaft of three fused cylinders with 1 mm shoulders: the mid nodes of netgen on the cylinders invert some
+#Tet10 in the thin layer of a shoulder; MeshFromGeometry gives them straight edges and warns
+(rShaft, LShaft) = (0.0125, 0.05)
+shaft = (eg.Cylinder([0, 0, 0], [0, 1, 0], rShaft, 0.2*LShaft) + eg.Cylinder([0, 0.2*LShaft, 0], [0, 1, 0], rShaft + 0.001, 0.6*LShaft)
+         + eg.Cylinder([0, 0.8*LShaft, 0], [0, 1, 0], rShaft, 0.2*LShaft))
+shaft.Solids().Name('shaft')
+straightened = exu.diagnostics.warnings.counts.get('FEM.meshElementsStraightened', 0)
+femShaft = FEMmodel()
+femShaft.MeshFromGeometry(shaft, maxMeshSize=0.01, order=2)
+straightened = exu.diagnostics.warnings.counts.get('FEM.meshElementsStraightened', 0) - straightened
+Check(straightened == 1 and femShaft.CheckMesh(), 'the inverted Tet10 of the shaft straightened, with a warning: '
+      + str(straightened) + ' warnings')
+femShaft.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
+massShaft = shaft.MassProperties(rho).mass
+#the straight edges of 12 of the 365 elements on the cylinders lose 0.26 % of the mass; without them the mass matrix
+#raises (an element inverted at an integration point)
+Check(abs(femShaft.massMatrix.sum()/3/massShaft - 1) < 5e-3, 'the mass of the shaft: ' + str(femShaft.massMatrix.sum()/3/massShaft - 1))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #a cantilever clamped at a face of the role 'fixed', bent by gravity: ffrf and fem against the beam theory

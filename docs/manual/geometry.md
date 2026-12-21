@@ -347,6 +347,14 @@ print(fem.metaData['geometry']['entities']['clamped']) #surfaceType, area, cente
 `geo.shape` as well, in millimeters, its boundaries named as the faces
 (`OCCGeometry(geo.shape).GenerateMesh(maxh=10)`).
 
+With the mid nodes on a curved face, a Tet10 in a thin layer - the 0.5-1 mm shoulder of a stepped shaft against
+an element size of several millimeters - can be inverted at a corner. `MeshFromGeometry` checks every Tet10 by its
+scaled Jacobians at the corners and the centroid, as `CheckMesh` does: the mid nodes of an inverted or degenerate
+element go to the midpoints of its straight edges, the elements sharing them are checked again, and a warning
+(`FEM.meshElementsStraightened`) names the solids and the number of elements; these mid nodes leave the exact surface.
+An element that stays invalid with straight edges raises a `ValueError` naming the solids; a smaller `maxMeshSize`, a
+`localMaxMeshSize` at the thin region or `order=1` gives a valid mesh.
+
 ## Formats
 
 STEP (AP203, AP214, AP242) is the format of exchange; IGES is read, without names. BREP, the native format of
