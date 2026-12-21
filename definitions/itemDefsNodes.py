@@ -810,7 +810,7 @@ definitions.append(ItemDefinition(
         ItemFunction(type=TMatrixND(3, 3), destination=DestComp, isVirtual=False, isStatic=True,
             pythonName='RotationVectorGTv_q',
             args='const CSVector4D& rotParameters, const Vector3D& v3D',
-            description=r'static function to compute d(G^T*v)/dq for rotation vector (Glocal = I, G = RotationMatrix); using autodiff'),
+            description=r'static function to compute d(G^T*v)/dq for rotation vector (Glocal = I, G = RotationMatrix), by the local rotation increment of the composition: skew(A^T*v)'),
         ItemFunctionDef('CollectCurrentNodeData1'),
         ItemFunctionDef('CollectCurrentNodeMarkerData'),
         ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,

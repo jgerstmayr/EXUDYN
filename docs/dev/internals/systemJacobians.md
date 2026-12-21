@@ -80,7 +80,9 @@ is computed by `ComputeJacobianODE2Connector` in parallel, as it does not touch 
   The rest is the kinematics and Jacobians of the markers and their projection.
 - The Lie group node NodeRigidBodyRotVecLG (#3217): its rotation velocity coordinates are the local angular velocity
   omega, and the system differentiates its rotation coordinates by the local composition A Exp(delta). So
-  `RigidBodyNodeVelocity_q` gives d(A v)/d delta = -A v~ for the angular velocity and the velocity of a point, and
+  `RigidBodyNodeVelocity_q` gives d(A v)/d delta = -A v~ for the angular velocity and the velocity of a point,
+  the node's `GetGTv_q` and `GetRotationJacobianTTimesVector_q` d(A^T v)/d delta = (A^T v)~ for the torque on a
+  marker - by an additive change of the rotation vector it would differ by the tangent operator (#4332) -, and
   `CObjectRigidBody::ComputeJacobianODE2_ODE2LieGroup` the gyroscopic forces by omega (omega~ J - (J omega)~) and,
   for a center of mass, the force A w by omega and by delta; JacobianODE2Loads differentiates the loads by the
   composition too (`SetNumDiffObjectLieGroup`), as the mass proportional load of a body with a center of mass turns

@@ -6,7 +6,7 @@
 #           spring-dampers, mass points with the contact and the coordinate connectors, an ANCF cable, ObjectGenericDAE
 #           with its ODE1 couplings, the joints, a hydraulic actuator with its pressures, a kinematic tree with
 #           connectors on its markers (#3216), ObjectFFRFreducedOrder on both rotation parametrizations (#3212), rigid
-#           bodies and contacts on the Lie group node (#3217) - and
+#           bodies, contacts and spring-dampers with stiff rotations on the Lie group node (#3217, #4332) - and
 #           the blocks of
 #           JacobianODE2RHS and JacobianODE1RHS by the local Jacobians (analytic, automatic or numerical per object)
 #           against doSystemWideDifferentiation, and the
@@ -181,6 +181,22 @@ def FreeBodiesLieGroup(mbs):
                             initialAngularVelocity=[1, -2, 3], gravity=[0, -9.81, 0], nodeType=exu.NodeType.RotationRotationVector)
 
 
+def TorqueSpringsLieGroup(mbs):
+    """two rigid bodies on the Lie group node, turned by up to 1 rad, linked by spring-dampers with stiff rotations: the
+    derivative of G^T torque by the local rotation increment of the composition, which an additive change of the
+    rotation vector misses by its tangent operator (#4332)"""
+    ground = mbs.CreateGround()
+    bodies = [mbs.CreateRigidBody(inertia=inertia, referencePosition=[0.3*(i + 1), 0.01*i, 0],
+                                  referenceRotationMatrix=RotationMatrixZ(0.5 + 0.3*i) @ RotationMatrixX(0.4) @ RotationMatrixY(0.3*i),
+                                  gravity=[0, -9.81, 0], nodeType=exu.NodeType.RotationRotationVector) for i in range(2)]
+    for (i, intrinsic) in enumerate([False, True]):
+        mbs.CreateRigidBodySpringDamper(itemNumbers=[[ground, bodies[0]], bodies][i], localPosition0=[0, 0.1, 0], localPosition1=[0, 0.05, 0],
+                                        stiffness=np.diag([1e3, 2e3, 3e3, 1e3, 2e3, 3e3]), damping=np.diag([20, 20, 20, 10, 10, 10]),
+                                        useIntrinsicFormulation=intrinsic)
+    mbs.CreateTorsionalSpringDamper(itemNumbers=bodies, position=[0.45, 0.01, 0], axis=[0.2, 0.1, 1],
+                                    stiffness=2e3, damping=20)
+
+
 femCache = {}
 
 def FFRFreducedOrder(mbs, nodeType=exu.NodeType.RotationEulerParameters):
@@ -291,6 +307,8 @@ models = {'RigidBodies': RigidBodies, 'PointsAndContact': PointsAndContact, 'Cab
           'ODE1Loads': ODE1Loads, 'KinematicTree': KinematicTree, 'FFRFreducedOrder': FFRFreducedOrder,
           'FFRFreducedOrderRxyz': lambda mbs: FFRFreducedOrder(mbs, exu.NodeType.RotationRxyz),
           'FreeBodiesLieGroup': FreeBodiesLieGroup, 'ContactsLieGroup': lambda mbs: Contacts(mbs, exu.NodeType.RotationRotationVector),
+          'RigidBodiesLieGroup': lambda mbs: RigidBodies(mbs, exu.NodeType.RotationRotationVector),
+          'TorqueSpringsLieGroup': TorqueSpringsLieGroup,
           'ContactCurveCircles': ContactCurveCircles, 'ContactCurveCirclesPoint': lambda mbs: ContactCurveCircles(mbs, contactModel=2)}
 
 
@@ -378,7 +396,8 @@ def test_theLocalODE2JacobianIsTheSystemWideOne(model, factors):
 
 @pytest.mark.parametrize('model', ['Contacts', 'ContactsEP', 'FreeBodies', 'KinematicTree', 'FFRFreducedOrder',
                                    'FFRFreducedOrderRxyz', 'FreeBodiesLieGroup', 'ContactsLieGroup', 'ContactCurveCircles',
-                                   'ContactCurveCirclesPoint', 'RigidBodies', 'RigidBodiesEP'])
+                                   'ContactCurveCirclesPoint', 'RigidBodies', 'RigidBodiesEP', 'RigidBodiesLieGroup',
+                                   'TorqueSpringsLieGroup'])
 @pytest.mark.parametrize('factors', [(1., 0., 0.), (0., 1., 0.)])
 def test_theConnectorJacobiansAreTheSystemWideOneAlsoAtVelocities(model, factors):
     local = Jacobian(model, ODE2(factors), velocities=True)

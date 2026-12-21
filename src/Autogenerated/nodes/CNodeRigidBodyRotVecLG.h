@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes, Holzinger Stefan
 * @date         2019-07-01 (generated)
-* @date         2026-12-17  16:39:23 (last modified)
+* @date         2026-12-21  14:59:23 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -135,7 +135,7 @@ public: // AUTO:
     //! AUTO:  provide derivative w.r.t. coordinates of rotation Jacobian times vector; for current configuration
     virtual void GetRotationJacobianTTimesVector_q(const Vector3D& vector, Matrix& jacobian_q) const override;
 
-    //! AUTO:  static function to compute d(G^T*v)/dq for rotation vector (Glocal = I, G = RotationMatrix); using autodiff
+    //! AUTO:  static function to compute d(G^T*v)/dq for rotation vector (Glocal = I, G = RotationMatrix), by the local rotation increment of the composition: skew(A^T*v)
     static Matrix3D RotationVectorGTv_q(const CSVector4D& rotParameters, const Vector3D& v3D);
 
     //! AUTO:  provide nodal values efficiently for rigid body computation

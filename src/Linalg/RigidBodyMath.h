@@ -588,7 +588,7 @@ namespace RigidBodyMath {
 	//! compute d(G^T*v)/dq for rotation vector (Glocal = I, G = RotationMatrix)
 	//template<class TVector>
 	//inline ConstSizeMatrix<maxRotCoordinates*maxRotCoordinates> RotationVectorGTv_qTemplate(const TVector& rot, const Vector3D& v)
-	//==> use autodiff!, see CNodeRigidBodyRotVecLG.cpp
+	//==> see CNodeRigidBodyRotVecLG::RotationVectorGTv_q
 
 	//********************************************************************************
 	//simple functions for ROTATION MATRICES
