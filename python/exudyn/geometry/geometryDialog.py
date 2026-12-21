@@ -14,8 +14,6 @@
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-import os
-import sys
 import numpy as np
 
 import exudyn
@@ -488,7 +486,8 @@ class GeometryDialog(QtWidgets.QWidget):
         parts, faces = self._Selected()
         self.selectedLabel.setText(str(len(parts)) + ' parts, ' + str(len(faces)) + ' faces selected' +
                                    ('; the values chosen below are set by "apply"' if parts or faces else ''))
-        k = lambda i: self.scene.parts[i]['geometryIndex']
+        def k(i):
+            return self.scene.parts[i]['geometryIndex']
         highlight = [(k(i), f) for (i, f) in faces]
         if len(parts) <= 50:
             highlight += [(k(i), f) for i in parts for f in self.scene.parts[i]['faces'].Ids()]
@@ -976,7 +975,7 @@ class GeometryDialog(QtWidgets.QWidget):
 def RunDialog(scene, title='', fileName=None):
     """open the render window and the dialog of the scene and return when one of them is closed"""
     from exudyn.interactive import _pollEventsInTkCallback
-    app = Application()
+    app = Application() # noqa: F841 - the QApplication is held while the dialog runs
     SC = scene.SC
     SC.renderer.Start()
     from exudyn.geometry.geometryViewer import _ViewRotation

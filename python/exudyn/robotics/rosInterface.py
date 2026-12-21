@@ -765,8 +765,10 @@ class ROSInterface:
             wheelRadius: the radius of the wheels
             track: the distance of the wheels
             holonomic: True: the base also moves sideways, by linear.y of cmd_vel (e.g. on mecanum wheels)
-            cmdVelTopic, odomTopic: the topics
-            odomFrameId, baseFrameId: the frames of odometry and tf
+            cmdVelTopic: the topic of the velocity commands
+            odomTopic: the topic of the odometry
+            odomFrameId: the frame of odometry and tf
+            baseFrameId: the frame of the base in odometry and tf
             period: the interval of odometry in simulation time
             publishTF: True: publish the frame of the base on tf
             timeout: the base stops if no command came for timeout seconds; 0: it keeps the last command
@@ -817,9 +819,11 @@ class ROSInterface:
             marker: the rigid marker of the scanner
             topic: the topic
             frameId: the frame of the scan
-            angleMin, angleMax: the angles of the first and the last ray, in radians
+            angleMin: the angle of the first ray, in radians
+            angleMax: the angle of the last ray, in radians
             numberOfRays: the number of rays, > 1
-            rangeMin, rangeMax: the range of the scanner, in m
+            rangeMin: the smallest range of the scanner, in m
+            rangeMax: the largest range of the scanner, in m
             period: the interval in simulation time, also the scan_time of the message
             worldFrameId: None, or the frame of the global coordinates, in which the frame of the scanner is published on tf
 
@@ -960,6 +964,9 @@ class ROSInterface:
     def AddVelocityPublisher(self, topic=standardTopics['cmdVel']):
         """a publisher of geometry_msgs/Twist for the cmd_vel of a mobile base reached by ROS 2
 
+        Args:
+            topic: the topic of the velocity commands
+
         Returns:
             the VelocityCommand, with Send
         """
@@ -967,6 +974,9 @@ class ROSInterface:
 
     def AddOdometrySubscriber(self, topic=standardTopics['odom']):
         """a subscription of nav_msgs/Odometry of a mobile base reached by ROS 2
+
+        Args:
+            topic: the topic of the odometry
 
         Returns:
             the OdometryReceiver, with Pose and Velocity

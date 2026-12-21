@@ -401,7 +401,9 @@ class Geometry:
             direction: a direction: the lines parallel to it (either sign)
             axis: a direction: the circles whose axis is parallel to it (either sign)
             radius: a value or a range [min, max]: the radius of circles
-            inBox, near, extreme: as in Faces
+            inBox: [pMin, pMax]: the edges whose bounding box is inside this box, as in Faces
+            near: a point: the one edge whose center is closest to it, as in Faces
+            extreme: a text like 'max z', 'min x', as in Faces
             size: [min, max] of the length
             ofFaces: a Selection of faces: only the edges of these faces
             angleTolerance: the tolerance in radians of direction and axis
@@ -420,6 +422,9 @@ class Geometry:
         Args:
             query: a dict with 'kind' ('solid', 'face', 'edge') and the arguments of Solids, Faces or Edges, or 'id'
             count: the expected number of entities, or a range [min, max]; None: no check
+
+        Returns:
+            a Selection
 
         Example:
             geo.Select({'kind': 'face', 'surfaceType': 'cylinder', 'radius': 0.006, 'near': [0.08, 0.02, 0.01]})
@@ -967,7 +972,8 @@ class Geometry:
             faces: a Selection of faces: only these; default all
             addEdges: if True, the edges of the B-rep as lines (the feature edges, not the edges of the triangles)
             edgeColor: the color of the edges
-            deflection, angle: of the tessellation, see Tessellate
+            deflection: of the tessellation, see Tessellate
+            angle: of the tessellation, see Tessellate
 
         Returns:
             GraphicsData (a dict of type 'TriangleList') in meters, in the coordinates of the geometry
@@ -1282,10 +1288,13 @@ class Geometry:
 
         Args:
             density: the density in kg/m^3
-            color, faceColors, addEdges: of the graphics, see GraphicsData
+            color: of the graphics, see GraphicsData
+            faceColors: of the graphics, see GraphicsData
+            addEdges: of the graphics, see GraphicsData
             solids: a Selection of solids: a body of these only (the parts of an assembly that move together);
                 default all
-            deflection, angle: of the tessellation, see Tessellate
+            deflection: of the tessellation, see Tessellate
+            angle: of the tessellation, see Tessellate
 
         Returns:
             dict with 'referencePosition' (the center of mass), 'inertia' (a RigidBodyInertia about the center of
@@ -1339,7 +1348,15 @@ def _Named(shape, name):
     return g
 
 def Box(pMin, pMax, name=''):
-    """a box between the corners pMin and pMax (in meters), as a Geometry; name is the name of its solid
+    """a box between the corners pMin and pMax (in meters), as a Geometry
+
+    Args:
+        pMin: the corner of the smallest coordinates [x, y, z]
+        pMax: the corner of the largest coordinates [x, y, z]
+        name: the name of its solid
+
+    Returns:
+        a Geometry
 
     Example:
         import exudyn.geometry as eg
@@ -1448,9 +1465,14 @@ def RevolvePolygon(points, angle=2*np.pi, holes=[], origin=[0, 0, 0], normal=[0,
     Args:
         points: the points [x, y] of the polygon in the plane, in either sense of rotation; on one side of the axis
         angle: the angle of the revolution in radians, up to 2*pi
-        holes, origin, normal, xAxis, edgeNames, name: as in ExtrudePolygon
+        holes: a list of polygons of holes inside, as in ExtrudePolygon
+        origin: the origin of the plane in 3D
+        normal: the normal of the plane
+        xAxis: the direction of x of the plane, as in ExtrudePolygon
         axisPoint: a point of the axis in 3D
         axis: the direction of the axis in 3D
+        edgeNames: a name (or None) per edge of the polygon, as in ExtrudePolygon
+        name: the name of the solid
 
     Returns:
         a Geometry
@@ -1551,6 +1573,11 @@ class Selection:
     """a list of entities of one kind (solids, faces or edges) of a Geometry, the result of a query; it names and
     colors them, checks their count and gives their axes, centers and sizes; set operations | & - combine
     selections of the same geometry and kind
+
+    Args:
+        geometry: the Geometry of the entities
+        kind: 'solid', 'face' or 'edge'
+        ids: the ids of the entities
 
     Example:
         bores = geo.Faces(surfaceType='cylinder', radius=0.006).Expect(2)

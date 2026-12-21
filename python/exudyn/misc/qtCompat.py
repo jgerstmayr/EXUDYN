@@ -110,13 +110,16 @@ def Exec(obj, *args):
 
 
 def ShowHelp(parent, title, markdown, size=(640, 560)):
-    """a window with a help text written in Markdown (headings, lists, bold, code, tables), not modal; returns it
+    """a window with a help text written in Markdown (headings, lists, bold, code, tables), not modal
 
     Args:
         parent: the dialog it belongs to, or None
         title: the window title
         markdown: the text
         size: the initial size in logical pixels
+
+    Returns:
+        the window, a QDialog
     """
     window = QtWidgets.QDialog(parent)
     window.setWindowTitle(title)

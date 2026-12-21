@@ -309,14 +309,12 @@ class ObjectFFRFreducedOrderInterface:
                 
     def LoadFromFile(self, fileName, mode=None):
         """load all data (nodes, elements, ...) from a data filename previously stored with SaveToFile(...).
-        this function is much faster than the text-based import functions
+        this function is much faster than the text-based import functions; the data of the file replace those of this
+        interface
 
         Args:
             fileName: string for path and file name; without ending, ".npz" is assumed
             mode: the file format, None (from the ending), 'NPZ', 'PKL' or 'HDF5'
-
-        Returns:
-            None; the data of the file replace those of this interface
         """
         [fileName, fileExtension, mode] = _FileNameToMode(fileName, mode)
         if mode == 'NPZ':
@@ -1793,6 +1791,10 @@ class _CMSMixin:
         fixed-interface modes of ComputeHurtyCraigBamptonModes suit interfaces held by stiff joints, see
         [Section](#sec-theory-cms-referenceconditions)
 
+        The modes are stored in self.modeBasis, the eigenmodes first, then the residual modes, of which dependent ones
+        are left out; the eigenvalues of the eigenmodes in self.eigenValues; for FlexibleIE the interfaces of
+        GetInterface in self.interfaces.
+
         Args:
             interfaces: the interfaces as in ComputeHurtyCraigBamptonModes, node lists or dicts of GetInterface; may be
                 empty, which gives the free-free eigenmodes alone
@@ -1803,11 +1805,6 @@ class _CMSMixin:
                 are always solved sparse
             interfaceFields: for FlexibleIE, the fields of every interface, as in ComputeHurtyCraigBamptonModes
             verbose: if True, the number of modes is printed
-
-        Returns:
-            stores the modes in self.modeBasis, the eigenmodes first, then the residual modes, of which dependent
-            ones are left out; the eigenvalues of the eigenmodes in self.eigenValues; for FlexibleIE the interfaces
-            of GetInterface in self.interfaces
 
         Example:
             left = fem.GetNodesInPlane([0,0,0], [1,0,0])

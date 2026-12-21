@@ -162,6 +162,11 @@ def _ElementTetrahedra(elementType, elements, positions):
     distorted element) as the cones from its centroid to the triangles of all its faces; the faces are split as
     _FaceTriangles splits them, so that the tetrahedra of neighbouring elements conform
 
+    Args:
+        elementType: the type of the elements, e.g. 'Hex8' or 'Wedge15'
+        elements: the mesh node numbers of the elements, one row per element
+        positions: the node positions, one row per mesh node
+
     Returns:
         (tets, owner, centroid): tets the local corners, one row per tetrahedron, owner the row in elements of each,
         ascending; centroid the rows of the elements split about their centroid
@@ -266,6 +271,10 @@ def _SolidMeshSurface(blocks, positions):
     surface of the elements of all blocks together; their nodes as GetSolidElementFaceNodes gives them, outward
     whatever the orientation of the elements: the corners counterclockwise seen from outside, then the mid nodes of the
     face edges 0-1, 1-2, ...; an element that is not positively oriented counts as negatively oriented
+
+    Args:
+        blocks: a list of (elementType, elements), elements the mesh node numbers, one row per element
+        positions: the node positions, one row per mesh node
 
     Returns:
         a list per block of a dict {number of face nodes: (rows, faces, nodes)}: the element rows in the block, the

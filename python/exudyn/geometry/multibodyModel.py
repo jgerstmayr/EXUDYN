@@ -168,8 +168,9 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
             the colors of the faces in the geometry (from STEP) and in the description are kept
         addEdges: if True, the edges of the B-rep are drawn as lines
         showJoints: if True, the joints are drawn
-        deflection, angle: of the tessellation, see Geometry.Tessellate; angle default 0.15, and 0.5 for more than
-            2000 faces (as GeometryViewer: a large assembly is tessellated faster, with coarser curved faces)
+        deflection: of the tessellation, see Geometry.Tessellate
+        angle: of the tessellation, see Geometry.Tessellate; default 0.15, and 0.5 for more than 2000 faces (as
+            GeometryViewer: a large assembly is tessellated faster, with coarser curved faces)
         description: a ModelDescription of the geometry (edited in the GeometryViewer or read from JSON): the
             material and body type of each part (the parts 'ground' fixed, 'ffrf' and 'fem' flexible), the options
             of the flexible parts (ffrf: nModes 8, maxMeshSize None (a tenth of the diagonal of the part), order 2;

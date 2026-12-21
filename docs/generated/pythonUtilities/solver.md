@@ -67,7 +67,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-solvekinematic)=
 ## Function: SolveKinematic
 
-[`SolveKinematic(mbs, simulationSettings = None, outputs = None, drives = None, actuators = None, servoConstraints = None, checkDegreeOfFreedom = True, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L273)
+[`SolveKinematic(mbs, simulationSettings = None, outputs = None, drives = None, actuators = None, servoConstraints = None, checkDegreeOfFreedom = True, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L275)
 
 - **function description**: the motion of mbs prescribed by its constraints with time functions (drives), by the kinematic solver MainSolverKinematic: at the time points of simulationSettings.kinematicSolver the positions, the velocities, the accelerations and the forces of the constraints - in the state, so that sensors, the solution file and the renderer show them, and for the outputs as arrays; see {ref}`sec-kinematicsolversettings` and the section kinematic solver of the manual (solver.md); coordinates that no drive prescribes follow the static equilibrium of their springs (flexible components); a coordinate held by neither a constraint nor a stiffness stops the solver
 - **input**:
@@ -119,7 +119,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-computeactuatorloads)=
 ## Function: ComputeActuatorLoads
 
-[`ComputeActuatorLoads(mbs, actuators, servoConstraints = None, simulationSettings = None, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L619)
+[`ComputeActuatorLoads(mbs, actuators, servoConstraints = None, simulationSettings = None, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L621)
 
 - **function description**: the magnitudes of actuator loads that produce the motion of the current state (inverse dynamics with actuators that act elsewhere than the prescribed motion): the motion is prescribed by servo constraints - constraints with time functions, e.g. on the position of a crane load -, whose multipliers are no forces of the model; the actuators are loads whose magnitudes are unknown. The equations of motion M q_tt + C_s,q^T lambda_s = f + B u are solved by least squares for the actuator magnitudes u and the multipliers lambda_s of the other (structural) constraints, at the positions, velocities and accelerations of the current state, e.g. after mbs.SolveKinematic, which computes them at each time point with its arguments actuators and servoConstraints. The columns of B are the changes of the forces when the load vector of an actuator goes from zero to its value: a load user function must be linear in the load vector it receives (e.g. its first component times a direction); dense matrices, the ODE2 coordinates only; constraints whose algebraic coordinates are no multipliers (JointSliding2D, JointALEMoving2D) raise a ValueError
 - **input**:
@@ -163,7 +163,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-solvedynamic)=
 ## Function: SolveDynamic
 
-[`SolveDynamic(mbs, simulationSettings = None, solverType = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True, index2CheckConstraints = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L673)
+[`SolveDynamic(mbs, simulationSettings = None, solverType = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True, index2CheckConstraints = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L675)
 
 - **function description**: solves the dynamic mbs problem using simulationSettings and solver type; see MainSolverImplicitSecondOrder, {ref}`sec-mainsolverimplicitsecondorder`, for further details of the dynamic solver; mbs.SolveDynamic(...) calls this function
 - **input**:
@@ -211,7 +211,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-solversuccess)=
 ## Function: SolverSuccess
 
-[`SolverSuccess(solverStructure)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L830)
+[`SolverSuccess(solverStructure)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L832)
 
 - **function description**: return success (True/False) and error message of solver after SolveSteps(...), SolveSystem(...), SolveDynamic(...) or SolveStatic(...) have been called. May also be set if other higher level functions called e.g. SolveSystem(...)
 - **input**:
@@ -239,7 +239,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-usesparselinearsolver)=
 ## Function: UseSparseLinearSolver
 
-[`UseSparseLinearSolver(simulationSettings, sparse)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L872)
+[`UseSparseLinearSolver(simulationSettings, sparse)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L874)
 
 - **function description**: with sparse, set simulationSettings.linearSolver.solverType to EigenSparse, so that the solver computes sparse system matrices; returns the type before, which the caller restores
 
@@ -247,7 +247,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-computelinearizedsystem)=
 ## Function: ComputeLinearizedSystem
 
-[`ComputeLinearizedSystem(mbs, simulationSettings = None, projectIntoConstraintNullspace = False, singularValuesTolerance = 1e-12, returnConstraintJacobian = False, returnConstraintNullspace = False, autoAssemble = True, useSparseMatrices = False, computeAtStaticEquilibrium = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1032)
+[`ComputeLinearizedSystem(mbs, simulationSettings = None, projectIntoConstraintNullspace = False, singularValuesTolerance = 1e-12, returnConstraintJacobian = False, returnConstraintNullspace = False, autoAssemble = True, useSparseMatrices = False, computeAtStaticEquilibrium = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1034)
 
 - **function description**: compute the linearized equations M ddq + D dq_t + K dq = 0 of the ODE2 part of mbs; the constraints are included on request: returnConstraintJacobian gives C = C_q^T (nODE2 x nAE), returnConstraintNullspace the basis N (nDOF x nODE2) of the motions the constraints allow, q = N^T z, and projectIntoConstraintNullspace the reduced matrices N M N^T, N K N^T, N D N^T - the reduced coordinates z are not unique (any orthonormal basis of the null space), so they are meaningful only together with N; without these flags a system with constraints gives a warning; position-level constraints only, for velocity-level (nonholonomic) constraints see ComputeLinearizedMotion; for the eigenvalues see ComputeODE2Eigenvalues; the linearization is done at the initial state of the mbs, where the loads are not applied: with staticSolver.computeLoadsJacobian (default True) the matrices contain the Jacobian of the loads with a user function, the couplings they add - by the coordinates of their markers and those added by mbs.systemData.AddODE2LoadDependencies, e.g. a controller -, while constant loads such as gravity give no stiffness; with computeAtStaticEquilibrium=True, the static equilibrium of the loads is computed first (SolveStatic) and the linearization is done there, with the Jacobian of all loads and the derivative of the reaction forces of the constraints - at the initial state the reaction forces are those of the initial state, usually 0, so K lacks the stiffness of the reaction forces (e.g. of a pendulum); the initial state of mbs is not changed
 - **input**:
@@ -297,7 +297,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-computeode2eigenvalues)=
 ## Function: ComputeODE2Eigenvalues
 
-[`ComputeODE2Eigenvalues(mbs, simulationSettings = None, useSparseSolver = False, numberOfEigenvalues = 0, constrainedCoordinates = [], convert2Frequencies = False, useAbsoluteValues = True, computeComplexEigenvalues = False, ignoreAlgebraicEquations = False, singularValuesTolerance = 1e-12, autoAssemble = True, computeAtStaticEquilibrium = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1261)
+[`ComputeODE2Eigenvalues(mbs, simulationSettings = None, useSparseSolver = False, numberOfEigenvalues = 0, constrainedCoordinates = [], convert2Frequencies = False, useAbsoluteValues = True, computeComplexEigenvalues = False, ignoreAlgebraicEquations = False, singularValuesTolerance = 1e-12, autoAssemble = True, computeAtStaticEquilibrium = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1263)
 
 - **function description**: compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see {ref}`sec-mbs-systemdata`); with useSparseSolver=True, mass and stiffness matrices are computed and exported as sparse matrices (unless computeComplexEigenvalues or the projection of algebraic equations needs them dense); the stiffness matrix contains the Jacobian of the loads with a user function as in ComputeLinearizedSystem, or with computeAtStaticEquilibrium=True the stiffness of all loads and of the reaction forces at the static equilibrium; a stiffness matrix that is not symmetric (a controller, a follower load) is solved by scipy.linalg.eig (scipy.sparse.linalg.eigs), with a warning, and may give complex eigenvalues; a mass matrix that is not positive definite raises an error naming the coordinates without mass
 - **input**:
@@ -359,7 +359,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-computelinearizedmotion)=
 ## Function: ComputeLinearizedMotion
 
-[`ComputeLinearizedMotion(mbs, simulationSettings = None, leaveOutCyclicCoordinates = True, leaveOutSteadyMotions = True, tolerance = 1e-8, differentiationStep = 1e-6, autoAssemble = True, computeEigenvectors = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1636)
+[`ComputeLinearizedMotion(mbs, simulationSettings = None, leaveOutCyclicCoordinates = True, leaveOutSteadyMotions = True, tolerance = 1e-8, differentiationStep = 1e-6, autoAssemble = True, computeEigenvectors = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1638)
 
 - **function description**: compute the eigenvalues of the motion given by the initial state of mbs, linearized about it - a steady motion, e.g. a vehicle, a bicycle or a rolling disc at constant speed, also with constraints on velocity level (nonholonomic, e.g. ObjectJointRollingDisc), which ComputeLinearizedSystem and ComputeODE2Eigenvalues cannot linearize; the motion must have constant coordinate velocities and no accelerations, so rotations are given by nodes with Tait-Bryan angles (RotationRxyz) or rotation vectors rather than Euler parameters; the linearized equations follow from central differences of the residuals the solver evaluates: M ddq + D dq_t + K dq + C^T dlambda = 0 with K = -dF/dq + d(C^T lambda0)/dq including the reaction forces lambda0 of the motion, D = -dF/dq_t (gyroscopic terms), and the constraints dg/dq dq + dg/dq_t dq_t = 0 of each constraint at its own level; the reaction forces lambda0 follow by least squares from F = C^T lambda0, and a warning is given if the initial state is not a steady motion (accelerations) or does not fulfill the constraints; dense matrices with 4n evaluations of the residuals and 2n of the constraint Jacobian for n ODE2 coordinates, for small systems; needs scipy; the initial state of mbs is not changed
 - **input**:
@@ -397,7 +397,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-computesystemdegreeoffreedom)=
 ## Function: ComputeSystemDegreeOfFreedom
 
-[`ComputeSystemDegreeOfFreedom(mbs, simulationSettings = None, threshold = 1e-12, verbose = False, useSVD = False, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1747)
+[`ComputeSystemDegreeOfFreedom(mbs, simulationSettings = None, threshold = 1e-12, verbose = False, useSVD = False, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1749)
 
 - **function description**: compute system DOF numerically, considering Grübler-Kutzbach formula as well as redundant constraints; uses numpy matrix rank or singular value decomposition of scipy (useSVD=True)
 - **input**:
@@ -443,7 +443,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-checksolverinfostatistics)=
 ## Function: CheckSolverInfoStatistics
 
-[`CheckSolverInfoStatistics(solverName, infoStat, numberOfEvaluations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1877)
+[`CheckSolverInfoStatistics(solverName, infoStat, numberOfEvaluations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1879)
 
 - **function description**: helper function for solvers to check e.g. if high number of memory allocations happened during simulation This can happen, if large amount of sensors are attached and output is written in every time step; nothing is checked if solverCheckMemoryAllocations is False
 - **input**: stat=exudyn.special.InfoStat() from previous step, numberOfEvaluations is a counter which is proportional to number of RHS evaluations in method
@@ -474,7 +474,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-sparsefactorization-factorize)=
 ### Class function: Factorize
 
-[`Factorize(self, A)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L936)
+[`Factorize(self, A)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L938)
 
 - **class function description**: factorize a new matrix A of the size and kind given at the start, e.g. a matrix K - sigma M of another shift; the analysis of the pattern (the ordering) is reused while the pattern of A stays within the pattern analyzed before
 
@@ -482,7 +482,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-sparsefactorization-solve)=
 ### Class function: Solve
 
-[`Solve(self, B)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L958)
+[`Solve(self, B)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L960)
 
 - **class function description**: the solution X of A X = B, B a vector of n values or a matrix of n rows, the right-hand sides as columns (dense or sparse); X has the shape of B
 
@@ -490,7 +490,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-sparsefactorization-info)=
 ### Class function: Info
 
-[`Info(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L965)
+[`Info(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L967)
 
 - **class function description**: what PARDISO reports of the last factorization, as a dict: 'size', 'matrixType' (11, 2 or -2), 'perturbedPivots', 'nonzerosInFactors', 'peakMemoryKB', 'refinementSteps' (of the last solve), and for symmetric indefinite A 'positiveEigenvalues' and 'negativeEigenvalues', the inertia of A
 

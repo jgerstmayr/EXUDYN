@@ -149,9 +149,9 @@ class _ImportMixin:
 
     def _ReadMatrixMarket(self, fileName, dofMapping, caller):
         """the sparse matrix of a Matrix Market file on the coordinates of the nodes"""
-        import scipy.io
+        from scipy.io import mmread
         name = 'FEMmodel.' + caller
-        matrix = scipy.sparse.coo_matrix(scipy.io.mmread(fileName))
+        matrix = scipy.sparse.coo_matrix(mmread(fileName))
         if matrix.shape[0] != matrix.shape[1]:
             raise ValueError(name + ': the matrix of ' + fileName + ' is not square: ' + str(matrix.shape))
         (rows, cols) = (matrix.row, matrix.col)

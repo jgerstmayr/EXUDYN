@@ -67,7 +67,8 @@ def ISO2631Weighting(frequenciesHz, weighting='Wk'):
     f = np.asarray(frequenciesHz, dtype=float)
     zero = (f == 0)
     p = 2j*np.pi*np.where(zero, 1., f) #s = j omega; f = 0 replaced, W(0) = 0 by the high pass
-    w = lambda frequency: 2*np.pi*frequency
+    def w(frequency):
+        return 2*np.pi*frequency
     W = 1/(1 + np.sqrt(2)*w(f1)/p + (w(f1)/p)**2)  #high pass, Q = 1/sqrt(2)
     W = W/(1 + np.sqrt(2)*p/w(f2) + (p/w(f2))**2)  #low pass, Q = 1/sqrt(2)
     if f4 is not None:                             #acceleration-velocity transition

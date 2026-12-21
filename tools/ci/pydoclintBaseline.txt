@@ -37,48 +37,29 @@ python/exudyn/beams.py
     DOC103: Function `GenerateAleSlidingJoint`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [AleNode: , AleSlidingOffset: , activeConnector: , cableObjectList: , localMarkerIndexOfStartCable: , markerBodyPositionOfSlidingBody: , mbs: , penaltyStiffness: ].
 --------------------
 python/exudyn/FEM/CMS.py
-    DOC101: Method `ObjectFFRFreducedOrderInterface.__init__`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `ObjectFFRFreducedOrderInterface.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [rigidBodyNodeType: ].
     DOC202: Method `ObjectFFRFreducedOrderInterface.SaveToFile` has a return section in docstring, but there are no return statements or annotations
-    DOC102: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`: Docstring contains more arguments than in function signature.
-    DOC103: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the docstring but not in the function signature: [exu: ].
     DOC201: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` does not have a return section in docstring
     DOC104: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions`: Arguments are the same in the docstring and the function signature, but are in a different order.
     DOC201: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions` does not have a return section in docstring
     DOC202: Method `_CMSMixin.ComputeEigenmodes` has a return section in docstring, but there are no return statements or annotations
-    DOC202: Method `_CMSMixin.ComputeEigenmodesWithBoundaryNodes` has a return section in docstring, but there are no return statements or annotations
-    DOC202: Method `_CMSMixin.ComputeHurtyCraigBamptonModes` has a return section in docstring, but there are no return statements or annotations
 --------------------
 python/exudyn/FEM/FEMcore.py
     DOC202: Method `FEMmodel.SaveToFile` has a return section in docstring, but there are no return statements or annotations
     DOC201: Method `FEMmodel.GetNodePositionsAsArray` does not have a return section in docstring
-    DOC101: Method `FEMmodel.CreateLinearFEMObjectGenericODE2`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `FEMmodel.CreateLinearFEMObjectGenericODE2`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [color: ].
 --------------------
 python/exudyn/FEM/FFRF.py
     DOC101: Method `ObjectFFRFinterface.AddObjectFFRF`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ObjectFFRFinterface.AddObjectFFRF`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [massProportionalDamping: , stiffnessProportionalDamping: ].
     DOC201: Method `ObjectFFRFinterface.AddObjectFFRF` does not have a return section in docstring
 --------------------
-python/exudyn/FEM/importers.py
-    DOC001: Function/method `ReadMatrixFromAnsysMMF`: Potential formatting errors in docstring. Error message: Expected a colon in 'fileName of MMF file'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
-    DOC001: Function/method `ReadNodalCoordinatesFromAnsysTxt`: Potential formatting errors in docstring. Error message: Expected a colon in 'fileName (file name ending must be .txt!)'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
-    DOC001: Function/method `ReadElementsFromAnsysTxt`: Potential formatting errors in docstring. Error message: Expected a colon in 'fileName (file name ending must be .txt!)'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
---------------------
 python/exudyn/FEM/mesh.py
     DOC101: Method `_MeshMixin.GetNodesInBox`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `_MeshMixin.GetNodesInBox`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [pMax: , pMin: ].
 --------------------
 python/exudyn/FEM/ngsolveInterface.py
-    DOC101: Method `_NGsolveMixin.CreateNGsolveBoundaryNodeSets`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `_NGsolveMixin.CreateNGsolveBoundaryNodeSets`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [warnNodeSets: ].
     DOC104: Method `_NGsolveMixin.ImportMeshFromNGsolve`: Arguments are the same in the docstring and the function signature, but are in a different order.
-    DOC101: Method `_NGsolveMixin.ComputeEigenmodesNGsolve`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `_NGsolveMixin.ComputeEigenmodesNGsolve`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [bfK: , bfM: ].
     DOC202: Method `_NGsolveMixin.ComputeEigenmodesNGsolve` has a return section in docstring, but there are no return statements or annotations
     DOC202: Method `_NGsolveMixin.ComputeHurtyCraigBamptonModesNGsolve` has a return section in docstring, but there are no return statements or annotations
-    DOC101: Method `_NGsolveMixin.ComputePostProcessingModesNGsolve`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `_NGsolveMixin.ComputePostProcessingModesNGsolve`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [verbose: ].
     DOC202: Method `_NGsolveMixin.ComputePostProcessingModesNGsolve` has a return section in docstring, but there are no return statements or annotations
 --------------------
 python/exudyn/graphics.py
@@ -183,6 +164,7 @@ python/exudyn/itemInterface.py
     DOC108: Method `LoadMassProportional.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `LoadCoordinate.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `LoadDistributed.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
+    DOC108: Method `LoadSurfacePressure.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
     DOC108: Method `SensorUserFunction.__init__`: The option `--arg-type-hints-in-signature` is `False` but there are argument type hints in the signature
 --------------------
 python/exudyn/kinematicTree.py
@@ -325,13 +307,6 @@ python/exudyn/robotics/roboticsCore.py
     DOC104: Method `RobotLink.__init__`: Arguments are the same in the docstring and the function signature, but are in a different order.
     DOC103: Method `RobotTool.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [visualization: ]. Arguments in the docstring but not in the function signature: [graphicsData: ].
     DOC104: Method `Robot.__init__`: Arguments are the same in the docstring and the function signature, but are in a different order.
---------------------
-python/exudyn/robotics/rosInterface.py
-    DOC103: Method `ROSInterface.InitPublisher`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [queueSize: ]. Arguments in the docstring but not in the function signature: [queSize: ].
-    DOC201: Method `ROSInterface.InitPublisher` does not have a return section in docstring
-    DOC103: Method `ROSInterface.ExuCallbackGeneric`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [subTopicName: ]. Arguments in the docstring but not in the function signature: [topic: ].
-    DOC201: Method `ROSInterface.ExuCallbackGeneric` does not have a return section in docstring
-    DOC201: Method `ROSInterface.InitSubscriber` does not have a return section in docstring
 --------------------
 python/exudyn/robotics/special.py
     DOC104: Function `ForceManipulability`: Arguments are the same in the docstring and the function signature, but are in a different order.

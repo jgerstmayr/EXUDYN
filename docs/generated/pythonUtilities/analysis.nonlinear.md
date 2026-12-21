@@ -208,7 +208,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBal
   - `period`: the period: a number, or a function period(parameter) if the parameter changes it, e.g. lambda Omega: 2*np.pi/Omega for the excitation frequency; for autonomous=True the initial guess
   - `numberOfSteps`: the steps per period
   - `autonomous`: True for a system without excitation in time: the period is an unknown
-  - `phaseComponent`: for autonomous=True, the index of the state component held at its initial value, see PeriodicSolution maxSteps, minStepSize, maxStepSize, coordinateScale, tolerance, maxIterations: as in ContinuationOfEquilibria; the coordinates in the arc length are x0 and, for an autonomous system, the period
+  - `phaseComponent`: for autonomous=True, the index of the state component held at its initial value, see PeriodicSolution
+  - `maxSteps`: the most steps
+  - `minStepSize`: the smallest step; None: stepSize*1e-4; the continuation stops with a warning below it
+  - `maxStepSize`: the largest step; None: 10*stepSize
+  - `coordinateScale`: as in ContinuationOfEquilibria; the coordinates in the arc length are x0 and, for an autonomous system, the period
+  - `tolerance`: as in ContinuationOfEquilibria
+  - `maxIterations`: the most Newton iterations of a step before it is halved
   - `sensorNumbers`: sensors with storeInternal=True; their stored data over the period at each point is returned
   - `simulationSettings`: exu.SimulationSettings for the solver; the start time, end time, number of steps, automaticStepSize and solution.sensors.writePeriod (0, every step) are set here and set back afterwards;
   - `None`: default settings, no solution file
@@ -237,7 +243,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBal
 (sec-nonlinear-harmonicbalance)=
 ## Function: HarmonicBalance
 
-[`HarmonicBalance(mbs, frequency, numberOfHarmonics = 5, numberOfSamples = None, autonomous = False, phaseCoordinate = 0, initialCoefficients = None, tolerance = 1e-10, maxIterations = 20, computeStability = True, numberOfSteps = 200, simulationSettings = None, solverType = exudyn.DynamicSolverType.RK44)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/nonlinear.py#L1333)
+[`HarmonicBalance(mbs, frequency, numberOfHarmonics = 5, numberOfSamples = None, autonomous = False, phaseCoordinate = 0, initialCoefficients = None, tolerance = 1e-10, maxIterations = 20, computeStability = True, numberOfSteps = 200, simulationSettings = None, solverType = exudyn.DynamicSolverType.RK44)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/nonlinear.py#L1338)
 
 - **function description**: a periodic solution of a model by harmonic balance: the ODE2 coordinates and the Lagrange multipliers as Fourier series q(t) = a0 + sum_k (a_k cos(k omega t) + b_k sin(k omega t)) with numberOfHarmonics harmonics, the coefficients found by Newton on the residual of the equations of motion and of the constraints, projected onto the harmonics; there is no transient and no time integration; the stability by the Floquet multipliers of a simulation of one period from the state of the series (as in PeriodicSolution) The residual is computed at numberOfSamples equidistant times of the period by the functions of Exudyn's static solver and the mass matrix (alternating frequency-time), so every item works, also with user functions and constraints, which are balanced like the equations of motion; the excitation is a load or a user function of the time t, which starts at t = 0. The Jacobian by the coefficients comes from the Jacobians at the samples (the stiffness, damping and mass matrices; the derivative of the mass matrix by the coordinates is left out). For an autonomous system (a self-excited oscillation) omega is an unknown, and the phase is fixed by b1 = 0 of the coordinate phaseCoordinate. Harmonic balance suits smooth, weakly to moderately nonlinear systems; impacts and friction with sticking need many harmonics, for which shooting is the better method. The coordinates of a rotating body, which grow over the period, are not supported. Models with ODE1 coordinates are not supported.
 - **input**:
@@ -275,7 +281,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBal
 (sec-nonlinear-continuationofharmonicbalance)=
 ## Function: ContinuationOfHarmonicBalance
 
-[`ContinuationOfHarmonicBalance(mbs, SetParameter, parameterStart, parameterEnd, stepSize, frequency, numberOfHarmonics = 5, numberOfSamples = None, autonomous = False, phaseCoordinate = 0, maxSteps = 1000, minStepSize = None, maxStepSize = None, coordinateScale = None, tolerance = 1e-10, maxIterations = 12, computeStability = True, numberOfSteps = 200, simulationSettings = None, solverType = exudyn.DynamicSolverType.RK44)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/nonlinear.py#L1429)
+[`ContinuationOfHarmonicBalance(mbs, SetParameter, parameterStart, parameterEnd, stepSize, frequency, numberOfHarmonics = 5, numberOfSamples = None, autonomous = False, phaseCoordinate = 0, maxSteps = 1000, minStepSize = None, maxStepSize = None, coordinateScale = None, tolerance = 1e-10, maxIterations = 12, computeStability = True, numberOfSteps = 200, simulationSettings = None, solverType = exudyn.DynamicSolverType.RK44)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/nonlinear.py#L1434)
 
 - **function description**: the branch of periodic solutions of a model over a parameter by harmonic balance (see HarmonicBalance) and the pseudo arc length (see ContinuationOfEquilibria): typically the frequency response of a nonlinear structure, rotor or vehicle over the excitation frequency, through its fold points; along the branch the Floquet multipliers by shooting and the special points where they cross the unit circle, as in ContinuationOfPeriodicSolutions The unknowns are the Fourier coefficients of the ODE2 coordinates and of the Lagrange multipliers, for an autonomous system also omega; the arc length counts the coefficients of the coordinates (and omega). Without stability (computeStability=False, or a model with constraints) the fold points are found where the parameter turns back, and no other special points. Each point costs a few Newton iterations of N samples of the residual and its Jacobian, the stability two simulations of one period per state coordinate.
 - **input**:
@@ -284,8 +290,21 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBal
   - `parameterStart`: the parameter of the first point, a solution found by Newton from the initial guess
   - `parameterEnd`: the branch is followed until the parameter passes this value (at its side of parameterStart)
   - `stepSize`: the first step of the arc length, in units of the parameter
-  - `frequency`: omega: a number, or a function frequency(parameter), e.g. lambda Omega: Omega when the parameter is the excitation frequency; for autonomous=True the initial guess numberOfHarmonics, numberOfSamples, autonomous, phaseCoordinate: as in HarmonicBalance maxSteps, minStepSize, maxStepSize, coordinateScale, tolerance, maxIterations: as in ContinuationOfEquilibria
-  - `computeStability`: if True, the Floquet multipliers at every point by shooting; not for models with constraints numberOfSteps, simulationSettings, solverType: as in HarmonicBalance
+  - `frequency`: omega: a number, or a function frequency(parameter), e.g. lambda Omega: Omega when the parameter is the excitation frequency; for autonomous=True the initial guess
+  - `numberOfHarmonics`: H, the number of harmonics, as in HarmonicBalance
+  - `numberOfSamples`: the samples of a period, as in HarmonicBalance
+  - `autonomous`: True for a system without excitation in time: omega is an unknown
+  - `phaseCoordinate`: for autonomous=True, the ODE2 coordinate whose coefficient b1 is 0
+  - `maxSteps`: the most steps
+  - `minStepSize`: the smallest step; None: stepSize*1e-4; the continuation stops with a warning below it
+  - `maxStepSize`: the largest step; None: 10*stepSize
+  - `coordinateScale`: as in ContinuationOfEquilibria
+  - `tolerance`: as in ContinuationOfEquilibria
+  - `maxIterations`: the most Newton iterations of a step before it is halved
+  - `computeStability`: if True, the Floquet multipliers at every point by shooting; not for models with constraints
+  - `numberOfSteps`: the steps of the simulation of one period for the multipliers
+  - `simulationSettings`: as in HarmonicBalance
+  - `solverType`: an exudyn.DynamicSolverType for the multipliers
 - **output**: (type: dict) 'parameter': the parameter at the points (numpy array); 'frequency': omega per point; 'coefficients': one (2H+1) x nODE2 array per point; 'algebraicCoefficients': those of the Lagrange multipliers; 'amplitudes': one (H+1) x nODE2 array per point, see HarmonicBalance; 'multipliers': one row per point (None without stability); 'unstableDirections': the number of multipliers outside the unit circle per point (-1 without stability); 'specialPoints': a list of dicts with 'type' ('limit', 'branch', 'periodDoubling', 'NeimarkSacker'), 'parameter', 'frequency', 'coefficients', 'multipliers' and 'index' (the point after it); 'arcLength': the arc length at the points
 - **author**: Johannes Gerstmayr
 - **date**: 2026-12-06

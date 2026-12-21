@@ -155,6 +155,7 @@ def HandleGetItemDict(self, addGraphicsData=False) -> dict:
     the handle instead, with createInfo
 
     Args:
+        self: the handle of the item, a NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex
         addGraphicsData: only for objects: if True, the graphicsData of the visualization is added
 
     Returns:
@@ -174,6 +175,7 @@ def HandleGetOutput(self, variableType, configuration=exu.ConfigurationType.Curr
     mbs.GetMarkerOutput; the output of a body at a position is GetOutputBody
 
     Args:
+        self: the handle of the item, a NodeIndex, ObjectIndex or MarkerIndex
         variableType: the exu.OutputVariableType
         configuration: the exu.ConfigurationType
 
@@ -189,6 +191,7 @@ def HandleGetOutputBody(self, variableType, localPosition=[0., 0., 0.], configur
     configuration)
 
     Args:
+        self: the handle of the body, an ObjectIndex
         variableType: the exu.OutputVariableType
         localPosition: the position in the body
         configuration: the exu.ConfigurationType
@@ -206,6 +209,7 @@ def HandleGetValues(self, configuration=exu.ConfigurationType.Current) -> Any:
     mbs.GetLoadValues(load)
 
     Args:
+        self: the handle of the sensor or the load, a SensorIndex or LoadIndex
         configuration: only for sensors: the exu.ConfigurationType
 
     Returns:
@@ -220,6 +224,9 @@ def HandleGetValues(self, configuration=exu.ConfigurationType.Current) -> Any:
 def HandleGetStoredData(self) -> Any:
     """the data the sensor stored internally (storeInternal=True), as mbs.GetSensorStoredData(sensor)
 
+    Args:
+        self: the handle of the sensor, a SensorIndex
+
     Returns:
         :Any: a numpy array, the time in the first column and the values in the others
     """
@@ -232,6 +239,7 @@ def HandleSetStoredData(self, index, row) -> None:
     index, row)
 
     Args:
+        self: the handle of the sensor, a SensorIndex
         index: the row, counted as for a Python list; -1 is the last row; an index at or beyond the end (or -1 without
             rows) appends the row
         row: [time, value0, value1, ...], as GetStoredData() returns the rows
@@ -251,6 +259,7 @@ def HandleInspect(self, what=None) -> Any:
     """what the item provides and requests, as mbs.Inspect(item, what)
 
     Args:
+        self: the handle of the item, a NodeIndex, ObjectIndex, MarkerIndex, LoadIndex or SensorIndex
         what: as in mbs.Inspect
 
     Returns:
@@ -267,6 +276,7 @@ def HandleComputeItem(self, what=None, localPosition=[0., 0., 0.], vector=None) 
     vector)
 
     Args:
+        self: the handle of the item, a NodeIndex, ObjectIndex or MarkerIndex
         what: the exu.ComputeItemType
         localPosition: the position in a body, as in mbs.ComputeItem
         vector: the vector of a product, as in mbs.ComputeItem

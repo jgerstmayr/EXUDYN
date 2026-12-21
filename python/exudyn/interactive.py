@@ -213,7 +213,8 @@ class WindowControls:
         """
         if isinstance(function, str):
             text = function
-            function = lambda: text
+            def function():
+                return text
         elif not callable(function):
             raise TypeError('WindowControls.Label: function must be a function returning the text, or a str, but is ' + str(function))
         if self.fontSize is not None: #else the renderer takes controls.fontSize
@@ -336,10 +337,10 @@ class InteractiveDialog:
             useSysVariables: for internal visualization functions: in this case, variables are written to mbs.sys instead of mbs.variables
             windowSize: [width, height] of the dialog in pixels; None gives the size stored in ~/.exudyn/config.json, or the size of the layout if nothing is stored. A size given here wins over a stored one, as a position given in a script wins for the render window
             userSpaceKey: a function F(dialog) called on the space key instead of starting or stopping the dialog; it calls dialog.StartSimulation() where it starts or stops, and dialog.simulationStopped says whether the dialog runs
+            helpText: a help text (Markdown headings, lists and bold) shown by a button '?' of the dialog; '' for no button
 
         Note:
             detailed description of dialogItems and plots list/dictionary is given in commented the example below
-            helpText: a help text (Markdown headings, lists and bold) shown by a button '?' of the dialog; '' for no button
         """
         #an automated run must not open a dialog that waits for a human (#2477); the object is
         #created but does nothing, so that a caller holding on to it does not fail

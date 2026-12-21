@@ -45,7 +45,8 @@ def _QuadMeshFromGrid(grid, quadratic, edges, functionName):
     step = 2 if quadratic else 1
     if quadratic and (nI % 2 == 0 or nJ % 2 == 0):
         raise ValueError(functionName + ': quadratic quads need an odd number of points along each line')
-    number = lambda i, j: j*nI + i
+    def number(i, j):
+        return j*nI + i
     offsets = _quad9Corners if quadratic else [(0, 0), (1, 0), (1, 1), (0, 1)]
     quads = []
     for b in range(0, nJ - 1, step):

@@ -13,7 +13,7 @@ placed by a homogeneous transformation; the methods of FEMmodel (the mixin _Mesh
 (sec-fem-quadmeshstrip)=
 ## Function: QuadMeshStrip
 
-[`QuadMeshStrip(points, thickness, divisions = 1, quadratic = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L76)
+[`QuadMeshStrip(points, thickness, divisions = 1, quadratic = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L77)
 
 - **function description**: a 2D quad mesh of a strip of constant thickness about a polyline, e.g. the wall of a profile: the strip reaches thickness/2 to both sides of each point, along the normal perpendicular to the line through the two neighbours of the point (at the first and the last point perpendicular to the first and the last segment), so that the strip is thinner at a sharp corner; with divisions quads across and one quad between two points (two with quadratic=True); for CreateExtrudedMesh
 - **input**:
@@ -37,7 +37,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGene
 (sec-fem-quadmeshbetweenlines)=
 ## Function: QuadMeshBetweenLines
 
-[`QuadMeshBetweenLines(points0, points1, divisions = 1, quadratic = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L112)
+[`QuadMeshBetweenLines(points0, points1, divisions = 1, quadratic = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L113)
 
 - **function description**: a 2D quad mesh between two polylines with the same number of points: the points i of both lines and the divisions quads between them make the quads, the inner points on the straight lines between the points i; for CreateExtrudedMesh
 - **input**:
@@ -63,7 +63,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-fem-quadmeshaxisalignedpolygon)=
 ## Function: QuadMeshAxisAlignedPolygon
 
-[`QuadMeshAxisAlignedPolygon(points, elementSize, quadratic = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L144)
+[`QuadMeshAxisAlignedPolygon(points, elementSize, quadratic = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L145)
 
 - **function description**: a 2D quad mesh of a polygon whose edges are parallel to the axes, e.g. an L, T, U or C cross-section: the grid of the corner coordinates, each interval divided into quads of at most elementSize, the cells inside the polygon; for CreateExtrudedMesh
 - **input**:
@@ -92,7 +92,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-createblockmesh)=
 ### Class function: CreateBlockMesh
 
-[`CreateBlockMesh(self, size = (1,1,1), divisions = (2,2,2), elementType = 'Tet4', transformation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L328)
+[`CreateBlockMesh(self, size = (1,1,1), divisions = (2,2,2), elementType = 'Tet4', transformation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L329)
 
 - **class function description**: create a structured mesh of a block, without a mesher, for tests and examples: divisions[0] x divisions[1] x divisions[2] cells, each a hexahedron or split as in CreateExtrudedMesh - into six tetrahedra along its diagonal from the corner with the smallest coordinates, two wedges or six pyramids -, with its surface; the rectangle in x-y extruded along z; replaces the mesh of the FEMmodel
 - **input**:
@@ -115,7 +115,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-createextrudedmesh)=
 ### Class function: CreateExtrudedMesh
 
-[`CreateExtrudedMesh(self, quadMesh, layers, height = None, transformation = None, endTransformation = None, elementType = 'Hex8', setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L364)
+[`CreateExtrudedMesh(self, quadMesh, layers, height = None, transformation = None, endTransformation = None, elementType = 'Hex8', setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L365)
 
 - **class function description**: create the mesh of a 2D quad mesh (of QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon) extruded in layers: straight along the normal of its plane by height, or along the screw motion from the frame transformation to the frame endTransformation, which gives curved bodies (a bent profile, a helix); the plane of the quad mesh is the x-y plane of each frame; the hexahedra between the layers are elements or split into tetrahedra, wedges or pyramids; replaces the nodes, elements, sets and surface of the FEMmodel
 - **input**:
@@ -142,7 +142,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-createcylindermesh)=
 ### Class function: CreateCylinderMesh
 
-[`CreateCylinderMesh(self, length = 1, radius = 0.1, innerRadius = 0, divisions = (16, 2, 8), elementType = 'Hex8', transformation = None, setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L405)
+[`CreateCylinderMesh(self, length = 1, radius = 0.1, innerRadius = 0, divisions = (16, 2, 8), elementType = 'Hex8', transformation = None, setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L406)
 
 - **class function description**: create the structured mesh of a cylinder, or of a tube with innerRadius > 0, along the local z-axis from 0 to length; the cross-section is a ring of quads, with a square core in a full cylinder (an O-grid, no element degenerates at the axis), extruded along the axis; CreateRotorMesh of one segment; replaces the nodes, elements, sets and surface of the FEMmodel
 - **input**:
@@ -168,7 +168,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-createrotormesh)=
 ### Class function: CreateRotorMesh
 
-[`CreateRotorMesh(self, contour, circumferentialDivisions = 16, elementSize = None, radialDivisions = None, elementType = 'Hex8', transformation = None, setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L443)
+[`CreateRotorMesh(self, contour, circumferentialDivisions = 16, elementSize = None, radialDivisions = None, elementType = 'Hex8', transformation = None, setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L444)
 
 - **class function description**: create the structured mesh of an axisymmetric rotor of shafts, shoulders, disks and hollow shafts from its contour, segments along the local z-axis each with an outer and an inner radius: the cross-section of the rotor is one 2D mesh of rings between all radii of the contour, with a square core where a segment reaches the axis (an O-grid, no element degenerates at the axis); each segment is the extrusion of the rings within its radii, so that the elements of neighbouring segments share their nodes; replaces the nodes, elements, sets and surface of the FEMmodel
 - **input**:

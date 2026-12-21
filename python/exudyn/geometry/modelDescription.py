@@ -329,7 +329,8 @@ class ModelDescription:
             name: the name of the face in the script and in the FEM model (node and surface sets)
             role: '' (none), 'RBE2', 'RBE3', 'FlexibleIE' (an interface of a reduced body), 'fixed' or 'load'
             color: a name of namedColors or [r, g, b]; '' removes it (the color of the part)
-            transparent, show: of the face, over those of its part; '' removes it
+            transparent: of the face, over that of its part; '' removes it
+            show: of the face, over that of its part; '' removes it
         """
         if isinstance(face, Selection):
             if face.geometry is not self.geometry or face.kind != 'face' or len(face) != 1:
@@ -459,7 +460,8 @@ class ModelDescription:
                 (a, b) = (bodyOf.get(pa, -1), bodyOf.get(pb, -1))
                 if a != b:
                     joints.add((min(a, b), max(a, b)))
-        names = lambda grp: '+'.join(self.parts[i]['name'] for i in grp[:3]) + ('+...' if len(grp) > 3 else '')
+        def names(grp):
+            return '+'.join(self.parts[i]['name'] for i in grp[:3]) + ('+...' if len(grp) > 3 else '')
         lines = [str(len(bodies)) + ' bodies, ' + str(len(joints)) + ' joints, ' + str(len(fixed)) + ' parts fixed']
         for (j, grp) in enumerate(bodies[:maxLines]):
             kind = self.parts[grp[0]]['bodyType']
@@ -549,6 +551,11 @@ class ModelDescription:
         """a description from its dict (ToDict) for the geometry: the queries of the parts and faces are run on the
         geometry and raise an error if a part or face is not found again; the pairs are computed with the stored
         pairOptions unless given; parts of the geometry that the dict does not name get the defaults
+
+        Args:
+            d: the dict of ToDict
+            geometry: the Geometry the description is for
+            pairs: the contact pairs of geometry.ContactPairs; None: computed with the stored pairOptions
 
         Returns:
             the ModelDescription

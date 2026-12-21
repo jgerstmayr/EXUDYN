@@ -22,7 +22,7 @@ from exudyn.geometry.geometryCore import Geometry, Selection, _pairCouplings
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = ['GeometryScene', 'RenderImage', 'FaceRoles', 'GeometryViewer']
 
-from exudyn.geometry.modelDescription import namedColors as _namedColors, partColors as _partColorsRGB, faceRoles as _faceRoles
+from exudyn.geometry.modelDescription import partColors as _partColorsRGB, faceRoles as _faceRoles
 _partColors = [c + [1.] for c in _partColorsRGB]
 
 #the options of the view of a GeometryScene, with their defaults
@@ -48,8 +48,8 @@ class GeometryScene:
         useColors: if True, the colors of the faces in the geometries for the faces without a color of their own;
             otherwise the color of the part
         addEdges: if True, the edges of the B-rep as lines
-        deflection, angle: of the tessellation, see Geometry.Tessellate; deflection default 1e-3 of the diagonal of
-            each geometry; angle default 0.15, and 0.5 for more than 2000 faces
+        deflection: of the tessellation, see Geometry.Tessellate; default 1e-3 of the diagonal of each geometry
+        angle: of the tessellation, see Geometry.Tessellate; default 0.15, and 0.5 for more than 2000 faces
         description: a ModelDescription of one geometry: its parts are the parts of the scene and their settings
             (color, show, transparent; the faces in description.faces) are those of the description
 

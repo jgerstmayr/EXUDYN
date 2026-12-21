@@ -245,12 +245,14 @@ def _KinematicOutputChannels(mbs, outputs, functionName):
                              "; the keys are 'sensor', or 'marker' and 'variableType', and 'components', 'name'")
         if 'sensor' in output:
             sensor = output['sensor']
-            Value = lambda sensor=sensor: mbs.GetSensorValues(sensor)
+            def Value(sensor=sensor):
+                return mbs.GetSensorValues(sensor)
             name = output.get('name', mbs.GetSensor(sensor)['name'])
             variableType = mbs.GetSensor(sensor).get('outputVariableType', None)
         elif 'marker' in output and 'variableType' in output:
             marker, variableType = output['marker'], output['variableType']
-            Value = lambda marker=marker, variableType=variableType: mbs.GetMarkerOutput(marker, variableType)
+            def Value(marker=marker, variableType=variableType):
+                return mbs.GetMarkerOutput(marker, variableType)
             name = output.get('name', mbs.GetMarker(marker)['name'] + '.' + str(variableType).split('.')[-1])
         else:
             raise ValueError(functionName + ": an output needs 'sensor', or 'marker' and 'variableType': " + str(output))

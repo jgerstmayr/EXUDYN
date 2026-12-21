@@ -647,7 +647,7 @@ class _ReducedNonlinearMixin:
         C = np.zeros((m, m, m, m)) #C[k, l] = Psi^T A2(psi_k, psi_l) Psi, K_T(u) = K_0 + A1(u) + A2(u, u)
         for k in range(m):
             a = 0.3*size/max(np.max(np.abs(Psi[:, k])), 1e-300) #the derivative at a psi_k along psi_l is A1(psi_l) + 2 a A2(psi_k, psi_l), for any a; a large a reduces the round-off
-            for l in range(k, m):
+            for l in range(k, m): # noqa: E741 - the index l of C[k, l] and psi_l in the formula above
                 C[k, l] = (Psi.T @ np.asarray(evaluator.TangentDirectionalDerivative(a*Psi[:, k], Psi[:, l]) @ Psi) - B[l])/(2*a)
                 C[l, k] = C[k, l]
         #f_r,i = K1_ij q_j + 1/2 B_kij q_k q_j + 1/3 C_klij q_k q_l q_j, symmetrized over the indices of q

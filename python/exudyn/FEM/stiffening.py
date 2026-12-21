@@ -161,7 +161,8 @@ class _StiffeningMixin:
                 bases: rotors, free bodies); 'inertiaRelief': the load balanced by the inertia of the rigid-body motion
                 it causes, the prestress of a free body; or the index of an interface of the Hurty-Craig-Bampton modes
                 of modeBasis, whose nodes are clamped
-            numberOfIntegrationPoints, enforceFullIntegration: as in ComputeMassAndStiffnessMatrices
+            numberOfIntegrationPoints: as in ComputeMassAndStiffnessMatrices
+            enforceFullIntegration: as in ComputeMassAndStiffnessMatrices
 
         Returns:
             :dict: also stored as fem.geometricStiffening, and saved with the file: 'loadCases', 'matrices' (k x m x m),
@@ -349,7 +350,8 @@ class _StiffeningMixin:
                 the speed, and a basis of the linear stiffness alone may miss them by percents
             numberOfModes: with basisFunction, the number of modes of the global basis before the static states are
                 added; None: that of the basis of the linear stiffness
-            numberOfIntegrationPoints, enforceFullIntegration: as in ComputeMassAndStiffnessMatrices
+            numberOfIntegrationPoints: as in ComputeMassAndStiffnessMatrices
+            enforceFullIntegration: as in ComputeMassAndStiffnessMatrices
             tolerance: of Newton's method for the static states, of the residual relative to the centrifugal load or
                 of the correction relative to the state
             verbose: if True, the residuals of Newton's method and the size of the basis are printed

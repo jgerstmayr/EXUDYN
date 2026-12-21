@@ -49,7 +49,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 (sec-linear-computefrequencyresponse)=
 ## Function: ComputeFrequencyResponse
 
-[`ComputeFrequencyResponse(stateSpace, frequenciesHz)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L209)
+[`ComputeFrequencyResponse(stateSpace, frequenciesHz)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L210)
 
 - **function description**: the complex frequency response H(f) = C (j omega I - A)^-1 B + D, omega = 2 pi f, from the inputs to the outputs of a state-space model of ComputeLinearStateSpace; computed in its second-order form, one solve of (K - omega^2 M + j omega D) Z = B_z per frequency, the outputs (j omega)^d (C_p + j omega C_v) Z for the derivative d
 - **input**:
@@ -72,7 +72,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 (sec-linear-computepsdresponse)=
 ## Function: ComputePSDResponse
 
-[`ComputePSDResponse(frequencyResponse, inputPSD, frequencyRange = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L244)
+[`ComputePSDResponse(frequencyResponse, inputPSD, frequencyRange = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L245)
 
 - **function description**: the power spectral densities (PSD) of the outputs and their RMS values for stationary random inputs: S_yy(f) = H(f) S_uu(f) H(f)^H, the RMS value of an output sqrt(int S_yy,ii df) by the trapezoidal rule over the frequencies of the frequency response; all PSDs one-sided, in units^2/Hz
 - **input**:

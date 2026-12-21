@@ -104,6 +104,9 @@ class MaterialGroup:
 def MaterialHandleGetItemDict(self) -> dict:
     """the dictionary of the material, as mbs.GetMaterial(mSteel), with the type keys 'materialType' and 'lawType'
 
+    Args:
+        self: the handle of the material, a MaterialIndex
+
     Returns:
         :dict: the parameters of the material, each group as a dict
     """
@@ -115,7 +118,10 @@ def MaterialHandleIter(self) -> Iterator:
     """(name, value) of the attributes of the material, for dict(mSteel): 'typeName', the parameters, each group as
     the dict of its attributes, as dict(mSteel.damping)
 
-    Returns:
-        :Iterator: the pairs (name, value)
+    Args:
+        self: the handle of the material, a MaterialIndex
+
+    Yields:
+        Iterator: the pairs (name, value)
     """
     yield from _AttributeDict(self.mainSystem.GetMaterial(self)).items()

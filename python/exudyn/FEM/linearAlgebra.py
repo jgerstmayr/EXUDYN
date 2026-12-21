@@ -110,6 +110,12 @@ def _SaddlePointSolve(K, C, anchors, backend='native'):
     line hold the rigid body motions), is factorized sparse (_Factorize with backend, positive definite); C and U enter by the Schur
     complement of their m + a columns, so that the solution is that of K, exactly
 
+    Args:
+        K: the sparse symmetric matrix, n x n
+        C: the m rows of the constraints, sparse or dense
+        anchors: the coordinates of the springs that hold the rigid body motions
+        backend: the backend of _Factorize for K + U U^T
+
     Returns:
         a function that solves [[K, C^T], [C, 0]] [x; mu] = R for R of n + m rows, a vector or a matrix
     """
@@ -153,8 +159,9 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='
     """the k smallest eigenvalues and the eigenvectors of K x = lambda M x, the eigenvectors normalized with M
 
     Args:
-        K, M: the stiffness and the mass matrix, both sparse (ARPACK, shift-invert about sigma, from a fixed start vector)
-            or both dense (scipy.linalg.eigh)
+        K: the stiffness matrix; K and M both sparse (ARPACK, shift-invert about sigma, from a fixed start vector) or
+            both dense (scipy.linalg.eigh)
+        M: the mass matrix, sparse or dense as K
         k: the number of eigenvalues
         solve: sparse only: the solve of the factorization of K (_Factorize), so that a factorization done already
             serves again; with constraints the solve of the saddle-point matrix [[K, C^T], [C, 0]]

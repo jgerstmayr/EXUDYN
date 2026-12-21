@@ -146,8 +146,9 @@ def ComputeLinearStateSpace(mbs, inputs, outputs, simulationSettings=None, compu
     try:
         for channel in inputChannels:
             _SetLoad(mbs, channel, 0.)
-        Linearize = lambda simulationSettings: _Linearize(mbs, simulationSettings, inputChannels, outputChannels,
-                                                          singularValuesTolerance, relativeEpsilon)
+        def Linearize(simulationSettings):
+            return _Linearize(mbs, simulationSettings, inputChannels, outputChannels, singularValuesTolerance,
+                              relativeEpsilon)
         if computeAtStaticEquilibrium:
             (M, K, D, Bz, Cp, Cv, N, q0) = _AtStaticEquilibrium(mbs, settings, Linearize)
         else:

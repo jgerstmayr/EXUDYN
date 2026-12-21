@@ -1052,8 +1052,13 @@ def ContinuationOfPeriodicSolutions(mbs, SetParameter, parameterStart, parameter
         autonomous: True for a system without excitation in time: the period is an unknown
         phaseComponent: for autonomous=True, the index of the state component held at its initial value, see
             PeriodicSolution
-        maxSteps, minStepSize, maxStepSize, coordinateScale, tolerance, maxIterations: as in ContinuationOfEquilibria;
-            the coordinates in the arc length are x0 and, for an autonomous system, the period
+        maxSteps: the most steps
+        minStepSize: the smallest step; None: stepSize*1e-4; the continuation stops with a warning below it
+        maxStepSize: the largest step; None: 10*stepSize
+        coordinateScale: as in ContinuationOfEquilibria; the coordinates in the arc length are x0 and, for an
+            autonomous system, the period
+        tolerance: as in ContinuationOfEquilibria
+        maxIterations: the most Newton iterations of a step before it is halved
         sensorNumbers: sensors with storeInternal=True; their stored data over the period at each point is returned
         simulationSettings: exu.SimulationSettings for the solver; the start time, end time, number of steps,
             automaticStepSize and solution.sensors.writePeriod (0, every step) are set here and set back afterwards;
@@ -1452,11 +1457,21 @@ def ContinuationOfHarmonicBalance(mbs, SetParameter, parameterStart, parameterEn
         stepSize: the first step of the arc length, in units of the parameter
         frequency: omega: a number, or a function frequency(parameter), e.g. lambda Omega: Omega when the parameter is
             the excitation frequency; for autonomous=True the initial guess
-        numberOfHarmonics, numberOfSamples, autonomous, phaseCoordinate: as in HarmonicBalance
-        maxSteps, minStepSize, maxStepSize, coordinateScale, tolerance, maxIterations: as in ContinuationOfEquilibria
+        numberOfHarmonics: H, the number of harmonics, as in HarmonicBalance
+        numberOfSamples: the samples of a period, as in HarmonicBalance
+        autonomous: True for a system without excitation in time: omega is an unknown
+        phaseCoordinate: for autonomous=True, the ODE2 coordinate whose coefficient b1 is 0
+        maxSteps: the most steps
+        minStepSize: the smallest step; None: stepSize*1e-4; the continuation stops with a warning below it
+        maxStepSize: the largest step; None: 10*stepSize
+        coordinateScale: as in ContinuationOfEquilibria
+        tolerance: as in ContinuationOfEquilibria
+        maxIterations: the most Newton iterations of a step before it is halved
         computeStability: if True, the Floquet multipliers at every point by shooting; not for models with
             constraints
-        numberOfSteps, simulationSettings, solverType: as in HarmonicBalance
+        numberOfSteps: the steps of the simulation of one period for the multipliers
+        simulationSettings: as in HarmonicBalance
+        solverType: an exudyn.DynamicSolverType for the multipliers
 
     Returns:
         :dict: 'parameter': the parameter at the points (numpy array); 'frequency': omega per point; 'coefficients':

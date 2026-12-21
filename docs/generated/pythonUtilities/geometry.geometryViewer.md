@@ -91,7 +91,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryFac
   - `parts`: 'solids' (a part per solid; a geometry without solids is one part), 'parts' (a part per part of an assembly read from STEP, see Geometry.Parts; per solid without them), 'faces' (a part per face) or 'geometries' (a part per geometry); not used with a description
   - `showNames`: if True, the name of each part is written at its center
   - `useColors`: if True, the colors of the faces in the geometries for the faces without a color of their own; otherwise the color of the part
-  - `addEdges`: if True, the edges of the B-rep as lines deflection, angle: of the tessellation, see Geometry.Tessellate; deflection default 1e-3 of the diagonal of each geometry; angle default 0.15, and 0.5 for more than 2000 faces
+  - `addEdges`: if True, the edges of the B-rep as lines
+  - `deflection`: of the tessellation, see Geometry.Tessellate; default 1e-3 of the diagonal of each geometry
+  - `angle`: of the tessellation, see Geometry.Tessellate; default 0.15, and 0.5 for more than 2000 faces
   - `description`: a ModelDescription of one geometry: its parts are the parts of the scene and their settings (color, show, transparent; the faces in description.faces) are those of the description
 
 *example*:

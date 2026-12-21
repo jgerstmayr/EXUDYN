@@ -218,9 +218,10 @@ def ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=10, trackModes=T
         orbit = _OrbitJacobian(mbs, whirlOutput, rotationAxis) @ vectors
         return (np.imag(np.conj(orbit[0])*orbit[1]), np.sum(np.abs(orbit)**2, axis=0))
     try:
-        return _CampbellDiagram(speeds, Modes, numberOfModes, trackModes, None if whirlOutput is None else Orbit)
+        result = _CampbellDiagram(speeds, Modes, numberOfModes, trackModes, None if whirlOutput is None else Orbit)
     finally:
         mbs.systemData.SetSystemState(initialState, exudyn.ConfigurationType.Initial)
+    return result
 
 
 def _CampbellDiagram(speeds, Modes, numberOfModes, trackModes, Orbit):
@@ -387,7 +388,9 @@ def ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMa
     of rigid body motions are left out
 
     Args:
-        massMatrix, stiffnessMatrix, gyroscopicMatrix: M, K, G, n x n, dense or SciPy sparse
+        massMatrix: M, n x n, dense or SciPy sparse
+        stiffnessMatrix: K, n x n, dense or SciPy sparse
+        gyroscopicMatrix: G, n x n, dense or SciPy sparse
         speeds: the speeds Omega in rad/s, a 1D array
         numberOfModes: the number of modes kept, the lowest by frequency (one of each complex pair)
         trackModes: if True, the columns follow the modes by TrackModes between the speeds; if False, by frequency

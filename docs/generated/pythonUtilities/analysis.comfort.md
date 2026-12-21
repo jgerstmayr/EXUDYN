@@ -39,7 +39,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`iso2631Comf
 (sec-comfort-computeiso2631comfort)=
 ## Function: ComputeISO2631Comfort
 
-[`ComputeISO2631Comfort(acceleration, timeStep = None, directions = None, evaluation = 'comfort', weightings = None, frequencyRange = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/comfort.py#L80)
+[`ComputeISO2631Comfort(acceleration, timeStep = None, directions = None, evaluation = 'comfort', weightings = None, frequencyRange = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/comfort.py#L81)
 
 - **function description**: the evaluation of a whole-body vibration by ISO 2631-1 from the accelerations of a seated person over time, e.g. of a sensor at the seat: each column is frequency weighted (the FFT of the signal, zero-padded to avoid wrapping around, times the weighting W(f) of ISO2631Weighting, and the inverse FFT - as an analogue filter starting at rest), and from the weighted signal a_w(t) follow the weighted RMS value a_w, the total value a_v = sqrt(sum_i (k_i a_w,i)^2) with the factors k_i of the evaluation, the vibration dose value VDV = (int a_w^4 dt)^(1/4), the maximum transient vibration value MTVV (the largest running RMS value over 1 s) and the crest factor max|a_w|/a_w; above a crest factor of 9 the standard asks for VDV or MTVV in addition. For the health, the standard assesses the axis with the largest k_i a_w,i. The equidistant samples should cover the lowest frequency of interest several times; numpy only
 - **input**:
