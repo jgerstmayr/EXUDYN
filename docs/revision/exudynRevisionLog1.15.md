@@ -15069,3 +15069,56 @@ for the meshing (0.3 %). The result of geometryFlexibleBodiesTest.py is unchange
 element).
 
 Integration (main session, venvExuP313): cherry-picked onto v2-dev; gates with the static CI checks passed; #4335 resolved; the finding on ImportMeshFromNGsolve is #4337 (RG30.17.10).
+
+<a id="rg1-16-16"></a>
+### RG1.16.16 — machines.InvoluteGear: the involute sampled over the flank only (2026-12-21, #4336, sub-agent)
+
+**Found**: GenerateHalfTooth sampled the involute parameter phi in maxSteps points from 0 to pi and kept those before
+the middle of the tooth (RG1.16.13); points below the root or above the tip circle were projected onto these circles.
+The flank got only a part of the points (26 of 100 for 10 teeth, 12 for 42, 5 for 100, none for 1000), never its exact
+ends, and the chord from the last flank point to the first projected one cut the tip corner. With the maxSteps=8 of
+the gearbox demo the wheels (42 teeth) had one flank point per half tooth: trapezoid teeth, 13 % of the module too thin
+on the pitch circle.
+
+**Done** (python/exudyn/machines.py): the flank is sampled from where it starts (the base circle, or the root circle
+if the base circle lies below it) to where it meets the tip circle or the middle of the tooth, in maxSteps points with
+both ends; from 3 points on the pitch point is one of them (equal steps of phi on either side), so the tooth thickness
+on the pitch circle is exact to round-off. The tip land is drawn in segments of at most arcStepSize (one chord for
+small modules), the root arc (GenerateHalfRoot, with the fillet) starts where the flank leaves the root circle instead
+of at the start of the involute on the base circle - which removes the tiny root segment (24 um for module 3 mm, 42
+teeth) that made netgen refine the gearbox wheels until a MemoryError, and the special case of the root starting in
+the middle of the gap for more than 105 teeth. maxSteps = the points of one flank, at least 2 (ValueError below);
+default 100 kept. GenerateTooth drops the middle point of the second half when both halves end there.
+
+Accuracy, module 1 (largest distance of the exact flank from the outline / tooth thickness error on the pitch circle,
+both in modules), old default against the new sampling with the same number of flank points and with 100:
+- 10 teeth: old (26 flank points) 2.5e-3 / -4.5e-4; new 26: 4.3e-4 / 2e-15; new 100: 2.9e-5
+- 14 teeth: old (22) 1.2e-2 / -6.3e-4; new 22: 6.0e-4 / 0; new 100: 2.8e-5
+- 42 teeth: old (12) 4.8e-2 / -1.9e-3; new 12: 1.2e-3 / -3e-15; new 100: 1.8e-5
+- 100 teeth: old (5) 1.0e-1 / -4.5e-3; new 5: 3.2e-3 / 1e-14; new 100: 4.8e-6
+- 1000 teeth: old refused (maxSteps=18: one flank point, thickness +0.32); new 3: 1.1e-3 / 1e-13; new 100: 4.1e-7
+- maxSteps=2 (a chord from start to end of the flank): thickness -0.08 to -0.2.
+Outline sizes with the default 100: 14 teeth 895 -> 3051 points, 42 teeth 1931 -> 9029.
+
+Demos: gearboxFlexibleFromCAD.py maxSteps 8 -> 3 (5 -> 6 points per tooth of the wheels; 3 is the smallest with the
+exact pitch point): 691 -> 915 faces, wheels 10994/11342 -> 13855/13808 nodes; results the same to the printed digits
+(ratio 9.0013, motor 5.559 -> 5.558 Nm against 5.556, twist 2.125 mrad, tooth force [216.7, 0, 595.3] N, bearings
+234.1/399.4 N, bending 8.57 um). driveTrainFromCAD.py maxSteps 24 -> 5 (14 teeth 195 -> 167 points, 42 teeth 419 ->
+419): 1379 -> 1323 faces, ratio 9.0013, twist 6.163 mrad unchanged. The JSON descriptions select parts and faces by
+name and load unchanged; only their face count in "geometry" updated (915, 1323). Raytraced images (gear pair 14/42
+old/new, gearbox, drive train, involuteGearGraphics) show the involute teeth, the old trapezoid teeth of the gearbox
+and the cut tip corners of the old default.
+- involuteGearMeshTest.py: checks of maxSteps=1 refused, 3 points for 42 and 1000 teeth and 100 for 1000 teeth with the
+  exact thickness and the inner points of the flank; the crossing of the pitch circle counts a point on it once; the
+  outline of 150 teeth closes across a gap (the root arc no longer starts in its middle); 5.779880890315486 ->
+  5.986171417247471 (0.20625 the added outline sizes, 4.2e-5 the thickness errors of the old outlines gone).
+- test_graphicsRegression.py: the InvoluteGear case re-recorded (2392 -> 7992 triangles), no other case moved.
+
+**Gates** (venvP312): build; regeneration (machines page, test page, two demo pages); runTestSuite.py --parallel: 627
+test models and 134 mini examples successful; runTestExamples.py: all 254 successful; pytest test_graphicsRegression.py
+19 passed; checkAll, checkExtras, checkPython (venvExuP313, ruff), pydoclint, regenerate --check pass. Commit 1f83ac79b.
+
+**Open**: the default maxSteps=100 now gives 100 points per flank (3-5 times the outline points of before, 3e-5 of the
+module); a default of about 25 would keep the old sizes (14 teeth 741 points) at 5e-4.
+
+Integration (main session, venvExuP313): cherry-picked onto v2-dev; the raytraced images of the gear pair (maxSteps 3) and of the gearbox looked at; gates with the static CI checks passed; #4336 resolved; the default maxSteps left to the maintainer.

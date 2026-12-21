@@ -2,11 +2,15 @@
   "number": 4336,
   "title": "machines.InvoluteGear: the involute sampled over the flank only",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "Found by revision1.15 step RG1.16.13: GenerateHalfTooth samples the involute parameter from 0 to pi and keeps only the points before the middle of the tooth, so few maxSteps or many teeth leave the flank without points (now refused with a ValueError naming the smallest working maxSteps; 1000 teeth with the default 100 are refused, with 18 they work). Sampling from the root to the middle of the tooth gives a proper profile for any number of teeth and makes small maxSteps work, but changes every gear outline and the meshes of the CAD demos.",
   "dateRaised": "2026-12-21",
   "deadline": "2027-06-19",
-  "file": "python/exudyn/machines.py"
+  "dateResolved": "2026-12-21 17:27",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/machines.py",
+  "releaseNotes": "machines.InvoluteGear samples the involute over the flank only: maxSteps is the number of points of one flank, from 3 on with the pitch point, so that any number of teeth gives a proper profile and the tooth thickness on the pitch circle is exact.",
+  "resolvedInVersion": "1.14.563"
 }

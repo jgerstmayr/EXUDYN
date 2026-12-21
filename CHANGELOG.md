@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 555 | 1.14.562 |
+| 1.14 | Parker | 556 | 1.14.563 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.563** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` machines.InvoluteGear: the involute sampled over the flank only (#4336)
+  - description: Found by revision1.15 step RG1.16.13: GenerateHalfTooth samples the involute parameter from 0 to pi and keeps only the points before the middle of the tooth, so few maxSteps or many teeth leave the flank without points (now refused with a ValueError naming the smallest working maxSteps; 1000 teeth with the default 100 are refused, with 18 they work). Sampling from the root to the middle of the tooth gives a proper profile for any number of teeth and makes small maxSteps work, but changes every gear outline and the meshes of the CAD demos.
+  - **notes:** machines.InvoluteGear samples the involute over the flank only: maxSteps is the number of points of one flank, from 3 on with the pitch point, so that any number of teeth gives a proper profile and the tooth thickness on the pitch circle is exact.
+  - date resolved: **2026-12-21 17:27**, date raised: 2026-12-21
 - **1.14.562** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MeshFromGeometry: a check of the Tet10 elements after the second order of netgen (#4335)
   - description: Found by revision1.15 step RG1.16.15: a shaft built of three fused cylinders gave a netgen mesh with an inverted Tet10 after SecondOrder() (mid nodes projected onto the surface); CreateMultibodyModel stopped only at ComputePostProcessingModes with 'solid element Tet10: the reference configuration is inverted', without the name of the part, after the mass and stiffness matrices and the modes were computed from that mesh. MeshFromGeometry checks the elements after the second order: straight mid nodes for the inverted elements, or an error naming the part and suggesting a smaller maxMeshSize.
   - **notes:** FEMmodel.MeshFromGeometry checks the Tet10 after the second order: elements inverted by mid nodes on curved faces get straight edges with a warning naming the solids; an element still invalid raises a ValueError naming them.

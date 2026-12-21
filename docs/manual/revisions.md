@@ -21,6 +21,10 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What can break a script
 
+- **`machines.InvoluteGear` samples the involute over the flank only** (#4336, #4329): `maxSteps` is the number of
+  points of one flank (at least 2, a ValueError below); from 3 on the pitch point is one of them, so that the tooth
+  thickness on the pitch circle is exact. Every gear outline changes; gears with many teeth and small `maxSteps` work,
+  and the same `maxSteps` gives 3 to 5 times the points of before.
 - **`SetSolutionState` sets the time of the row also in the current state** (#4330), so that the label `time = ...` of
   the render window and of images shows the time of the state drawn; `mbs.systemData.GetTime()` then gives that time.
 - **The settings of EigenSparse are in `simulationSettings.linearSolver.eigenSparse`** (#4253), stored with the
@@ -1534,8 +1538,6 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### Errors that say more
 
-- **`machines.InvoluteGear` refuses a `maxSteps` that leaves the tooth flank without a point** (#4329), with a ValueError
-  naming the smallest working value, instead of a numpy error or, for many teeth, a polygon on the root circle.
 - **The solvers warn about combinations that likely converge badly** (#3981): at the start, the static solver and the
   implicit time integrators warn about a `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed` and about a
   `LoadDistributed` with the `Centrifugal` field (#3991) while they do not compute the Jacobian of the loads
