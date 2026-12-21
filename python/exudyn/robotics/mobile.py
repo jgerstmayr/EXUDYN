@@ -30,6 +30,16 @@ import numpy as np
 from exudyn.misc.deprecation import Deprecated #the deprecations of the library (#2807)
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform (#2962)
 
+def _MatrixTimesVector(matrix, vector):
+    """matrix @ vector (or @ a matrix of vectors as its columns) as a sum of the columns times the components, in this
+    order: the same bits on every platform, while @ calls the BLAS library, whose kernel depends on the CPU"""
+    vector = np.asarray(vector)
+    columns = matrix if vector.ndim == 1 else matrix[:, :, None] #the vectors as the columns of a matrix
+    result = columns[:, 0]*vector[0]
+    for k in range(1, len(vector)):
+        result = result + columns[:, k]*vector[k]
+    return result
+
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'MobileRobot2MBS', 'MobileKinematics', 'Generatrix2Polynomial', 'GeneratrixRoll', 'FunDiffPoly',
@@ -372,7 +382,7 @@ class MobileKinematics:
             w: wheel velocities w=[w0,w1,w2,w3]
         """
         if len(vDes) == 3: 
-            return self.Jacobian @ vDes
+            return _MatrixTimesVector(self.Jacobian, vDes)
         else: 
             if len(vDes[0,:]) > len(vDes[:,0]): vDes = vDes.transpose()
             if len(vDes.shape) != 2: 
@@ -382,7 +392,7 @@ class MobileKinematics:
             nSteps = len(vDes[:,0])
             w = np.zeros([nSteps, 4]) 
             for i in range(nSteps): 
-                w[i,:] = self.Jacobian @ vDes[i,:]
+                w[i,:] = _MatrixTimesVector(self.Jacobian, vDes[i,:])
             return w
 
     @docmeta(author='Peter Manzl')
@@ -399,7 +409,7 @@ class MobileKinematics:
             omega: platform rotational velocity around local z axis
         """
         if len(w) == 4: 
-            return self.JacobianPInv @ w
+            return _MatrixTimesVector(self.JacobianPInv, w)
         else: 
             if len(w[0,:]) > len(w[:,0]): w = w.transpose()
             if len(w.shape) != 2: 
@@ -409,7 +419,7 @@ class MobileKinematics:
             nSteps = len(w[:,0])
             v = np.zeros([nSteps, 3]) 
             for i in range(nSteps): 
-                v[i,:] = self.JacobianPInv @ w[i,:]
+                v[i,:] = _MatrixTimesVector(self.JacobianPInv, w[i,:])
             return v   
 
 @docmeta(author='Peter Manzl')

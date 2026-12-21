@@ -15,7 +15,7 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 (sec-mobile-mobilerobot2mbs)=
 ## Function: MobileRobot2MBS
 
-[`MobileRobot2MBS(mbs, mobileRobot, markerGround, flagGraphicsRollers = True, *args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L39)
+[`MobileRobot2MBS(mbs, mobileRobot, markerGround, flagGraphicsRollers = True, *args, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L49)
 
 - **function description**: add items to existing mbs to build up a mobile robot platform, there are options that can be passed as args / kwargs, which can contains options as described below. The robot platform is built out of rigid bodies where the wheels can be modeled as rolling discs (mecanum wheel x/o configuration) or with a detailed mecanum wheel simulation approach
 - **input**:
@@ -32,7 +32,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMob
 (sec-mobile-generatrix2polynomial)=
 ## Function: Generatrix2Polynomial
 
-[`Generatrix2Polynomial(param, GeneratrixFunction, tol = 1e-14, nFit = 101, nTest = 1001)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L416)
+[`Generatrix2Polynomial(param, GeneratrixFunction, tol = 1e-14, nFit = 101, nTest = 1001)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L426)
 
 - **function description**: create a polynomial describing a generatrix function
 - **input**:
@@ -47,7 +47,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErro
 (sec-mobile-generatrixroll)=
 ## Function: GeneratrixRoll
 
-[`GeneratrixRoll(u, param)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L480)
+[`GeneratrixRoll(u, param)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L490)
 
 - **function description**: generatrix function for a roll of a Mecanum wheel
 - **input**:
@@ -60,7 +60,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErro
 (sec-mobile-fundiffpoly)=
 ## Function: FunDiffPoly
 
-[`FunDiffPoly(x, a)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L502)
+[`FunDiffPoly(x, a)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L512)
 
 - **function description**: calculates the derivative of the polynomial $a0*x^n + ... $
 - **input**:
@@ -74,7 +74,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErro
 (sec-mobile-funddiffpoly)=
 ## Function: FunDDiffPoly
 
-[`FunDDiffPoly(x, a)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L522)
+[`FunDDiffPoly(x, a)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L532)
 
 - **function description**: calculates the second derivative of a polynomial
 - **input**:
@@ -88,7 +88,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErro
 (sec-mobile-mecanumxyphi2wheelvelocities)=
 ## Function: MecanumXYphi2WheelVelocities
 
-[`MecanumXYphi2WheelVelocities(xVel, yVel, angVel, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L548)
+[`MecanumXYphi2WheelVelocities(xVel, yVel, angVel, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L558)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use MobileKinematics
 - **function description**: the wheel velocities of a mecanum platform for the velocities [xVel, yVel, angVel]; use MobileKinematics
@@ -100,7 +100,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-mobile-mecanumwheelvelocity2xyphi)=
 ## Function: MecanumWheelVelocity2XYphi
 
-[`MecanumWheelVelocity2XYphi(w, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L573)
+[`MecanumWheelVelocity2XYphi(w, R, Lx, Ly, wheeltype)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L583)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use MobileKinematics
 - **function description**: the platform velocities [xVel, yVel, angVel] of a mecanum platform for the wheel velocities w; use MobileKinematics
@@ -117,7 +117,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-mobile-mobilekinematics---init--)=
 ### Class function: __init__
 
-[`__init__(self, R, lx, ly, flagAdjusted = False, lcx = 0, lcy = 0, wheeltype = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L327)
+[`__init__(self, R, lx, ly, flagAdjusted = False, lcx = 0, lcy = 0, wheeltype = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L337)
 
 - **class function description**: initialize mobileKinematics class
 - **input**:
@@ -134,7 +134,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-mobile-mobilekinematics-getwheelvelocities)=
 ### Class function: GetWheelVelocities
 
-[`GetWheelVelocities(self, vDes)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L362)
+[`GetWheelVelocities(self, vDes)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L372)
 
 - **class function description**: calculate wheel velocities from Cartesian velocities
 - **input**:
@@ -149,7 +149,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 (sec-mobile-mobilekinematics-getcartesianvelocities)=
 ### Class function: GetCartesianVelocities
 
-[`GetCartesianVelocities(self, w)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L389)
+[`GetCartesianVelocities(self, w)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/mobile.py#L399)
 
 - **class function description**: calculate Cartesian velocities from wheel velocities
 - **input**:

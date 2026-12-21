@@ -29,6 +29,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
+from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -36,6 +37,7 @@ checks = []
 u = 0
 tilt = 0.6 #more than the angle of friction: the box slides towards the edge of the plate at local x = 2
 boxSize = [0.8, 0.75, 0.7]
+#the start of the box, RotationMatrixY(tilt) @ [-1, 0, 0.40001], without @: its BLAS kernel depends on the CPU
 for friction in [0, 0.35]:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -43,7 +45,7 @@ for friction in [0, 0.35]:
     box = graphics.Brick(size=boxSize, color=graphics.color.orange)
     oGround = mbs.CreateGround(graphicsDataList=[graphics.Move(plate, [0, 0, 0], RotationMatrixY(tilt)),
                                                  graphics.CheckerBoard(point=[3, 0, -8.9], size=12)])
-    oBox = mbs.CreateRigidBody(inertia=InertiaCuboid(400, boxSize), referencePosition=RotationMatrixY(tilt) @ [-1, 0, 0.40001],
+    oBox = mbs.CreateRigidBody(inertia=InertiaCuboid(400, boxSize), referencePosition=[-cMath.cos(tilt) + 0.40001*cMath.sin(tilt), 0, cMath.sin(tilt) + 0.40001*cMath.cos(tilt)],
                                referenceRotationMatrix=RotationMatrixY(tilt), gravity=[0, 0, -9.81], graphicsDataList=[box])
     (points0, triangles0) = graphics.ToPointsAndTrigs(box)
     (points1, triangles1) = graphics.ToPointsAndTrigs(plate)
