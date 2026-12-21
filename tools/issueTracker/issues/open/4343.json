@@ -1,0 +1,12 @@
+{
+  "number": 4343,
+  "title": "exudyn.machines: differential and planetary gear set, rigid, on ObjectConnectorCoordinateVector",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "Functions of exudyn.machines (not mbs.Create functions, maintainer 2026-12-21): a differential (2 phi_c - phi_l - phi_r = 0) and a planetary gear set (Willis: z_s phi_s + z_r phi_r - (z_s + z_r) phi_c = 0) as linear constraints of ObjectConnectorCoordinateVector on rotation coordinate markers (Node1D, or the relative rotation markers of rigid bodies), the planet inertias as rotational masses coupled by the kinematics, limited slip by a damper; returning the items as a dict. Tests: the speed ratios with a fixed member (three cases), the torque ratio T_r/T_s = z_r/z_s. Design note FeaturePlan1.16 machines B4e.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "file": "python/exudyn/machines.py"
+}

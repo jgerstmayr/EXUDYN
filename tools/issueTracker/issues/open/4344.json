@@ -1,0 +1,12 @@
+{
+  "number": 4344,
+  "title": "exudyn.biomechanics: ligament laws for a straight ligament on ObjectConnectorSpringDamper",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "The module exudyn.biomechanics started with a function that adds a straight ligament between two markers as ObjectConnectorSpringDamper with a springForceUserFunction: tension only, the Blankevoort law (toe region up to 2 eps_l, linear beyond), a damping in tension only, given by the resting length or the reference strain; a user force-length curve as alternative. Tests: force over strain against the formula; zero force in compression. Design note FeaturePlan1.16 biomechanics C2.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "file": "python/exudyn"
+}

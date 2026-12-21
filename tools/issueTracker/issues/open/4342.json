@@ -1,0 +1,12 @@
+{
+  "number": 4342,
+  "title": "ObjectConnectorHydraulicActuatorSimple: end stops of the stroke",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Stroke limits 0 <= s <= strokeLength as a penalty with stiffness and damping, never pulling, with the impactModel and the step size recommendation of the contact items (a data node for the contact state if switching); parameters for stiffness and damping, 0 = off (the current behaviour). Without stops a check with a clear message when the chamber volume falls below a fraction of the hose volume (today it can become negative). Test model: a cylinder driven into both stops, the stop force against the load, the volume stays positive. Design note FeaturePlan1.16 hydraulicsAndRopes H2.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "file": "definitions/itemDefsObjects.py"
+}
