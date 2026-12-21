@@ -12,13 +12,17 @@
 #           options of the flexible parts (the number of modes, the mesh size), save it with 'save...' and close the
 #           dialog; CreateMultibodyModel then builds the model of the description and the script simulates it. The
 #           motor follows a smooth speed profile (run-up to 1500 rpm, constant speed, run-down), the brake at the
-#           output a torque profile (two steps with a ripple of the load); the gear meshes are coordinate connectors
-#           between the rotations of the gears, so the teeth twist the shafts but do not bend them. The contour
-#           (showContour) shows the deformation of the flexible bodies relative to their frames - the twist of the
-#           shafts under the load; StressLocal in the contour menu of the render window shows their stresses.
-#           The console prints the speeds, the torque at the motor against the load torque divided by the ratio, and
-#           the twist of the output shaft against the torsion of its stepped round bar; with plotResults the speeds,
-#           the torques and the twist are plotted over time. The bench and the floor are drawn with the textures
+#           output a torque profile (two steps with a ripple of the load). Each gear mesh is a coordinate connector
+#           between the rotations of the two gears with the mesh stiffness, which transmits the torque, and the tooth
+#           force at the pitch point - its tangential part and the radial part of the pressure angle of 20 degrees -
+#           acts as a load on both gears, so that the teeth twist and bend the shafts and the bearings take the
+#           reaction. The contour (showContour) shows the deformation of the flexible bodies relative to their frames;
+#           StressLocal in the contour menu of the render window shows their stresses.
+#           The console prints the speeds, the torque at the motor against the load torque divided by the ratio,
+#           the twist of the output shaft against the torsion of its stepped round bar, the tooth force of the
+#           output wheel, the bearing forces of the output shaft against the statics and its bending under the wheel
+#           against a stepped beam in two bearings; with plotResults the speeds, the torques, the twist and the
+#           bending are plotted over time. The bench and the floor are drawn with the textures
 #           hardwood.jpg and concrete468.jpg of OpenGameArt (CC0) from the CommonData repository beside the Exudyn
 #           repository, in plain colors without them. Needs netgen.occ (pip install netgen-mesher) and, for the
 #           dialog, a Qt binding (pip install PySide6-Essentials); without a dialog the description of the file is
@@ -79,10 +83,28 @@ tEvaluate = (2.0, 2.3)
 (endTime, stepSize) = (3.3, 5e-4)
 
 
+def GearHub(g):
+    """the hub of the gear g along y: its start and length; the pinions with a hub on the side facing -y"""
+    y = gearPlaces[g][1]
+    if g in (0, 2):
+        return (y - 0.008, widths[g] + 0.008)
+    return (y - 0.25*widths[g], 1.5*widths[g])
+
+
+def ShaftSegments(k):
+    """the stepped shaft k as cylinders (yStart, yEnd, radius) along y: the journals in the bearings, the seat of the
+    gears between shoulders, the input shaft reaching through the motor, the output shaft out to the brake disc"""
+    start = yMotor[0] - 0.012 if k == 0 else -wall - 0.002
+    end = yDisc + 0.03 if k == 2 else lengthInside + wall + 0.002
+    (seat0, seat1) = (0.004, lengthInside - 0.004)
+    return [(start, seat0, rJournal[k]), (seat0, seat1, rSeat[k]), (seat1, end, rJournal[k])]
+
+
 def Gear(g, x, y):
     """the gear g with its side facing -y at y, on the shaft at x: the pinions solid with a hub on the side facing -y,
     the wheels with rim, web with six holes, and hub; the wheels turned by half a tooth to mesh with the pinions"""
     (gear, width, rBoreGear) = (gears[g], widths[g], rSeat[gearPlaces[g][0]])
+    (yHub, lengthHub) = GearHub(g)
     rotation = 0. if g in (0, 2) else np.pi/nTeeth[g]
     (c, s) = (np.cos(rotation), np.sin(rotation))
     profile = [[c*p[0] - s*p[1], s*p[0] + c*p[1]] for p in gear.GenerateGear()]
@@ -90,11 +112,9 @@ def Gear(g, x, y):
     rRoot = gear.pitchRadius - 1.25*gear.module
     if g in (0, 2): #the pinion with a hub
         rHub = rRoot - 0.003
-        body = body + eg.Cylinder([x, y - 0.008, 0], yAxis, rHub, 0.008)
-        (yHub, lengthHub) = (y - 0.008, width + 0.008)
+        body = body + eg.Cylinder([x, yHub, 0], yAxis, rHub, y - yHub)
     else:
         (rRim, rHub, web) = (rRoot - 2*gear.module, 2*rBoreGear, 0.3*width)
-        (yHub, lengthHub) = (y - 0.25*width, 1.5*width)
         body = body - eg.Cylinder([x, y, 0], yAxis, rRim, width)
         body = body + eg.Cylinder([x, y + 0.5*(width - web), 0], yAxis, rRim + 0.001, web)
         body = body + eg.Cylinder([x, yHub, 0], yAxis, rHub, lengthHub)
@@ -140,12 +160,11 @@ def Gearbox():
         motor = motor + eg.Cylinder([0, ya + 0.012 + 0.016*k, 0], yAxis, rMotor + 0.006, 0.006)
     motor = motor + eg.Cylinder([0, yb, 0], yAxis, 0.035, 0.01) #the flange
     Part(motor - eg.Cylinder([0, ya, 0], yAxis, rJournal[0] + 0.004, yb - ya + 0.01), 'motor')
-    #the stepped shafts: journals in the bearings, the seats of the gears between shoulders, the input shaft reaching
-    #through the motor, the output shaft out to the brake disc
-    ends = [(ya - 0.012, y1 + 0.002), (y0 - 0.002, y1 + 0.002), (y0 - 0.002, yDisc + 0.03)]
-    for (k, (ya, yb)) in enumerate(ends):
-        shaft = (eg.Cylinder([xShaft[k], ya, 0], yAxis, rJournal[k], yb - ya)
-                 + eg.Cylinder([xShaft[k], 0.004, 0], yAxis, rSeat[k], lengthInside - 0.008))
+    #the stepped shafts: the journal through, the seat on it
+    for k in range(3):
+        (journal0, seat, journal1) = ShaftSegments(k)
+        shaft = (eg.Cylinder([xShaft[k], journal0[0], 0], yAxis, journal0[2], journal1[1] - journal0[0])
+                 + eg.Cylinder([xShaft[k], seat[0], 0], yAxis, seat[2], seat[1] - seat[0]))
         shaft = Part(shaft, 'shaft%d' % k)
         if k == 0:
             shaft.Faces(normal=[0, -1, 0], extreme='min y').Expect(1).Name('inputEnd')
@@ -234,12 +253,41 @@ def Rotation(face):
 (mInput, mGear0, mGear1, mGear2, mGear3, mBrake) = [Rotation(f) for f in loadFaceIds]
 
 #the gear meshes: the rotations coupled with the ratio of each stage, external gears turning against each other; the
-#mesh stiffness from the stiffness of a tooth pair of 14 N/(mm um) along the width, at the pitch radius of the wheel
+#mesh stiffness from the stiffness of a tooth pair of 14 N/(mm um) along the width (the single tooth stiffness c' of
+#ISO 6336 is 12 to 16 N/(mm um)), at the pitch radius of the wheel; the force f of the connector is the torque on the
+#wheel, -f about y
+meshes = []
 for (m0, m1, g0, g1) in [(mGear0, mGear1, 0, 1), (mGear2, mGear3, 2, 3)]:
     kMesh = 1.4e10*widths[g1]*gears[g1].pitchRadius**2
-    mbs.AddObject(ObjectConnectorCoordinateSpringDamperExt(markerNumbers=[m0, m1], factor0=-nTeeth[g0]/nTeeth[g1],
-                  factor1=1, stiffness=kMesh, damping=1e-4*kMesh,
-                  visualization=VObjectConnectorCoordinateSpringDamperExt(show=False)))
+    meshes += [mbs.AddObject(ObjectConnectorCoordinateSpringDamperExt(markerNumbers=[m0, m1],
+               factor0=-nTeeth[g0]/nTeeth[g1], factor1=1, stiffness=kMesh, damping=1e-4*kMesh,
+               visualization=VObjectConnectorCoordinateSpringDamperExt(show=False)))]
+
+#the tooth forces: the force of a mesh acts at the pitch point along the line of action, its tangential part
+#Ft = torque/pitch radius, its radial part |Ft| tan(alpha) with the pressure angle alpha (20 degrees) pushing the gears
+#apart; on the axis of a gear it is the same force with the torque Ft*r about the axis, which the connector applies, and
+#the torque of the offset from the middle of the gear to the face of its marker; the pinion takes the opposite force;
+#loads on the marker of each gear, set in each step from the connector at its start (the stiffness of the mesh is in
+#the connector; the bending hardly changes the rotations, so the force needs no Jacobian)
+def ToothForceOfMesh(meshForce, mesh):
+    """the tooth force of the mesh 0 or 1 with the force of its connector on its wheel, in global coordinates: the
+    wheel lies in +x of its pinion"""
+    tangential = -meshForce/gears[2*mesh + 1].pitchRadius
+    return np.array([abs(tangential)*np.tan(gears[2*mesh + 1].pressureAngle), 0., tangential])
+
+toothLoads = [] #(mesh, sign, offset, force load, torque load) of each gear
+for g in range(4):
+    gearMarker = markers[desc.FaceName(loadFaceIds[g + 1])]
+    toothLoads += [(g//2, 1. if g in (1, 3) else -1., np.array([0., -0.5*widths[g], 0.]), #the offset to the middle
+                    mbs.AddLoad(LoadForceVector(markerNumber=gearMarker, loadVector=[0, 0, 0], bodyFixed=False)),
+                    mbs.AddLoad(LoadTorqueVector(markerNumber=gearMarker, loadVector=[0, 0, 0], bodyFixed=False)))]
+
+def SetToothForces(mbs):
+    forces = [ToothForceOfMesh(mbs.GetObjectOutput(o, exu.OutputVariableType.Force), mesh)
+              for (mesh, o) in enumerate(meshes)]
+    for (mesh, sign, offset, loadForce, loadTorque) in toothLoads:
+        mbs.SetLoadParameter(loadForce, 'loadVector', sign*forces[mesh])
+        mbs.SetLoadParameter(loadTorque, 'loadVector', np.cross(offset, sign*forces[mesh]))
 
 #the motor: a speed controller (PD on the angle) following the speed profile
 omegaMotor = rpmMotor*2*np.pi/60
@@ -260,6 +308,7 @@ mGroundCoordinate = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(No
 oMotor = mbs.AddObject(ObjectConnectorCoordinateSpringDamperExt(markerNumbers=[mGroundCoordinate, mInput],
                        stiffness=1000., damping=10., visualization=VObjectConnectorCoordinateSpringDamperExt(show=False)))
 def PreStepUserFunction(mbs, t):
+    SetToothForces(mbs)
     (angle, speed) = MotorProfile(t)
     mbs.SetObjectParameter(oMotor, 'offset', angle)
     mbs.SetObjectParameter(oMotor, 'velocityOffset', speed)
@@ -284,8 +333,24 @@ sensorList = [(mInput, exu.OutputVariableType.Coordinates_t), (mBrake, exu.Outpu
               (mGear3, exu.OutputVariableType.Coordinates), (mBrake, exu.OutputVariableType.Coordinates)]
 sensors = [mbs.AddSensor(SensorMarker(markerNumber=m, outputVariableType=output, storeInternal=True))
            for (m, output) in sensorList]
-sensors += [mbs.AddSensor(SensorObject(objectNumber=oMotor, outputVariableType=exu.OutputVariableType.Force,
-                                       storeInternal=True))]
+sensors += [mbs.AddSensor(SensorObject(objectNumber=o, outputVariableType=exu.OutputVariableType.Force,
+                                       storeInternal=True)) for o in [oMotor, meshes[1]]]
+#the bearings of the output shaft: the force and the torque of its revolute joint on the housing, in the joint frame
+#(z along the shaft); the position of the shaft under the output wheel: the marker of the shaft at the fixed joint of
+#the wheel, if the shaft is flexible
+(bodyShaft, bodyWheel) = [model['solidBodies'][geo.Solids(name=name).Expect(1).Ids()[0]]
+                          for name in ['shaft2', 'gear3']]
+def Joint(jointType, bodies):
+    return next((j for j in model['joints'] if j['type'] == jointType and sorted(j['bodies']) == sorted(bodies)), None)
+(bearingJoint, wheelJoint) = (Joint('revolute', [-1, bodyShaft]), Joint('fixed', [bodyShaft, bodyWheel]))
+oBearing = bearingJoint['objectNumber']
+sensors += [mbs.AddSensor(SensorObject(objectNumber=oBearing, outputVariableType=output, storeInternal=True))
+            for output in [exu.OutputVariableType.ForceLocal, exu.OutputVariableType.TorqueLocal]]
+mSeat = None #the shaft and the wheel rigid: one body, no joint
+if wheelJoint is not None and 'markers' in wheelJoint: #a joint of a flexible body: the marker of the shaft at the wheel
+    mSeat = wheelJoint['markers'][wheelJoint['bodies'].index(bodyShaft)]
+    sensors += [mbs.AddSensor(SensorMarker(markerNumber=mSeat, outputVariableType=exu.OutputVariableType.Position,
+                                           storeInternal=True))]
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the bench and the floor
@@ -365,24 +430,61 @@ SC.renderer.DoIdleTasks()
 SC.renderer.Stop()
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the results: the speeds and the torque of the motor against the load in the second load step, the twist of the
-#output shaft against the torsion of its stepped round bar from the middle of the hub of the wheel to the middle of
-#the hub of the brake disc
-(speedMotor, speedOutput, angleGear3, angleBrake, forceMotor) = [mbs.GetSensorStoredData(s) for s in sensors]
+#the results in the second load step against the state at constant speed without load (0.6 s to 0.95 s): the speeds
+#and the torque of the motor against the load; the twist of the output shaft against the torsion of its stepped round
+#bar from the middle of the hub of the wheel to the middle of the hub of the brake disc; the tooth force of the
+#second stage, the bearing forces of the output shaft against the statics of a shaft in two bearings, the bending of
+#the shaft under the wheel against a stepped beam (Timoshenko) simply supported in the middle of the bearings
+(speedMotor, speedOutput, angleGear3, angleBrake, forceMotor, forceMesh, forceBearing,
+ torqueBearing) = [mbs.GetSensorStoredData(s) for s in sensors[:8]]
+positionSeat = mbs.GetSensorStoredData(sensors[8]) if mSeat is not None else None
 t = speedMotor[:, 0]
 window = (t >= tEvaluate[0]) & (t <= tEvaluate[1])
 if not np.any(window): #a shortened run, as in the test of the examples: the last 0.2 s simulated
     window = t >= t[-1] - 0.2
-tMean = np.mean(t[window])
+unloaded = (t >= 0.6) & (t <= 0.95)
+if not np.any(unloaded): #a shortened run: the start
+    unloaded = t <= t[0] + 1e-3
+def Change(data):
+    """the mean of the columns of the sensor data in the window minus their mean without load"""
+    return np.mean(data[window, 1:], axis=0) - np.mean(data[unloaded, 1:], axis=0)
 (speedM, speedO) = (np.mean(speedMotor[window, 1]), np.mean(speedOutput[window, 1]))
 torqueMotor = -np.mean(forceMotor[window, 1])
 torqueLoad = np.mean([LoadTorque(x) for x in t[window]])
 twist = np.mean(angleGear3[window, 1] - angleBrake[window, 1])
 material = desc.MaterialValues(desc.parts[desc.PartIndex('shaft2')]['material'])
-G = material['youngsModulus']/(2*(1 + material['poissonsRatio']))
-yHub3 = gearPlaces[3][1] + 0.5*widths[3]                #the middle of the hub of the wheel
-(ySeat, yHubDisc) = (lengthInside - 0.004, yDisc + 0.006) #the end of the seat, the middle of the hub of the disc
-twistBar = torqueLoad*((ySeat - yHub3)/(G*0.5*np.pi*rSeat[2]**4) + (yHubDisc - ySeat)/(G*0.5*np.pi*rJournal[2]**4))
+(E, G) = (material['youngsModulus'], material['youngsModulus']/(2*(1 + material['poissonsRatio'])))
+segments = ShaftSegments(2)
+def Radius(y):
+    return next(r for (y0, y1, r) in segments if y0 <= y <= y1)
+def Integral(values, y): #the trapezoidal rule
+    return np.sum(0.5*(values[1:] + values[:-1])*np.diff(y))
+yHub3 = GearHub(3)[0] + 0.5*GearHub(3)[1]               #the middle of the hub of the wheel, the middle of the wheel
+yHubDisc = yDisc + 0.006                                #the middle of the hub of the disc
+y = np.linspace(yHub3, yHubDisc, 2001)
+twistBar = torqueLoad*Integral(1/(G*0.5*np.pi*np.array([Radius(x) for x in y])**4), y)
+#the tooth force on the wheel of the second stage, the bearing forces on the housing in global coordinates
+toothForce = Change(np.column_stack([t, [ToothForceOfMesh(f, 1) for f in forceMesh[:, 1]]]))
+A = np.array(mbs.GetMarkerOutput(mbs.GetObject(oBearing)['markerNumbers'][0],
+                                 exu.OutputVariableType.RotationMatrix)).reshape(3, 3) #the joint frame
+(force, torque) = (A @ Change(forceBearing), A @ Change(torqueBearing))
+(yA, yB, yJ) = (-0.5*wall, lengthInside + 0.5*wall, bearingJoint['point'][1]) #the bearings, the point of the joint
+#F_A + F_B = force and (yA - yJ) e_y x F_A + (yB - yJ) e_y x F_B = torque, in x and z
+solve = np.linalg.inv([[1, 1], [yA - yJ, yB - yJ]])
+(fAx, fBx) = solve @ [force[0], -torque[2]]
+(fAz, fBz) = solve @ [force[2], torque[0]]
+(bearingA, bearingB) = (np.hypot(fAx, fAz), np.hypot(fBx, fBz))
+toothNorm = np.linalg.norm(toothForce)
+L = yB - yA
+#the stepped beam: the bending moment and the shear force of the tooth force at the wheel, the deflection at the wheel
+#by the principle of virtual work with the unit load there (bending and shear, shear coefficient 0.9 of a round bar)
+y = np.linspace(yA, yB, 4001)
+r = np.array([Radius(x) for x in y])
+moment = np.where(y <= yHub3, (yB - yHub3)/L*(y - yA), (yHub3 - yA)/L*(yB - y)) #of a unit load
+shear = np.where(y <= yHub3, (yB - yHub3)/L, (yHub3 - yA)/L)
+bendingBeam = toothNorm*Integral(moment**2/(E*0.25*np.pi*r**4) + shear**2/(0.9*G*np.pi*r**2), y)
+bending = np.linalg.norm(Change(positionSeat)[[0, 2]]) if mSeat is not None else 0.
+
 exu.Print('computation time', round(time.time() - timer, 1), 's; mean values from', round(t[window][0], 3), 'to',
           round(t[window][-1], 3), 's:')
 exu.Print('motor', round(speedM*60/(2*np.pi), 1), 'rpm, output', round(speedO*60/(2*np.pi), 2), 'rpm: ratio',
@@ -390,10 +492,17 @@ exu.Print('motor', round(speedM*60/(2*np.pi), 1), 'rpm, output', round(speedO*60
 exu.Print('torque of the motor', round(torqueMotor, 3), 'Nm; load torque / ratio', round(torqueLoad/ratio, 3), 'Nm')
 exu.Print('twist of the output shaft under', round(torqueLoad, 2), 'Nm:', round(1e3*twist, 3),
           'mrad; a stepped round bar', round(1e3*twistBar, 3), 'mrad (0 for a rigid shaft)')
+exu.Print('tooth force on the output wheel', np.round(toothForce, 1), 'N (tangential: load torque / pitch radius',
+          round(torqueLoad/gears[3].pitchRadius, 1), 'N), magnitude', round(toothNorm, 1), 'N')
+exu.Print('bearing forces of the output shaft', round(bearingA, 1), 'N and', round(bearingB, 1), 'N, sum',
+          np.round(force, 1), 'N; statics', round(toothNorm*(yB - yHub3)/L, 1), 'N and',
+          round(toothNorm*(yHub3 - yA)/L, 1), 'N')
+exu.Print('bending of the output shaft under the wheel', round(1e6*bending, 2), 'um; a stepped beam in two bearings',
+          round(1e6*bendingBeam, 2), 'um (0 for a rigid shaft)')
 
 if plotResults:
     import matplotlib.pyplot as plt
-    (figure, axes) = plt.subplots(3, 1, sharex=True, figsize=(8, 8))
+    (figure, axes) = plt.subplots(4, 1, sharex=True, figsize=(8, 10))
     axes[0].plot(t, speedMotor[:, 1]*60/(2*np.pi), label='motor')
     axes[0].plot(t, ratio*speedOutput[:, 1]*60/(2*np.pi), '--', label='output x ' + str(ratio))
     axes[0].plot(t, [MotorProfile(x)[1]*60/(2*np.pi) for x in t], ':', label='speed profile')
@@ -405,10 +514,18 @@ if plotResults:
     axes[2].plot(t, [1e3*twistBar/torqueLoad*LoadTorque(x) if torqueLoad != 0 else 0 for x in t], '--',
                  label='stepped round bar')
     axes[2].set_ylabel('twist (mrad)')
-    axes[2].set_xlabel('time (s)')
+    if mSeat is not None: #the bending of the flexible output shaft under the wheel, from its position without load
+        reference = np.mean(positionSeat[unloaded, 1:], axis=0)
+        axes[3].plot(t, 1e6*np.linalg.norm((positionSeat[:, 1:] - reference)[:, [0, 2]], axis=1),
+                     label='output shaft under the wheel, simulated')
+        axes[3].plot(t, [1e6*bendingBeam/toothNorm*np.linalg.norm(ToothForceOfMesh(f, 1)) if toothNorm != 0 else 0
+                         for f in forceMesh[:, 1]], '--', label='stepped beam')
+    axes[3].set_ylabel('bending (um)')
+    axes[3].set_xlabel('time (s)')
     for a in axes:
         a.grid(True)
-        a.legend()
+        if a.get_legend_handles_labels()[0]:
+            a.legend()
     figure.tight_layout()
     plt.show()
 
