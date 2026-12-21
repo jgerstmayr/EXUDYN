@@ -58,7 +58,7 @@ timer = time.time()
 #the parameters, in m; the shafts along y, z up
 (module, nTeeth, width) = (0.003, [14, 42, 14, 42], 0.02) #two stages 14:42, ratio 9
 (rShaft, rBush, wall, lengthInside) = (0.008, 0.014, 0.012, 0.16)
-gears = [InvoluteGear(module=module, nTeeth=n, backlash=0.0002, maxSteps=24) for n in nTeeth]
+gears = [InvoluteGear(module=module, nTeeth=n, backlash=0.0002, maxSteps=5) for n in nTeeth]
 distance = gears[0].pitchRadius + gears[1].pitchRadius #of the shafts
 xShaft = [0., distance, 2*distance] #input, intermediate, output shaft
 gearPlaces = [(0, 0.03), (1, 0.03), (1, 0.10), (2, 0.10)] #the shaft and the y of each gear

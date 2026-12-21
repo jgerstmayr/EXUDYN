@@ -4,7 +4,7 @@
   "name": "gearboxFlexibleFromCAD.step",
   "source": "solution/gearboxFlexibleFromCAD.step",
   "solids": 18,
-  "faces": 691
+  "faces": 915
  },
  "partsMode": "solids",
  "pairOptions": {

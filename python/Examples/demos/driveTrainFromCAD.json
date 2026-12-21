@@ -4,7 +4,7 @@
   "name": "driveTrainFromCAD.step",
   "source": "solution/driveTrainFromCAD.step",
   "solids": 20,
-  "faces": 1379
+  "faces": 1323
  },
  "partsMode": "solids",
  "pairOptions": {

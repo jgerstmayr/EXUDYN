@@ -15,8 +15,8 @@ You can view and download this file on Github: [involuteGearMeshTest.py](https:/
 #           an internal gear, pi*m/2 + backlash/2, for several numbers of teeth; then a pinion and a wheel as in
 #           Examples/gearBacklash.py, at a larger center distance and with thinned teeth: the wheel is turned against
 #           the fixed pinion until the outlines touch on either side, and the play of the drawn teeth is compared with
-#           the backlash of InvoluteGearMesh; its approximation 2*(a' - a)*tan(alpha); the refused meshes, and a
-#           maxSteps of InvoluteGear too small to give the flank of the tooth a point. Run alone, it draws the gears
+#           the backlash of InvoluteGearMesh; its approximation 2*(a' - a)*tan(alpha); the refused meshes; the flank of
+#           very many teeth and of few points (maxSteps) with the exact tooth thickness. Run alone, it draws the gears
 #           touching on either side.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -52,7 +52,7 @@ def WidthsOnCircle(points, r):
     radii = np.linalg.norm(points, axis=1)
     nextPoints = np.roll(points, -1, axis=0)
     nextRadii = np.roll(radii, -1)
-    crossing = (radii - r)*(nextRadii - r) < 0
+    crossing = (radii >= r) != (nextRadii >= r) #a point on the circle, as the pitch point of the flank, counted once
     with np.errstate(all='ignore'): #equal radii are not a crossing
         s = ((r - radii)/(nextRadii - radii))[crossing]
     p = points[crossing] + s[:, None]*(nextPoints[crossing] - points[crossing])
@@ -79,7 +79,7 @@ for nTeeth in [10, 30, 150]: #150: the base circle below the root circle
 #as a closed surface
 outline = InvoluteGear(module=module, nTeeth=150).GenerateGear()
 angleSteps = np.diff(np.unwrap(cMath.atan2(outline[:, 1], outline[:, 0])))
-Check(angleSteps.min() > -1e-14 and 2*np.pi - 0.01 < np.sum(angleSteps) < 2*np.pi, 'outline of 150 teeth')
+Check(angleSteps.min() > -1e-14 and 2*np.pi - np.pi/150 < np.sum(angleSteps) < 2*np.pi, 'outline of 150 teeth') #closed across a gap
 ring = InvoluteGear(module=module, nTeeth=30, isInternalGear=True)
 gRing = graphics.InvoluteGear(ring, width=0.02, radius=ring.outerRadius + 0.01)
 Check(graphics.CheckTriangleOrientation(gRing)['consistent'], 'ring with internal teeth: orientation of the triangles')
@@ -161,10 +161,18 @@ Check(Refused(lambda: InvoluteGearMesh(g0, g1, 0.28)), 'center distance too larg
 Check(Refused(lambda: InvoluteGearMesh(g0, InvoluteGear(module=0.01, nTeeth=nTeeth1))), 'different modules')
 Check(Refused(lambda: InvoluteGearMesh(g0, InvoluteGear(module=moduleMesh, nTeeth=56, isInternalGear=True), 0.189)), 'internal gear')
 
-#what InvoluteGear refuses: for 42 teeth, the involute parameter sampled from 0 to pi in fewer than 7 points has no
-#point on the flank of the tooth; the ValueError names the smallest value
-Check(Refused(lambda: InvoluteGear(module=moduleMesh, nTeeth=nTeeth1, maxSteps=6)), 'maxSteps too small for the flank')
-Check(len(InvoluteGear(module=moduleMesh, nTeeth=nTeeth1, maxSteps=7).GenerateGear()) > 2*nTeeth1, 'the smallest maxSteps for 42 teeth')
+#maxSteps is the number of points of one flank, at least 2; from 3 points on, the pitch point is one of them and the
+#tooth thickness on the pitch circle is exact, also for very many teeth
+Check(Refused(lambda: InvoluteGear(module=moduleMesh, nTeeth=nTeeth1, maxSteps=1)), 'maxSteps below 2')
+for (nTeeth, maxSteps) in [(nTeeth1, 3), (1000, 3), (1000, 100)]:
+    gear = InvoluteGear(module=module, nTeeth=nTeeth, maxSteps=maxSteps)
+    outline = gear.GenerateGear()
+    (tooth, gap) = WidthsOnCircle(outline, gear.pitchRadius)
+    Check(abs(tooth - 0.5*np.pi*module) < 1e-12, 'tooth thickness with few points or many teeth, ' + str((nTeeth, maxSteps)))
+    radii = np.linalg.norm(gear.GenerateHalfTooth().T, axis=1)
+    Check(np.sum((radii > gear.rootRadius*(1 + 1e-12)) & (radii < gear.outerRadius*(1 - 1e-12))) == maxSteps - 2,
+          'the inner points of the flank, ' + str((nTeeth, maxSteps)))
+    u += 1e-6*len(outline)
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #run alone: the last pinion and wheel, touching on the upper and the lower side

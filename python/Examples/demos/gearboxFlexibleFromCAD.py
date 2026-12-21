@@ -27,7 +27,7 @@
 #           repository, in plain colors without them. Needs netgen.occ (pip install netgen-mesher) and, for the
 #           dialog, a Qt binding (pip install PySide6-Essentials); without a dialog the description of the file is
 #           used. The meshes and the modes take about 20 s, the simulation of 3.3 s about 10 s; the coarse tooth
-#           profiles keep the meshes of the flexible wheels at about 11000 nodes.
+#           profiles keep the meshes of the flexible wheels at about 14000 nodes.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -60,8 +60,9 @@ timer = time.time()
 nTeeth = [14, 42, 14, 42]                       #pinion and wheel of the two stages, ratio 3 each
 modules = [0.003, 0.003, 0.004, 0.004]          #the second stage carries three times the torque
 widths = [0.020, 0.020, 0.028, 0.028]
-#the tooth profiles coarse (maxSteps=8), for moderate meshes of the flexible wheels
-gears = [InvoluteGear(module=modules[g], nTeeth=nTeeth[g], backlash=0.0002, maxSteps=8) for g in range(4)]
+#the tooth profiles coarse (maxSteps=3: the start, the pitch point and the end of each flank), for moderate meshes
+#of the flexible wheels
+gears = [InvoluteGear(module=modules[g], nTeeth=nTeeth[g], backlash=0.0002, maxSteps=3) for g in range(4)]
 ratio = nTeeth[1]*nTeeth[3]/(nTeeth[0]*nTeeth[2])
 distances = [gears[0].pitchRadius + gears[1].pitchRadius, gears[2].pitchRadius + gears[3].pitchRadius]
 xShaft = [0., distances[0], distances[0] + distances[1]] #input, intermediate, output shaft
