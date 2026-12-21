@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.553.dev1
 - last change = 2026-12-21
-- Number of issues = 4334
+- Number of issues = 4335
 - Number of resolved issues = 4306 (553 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` gearboxFlexibleFromCAD.py: the tooth forces bend the shafts (#4334)
+  - description: Maintainer 2026-12-21: the gear meshes of the demo couple only the rotations, so the shafts twist but do not bend. If straightforward, the mesh adds the tooth force at the pitch point (along the line of action, with its radial part from the pressure angle) to both gears, so that it bends the shafts; at least for rigid gears. A specific rigid and flexible gear contact item comes later.
+  - date raised: 2026-12-21
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` exudyn.geometry Fillet: the check before OCC refuses a fillet next to a short facet edge that OCC can make (#4328)
   - description: Found by revision1.15 step RG1.16.11: the check that catches the crash cases of OCC before a fillet refused a fillet next to an 8.6 mm facet edge; the check is narrowed to the cases that crash, with a test.
   - date raised: 2026-12-21
