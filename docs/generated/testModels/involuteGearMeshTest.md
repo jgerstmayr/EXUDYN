@@ -15,8 +15,9 @@ You can view and download this file on Github: [involuteGearMeshTest.py](https:/
 #           an internal gear, pi*m/2 + backlash/2, for several numbers of teeth; then a pinion and a wheel as in
 #           Examples/gearBacklash.py, at a larger center distance and with thinned teeth: the wheel is turned against
 #           the fixed pinion until the outlines touch on either side, and the play of the drawn teeth is compared with
-#           the backlash of InvoluteGearMesh; its approximation 2*(a' - a)*tan(alpha); the refused meshes. Run alone,
-#           it draws the gears touching on either side.
+#           the backlash of InvoluteGearMesh; its approximation 2*(a' - a)*tan(alpha); the refused meshes, and a
+#           maxSteps of InvoluteGear too small to give the flank of the tooth a point. Run alone, it draws the gears
+#           touching on either side.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -159,6 +160,11 @@ Check(Refused(lambda: InvoluteGearMesh(g0, g1, 0.251)), 'center distance too sma
 Check(Refused(lambda: InvoluteGearMesh(g0, g1, 0.28)), 'center distance too large')
 Check(Refused(lambda: InvoluteGearMesh(g0, InvoluteGear(module=0.01, nTeeth=nTeeth1))), 'different modules')
 Check(Refused(lambda: InvoluteGearMesh(g0, InvoluteGear(module=moduleMesh, nTeeth=56, isInternalGear=True), 0.189)), 'internal gear')
+
+#what InvoluteGear refuses: for 42 teeth, the involute parameter sampled from 0 to pi in fewer than 7 points has no
+#point on the flank of the tooth; the ValueError names the smallest value
+Check(Refused(lambda: InvoluteGear(module=moduleMesh, nTeeth=nTeeth1, maxSteps=6)), 'maxSteps too small for the flank')
+Check(len(InvoluteGear(module=moduleMesh, nTeeth=nTeeth1, maxSteps=7).GenerateGear()) > 2*nTeeth1, 'the smallest maxSteps for 42 teeth')
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #run alone: the last pinion and wheel, touching on the upper and the lower side

@@ -100,7 +100,9 @@ class InvoluteGear:
             backlash: circumferential play on the pitch circle between two meshed gears, both generated with this
                 backlash at the standard center distance: each tooth is thinned by backlash/2, the gap of an internal
                 gear widened by backlash/2; InvoluteGearMesh gives the play of two gears at any center distance
-            maxSteps: maximum steps for generating the involute profile, not all of them used
+            maxSteps: the number of points of the involute parameter from 0 to pi for the involute profile, only those up
+                to the middle of the tooth used; a ValueError names the smallest value that gives the flank a point,
+                which grows with the number of teeth (7 for 42 teeth)
             arcStepSize: step size for generating arcs for root
             reductionToleranceDeg: angle tolerance for polyline reduction in degrees
             dedendumFactor: factor for dedendum (depth below the pitch circle)
@@ -141,6 +143,12 @@ class InvoluteGear:
         self.maxSteps = maxSteps
         self.arcStepSize = arcStepSize
 
+        #the flank needs a point of the involute before the middle of the tooth, else the tooth has no profile
+        if not self._HasFlankPoint(maxSteps):
+            minimumSteps = next(n for n in range(maxSteps + 1, 100000) if self._HasFlankPoint(n))
+            raise ValueError('InvoluteGear: maxSteps=' + str(maxSteps) + ' gives the involute flank of this gear (nTeeth='
+                             + str(nTeeth) + ') no point; the smallest larger value that does is maxSteps=' + str(minimumSteps))
+
     def MirrorMatrixV(self):
         """returns a 2x2 numpy array for vertical mirroring
         """
@@ -177,7 +185,21 @@ class InvoluteGear:
         Returns:
             numpy array of shape (2, n) representing the half-tooth profile
         """
-        phiList = np.linspace(0, pi, self.maxSteps)
+        (points, reachedLimit) = self._HalfToothPoints(self.maxSteps)
+        if not reachedLimit:
+            raise ValueError("Tooth profile incomplete; check profile parameters!")
+
+        return np.array(points).T
+
+    def _HasFlankPoint(self, maxSteps):
+        """True if the half tooth with maxSteps has a point of the involute, besides its start on the root circle"""
+        numberOfStartPoints = 1 if self.angleFullTooth > self.angleToothAndGap else 0
+        return len(self._HalfToothPoints(maxSteps)[0]) > numberOfStartPoints
+
+    def _HalfToothPoints(self, maxSteps):
+        """the points of the half tooth for maxSteps values of the involute parameter from 0 to pi, as a list, and
+        whether the profile reached the middle of the tooth"""
+        phiList = np.linspace(0, pi, maxSteps)
         points = []
         reachedLimit = False
         #with many teeth the base circle lies below the root circle and the involute-shaped parts touch there: the
@@ -205,10 +227,7 @@ class InvoluteGear:
             else:
                 points.append((x, y))
 
-        if not reachedLimit:
-            raise ValueError("Tooth profile incomplete; check profile parameters!")
-
-        return np.array(points).T
+        return (points, reachedLimit)
 
     def GenerateHalfRoot(self):
         """generate half of the root profile between teeth; later on mirrored for full root profile
