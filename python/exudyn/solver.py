@@ -23,10 +23,10 @@ from exudyn.misc.extensionRegistry import extends
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'solverCheckMemoryAllocations', 'solverCheckMemoryAllocationsThreshold', 'SolverErrorMessage',
-    'SolveStatic', 'SolveKinematic', 'SolveDynamic', 'SolverSuccess', 'DeactivateWritingOfSolvers',
-    'RestoreSimulationSettings', 'UseSparseLinearSolver', 'SparseFactorization', 'ComputeActuatorLoads', 'ComputeLinearizedSystem',
-    'ComputeODE2Eigenvalues', 'ComputeLinearizedMotion', 'ComputeSystemDegreeOfFreedom',
-    'CheckSolverInfoStatistics',
+    'SolveStatic', 'SolveKinematic', 'ComputeActuatorLoads', 'SolveDynamic', 'SolverSuccess',
+    'DeactivateWritingOfSolvers', 'RestoreSimulationSettings', 'UseSparseLinearSolver',
+    'SparseFactorization', 'ComputeLinearizedSystem', 'ComputeODE2Eigenvalues',
+    'ComputeLinearizedMotion', 'ComputeSystemDegreeOfFreedom', 'CheckSolverInfoStatistics',
     ]
 
 solverCheckMemoryAllocations = True #False: no warning solver.memoryAllocations after SolveDynamic

@@ -128,6 +128,12 @@ exemptImports = {
                      'python/testing/test_itemParameterDeprecation.py, which reads what the item '
                      'generators emit for a renamed parameter (#2589)',
     'itemHeaderEmitter': 'a module of tools/generators/, imported by name by the same test (#2589)',
+    'docstringText': 'a module of tools/generators/, imported by name by python/testing/test_firstSentence.py, '
+                     'which checks the first sentences of the docstrings with it',
+    'PySide6':       'one of the three Qt bindings of exudyn/misc/qtCompat.py, which takes the one installed and '
+                     'names them if none is; the user chooses the binding (also by QT_API), so no extra pulls one in',
+    'PyQt6':         'a Qt binding of exudyn/misc/qtCompat.py, an alternative to PySide6 (see there)',
+    'PyQt5':         'a Qt binding of exudyn/misc/qtCompat.py, an alternative to PySide6 (see there)',
     'itemInterfaceEmitter': 'a module of tools/generators/, imported by name by the same test (#2589)',
     'pytest':        'a DEV tool, declared in [dependency-groups] lint/dev of pyproject.toml and '
                      'not in any extra: the test suite runs without it (runTestSuite.py), and '
