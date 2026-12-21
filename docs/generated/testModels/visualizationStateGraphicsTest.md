@@ -13,7 +13,9 @@ You can view and download this file on Github: [visualizationStateGraphicsTest.p
 # Details:  The graphics of a solution state without a window: a mass point falls; the rows of its solution file are
 #           set into the Visualization configuration with SetSolutionState, and SC.renderer.GetGraphicsData and
 #           SC.renderer.RedrawAndGetImage(useRaytracer=True) draw them, not the current state - images of a
-#           stored solution. Writing the current state, or a new solve, draws the current state again.
+#           stored solution. A row set into the current state is drawn with the time of the row in the label
+#           'time = ...', the same image as of the row in the Visualization configuration. Writing the current state,
+#           or a new solve, draws the current state again.
 #           The result is the number of passed checks plus the height of the sphere drawn at the first row.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -68,6 +70,13 @@ SetSolutionState(mbs, solution, solution['nRows'] - 1, exu.ConfigurationType.Vis
 image1 = SC.renderer.RedrawAndGetImage(useRaytracer=True).astype(int)
 checks.append(np.abs(image0 - image1).sum() > 0)            #two rows, two images
 checks.append(abs(SphereHeight() - zEnd) < 1e-6)            #the last row
+
+SetSolutionState(mbs, solution, 1)                          #a row into the current state, with its time
+checks.append(abs(mbs.systemData.GetTime() - solution['data'][1][0]) < 1e-12)
+imageCurrent = SC.renderer.RedrawAndGetImage(useRaytracer=True).astype(int)
+SetSolutionState(mbs, solution, 1, exu.ConfigurationType.Visualization)
+imageVisualization = SC.renderer.RedrawAndGetImage(useRaytracer=True).astype(int)
+checks.append(np.abs(imageCurrent - imageVisualization).sum() == 0) #the same image, also the label 'time = ...'
 
 mbs.systemData.SetODE2Coordinates([0, 0, -0.2], exu.ConfigurationType.Current)
 checks.append(abs(SphereHeight() - 0.8) < 1e-6)             #the current state written: drawn again

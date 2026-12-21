@@ -989,7 +989,7 @@ def _LoadSolutionFileOfSettings(simulationSettings):
 
 
 def SetSolutionState(mbs, solution, row, configuration=exudyn.ConfigurationType.Current, sendRedrawSignal=True):
-    """load selected row of solution dictionary (from mbs.GetSolutionData or LoadSolutionFile) into specific state; flag sendRedrawSignal is only used if configuration = exudyn.ConfigurationType.Visualization; a row in the Visualization configuration is what SC.renderer.RedrawAndGetImage(useRaytracer=True) and SC.renderer.GetGraphicsData then draw, until the current state is written or a solver runs; rows of different sizes have a list of sizes per row in 'columnsExported'
+    """load selected row of solution dictionary (from mbs.GetSolutionData or LoadSolutionFile) into specific state, with the time of the row, which the label 'time = ...' of the render window and of an image shows; flag sendRedrawSignal is only used if configuration = exudyn.ConfigurationType.Visualization; a row in the Visualization configuration is what SC.renderer.RedrawAndGetImage(useRaytracer=True) and SC.renderer.GetGraphicsData then draw, until the current state is written or a solver runs; rows of different sizes have a list of sizes per row in 'columnsExported'
     """
     if row < solution['nRows']:
         rowData = solution['data'][row]
@@ -1008,8 +1008,8 @@ def SetSolutionState(mbs, solution, row, configuration=exudyn.ConfigurationType.
         if (nAlgebraic): mbs.systemData.SetAECoordinates(rowData[1+nODE2+nVel2+nAcc2+nODE1+nVel1:1+nODE2+nVel2+nAcc2+nODE1+nVel1+nAlgebraic], configuration)
         if (nData): mbs.systemData.SetDataCoordinates(rowData[1+nODE2+nVel2+nAcc2+nODE1+nVel1+nAlgebraic:1+nODE2+nVel2+nAcc2+nODE1+nVel1+nAlgebraic+nData], configuration)
 
+        mbs.systemData.SetTime(rowData[0], configuration)
         if configuration == exudyn.ConfigurationType.Visualization:
-            mbs.systemData.SetTime(rowData[0], exudyn.ConfigurationType.Visualization)
             SC=mbs.GetSystemContainer()
             SC.renderer.SendRedrawSignal()
     else:
