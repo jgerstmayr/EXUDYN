@@ -144,7 +144,7 @@ all without NGsolve.
 | **`exudyn.geometry`** | says what it is; covers B-rep and triangle meshes; no module of that name in `exudyn` | a common word: "geometry" also means the graphics and contact shapes; the docstring says "solid and B-rep geometry" |
 | `exudyn.cad` | short, clear for STEP | suggests a CAD modeler; triangle meshes are not CAD |
 | `exudyn.brep` | precise | too narrow for STL and meshes; a term unknown to many users |
-| `exudyn.shapes` | neutral | clashes in meaning with the contact shapes (futureContactModule.md section 3) |
+| `exudyn.shapes` | neutral | clashes in meaning with the contact shapes (multiContact.md section 3) |
 
 The package `python/exudyn/geometry/` (decision G12), imported lazily like `exudyn.FEM`; import and generation are
 in the same package, as both produce the same `Geometry`:
@@ -509,7 +509,7 @@ STL, OBJ, ... /                              |                                +-
 - **Surface markers**: a planar or cylindrical face maps one to one to `surfaces.PlanePatch`/`CylinderPatch`; a
   B-spline face to Bezier patches is research.
 - **Contact**: a face recognized as sphere, cylinder or plane gives an analytic contact shape; others give triangles
-  (futureContactModule.md section 3), tessellated with a tolerance, not the FEM mesh.
+  (multiContact.md section 3), tessellated with a tolerance, not the FEM mesh.
 - **Assemblies**: the parts of a STEP assembly with their placements and names; one rigid or flexible body per part,
   as the URDF import does per link (decision G7).
 

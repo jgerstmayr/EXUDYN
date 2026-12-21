@@ -120,7 +120,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG18** MultiContact: the future contact module
-  - RG18.3 The design of the contact module decided: the open questions of docs/dev/design/futureContactModule.md
+  - RG18.3 The design of the contact module decided: the open questions of docs/dev/design/multiContact.md
 - **RG28** The modern renderer: sokol_gfx on OpenGL first, then Direct3D 11 and Metal
   - RG28.11 Modern renderer M10: the legacy renderer removed, cleanup review (1 open sub-step)
 - **RG30** exudyn.geometry: CAD geometry, imported and generated
@@ -2888,11 +2888,11 @@ Done 2026-12-16 (#4231 resolved): contactCurvePlanarBodiesTest.py - a disc (Obje
 
 ## **OPEN_RG18** MultiContact: the future contact module
 
-The future contact module (docs/dev/design/futureContactModule.md, the name: maintainer 2026-11-25), from a clean design, without leftovers of other groups.
+The future contact module (docs/dev/design/multiContact.md, the name: maintainer 2026-11-25; extended 2026-12-21 by the accelerator scope and the terrain), from a clean design, without leftovers of other groups.
 
-### **OPEN_RG18.3** The design of the contact module decided: the open questions of docs/dev/design/futureContactModule.md
+### **OPEN_RG18.3** The design of the contact module decided: the open questions of docs/dev/design/multiContact.md
 
-futureContactModule.md section 13 (a module per system or contact items, the broad phase, mesh-mesh contact, the GPU path, determinism, how long GeneralContact stays); then the roadmap of its section 12 as steps.
+multiContact.md section 17 (a module per system or contact items, the broad phase, mesh-mesh contact, the GPU path, determinism, how long GeneralContact stays, particle pools, the GPU backend and its packaging, the terrain grid, the Python modules); then the roadmap of its section 16 as steps.
 
 ## **CLOSED_RG26** The journal bearing: the simple bearing of journalBearing.md sections 3 to 8
 
@@ -3613,7 +3613,7 @@ Done 2026-12-21 (#4337 resolved): ImportMeshFromNGsolve with meshOrder=2 checks 
 
 ## **OPEN_RG31** Machines: gear meshes, rolling bearings, drivetrain components, joints and bolted joints
 
-Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (tmp/FeaturePlan1.16/00_overview.md; the notes move to docs/dev/design when accepted). Design note tmp/FeaturePlan1.16/machines.md; its decisions M1-M7 are taken when the group is started.
+Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (docs/dev/design/featurePlan1.16.md). Design note docs/dev/design/machines.md; its decisions M1-M7 are taken when the group is started.
 
 ### **OPEN_RG31.1** Differential and planetary gear set as functions of exudyn.machines, rigid, on ObjectConnectorCoordinateVector
 
@@ -3621,7 +3621,7 @@ Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (tmp/Feat
 
 ## **OPEN_RG32** Hydraulics and ropes: actuators, hydraulic networks, reeving
 
-Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (tmp/FeaturePlan1.16/00_overview.md; the notes move to docs/dev/design when accepted). Design note tmp/FeaturePlan1.16/hydraulicsAndRopes.md; its decisions H-a to H-f are taken when the group is started (H-g decided: end stops and single acting in the simple actuator).
+Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (docs/dev/design/featurePlan1.16.md). Design note docs/dev/design/hydraulicsAndRopes.md; its decisions H-a to H-f are taken when the group is started (H-g decided: end stops and single acting in the simple actuator).
 
 ### **OPEN_RG32.1** OutputVariableType Pressure and Flow, given by ObjectConnectorHydraulicActuatorSimple and ObjectJournalBearing
 
@@ -3637,7 +3637,7 @@ Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (tmp/Feat
 
 ## **OPEN_RG33** Vehicles: tire, road and wheel-rail contact
 
-Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (tmp/FeaturePlan1.16/00_overview.md; the notes move to docs/dev/design when accepted). Design note tmp/FeaturePlan1.16/tireRoad.md and wheelRail.md, the module exudyn.vehicle with vehicle.rail; the decisions V1-V4, R1-R4 are taken when the group is started.
+Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (docs/dev/design/featurePlan1.16.md). Design notes docs/dev/design/tireRoad.md and wheelRail.md, the module exudyn.vehicle with vehicle.rail; the decisions V1-V4, R1-R4 are taken when the group is started.
 
 ### **OPEN_RG33.1** The design of the vehicle items decided: the decisions V1-V4 and R1-R4, then the steps
 
@@ -3645,7 +3645,7 @@ tireRoad.md and wheelRail.md: tire level, road as tire parameters or MarkerRigid
 
 ## **OPEN_RG34** Biomechanics: muscles, ligaments, anatomical joints, human models, OpenSim import
 
-Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (tmp/FeaturePlan1.16/00_overview.md; the notes move to docs/dev/design when accepted). Design note tmp/FeaturePlan1.16/biomechanics.md, the module exudyn.biomechanics; the decisions B1-B5 are taken when the group is started.
+Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (docs/dev/design/featurePlan1.16.md). Design note docs/dev/design/biomechanics.md, the module exudyn.biomechanics; the decisions B1-B5 are taken when the group is started.
 
 ### **OPEN_RG34.1** exudyn.biomechanics started: a straight ligament with the Blankevoort law on ObjectConnectorSpringDamper
 

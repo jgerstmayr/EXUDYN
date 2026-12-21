@@ -25,7 +25,7 @@ regularization of sliding, rolling and drilling.
 The other contacts - SphereSphere, SphereCylinder, ConeCone, ConeTriangle, PrimitiveConvex, ConnectorRollingDiscPenalty
 (which keeps its viscous `rollingViscousFriction`), ConvexRoll, the 2D contacts - have none of them, and GeneralContact
 neither: the features are where a model needs them and stay simple. Rolling and pivoting friction of the spheres and
-triangles of GeneralContact is #833, a matter of the contact module (`docs/dev/design/futureContactModule.md`).
+triangles of GeneralContact is #833, a matter of the contact module (`docs/dev/design/multiContact.md`).
 
 ConvexConvex has no rolling resistance: its contact points on a face resist rolling by their lever arms. It has the
 bristle, because the regularized friction lets a polytope under a tangential load below the Coulomb limit slide

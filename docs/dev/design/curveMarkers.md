@@ -15,7 +15,7 @@ of points of the plate along the curve, as on the beams, or the element shape (C
 ## 2. The interface for the contact module
 
 The single tube contacts follow their closest point locally and use no boxes. A contact module with many curves
-(`futureContactModule.md`) needs from the markers, without a second representation: the boxes of the segments, the
+(`multiContact.md`) needs from the markers, without a second representation: the boxes of the segments, the
 coordinate subset of each segment and the curve itself. `EGeometry::Curve::BoundingBox` exists for the rigid curve;
 `MarkerBeamCurve` and `MarkerSuperElementCurve` build their segments per evaluation and have no box, and `CMarker` has
 no function for a box of a curve segment. Bernstein control points bound a segment for any degree, so the box of a

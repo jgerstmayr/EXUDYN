@@ -345,5 +345,5 @@ What the surface markers could carry further; none is a step of the plan, each w
   of which `ObjectFFRFreducedOrder` is the reduced one, and its users take the reduced body.
 - **Many pairs**: the surface contacts are single items that follow their closest points locally. Many patches
   against many bodies - the broad phase over the boxes of the patches, the parallel loop over the pairs, the mortar
-  contact of two surfaces - belong to the contact module (`docs/dev/design/futureContactModule.md`); the markers give
+  contact of two surfaces - belong to the contact module (`docs/dev/design/multiContact.md`); the markers give
   it the boxes of the patches and the coordinates of each patch without a second representation.
