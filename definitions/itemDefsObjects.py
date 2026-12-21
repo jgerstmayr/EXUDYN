@@ -11663,8 +11663,20 @@ definitions.append(ItemDefinition(
     - $A_{v,k} > 0$: valve k opened towards system pressure (pump)
     - $A_{v,k} < 0$: valve k opened towards tank pressure
 
-    Thus, the following equations are used (while it would happen rarely in regular operation, the arguments of the square roots could become negative; 
-    thus, in the implementation we use $\mathrm{sqrts}(x) = \mathrm{sign}(x) \cdot \sqrt{\mathrm{abs}(x)}$.):
+    Thus, the following equations are used, with the flow characteristic $\mathrm{sqrts}(x)$ of the valve.
+    It is the signed square root of the pressure difference $x$ above the transition pressure difference
+    $\Delta p_{tr}$, and a cubic polynomial below it, which has the same value and slope at $|x| = \Delta p_{tr}$:
+
+
+    $$
+                        \mathrm{sqrts}(x) = \begin{cases} \mathrm{sign}(x) \cdot \sqrt{|x|} & \mathrm{if} \quad |x| \ge \Delta p_{tr} \\
+                        \sqrt{\Delta p_{tr}} \cdot \xi \left(\frac{5}{4} - \frac{1}{4}\xi^2 \right), \quad \xi = \frac{x}{\Delta p_{tr}} & \mathrm{if} \quad |x| < \Delta p_{tr} \end{cases}
+                        $$
+
+    The negative argument is a flow back through the valve. The polynomial gives a finite derivative of the flow at the
+    pressure difference 0, which the square root has not: a chamber reaches the system or the tank pressure while its
+    valve is open whenever the actuator stalls against a load, and Newton's method then fails with the square root.
+    With $\Delta p_{tr} = 0$, the derivative of the square root is limited at $10^{-8} \cdot \max(|p_s|, 1)$.
 
 
     $$
@@ -11777,6 +11789,10 @@ definitions.append(ItemDefinition(
             pythonName='tankPressure',
             defaultValue=0.,
             description=r'$p_t$tank pressure [SI:N/(m$^2$)]'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='transitionPressureDifference',
+            defaultValue=1e4,
+            description=r'$\Delta p_{tr}$pressure difference [SI:N/(m$^2$)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='useChamberVolumeChange',
             defaultValue=False,

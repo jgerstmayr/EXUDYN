@@ -179,16 +179,32 @@ void CObjectConnectorHydraulicActuatorSimple::ComputeBulkModulusPerVolume(TReal 
 }
 
 //! the flow into chamber i through its valve at the pressure of the chamber, and its derivative by the pressure (#3214):
-//! from the pump at the system pressure for a valve opening >= 0, else into the tank; the derivative of the square root,
-//! infinite at the pressure difference 0, is limited at 1e-8 times the system pressure
+//! from the pump at the system pressure for a valve opening >= 0, else into the tank; the signed square root of the
+//! pressure difference, below transitionPressureDifference a cubic polynomial of the same value and slope at the
+//! transition, so that the derivative stays finite at the pressure difference 0 (#4325); with a transition pressure 0,
+//! the derivative of the square root is limited at 1e-8 times the system pressure
 void CObjectConnectorHydraulicActuatorSimple::ComputeValveFlow(Index i, Real pressure, Real& flow, Real& flow_p) const
 {
 	const Real opening = (i == 0) ? parameters.valveOpening0 : parameters.valveOpening1;
 	const Real difference = (opening >= 0) ? parameters.systemPressure - pressure : pressure - parameters.tankPressure;
 	const Real difference_p = (opening >= 0) ? -1. : 1.;
-	flow = opening * parameters.nominalFlow*SignedSqrt(difference);
-	const Real minimumDifference = 1e-8 * EXUstd::Maximum(fabs(parameters.systemPressure), 1.);
-	flow_p = difference_p * opening * parameters.nominalFlow * 0.5 / sqrt(EXUstd::Maximum(fabs(difference), minimumDifference));
+	const Real transition = parameters.transitionPressureDifference;
+	Real characteristic, characteristic_x; //the flow characteristic of the valve and its derivative by the difference
+	if (fabs(difference) < transition)
+	{
+		const Real xi = difference / transition;
+		const Real sqrtTransition = sqrt(transition);
+		characteristic = sqrtTransition * xi * (1.25 - 0.25 * xi * xi);
+		characteristic_x = (1.25 - 0.75 * xi * xi) / sqrtTransition;
+	}
+	else
+	{
+		characteristic = SignedSqrt(difference);
+		const Real minimumDifference = 1e-8 * EXUstd::Maximum(fabs(parameters.systemPressure), 1.);
+		characteristic_x = 0.5 / sqrt(EXUstd::Maximum(fabs(difference), minimumDifference));
+	}
+	flow = opening * parameters.nominalFlow * characteristic;
+	flow_p = difference_p * opening * parameters.nominalFlow * characteristic_x;
 }
 
 //! Computational function: compute right-hand-side (RHS) of first order ordinary differential equations (ODE) to 'ode1Rhs'

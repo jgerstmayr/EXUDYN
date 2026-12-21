@@ -1186,6 +1186,7 @@ items = {
       'nominalFlow': {'type': 'PReal', 'size': '', 'range': '> 0', 'default': '0.', 'mustBeGiven': True, 'description': 'nominal flow of oil through valve [SI:m:math:`^3`/s]'},
       'systemPressure': {'type': 'Real', 'size': '', 'range': '', 'default': '0.', 'mustBeGiven': False, 'description': 'system pressure [SI:N/(m:math:`^2`)]'},
       'tankPressure': {'type': 'Real', 'size': '', 'range': '', 'default': '0.', 'mustBeGiven': False, 'description': 'tank pressure [SI:N/(m:math:`^2`)]'},
+      'transitionPressureDifference': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '10000.', 'mustBeGiven': False, 'description': 'pressure difference [SI:N/(m:math:`^2`)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure'},
       'useChamberVolumeChange': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'if True, the pressure build up equations include the change of oil stiffness due to change of chamber volume'},
       'activeConnector': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'},
     },

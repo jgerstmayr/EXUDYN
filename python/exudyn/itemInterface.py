@@ -7701,6 +7701,8 @@ class ObjectConnectorHydraulicActuatorSimple:
 
         tankPressure: tank pressure [SI:N/(m:math:`^2`)]; type: float
 
+        transitionPressureDifference: pressure difference [SI:N/(m:math:`^2`)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure; type: float
+
         useChamberVolumeChange: if True, the pressure build up equations include the change of oil stiffness due to change of chamber volume; type: bool
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
@@ -7717,10 +7719,11 @@ class ObjectConnectorHydraulicActuatorSimple:
         (name, markerNumbers, nodeNumbers, offsetLength, strokeLength, chamberCrossSection0,
          chamberCrossSection1, hoseVolume0, hoseVolume1, valveOpening0, valveOpening1, actuatorDamping,
          oilBulkModulus, cylinderBulkModulus, hoseBulkModulus, nominalFlow, systemPressure, tankPressure,
-         useChamberVolumeChange, activeConnector, Vshow, VcylinderRadius, VrodRadius, VpistonRadius,
-         VpistonLength, VrodMountRadius, VbaseMountRadius, VbaseMountLength, VcolorCylinder, VcolorPiston,) = range(54272, 54302)
+         transitionPressureDifference, useChamberVolumeChange, activeConnector, Vshow, VcylinderRadius,
+         VrodRadius, VpistonRadius, VpistonLength, VrodMountRadius, VbaseMountRadius, VbaseMountLength,
+         VcolorCylinder, VcolorPiston,) = range(54272, 54303)
 
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumbers = [], offsetLength = 0., strokeLength = 0., chamberCrossSection0 = 0., chamberCrossSection1 = 0., hoseVolume0 = 0., hoseVolume1 = 0., valveOpening0 = 0., valveOpening1 = 0., actuatorDamping = 0., oilBulkModulus = 0., cylinderBulkModulus = 0., hoseBulkModulus = 0., nominalFlow = 0., systemPressure = 0., tankPressure = 0., useChamberVolumeChange = False, activeConnector = True, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumbers = [], offsetLength = 0., strokeLength = 0., chamberCrossSection0 = 0., chamberCrossSection1 = 0., hoseVolume0 = 0., hoseVolume1 = 0., valveOpening0 = 0., valveOpening1 = 0., actuatorDamping = 0., oilBulkModulus = 0., cylinderBulkModulus = 0., hoseBulkModulus = 0., nominalFlow = 0., systemPressure = 0., tankPressure = 0., transitionPressureDifference = 10000., useChamberVolumeChange = False, activeConnector = True, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumbers = copy.copy(nodeNumbers)
@@ -7739,6 +7742,7 @@ class ObjectConnectorHydraulicActuatorSimple:
         self.nominalFlow = nominalFlow
         self.systemPressure = systemPressure
         self.tankPressure = tankPressure
+        self.transitionPressureDifference = transitionPressureDifference
         self.useChamberVolumeChange = useChamberVolumeChange
         self.activeConnector = activeConnector
         self.visualization = _ItemVisualization(visualization, VObjectConnectorHydraulicActuatorSimple)
@@ -7763,6 +7767,7 @@ class ObjectConnectorHydraulicActuatorSimple:
         yield 'nominalFlow', self.nominalFlow
         yield 'systemPressure', self.systemPressure
         yield 'tankPressure', self.tankPressure
+        yield 'transitionPressureDifference', self.transitionPressureDifference
         yield 'useChamberVolumeChange', self.useChamberVolumeChange
         yield 'activeConnector', self.activeConnector
         yield 'Vshow', dict(self.visualization)["show"]

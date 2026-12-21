@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-11  20:34:37 (last modified)
+* @date         2026-12-21  14:57:57 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -45,6 +45,7 @@ public: // AUTO:
     Real nominalFlow;                             //!< AUTO: must be > 0; nominal flow of oil through valve [SI:m\f$^3\f$/s]
     Real systemPressure;                          //!< AUTO: system pressure [SI:N/(m\f$^2\f$)]
     Real tankPressure;                            //!< AUTO: tank pressure [SI:N/(m\f$^2\f$)]
+    Real transitionPressureDifference;            //!< AUTO: must be >= 0; pressure difference [SI:N/(m\f$^2\f$)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure
     bool useChamberVolumeChange;                  //!< AUTO: if True, the pressure build up equations include the change of oil stiffness due to change of chamber volume
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
     //! AUTO: default constructor with parameter initialization
@@ -67,6 +68,7 @@ public: // AUTO:
         nominalFlow = 0.;
         systemPressure = 0.;
         tankPressure = 0.;
+        transitionPressureDifference = 10000.;
         useChamberVolumeChange = false;
         activeConnector = true;
     };

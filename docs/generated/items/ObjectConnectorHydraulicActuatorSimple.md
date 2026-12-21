@@ -38,6 +38,7 @@ The parameters of the item; in a dictionary, its type is 'ConnectorHydraulicActu
 | **nominalFlow** | PReal |  | 0. | (symbol: $Q_n$) nominal flow of oil through valve [SI:m$^3$/s]; **must be given**: the default is only a placeholder |
 | **systemPressure** | Real |  | 0. | (symbol: $p_s$) system pressure [SI:N/(m$^2$)] |
 | **tankPressure** | Real |  | 0. | (symbol: $p_t$) tank pressure [SI:N/(m$^2$)] |
+| **transitionPressureDifference** | UReal |  | 10000. | (symbol: $\Delta p_{tr}$) pressure difference [SI:N/(m$^2$)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure |
 | **useChamberVolumeChange** | Bool |  | False | if True, the pressure build up equations include the change of oil stiffness due to change of chamber volume |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
 | **visualization** | VObjectConnectorHydraulicActuatorSimple |  |  | parameters for visualization of item |
@@ -192,8 +193,19 @@ and follow for different cases and chambers / valves $k=\{0,1\}$, based on the s
 - $A_{v,k} > 0$: valve k opened towards system pressure (pump)
 - $A_{v,k} < 0$: valve k opened towards tank pressure
 
-Thus, the following equations are used (while it would happen rarely in regular operation, the arguments of the square roots could become negative;
-thus, in the implementation we use $\mathrm{sqrts}(x) = \mathrm{sign}(x) \cdot \sqrt{\mathrm{abs}(x)}$.):
+Thus, the following equations are used, with the flow characteristic $\mathrm{sqrts}(x)$ of the valve.
+It is the signed square root of the pressure difference $x$ above the transition pressure difference
+$\Delta p_{tr}$, and a cubic polynomial below it, which has the same value and slope at $|x| = \Delta p_{tr}$:
+
+$$
+\mathrm{sqrts}(x) = \begin{cases} \mathrm{sign}(x) \cdot \sqrt{|x|} & \mathrm{if} \quad |x| \ge \Delta p_{tr} \\
+\sqrt{\Delta p_{tr}} \cdot \xi \left(\frac{5}{4} - \frac{1}{4}\xi^2 \right), \quad \xi = \frac{x}{\Delta p_{tr}} & \mathrm{if} \quad |x| < \Delta p_{tr} \end{cases}
+$$
+
+The negative argument is a flow back through the valve. The polynomial gives a finite derivative of the flow at the
+pressure difference 0, which the square root has not: a chamber reaches the system or the tank pressure while its
+valve is open whenever the actuator stalls against a load, and Newton's method then fails with the square root.
+With $\Delta p_{tr} = 0$, the derivative of the square root is limited at $10^{-8} \cdot \max(|p_s|, 1)$.
 
 $$
 \dot p_0 = \frac{K_{0,eff}}{V_{0,cur}} \left( -A_0 \cdot \dot s + A_{v,0} \cdot Q_n \cdot \mathrm{sqrts}(p_s - p_0)  \right)  \quad \mathrm{if} \quad \mathrm A_{v,0} \ge 0
@@ -241,4 +253,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(oCylinder, exu.OutputVariableType.Di
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/excavatorFromCAD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py) (Ex), [`demos/flexibleBoomNGsolve.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleBoomNGsolve.py) (Ex), [`demos/hydraulicTipper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/hydraulicTipper.py) (Ex), [`HydraulicActuator2Arms.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuator2Arms.py) (Ex), [`HydraulicActuatorStaticInitialization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuatorStaticInitialization.py) (Ex), [`hydraulicActuatorSimpleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorSimpleTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/excavatorFromCAD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py) (Ex), [`demos/flexibleBoomNGsolve.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleBoomNGsolve.py) (Ex), [`demos/hydraulicTipper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/hydraulicTipper.py) (Ex), [`HydraulicActuator2Arms.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuator2Arms.py) (Ex), [`HydraulicActuatorStaticInitialization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuatorStaticInitialization.py) (Ex), [`hydraulicActuatorStallTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorStallTest.py) (TM), [`hydraulicActuatorSimpleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorSimpleTest.py) (TM)
