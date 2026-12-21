@@ -382,7 +382,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`journalBear
 - **output**: numpy array of shape (n, 2) representing the gear outline; [x,y] coordinates are in rows of 2D numpy array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`demos/involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/involuteGearGraphics.py) (Ex), [`involuteGearMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/involuteGearMeshTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`demos/driveTrainFromCAD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py) (Ex), [`demos/involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/involuteGearGraphics.py) (Ex), [`involuteGearMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/involuteGearMeshTest.py) (TM)
 
 
 (sec-module-machines-class-rollerchain)=

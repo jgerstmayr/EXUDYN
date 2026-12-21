@@ -251,7 +251,7 @@ A part of the body type `'ffrf'` or `'fem'` in the description becomes a flexibl
 
 | option | default | for |
 |---|---|---|
-| `nModes` | 8 | `'ffrf'`: the eigenmodes beside the static modes of the interfaces |
+| `nModes` | 8 | `'ffrf'`: the eigenmodes beside the static modes of the interfaces; ignored by `'fem'`, so that the options stay when the body type is switched |
 | `maxMeshSize` | a tenth of the diagonal of the part | the largest element size in meters |
 | `order` | 2 | 1: Tet4, 2: Tet10 with the mid nodes on the exact surface |
 | `youngsModulus`, `poissonsRatio` | 2.1e11, 0.3 | the material, `MaterialSolidBasic` with the density of the part |
@@ -292,6 +292,17 @@ interfaces (`'markers'`; the name of a face, or of the faces of a joint joined b
 solid and id) and, for `'fem'`, the nodes of the mesh in the system (`'nodeNumbers'`). A flexible part is one solid;
 its mesh is not joined to the meshes of other parts.
 
+A rigid body and the ground have `'markers'` as well: a `MarkerBodyRigid` at the center of each named face with a
+role, parallel to the global frame. A load, a drive or a sensor attached to the marker of a face name therefore stays
+valid whatever body type the part gets in the viewer:
+
+```python
+markers = {name: m for body in model['bodies'] + [model['ground']] for (name, m) in body['markers'].items()}
+mbs.AddLoad(LoadTorqueVector(markerNumber=markers['tip'], loadVector=[0, 0, 1], bodyFixed=False))
+```
+
+With a description, each part is drawn in its color, also in a body of several parts and in the ground.
+
 (sec-geometry-meshing)=
 ## Meshing
 
@@ -326,6 +337,7 @@ OpenCASCADE, has neither names nor a unit: `ImportBREP(fileName, unit=0.001)`. T
 
 | file | what it shows |
 |---|---|
+| [driveTrainFromCAD.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py) | a motor, an elastic coupling, a two-stage gearbox and a brake built in the script, written to STEP and read back; the body types and faces chosen in the GeometryViewer and kept in the description `driveTrainFromCAD.json`; the coupling of finite elements, the output shaft a reduced body; the drive, the gear meshes and the brake on the markers of named faces |
 | [geometryAssemblyPendulum.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryAssemblyPendulum.py) | an assembly built in the script (or a STEP file given as argument), its contact pairs, the multibody model, the simulation |
 | [geometryViewerDemo.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryViewerDemo.py) | parts built with all generation functions, described, shown in the viewer (or a STEP file given as argument) |
 | [geometryFacePicking.py](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geometryFacePicking.py) | the faces of a small machine picked in the viewer, named and given FEM roles, the couplings of its pairs chosen, the lines of the script printed and run |

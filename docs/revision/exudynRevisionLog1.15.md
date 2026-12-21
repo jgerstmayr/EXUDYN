@@ -14173,3 +14173,74 @@ without listing them; geometryModelDescriptionTest.py checks it (reference uncha
 
 The scripts (RG5.29.1), paperReport.py, the 1.13 report and the WSL report with the engine are done; the Windows run
 of 1.15 moved into RG1.17 (#4313) as a task before the release (maintainer).
+
+<a id="rg1-16-8"></a>
+### RG1.16.8 — A demo from a CAD assembly: a drive train by exudyn.geometry (2026-12-21, #4293, sub-agent)
+
+Sub-agent in venvP314 (netgen 6.2.2608, PySide6), branch rg1-16-8, rebased on e65f94e6e (maxMeshSize, coupling 'none').
+
+- **The demo** `python/Examples/demos/driveTrainFromCAD.py` with its description `driveTrainFromCAD.json`: an
+  electric motor with fins and feet, its shaft in the motor bore, an elastomer coupling between two flanges, a
+  two-stage spur gearbox (module 3 mm, 14:42 and 14:42, ratio 9) in the lower half of a split housing with the cover
+  taken off, six bearing bushes drawn with the radius of the shafts, a long output shaft with a brake disc and a
+  caliper, on a base plate - 20 solids, 1379 faces (gear flanks from `InvoluteGear(maxSteps=24)`), built in the
+  script, written as STEP (5.3 MB, into the output folder, not shipped) and read back (2.3 s). The shafts along y, z
+  up. 23 pairs with `couplings='machine'`: the motor shaft and the three shafts in their bushes revolute; the
+  gears and the disc, shrink-fitted without a key, become revolute as well (the documented limit of 'shaft'), and
+  the description sets them to 'tie' by part pair.
+- **The workflow**: the script loads the JSON beside it (or makes the default and saves it), opens
+  `GeometryViewer(geo, description=desc, fileName=json, title='... close to simulate')`; the user sets body types
+  and face roles, saves with 'save...', closes; the script builds `CreateMultibodyModel(description=desc)` and
+  simulates. `showDialog=False` or EXUDYN_SUPPRESS_UI_WINDOW_OPEN uses the file as it is. The faces of the drive,
+  the gear meshes and the brake (`motorEnd`, `gear0Side`..`gear3Side`, `brakeHub`) are named in the CAD geometry, so
+  they travel through STEP; the script gives them the role 'load' if the user removed it.
+- **Loads independent of the body types**: the rotation of each load face relative to the ground is a
+  `MarkerRelativeRotationCoordinate` between a ground marker and the marker of the face; the two gear meshes are
+  `ObjectConnectorCoordinateSpringDamperExt` on these with factor0 = -1/n (external gears) and the mesh stiffness
+  1.4e10 N/m^2 * width * r^2 (1.1e5 Nm/rad); the motor a PD speed controller (offset and velocityOffset ramped to
+  1500 rpm in 0.5 s); the brake a `LoadTorqueVector` of 20 Nm ramped from 1 s to 1.3 s.
+- **Shipped description**: baseplate, housing, bearings, motor, caliper 'ground'; the coupling 'fem' (elastomer
+  E = 5e7, nu = 0.45, density 1200, maxMeshSize 0.015: 204 nodes Tet10); shaft2 'ffrf' (nModes 6, maxMeshSize 0.01:
+  7185 nodes, 18 modes, three interfaces: the two bearings as one joint, gear3, the disc). 7 bodies, 8 joints.
+- **Result**: motor 1500.2 rpm, output 166.67 rpm, ratio 9.0013; the twist of the output shaft under the brake
+  torque 6.16 mrad against 6.46 mrad of a round bar between the middle of gear3 and of the disc (the RBE3 interfaces
+  spread over the hub lengths). Run time 45-54 s (setup 9-13 s, solver 33-41 s for 2 s at h = 5e-4, EigenSparse,
+  modifiedNewtonInLocalFrame). Measured on the way: the coupling 'fem' with 611 nodes (maxMeshSize 0.008) took 300 s
+  and Nit/step up to 10 without the local-frame Newton; 31 s per 0.6 s with it; as 'ffrf' the whole run is about 2 s.
+- **API changes (minimal, for the workflow)** in multibodyModel.py:
+  - a face with a role on a rigid body or the ground gets a `MarkerBodyRigid` at the area-weighted center of the faces
+    of its name, parallel to the global frame: `body['markers']` and `model['ground']['markers']` now exist for every
+    body, so that loads on face names hold whatever body type the user picks (before, rigid bodies had no markers);
+  - with a description, every part is drawn in its color, also in a body of several parts and in the ground (before:
+    the color of the first part, the ground grey);
+  - an option of the other flexible type is ignored (`nModes` on 'fem'): switching a part from 'ffrf' to 'fem' in the
+    viewer raised 'unknown options'.
+  Tests: geometryModelDescriptionTest.py checks the markers (on 'arm+shaft+pin' and on the ground, at the face
+  centers) and the colors drawn per part (reference unchanged); geometryFlexibleBodiesTest.py gives the 'fem' link
+  `nModes` (reference unchanged).
+- Raytraced images at the start and after 2 s (wt_RG1.16.8_out/driveTrainStart.png, driveTrainEnd.png) looked at:
+  the motor, the black coupling, the pinion shaft, the intermediate shaft with its two gears, the output gear and the
+  long shaft to the brake disc in the open housing, the gears in mesh and turned at the end. In the worktree the
+  CommonData textures are not found (the relative path), so the bench and floor show the fallback colors.
+- Docs: geometry.md (the markers of rigid bodies and the ground, colors per part, nModes ignored by 'fem', the demo in
+  the table of examples).
+
+Gates (venvP314): build ok; regeneration (only the intended generated pages: the demo page and its index, the links
+of the example, the docstrings); runTestSuite --parallel 625 test models and 134 mini examples successful;
+runTestExamples (all, see the report); pytest test_geometryDialog.py and the geometry test models passed; checkAll ok
+(the `__all__` order note of solver.py is from before).
+
+Open / findings: `SaveSTEP` of an Assembly still writes one product (G1), so the demo uses parts='solids'; the
+description stores the absolute path of the STEP file as 'source' (edited to the relative path in the shipped JSON);
+the dialog cannot edit the options of a flexible part (maxMeshSize, nModes, material) - they come from the JSON or
+the script; a face with the role 'fixed' on a rigid part is not fixed to the ground (only flexible parts are); the
+two bearings of a flexible shaft form one joint with one RBE3 interface over both, so the bearings do not hold the
+bending of the shaft separately.
+
+<a id="rg1-16-9"></a>
+### RG1.16.9 — flexibleRobotArmFlanges.py in runTestExamples (2026-12-21, #4314)
+
+Found in the gates of RG1.16.8: runTestExamples stops the solver after its short time limit, before the
+pick-and-place motion ends, so the rest phase after the motion was empty and `np.max` of the vibration raised
+(also before RG1.16.8, in the log of 1.14.538). **Done**: the vibration in the rest is evaluated only when the run
+reaches it (0 otherwise); a full run is unchanged.

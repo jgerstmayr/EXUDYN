@@ -179,8 +179,8 @@ class ModelDescription:
             options: a dict of the options of the flexible body types, read by CreateMultibodyModel: for 'ffrf'
                 nModes (the number of eigenmodes beside the static modes of the interfaces, default 8), maxMeshSize (the
                 mesh size in meters, default a tenth of the diagonal of the part), order (1: Tet4, 2: Tet10, the
-                default), youngsModulus (default 2.1e11) and poissonsRatio (default 0.3); for 'fem' the same without
-                nModes
+                default), youngsModulus (default 2.1e11) and poissonsRatio (default 0.3); for 'fem' the same, nModes
+                ignored, so that the options stay when the body type is switched
         """
         if isinstance(part, str) and any(c in part for c in '*?['):
             indices = self.PartsOf(part)

@@ -97,7 +97,7 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
   - `color`: a name of namedColors or [r, g, b]
   - `transparent`: True (the default) draws the part transparent in the viewer
   - `show`: False hides it in the viewer
-  - `options`: a dict of the options of the flexible body types, read by CreateMultibodyModel: for 'ffrf' nModes (the number of eigenmodes beside the static modes of the interfaces, default 8), maxMeshSize (the mesh size in meters, default a tenth of the diagonal of the part), order (1: Tet4, 2: Tet10, the default), youngsModulus (default 2.1e11) and poissonsRatio (default 0.3); for 'fem' the same without nModes
+  - `options`: a dict of the options of the flexible body types, read by CreateMultibodyModel: for 'ffrf' nModes (the number of eigenmodes beside the static modes of the interfaces, default 8), maxMeshSize (the mesh size in meters, default a tenth of the diagonal of the part), order (1: Tet4, 2: Tet10, the default), youngsModulus (default 2.1e11) and poissonsRatio (default 0.3); for 'fem' the same, nModes ignored, so that the options stay when the body type is switched
 
 
 (sec-geometry-modeldescription-setface)=
@@ -214,4 +214,4 @@ a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyMod
 - **class function description**: the lines of a script that make the same description, for the user who prefers the script
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryFlexibleBodiesTest.py) (TM), [`geometryModelDescriptionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/driveTrainFromCAD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py) (Ex), [`geometryFlexibleBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryFlexibleBodiesTest.py) (TM), [`geometryModelDescriptionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) (TM)

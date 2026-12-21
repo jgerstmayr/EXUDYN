@@ -610,7 +610,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 - **output**: single graphics data for gear
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`demos/involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/involuteGearGraphics.py) (Ex), [`involuteGearMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/involuteGearMeshTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`demos/driveTrainFromCAD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py) (Ex), [`demos/involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/involuteGearGraphics.py) (Ex), [`involuteGearMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/involuteGearMeshTest.py) (TM)
 
 
 (sec-graphics-rollerchainsprocket)=
@@ -1045,7 +1045,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCb
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`demos/flexibleRobotArmFlanges.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleRobotArmFlanges.py) (Ex), [`demos/windTurbineFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/windTurbineFlexible.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/textureGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`demos/driveTrainFromCAD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py) (Ex), [`demos/flexibleRobotArmFlanges.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleRobotArmFlanges.py) (Ex), [`demos/windTurbineFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/windTurbineFlexible.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/textureGraphicsTest.py) (TM)
 
 
 (sec-graphics-projecttexture)=

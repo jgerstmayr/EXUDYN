@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.538.dev1
+- Exudyn version = 1.14.540.dev1
 - last change = 2026-12-21
-- Number of issues = 4314
-- Number of resolved issues = 4291 (538 in current version)
+- Number of issues = 4315
+- Number of resolved issues = 4293 (540 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12617,9 +12617,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: The setting newton.modifiedNewtonLocalFrame is renamed modifiedNewtonInLocalFrame and acts only where the solver uses modified Newton, instead of switching it on; measured as the default True on the test suites (iterations and Jacobians per test model) for the decision of the maintainer. Maintainer 2026-12-20.
   - **remarks:** Maintainer 2026-12-20: the default becomes True; the journal bearing and rolling disc models are checked and improved first, then the references re-recorded.
   - date raised: 2026-12-20
-- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry (#4293)
-  - description: A third demo for the release and the publication from the features of exudyn.geometry: a STEP assembly imported, its contact pairs with the switches of the couplings, the multibody model by CreateMultibodyModel, driven and shown with a realistic look. Plan step revision1.15 step RG1.16.8.
-  - date raised: 2026-12-19
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` GeometryViewer dialog: a table of the faces and pairs with scaled fonts, responsive, a pick in the render window selects the row (#4291)
   - description: The dialog of the GeometryViewer gets the fonts of the display scaling as the visualizationSettings dialog (they are tiny on a laptop), is responsive while the renderer runs (its event loop compared with the solution viewer and the settings dialog), and shows the faces and the contact pairs in a table with a vertical scroll bar, the choices (name, role, coupling) in columns; a face picked in the render window scrolls to and marks its row (a callback of the renderer for the mouse selection). The geometry test models open the viewer or the renderer when run as a script, and an example lets the user try the picking by hand. Plan step revision1.15 step RG30.12.
   - date raised: 2026-12-19

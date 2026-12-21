@@ -105,13 +105,15 @@ def _Joint(pairs, tol):
     return ('spherical', point, None, used, [p for p in pairs if not any(p is u for u in used)])
 
 def _FlexibleParts(description):
-    """the indices of the parts of the flexible body types, their options checked and completed by the defaults"""
+    """the indices of the parts of the flexible body types, their options checked and completed by the defaults; an
+    option of the other flexible type is ignored, so that the body type can be switched in the GeometryViewer"""
     flexible = {}
+    known = {key for options in _bodyOptions.values() for key in options}
     for (i, p) in enumerate(description.parts):
         if p['bodyType'] not in _flexibleTypes:
             continue
         defaults = _bodyOptions[p['bodyType']]
-        unknown = [key for key in p['options'] if key not in defaults]
+        unknown = [key for key in p['options'] if key not in known]
         if unknown:
             raise ValueError("CreateMultibodyModel: the part '" + p['name'] + "' of body type '" + p['bodyType'] +
                              "' has the unknown options " + ', '.join(unknown) + '; the options are ' +
@@ -119,7 +121,7 @@ def _FlexibleParts(description):
         if len(p['solids']) != 1:
             raise ValueError("CreateMultibodyModel: the part '" + p['name'] + "' of body type '" + p['bodyType'] +
                              "' has " + str(len(p['solids'])) + ' solids; a flexible body is meshed from one solid')
-        flexible[i] = {**defaults, **p['options']}
+        flexible[i] = {**defaults, **{key: v for (key, v) in p['options'].items() if key in defaults}}
     return flexible
 
 
@@ -142,7 +144,10 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     its named faces with a role of the description: 'RBE2', 'RBE3', 'FlexibleIE', 'load' (RBE3) and 'fixed', fixed to
     the ground (RBE2 and a fixed joint for 'ffrf', the nodes fixed for 'fem'); a joint face takes the type of its role,
     else RBE3; each interface has a MarkerSuperElementRigid; a tied pair ('tie', 'shared') of a flexible part does not
-    join it to the other body, it becomes a fixed joint (ObjectJointGeneric) on the interface of its faces
+    join it to the other body, it becomes a fixed joint (ObjectJointGeneric) on the interface of its faces; a face
+    with a role on a rigid body or the ground gets a MarkerBodyRigid at its center, parallel to the global frame, so
+    that loads, drives and sensors find their marker by the name of the face whatever the body type of the part; with
+    a description each part is drawn in its color
 
     Args:
         mbs: the MainSystem to which the bodies and joints are added
@@ -164,16 +169,18 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         description: a ModelDescription of the geometry (edited in the GeometryViewer or read from JSON): the
             density and body type of each part (the parts 'ground' fixed, 'ffrf' and 'fem' flexible), the options
             of the flexible parts (ffrf: nModes 8, maxMeshSize None (a tenth of the diagonal of the part), order 2,
-            youngsModulus 2.1e11, poissonsRatio 0.3; fem: the same without nModes), the names and roles of the
+            youngsModulus 2.1e11, poissonsRatio 0.3; fem: the same, nModes ignored), the names and roles of the
             faces, the couplings of the pairs and the colors of the parts
 
     Returns:
         dict with 'bodies' (a list of dicts with 'objectNumber', 'name', 'solids' (a Selection), 'mass',
-        'bodyType' ('rigid', 'ffrf' or 'fem'); the flexible ones also with 'fem' (the FEMmodel with the mesh and its
-        sets), 'markers' (a dict {interface name: MarkerSuperElementRigid}, the name that of the face, or of the faces
-        of a joint joined by '+'), 'interfaces' (a list of dicts with 'name', 'faces' (face ids), 'type', 'nodes' and
-        'weights' (of the mesh) and 'center') and, for 'fem', 'nodeNumbers' (the nodes of the mesh in mbs)), 'ground' (the dict of
-        the fixed solids with 'objectNumber' and 'solids', or None), 'joints' (a list of dicts with 'objectNumber',
+        'bodyType' ('rigid', 'ffrf' or 'fem'), 'markers' (a dict {name: marker}: on a rigid body the MarkerBodyRigid
+        of each name of its faces with a role, at the center of these faces; on a flexible body the
+        MarkerSuperElementRigid of each interface, the name that of the face, or of the faces of a joint joined by
+        '+'); the flexible ones also with 'fem' (the FEMmodel with the mesh and its sets), 'interfaces' (a list of
+        dicts with 'name', 'faces' (face ids), 'type', 'nodes' and 'weights' (of the mesh) and 'center') and, for
+        'fem', 'nodeNumbers' (the nodes of the mesh in mbs)), 'ground' (the dict of the fixed solids with
+        'objectNumber', 'solids' and 'markers' (as of a rigid body), or None), 'joints' (a list of dicts with 'objectNumber',
         'type' ('revolute', 'spherical' or 'fixed'), 'bodies' (indices into 'bodies', -1 for the ground), 'point',
         'axis', 'pairs' (indices into pairs)), 'skipped' (a list of (pair index, reason)), 'solidBodies' (the body
         index of each solid, -1 for the ground) and 'text' (a description of the model, ending with the bodies
@@ -188,8 +195,11 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         #flexible parts by the description: the link a reduced body with 10 modes
         desc = eg.ModelDescription(geo, pairOptions={'clearance': 2e-4})
         desc.SetPart('link', bodyType='ffrf', options={'nModes': 10, 'maxMeshSize': 0.004})
+        desc.SetFace(geo.Faces(normal=[0, 0, -1], extreme='min z').Expect(1), name='tip', role='load')
         model = eg.CreateMultibodyModel(mbs, geo, description=desc)
         markers = model['bodies'][1]['markers'] #the interface markers of the link, for loads and sensors
+        #the marker of a named face with a role, whatever the body type of its part
+        mTip = {n: m for b in model['bodies'] for (n, m) in b['markers'].items()}['tip']
     """
     import exudyn.graphics as graphics
     if not isinstance(geometry, Geometry):
@@ -325,20 +335,31 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
                 k += 1
                 x['name'] = base + '-' + str(k) #a face in two joints, e.g. a shaft in a bearing and a hub
 
-    #the bodies and the ground
+    #the bodies and the ground; with a description each part drawn in its color
     colorList = list(colors) if colors is not None else list(graphics.colorList)
+    partColors = description is not None and colors is None
+    def Graphics(group, color, shift):
+        if not partColors:
+            return [graphics.Move(geometry.GraphicsData(color=color, faces=geometry.Faces(
+                ofSolids=Selection(geometry, 'solid', group)), addEdges=addEdges, **tess), shift, np.eye(3))]
+        byPart = {}
+        for s in group:
+            byPart.setdefault(int(partOfSolid[s]), []).append(s)
+        return [graphics.Move(geometry.GraphicsData(color=list(description.parts[i]['color'][:3]) + [1.],
+                                                    faces=geometry.Faces(ofSolids=Selection(geometry, 'solid', solids)),
+                                                    addEdges=addEdges, **tess), shift, np.eye(3))
+                for (i, solids) in sorted(byPart.items())]
     bodies, groundDict, usedNames = [], None, set()
     for group in groups:
         sel = Selection(geometry, 'solid', group)
         if group is groundGroup:
-            gData = geometry.GraphicsData(color=[0.6, 0.6, 0.6, 1.], faces=geometry.Faces(ofSolids=sel),
-                                          addEdges=addEdges, **tess)
-            oGround = mbs.CreateGround(name='ground', graphicsDataList=[gData])
-            groundDict = {'objectNumber': oGround, 'solids': sel}
+            oGround = mbs.CreateGround(name='ground', graphicsDataList=Graphics(group, [0.6, 0.6, 0.6, 1.], np.zeros(3)))
+            groundDict = {'objectNumber': oGround, 'solids': sel,
+                          'markers': _RoleMarkers(mbs, geometry, description, group, oGround, np.zeros(3), 'ground')}
             continue
         name = _BodyName(geometry, group, usedNames, description)
         color = colorList[len(bodies) % len(colorList)]
-        if description is not None and colors is None:
+        if partColors:
             color = list(description.parts[partOfSolid[group[0]]]['color'][:3]) + [1.]
         if group[0] in flexibleSolids:
             iPart = partOfSolid[group[0]]
@@ -351,9 +372,13 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
             d = geometry.RigidBodyParameters(rho, color=color, addEdges=addEdges, solids=sel, **tess)
         else:
             d = _MixedBody(geometry, group, Density, color, addEdges, tess)
+        if partColors:
+            d['graphicsDataList'] = Graphics(group, color, -np.array(d['referencePosition'], dtype=float))
         oBody = mbs.CreateRigidBody(name=name, **d, gravity=gravity)
+        referencePosition = np.array(d['referencePosition'], dtype=float)
         bodies.append({'objectNumber': oBody, 'name': name, 'solids': sel, 'mass': d['inertia'].mass,
-                       'bodyType': 'rigid', 'referencePosition': np.array(d['referencePosition'], dtype=float)})
+                       'bodyType': 'rigid', 'referencePosition': referencePosition,
+                       'markers': _RoleMarkers(mbs, geometry, description, group, oBody, referencePosition, name)})
 
     #the joint objects
     groundForJoints = [None if groundDict is None else groundDict['objectNumber']]
@@ -421,6 +446,28 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     return {'bodies': bodies, 'ground': groundDict, 'joints': joints, 'skipped': skipped,
             'solidBodies': solidBodies, 'text': '\n'.join(lines)}
 
+
+def _RoleMarkers(mbs, geometry, description, group, objectNumber, referencePosition, bodyName):
+    """the markers of the faces with a role of a rigid body or the ground: a MarkerBodyRigid at the center of the
+    faces of one name (their mean weighted by the areas), parallel to the global frame, by the name of the face"""
+    if description is None:
+        return {}
+    import exudyn as exu
+    import exudyn.itemInterface as eii
+    t = geometry._table['face']
+    faceSolids = geometry._FaceSolids()
+    inGroup = set(group)
+    byName = {}
+    for (f, entry) in sorted(description.faces.items()):
+        if entry.get('role', '') and inGroup & set(faceSolids[f]):
+            byName.setdefault(description.FaceName(f), []).append(f)
+    markers = {}
+    for (name, faces) in byName.items():
+        areas = np.array([float(t['size'][f]) for f in faces])
+        center = areas @ np.array([t['center'][f] for f in faces], dtype=float)/np.sum(areas)
+        markers[name] = mbs.AddMarker(eii.MarkerBodyRigid(name=bodyName + ':' + name, bodyNumber=objectNumber,
+                                                          localHT=exu.HT(rotation=np.eye(3), translation=list(center - referencePosition))))
+    return markers
 
 def _MixedBody(geometry, group, Density, color, addEdges, tess):
     """the parameters of CreateRigidBody of solids of different densities: the inertias summed about the common

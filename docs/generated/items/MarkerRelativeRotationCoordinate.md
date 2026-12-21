@@ -111,4 +111,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(oHold, exu.OutputVariableType.Force)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointAxisFeaturesMarkersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointAxisFeaturesMarkersTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/driveTrainFromCAD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/driveTrainFromCAD.py) (Ex), [`jointAxisFeaturesMarkersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointAxisFeaturesMarkersTest.py) (TM)

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 532 | 1.14.538 |
+| 1.14 | Parker | 534 | 1.14.540 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.540** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` flexibleRobotArmFlanges.py fails in runTestExamples: no rest after the motion when the run stops early (#4314)
+  - description: In runTestExamples the solver stops after its short time limit, before the pick-and-place motion ends; the rest phase is empty and np.max of the vibration raises. Found in the gates of RG1.16.8 (2026-12-21).
+  - **notes:** flexibleRobotArmFlanges.py runs in the test of the examples, which stops the motion early.
+  - date resolved: **2026-12-21 01:02**, date raised: 2026-12-21
+- **1.14.539** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry (#4293)
+  - description: A third demo for the release and the publication from the features of exudyn.geometry: a STEP assembly imported, its contact pairs with the switches of the couplings, the multibody model by CreateMultibodyModel, driven and shown with a realistic look. Plan step revision1.15 step RG1.16.8.
+  - **notes:** New demo demos/driveTrainFromCAD.py: a drive train from a STEP assembly - motor, elastomer coupling, two-stage gearbox and output shaft with a brake - whose body types and face roles are chosen in the GeometryViewer and kept in a JSON description; CreateMultibodyModel gives the faces with a role a marker also on rigid bodies and the ground, draws each part in its color and ignores nModes on a 'fem' part.
+  - date resolved: **2026-12-21 01:02**, date raised: 2026-12-19
 - **1.14.538** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Contact pairs: the coupling 'none'; the mesh size of flexible parts named maxMeshSize (#4312)
   - description: Maintainer 2026-12-21 after RG30.16 (\#4303): the couplings of a pair offer no way to leave the parts unconnected - a coupling 'none'; the option and argument maxh of the flexible parts and of MeshFromGeometry read maxMeshSize, as the names of Exudyn; the other decisions of RG30.16 confirmed.
   - **notes:** Contact pairs have the coupling 'none', which leaves the parts unconnected; the mesh size of flexible parts and of MeshFromGeometry is maxMeshSize.

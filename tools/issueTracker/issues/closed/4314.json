@@ -1,0 +1,15 @@
+{
+  "number": 4314,
+  "title": "flexibleRobotArmFlanges.py fails in runTestExamples: no rest after the motion when the run stops early",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "In runTestExamples the solver stops after its short time limit, before the pick-and-place motion ends; the rest phase is empty and np.max of the vibration raises. Found in the gates of RG1.16.8 (2026-12-21).",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 01:02",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "flexibleRobotArmFlanges.py runs in the test of the examples, which stops the motion early.",
+  "resolvedInVersion": "1.14.540"
+}

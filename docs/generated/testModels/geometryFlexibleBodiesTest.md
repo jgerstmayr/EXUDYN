@@ -156,7 +156,7 @@ def Pendulum(flexible):
     desc.SetFace(tip, name='tip', role='RBE3')
     if flexible:
         desc.SetPart('arm', bodyType='ffrf', options={'nModes': 6, 'maxMeshSize': 0.01})
-        desc.SetPart('link', bodyType='fem', options={'maxMeshSize': 0.01})
+        desc.SetPart('link', bodyType='fem', options={'maxMeshSize': 0.01, 'nModes': 6}) #nModes of 'ffrf' ignored
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     model = eg.CreateMultibodyModel(mbs, asm, description=desc, gravity=[0, -g, 0])

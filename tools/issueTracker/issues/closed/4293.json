@@ -1,0 +1,15 @@
+{
+  "number": 4293,
+  "title": "A demo from a CAD assembly: the multibody model of a STEP assembly by exudyn.geometry",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "MEDIUM",
+  "description": "A third demo for the release and the publication from the features of exudyn.geometry: a STEP assembly imported, its contact pairs with the switches of the couplings, the multibody model by CreateMultibodyModel, driven and shown with a realistic look. Plan step revision1.15 step RG1.16.8.",
+  "dateRaised": "2026-12-19",
+  "deadline": "2027-06-17",
+  "dateResolved": "2026-12-21 01:02",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "New demo demos/driveTrainFromCAD.py: a drive train from a STEP assembly - motor, elastomer coupling, two-stage gearbox and output shaft with a brake - whose body types and face roles are chosen in the GeometryViewer and kept in a JSON description; CreateMultibodyModel gives the faces with a role a marker also on rigid bodies and the ground, draws each part in its color and ignores nModes on a 'fem' part.",
+  "resolvedInVersion": "1.14.539"
+}

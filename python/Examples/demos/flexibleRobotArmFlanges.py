@@ -350,8 +350,10 @@ def PickAndPlace(mbs, tool, sTool):
     path = np.array([(ToolHT(trajectory.Evaluate(max(t, tStart))[0]) @ deflection)[0:3, 3] for t in data[:, 0]])
     deviation = data[:, 1:4] - path
     rest = data[:, 0] >= trajectory.GetTimes()[-1]
-    vibration = np.linalg.norm(deviation[rest] - np.mean(deviation[rest], axis=0), axis=1)
-    return (sag, error, np.max(np.linalg.norm(deviation, axis=1)), np.max(vibration), frequency)
+    vibrationMax = 0. #no rest when the run stops early (the test of the examples)
+    if np.any(rest):
+        vibrationMax = np.max(np.linalg.norm(deviation[rest] - np.mean(deviation[rest], axis=0), axis=1))
+    return (sag, error, np.max(np.linalg.norm(deviation, axis=1)), vibrationMax, frequency)
 
 settings = exu.SimulationSettings()
 settings.timeIntegration.endTime = endTime
