@@ -401,7 +401,7 @@ namespace EGeometry {
 						Real degree = data(i, 1 + k);
 						if (degree != (Real)(Index)degree || degree < 1 || degree > SurfacePatch::maxDegree)
 						{
-							return row + "the degrees (columns 1 and 2) must be integers from 1 to " + EXUstd::ToString(SurfacePatch::maxDegree);
+							return row + "the degrees (columns 1 and 2) must be integers from 1 to " + EXUstd::ToString((Index)SurfacePatch::maxDegree); //a value, not a reference: the static member has no definition
 						}
 					}
 					patch.degreeU = (Index)data(i, 1);

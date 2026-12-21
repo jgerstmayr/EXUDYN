@@ -208,6 +208,13 @@ if [ "$suiteExit" = "124" ] || [ "$suiteExit" = "137" ]; then
     echo "the test suite was stopped at the time limit - not all models were checked; failing the job"
     exit 1
 fi
+#exit code 1 also comes from a suite that never ran a model, e.g. when the compiled module does not
+#import (an undefined symbol of the -O1 build): without the summary of the test models it is no run
+if ! grep -q "TestModel TESTS SUCCESSFUL\|TestModel TEST(S) OUT OF" "$reportFile"; then
+    echo "the test suite printed no summary of the test models - it did not run; failing the job:"
+    grep -m 3 "Error\|error" "$reportFile" || true
+    exit 1
+fi
 if [ "$suiteExit" != "0" ] && [ "$suiteExit" != "1" ]; then
     echo "the test suite exited $suiteExit - that is not a failed comparison; failing the job"
     exit 1
