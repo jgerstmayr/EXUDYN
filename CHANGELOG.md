@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 543 | 1.14.549 |
+| 1.14 | Parker | 544 | 1.14.550 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.550** `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A gearbox demo from the GeometryViewer with flexible shafts and gears, torque and velocity profiles (#4321)
+  - description: Maintainer 2026-12-21: the gearbox of driveTrainFromCAD.py, possibly refined, becomes a flexible demo: parts as ffrf bodies chosen in the GeometryViewer, a drive with a velocity profile and a load torque profile, the deformation visible.
+  - **notes:** New demo demos/gearboxFlexibleFromCAD.py: a two-stage gearbox from a STEP assembly with flexible shafts and wheels (ffrf) chosen in the GeometryViewer, a speed profile of the motor and a load torque profile, the twist as contour.
+  - date resolved: **2026-12-21 09:40**, date raised: 2026-12-21
 - **1.14.549** `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An excavator demo from a CAD assembly: mount, boom, arm, bucket, the bucket linkage and hydraulic actuators (#4322)
   - description: Maintainer 2026-12-21: an excavator built like the CAD assembly of driveTrainFromCAD.py: a mount, the first arm (boom), the second arm (stick), the bucket with the typical linkage mechanism of the bucket, and hydraulic actuators; body types and interfaces chosen in the GeometryViewer, the actuators and loads in the script.
   - **notes:** New demo demos/excavatorFromCAD.py: a compact excavator from a STEP assembly with its bucket linkage and three hydraulic cylinders, pins as revolute joints by the model description, a digging cycle with a soil force.

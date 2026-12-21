@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.549.dev1
+- Exudyn version = 1.14.550.dev1
 - last change = 2026-12-21
-- Number of issues = 4329
-- Number of resolved issues = 4302 (549 in current version)
+- Number of issues = 4332
+- Number of resolved issues = 4303 (550 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,11 +12610,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` CreateMultibodyModel: stress contours of 'ffrf' parts by post-processing modes (#4331)
+  - description: Found by revision1.15 step RG1.16.10: the flexible gearbox demo shows its deformation only as the displacement contour; an option of the flexible parts computes the post-processing modes of the reduced bodies, so that stresses can be shown.
+  - date raised: 2026-12-21
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` exudyn.geometry Fillet: the check before OCC refuses a fillet next to a short facet edge that OCC can make (#4328)
   - description: Found by revision1.15 step RG1.16.11: the check that catches the crash cases of OCC before a fillet refused a fillet next to an 8.6 mm facet edge; the check is narrowed to the cases that crash, with a test.
-  - date raised: 2026-12-21
-- `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` A gearbox demo from the GeometryViewer with flexible shafts and gears, torque and velocity profiles (#4321)
-  - description: Maintainer 2026-12-21: the gearbox of driveTrainFromCAD.py, possibly refined, becomes a flexible demo: parts as ffrf bodies chosen in the GeometryViewer, a drive with a velocity profile and a load torque profile, the deformation visible.
   - date raised: 2026-12-21
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
@@ -12690,6 +12690,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The time in the render window or raytraced image shows the last solved time after SetSolutionState (#4330)
+  - description: Found by revision1.15 step RG1.16.10: after mbs.systemData.SetSolutionState (or the state of a stored solution) and an image, the label time = ... still gives the last time solved, while the state shown is the one set.
+  - date raised: 2026-12-21
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` machines.InvoluteGear with maxSteps below 8 fails in GenerateTooth with a numpy error instead of a clear message (#4329)
+  - description: Found by revision1.15 step RG1.16.10: a gear with maxSteps \< 8 fails inside GenerateTooth with a matmul error of numpy; the argument is checked with a message naming the smallest value, or the tooth works with fewer steps.
+  - date raised: 2026-12-21
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` CreateMultibodyModel ignores the colors of faces set by ModelDescription.SetFace (#4327)
   - description: Found by revision1.15 step RG1.16.11: a face color of the description is shown in the GeometryViewer but not used by the graphics of the bodies of CreateMultibodyModel.
   - date raised: 2026-12-21

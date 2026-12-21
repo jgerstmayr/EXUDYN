@@ -1,0 +1,11 @@
+{
+  "number": 4329,
+  "title": "machines.InvoluteGear with maxSteps below 8 fails in GenerateTooth with a numpy error instead of a clear message",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found by revision1.15 step RG1.16.10: a gear with maxSteps < 8 fails inside GenerateTooth with a matmul error of numpy; the argument is checked with a message naming the smallest value, or the tooth works with fewer steps.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19"
+}

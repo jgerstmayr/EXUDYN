@@ -1,0 +1,11 @@
+{
+  "number": 4330,
+  "title": "The time in the render window or raytraced image shows the last solved time after SetSolutionState",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found by revision1.15 step RG1.16.10: after mbs.systemData.SetSolutionState (or the state of a stored solution) and an image, the label time = ... still gives the last time solved, while the state shown is the one set.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19"
+}

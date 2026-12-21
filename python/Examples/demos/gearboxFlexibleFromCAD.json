@@ -1,0 +1,469 @@
+{
+ "format": "exudyn.geometry.ModelDescription 1",
+ "geometry": {
+  "name": "gearboxFlexibleFromCAD.step",
+  "source": "solution/gearboxFlexibleFromCAD.step",
+  "solids": 18,
+  "faces": 691
+ },
+ "partsMode": "solids",
+ "pairOptions": {
+  "clearance": 0.0002,
+  "couplings": "machine"
+ },
+ "material": "Steel",
+ "materials": {},
+ "parts": [
+  {
+   "name": "motor",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "motor"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.2,
+    0.35,
+    0.6
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "bearing00",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "bearing00"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.8,
+    0.65,
+    0.3
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "shaft0",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "shaft0"
+     }
+    ]
+   },
+   "bodyType": "ffrf",
+   "color": [
+    0.72,
+    0.74,
+    0.76
+   ],
+   "transparent": true,
+   "show": true,
+   "options": {
+    "nModes": 4,
+    "maxMeshSize": 0.008
+   }
+  },
+  {
+   "name": "bearing01",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "bearing01"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.8,
+    0.65,
+    0.3
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "gear0",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "gear0"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.55,
+    0.57,
+    0.62
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "bearing10",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "bearing10"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.8,
+    0.65,
+    0.3
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "shaft1",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "shaft1"
+     }
+    ]
+   },
+   "bodyType": "ffrf",
+   "color": [
+    0.72,
+    0.74,
+    0.76
+   ],
+   "transparent": true,
+   "show": true,
+   "options": {
+    "nModes": 4,
+    "maxMeshSize": 0.008
+   }
+  },
+  {
+   "name": "bearing11",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "bearing11"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.8,
+    0.65,
+    0.3
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "gear1",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "gear1"
+     }
+    ]
+   },
+   "bodyType": "ffrf",
+   "color": [
+    0.55,
+    0.57,
+    0.62
+   ],
+   "transparent": true,
+   "show": true,
+   "options": {
+    "nModes": 4,
+    "maxMeshSize": 0.01
+   }
+  },
+  {
+   "name": "gear2",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "gear2"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.55,
+    0.57,
+    0.62
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "baseplate",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "baseplate"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.3,
+    0.32,
+    0.35
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "housing",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "housing"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "material": "Aluminium",
+   "color": [
+    0.62,
+    0.66,
+    0.7
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "bearing20",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "bearing20"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.8,
+    0.65,
+    0.3
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "shaft2",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "shaft2"
+     }
+    ]
+   },
+   "bodyType": "ffrf",
+   "color": [
+    0.72,
+    0.74,
+    0.76
+   ],
+   "transparent": true,
+   "show": true,
+   "options": {
+    "nModes": 4,
+    "maxMeshSize": 0.008
+   }
+  },
+  {
+   "name": "bearing21",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "bearing21"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.8,
+    0.65,
+    0.3
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "caliper",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "caliper"
+     }
+    ]
+   },
+   "bodyType": "ground",
+   "color": [
+    0.75,
+    0.15,
+    0.12
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "brakeDisc",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "brakeDisc"
+     }
+    ]
+   },
+   "bodyType": "rigid",
+   "color": [
+    0.5,
+    0.5,
+    0.52
+   ],
+   "transparent": true,
+   "show": true
+  },
+  {
+   "name": "gear3",
+   "select": {
+    "solids": [
+     {
+      "kind": "solid",
+      "name": "gear3"
+     }
+    ]
+   },
+   "bodyType": "ffrf",
+   "color": [
+    0.55,
+    0.57,
+    0.62
+   ],
+   "transparent": true,
+   "show": true,
+   "options": {
+    "nModes": 4,
+    "maxMeshSize": 0.01
+   }
+  }
+ ],
+ "faces": {
+  "inputEnd": {
+   "query": {
+    "kind": "face",
+    "name": "inputEnd"
+   },
+   "role": "load"
+  },
+  "gear0Side": {
+   "query": {
+    "kind": "face",
+    "name": "gear0Side"
+   },
+   "role": "load"
+  },
+  "gear2Side": {
+   "query": {
+    "kind": "face",
+    "name": "gear2Side"
+   },
+   "role": "load"
+  },
+  "gear1Side": {
+   "query": {
+    "kind": "face",
+    "name": "gear1Side"
+   },
+   "role": "load"
+  },
+  "brakeHub": {
+   "query": {
+    "kind": "face",
+    "name": "brakeHub"
+   },
+   "role": "load"
+  },
+  "gear3Side": {
+   "query": {
+    "kind": "face",
+    "name": "gear3Side"
+   },
+   "role": "load"
+  }
+ },
+ "couplings": [
+  {
+   "parts": [
+    "shaft0",
+    "gear0"
+   ],
+   "coupling": "tie"
+  },
+  {
+   "parts": [
+    "shaft1",
+    "gear1"
+   ],
+   "coupling": "tie"
+  },
+  {
+   "parts": [
+    "shaft1",
+    "gear2"
+   ],
+   "coupling": "tie"
+  },
+  {
+   "parts": [
+    "shaft2",
+    "brakeDisc"
+   ],
+   "coupling": "tie"
+  },
+  {
+   "parts": [
+    "shaft2",
+    "gear3"
+   ],
+   "coupling": "tie"
+  }
+ ],
+ "view": {
+  "explode": 0.0,
+  "explodeBy": "part",
+  "transparency": 0.3,
+  "edges": true,
+  "names": true
+ }
+}

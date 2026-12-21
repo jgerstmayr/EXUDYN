@@ -14647,3 +14647,35 @@ Sub-agent, worktree wt_RG1.16.11, branch rg1-16-11, venvP312 (netgen/ngsolve 6.2
   directions free), and a joint frame for a role marker (the demo copies the marker with a rotated localHT).
 
 Integration (main session, venvExuP313): the densities of the arms and the upper carriage became materials of the description (steel of the effective density, AddMaterial), the JSON converted; the run gives the same pressures, cut and soil force; the raytraced images looked at. The findings became #4325 (RG1.16.12), #4326, #4327, #4328 (RG30.17.5-RG30.17.7); the deprecated drawWorldBasis was #4318, done; the ideas are noted in RG30.17.
+
+<a id="rg1-16-10"></a>
+### RG1.16.10 — gearboxFlexibleFromCAD.py: the gearbox of the CAD demo with flexible shafts and wheels (2026-12-21, #4321, sub-agent)
+
+Maintainer 2026-12-21: the gearbox of driveTrainFromCAD.py, refined, with torque and velocity profiles, becomes a
+flexible demo. **Done**: a new demo `demos/gearboxFlexibleFromCAD.py` with its description
+`gearboxFlexibleFromCAD.json`; driveTrainFromCAD.py stays the rigid/basic one. The assembly (18 solids, 691 faces) is
+built in the script, written as STEP and read back: the motor (its bore leaves the input shaft free), the lower half
+of the housing with flange, feet and bearing bosses (Aluminium), six bearing bushes, three stepped shafts (journals
+r = 8/10/12 mm, gear seats r = 10/12/15 mm with shoulders), two pinions with hubs, two wheels with rim, web with six
+holes and hub, a second stage with module 4 against module 3 of the first (ratio 3 x 3 = 9), a brake disc with caliper.
+The description has the three shafts (nModes 4, maxMeshSize 0.008) and the two wheels (nModes 4, maxMeshSize 0.01) as
+'ffrf' of Steel, the gears and the disc tied to their shafts; the GeometryViewer opens with it as in the rigid demo.
+The motor follows a speed profile by a PD controller on the angle (cosine-shaped run-up to 1500 rpm in 0.5 s,
+constant, run-down from 2.6 s), the brake a torque profile at the output (25 Nm from 1.0 s, 50 Nm from 1.6 s, off
+at 2.4 s, each step smoothed over 0.05 s, with a ripple of 10 % at 20 Hz). The contour (`showContour`) shows the
+displacement of the flexible bodies relative to their frames; `plotResults` plots the speeds, the torques and the
+twist over time.
+
+Numbers (venvP314, full run 3.3 s, 6600 steps): geometry 10 s, meshes and modes 10 s (shafts 3700-7300 nodes and 16
+modes, wheels 11000 nodes and 10 modes), simulation 6 s; mean over 2.0-2.3 s: motor 1500.2 rpm, output 166.67 rpm
+(ratio 9.0012), torque of the motor 5.556 Nm = load 50 Nm / 9; twist of the output shaft 2.125 mrad against 2.23 mrad
+of the stepped round bar from the middle of the wheel hub to the middle of the disc hub (the tie interfaces span the
+hubs, so the effective length is shorter). In runTestExamples it builds in 18 s and stops after 1 s of solving at
+t = 0.56 s; the results then come from the last 0.2 s simulated.
+
+**Found**: the tooth profiles of InvoluteGear with maxSteps=16 (251 points for 42 teeth) make netgen mesh the wheel
+with 36000 Tet10 nodes (51 s to the model); maxSteps=8 (167 points, trapezoid-like flanks) gives 11000 nodes. The gear
+meshes are coordinate connectors between the rotations, so the shafts twist but do not bend under the tooth forces (said
+in the header). No change of exudyn.geometry or FEM was needed.
+
+Integration (main session, venvExuP313): merged onto the excavator demo (both rows kept in geometry.md); a direct run gives the same results (ratio 9.0012, 5.556 Nm, 2.125 mrad, 19 s); the raytraced images looked at. The findings became #4329, #4330 (RG1.16.13, RG1.16.14) and #4331 (RG30.17.8); the bending of the shafts by the gear meshes is noted in RG30.17.

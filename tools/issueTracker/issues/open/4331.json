@@ -1,0 +1,11 @@
+{
+  "number": 4331,
+  "title": "CreateMultibodyModel: stress contours of 'ffrf' parts by post-processing modes",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Found by revision1.15 step RG1.16.10: the flexible gearbox demo shows its deformation only as the displacement contour; an option of the flexible parts computes the post-processing modes of the reduced bodies, so that stresses can be shown.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19"
+}

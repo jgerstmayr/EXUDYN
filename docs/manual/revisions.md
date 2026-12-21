@@ -492,6 +492,9 @@ The development versions after 1.14.6, which lead to 1.15.
   a window. The keyboard input of {ref}`sec-graphicsvisualization` lists the function keys macOS takes and how to reach their functions there (the icon bar).
   The diagnosis is the visualization setting `window.showRendererDiagnosis` of each view (#4304), set also from a
   script, the settings dialog or a stored configuration; CTRL+F2 switches it for its view.
+- New demo `demos/gearboxFlexibleFromCAD.py`: a two-stage gearbox from a STEP assembly with stepped shafts and wheels
+  with hub, web and rim as reduced flexible bodies chosen in the GeometryViewer, the motor on a speed profile, a load
+  torque profile at the output, the twist of the shafts as contour and against the torsion of a stepped bar.
 - New demo `demos/excavatorFromCAD.py`: a compact excavator from a STEP assembly - upper carriage, boom, stick,
   bucket with its linkage and three hydraulic cylinders of barrel and rod - whose pins become revolute joints by the
   model description; the planar loops are closed without redundant constraints and the hydraulic actuators follow a
