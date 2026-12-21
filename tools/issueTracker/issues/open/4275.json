@@ -8,5 +8,6 @@
   "description": "In one of three gate runs on 2026-12-18 testModernRendererImages failed: the image modern_large of exportImages.imageSize was 320 x 240 (the window) instead of 400 x 300; the two runs of the test file alone afterwards passed. A race between the setting of the image size and the offscreen drawing of the render thread, or the test reading the image before it is drawn at the new size.",
   "dateRaised": "2026-12-18",
   "deadline": "2027-06-16",
-  "file": "python/testing/test_modernRenderer.py"
+  "file": "python/testing/test_modernRenderer.py",
+  "workingRemarks": "2026-12-21: failed in two runs in a row (320 x 240) in the gates of RG29.11.3, a solver change; the gates before passed the same day."
 }

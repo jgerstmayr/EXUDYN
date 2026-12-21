@@ -1,7 +1,7 @@
 #this file is written by python/testing/runTestSuite.py --record-statistics; do not edit
 #the Newton iterations and Jacobians of exudyn.diagnostics.solverStatistics per test model and mini example,
 #the reference counts in the overview tables of the log of runTestSuite.py (#4306)
-#Exudyn 1.14.540.dev1, win32-x86-64bit-P3.13, 2026-12-21 01:23:16
+#Exudyn 1.14.547.dev1, win32-x86-64bit-P3.13, 2026-12-21 09:24:21
 #
 #Author:   Johannes Gerstmayr (Maintainer / Prompting)
 #AI-use:   Implemented by Anthropic Claude Code
@@ -292,9 +292,9 @@ def ReferenceStatistics():
         'itemVisualizationArgumentTest.py': (100, 1),
         'jointArgsTest.py': (1511, 3),
         'jointAxisFeaturesMarkersTest.py': (42255, 150),
-        'jointCurve2DTest.py': (31577, 362),
-        'jointCurveTest.py': (72906, 2403),
-        'jointCurveTracksTest.py': (110518, 313),
+        'jointCurve2DTest.py': (29459, 336),
+        'jointCurveTest.py': (55129, 113),
+        'jointCurveTracksTest.py': (79692, 53),
         'jointForce3DTest.py': (45, 31),
         'jointForceBasicTest.py': (427, 28),
         'journalBearingDrawingTest.py': (0, 0),
@@ -337,13 +337,13 @@ def ReferenceStatistics():
         'manualExplicitIntegrator.py': (0, 0),
         'markerAccelerationTest.py': (982, 50),
         'markerBeamCurveBeam2DTest.py': (0, 0),
-        'markerBeamCurveBeamsTest.py': (7381, 492),
-        'markerBeamCurveElementShapeTest.py': (13784, 78),
-        'markerBeamCurveTest.py': (23248, 412),
+        'markerBeamCurveBeamsTest.py': (7328, 484),
+        'markerBeamCurveElementShapeTest.py': (13805, 83),
+        'markerBeamCurveTest.py': (19750, 253),
         'markerNodeCoordinateReferenceTest.py': (1, 1),
         'markerRigidCurveTest.py': (1380, 11),
         'markerSuperElementCoordinatesTest.py': (16, 16),
-        'markerSuperElementCurveTest.py': (7891, 98),
+        'markerSuperElementCurveTest.py': (7391, 110),
         'markerSuperElementRigidBeamTest.py': (700, 38),
         'markerSuperElementRigidSolidTest.py': (80, 80),
         'mass1DDrawingTest.py': (0, 0),
@@ -476,7 +476,7 @@ def ReferenceStatistics():
         'sliderCrankFloatingTest.py': (65547, 36),
         'slidingJoint2DReactionTest.py': (3968, 3968),
         'SlidingJoint2DTest.py': (370, 370),
-        'slidingJointReactionTest.py': (6997, 272),
+        'slidingJointReactionTest.py': (6897, 241),
         'smoothMeshSurfaceTest.py': (9086, 6),
         'smoothTriangleMeshTest.py': (31038, 3),
         'solidDeformationScaleTest.py': (0, 0),
@@ -735,7 +735,7 @@ def ReferenceStatistics():
         'MiniExamples/ObjectGround.py': (1, 1),
         'MiniExamples/ObjectJointALEMoving2D.py': (478, 6),
         'MiniExamples/ObjectJointCurve.py': (100, 1),
-        'MiniExamples/ObjectJointCurve2D.py': (533, 2),
+        'MiniExamples/ObjectJointCurve2D.py': (447, 4),
         'MiniExamples/ObjectJointGeneric.py': (4327, 3),
         'MiniExamples/ObjectJointHelicalZ.py': (100, 1),
         'MiniExamples/ObjectJointInterface.py': (100, 1),

@@ -14495,3 +14495,69 @@ test_geometryDialog.py (PySide6, PyQt6; PyQt5 not installed), test_checkDeprecat
 passed. Commit 9bf4d9deb on rg30-17-2.
 
 Integration (main session): merged without conflict onto 171df0cd9 (the renames of RG30.17.1); driveTrainFromCAD.py averages over the last 0.2 s simulated instead of before endTime, so the shortened run of runTestExamples prints the twist instead of nan (finding of the sub-agent). Open: a JSON of an earlier description with a per-part 'density' is read with the default material, without a message (not released).
+
+<a id="rg29-11-3"></a>
+### RG29.11.3 — The local frame of modified Newton for ObjectJointCurve and ObjectJointCurve2D: the frame of the curve for a mass point (2026-12-21, #4320, sub-agent)
+
+**Found.** The curve joints gave no rows to the local frame: their position equations $\mathbf{r}(s) - \mathbf{p}_{m0}$
+and the multipliers stayed global, while the nodes of a rigid body or of the beams under the curve turned - the kept
+Jacobian then fits worse than in the global frame (jointCurve2DTest.py 362 Jacobians against 286 without the local
+frame, the valley (b) 93 against 90). A mass point has no frame at all, so on a bent curve fixed in space the kept
+Jacobian goes stale through the tangent $\mathbf{r}'(s)$ in the coupling with $s$, in either frame (jointCurveTest.py (a),
+a point down a helix: 1723 Jacobians in 2000 steps). Of the 76 extra Jacobians of jointCurve2DTest.py, 66 are not the
+curve joint: the cable of (a) with a sliding mass needs 93/98/75 against 70/68/54 Jacobians also with
+ObjectJointSliding2D (the 'sliding' run) - the slopes of the hanging cable turn by its deformation, not rigidly.
+
+**Measured** (EXU_JCF switch in a temporary build, all curve joint models of the suite, Jacobians; it / jac per model
+in `C:\DATA\cpp\ClaudeTemp_nosync\wt_RG29.11.3_out\results_*.txt`):
+
+| rule for the curve joints | jointCurve2D | jointCurve | jointCurveTracks | markerBeamCurve | markerBeamCurveBeams | ...ElementShape | markerSuperElementCurve | slidingJointReaction | minis | total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| local frame off | 286 | 4181 | 3391 | 409 | 672 | 83 | 124 | 261 | 3 | 9410 |
+| on, rows global (before) | 362 | 2403 | 313 | 412 | 492 | 78 | 98 | 272 | 3 | 4433 |
+| on, nodes of the joint without frame | 357 | 4150 | 3391 | 412 | 490 | 78 | 98 | 272 | 3 | 9251 |
+| on, rows by the rotation of the markers | 352 | 2070 | 53 | 401 | 484 | 83 | 98 | 272 | 3 | 3816 |
+| on, rows by the curve frame (point node not turned) | 357 | 1611 | 49 | 361 | 484 | 73 | 111 | 243 | 5 | 3294 |
+| **on, curve frame for rows and point node, else markers** | 336 | 113 | 53 | 253 | 484 | 83 | 110 | 241 | 5 | **1678** |
+
+The curve frame for the rows alone fits the curve but turns the rows against an unturned mass point (the point on the
+turning disc of jointCurveTest.py (d): 1454 against 298); turning the point node with it - its mass matrix is the same in
+every frame - makes the coupling of point, multipliers and tangent constant: (d) 95, the helix 7, the quarter circles
+30 -> 1 and 10 -> 1, markerBeamCurveTest.py (c, d) 88 -> 1 and 27 -> 1. For rigid bodies the curve frame and the rule of
+the markers give the same counts in the suite (the bodies follow the tangent). Rewriting the equations in the curve
+frame was not done: the frame at the start of the step is what the kept Jacobian sees, and the multipliers would change
+their meaning. Worse by a few: markerSuperElementCurveTest.py (98 -> 110, a point through the segments of a flexible
+body whose coordinates have no frame), markerBeamCurveElementShapeTest.py (78 -> 83), the mini example
+ObjectJointCurve2D.py (2 -> 4).
+
+**Done.**
+- `CObjectConnector::GetLocalNewtonFrameRotation(Matrix3D&)`, a frame of the connector's own; ObjectJointCurve gives
+  the frame of the curve at $s$ (false where it is not valid), ObjectJointCurve2D the rotation about z of the tangent
+  (the 2D curve frame is [t, z, n], its upper 2x2 block no rotation); both give their position rows
+  (`GetLocalNewtonFrameEquations`: rows 1-3, 1-2). Definitions itemDefsObjects.py, itemFunctions.py.
+- `CSolverBase::LocalFrameStartOfStep`: before the rows of the constraints, a constraint with a frame of its own gives
+  it to the point node of marker 0 that has no frame, no rotation of an object, is not under a coordinate constraint and
+  has as many coordinates as the rows (a block of the node, `nodeRotation`, new `localFrame.connectorRotation`); its rows
+  then take this frame, the markers of other joints on the node take it as well. Otherwise the rule of the markers
+  (a body with a frame).
+- Test: jointCurveTest.py (a) checks fewer than 50 Jacobians (7; 1723 before), result 19.40943972 -> 20.40943972.
+  jointCurve2DTest.py: the drift bound of (b) 1e-6 -> 1e-5 - the drift is the constraint error at convergence, 9e-7
+  before, 2.9e-6 now with the rows of the 2D body in its frame (3.5e-8 without the local frame; the initial residuals
+  are 2e3 to 2e4 at the relative tolerance 1e-8); result unchanged.
+- Re-recorded within the Newton tolerance: jointCurveTracksTest.py 18.35174421435271 -> 18.351744214338133 (-1.5e-11),
+  slidingJointReactionTest.py 4.246568519675381 -> 4.246568519675535 (+1.5e-13), mini example ObjectJointCurve2D.py
+  0.1229770150174685 -> 0.12297698118165512 (-3.4e-8, default tolerance, 100 steps).
+- Docs: solver.md (Newton iteration item 6: the table of items and the paragraph), internals/solvers.md section 10
+  (`connectorRotation`, the node table, the connectors).
+
+**Gates** (venvP315): build OK; regeneration clean apart from the intended files; runTestSuite.py --parallel: all 615
+test models and 134 mini examples pass; runTestExamples.py --parallel: 251 of 252, testHDF5loadSave.py fails on the
+missing h5py of venvP315 (remark: solver.newtonRoundOff 23 -> 69, from ffrfBladedRotor.py, which has no curve joint -
+the environment); pytest test_localFrameNewton.py OK; tools/checkAll.py OK (the known remark on solver.py `__all__`). The reference statistics
+(runTestSuiteRefStatistics.py) are not re-recorded - venvP315 lacks netgen/pardiso and differs in two FFRF models;
+to record in venvExuP313 with `--record-statistics` (the changed models above plus ObjectJointCurve2D.py 447 / 4).
+
+Commit on branch rg29-11-3: 5d03fbc57. The 1169 further modified files of the worktree differ only in line ends
+(regenerate.py writes LF into a CRLF checkout); nothing of content.
+
+Integration (main session, venvExuP313): merged without conflict; gates passed (suite 625 and 134, checkAll); pytest failed only in test_modernRenderer (the image size 320 x 240, the open #4275, twice in a row); the serial suite with --record-statistics passed and gave the counts above.

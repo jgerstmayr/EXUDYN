@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.547.dev1
+- Exudyn version = 1.14.548.dev1
 - last change = 2026-12-21
 - Number of issues = 4325
-- Number of resolved issues = 4300 (547 in current version)
+- Number of resolved issues = 4301 (548 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12616,9 +12616,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` A gearbox demo from the GeometryViewer with flexible shafts and gears, torque and velocity profiles (#4321)
   - description: Maintainer 2026-12-21: the gearbox of driveTrainFromCAD.py, possibly refined, becomes a flexible demo: parts as ffrf bodies chosen in the GeometryViewer, a drive with a velocity profile and a load torque profile, the deformation visible.
   - date raised: 2026-12-21
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` The local frame of the modified Newton for ObjectJointCurve and ObjectJointCurve2D from the frame of their equations (#4320)
-  - description: Found by revision1.15 step RG29.11: jointCurve2DTest needs 76 more Jacobians with the local frame. Maintainer 2026-12-21: the joints should take the frame in which their equations and forces are written; possibly the equations can be written in another frame that fits the local frame better. Checked and measured, then changed where it gains.
-  - date raised: 2026-12-21
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
   - date raised: 2026-12-21
@@ -12627,6 +12624,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-19
 - `TESTING` `LOW EFF` `raised by: Claude-JG` test\_modernRenderer: the image of exportImages.imageSize sometimes at the window size (#4275)
   - description: In one of three gate runs on 2026-12-18 testModernRendererImages failed: the image modern\_large of exportImages.imageSize was 320 x 240 (the window) instead of 400 x 300; the two runs of the test file alone afterwards passed. A race between the setting of the image size and the offscreen drawing of the render thread, or the test reading the image before it is drawn at the new size.
+  - **remarks:** 2026-12-21: failed in two runs in a row (320 x 240) in the gates of RG29.11.3, a solver change; the gates before passed the same day.
   - date raised: 2026-12-18
 - `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` Reduced-FEM demos: a wind turbine with speed-dependent stiffening of the rotor and a lightweight robot arm with flexible flange interfaces (#4263)
   - description: Two demos of the reduced flexible bodies for the release 1.15, with near real-life geometry built by netgen.occ: (1) a small wind turbine - three twisted blades with hub and spinner cap as one ObjectFFRFreducedOrder with geometric stiffening, a nacelle (box with an opening for the rotor and hollow bearing plates inside) and a steel tower (hexahedra by the internal mesh function, or conical), as two or three reduced bodies; a sinusoidal wind load as an additional gravity load, so that the tower deforms; textured ground; the Campbell diagram optional. (2) a lightweight robot arm on a ground mount - hollow cast links with fillets and chamfers, FlexibleIE interface modes and ObjectJointInterface at the flange faces, compared with a rigid interface. Realistic look; the images checked before the maintainer records animations.

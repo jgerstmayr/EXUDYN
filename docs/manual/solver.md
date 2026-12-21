@@ -456,10 +456,11 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    | `NodePoint2DSlope1`, `NodePointSlope1`, `NodePointSlope23`, `NodePointSlope12` (`ObjectANCFCable2D`, `ObjectANCFCable`, `ObjectANCFBeam`, `ObjectANCFThinPlate`) | position and slopes; `NodePointSlope1` none for a slope turned by more than about 154 degrees |
    | `NodePoint` of `ObjectSolidFEM` | the rotation of the elements at the node (the polar factor of their deformation gradients); a node of several meshes that of the first; none with `linearKinematics`, whose Jacobian does not turn |
    | `ObjectFFRFreducedOrder` | its reference node; the modal coordinates are in the body frame and need nothing |
-   | other nodes: point nodes of mass points and of `ObjectSolidTetrahedron`, `NodeGenericODE2`, ODE1 and data nodes | none |
+   | other nodes: point nodes of mass points (except on a curve joint, below) and of `ObjectSolidTetrahedron`, `NodeGenericODE2`, ODE1 and data nodes | none |
    | a node with a coordinate held by `CoordinateConstraint` (or another constraint on a `MarkerNodeCoordinate`) | none for the block of that coordinate |
    | the nodes of the bodies of `ObjectJointRollingDisc`, `ObjectConnectorRollingDiscPenalty`, `ObjectContactConvexRoll` and `ObjectJournalBearing` | none; a joint on such a body takes the rotation of its other marker |
    | `ObjectJointRevoluteZ`, `ObjectJointSpherical` and `ObjectJointGeneric` with all translations constrained, `ObjectJointRevolute2D` | the position equations and their multipliers, by the rotation of the markers on moving bodies; on an `ObjectSolidFEM` a node marker that of its node, a superelement marker the mean of its nodes |
+   | `ObjectJointCurve`, `ObjectJointCurve2D` | the position equations and their multipliers: on a body with a frame as the joints above; on a mass point the frame of the curve at the joint point (in 2D the rotation of the tangent), which the point node takes as well |
    | other joints and constraints (`ObjectJointPrismaticX`, distance and coordinate constraints) | nothing needed: scalar equations, or written in the frame of a marker |
    | `SpringDamper`; `RigidBodySpringDamper`, `TorsionalSpringDamper` between bodies | turn by their own geometry |
    | `CartesianSpringDamper` with a stiffness per global axis, `RigidBodySpringDamper` to the ground, `CoordinateSpringDamper` on a global coordinate, contact | their part of the Jacobian is fixed in space and does not turn |
@@ -470,7 +471,10 @@ solver and for the implicit time integration, with the settings `newton` of `sta
    fixed frame - the journal bearing of `journalBearingTemperatureTest.py` needs 5 Jacobians in 40400 steps, in the
    frame of the journal it would need one per step. A joint between two moving bodies takes the average of the
    rotations of its markers, of the two averages half a turn apart the one nearer to the kept Jacobian, so that its
-   frame does not jump where the joint passes half a turn. A part of the Jacobian fixed in space still fits the kept Jacobian while it is small against the mass
+   frame does not jump where the joint passes half a turn. A mass point on a curve turns with the frame of the curve
+   at the joint point, so that the point, the tangent and the joint force keep their coupling in the kept Jacobian
+   while the point runs along the bent curve; its mass matrix is the same in every frame (a point sliding down a helix,
+   `jointCurveTest.py`: 7 Jacobians in 2000 steps, 1723 in the fixed frame). A part of the Jacobian fixed in space still fits the kept Jacobian while it is small against the mass
    term, of the order $m/h^2$; where it is comparable, the local frame needs about
    as many Jacobians as modified Newton (a rotor of 10 kg on bearings of 1e7 and 2e7 N/m at 5 ms steps: 199 against
    164). Without a mass term, the static solver (`staticSolver.newton.modifiedNewtonInLocalFrame` together with

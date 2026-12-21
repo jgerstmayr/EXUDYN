@@ -188,6 +188,11 @@ public:
 	//! for the modified Newton in the local frame; false: none, as for scalar equations or equations in a frame of a marker
 	virtual bool GetLocalNewtonFrameEquations(Index& firstRow, Index& numberOfRows) const { return false; }
 
+	//! a frame of the connector's own for the equations of GetLocalNewtonFrameEquations, in the current configuration: the
+	//! solver gives it to the point node of marker 0 if that node has no frame (a mass point) and then takes it for the
+	//! equations, in place of the rotation of the markers; false: none
+	virtual bool GetLocalNewtonFrameRotation(Matrix3D& rotation) const { return false; }
+
 	//! true, if the law of the connector is fixed in a frame that does not turn with the nodes of its markers (rolling on a
 	//! plane, a journal in its bearing): the Jacobian of a node spinning against that frame would not stay constant in the
 	//! node's frame, so the nodes of its markers get no local frame of the modified Newton

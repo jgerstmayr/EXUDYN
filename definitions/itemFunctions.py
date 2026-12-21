@@ -676,6 +676,12 @@ objectFunctions = [
         args='Index& firstRow, Index& numberOfRows',
         description='the algebraic equations that form a vector in the global frame, for the modified Newton in the local frame; false: none'),
 
+    ItemFunctionLib(classType='Object', pythonName='GetLocalNewtonFrameRotation',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        args='Matrix3D& rotation',
+        description='a frame of the connector\'s own for the equations of GetLocalNewtonFrameEquations, given also to the point node of marker 0 without a frame; false: none'),
+
     ItemFunctionLib(classType='Object', pythonName='NodesWithoutLocalNewtonFrame',
         type=TBool, destination=DestComp,
         cFlags=CFConst,

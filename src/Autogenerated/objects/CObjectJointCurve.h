@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-03  20:41:22 (last modified)
+* @date         2026-12-21  09:02:25 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -140,6 +140,15 @@ public: // AUTO:
     {
         return 2;
     }
+
+    //! AUTO:  the position equations, global
+    virtual bool GetLocalNewtonFrameEquations(Index& firstRow, Index& numberOfRows) const override
+    {
+        firstRow = forcesStartIndex; numberOfRows = 3; return true;
+    }
+
+    //! AUTO:  the frame of the curve at s
+    virtual bool GetLocalNewtonFrameRotation(Matrix3D& rotation) const override;
 
     //! AUTO:  true if the connector uses a penalty formulation; false if the constraint uses Lagrange multipliers
     virtual bool IsPenaltyConnector() const override

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 541 | 1.14.547 |
+| 1.14 | Parker | 542 | 1.14.548 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.548** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The local frame of the modified Newton for ObjectJointCurve and ObjectJointCurve2D from the frame of their equations (#4320)
+  - description: Found by revision1.15 step RG29.11: jointCurve2DTest needs 76 more Jacobians with the local frame. Maintainer 2026-12-21: the joints should take the frame in which their equations and forces are written; possibly the equations can be written in another frame that fits the local frame better. Checked and measured, then changed where it gains.
+  - **notes:** ObjectJointCurve and ObjectJointCurve2D give the local frame of modified Newton the frame of the curve at the joint point; their position equations and a mass point on them turn with it: a point along a helix 1723 -\> 7 Jacobians in 2000 steps.
+  - date resolved: **2026-12-21 09:30**, date raised: 2026-12-21
 - **1.14.547** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GeometryViewer and its dialog set the deprecated visualizationSettings.general.drawWorldBasis (#4318)
   - description: runTestExamples counts 3 deprecation events visualizationSettings.general.drawWorldBasis from the examples that open the GeometryViewer; geometryViewer.py and geometryDialog.py use view0.scene.drawWorldBasis instead.
   - **notes:** GeometryViewer and its dialog use view0.scene.drawWorldBasis.

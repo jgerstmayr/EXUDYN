@@ -1869,12 +1869,54 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 			LocalFrameAddBlock(nBlocks, sameBlocks, globalIndex + frame.blockStart[k], frame.blockMatrix[k], frame.blockIsOrthogonal[k]);
 		}
 	}
+	//a constraint with a frame of its own (ObjectJointCurve: the frame of the curve at the joint point) gives it to the
+	//point node of its marker 0 that has no frame (a mass point) and takes it for its equations: the point, the curve
+	//tangent and the multipliers then keep their coupling in the kept Jacobian while the point moves along the bent
+	//curve; the mass matrix of a point node is the same in every frame (#4320)
+	localFrame.connectorRotation.assign(nObjects, -1);
+	for (Index i = 0; i < nObjects; i++)
+	{
+		const CObject* object = systemData.GetCObjects()[i];
+		if (!((Index)object->GetType() & (Index)CObjectType::Constraint) || !object->IsActive()) { continue; }
+		const CObjectConstraint* constraint = (const CObjectConstraint*)object;
+		Index firstRow, numberOfRows;
+		Matrix3D rotation;
+		if (!constraint->GetLocalNewtonFrameEquations(firstRow, numberOfRows) || !constraint->GetLocalNewtonFrameRotation(rotation)) { continue; }
+		const CMarker& marker = *systemData.GetCMarkers()[constraint->GetMarkerNumbers()[0]];
+		Index nodeNumber = EXUstd::InvalidIndex;
+		if (marker.GetType() & Marker::Node) { nodeNumber = marker.GetNodeNumber(0); }
+		else if ((marker.GetType() & Marker::Body) && localFrame.objectRotation[marker.GetObjectNumber()] < 0)
+		{
+			const CObject& body = *systemData.GetCObjects()[marker.GetObjectNumber()];
+			if (body.GetNumberOfNodes() == 1) { nodeNumber = body.GetNodeNumber(0); }
+		}
+		if (nodeNumber == EXUstd::InvalidIndex || localFrame.nodeWithoutFrame[nodeNumber] || localFrame.nodeRotation[nodeNumber] >= 0) { continue; }
+		const CNode* node = systemData.GetCNodes()[nodeNumber];
+		const Index n = node->GetNumberOfODE2Coordinates();
+		if (!((Index)node->GetNodeGroup() & (Index)CNodeGroup::ODE2variables) || n != numberOfRows) { continue; }
+		frame.numberOfBlocks = 0;
+		if (node->GetLocalNewtonFrame(ConfigurationType::Current, frame)) { continue; }
+		const Index globalIndex = node->GetGlobalODE2CoordinateIndex();
+		bool withoutFrame = false;
+		for (Index k = 0; k < n; k++) { withoutFrame |= constrained[globalIndex + k]; }
+		if (withoutFrame) { continue; }
+		ConstSizeMatrix<16> T(n, n);
+		for (Index k = 0; k < n; k++)
+		{
+			for (Index j = 0; j < n; j++) { T(k, j) = rotation(k, j); }
+		}
+		localFrame.connectorRotation[i] = localFrame.nodeRotation[nodeNumber] = localFrame.coordinateRotation[globalIndex] = (Index)localFrame.rotations.size();
+		localFrame.rotations.push_back(rotation);
+		LocalFrameAddBlock(nBlocks, sameBlocks, globalIndex, T, true);
+	}
 	//the constraints: their equations that form a vector in the global frame, and their Lagrange multipliers, take the
 	//rotation of the markers on moving bodies, the average of the two (the normalized sum of their Euler parameters);
 	//of the two averages, half a turn apart, the one nearer to the frame of the kept Jacobian, so that the frame does not
-	//jump by half a turn when the relative rotation of the markers passes pi (#4305)
-	for (const CObject* object : systemData.GetCObjects())
+	//jump by half a turn when the relative rotation of the markers passes pi (#4305); a constraint that gave its own
+	//frame to its point node takes that
+	for (Index i = 0; i < nObjects; i++)
 	{
+		const CObject* object = systemData.GetCObjects()[i];
 		if (!((Index)object->GetType() & (Index)CObjectType::Constraint)) { continue; }
 		const CObjectConstraint* constraint = (const CObjectConstraint*)object;
 		Index firstRow, numberOfRows;
@@ -1883,9 +1925,13 @@ void CSolverBase::LocalFrameStartOfStep(CSystem& computationalSystem)
 		const Index globalIndex = data.startAE + constraint->GetGlobalAECoordinateIndex() + firstRow;
 		Matrix3D rotation[2];
 		Index nRotations = 0;
-		for (Index k = 0; k < markerNumbers.NumberOfItems() && k < 2; k++)
+		if (localFrame.connectorRotation[i] >= 0) { rotation[nRotations++] = localFrame.rotations[localFrame.connectorRotation[i]]; }
+		else
 		{
-			if (MarkerLocalNewtonRotation(systemData, localFrame, *systemData.GetCMarkers()[markerNumbers[k]], frame, rotation[nRotations])) { nRotations++; }
+			for (Index k = 0; k < markerNumbers.NumberOfItems() && k < 2; k++)
+			{
+				if (MarkerLocalNewtonRotation(systemData, localFrame, *systemData.GetCMarkers()[markerNumbers[k]], frame, rotation[nRotations])) { nRotations++; }
+			}
 		}
 		if (nRotations == 0) { continue; }
 		if (nRotations == 2)

@@ -12,8 +12,8 @@ You can view and download this file on Github: [jointCurveTest.py](https://githu
 #
 # Details:  ObjectJointCurve on MarkerRigidCurve:
 #           (a) a mass point slides under gravity down a helix of two segments on the ground: the curve parameter
-#               follows s = g sin(alpha) t^2/2 of the constant slope of the helix, the point stays on the helix, and the
-#               segment is switched on the way;
+#               follows s = g sin(alpha) t^2/2 of the constant slope of the helix, the point stays on the helix, the
+#               segment is switched on the way, and modified Newton in the local frame needs few Jacobians;
 #           (b) the same slide on a quarter circle of 4 cubic Hermite segments, against ObjectJointCurve on the curve
 #               of the elements of 4 ANCF cables of the same nodes, whose coordinates are all fixed: the same rigid
 #               curve, the same motion;
@@ -93,8 +93,11 @@ sExact = 0.5*g*sinAlpha*tEnd**2
 point = helix.Evaluate(helix.FindSegment(s), s)['position'][0]
 position = mbs.GetObjectOutputBody(mass, exu.OutputVariableType.Position)
 segment = mbs.GetNodeOutput(nData, exu.OutputVariableType.Coordinates)[0]
-exu.Print('(a) s =', s, ', exact', sExact, ', distance to the helix', cMath.norm(position - point), ', segment', segment)
-checks += [abs(s - sExact) < 1e-5, cMath.norm(position - point) < 1e-10, segment == 1]
+#modified Newton in the local frame: the point and the joint turn with the frame of the helix at s, 7 Jacobians in 2000
+#steps; in the global frame 1723
+jacobians = mbs.sys['dynamicSolver'].it.newtonJacobiCount
+exu.Print('(a) s =', s, ', exact', sExact, ', distance to the helix', cMath.norm(position - point), ', segment', segment, ', Jacobians', jacobians)
+checks += [abs(s - sExact) < 1e-5, cMath.norm(position - point) < 1e-10, segment == 1, jacobians < 50]
 resultA = s
 SCa, mbsA = SC, mbs
 

@@ -534,7 +534,8 @@ The development versions after 1.14.6, which lead to 1.15.
   rev/s, 0.67 -> 0.005 for an ANCF pendulum over the top. The frames come from the rigid-body nodes, the ANCF slope
   nodes, the point nodes of `ObjectSolidFEM` (the rotation of the elements at the node; 500 -> 1 Jacobians for a
   spinning Hex8 bar, also when held by a joint, #4297) and the global vector equations of ObjectJointRevoluteZ,
-  ObjectJointSpherical, ObjectJointGeneric and ObjectJointRevolute2D; beams, plates and spring-dampers keep the gain,
+  ObjectJointSpherical, ObjectJointGeneric and ObjectJointRevolute2D, and of ObjectJointCurve and ObjectJointCurve2D,
+  whose mass point turns with the frame of the curve (a point along a helix: 1723 -> 7 Jacobians in 2000 steps); beams, plates and spring-dampers keep the gain,
   a part of the Jacobian fixed in space while it is small against the mass (#4298); {ref}`sec-solver-newton-iteration`
   lists the items it acts on. It acts where modified Newton is used (`useModifiedNewton`); with
   `maxModifiedNewtonIterations = 6` it needs fewer iterations ({ref}`sec-solver-newton-iteration`, item 6, with

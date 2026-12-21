@@ -29,6 +29,22 @@ Index CObjectJointCurve2D::ActiveSegment(ConfigurationType configuration) const
 	return JointCurve::ActiveSegment(*cSystemData->GetCMarkers()[parameters.markerNumbers[1]], GetCNode(0), activeSegment, initialCurveCoordinate, configuration);
 }
 
+//! the rotation about z of the tangent of the curve at s, for the modified Newton in the local frame: the frame in which
+//! the position equations and the multipliers, the tangent and a point node of marker m0 keep their coupling
+bool CObjectJointCurve2D::GetLocalNewtonFrameRotation(Matrix3D& rotation) const
+{
+	if (!parameters.activeConnector) { return false; }
+	static thread_local CurveMarkerData curve; //kept, so that its matrices are not allocated in every call
+	cSystemData->GetCMarkers()[parameters.markerNumbers[1]]->ComputeCurveData(*cSystemData, ActiveSegment(), CurveCoordinate(), false, curve, ConfigurationType::Current);
+	const Vector3D& r_s = curve.position[1];
+	const Real length = sqrt(r_s[0] * r_s[0] + r_s[1] * r_s[1]);
+	if (length == 0.) { return false; }
+	const Real c = r_s[0] / length;
+	const Real s = r_s[1] / length;
+	rotation = Matrix3D(3, 3, { c, -s, 0.,  s, c, 0.,  0., 0., 1. });
+	return true;
+}
+
 //! the curve at s with the Jacobians, the multipliers, the y-axis of marker m0 and the tangent of the curve
 struct JointCurve2DKinematics
 {

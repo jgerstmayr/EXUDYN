@@ -347,6 +347,10 @@ the velocity and acceleration increments take the same `T`, as `gamma'` and `bet
   rotation to the markers of joints (`MarkerLocalNewtonRotation`). Their law is fixed in a frame of its own, the plane
   or the bearing, against which the body spins: in the frame of the body the Jacobian turns by the spin angle (a
   Jacobian in about every step of the journal bearing of journalBearingTemperatureTest.py, 5 in 40400 steps without).
+- `connectorRotation`: per object, set per step before the rows of the connectors - a constraint with a frame of its
+  own (`CObjectConnector::GetLocalNewtonFrameRotation`) gives it to the point node of its marker 0 that has no frame
+  and no rotation from an object and is not constrained (a mass point; `nodeRotation`, a block of the node), and its
+  rows take it in place of the rotation of the markers; the markers of other joints on the node take it as well.
 
 **The nodes** (`LocalNewtonFrame`: up to three blocks per node, each a coordinate range, a matrix of at most 4x4 and
 an orthogonal flag; the block of the position first, from which a marker takes its rotation):
@@ -361,6 +365,7 @@ an orthogonal flag; the block of the position first, from which a marker takes i
 | NodePointSlope1 | position and slope by the minimal rotation from the reference slope; none beyond about 154 degrees |
 | NodePointSlope12, NodePointSlope23 | position and slopes by the frame of the two slopes |
 | NodePoint, NodePoint2D of ObjectSolidFEM | the polar factor of the summed, integrated deformation gradients of the elements at the node; where it has no positive determinant the best-fit (Kabsch, mass-weighted) rotation of the mesh; none with `linearKinematics` |
+| NodePoint, NodePoint2D of marker 0 of ObjectJointCurve, ObjectJointCurve2D | the frame of the curve at the joint point (`connectorRotation`) |
 | other nodes | none |
 
 **The connectors.** Equations that form a vector in the global frame (rows 0-2 of ObjectJointRevoluteZ, of
@@ -370,7 +375,16 @@ Euler parameters - of these two averages, half a turn apart, the one nearer to `
 when the relative rotation of the markers passes pi (with the jump, the Newton iteration of serialRobotTSD.py
 diverges); a marker on the ground gives none, and counting it as the identity would lose most of the gain. A marker
 takes the rotation of its node, or the single node of its body; on an ObjectSolidFEM a node marker that of its node, a
-superelement marker the mean of its nodes, another marker the rotation of the mesh. Scalar equations (rotations as
+superelement marker the mean of its nodes, another marker the rotation of the mesh. ObjectJointCurve and
+ObjectJointCurve2D (rows 1-3, 1-2) give the frame of the curve at the joint point, in 2D the rotation of the tangent:
+on a mass point the coupling of the point, the multipliers and the tangent `r'(s)` is then constant in that frame,
+and the mass matrix of a point is the same in every frame (jointCurveTest.py, a point down a helix: 7 Jacobians in
+2000 steps against 1723; all curve joint models of the suite 1678 against 4433 with the rows in the global frame).
+On a body with a frame they take the rule of the markers, whose columns turn with the body; the curve frame gives the
+same counts for the bodies of the suite, which follow the tangent. The rows in the curve frame without turning the
+point node fit worse than the global frame (a point on a circle on a turning disc, jointCurveTest.py (d): 1454
+Jacobians against 298, with the point node 95). The equations are not rewritten in the curve frame: the frame at the
+start of the step is what the kept Jacobian sees. Scalar equations (rotations as
 scalar products, distances, CoordinateConstraint, the Euler parameter constraint) and equations in the frame of a
 marker (ObjectJointPrismaticX) need nothing; spring-dampers have no equations and turn by their own geometry.
 
