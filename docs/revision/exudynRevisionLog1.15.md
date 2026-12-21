@@ -14787,3 +14787,88 @@ gearbox at t = 2.1 s with the contour StressLocal (norm) shows the torsion of th
 18.6 MPa against 2T/(pi r^3) = 18.4 MPa for 50 Nm and r = 12 mm. geometryFlexibleBodiesTest.py checks the stress xx
 of the ffrf cantilever in the top fiber at the middle: 2.616e5 against 2.599e5 Pa of the beam theory; its result is
 unchanged.
+
+<a id="rg30-17-5"></a>
+### RG30.17.5 — The source path of a saved model description (2026-12-21, #4326, sub-agent)
+
+Sub-agent, worktree wt_RG30.17.5, branch rg30-17-5, venvP314 (netgen 6.2.2608), 2026-12-21.
+
+- **Found** (RG1.16.11): `ModelDescription.Save` wrote `geometry.source` as given to `ImportSTEP` - relative to the
+  current folder of the writing run, or an absolute path of its machine with `EXUDYN_OUTPUTDIRECTORY`;
+  driveTrainFromCAD.json had `solution/solution/driveTrainFromCAD.step`. The source was only information: `Load` always
+  needed the geometry.
+- **Done**: `Save` stores the source relative to the folder of the JSON file (`os.path.relpath`, with `/`; the file
+  name only if it is on another drive); `ToDict` and the printed description keep the source as given.
+  `ModelDescription.Load(fileName, geometry=None)`: without a geometry it reads the STEP or IGES file of the source,
+  resolved beside the JSON file; a missing source raises a FileNotFoundError naming the path and asking for the
+  geometry. Loading with a geometry, as the demos and the viewer do, is unchanged.
+- driveTrainFromCAD.json: the source `solution/driveTrainFromCAD.step` (what Save writes when the demo runs in its
+  folder); excavatorFromCAD.json and gearboxFlexibleFromCAD.json already had it so.
+- geometryModelDescriptionTest.py: the assembly written as STEP into the output folder, the description saved beside it
+  (source `geometryModelDescriptionTest.step`) and in a subfolder (`../geometryModelDescriptionTest.step`), both read
+  by `Load(jsonFile)` without a geometry with the same parts; a missing source refused. Result unchanged.
+- Manual geometry.md, *The model description*: the source relative to the JSON file and `Load` without a geometry.
+
+<a id="rg30-17-6"></a>
+### RG30.17.6 — CreateMultibodyModel with the face colors of the description (2026-12-21, #4327, sub-agent)
+
+Sub-agent, worktree wt_RG30.17.5, branch rg30-17-5, venvP314 (netgen 6.2.2608), 2026-12-21.
+
+- **Found** (RG1.16.11): the colors set by `ModelDescription.SetFace(color=...)` were drawn by the GeometryViewer, but
+  CreateMultibodyModel drew the parts in their colors and only the colors stored in the geometry (STEP,
+  `Selection.Color`) per face.
+- **Done**: `Geometry.GraphicsData(faceColors=...)` takes face ids beside name patterns (`{'bore*': c, 12: c}`, colors
+  of 3 or 4 values), over the colors of the geometry as in the viewer; CreateMultibodyModel gives the face colors of the
+  description to the graphics of the rigid bodies, of bodies of several densities and of the ground (with the part
+  colors and with `colors=`). A flexible body (ffrf and fem) gets `VfaceColors` on its `triangleMesh`: the rows on a
+  colored face (matched by the corner nodes of the surface set of the face name, exact, not by node sets) in the
+  face color, the other rows in the body color; a contour plot replaces them as before.
+- Tests: geometryModelDescriptionTest.py - the load face of the pin drawn in gold on the body arm+shaft+pin (the drawn
+  colors are the part colors plus gold); geometryFlexibleBodiesTest.py - the top face of the cantilever colored red:
+  for ffrf and fem the red rows of `VfaceColors` are exactly the mesh faces with all corners on the top face. Results
+  unchanged.
+- Raytraced image (scratch, base ground + block tied to it + ffrf beam, five faces colored): block top red, front gold,
+  base top navy, beam top orange, beam side violet, the rest in the part colors - looked at.
+- Manual geometry.md: the face colors of the description in the model, `faceColors` by face id.
+
+**Finding**: geometryFlexibleBodiesTest.py gives -0.2718111588484119 in venvP314 (netgen 6.2.2608) also without the
+change, against the reference -0.2718111497725009 (relative 3e-8; the mesh of another netgen version, presumably).
+
+<a id="rg30-17-7"></a>
+### RG30.17.7 — The Fillet check only for the cases that crash OCC (2026-12-21, #4328, sub-agent)
+
+Sub-agent, worktree wt_RG30.17.5, branch rg30-17-5, venvP314 (netgen 6.2.2608), 2026-12-21.
+
+- **Found** (RG1.16.11): the check before `Geometry.Fillet`/`Chamfer` refused a size of half the length of any edge
+  of the faces at the selected edges and any size from half the length of a non-parallel edge on - a fillet of 0.04 m
+  next to a facet edge of 8.6 mm was refused although OCC makes it.
+- **Experiments** (each case in its own process, the backend called without the check; 60 cases): a box with one
+  edge, two opposite edges of one face, two edges meeting at a corner, the 4 vertical edges, all 12 edges, the 4 top
+  edges; a slot (its two top and its two bottom edges); a long edge ending at a facet of 8.6 mm of the top face (at one
+  and at both ends) or of the side face; the end circle of a cylinder; the link of geometryTest (all vertical edges with
+  the seams of the bores, the corners, the end). Fillet and chamfer behave alike:
+  - **crash** (0xC0000005) exactly where two selected edges of one face that do not touch have roundings that meet:
+    size >= half their distance (box face of 0.2: 0.0999 works, 0.1 crashes; 4 vertical edges of 0.4 x 0.3: 0.15;
+    slot bottom 0.05 wide: 0.025; link end 0.04: 0.02);
+  - **invalid solid without an error** beyond that, where the roundings overlap (all 12 edges at 0.12: volume larger
+    than the box; 4 top edges at 0.19) - refused by the same rule, the volume check would not catch the first;
+  - a single rounding of the full width of its face or larger: `StdFail_NotDone` from OCC, no crash;
+  - not a problem: a size of exactly half an edge length (link, r = t/2, the old crash case of netgenOCC.md §19 not
+    reproduced), edges meeting at a corner (up to 0.19 of 0.2), a short facet at the end of the edge (up to 0.2 at an
+    8.6 mm facet), the top edges of a slot (0.03 at a width of 0.05), the end circle of a cylinder up to its radius.
+- **Done**: `_CheckRounding` refuses only a size of at least half the distance (backend Distance) of two selected
+  edges of one face that do not touch; OCC's `StdFail_NotDone` becomes a ValueError of Fillet/Chamfer naming the size;
+  the volume check stays. All crash cases above are refused, all other cases pass the check and OCC makes them.
+- geometryTest.py: the fillet of 0.04 next to the 8.6 mm facet is made (volume against (1 - pi/4) r^2 L); refused:
+  two fillets of b/2 meeting on the end face of the link (the crash case), the fillet of 0.03 larger than the end face,
+  a fillet larger than the side face (by OCC). The former case 'a fillet of half the length of an edge' (r = t/2 on
+  the vertical edges of the link) is made now and was removed from the refused ones. Result unchanged.
+- netgenOCC.md §9 and §19 and the manual geometry.md: the crash where two roundings meet on a face.
+
+Gates of the three steps (venvP314, after `exudev build` and `tools/regenerate.py`): runTestSuite.py --parallel all
+626 test models and 134 mini examples pass (geometryFlexibleBodiesTest -0.271811158848399, 9e-9 from the reference,
+within its tolerance 1e-7, the same without the changes); runTestExamples.py all 254 examples pass, among them
+driveTrainFromCAD, excavatorFromCAD, gearboxFlexibleFromCAD. Commits 2aeeac138 (RG30.17.5), 0aef34974 (RG30.17.6),
+aaea28786 (RG30.17.7, with the regenerated documentation of the three) on rg30-17-5.
+
+Integration (main session, venvExuP313): cherry-picked onto v2-dev without conflict; gates passed; #4326-#4328 resolved.

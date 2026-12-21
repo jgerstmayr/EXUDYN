@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 546 | 1.14.552 |
+| 1.14 | Parker | 549 | 1.14.556 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.556** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.geometry Fillet: the check before OCC refuses a fillet next to a short facet edge that OCC can make (#4328)
+  - description: Found by revision1.15 step RG1.16.11: the check that catches the crash cases of OCC before a fillet refused a fillet next to an 8.6 mm facet edge; the check is narrowed to the cases that crash, with a test.
+  - **notes:** Geometry.Fillet and Chamfer refuse only roundings of two selected edges that would meet on a face, the case that crashes OpenCASCADE; a rounding OpenCASCADE cannot make raises a ValueError.
+  - date resolved: **2026-12-21 15:23**, date raised: 2026-12-21
+- **1.14.555** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateMultibodyModel ignores the colors of faces set by ModelDescription.SetFace (#4327)
+  - description: Found by revision1.15 step RG1.16.11: a face color of the description is shown in the GeometryViewer but not used by the graphics of the bodies of CreateMultibodyModel.
+  - **notes:** CreateMultibodyModel draws the faces in the colors set in the ModelDescription, on rigid bodies, the ground and the meshes of flexible bodies.
+  - date resolved: **2026-12-21 15:23**, date raised: 2026-12-21
+- **1.14.554** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ModelDescription.Save stores the geometry source path as given: absolute paths of the writing machine, solution/solution in driveTrainFromCAD.json (#4326)
+  - description: Found by revision1.15 step RG1.16.11: the 'source' of the geometry in a saved description is the path given to the geometry; with EXUDYN\_OUTPUTDIRECTORY it is an absolute path of the machine that wrote it, and driveTrainFromCAD.json holds solution/solution/driveTrainFromCAD.step. The source relative to the JSON file, or the file name only, resolved beside the JSON when loading.
+  - **notes:** ModelDescription.Save stores the source of the geometry relative to the JSON file; ModelDescription.Load(file) without a geometry reads the geometry from there.
+  - date resolved: **2026-12-21 15:23**, date raised: 2026-12-21
 - **1.14.552** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateMultibodyModel: stress contours of 'ffrf' parts by post-processing modes (#4331)
   - description: Found by revision1.15 step RG1.16.10: the flexible gearbox demo shows its deformation only as the displacement contour; an option of the flexible parts computes the post-processing modes of the reduced bodies, so that stresses can be shown.
   - **notes:** CreateMultibodyModel computes the stress modes of every ffrf body, so that the contour StressLocal shows the stresses of reduced flexible bodies made from CAD geometry.

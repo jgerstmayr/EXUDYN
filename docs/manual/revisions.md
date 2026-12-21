@@ -509,6 +509,11 @@ The development versions after 1.14.6, which lead to 1.15.
   (`FEMmodel.MeshFromGeometry`, with node and surface sets by face name), its faces with a role and its joint faces
   the interfaces with markers for the joints; a reduced body carries the stress modes of its modes for the contour
   of its stresses.
+- `ModelDescription.Save` stores the source of the geometry relative to the JSON file, and `ModelDescription.Load(file)`
+  without a geometry reads the geometry from there.
+- `CreateMultibodyModel` draws the faces in the colors set in the `ModelDescription`, also on the mesh of flexible bodies.
+- `Geometry.Fillet` and `Chamfer` refuse only roundings of two selected edges that would meet on a face (the case that
+  crashes OpenCASCADE); a rounding that OpenCASCADE cannot make raises a ValueError.
 - **The point of a selection** (#4301): `SC.renderer.GetSelectionPosition()` gives the point in global coordinates
   on the surface of the item selected in the render window, under the mouse; exact in the modern renderer.
 - **Help in the dialogs** (#4300): the settings dialog, `AnimateModes` and `SolutionViewer` have a '?' button that

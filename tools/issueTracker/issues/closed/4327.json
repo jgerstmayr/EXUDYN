@@ -2,10 +2,14 @@
   "number": 4327,
   "title": "CreateMultibodyModel ignores the colors of faces set by ModelDescription.SetFace",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found by revision1.15 step RG1.16.11: a face color of the description is shown in the GeometryViewer but not used by the graphics of the bodies of CreateMultibodyModel.",
   "dateRaised": "2026-12-21",
-  "deadline": "2027-06-19"
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 15:23",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "CreateMultibodyModel draws the faces in the colors set in the ModelDescription, on rigid bodies, the ground and the meshes of flexible bodies.",
+  "resolvedInVersion": "1.14.555"
 }

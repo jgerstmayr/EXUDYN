@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.553.dev1
+- Exudyn version = 1.14.556.dev1
 - last change = 2026-12-21
 - Number of issues = 4335
-- Number of resolved issues = 4306 (553 in current version)
+- Number of resolved issues = 4309 (556 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,9 +12613,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` gearboxFlexibleFromCAD.py: the tooth forces bend the shafts (#4334)
   - description: Maintainer 2026-12-21: the gear meshes of the demo couple only the rotations, so the shafts twist but do not bend. If straightforward, the mesh adds the tooth force at the pitch point (along the line of action, with its radial part from the pressure angle) to both gears, so that it bends the shafts; at least for rigid gears. A specific rigid and flexible gear contact item comes later.
   - date raised: 2026-12-21
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` exudyn.geometry Fillet: the check before OCC refuses a fillet next to a short facet edge that OCC can make (#4328)
-  - description: Found by revision1.15 step RG1.16.11: the check that catches the crash cases of OCC before a fillet refused a fillet next to an 8.6 mm facet edge; the check is narrowed to the cases that crash, with a test.
-  - date raised: 2026-12-21
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
   - date raised: 2026-12-21
@@ -12698,12 +12695,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-21
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` machines.InvoluteGear with maxSteps below 8 fails in GenerateTooth with a numpy error instead of a clear message (#4329)
   - description: Found by revision1.15 step RG1.16.10: a gear with maxSteps \< 8 fails inside GenerateTooth with a matmul error of numpy; the argument is checked with a message naming the smallest value, or the tooth works with fewer steps.
-  - date raised: 2026-12-21
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` CreateMultibodyModel ignores the colors of faces set by ModelDescription.SetFace (#4327)
-  - description: Found by revision1.15 step RG1.16.11: a face color of the description is shown in the GeometryViewer but not used by the graphics of the bodies of CreateMultibodyModel.
-  - date raised: 2026-12-21
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ModelDescription.Save stores the geometry source path as given: absolute paths of the writing machine, solution/solution in driveTrainFromCAD.json (#4326)
-  - description: Found by revision1.15 step RG1.16.11: the 'source' of the geometry in a saved description is the path given to the geometry; with EXUDYN\_OUTPUTDIRECTORY it is an absolute path of the machine that wrote it, and driveTrainFromCAD.json holds solution/solution/driveTrainFromCAD.step. The source relative to the JSON file, or the file name only, resolved beside the JSON when loading.
   - date raised: 2026-12-21
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: Newton fails at a stall when a chamber reaches the system or tank pressure with the valve open (#4325)
   - description: Found by the excavator demo of revision1.15 step RG1.16.11: the flow term with the square root of the pressure difference is singular when a chamber reaches the system or tank pressure while the valve is open; with a stiffer soil the cylinder stalls and Newton fails. A regularized flow law near zero pressure difference, with a test.
