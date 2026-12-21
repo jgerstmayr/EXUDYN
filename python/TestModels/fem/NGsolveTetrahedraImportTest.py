@@ -5,8 +5,9 @@
 #           aluminium, meshed by netgen; with meshOrder=1 the elements are 'Tet4', with meshOrder=2 'Tet10', both in
 #           the node order of Abaqus C3D4 and C3D10 - the corners positively oriented, the mid nodes on the edges
 #           0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh; the same NGsolve
-#           mesh imported twice with meshOrder=2 gives the same nodes, all used by the elements. The result is the
-#           number of failed checks.
+#           mesh imported twice with meshOrder=2 gives the same nodes, all used by the elements; a stepped shaft whose
+#           Tet10 netgen inverts at the shoulders, straightened in the NGsolve mesh. The result is the number of failed
+#           checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -82,6 +83,26 @@ fem2.ImportMeshFromNGsolve(mesh, materials=materials, meshOrder=2)
 Check(fem1.NumberOfNodes() == fem2.NumberOfNodes(), 'the same nodes in the second import')
 Check(len(np.unique(fem2.elements[0]['Tet10'])) == fem2.NumberOfNodes(), 'each node used by an element in the second import')
 exu.Print('imported twice:', fem1.NumberOfNodes(), 'and', fem2.NumberOfNodes(), 'nodes')
+
+#a stepped shaft of three fused cylinders with 1 mm shoulders: the mid nodes of netgen on the cylinders invert some
+#Tet10 in the thin layer of a shoulder; ImportMeshFromNGsolve gives them straight edges in the NGsolve mesh, with a
+#warning, before NGsolve assembles the matrices on it
+(rShaft, LShaft, rho) = (0.0125, 0.05, 7850)
+shaft = (occ.Cylinder(occ.Pnt(0, 0, 0), occ.Y, r=rShaft, h=0.2*LShaft)
+         + occ.Cylinder(occ.Pnt(0, 0.2*LShaft, 0), occ.Y, r=rShaft + 0.001, h=0.6*LShaft)
+         + occ.Cylinder(occ.Pnt(0, 0.8*LShaft, 0), occ.Y, r=rShaft, h=0.2*LShaft))
+shaftMesh = ngs.Mesh(occ.OCCGeometry(shaft).GenerateMesh(maxh=0.01))
+straightened = exu.diagnostics.warnings.counts.get('FEM.meshElementsStraightened', 0)
+femShaft = FEMmodel()
+femShaft.ImportMeshFromNGsolve(shaftMesh, density=rho, youngsModulus=2.1e11, poissonsRatio=0.3, meshOrder=2)
+straightened = exu.diagnostics.warnings.counts.get('FEM.meshElementsStraightened', 0) - straightened
+Check(straightened == 1 and femShaft.CheckMesh(), 'the inverted Tet10 of the shaft straightened, with a warning: '
+      + str(straightened) + ' warnings')
+massShaft = rho*np.pi*(rShaft**2*0.4*LShaft + (rShaft + 0.001)**2*0.6*LShaft)
+massFEM = femShaft.GetMassMatrix().sum()/3 #the sum of the mass matrix of one direction
+Check(abs(massFEM/massShaft - 1) < 5e-3, 'the mass of the shaft with the straight edges: ' + str(massFEM/massShaft - 1))
+Check(abs(ngs.Integrate(1, shaftMesh)*rho/massFEM - 1) < 1e-10, 'the NGsolve mesh with the straight edges')
+exu.Print('stepped shaft:', straightened, 'warning, relative mass', massFEM/massShaft - 1)
 
 exu.Print('failed checks:', failed)
 u = failed

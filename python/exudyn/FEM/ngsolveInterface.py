@@ -19,6 +19,7 @@ from exudyn.advancedUtilities import IsValidURealInt
 import numpy as np
 from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets
 from .mesh import _NetgenElements, _SplitTriangles6
+from .meshFromGeometry import _StraightenedTet10
 from exudyn.materials import _MaterialValues #density, youngsModulus, poissonsRatio of a MaterialSolidBasic or its dict
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -262,6 +263,31 @@ def _NGsolveBoundaryNodes(mesh, boundaryNamesList):
                 boundaryNodes[bcList[el.index - 1]].add(node.nr - 1) #netgen point numbers are 1-based
     return boundaryNodes
 
+def _StraightenNGsolveTet10(mesh, where):
+    """the Tet10 of the NGsolve mesh of second order checked as by MeshFromGeometry: the mid nodes of the elements
+    inverted or degenerate by them (on a curved surface, in a thin layer) are moved to the midpoints of their straight
+    edges in the netgen mesh, with a warning naming the materials, before NGsolve assembles anything on it; an element
+    still invalid raises a ValueError naming its materials"""
+    from netgen.meshing import MeshPoint, Pnt, PointId
+    ngmesh = mesh.ngmesh
+    points = np.array([[p[0], p[1], p[2]] for p in ngmesh.Points()], dtype=float).reshape(-1, 3)
+    (elements, elementIndices, _, _) = _NetgenElements(ngmesh, 2, where)
+    (newPoints, straightened, invalid) = _StraightenedTet10(points, elements)
+    regionNames = list(mesh.GetMaterials())
+    def MaterialsOf(rows):
+        return ', '.join("'" + name + "'" for name in dict.fromkeys(regionNames[i - 1] for i in elementIndices[rows]))
+    if len(invalid):
+        raise ValueError(where + ': ' + str(len(invalid)) + ' Tet10 elements of the mesh of ' + MaterialsOf(invalid)
+                         + ' are inverted or degenerate also with straight edges; mesh with a smaller maxh, refine the '
+                         'thin regions, or use meshOrder=1')
+    if len(straightened):
+        netgenPoints = ngmesh.Points()
+        for i in np.nonzero(np.any(newPoints != points, axis=1))[0]:
+            netgenPoints[PointId(int(i) + 1)] = MeshPoint(Pnt(*newPoints[i])) #netgen point numbers are 1-based
+        exu.diagnostics.Warn('FEM.meshElementsStraightened', where + ': ' + str(len(straightened)) + ' of '
+                             + str(len(elements)) + ' Tet10 elements of ' + MaterialsOf(straightened)
+                             + ' inverted by their mid nodes on the curved surface; their edges made straight in the mesh')
+
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _NGsolveMixin:
     """the import of meshes and matrices from NGsolve, and the computations with NGsolve; a part of FEMmodel, which holds the data"""
@@ -327,7 +353,7 @@ class _NGsolveMixin:
             material: instead of density, youngsModulus and poissonsRatio or materials: one material, a MaterialSolidBasic item or its dict, or a dict {name: material} with the names of the materials of the NGsolve mesh; the same material items then go to the other functions of FEMmodel and to the items of the model
             createBoundaryNodeSets: if True, during import named boundaries conditions of the mesh are transformed into node sets for further use during mode creation, etc.
             boundaryNamesList: given as list of boundary names to be used for boundary node sets or None (creating node sets for all boundaries)
-            meshOrder: use 1 for linear elements and 2 for second order elements (recommended to use 2 for much higher accuracy!); with 2, the surface also gets the 6-node triangles ('Trigs6'), which the FFRF objects draw curved; the NGsolve mesh is made second order in place, and the same mesh can be imported again
+            meshOrder: use 1 for linear elements and 2 for second order elements (recommended to use 2 for much higher accuracy!); with 2, the surface also gets the 6-node triangles ('Trigs6'), which the FFRF objects draw curved; the NGsolve mesh is made second order in place, and the same mesh can be imported again; a Tet10 inverted or degenerate at a corner or its centroid by its mid nodes on a curved surface, as in a thin layer at the shoulder of a shaft, gets straight edges in the mesh, with a warning naming the materials, and one that stays invalid raises a ValueError
             verbose: set True to print out some status information
 
         Returns:
@@ -365,6 +391,8 @@ class _NGsolveMixin:
 
         if meshOrder == 2 and any(len(el.points) == 4 for el in mesh.ngmesh.Elements3D()):
             mesh.ngmesh.SecondOrder() #once: a second call on a mesh of second order would add nodes no element uses
+        if meshOrder == 2:
+            _StraightenNGsolveTet10(mesh, 'ImportMeshFromNGsolve')
 
         if verbose: exu.Print("NGsolve create mechanics FE space ...")
         if meshOrder == 1:
