@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.551.dev1
+- Exudyn version = 1.14.553.dev1
 - last change = 2026-12-21
-- Number of issues = 4333
-- Number of resolved issues = 4304 (551 in current version)
+- Number of issues = 4334
+- Number of resolved issues = 4306 (553 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` CreateMultibodyModel: stress contours of 'ffrf' parts by post-processing modes (#4331)
-  - description: Found by revision1.15 step RG1.16.10: the flexible gearbox demo shows its deformation only as the displacement contour; an option of the flexible parts computes the post-processing modes of the reduced bodies, so that stresses can be shown.
-  - date raised: 2026-12-21
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` exudyn.geometry Fillet: the check before OCC refuses a fillet next to a short facet edge that OCC can make (#4328)
   - description: Found by revision1.15 step RG1.16.11: the check that catches the crash cases of OCC before a fillet refused a fillet next to an 8.6 mm facet edge; the check is narrowed to the cases that crash, with a test.
   - date raised: 2026-12-21

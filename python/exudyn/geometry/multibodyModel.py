@@ -139,7 +139,8 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     material of the part (MaterialSolidBasic with its density, Young's modulus and Poisson's ratio):
     - 'ffrf': a reduced body (ObjectFFRFreducedOrder of mbs.CreateFFRFReducedOrderObject) with the Hurty-Craig-Bampton
       modes of its interfaces and nModes eigenmodes (the free-free eigenmodes without interfaces), its frame at the
-      first interface;
+      first interface, and the stress modes of these modes (FEMmodel.ComputePostProcessingModes), so that the contour
+      shows the stresses (StressLocal) as well as the displacements;
     - 'fem': the nonlinear finite elements of the mesh (ObjectSolidFEM of FEM.nonlinear.CreateSolidFEM), its
       interface markers with the best-fit rotation;
     the interfaces of a flexible body are the faces of its joints (the faces of the pairs of one joint together) and
@@ -536,6 +537,7 @@ def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfa
                                                           for x in interfaces], nEigenModes=nModes)
         else:
             fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6)
+        fem.ComputePostProcessingModes(material) #the stress modes, for the contour StressLocal
         d = mbs.CreateFFRFReducedOrderObject(name=name, femInterface=fem, gravity=list(gravity), color=list(color))
         body['objectNumber'] = d['FFRFReducedOrderObjectDict']['oFFRFreducedOrder']
         rotationMode = exu.MarkerRotationMode.Alternative

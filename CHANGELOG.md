@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 545 | 1.14.551 |
+| 1.14 | Parker | 546 | 1.14.552 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.552** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateMultibodyModel: stress contours of 'ffrf' parts by post-processing modes (#4331)
+  - description: Found by revision1.15 step RG1.16.10: the flexible gearbox demo shows its deformation only as the displacement contour; an option of the flexible parts computes the post-processing modes of the reduced bodies, so that stresses can be shown.
+  - **notes:** CreateMultibodyModel computes the stress modes of every ffrf body, so that the contour StressLocal shows the stresses of reduced flexible bodies made from CAD geometry.
+  - date resolved: **2026-12-21 14:53**, date raised: 2026-12-21
 - **1.14.551** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Jacobian of connectors on rigid-body markers leaves out the derivative of the angular velocity by the coordinates (#4319)
   - description: Found by revision1.15 step RG29.11: full Newton fails on python/Examples/serialRobotTSD.py from t=0.048 also without the local frame; ConnectorJacobianODE2RigidMarkers (automatic differentiation) leaves out d(omega)/dq, which matters for stiff torsional spring-dampers; a finite-difference check is off by 58000 against entries of 170000.
   - **notes:** The Jacobians of connectors on rigid and position markers contain the derivative of the marker velocities by the coordinates; full Newton converges on stiff damped spring-dampers between rotating bodies.

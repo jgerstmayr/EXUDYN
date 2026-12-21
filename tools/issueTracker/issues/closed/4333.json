@@ -1,0 +1,16 @@
+{
+  "number": 4333,
+  "title": "CreateMultibodyModel: ffrf bodies without stress modes, the contour StressLocal shows nothing",
+  "author": "Claude-JG",
+  "status": "CLOSED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "A part of the body type 'ffrf' became an ObjectFFRFreducedOrder without outputVariableModeBasis, so the contour of StressLocal drew nothing in gearboxFlexibleFromCAD.py while DisplacementLocal worked (maintainer 2026-12-21). The stress modes of the modes are computed with FEMmodel.ComputePostProcessingModes and the material of the part.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 14:53",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/geometry/multibodyModel.py",
+  "releaseNotes": "duplicate of #4331",
+  "resolvedInVersion": "1.14.553"
+}

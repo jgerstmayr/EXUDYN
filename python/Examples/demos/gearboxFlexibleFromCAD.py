@@ -15,7 +15,7 @@
 #           output a torque profile (two steps with a ripple of the load); the gear meshes are coordinate connectors
 #           between the rotations of the gears, so the teeth twist the shafts but do not bend them. The contour
 #           (showContour) shows the deformation of the flexible bodies relative to their frames - the twist of the
-#           shafts under the load.
+#           shafts under the load; StressLocal in the contour menu of the render window shows their stresses.
 #           The console prints the speeds, the torque at the motor against the load torque divided by the ratio, and
 #           the twist of the output shaft against the torsion of its stepped round bar; with plotResults the speeds,
 #           the torques and the twist are plotted over time. The bench and the floor are drawn with the textures

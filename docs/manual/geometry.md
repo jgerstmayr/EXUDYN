@@ -273,8 +273,8 @@ in the viewer by *options...* of the body type menu of the part:
 | `order` | 2 | 1: Tet4, 2: Tet10 with the mid nodes on the exact surface |
 
 - `'ffrf'`: a reduced body, `ObjectFFRFreducedOrder` of `mbs.CreateFFRFReducedOrderObject`, with the
-  Hurty-Craig-Bampton modes of its interfaces (the free-free eigenmodes if it has none); its frame follows the first
-  interface.
+  Hurty-Craig-Bampton modes of its interfaces (the free-free eigenmodes if it has none) and their stress modes, so
+  that the contour shows `StressLocal` as well as `DisplacementLocal`; its frame follows the first interface.
 - `'fem'`: the nonlinear finite elements of the mesh, one `ObjectSolidFEM` (`FEM.nonlinear.CreateSolidFEM`).
 
 **The interfaces** of a flexible body are chosen on the geometry: the faces of each of its joints (the faces of the

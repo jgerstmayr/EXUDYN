@@ -14773,3 +14773,17 @@ scissorPrismaticRevolute2D 2670 -> 2718, springDamperVelocityOffsetTest 1936 -> 
 10244015 / 839107 -> 10244356 / 839140 (venvP311); the mini examples unchanged.
 
 Integration (main session, venvExuP313): merged without conflict onto 036dcc149; gates passed (suite 626 and 134, pytest, checkAll); the serial suite with --record-statistics passed and recorded the counts, with serialRobotFullNewtonTest. The finding on NodeRigidBodyRotVecLG is #4332 (RG29.11.4). The fast-module references are recorded before the release (RG1.12).
+
+<a id="rg30-17-8"></a>
+### RG30.17.8 — ffrf bodies of CreateMultibodyModel with stress modes (2026-12-21, #4331, #4333 its duplicate)
+
+Maintainer 2026-12-21: in gearboxFlexibleFromCAD.py with the shafts ffrf the displacement contour works, the stress
+contour shows nothing. **Cause**: `_FlexibleBody` of multibodyModel.py built the ObjectFFRFreducedOrder from the modes
+alone; without `outputVariableModeBasis` the object has no StressLocal. **Done**: after the modes
+`fem.ComputePostProcessingModes(material)` with the material of the part (native backend, C++), always, not as an option as #4331 proposed; the docstring of
+CreateMultibodyModel, geometry.md, revisions.md and the header of the demo say so. The build of the gearbox model
+takes 13.7 s with the stress modes (5 ffrf bodies, up to 11342 nodes and 96 mode columns). The raytraced image of the
+gearbox at t = 2.1 s with the contour StressLocal (norm) shows the torsion of the shafts, the output shaft at
+18.6 MPa against 2T/(pi r^3) = 18.4 MPa for 50 Nm and r = 12 mm. geometryFlexibleBodiesTest.py checks the stress xx
+of the ffrf cantilever in the top fiber at the middle: 2.616e5 against 2.599e5 Pa of the beam theory; its result is
+unchanged.

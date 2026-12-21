@@ -14,7 +14,7 @@ You can view and download this file on Github: [geometryFlexibleBodiesTest.py](h
 #           faces as node and surface sets, its solid as element set, the exact cylinder in metaData['geometry'],
 #           GetInterface by the name of a set; the flexible body types of CreateMultibodyModel: a cantilever with a
 #           face of the role 'fixed', as reduced body ('ffrf') and as nonlinear finite elements ('fem'), bent by
-#           gravity against the beam theory; a pendulum of three parts - a fixed base with a pin, an arm hanging on
+#           gravity against the beam theory, the ffrf body also in the bending stress of its stress modes; a pendulum of three parts - a fixed base with a pin, an arm hanging on
 #           the pin with clearance (ffrf, revolute joint on the interface of its bore) and a link bonded below the arm
 #           (fem, fixed joint on the interfaces of the touching faces), with a named face 'tip' of the role 'RBE3' -
 #           swings under gravity as the rigid model of the same description does; a shaft (fem) in a bearing and in
@@ -100,12 +100,18 @@ def Cantilever(bodyType):
     sim.staticSolver.verboseMode = 0
     sim.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     mbs.SolveStatic(sim)
-    return (model, mbs.GetSensorValues(sEnd))
+    stress = None
+    if bodyType == 'ffrf': #the stress xx of the stress modes in the top fiber at the middle of the length
+        positions = body['fem'].GetNodePositionsAsArray()
+        nodes = np.where((np.abs(positions[:, 0] - Lc/2) < 1e-6) & (np.abs(positions[:, 2] - hc/2) < 1e-6))[0]
+        stress = np.mean([mbs.GetObjectOutputSuperElement(body['objectNumber'], exu.OutputVariableType.StressLocal, int(n))[0]
+                          for n in nodes])
+    return (model, mbs.GetSensorValues(sEnd), stress)
 
 wBeam = rho*hc**2*g*Lc**4/(8*E*hc**4/12) #the deflection of the end by Euler-Bernoulli
 deflections = []
 for bodyType in ('ffrf', 'fem'):
-    (model, pEnd) = Cantilever(bodyType)
+    (model, pEnd, stress) = Cantilever(bodyType)
     body = model['bodies'][0]
     Check(body['bodyType'] == bodyType and list(body['markers']) == (['clamped', 'end'] if bodyType == 'ffrf' else ['end']),
           bodyType + ': the interfaces ' + str(list(body['markers'])))
@@ -113,6 +119,11 @@ for bodyType in ('ffrf', 'fem'):
     exu.Print(bodyType + ': deflection of the end', -pEnd[2], 'against the beam theory', wBeam)
     Check(abs(-pEnd[2]/wBeam - 1) < 0.03, bodyType + ': the deflection of the cantilever within 3 percent of the beam '
           'theory: ' + str(-pEnd[2]/wBeam))
+    if stress is not None:
+        stressBeam = rho*hc**2*g*(Lc/2)**2/2/(hc**3/6) #the bending stress of the top fiber at the middle
+        exu.Print('ffrf: stress xx at the middle of the top', stress, 'against the beam theory', stressBeam)
+        Check(abs(stress/stressBeam - 1) < 0.05, 'ffrf: the stress of the stress modes within 5 percent of the beam '
+              'theory: ' + str(stress/stressBeam))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #a face in two joints: a shaft (fem) in a bearing block and in a hub (ffrf) tied to it; each interface has the nodes
