@@ -371,6 +371,15 @@ and the engine):
   2.84 on Windows, that of the belt drive 1.35 against 2.35.
 - The processes of the primary series in WSL spent more system time than user time (200 min against 150 min).
 
+**macOS on an Apple M5 Ultra** (30 cores, Exudyn 1.14), the report `Apple-M5-Ultra_macOS`, against the Windows report
+of the Ryzen 9 9950X (Exudyn 1.13), each model with the module of the paper:
+
+- On 1 thread the M5 Ultra is 1.4-1.7 times as fast, for the particles 2.1 times.
+- The speedups are lower, 1.5-2.9 against 2.8-5.5 on Windows, so that the best times are about equal: from 8 %
+  faster (the robots with redundant coordinates) to 37 % slower (PARTS, small); the 2000 mass-spring-dampers are
+  best on 4 threads.
+- The particles scale on the M5 Ultra as on Windows (9.5 on 32 threads) and take 7.4 s against 17.7 s.
+
 ```{toctree}
 :glob:
 :maxdepth: 1
