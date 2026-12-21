@@ -4,8 +4,9 @@
 # Details:  The Qt dialog of the GeometryViewer with each installed Qt binding (PySide6, PyQt6, PyQt5), offscreen
 #           (QT_QPA_PLATFORM=offscreen) and without the render window, in a child process per binding: the tree of
 #           the parts and their faces, a box clicked (show and transparency of a part passed to its faces), several
-#           parts set at once, a coupling of a part pair, the bodies text, the explosion and the transparency, the
-#           help and the view windows; exudyn.misc.qtCompat takes the binding named by QT_API and keeps one already
+#           parts set at once, the material column and the material set in the panel, a material added in the
+#           materials subdialog, the options of a flexible part in its subdialog, a coupling of a part pair, the
+#           bodies text, the explosion and the transparency, the help and the view windows; exudyn.misc.qtCompat takes the binding named by QT_API and keeps one already
 #           imported.
 #
 #           Skipped without netgen; a binding that is not installed (or does not load) is skipped.
@@ -14,7 +15,7 @@
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
-# Date:     2026-12-20
+# Date:     2026-12-21
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -36,6 +37,7 @@ import exudyn.geometry as eg
 from exudyn.misc import qtCompat
 from exudyn.geometry.geometryDialog import GeometryDialog
 Qt = qtCompat.Qt
+QtWidgets = qtCompat.QtWidgets
 result = {'binding': qtCompat.binding}
 r, c = 0.01, 0.0002
 zAxis = [0, 0, 1]
@@ -75,6 +77,32 @@ dlg._partItems[1].setSelected(True)
 dlg.panelBody.setCurrentIndex(1 + ['rigid', 'ground', 'ffrf', 'fem'].index('ground'))
 dlg.ApplyPanel()
 result['ground'] = [p['bodyType'] for p in desc.parts]
+#the material column, the material of the hub set in the panel
+result['material'] = shaftItem.text(5)
+tree.clearSelection()
+dlg._partItems[3].setSelected(True)
+dlg.panelBody.setCurrentIndex(0)
+dlg.panelMaterial.setCurrentIndex(dlg.panelMaterial.findText('Aluminium'))
+dlg.ApplyPanel()
+result['panelMaterial'] = [desc.parts[3]['material'], dlg._partItems[3].text(5)]
+#the materials subdialog: a new material added and given to the hub
+w = dlg.Materials(part=3)
+rows = w.findChildren(QtWidgets.QTableWidget)[0].rowCount()
+for (field, text) in zip(w.findChildren(QtWidgets.QLineEdit), ['elastomer', '1200', '5e7', '0.45']):
+    field.setText(text)
+next(b for b in w.findChildren(QtWidgets.QPushButton) if b.text() == 'add').click()
+result['added'] = [desc.materials.get('elastomer'), desc.parts[3]['material'], dlg.panelMaterial.findText('elastomer') > 0,
+                   w.findChildren(QtWidgets.QTableWidget)[0].rowCount() - rows, w.isModal()]
+w.close()
+#the options subdialog of the shaft as a reduced flexible body
+desc.SetPart(2, bodyType='ffrf')
+w = dlg.PartOptions(2)
+w.findChildren(QtWidgets.QSpinBox)[0].setValue(6)
+next(e for e in w.findChildren(QtWidgets.QLineEdit) if e.placeholderText()).setText('0.004') #not that of the spin box
+w.findChildren(QtWidgets.QComboBox)[0].setCurrentIndex(0)
+w.findChildren(QtWidgets.QDialogButtonBox)[0].button(QtWidgets.QDialogButtonBox.StandardButton.Ok).click()
+result['options'] = [desc.parts[2]['options'], w.isVisible()]
+desc.SetPart(2, bodyType='rigid')
 #the coupling of a part pair
 desc.SetCoupling('contact', parts=['plate', 'shaft'])
 dlg._FillPairs()
@@ -121,6 +149,9 @@ def test_geometryDialog(binding, tmp_path):
     assert result['transparent'] == [True, False, True] and result['faceHidden'] is True
     assert result['partShow'] is True
     assert result['ground'] == ['ground', 'ground', 'rigid', 'rigid']
+    assert result['material'] == 'Steel' and result['panelMaterial'] == ['Aluminium', 'Aluminium']
+    assert result['added'] == [{'density': 1200., 'youngsModulus': 5e7, 'poissonsRatio': 0.45}, 'elastomer', True, 1, True]
+    assert result['options'] == [{'nModes': 6, 'maxMeshSize': 0.004, 'order': 1}, False]
     assert result['bodies'] == '1 bodies, 1 joints, 2 parts fixed', result['bodies']
     assert result['view'] == [0.5, 'face', 0.1] and result['windows'] == [True, True]
     assert result['stored'] == 0.5

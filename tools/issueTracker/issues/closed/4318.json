@@ -2,10 +2,14 @@
   "number": 4318,
   "title": "GeometryViewer and its dialog set the deprecated visualizationSettings.general.drawWorldBasis",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "effort": "LOW",
   "description": "runTestExamples counts 3 deprecation events visualizationSettings.general.drawWorldBasis from the examples that open the GeometryViewer; geometryViewer.py and geometryDialog.py use view0.scene.drawWorldBasis instead.",
   "dateRaised": "2026-12-21",
-  "deadline": "2027-06-19"
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 09:15",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "GeometryViewer and its dialog use view0.scene.drawWorldBasis.",
+  "resolvedInVersion": "1.14.547"
 }

@@ -2,13 +2,14 @@
 # This is an EXUDYN python utility library
 #
 # Details:  The Qt dialog of the GeometryViewer: the parts as a tree with their faces (show, transparent, color, body
-#           type, density, role), several rows set at once in a panel, the contact pairs grouped by part pair with
-#           their couplings, the bodies the model would have, the options of the view, a help window, and the model
-#           description loaded, saved and printed; the render window served by a timer of the dialog.
+#           type, material, role), several rows set at once in a panel, the options of a flexible part and the
+#           materials in subdialogs, the contact pairs grouped by part pair with their couplings, the bodies the model
+#           would have, the options of the view, a help window, and the model description loaded, saved and printed;
+#           the render window served by a timer of the dialog.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
-# Date:     2026-12-20
+# Date:     2026-12-21
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -21,6 +22,7 @@ import exudyn
 from exudyn.misc.qtCompat import QtCore, QtGui, QtWidgets, Qt, Application, Exec, ShowHelp, ScaleFont
 from exudyn.geometry.geometryCore import Selection, _pairCouplings
 from exudyn.geometry.modelDescription import ModelDescription, namedColors, bodyTypes, faceRoles
+from exudyn.geometry.multibodyModel import _bodyOptions
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -28,8 +30,8 @@ __all__ = [
     ]
 
 #the columns of the tree of the parts
-_cName, _cShow, _cTransparent, _cColor, _cBody, _cDensity, _cRole = range(7)
-_partHeadings = ['part / face', 'show', 'transp.', 'color', 'body', 'density', 'role / name']
+_cName, _cShow, _cTransparent, _cColor, _cBody, _cMaterial, _cRole = range(7)
+_partHeadings = ['part / face', 'show', 'transp.', 'color', 'body', 'material', 'role / name']
 _role = Qt.ItemDataRole.UserRole
 
 _helpText = """# GeometryViewer
@@ -46,7 +48,12 @@ you set here is the **model description**, which `CreateMultibodyModel(mbs, geo,
   of its part again.
 - **body**: click the cell - *rigid* (a rigid body), *ground* (fixed), *ffrf* (a reduced flexible body) or *fem*
   (nonlinear finite elements), meshed by netgen; its faces with a role become the interfaces of the joints.
-- **density**: double click the cell and type the value in kg/m^3.
+  *options...* in the same menu, or in the menu of the right mouse button on a part: the options of a flexible part -
+  **modes** (ffrf: the eigenmodes beside the static modes of the interfaces), **mesh size** (the largest element in
+  meters; empty: a tenth of the diagonal of the part), **order** (1: Tet4, 2: Tet10).
+- **material**: click the cell for the materials - the standard materials (Steel, Aluminium, ABS, ...) and those
+  added; a rigid part takes its density, a flexible part also Young's modulus and Poisson's ratio. *new...* in the
+  menu, or **materials...** below, lists them and adds a material.
 - **role / name** of a face: click for the FEM role (RBE2, RBE3, FlexibleIE, fixed, load); the name is set in the
   panel below.
 - **Several rows**: select them with CTRL or SHIFT and set them at once in the panel **selected**.
@@ -166,7 +173,7 @@ class GeometryDialog(QtWidgets.QWidget):
         self.tree.setUniformRowHeights(True)
         if self.desc is None:
             self.tree.setColumnHidden(_cBody, True)
-            self.tree.setColumnHidden(_cDensity, True)
+            self.tree.setColumnHidden(_cMaterial, True)
         pl.addWidget(self.tree)
         self.tabs.addTab(partsPage, 'parts (' + str(len(scene.parts)) + ')')
         self._partItems = []
@@ -183,6 +190,9 @@ class GeometryDialog(QtWidgets.QWidget):
         self.tree.itemClicked.connect(self.Clicked)
         self.tree.itemChanged.connect(self.Changed)
         self.tree.itemSelectionChanged.connect(self.SelectionChanged)
+        if self.desc is not None:
+            self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            self.tree.customContextMenuRequested.connect(self.ContextMenu)
         header = self.tree.header()
         header.setSectionResizeMode(_cName, QtWidgets.QHeaderView.ResizeMode.Stretch)
         for c in range(1, len(_partHeadings)):
@@ -229,11 +239,11 @@ class GeometryDialog(QtWidgets.QWidget):
         gl.addWidget(self.panelColor, 1, 2)
         self.panelBody = QtWidgets.QComboBox()
         self.panelBody.addItems(['(body)'] + bodyTypes)
-        self.panelDensity = QtWidgets.QLineEdit()
-        self.panelDensity.setPlaceholderText('density')
+        self.panelMaterial = QtWidgets.QComboBox()
         if self.desc is not None:
+            self._FillMaterials()
             gl.addWidget(self.panelBody, 1, 3)
-            gl.addWidget(self.panelDensity, 1, 4)
+            gl.addWidget(self.panelMaterial, 1, 4)
         applyButton = QtWidgets.QPushButton('apply')
         applyButton.setToolTip('set the values chosen here for all selected parts and faces; the others stay')
         applyButton.clicked.connect(self.ApplyPanel)
@@ -259,7 +269,8 @@ class GeometryDialog(QtWidgets.QWidget):
         bottom = QtWidgets.QHBoxLayout()
         layout.addLayout(bottom)
         if self.desc is not None:
-            for (text, function) in (('load...', self.Load), ('save...', self.Save), ('print', self.Print)):
+            for (text, function) in (('load...', self.Load), ('save...', self.Save), ('print', self.Print),
+                                     ('materials...', self.Materials)):
                 b = QtWidgets.QPushButton(text)
                 b.clicked.connect(function)
                 bottom.addWidget(b)
@@ -293,7 +304,7 @@ class GeometryDialog(QtWidgets.QWidget):
         item.setText(_cColor, _ColorText(p['color']))
         if self.desc is not None:
             item.setText(_cBody, p['bodyType'])
-            item.setText(_cDensity, '%g' % p['density'])
+            item.setText(_cMaterial, p['material'])
         item.setText(_cRole, str(len(p['faces'])) + ' faces')
         self._updating = False
 
@@ -360,7 +371,7 @@ class GeometryDialog(QtWidgets.QWidget):
         return None
 
     def Changed(self, item, column):
-        """a box clicked or a density typed"""
+        """a box clicked or a name typed"""
         if self._updating:
             return
         data = item.data(_cName, _role)
@@ -372,13 +383,6 @@ class GeometryDialog(QtWidgets.QWidget):
             p = self.scene.parts[i]
             if column in (_cShow, _cTransparent):
                 self._SetPart(i, 'show' if column == _cShow else 'transparent', checked)
-            elif column == _cDensity and self.desc is not None:
-                try:
-                    self.desc.SetPart(i, density=float(item.text(_cDensity)))
-                except ValueError:
-                    pass
-                self._PartRow(i)
-                return
             elif column == _cName:
                 p['name'] = item.text(_cName)
                 self.UpdateBodies()
@@ -428,7 +432,7 @@ class GeometryDialog(QtWidgets.QWidget):
         return list(namedColors[choice]) if choice else None
 
     def Clicked(self, item, column):
-        """a click on the cells of color, body type and role"""
+        """a click on the cells of color, body type, material and role"""
         data = item.data(_cName, _role)
         if data is None:
             return
@@ -443,11 +447,20 @@ class GeometryDialog(QtWidgets.QWidget):
                     self._PartRow(i)
                     self._RefreshFaces(i)
             elif column == _cBody and self.desc is not None:
-                choice = self._Menu(bodyTypes)
-                if choice:
+                choice = self._Menu(bodyTypes + ['options...'])
+                if choice == 'options...':
+                    self.PartOptions(i)
+                elif choice:
                     self.desc.SetPart(i, bodyType=choice)
                     self._PartRow(i)
                     self.UpdateBodies()
+            elif column == _cMaterial and self.desc is not None:
+                choice = self._Menu(list(self.desc.Materials()) + ['new...'])
+                if choice == 'new...':
+                    self.Materials(part=i)
+                elif choice:
+                    self.desc.SetPart(i, material=choice)
+                    self._PartRow(i)
             elif column == _cName:
                 self.Describe(i, None)
         else:
@@ -506,12 +519,7 @@ class GeometryDialog(QtWidgets.QWidget):
         colorIndex = self.panelColor.currentIndex()
         color = list(namedColors.values())[colorIndex - 1] if colorIndex > 0 else None
         body = self.panelBody.currentText() if self.panelBody.currentIndex() > 0 else None
-        density = None
-        if self.panelDensity.text().strip():
-            try:
-                density = float(self.panelDensity.text())
-            except ValueError:
-                self.info.appendPlainText('density: not a number: ' + self.panelDensity.text())
+        material = self.panelMaterial.currentText() if self.panelMaterial.currentIndex() > 0 else None
         def Value(state):
             return None if state == Qt.CheckState.PartiallyChecked else state == Qt.CheckState.Checked
         changed = set()
@@ -523,8 +531,8 @@ class GeometryDialog(QtWidgets.QWidget):
                 self._SetPart(i, 'transparent', Value(transparent))
             if color is not None:
                 p['color'] = list(color)
-            if self.desc is not None and (body is not None or density is not None):
-                self.desc.SetPart(i, bodyType=body, density=density)
+            if self.desc is not None and (body is not None or material is not None):
+                self.desc.SetPart(i, bodyType=body, material=material)
             changed.add(i)
             self._PartRow(i)
             self._RefreshFaces(i)
@@ -562,7 +570,8 @@ class GeometryDialog(QtWidgets.QWidget):
         g = p['geometry']
         if f is None:
             text = (p['name'] + ': ' + str(len(p['faces'])) + ' faces' +
-                    (', ' + p['bodyType'] + ', density %g' % p['density'] if self.desc is not None else ''))
+                    (', ' + p['bodyType'] + ', ' + p['material'] + ' (density %g)' % self.desc.PartDensity(i) +
+                     (', options ' + str(p['options']) if p['options'] else '') if self.desc is not None else ''))
         else:
             sel = Selection(g, 'face', [f])
             name = self.desc.FaceName(f) if self.desc is not None else ''
@@ -683,7 +692,7 @@ class GeometryDialog(QtWidgets.QWidget):
         useColors.setChecked(o['useColors'])
         form.addRow('colors of the CAD file', useColors)
         basis = QtWidgets.QCheckBox()
-        basis.setChecked(bool(v.general.drawWorldBasis))
+        basis.setChecked(bool(v.view0.scene.drawWorldBasis))
         form.addRow('world basis', basis)
         angle = QtWidgets.QDoubleSpinBox()
         angle.setRange(0.02, 1.)
@@ -716,7 +725,7 @@ class GeometryDialog(QtWidgets.QWidget):
                             abs(deflection.value()*1e-3 - (o['deflection'] or 0.)) > 1e-12)
             o.update({'edges': edges.isChecked(), 'names': names.isChecked(), 'useColors': useColors.isChecked(),
                       'angle': angle.value(), 'deflection': deflection.value()*1e-3 if deflection.value() > 0 else None})
-            v.general.drawWorldBasis = basis.isChecked()
+            v.view0.scene.drawWorldBasis = basis.isChecked()
             if tessellation:
                 self.info.appendPlainText('tessellating ...')
                 QtWidgets.QApplication.processEvents()
@@ -728,6 +737,148 @@ class GeometryDialog(QtWidgets.QWidget):
 
     def Help(self):
         self._helpWindow = ShowHelp(self, 'GeometryViewer help', _helpText)
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #the subdialogs of the parts: the options of a flexible part, the materials
+    def _Subdialog(self, title):
+        """a modal window of the dialog with its font; shown by the caller, so that it does not block"""
+        w = QtWidgets.QDialog(self)
+        w.setFont(self.font())
+        w.setWindowTitle(title)
+        w.setWindowModality(Qt.WindowModality.ApplicationModal)
+        return w
+
+    def ContextMenu(self, position):
+        """the menu of the right mouse button on a part row: its options and the materials"""
+        item = self.tree.itemAt(position)
+        data = item.data(_cName, _role) if item is not None else None
+        if data is None or data[0] != 'part':
+            return
+        choice = self._Menu(['options...', 'materials...'])
+        if choice == 'options...':
+            self.PartOptions(data[1])
+        elif choice == 'materials...':
+            self.Materials(part=data[1])
+
+    def PartOptions(self, i):
+        """the subdialog of the options of the flexible body types of part i: nModes (ffrf), maxMeshSize, order;
+        the values equal to the defaults are not stored"""
+        p = self.desc.parts[i]
+        defaults = _bodyOptions['ffrf']
+        options = {**defaults, **p['options']}
+        w = self._Subdialog('options of ' + p['name'])
+        form = QtWidgets.QFormLayout(w)
+        form.addRow(QtWidgets.QLabel('body type ' + p['bodyType'] + ('' if p['bodyType'] in ('ffrf', 'fem') else
+                                     '; the options act when it is ffrf or fem')))
+        nModes = QtWidgets.QSpinBox()
+        nModes.setRange(0, 500)
+        nModes.setValue(int(options['nModes']))
+        nModes.setToolTip('ffrf: the number of eigenmodes beside the static modes of the interfaces; fem: not used')
+        form.addRow('modes (ffrf)', nModes)
+        meshSize = QtWidgets.QLineEdit('' if options['maxMeshSize'] is None else '%g' % options['maxMeshSize'])
+        meshSize.setPlaceholderText('default: a tenth of the diagonal')
+        meshSize.setToolTip('the largest element size of the mesh in meters; empty: a tenth of the diagonal of the part')
+        form.addRow('mesh size [m]', meshSize)
+        order = QtWidgets.QComboBox()
+        order.addItems(['1: Tet4', '2: Tet10'])
+        order.setCurrentIndex(int(options['order']) - 1)
+        form.addRow('element order', order)
+        buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.StandardButton.Ok |
+                                             QtWidgets.QDialogButtonBox.StandardButton.Cancel)
+        form.addRow(buttons)
+        def Accept():
+            text = meshSize.text().strip()
+            try:
+                h = float(text) if text else None
+            except ValueError:
+                h = -1.
+            if h is not None and not h > 0:
+                QtWidgets.QMessageBox.warning(w, 'options', 'the mesh size must be a positive number or empty')
+                return
+            values = {'nModes': nModes.value(), 'maxMeshSize': h, 'order': order.currentIndex() + 1}
+            other = {key: v for (key, v) in p['options'].items() if key not in values}
+            self.desc.SetPart(i, options={**other, **{key: v for (key, v) in values.items() if v != defaults[key]}})
+            self.info.appendPlainText(p['name'] + ': options ' + str(p['options']))
+            w.accept()
+        buttons.accepted.connect(Accept)
+        buttons.rejected.connect(w.reject)
+        w.show()
+        self._optionsWindow = w
+        return w
+
+    def _FillMaterials(self):
+        """the materials in the combo box of the panel"""
+        current = self.panelMaterial.currentText()
+        self.panelMaterial.clear()
+        self.panelMaterial.addItems(['(material)'] + list(self.desc.Materials()))
+        k = self.panelMaterial.findText(current)
+        self.panelMaterial.setCurrentIndex(max(k, 0))
+
+    def Materials(self, _=None, part=None):
+        """the subdialog of the materials: the table of the available ones and the fields of a new one, which is
+        added to the description (and given to part, an index, if given)"""
+        w = self._Subdialog('materials')
+        layout = QtWidgets.QVBoxLayout(w)
+        table = QtWidgets.QTableWidget()
+        table.setColumnCount(4)
+        table.setHorizontalHeaderLabels(['material', 'density [kg/m^3]', "Young's modulus [Pa]", "Poisson's ratio"])
+        table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
+        table.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
+        table.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        table.horizontalHeader().setStretchLastSection(True)
+        table.verticalHeader().setVisible(False)
+        table.verticalHeader().setDefaultSectionSize(int(1.4*self.fontMetrics().height()))
+        layout.addWidget(table)
+        def Fill():
+            materials = self.desc.Materials()
+            table.setRowCount(len(materials))
+            for (r, (name, m)) in enumerate(materials.items()):
+                cells = [name + ('' if name in self.desc.materials else '  (standard)'), '%g' % m['density'],
+                         '%g' % m['youngsModulus'], '%g' % m['poissonsRatio']]
+                for (c, text) in enumerate(cells):
+                    table.setItem(r, c, QtWidgets.QTableWidgetItem(text))
+            table.resizeColumnsToContents()
+            #all rows and columns visible, up to 20 rows
+            frame = 2*table.frameWidth()
+            table.setMinimumWidth(table.horizontalHeader().length() + table.verticalScrollBar().sizeHint().width() + frame)
+            table.setMinimumHeight(table.horizontalHeader().sizeHint().height() + frame +
+                                   min(table.rowCount(), 20)*table.verticalHeader().defaultSectionSize())
+        Fill()
+        box = QtWidgets.QGroupBox('new material' + (' for ' + self.desc.parts[part]['name'] if part is not None else ''))
+        layout.addWidget(box)
+        grid = QtWidgets.QGridLayout(box)
+        fields = {}
+        for (c, (key, label)) in enumerate([('name', 'name'), ('density', 'density'), ('youngsModulus', "Young's modulus"),
+                                           ('poissonsRatio', "Poisson's ratio")]):
+            grid.addWidget(QtWidgets.QLabel(label), 0, c)
+            fields[key] = QtWidgets.QLineEdit()
+            grid.addWidget(fields[key], 1, c)
+        add = QtWidgets.QPushButton('add')
+        grid.addWidget(add, 1, 4)
+        def Add():
+            name = fields['name'].text().strip()
+            try:
+                values = {key: float(fields[key].text()) for key in ('density', 'youngsModulus', 'poissonsRatio')}
+                self.desc.AddMaterial(name, **values)
+            except ValueError as e:
+                QtWidgets.QMessageBox.warning(w, 'materials', str(e) if 'AddMaterial' in str(e) else
+                                              "density, Young's modulus and Poisson's ratio must be numbers")
+                return
+            if part is not None:
+                self.desc.SetPart(part, material=name)
+                self._PartRow(part)
+            for f in fields.values():
+                f.clear()
+            Fill()
+            self._FillMaterials()
+            self.info.appendPlainText("material '" + name + "' added: " + str(self.desc.materials[name]))
+        add.clicked.connect(Add)
+        close = QtWidgets.QPushButton('close')
+        close.clicked.connect(w.accept)
+        layout.addWidget(close)
+        w.show()
+        self._materialsWindow = w
+        return w
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #the description
@@ -760,8 +911,12 @@ class GeometryDialog(QtWidgets.QWidget):
             QtWidgets.QMessageBox.warning(self, 'load', 'the description has other parts')
             return
         for (p, q) in zip(self.desc.parts, new.parts):
-            for key in ('name', 'bodyType', 'density', 'color', 'transparent', 'show', 'options'):
+            for key in ('name', 'bodyType', 'material', 'color', 'transparent', 'show', 'options'):
                 p[key] = q[key]
+        self.desc.materials.clear()
+        self.desc.materials.update(new.materials)
+        self.desc.material = new.material
+        self._FillMaterials()
         self.desc.faces.clear()
         self.desc.faces.update(new.faces)
         self.desc.couplings[:] = new.couplings

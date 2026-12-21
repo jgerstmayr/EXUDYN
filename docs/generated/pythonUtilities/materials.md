@@ -31,7 +31,7 @@ temperature); the sections of beams and plates from a material and a section geo
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/flexibleBoomNGsolve.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleBoomNGsolve.py) (Ex), [`beamSectionFromMaterialTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionFromMaterialTest.py) (TM), [`standardMaterialsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/standardMaterialsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/flexibleBoomNGsolve.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleBoomNGsolve.py) (Ex), [`beamSectionFromMaterialTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionFromMaterialTest.py) (TM), [`geometryModelDescriptionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geometry/geometryModelDescriptionTest.py) (TM), [`standardMaterialsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/standardMaterialsTest.py) (TM)
 
 
 (sec-materials-rectangularsection)=

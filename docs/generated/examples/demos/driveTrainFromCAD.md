@@ -17,8 +17,8 @@ You can view and download this file on Github: [driveTrainFromCAD.py](https://gi
 #           with equal radii; the model description (driveTrainFromCAD.json beside this file) says which parts are
 #           fixed, rigid or flexible, the couplings that differ from the suggestion (the gears shrink-fitted on their
 #           shafts) and the faces where the drive, the gear meshes and the brake act. The GeometryViewer opens with
-#           it: choose the body types of the parts (rigid, ground, ffrf, fem) and the roles of the faces in the
-#           tree of the parts, save it with 'save...' and close the dialog; CreateMultibodyModel then builds the
+#           it: choose the body types of the parts (rigid, ground, ffrf, fem), their materials and the roles of the
+#           faces in the tree of the parts, save it with 'save...' and close the dialog; CreateMultibodyModel then builds the
 #           model of the description and the script simulates it. The shipped description has the coupling as
 #           nonlinear finite elements of an elastomer ('fem') and the output shaft as a reduced flexible body
 #           ('ffrf'). The motor runs up to 1500 rpm, then the brake is applied; the gear meshes are coordinate
@@ -130,8 +130,9 @@ def DriveTrain():
 
 
 def DefaultDescription(geo):
-    """the description shipped as driveTrainFromCAD.json: the frame fixed, the gears shrink-fitted, an elastomer
-    coupling of finite elements, the output shaft a reduced flexible body, the faces of the loads named"""
+    """the description shipped as driveTrainFromCAD.json: the parts of steel, the frame fixed, the gears
+    shrink-fitted, a coupling of finite elements of an elastomer (a material added to the standard ones), the output
+    shaft a reduced flexible body, the faces of the loads named"""
     desc = eg.ModelDescription(geo, parts='solids', pairOptions={'clearance': 2e-4, 'couplings': 'machine'})
     for name in ['baseplate', 'housing', 'bearing*', 'motor', 'caliper']:
         desc.SetPart(name, bodyType='ground')
@@ -143,8 +144,9 @@ def DefaultDescription(geo):
     desc.SetPart('*haft*', color=[0.72, 0.74, 0.76])
     desc.SetPart('gear*', color=[0.62, 0.64, 0.68])
     desc.SetPart('brakeDisc', color=[0.50, 0.50, 0.52])
-    desc.SetPart('coupling', bodyType='fem', density=1200., color=[0.15, 0.15, 0.15],
-                 options={'maxMeshSize': 0.015, 'youngsModulus': 5e7, 'poissonsRatio': 0.45})
+    desc.AddMaterial('elastomer', density=1200., youngsModulus=5e7, poissonsRatio=0.45)
+    desc.SetPart('coupling', bodyType='fem', material='elastomer', color=[0.15, 0.15, 0.15],
+                 options={'maxMeshSize': 0.015})
     desc.SetPart('shaft2', bodyType='ffrf', options={'nModes': 6, 'maxMeshSize': 0.01})
     #'machine' makes a hub on a shaft without a key rotate; the gears and the disc are shrink-fitted
     for (hub, shaft) in [('gear0', 'shaft0'), ('gear1', 'shaft1'), ('gear2', 'shaft1'), ('gear3', 'shaft2'),
@@ -304,7 +306,7 @@ SC.renderer.Stop()
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the results: the speed ratio at the end, the twist of the output shaft under the brake torque
 (speedMotor, speedOutput, angleGear3, angleBrake) = [mbs.GetSensorStoredData(s) for s in sensors]
-last = speedMotor[:, 0] >= endTime - 0.2 #the mean over the last 0.2 s
+last = speedMotor[:, 0] >= speedMotor[-1, 0] - 0.2 #the mean over the last 0.2 s simulated (shorter in the examples test)
 (speedMotor, speedOutput) = (np.mean(speedMotor[last, 1]), np.mean(speedOutput[last, 1]))
 twist = np.mean(angleGear3[last, 1] - angleBrake[last, 1])
 shaftLength = (yDisc + 0.006) - (gearPlaces[3][1] + 0.5*width) #from the middle of the gear to the middle of the disc

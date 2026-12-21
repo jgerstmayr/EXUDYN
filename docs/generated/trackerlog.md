@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.545.dev1
+- Exudyn version = 1.14.547.dev1
 - last change = 2026-12-21
 - Number of issues = 4325
-- Number of resolved issues = 4298 (545 in current version)
+- Number of resolved issues = 4300 (547 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12618,12 +12618,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-21
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` The local frame of the modified Newton for ObjectJointCurve and ObjectJointCurve2D from the frame of their equations (#4320)
   - description: Found by revision1.15 step RG29.11: jointCurve2DTest needs 76 more Jacobians with the local frame. Maintainer 2026-12-21: the joints should take the frame in which their equations and forces are written; possibly the equations can be written in another frame that fits the local frame better. Checked and measured, then changed where it gains.
-  - date raised: 2026-12-21
-- `FIX` `LOW EFF` `raised by: Claude-JG` GeometryViewer and its dialog set the deprecated visualizationSettings.general.drawWorldBasis (#4318)
-  - description: runTestExamples counts 3 deprecation events visualizationSettings.general.drawWorldBasis from the examples that open the GeometryViewer; geometryViewer.py and geometryDialog.py use view0.scene.drawWorldBasis instead.
-  - date raised: 2026-12-21
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Materials in the model description of exudyn.geometry and a subdialog for the options of a flexible part (#4316)
-  - description: Maintainer 2026-12-21: each part of a ModelDescription gets a material instead of a density; the standard materials of exudyn.materials are available by name, further materials are given in the call or added in a subdialog of the GeometryViewer; the material replaces the density column of the dialog and the options youngsModulus and poissonsRatio of flexible parts. The options of a flexible part (nModes, maxMeshSize, order) are edited in a subdialog of the part.
   - date raised: 2026-12-21
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.

@@ -8,7 +8,7 @@
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
-# Date:     2026-12-19
+# Date:     2026-12-21
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -138,7 +138,7 @@ class GeometryScene:
         self._objectToPart = {int(o): i for (i, o) in enumerate(self.groundObjects)}
         self.mbs.Assemble()
         v = self.SC.visualizationSettings
-        v.general.drawWorldBasis = False
+        v.view0.scene.drawWorldBasis = False
         v.general.showSolverInformation = False
         v.general.showSolverTime = False
         v.general.autoFitScene = True
@@ -528,10 +528,11 @@ class FaceRoles:
 
 def GeometryViewer(geometries, parts='parts', showNames=True, useColors=True, addEdges=True, explode=0.,
                    title='', pairs=None, roles=None, description=None, fileName=None, pairOptions=None,
-                   density=7850.):
+                   material='Steel', materials=None):
     """show one or several geometries in the render window with a dialog (Qt) to check them and to describe the
     multibody model of an assembly: the parts as a tree with their faces, with show, transparent and color per part
-    and per face, the body type and density per part, names and FEM roles of faces, the contact pairs grouped by part
+    and per face, the body type and material per part (with the options of the flexible parts and further
+    materials in subdialogs), names and FEM roles of faces, the contact pairs grouped by part
     pair with their couplings and the bodies they give, the options of the view, and the model description saved as
     JSON; several rows are set at once; a double click in the render window selects the part and the face under the
     mouse; returns when the dialog or the render window is closed; '?' in the dialog explains it
@@ -552,7 +553,9 @@ def GeometryViewer(geometries, parts='parts', showNames=True, useColors=True, ad
         fileName: a JSON file of a model description: read if it exists (G14: the file beside the script), the default
             of 'save...'
         pairOptions: the arguments of ContactPairs of a new description
-        density: the density of the parts of a new description
+        material: the material of the parts of a new description, a standard material of exudyn.materials or one
+            of materials
+        materials: the further materials of a new description, a dict {name: material} as in ModelDescription
 
     Returns:
         the GeometryScene, with the settings as they were at the end; scene.description is the ModelDescription
@@ -578,7 +581,7 @@ def GeometryViewer(geometries, parts='parts', showNames=True, useColors=True, ad
             description = ModelDescription.Load(fileName, geometryList[0], pairs=pairs)
         else:
             description = ModelDescription(geometryList[0], parts=parts, pairs=pairs, pairOptions=pairOptions,
-                                           density=density)
+                                           material=material, materials=materials)
     if description is not None:
         if explode != 0.:
             description.view['explode'] = explode

@@ -14436,3 +14436,62 @@ from hundreds to 1-5). Checked with the comparison of `DiagnosticsReport`: the W
 `KirchhoffMaterial` 1 against 3) and `solver.pardisoFallback` (0 against 42) are missing, `solver.newtonRoundOff`
 2362 against 2417; remarks only list growth. WORKFLOW.md says which run writes the baseline and when it is renewed.
 The baseline of runTestExamples is unchanged.
+
+<a id="rg30-17-2"></a>
+### RG30.17.2 — Materials in the model description; the options of a flexible part and the materials in subdialogs (2026-12-21, #4316, #4318, sub-agent)
+
+Sub-agent in venvP314 (netgen/ngsolve 6.2.2608, PySide6 and PyQt6), branch rg30-17-2 on d40cf5eb6.
+
+Maintainer 2026-12-21 (#4316): the options of a flexible part not editable in the dialog; a part had a density, a
+flexible part Young's modulus and Poisson's ratio as options. **Done**:
+
+- **Materials by name in `ModelDescription`**: the standard materials of `exudyn.materials`
+  (`standardMaterialData`, 12 materials) are always available, further ones come from
+  `ModelDescription(..., material='Steel', materials={name: MaterialSolidBasic or dict})` or
+  `desc.AddMaterial(name, material=None, density=, youngsModulus=, poissonsRatio=)` (values checked: density > 0,
+  E > 0, 0 <= nu < 0.5; a standard name refused; an added name replaced). `Materials()`, `MaterialValues(name)`,
+  `MaterialItem(name)` (the `MaterialSolidBasic` of the flexible parts) and `PartDensity(part)`. Each part has
+  `'material'` (a name) instead of `'density'`; `SetPart(part, material=...)` replaces `density=` and raises for an
+  unknown name. `GeometryViewer(..., material='Steel', materials=None)` replaces `density=` for a new description.
+- **ToDict/FromDict/Script**: the dict has `'material'` (the default of the parts) and `'materials'` (the added
+  ones); a part writes `'material'` only if it differs from the default; `Script()` writes `material=` of the
+  constructor if not 'Steel', one `desc.AddMaterial(...)` per added material and `material=` in `SetPart`.
+- **CreateMultibodyModel**: with a description the density of a rigid part and the `MaterialSolidBasic` of a flexible
+  part come from the material of the part; the part options `youngsModulus` and `poissonsRatio` are removed (now
+  refused as unknown options, with the hint that they come from the material). Without a description it keeps
+  `density=` (a value or a dict by names); `material=` there was not added - the plain rigid call needs only the
+  density, and a dict of material names by part names would duplicate the description.
+- **The dialog**: the column 'density' is 'material', a click gives the menu of the materials and 'new...'; the panel
+  has a material combo for several parts; the button 'materials...' (and 'new...', and the context menu of a part
+  row) opens the materials subdialog - a table of all materials (standard ones marked) with density, E, nu, and the
+  fields of a new material with 'add' (given to the part it was opened from); the part options subdialog ('options...'
+  in the body type menu and in the context menu of a part row) edits nModes (ffrf), maxMeshSize (empty = default) and
+  order (1: Tet4, 2: Tet10) and stores only the values that differ from the defaults. Both subdialogs are application
+  modal, shown without blocking (so the test drives them offscreen), with the font of the dialog; the main dialog is
+  not on top, so neither are they. The help text describes them. Load copies the materials of the file.
+- **Screenshots** offscreen (`QT_QPA_FONTDIR=C:/Windows/Fonts`, `QWidget.grab`) of the dialog, the materials and
+  the options subdialog and the help, checked by eye: the material column, the panel combo and the table of 13
+  materials sized to its content (the first version cut the table to 8 rows and drew rows of double height).
+- **The demo** driveTrainFromCAD.py adds the material 'elastomer' (1200 kg/m^3, 5e7 Pa, 0.45) for the coupling;
+  driveTrainFromCAD.json converted (not regenerated: the shipped file differs from DefaultDescription, e.g. shaft0
+  as ffrf): the densities 7850 dropped, `"material": "elastomer"` on the coupling, its options without E and nu.
+- **Tests**: geometryModelDescriptionTest.py - an added material and a standard one ('Aluminium' on a ground part,
+  so the model stays the same), the refusals (unknown material, a standard name, a missing value), the dict, the
+  round trip of ToDict/FromDict and Script() with another default material ('ABS') and materials given to the
+  constructor as a `StandardMaterial` item and as a dict, `youngsModulus` as option refused; reference unchanged
+  (-0.33311501425801504). geometryFlexibleBodiesTest.py unchanged (Steel = 7850, 2.1e11, 0.3, the former defaults):
+  -0.2718111588484119, the value of the main repository after #4305. test_geometryDialog.py: the material column,
+  the material set by the panel, a material added in the subdialog (its table one row longer, modal), the options
+  of a ffrf part set in its subdialog ({'nModes': 6, 'maxMeshSize': 0.004, 'order': 1}).
+
+#4318: geometryViewer.py and geometryDialog.py set `visualizationSettings.general.drawWorldBasis`; now
+`view0.scene.drawWorldBasis`. runTestExamples (P3.14): the diagnostics event
+`deprecation.visualizationSettings.general.drawWorldBasis` 3 -> 0.
+
+Gates (venvP314): build ok; regeneration (docstrings into docs/generated); runTestSuite --parallel: all 625 test
+models and 134 mini examples successful; runTestExamples: all 252 successful (driveTrainFromCAD.py 20 s; a direct
+run gives the ratio 9.0013 and the twist 6.163 mrad against 6.463 mrad of the round bar); pytest
+test_geometryDialog.py (PySide6, PyQt6; PyQt5 not installed), test_checkDeprecations.py, test_checkDescriptions.py
+passed. Commit 9bf4d9deb on rg30-17-2.
+
+Integration (main session): merged without conflict onto 171df0cd9 (the renames of RG30.17.1); driveTrainFromCAD.py averages over the last 0.2 s simulated instead of before endTime, so the shortened run of runTestExamples prints the twist instead of nan (finding of the sub-agent). Open: a JSON of an earlier description with a per-part 'density' is read with the default material, without a message (not released).

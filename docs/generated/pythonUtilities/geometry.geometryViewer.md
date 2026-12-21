@@ -10,7 +10,7 @@ a raytraced image without a window.
 
 - **Author**: Johannes Gerstmayr (Maintainer / Prompting)
 - **AI-use**: Implemented by Anthropic Claude Code
-- **Date**: 2026-12-19
+- **Date**: 2026-12-21
 
 (sec-geometry-renderimage)=
 ## Function: RenderImage
@@ -46,9 +46,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
 (sec-geometry-geometryviewer)=
 ## Function: GeometryViewer
 
-[`GeometryViewer(geometries, parts = 'parts', showNames = True, useColors = True, addEdges = True, explode = 0., title = '', pairs = None, roles = None, description = None, fileName = None, pairOptions = None, density = 7850.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L529)
+[`GeometryViewer(geometries, parts = 'parts', showNames = True, useColors = True, addEdges = True, explode = 0., title = '', pairs = None, roles = None, description = None, fileName = None, pairOptions = None, material = 'Steel', materials = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryViewer.py#L529)
 
-- **function description**: show one or several geometries in the render window with a dialog (Qt) to check them and to describe the multibody model of an assembly: the parts as a tree with their faces, with show, transparent and color per part and per face, the body type and density per part, names and FEM roles of faces, the contact pairs grouped by part pair with their couplings and the bodies they give, the options of the view, and the model description saved as JSON; several rows are set at once; a double click in the render window selects the part and the face under the mouse; returns when the dialog or the render window is closed; '?' in the dialog explains it
+- **function description**: show one or several geometries in the render window with a dialog (Qt) to check them and to describe the multibody model of an assembly: the parts as a tree with their faces, with show, transparent and color per part and per face, the body type and material per part (with the options of the flexible parts and further materials in subdialogs), names and FEM roles of faces, the contact pairs grouped by part pair with their couplings and the bodies they give, the options of the view, and the model description saved as JSON; several rows are set at once; a double click in the render window selects the part and the face under the mouse; returns when the dialog or the render window is closed; '?' in the dialog explains it
 - **input**:
   - `geometries`: a Geometry or a list of them; the model description needs one geometry with solids
   - `parts`: 'parts' (a part per part of the STEP structure, else per solid), 'solids', 'faces' (a part per face) or 'geometries' (a part per geometry); a description needs 'parts' or 'solids'
@@ -62,7 +62,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryVie
   - `description`: a ModelDescription of the geometry to continue with; default a new one for one geometry with solids and parts 'parts' or 'solids'
   - `fileName`: a JSON file of a model description: read if it exists (G14: the file beside the script), the default of 'save...'
   - `pairOptions`: the arguments of ContactPairs of a new description
-  - `density`: the density of the parts of a new description
+  - `material`: the material of the parts of a new description, a standard material of exudyn.materials or one of materials
+  - `materials`: the further materials of a new description, a dict {name: material} as in ModelDescription
 - **output**: the GeometryScene, with the settings as they were at the end; scene.description is the ModelDescription (or None), scene.roles a FaceRoles with the names, roles and couplings of the faces (one geometry)
 - **notes**: the dialog needs a Qt binding: PySide6, PyQt6 or PyQt5 (pip install PySide6-Essentials); the one already imported is used, else the one named by the environment variable QT_API; with EXUDYN_SUPPRESS_UI_WINDOW_OPEN set, nothing is opened and the scene is returned
 

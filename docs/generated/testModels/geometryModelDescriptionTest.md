@@ -10,19 +10,20 @@ You can view and download this file on Github: [geometryModelDescriptionTest.py]
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  exudyn.geometry on netgen.occ: the model description of an assembly (ModelDescription) - the parts with
-#           body type and density, a named face with a role, a coupling set on a part pair - as JSON and back, as
-#           the lines of a script run on a copy, and built by CreateMultibodyModel(description=...) into the same
-#           model as with the arguments density and ground; an unknown option of a flexible part refused; the
-#           queries as data (Selection.QueryArgs, Geometry.Select) for every face and solid; the scene of the viewer
-#           with the description: a hidden face, a transparent part, the explosion by face, the face at a point; the
-#           pendulum swings; the markers of the faces with a role on a rigid body and on the ground, each part drawn
+# Details:  exudyn.geometry on netgen.occ: the model description of an assembly (ModelDescription) - the materials
+#           (the standard ones and one added), the parts with body type and material, a named face with a role, a
+#           coupling set on a part pair - as JSON and back, as the lines of a script run on a copy, and built by
+#           CreateMultibodyModel(description=...) into the same model as with the arguments density and ground; an
+#           unknown option of a flexible part and an unknown material refused; the queries as data
+#           (Selection.QueryArgs, Geometry.Select) for every face and solid; the scene of the viewer with the
+#           description: a hidden face, a transparent part, the explosion by face, the face at a point; the pendulum
+#           swings; the markers of the faces with a role on a rigid body and on the ground, each part drawn
 #           in its color. Run as a script, it opens the GeometryViewer with the description. The result is the
 #           sum of the coordinates of the bob at the end plus the number of failed checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
-# Date:     2026-12-20
+# Date:     2026-12-21
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #
@@ -78,7 +79,22 @@ Check(asm.Solids(name='shaft').Faces().Solids().Names() == ['shaft'] and
 desc = eg.ModelDescription(asm, pairOptions={'clearance': 0.0005})
 Check([p['name'] for p in desc.parts] == ['baseLeft', 'baseRight', 'shaft', 'arm', 'pin', 'link', 'bob'], 'the parts')
 desc.SetPart('base*', bodyType='ground')
-desc.SetPart('bob', density=2000., color='red')
+desc.AddMaterial('bronze', density=2000., youngsModulus=1e11, poissonsRatio=0.34) #a light one, for the test
+desc.SetPart('bob', material='bronze', color='red')
+desc.SetPart('baseRight', material='Aluminium') #a ground part: the model the same
+Check(desc.PartDensity('bob') == 2000. and desc.PartDensity('baseRight') == 2700. and desc.PartDensity('arm') == 7850. and
+      list(desc.Materials())[-1] == 'bronze' and 'ABS' in desc.Materials(), 'the materials of the parts')
+mItem = desc.MaterialItem('bronze')
+Check(dict(mItem)['density'] == 2000. and dict(mItem)['youngsModulus'] == 1e11 and dict(mItem)['poissonsRatio'] == 0.34,
+      'the material item of a material')
+for (call, text) in [(lambda: desc.SetPart('bob', material='Unobtainium'), 'Unobtainium'),
+                     (lambda: desc.AddMaterial('Steel', density=1., youngsModulus=1., poissonsRatio=0.), 'standard'),
+                     (lambda: desc.AddMaterial('foam', density=30.), 'youngsModulus')]:
+    try:
+        call()
+        Check(False, 'refused: ' + text)
+    except ValueError as e:
+        Check(text in str(e), 'refused with ' + text + ': ' + str(e))
 bore = asm.Faces(surfaceType='cylinder', radius=r + c, ofSolids=asm.Solids(name='baseLeft')).Expect(1)
 desc.SetFace(bore, name='boreLeft', role='RBE3')
 Check(desc.BodiesText().split('\n')[0] == '3 bodies, 3 joints, 2 parts fixed', 'the bodies before building: ' +
@@ -89,6 +105,19 @@ d = desc.ToDict()
 asm2 = Assembly()
 desc2 = eg.ModelDescription.FromDict(json.loads(json.dumps(d)), asm2)
 Check(desc2.ToDict() == d and desc2.newParts == [], 'the description read again from JSON')
+Check(d['materials'] == {'bronze': {'density': 2000., 'youngsModulus': 1e11, 'poissonsRatio': 0.34}} and
+      [p.get('material') for p in d['parts']] == [None, 'Aluminium', None, None, None, None, 'bronze'],
+      'the added material and the material of the parts in the dict, the default material not written')
+#the materials given to the constructor, as items or dicts, and another default material
+from exudyn.materials import StandardMaterial
+descABS = eg.ModelDescription(asm, material='ABS', materials={'alu': StandardMaterial('Aluminium'),
+                                                              'soft': {'density': 900., 'youngsModulus': 1e6, 'poissonsRatio': 0.45}})
+descABS.SetPart('bob', material='soft')
+Check(descABS.PartDensity('arm') == 1050. and descABS.MaterialValues('alu')['youngsModulus'] == 70e9 and
+      eg.ModelDescription.FromDict(descABS.ToDict(), asm).ToDict() == descABS.ToDict(), 'the materials of the constructor')
+namespace = {'geo': asm, 'eg': eg}
+exec(descABS.Script(), namespace)
+Check(namespace['desc'].ToDict() == descABS.ToDict(), 'the script of another default material:\n' + descABS.Script())
 Check(asm2.Faces(name='boreLeft').Ids() == [] and desc2.FaceName(bore.Ids()[0]) == 'boreLeft',
       'the face is named in the description, not in the geometry')
 
@@ -115,6 +144,12 @@ try:
 except ValueError as e:
     Check("'link'" in str(e) and 'modes' in str(e) and 'nModes' in str(e), 'the unknown option refused with the name '
           'of the part and the options: ' + str(e))
+desc3.SetPart('link', options={'youngsModulus': 1e9})
+try:
+    eg.CreateMultibodyModel(exu.SystemContainer().AddSystem(), asm, description=desc3)
+    Check(False, 'youngsModulus as option refused')
+except ValueError as e:
+    Check('material' in str(e), 'youngsModulus as option refused, pointing to the material: ' + str(e))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the model from the description, the same as from the arguments

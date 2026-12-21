@@ -418,10 +418,11 @@ structure that is printed and saved to a file. The dialog changes reached the re
   child rows, collapsed by default. Show, transparent and color on a part row act on all its faces; on a face row,
   on that face. The double click in the render window opens the part and selects the face row.
 - **Columns of a part row**: show, transparent, color, body type (rigid, ground, ffrf, fem; '-' for a part tied into
-  another body, which takes the body type of that body), density or material. Face rows: show, transparent, color,
+  another body, which takes the body type of that body), material (the standard materials of exudyn.materials and
+  those added in the subdialog 'materials...'; the options of a flexible part in the subdialog 'options...'). Face rows: show, transparent, color,
   name, role (as now).
 - **Several rows selected** (CTRL, SHIFT, a rubber band in the table): the button 'assign...' opens a small dialog
-  for body type, color, transparency, density of all of them.
+  for body type, color, transparency, material of all of them.
 - **Explosion**: 'by part' (default) or 'by face', one switch.
 - **Couplings by part pair**: the contact pairs grouped by the two parts, one row per part pair ('shaft - hub:
   2 cylindrical, tie'), the coupling chosen there acts on its face pairs, which are child rows that may be set one by
@@ -438,7 +439,7 @@ names valid for a changed CAD file, as the script does):
 ```
 {'format': 'exudyn.geometry.ModelDescription 1', 'geometry': {'file': 'engine.step', 'unit': 0.001, 'hash': ...},
  'parts':  [{'name': 'crank', 'query': "geo.Solids(name='Part9*')", 'bodyType': 'rigid',
-             'density': 7850, 'color': 'steel blue', 'alpha': 1., 'show': True,
+             'material': 'Aluminium', 'color': 'steel blue', 'alpha': 1., 'show': True,
              'options': {}}],                   #ffrf: nModes, reduction type ('HCB', 'eigen'), ...; fem: element type
  'faces':  {'boreLeft': {'query': "geo.Faces(surfaceType='cylinder', radius=0.006, near=[...]).Expect(1)",
                          'role': 'RBE3'}},

@@ -1,14 +1,14 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  The model description of an assembly: its parts with body type, density, color and visibility, the named
-#           faces with their roles, and the couplings of the contact pairs by part pair; a dict that is printed, saved
+# Details:  The model description of an assembly: its materials, its parts with body type, material, color and
+#           visibility, the named faces with their roles, and the couplings of the contact pairs by part pair; a dict that is printed, saved
 #           as a JSON file beside the script and read again, with queries instead of ids, so that it stays valid for
 #           a changed CAD file; edited in the GeometryViewer and built by CreateMultibodyModel.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
-# Date:     2026-12-20
+# Date:     2026-12-21
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -24,6 +24,9 @@ __all__ = [
     'namedColors', 'partColors', 'bodyTypes', 'faceRoles', 'ColorName', 'ColorValue',
     'ModelDescription',
     ]
+
+#the default material of the parts, one of exudyn.materials.standardMaterialData
+_defaultMaterial = 'Steel'
 
 #the named colors of the parts, given to the parts in turn and chosen in the GeometryViewer
 namedColors = {'steel blue': [0.55, 0.65, 0.80], 'orange': [0.85, 0.60, 0.40], 'green': [0.55, 0.78, 0.55],
@@ -68,8 +71,9 @@ def ColorValue(color):
 
 class ModelDescription:
     """the description of the multibody model of an assembly: per part (a part of the STEP structure, or a solid) its
-    body type ('rigid', 'ground', 'ffrf', 'fem'), density, color, transparency and visibility; the named faces with
-    their FEM roles; the couplings of the contact pairs, set per pair of parts or per pair of faces; the options of
+    body type ('rigid', 'ground', 'ffrf', 'fem'), material, color, transparency and visibility; the named faces with
+    their FEM roles; the materials by name, the standard materials of exudyn.materials ('Steel', 'Aluminium', 'ABS',
+    ...) and those added (AddMaterial); the couplings of the contact pairs, set per pair of parts or per pair of faces; the options of
     the view; it is edited in the GeometryViewer or in a script, printed, saved as JSON beside the script and read
     again (the parts and faces are stored as queries, the pairs by the couplings that differ from the suggestion), and
     CreateMultibodyModel builds the model from it
@@ -81,18 +85,25 @@ class ModelDescription:
         pairs: the contact pairs of geometry.ContactPairs; default: computed with pairOptions
         pairOptions: the arguments of ContactPairs (tolerance, clearance, couplings), stored so that a description
             read again finds the same pairs
-        density: the density in kg/m^3 of the parts
+        material: the name of the material of the parts, a standard material or one of materials; the density of a
+            rigid part and density, Young's modulus and Poisson's ratio of a flexible part come from its material
+        materials: a dict {name: material} of further materials, each a MaterialSolidBasic item or a dict with
+            density, youngsModulus and poissonsRatio (see AddMaterial)
         variable: the name of the geometry in the script lines
 
     Example:
         geo = eg.ImportSTEP('engine.step')
         desc = eg.ModelDescription(geo, pairOptions={'clearance': 0.0002, 'couplings': 'machine'})
         desc.SetPart('Block*', bodyType='ground')
+        desc.AddMaterial('elastomer', density=1200., youngsModulus=5e7, poissonsRatio=0.45)
+        desc.SetPart('coupling', bodyType='fem', material='elastomer')
+        desc.SetPart('cover', material='Aluminium')
         desc.Save('engine.json')
         model = eg.CreateMultibodyModel(mbs, geo, description=desc, gravity=[0, 0, -9.81])
     """
 
-    def __init__(self, geometry, parts='parts', pairs=None, pairOptions=None, density=7850., variable='geo'):
+    def __init__(self, geometry, parts='parts', pairs=None, pairOptions=None, material=_defaultMaterial, materials=None,
+                 variable='geo'):
         if not isinstance(geometry, Geometry):
             raise TypeError('ModelDescription: geometry must be a Geometry')
         if parts not in ('parts', 'solids'):
@@ -100,6 +111,11 @@ class ModelDescription:
         if len(geometry.Solids()) == 0:
             raise ValueError('ModelDescription: the geometry has no solid')
         self.geometry = geometry
+        self.materials = {} #the added materials: name -> {'density': ..., 'youngsModulus': ..., 'poissonsRatio': ...}
+        for (name, m) in (materials or {}).items():
+            self.AddMaterial(name, m)
+        self.MaterialValues(material) #raises for an unknown name
+        self.material = material
         self.partsMode = parts
         self.variable = variable
         self.pairOptions = dict(pairOptions or {})
@@ -124,20 +140,83 @@ class ModelDescription:
                 ids = p['solids'].Ids()
                 if ids:
                     inParts.update(ids)
-                    self._AddPart(Unique(p['instance'] or p['name']), ids, {'part': p['instance'], 'path': p['path']},
-                                  density)
+                    self._AddPart(Unique(p['instance'] or p['name']), ids, {'part': p['instance'], 'path': p['path']})
         for s in range(nSolids):
             if s not in inParts:
                 name = g._SolidName(s) or 'solid' + str(s)
-                self._AddPart(Unique(name), [s], None, density)
+                self._AddPart(Unique(name), [s], None)
         self._partOfSolid = np.zeros(nSolids, dtype=int)
         for (i, p) in enumerate(self.parts):
             self._partOfSolid[p['solids']] = i
 
-    def _AddPart(self, name, solids, select, density):
+    def _AddPart(self, name, solids, select):
         self.parts.append({'name': name, 'solids': list(solids), 'select': select, 'bodyType': 'rigid',
-                           'density': float(density), 'color': list(partColors[len(self.parts) % len(partColors)]),
+                           'material': self.material, 'color': list(partColors[len(self.parts) % len(partColors)]),
                            'transparent': True, 'show': True, 'options': {}})
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #the materials
+    def AddMaterial(self, name, material=None, density=None, youngsModulus=None, poissonsRatio=None):
+        """add a material, or replace an added one of the same name; the names of the standard materials are taken
+
+        Args:
+            name: the name by which the parts refer to it
+            material: a MaterialSolidBasic item or a dict with density, youngsModulus and poissonsRatio; or None and
+                the values given as arguments
+            density: in kg/m^3
+            youngsModulus: in Pa
+            poissonsRatio: 0 <= poissonsRatio < 0.5
+
+        Example:
+            desc.AddMaterial('elastomer', density=1200., youngsModulus=5e7, poissonsRatio=0.45)
+            desc.AddMaterial('housing', exudyn.materials.StandardMaterial('Aluminium'))
+        """
+        from exudyn.materials import standardMaterialData, _MaterialValues
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError('ModelDescription.AddMaterial: name must be a non-empty string')
+        if name in standardMaterialData:
+            raise ValueError("ModelDescription.AddMaterial: '" + name + "' is a standard material; choose another name")
+        if material is not None:
+            if density is not None or youngsModulus is not None or poissonsRatio is not None:
+                raise ValueError('ModelDescription.AddMaterial: give material or the values, not both')
+            v = _MaterialValues(material, 'ModelDescription.AddMaterial')
+            (density, youngsModulus, poissonsRatio) = (v['density'], v['youngsModulus'], v['poissonsRatio'])
+        values = {'density': density, 'youngsModulus': youngsModulus, 'poissonsRatio': poissonsRatio}
+        missing = [key for (key, v) in values.items() if v is None]
+        if missing:
+            raise ValueError("ModelDescription.AddMaterial: the material '" + name + "' has no " + ', '.join(missing))
+        values = {key: float(v) for (key, v) in values.items()}
+        if not (values['density'] > 0 and values['youngsModulus'] > 0 and 0 <= values['poissonsRatio'] < 0.5):
+            raise ValueError("ModelDescription.AddMaterial: the material '" + name + "' needs density > 0, "
+                             'youngsModulus > 0 and 0 <= poissonsRatio < 0.5; got ' + str(values))
+        self.materials[name] = values
+
+    def Materials(self):
+        """the available materials: a dict {name: {'density', 'youngsModulus', 'poissonsRatio'}}, the standard
+        materials of exudyn.materials followed by the added ones"""
+        from exudyn.materials import standardMaterialData
+        result = {name: dict(data['solid']) for (name, data) in standardMaterialData.items()}
+        result.update({name: dict(values) for (name, values) in self.materials.items()})
+        return result
+
+    def MaterialValues(self, name):
+        """the dict with density, youngsModulus and poissonsRatio of a material by its name"""
+        from exudyn.materials import standardMaterialData
+        if name in self.materials:
+            return dict(self.materials[name])
+        if isinstance(name, str) and name in standardMaterialData:
+            return dict(standardMaterialData[name]['solid'])
+        raise ValueError('ModelDescription: unknown material ' + repr(name) + '; the materials are ' +
+                         ', '.join(self.Materials()) + '; add one with AddMaterial')
+
+    def MaterialItem(self, name):
+        """the MaterialSolidBasic of a material by its name, as used for the flexible parts"""
+        from exudyn.itemInterface import MaterialSolidBasic
+        return MaterialSolidBasic(name=name, **self.MaterialValues(name))
+
+    def PartDensity(self, part):
+        """the density in kg/m^3 of a part (an index or a name): that of its material"""
+        return self.MaterialValues(self.parts[self.PartIndex(part)]['material'])['density']
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #the parts
@@ -166,21 +245,21 @@ class ModelDescription:
         solids = self.geometry._FaceSolids()[int(face)]
         return self.PartOfSolid(solids[0]) if solids else -1
 
-    def SetPart(self, part, bodyType=None, density=None, color=None, transparent=None, show=None, options=None):
+    def SetPart(self, part, bodyType=None, material=None, color=None, transparent=None, show=None, options=None):
         """set the values of the parts given by an index, a name or a name pattern (wildcards); None keeps a value
 
         Args:
             part: an index, a name or a pattern of names
             bodyType: 'rigid', 'ground', 'ffrf' (a reduced flexible body) or 'fem' (nonlinear finite elements)
-            density: in kg/m^3
+            material: the name of a material (Materials): a standard material such as 'Steel', 'Aluminium', 'ABS',
+                or one added by AddMaterial
             color: a name of namedColors or [r, g, b]
             transparent: True (the default) draws the part transparent in the viewer
             show: False hides it in the viewer
             options: a dict of the options of the flexible body types, read by CreateMultibodyModel: for 'ffrf'
                 nModes (the number of eigenmodes beside the static modes of the interfaces, default 8), maxMeshSize (the
-                mesh size in meters, default a tenth of the diagonal of the part), order (1: Tet4, 2: Tet10, the
-                default), youngsModulus (default 2.1e11) and poissonsRatio (default 0.3); for 'fem' the same, nModes
-                ignored, so that the options stay when the body type is switched
+                mesh size in meters, default a tenth of the diagonal of the part) and order (1: Tet4, 2: Tet10, the
+                default); for 'fem' the same, nModes ignored, so that the options stay when the body type is switched
         """
         if isinstance(part, str) and any(c in part for c in '*?['):
             indices = self.PartsOf(part)
@@ -190,14 +269,14 @@ class ModelDescription:
             indices = [self.PartIndex(part)]
         if bodyType is not None and bodyType not in bodyTypes:
             raise ValueError('ModelDescription.SetPart: bodyType must be one of ' + ', '.join(bodyTypes))
+        if material is not None:
+            self.MaterialValues(material) #raises for an unknown name
         for i in indices:
             p = self.parts[i]
             if bodyType is not None:
                 p['bodyType'] = bodyType
-            if density is not None:
-                if not float(density) > 0:
-                    raise ValueError('ModelDescription.SetPart: density must be > 0')
-                p['density'] = float(density)
+            if material is not None:
+                p['material'] = material
             if color is not None:
                 p['color'] = ColorValue(color)
             if transparent is not None:
@@ -365,18 +444,20 @@ class ModelDescription:
         return {'solids': [Selection(self.geometry, 'solid', [s]).QueryArgs() for s in p['solids']]}
 
     def ToDict(self):
-        """the description as a dict of plain types, as written to JSON: the parts with their queries, the named
-        faces with theirs, the couplings that differ from the suggestion (by part pair where all pairs of two parts
+        """the description as a dict of plain types, as written to JSON: the default material and the added materials,
+        the parts with their queries (the material of a part only if it is not the default), the named faces with theirs, the couplings that differ from the suggestion (by part pair where all pairs of two parts
         have it, else by face pair), the options of ContactPairs and of the view"""
         g = self.geometry
         d = {'format': _formatName,
              'geometry': {'name': g.name, 'source': g.source, 'solids': len(g.Solids()), 'faces': len(g.Faces())},
-             'partsMode': self.partsMode, 'pairOptions': self.pairOptions, 'parts': [], 'faces': {}, 'couplings': [],
-             'view': dict(self.view)}
+             'partsMode': self.partsMode, 'pairOptions': self.pairOptions, 'material': self.material,
+             'materials': {name: dict(values) for (name, values) in self.materials.items()},
+             'parts': [], 'faces': {}, 'couplings': [], 'view': dict(self.view)}
         for p in self.parts:
-            entry = {'name': p['name'], 'select': self._PartSelect(p), 'bodyType': p['bodyType'],
-                     'density': p['density'], 'color': ColorName(p['color']), 'transparent': p['transparent'],
-                     'show': p['show']}
+            entry = {'name': p['name'], 'select': self._PartSelect(p), 'bodyType': p['bodyType']}
+            if p['material'] != self.material:
+                entry['material'] = p['material']
+            entry.update({'color': ColorName(p['color']), 'transparent': p['transparent'], 'show': p['show']})
             if p['options']:
                 entry['options'] = dict(p['options'])
             d['parts'].append(entry)
@@ -427,7 +508,8 @@ class ModelDescription:
         if not isinstance(d, dict) or d.get('format') != _formatName:
             raise ValueError("ModelDescription.FromDict: not a model description (format '" + _formatName + "')")
         desc = ModelDescription(geometry, parts=d.get('partsMode', 'parts'), pairs=pairs,
-                                pairOptions=d.get('pairOptions'))
+                                pairOptions=d.get('pairOptions'), material=d.get('material', _defaultMaterial),
+                                materials=d.get('materials'))
         g = geometry
         found = set()
         for entry in d.get('parts', []):
@@ -449,7 +531,7 @@ class ModelDescription:
             found.add(i)
             p = desc.parts[i]
             p['name'] = str(entry['name'])
-            desc.SetPart(i, bodyType=entry.get('bodyType'), density=entry.get('density'), color=entry.get('color'),
+            desc.SetPart(i, bodyType=entry.get('bodyType'), material=entry.get('material'), color=entry.get('color'),
                          transparent=entry.get('transparent'), show=entry.get('show'), options=entry.get('options'))
         for (name, entry) in d.get('faces', {}).items():
             i = g.Select(entry['query']).Ids()[0]
@@ -468,13 +550,16 @@ class ModelDescription:
         """the lines of a script that make the same description, for the user who prefers the script"""
         v = self.variable
         lines = ['desc = eg.ModelDescription(' + v + ', parts=' + repr(self.partsMode) +
-                 (', pairOptions=' + repr(self.pairOptions) if self.pairOptions else '') + ')']
+                 (', pairOptions=' + repr(self.pairOptions) if self.pairOptions else '') +
+                 (', material=' + repr(self.material) if self.material != _defaultMaterial else '') + ')']
+        for (name, values) in self.materials.items():
+            lines.append('desc.AddMaterial(' + repr(name) + ''.join(', ' + key + '=' + repr(x) for (key, x) in values.items()) + ')')
         for (i, p) in enumerate(self.parts):
             args = []
             if p['bodyType'] != 'rigid':
                 args.append('bodyType=' + repr(p['bodyType']))
-            if p['density'] != 7850.:
-                args.append('density=' + repr(p['density']))
+            if p['material'] != self.material:
+                args.append('material=' + repr(p['material']))
             if ColorName(p['color']) != ColorName(partColors[i % len(partColors)]):
                 args.append('color=' + repr(ColorName(p['color'])))
             if not p['transparent']:

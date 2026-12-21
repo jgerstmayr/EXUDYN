@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 539 | 1.14.545 |
+| 1.14 | Parker | 541 | 1.14.547 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.547** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GeometryViewer and its dialog set the deprecated visualizationSettings.general.drawWorldBasis (#4318)
+  - description: runTestExamples counts 3 deprecation events visualizationSettings.general.drawWorldBasis from the examples that open the GeometryViewer; geometryViewer.py and geometryDialog.py use view0.scene.drawWorldBasis instead.
+  - **notes:** GeometryViewer and its dialog use view0.scene.drawWorldBasis.
+  - date resolved: **2026-12-21 09:15**, date raised: 2026-12-21
+- **1.14.546** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Materials in the model description of exudyn.geometry and a subdialog for the options of a flexible part (#4316)
+  - description: Maintainer 2026-12-21: each part of a ModelDescription gets a material instead of a density; the standard materials of exudyn.materials are available by name, further materials are given in the call or added in a subdialog of the GeometryViewer; the material replaces the density column of the dialog and the options youngsModulus and poissonsRatio of flexible parts. The options of a flexible part (nModes, maxMeshSize, order) are edited in a subdialog of the part.
+  - **notes:** ModelDescription has materials by name (the standard materials of exudyn.materials, AddMaterial, materials=); each part has a material instead of a density, flexible parts take Young's modulus and Poisson's ratio from it; the GeometryViewer has the column material and the subdialogs materials... and options... (modes, mesh size, element order).
+  - date resolved: **2026-12-21 09:15**, date raised: 2026-12-21
 - **1.14.545** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The suite in the Linux container counts 2 warnings renderer.callbackFailed that the reference has not (#4324)
   - description: Found by revision1.15 step RG5.29: runTestSuite in the Linux (WSL) container reports warnings.renderer.callbackFailed 0 -\> 2 against the baseline; the models and the cause are found, then the callback or the baseline fixed.
   - **notes:** The two warnings come from rendererControlsTest.py on purpose, on Windows as well; diagnosticsBaseline.json of runTestSuite renewed from the Windows run of 1.14.540.

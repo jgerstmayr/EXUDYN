@@ -8,7 +8,7 @@
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
-# Date:     2026-12-19
+# Date:     2026-12-21
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -29,8 +29,8 @@ _mergeCouplings = ('tie', 'shared')
 #the flexible body types, the options of each in the parts of a ModelDescription with their defaults, and the roles
 #of faces that are interfaces of the reduction
 _flexibleTypes = ('ffrf', 'fem')
-_bodyOptions = {'ffrf': {'nModes': 8, 'maxMeshSize': None, 'order': 2, 'youngsModulus': 2.1e11, 'poissonsRatio': 0.3},
-                'fem': {'maxMeshSize': None, 'order': 2, 'youngsModulus': 2.1e11, 'poissonsRatio': 0.3}}
+_bodyOptions = {'ffrf': {'nModes': 8, 'maxMeshSize': None, 'order': 2},
+                'fem': {'maxMeshSize': None, 'order': 2}}
 _interfaceRoles = ('RBE2', 'RBE3', 'FlexibleIE')
 
 
@@ -117,7 +117,9 @@ def _FlexibleParts(description):
         if unknown:
             raise ValueError("CreateMultibodyModel: the part '" + p['name'] + "' of body type '" + p['bodyType'] +
                              "' has the unknown options " + ', '.join(unknown) + '; the options are ' +
-                             ', '.join(key + '=' + repr(v) for (key, v) in defaults.items()))
+                             ', '.join(key + '=' + repr(v) for (key, v) in defaults.items()) +
+                             ('; density, youngsModulus and poissonsRatio come from the material of the part '
+                              '(SetPart(material=...), AddMaterial)' if {'density', 'youngsModulus', 'poissonsRatio'} & set(unknown) else ''))
         if len(p['solids']) != 1:
             raise ValueError("CreateMultibodyModel: the part '" + p['name'] + "' of body type '" + p['bodyType'] +
                              "' has " + str(len(p['solids'])) + ' solids; a flexible body is meshed from one solid')
@@ -131,10 +133,10 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     pairs) and the solids of one part form one rigid body with its exact mass, inertia and graphics; the solids of
     ground are fixed; the pairs with the coupling 'revolute' or 'spherical' become joints, one per two bodies (the
     pairs of a shaft in two bearings give one revolute joint); the pairs with the coupling 'none' connect nothing,
-    those with other couplings ('contact', ...) are listed as skipped; the bodies are placed where the parts are, at rest; with a ModelDescription, the densities,
+    those with other couplings ('contact', ...) are listed as skipped; the bodies are placed where the parts are, at rest; with a ModelDescription, the materials,
     the ground, the couplings and the colors come from it, and the parts of the body types 'ffrf' and 'fem' become
     flexible bodies, each of one solid, meshed by netgen (FEMmodel.MeshFromGeometry, Tet10 by default) with the
-    material of the density of the part and its options youngsModulus and poissonsRatio:
+    material of the part (MaterialSolidBasic with its density, Young's modulus and Poisson's ratio):
     - 'ffrf': a reduced body (ObjectFFRFreducedOrder of mbs.CreateFFRFReducedOrderObject) with the Hurty-Craig-Bampton
       modes of its interfaces and nModes eigenmodes (the free-free eigenmodes without interfaces), its frame at the
       first interface;
@@ -154,7 +156,7 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         geometry: a Geometry with several solids: an assembly from STEP or of Assembly
         density: the density in kg/m^3 of all solids, or a dict {name: density} of the names of solids or parts
             (wildcards * and ?), the first matching; a solid without a match raises an error; not given with a
-            description
+            description, whose parts have their materials
         pairs: the contact pairs, as ContactPairs gives them, possibly with the coupling changed (by FaceRoles or
             in the script); default geometry.ContactPairs()
         ground: the solids fixed to the ground: a Selection of solids, or a name or a list of names of solids or
@@ -167,10 +169,10 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         deflection, angle: of the tessellation, see Geometry.Tessellate; angle default 0.15, and 0.5 for more than
             2000 faces (as GeometryViewer: a large assembly is tessellated faster, with coarser curved faces)
         description: a ModelDescription of the geometry (edited in the GeometryViewer or read from JSON): the
-            density and body type of each part (the parts 'ground' fixed, 'ffrf' and 'fem' flexible), the options
-            of the flexible parts (ffrf: nModes 8, maxMeshSize None (a tenth of the diagonal of the part), order 2,
-            youngsModulus 2.1e11, poissonsRatio 0.3; fem: the same, nModes ignored), the names and roles of the
-            faces, the couplings of the pairs and the colors of the parts
+            material and body type of each part (the parts 'ground' fixed, 'ffrf' and 'fem' flexible), the options
+            of the flexible parts (ffrf: nModes 8, maxMeshSize None (a tenth of the diagonal of the part), order 2;
+            fem: the same, nModes ignored), the names and roles of the faces, the couplings of the pairs and the
+            colors of the parts
 
     Returns:
         dict with 'bodies' (a list of dicts with 'objectNumber', 'name', 'solids' (a Selection), 'mass',
@@ -194,7 +196,7 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         mbs.Assemble()
         #flexible parts by the description: the link a reduced body with 10 modes
         desc = eg.ModelDescription(geo, pairOptions={'clearance': 2e-4})
-        desc.SetPart('link', bodyType='ffrf', options={'nModes': 10, 'maxMeshSize': 0.004})
+        desc.SetPart('link', bodyType='ffrf', material='Aluminium', options={'nModes': 10, 'maxMeshSize': 0.004})
         desc.SetFace(geo.Faces(normal=[0, 0, -1], extreme='min z').Expect(1), name='tip', role='load')
         model = eg.CreateMultibodyModel(mbs, geo, description=desc)
         markers = model['bodies'][1]['markers'] #the interface markers of the link, for loads and sensors
@@ -214,7 +216,8 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         if not isinstance(description, ModelDescription) or description.geometry is not geometry:
             raise ValueError('CreateMultibodyModel: description must be a ModelDescription of the geometry')
         if density is not None or ground is not None:
-            raise ValueError('CreateMultibodyModel: density and ground come from the description; do not give them')
+            raise ValueError('CreateMultibodyModel: the materials and the ground come from the description; do not '
+                             'give density or ground')
         flexible = _FlexibleParts(description)
         partOfSolid = description._partOfSolid
         if pairs is None:
@@ -249,7 +252,7 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     #the density of each solid
     def Density(s):
         if description is not None:
-            return description.parts[partOfSolid[s]]['density']
+            return description.PartDensity(int(partOfSolid[s]))
         if not isinstance(density, dict):
             return float(density)
         names = [geometry._table['solid']['name'][s], geometry._SolidName(s)]
@@ -498,8 +501,7 @@ def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfa
     part = description.parts[iPart]
     bodyType = part['bodyType']
     where = "CreateMultibodyModel: the part '" + part['name'] + "' (" + bodyType + ')'
-    material = eii.MaterialSolidBasic(density=part['density'], youngsModulus=float(options['youngsModulus']),
-                                      poissonsRatio=float(options['poissonsRatio']))
+    material = description.MaterialItem(part['material'])
     faceNames = {f: description.FaceName(f) for x in interfaces for f in x['faces']}
     partFaces = set(geometry.Faces(ofSolids=sel).Ids())
     faceNames.update({f: description.FaceName(f) for f in description.faces if f in partFaces})
@@ -523,7 +525,7 @@ def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfa
         x['nodes'] = nodes
         x['weights'] = fem.GetNodeWeightsFromSurfaceAreas(nodes)
         x['center'] = x['weights'] @ positions[nodes]
-    mass = geometry.MassProperties(part['density'], solids=sel).mass
+    mass = geometry.MassProperties(description.PartDensity(iPart), solids=sel).mass
     body = {'objectNumber': None, 'name': name, 'solids': sel, 'mass': mass, 'bodyType': bodyType, 'fem': fem,
             'markers': {}, 'interfaces': interfaces}
     if bodyType == 'ffrf':

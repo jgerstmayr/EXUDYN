@@ -20,7 +20,7 @@ tools.
 |---|---|
 | `exudyn.geometry` (geometryCore) | `Geometry` with its table of solids, faces and edges, `Selection`, the generation functions `Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, `Assembly`, `FromDict`; the import functions `ImportSTEP`, `ImportIGES`, `ImportBREP` |
 | `exudyn.geometry.multibodyModel` | `CreateMultibodyModel`: the rigid bodies and joints of an assembly |
-| `exudyn.geometry.modelDescription` | `ModelDescription`: the parts of an assembly with body type, density and color, named faces with roles, the couplings by part pair; as JSON and as script lines |
+| `exudyn.geometry.modelDescription` | `ModelDescription`: the materials and the parts of an assembly with body type, material and color, named faces with roles, the couplings by part pair; as JSON and as script lines |
 | `exudyn.geometry.geometryViewer` | `GeometryViewer`: the parts in the render window with a dialog (Qt, in geometryDialog); `RenderImage`: a raytraced image without a window; `FaceRoles`: names and FEM roles as script lines; `GeometryScene` |
 | `exudyn.geometry.netgenBackend` | the backend on netgen.occ |
 
@@ -50,7 +50,9 @@ The names and colors of faces and solids come from the STEP file and go back int
 of a file: the box shows whether the unit is right, the volume whether the solids are closed, the faces by type what
 there is to select. `GeometryViewer(geo)` shows the parts in the render window of a separate system, with a dialog:
 a tree of the parts with their faces - a part or a single face is hidden, made transparent or colored by a click on its
-cell, show and transparent of a part pass to its faces, several rows are set at once; the parts start transparent -, the names at the parts, an explosion view by part or by face, and a window of
+cell, show and transparent of a part pass to its faces, several rows are set at once; the parts start transparent -,
+with a model description (below) the body type and the material of each part, the options of a flexible part and the
+materials in subdialogs, the names at the parts, an explosion view by part or by face, and a window of
 the view options (transparency, edges, the tessellation, the background); a double click in the render window
 selects the part and the face under the mouse, and its query is printed, to be copied into the script. The '?' button
 explains the dialog. It needs a Qt binding - PySide6, PyQt6 or PyQt5 (`pip install PySide6-Essentials`); the one
@@ -222,16 +224,18 @@ triangles, the edges of the B-rep as lines, and colors by name (`faceColors={'bo
 
 ## The model description
 
-What is chosen about an assembly - which parts are fixed, which are bodies of which density, how the parts are
+What is chosen about an assembly - which parts are fixed, which are bodies of which material, how the parts are
 coupled, which faces have a name and a role - is a `ModelDescription`, edited in the viewer or in the script and
 saved as a JSON file beside the script. It stores the parts and faces by queries, not by ids, and the couplings that
 differ from the suggestion, by part pair; so it is read again for a changed CAD file, and stops with an error where a
 part or a face is not found any more:
 
 ```python
-desc = eg.ModelDescription(geo, pairOptions={'clearance': 0.0002, 'couplings': 'machine'})
+desc = eg.ModelDescription(geo, pairOptions={'clearance': 0.0002, 'couplings': 'machine'}) #parts of 'Steel'
 desc.SetPart('housing*', bodyType='ground')         #'rigid', 'ground', 'ffrf', 'fem'
-desc.SetPart('bob', density=2000., color='red')
+desc.AddMaterial('bronze', density=8800., youngsModulus=1.1e11, poissonsRatio=0.34)
+desc.SetPart('bob', material='bronze', color='red')
+desc.SetPart('cover', material='Aluminium')         #a standard material
 desc.SetCoupling('contact', parts=['link', 'bob'])  #all pairs of the two parts
 print(desc.BodiesText())                            #the bodies and joints it gives, without building them
 desc.Save('gearbox.json')                           #later: desc = eg.ModelDescription.Load('gearbox.json', geo)
@@ -241,20 +245,32 @@ model = eg.CreateMultibodyModel(mbs, geo, description=desc, gravity=[0, 0, -9.81
 `GeometryViewer(geo, fileName='gearbox.json')` opens the viewer with the description of the file if it exists;
 'save...' writes it, 'print' prints it with the lines of a script that make it (`desc.Script()`), and the returned
 scene has it as `scene.description`. The parts are the parts of the STEP structure (`parts='parts'`) or the solids
-(`parts='solids'`); the body types `'ffrf'` (a reduced flexible body) and `'fem'` (nonlinear finite elements) give
+(`parts='solids'`).
+
+**Materials** are named: the standard materials of `exudyn.materials` (`'Steel'`, `'StainlessSteel'`, `'CastIron'`,
+`'Aluminium'`, `'Titanium'`, `'Copper'`, `'Glass'`, `'Concrete'`, `'ABS'`, `'PLA'`, `'PMMA'`, `'Rubber'`, with the
+values of `standardMaterialData`) are always there, and `AddMaterial` adds one by its density, Young's modulus and
+Poisson's ratio, or from a `MaterialSolidBasic`; `ModelDescription(geo, material='Aluminium', materials={...})` sets
+the material of all parts (default `'Steel'`) and adds the materials of the dict. A rigid part takes the density of
+its material, a flexible part also its Young's modulus and Poisson's ratio. The JSON file and `desc.Script()` hold the
+added materials and the material of each part that differs from the default. In the viewer the column *material*
+chooses the material of a part, the panel sets it for several parts, and *materials...* lists the materials and adds
+one.
+
+The body types `'ffrf'` (a reduced flexible body) and `'fem'` (nonlinear finite elements) give
 flexible bodies, below.
 
 ## Flexible bodies
 
 A part of the body type `'ffrf'` or `'fem'` in the description becomes a flexible body of its solid, meshed by netgen
-(`FEMmodel.MeshFromGeometry`, below) with the density of the part and its `options`:
+(`FEMmodel.MeshFromGeometry`, below) with the material of the part (a `MaterialSolidBasic`) and its `options`, set
+in the viewer by *options...* of the body type menu of the part:
 
 | option | default | for |
 |---|---|---|
 | `nModes` | 8 | `'ffrf'`: the eigenmodes beside the static modes of the interfaces; ignored by `'fem'`, so that the options stay when the body type is switched |
 | `maxMeshSize` | a tenth of the diagonal of the part | the largest element size in meters |
 | `order` | 2 | 1: Tet4, 2: Tet10 with the mid nodes on the exact surface |
-| `youngsModulus`, `poissonsRatio` | 2.1e11, 0.3 | the material, `MaterialSolidBasic` with the density of the part |
 
 - `'ffrf'`: a reduced body, `ObjectFFRFreducedOrder` of `mbs.CreateFFRFReducedOrderObject`, with the
   Hurty-Craig-Bampton modes of its interfaces (the free-free eigenmodes if it has none); its frame follows the first
@@ -274,12 +290,12 @@ the interfaces of the touching faces.
 desc = eg.ModelDescription(asm, pairOptions={'clearance': 0.0005})
 desc.SetPart('base', bodyType='ground')
 desc.SetPart('arm', bodyType='ffrf', options={'nModes': 6, 'maxMeshSize': 0.01})
-desc.SetPart('link', bodyType='fem', options={'maxMeshSize': 0.01, 'youngsModulus': 1e9})
+desc.SetPart('link', bodyType='fem', material='Aluminium', options={'maxMeshSize': 0.01})
 desc.SetFace(asm.Faces(normal=[0, 0, -1], ofSolids=asm.Solids(name='link')).Expect(1), name='tip', role='RBE3')
 model = eg.CreateMultibodyModel(mbs, asm, description=desc, gravity=[0, -9.81, 0])
 print(model['text'])
 #multibody model of 'flexiblePendulum': 2 bodies, 2 joints, 1 solids fixed
-#body 0 'link' (fem: 220 nodes; interfaces tip, link_13): 1 solid, mass 0.1099 kg
+#body 0 'link' (fem: 220 nodes; interfaces tip, link_13): 1 solid, mass 0.0378 kg
 #body 1 'arm' (ffrf: 1372 nodes, 12 modes; interfaces arm_14, arm_12): 1 solid, mass 0.2445 kg
 #revolute joint ground - 'arm' at [0.005, 0, 0], axis [1, 0, 0]; pairs 0
 #fixed joint 'link' - 'arm' at [0.005, 0, -0.15]; pairs 1
