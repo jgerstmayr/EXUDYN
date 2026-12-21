@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.550.dev1
+- Exudyn version = 1.14.551.dev1
 - last change = 2026-12-21
-- Number of issues = 4332
-- Number of resolved issues = 4303 (550 in current version)
+- Number of issues = 4333
+- Number of resolved issues = 4304 (551 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12690,6 +12690,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The torque part of the rigid connector Jacobians on NodeRigidBodyRotVecLG differs from the system-wide Jacobian by 3.5-6 % (#4332)
+  - description: Found by revision1.15 step RG29.11.2: on NodeRigidBodyRotVecLG the rows of the rotation of TorsionalSpringDamper and RigidBodySpringDamper differ from doSystemWideDifferentiation by 3.5 to 6 percent, also without damping; translational connectors on that node agree. Probably the derivative of the rotation Jacobian of the Lie group marker against the local composition. Checked with the two-body script of RG29.11.2 (C:/DATA/cpp/ClaudeTemp\_nosync/wt\_RG29.11.2\_out/checkJac.py).
+  - date raised: 2026-12-21
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The time in the render window or raytraced image shows the last solved time after SetSolutionState (#4330)
   - description: Found by revision1.15 step RG1.16.10: after mbs.systemData.SetSolutionState (or the state of a stored solution) and an image, the label time = ... still gives the last time solved, while the state shown is the one set.
   - date raised: 2026-12-21
@@ -12704,7 +12707,4 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-21
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: Newton fails at a stall when a chamber reaches the system or tank pressure with the valve open (#4325)
   - description: Found by the excavator demo of revision1.15 step RG1.16.11: the flow term with the square root of the pressure difference is singular when a chamber reaches the system or tank pressure while the valve is open; with a stiffer soil the cylinder stalls and Newton fails. A regularized flow law near zero pressure difference, with a test.
-  - date raised: 2026-12-21
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The Jacobian of connectors on rigid-body markers leaves out the derivative of the angular velocity by the coordinates (#4319)
-  - description: Found by revision1.15 step RG29.11: full Newton fails on python/Examples/serialRobotTSD.py from t=0.048 also without the local frame; ConnectorJacobianODE2RigidMarkers (automatic differentiation) leaves out d(omega)/dq, which matters for stiff torsional spring-dampers; a finite-difference check is off by 58000 against entries of 170000.
   - date raised: 2026-12-21

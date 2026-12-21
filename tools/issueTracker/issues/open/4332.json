@@ -1,0 +1,11 @@
+{
+  "number": 4332,
+  "title": "The torque part of the rigid connector Jacobians on NodeRigidBodyRotVecLG differs from the system-wide Jacobian by 3.5-6 %",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Found by revision1.15 step RG29.11.2: on NodeRigidBodyRotVecLG the rows of the rotation of TorsionalSpringDamper and RigidBodySpringDamper differ from doSystemWideDifferentiation by 3.5 to 6 percent, also without damping; translational connectors on that node agree. Probably the derivative of the rotation Jacobian of the Lie group marker against the local composition. Checked with the two-body script of RG29.11.2 (C:/DATA/cpp/ClaudeTemp_nosync/wt_RG29.11.2_out/checkJac.py).",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19"
+}

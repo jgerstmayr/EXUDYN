@@ -83,9 +83,10 @@ public:
 	virtual bool ComputeJacobianODE2Connector(const CSystemData& systemData, TemporaryComputationData& temp, Real factorODE2,
 		Real factorODE2_t, bool jacobianDerivativeNonZero) const { return false; }
 
-	//! true: the Jacobian on the connector interface contains dv/dq and domega/dq of the markers, which a connector whose
+	//! true: the Jacobian on the connector interface needs dv/dq and domega/dq of every marker, which a connector whose
 	//! force depends strongly on the velocities requests - friction, rolling (#3201); a marker without them
-	//! (CMarker::GetVelocity_q) leaves the connector to the numerical differentiation of the system
+	//! (CMarker::GetVelocity_q) leaves the connector to the numerical differentiation of the system. The chains of rigid
+	//! and position markers contain them also without the request, for the markers that provide them (#4319)
 	virtual bool RequestsVelocityDerivative() const { return false; }
 
 	//! the connector's own Jacobian of its ODE1 right-hand side (#3214), called if the flag ODE1_ODE1_function is set: by

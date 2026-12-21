@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 544 | 1.14.550 |
+| 1.14 | Parker | 545 | 1.14.551 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.551** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The Jacobian of connectors on rigid-body markers leaves out the derivative of the angular velocity by the coordinates (#4319)
+  - description: Found by revision1.15 step RG29.11: full Newton fails on python/Examples/serialRobotTSD.py from t=0.048 also without the local frame; ConnectorJacobianODE2RigidMarkers (automatic differentiation) leaves out d(omega)/dq, which matters for stiff torsional spring-dampers; a finite-difference check is off by 58000 against entries of 170000.
+  - **notes:** The Jacobians of connectors on rigid and position markers contain the derivative of the marker velocities by the coordinates; full Newton converges on stiff damped spring-dampers between rotating bodies.
+  - date resolved: **2026-12-21 09:58**, date raised: 2026-12-21
 - **1.14.550** `EXAMPLE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A gearbox demo from the GeometryViewer with flexible shafts and gears, torque and velocity profiles (#4321)
   - description: Maintainer 2026-12-21: the gearbox of driveTrainFromCAD.py, possibly refined, becomes a flexible demo: parts as ffrf bodies chosen in the GeometryViewer, a drive with a velocity profile and a load torque profile, the deformation visible.
   - **notes:** New demo demos/gearboxFlexibleFromCAD.py: a two-stage gearbox from a STEP assembly with flexible shafts and wheels (ffrf) chosen in the GeometryViewer, a speed profile of the motor and a load torque profile, the twist as contour.

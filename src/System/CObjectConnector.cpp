@@ -288,6 +288,28 @@ static void ChainConnectorJacobian(const CSystemData& cSystemData, const ArrayIn
 //the step along the Euler parameters for the derivative of the marker kinematics along them (#3201); |e| is about 1
 static const Real radialEpsilon = 1e-7;
 
+//! dv/dq and domega/dq of the markers (CMarker::GetVelocity_q) into temp.markerTemp[k].velocity_q and angularVelocity_q,
+//! for the term J_i^T df_i/dv_k [v_q; omega_q]_k of the chains (#4319); hasVelocity_q[k] is false for a marker on the
+//! ground, a marker without them, and where they are zero - they are linear in the velocities; true if one marker has them
+static bool MarkersVelocity_q(const CSystemData& cSystemData, TemporaryComputationData& temp, const ArrayIndex& markerNumbers,
+	const Index* n, bool* hasVelocity_q)
+{
+	bool any = false;
+	for (Index k = 0; k < 2; k++)
+	{
+		MarkerTemp& markerTemp = temp.markerTemp[k];
+		hasVelocity_q[k] = n[k] != 0 && cSystemData.GetCMarkers()[markerNumbers[k]]->GetVelocity_q(cSystemData,
+			markerTemp.velocity_q, markerTemp.angularVelocity_q);
+		if (!hasVelocity_q[k]) { continue; }
+		bool nonZero = false;
+		for (const Real value : markerTemp.velocity_q) { nonZero |= (value != 0.); }
+		for (const Real value : markerTemp.angularVelocity_q) { nonZero |= (value != 0.); }
+		hasVelocity_q[k] = nonZero;
+		any |= nonZero;
+	}
+	return any;
+}
+
 //! the derivative along the Euler parameters of the markers which have one (CMarker::GetRadialKinematics, #3201), for a
 //! connector on position markers: the force at the position moved by eps along it, J_pos,i^T s_i df radial_q,k added with
 //! factorODE2 into temp.jacobianODE2Container - the system differentiates this direction, the chain of the marker
@@ -329,8 +351,9 @@ static void AddRadialDerivativePosition(const CSystemData& cSystemData, Temporar
 //! differentiation, the directions [marker 0, marker 1] x 3 seeded with factorODE2 at the positions and factorODE2_t at the
 //! velocities, which gives K_k = factorODE2*dF/dp_k + factorODE2_t*dF/dv_k; chained with the position Jacobians as
 //! J_i^T s_i K_k J_k (s_0 = -1, s_1 = 1), plus the derivative of J_i^T f for markers whose Jacobian depends on the
-//! coordinates, and the derivative along the Euler parameters (#3201); dense, into temp.jacobianODE2Container; dv/dq is
-//! neglected
+//! coordinates, and the derivative along the Euler parameters (#3201); then dv/dq of the markers that give it
+//! (#4319): a second pass seeds the velocities alone, which gives dF/dv_k, and adds factorODE2 J_i^T s_i dF/dv_k v_q,k -
+//! a damper on a point of a rotating body; dense, into temp.jacobianODE2Container
 void ConnectorJacobianODE2PositionMarkers(const CSystemData& cSystemData, TemporaryComputationData& temp, const CObjectConnector& connector,
 	Real factorODE2, Real factorODE2_t, bool jacobianDerivativeNonZero)
 {
@@ -344,13 +367,43 @@ void ConnectorJacobianODE2PositionMarkers(const CSystemData& cSystemData, Tempor
 		EXUmath::SeedAutoDiff(kinematics[k].velocity, markerKinematics[k].velocity, 3 * (int)k, factorODE2_t);
 	}
 
+	const Real t = cSystemData.GetCData().currentState.time;
 	SlimVectorBase<DRealPositionMarkers, 3> force;
-	connector.ComputeConnectorForcePositionDiff(kinematics, cSystemData.GetCData().currentState.time, force);
+	connector.ComputeConnectorForcePositionDiff(kinematics, t, force);
 
 	ChainConnectorJacobian<3>(cSystemData, markerNumbers, force, temp.markerTemp[0].positionJacobian,
 		temp.markerTemp[1].positionJacobian, factorODE2, jacobianDerivativeNonZero, temp);
 	const Vector3D force0({ force[0].Value(), force[1].Value(), force[2].Value() });
 	AddRadialDerivativePosition(cSystemData, temp, connector, markerKinematics, force0, factorODE2);
+
+	const Index n[2] = { temp.markerTemp[0].positionJacobian.NumberOfColumns(), temp.markerTemp[1].positionJacobian.NumberOfColumns() };
+	bool hasVelocity_q[2];
+	if (factorODE2 == 0. || !MarkersVelocity_q(cSystemData, temp, markerNumbers, n, hasVelocity_q)) { return; }
+	for (Index k = 0; k < 2; k++)
+	{
+		EXUmath::SeedAutoDiff(kinematics[k].position, markerKinematics[k].position, 3 * (int)k, 0.);
+		EXUmath::SeedAutoDiff(kinematics[k].velocity, markerKinematics[k].velocity, 3 * (int)k, 1.);
+	}
+	connector.ComputeConnectorForcePositionDiff(kinematics, t, force);
+	const Index offset[2] = { 0, n[0] };
+	const Real sign[2] = { -1., 1. };
+	ResizableMatrix& jacobian = temp.jacobianODE2Container.GetInternalDenseMatrix();
+	ConstSizeMatrix<9> forceVelocity(3, 3);
+	for (Index k = 0; k < 2; k++)
+	{
+		if (!hasVelocity_q[k]) { continue; }
+		for (Index r = 0; r < 3; r++)
+		{
+			for (Index c = 0; c < 3; c++) { forceVelocity(r, c) = force[r].DValue(3 * (int)k + (int)c); }
+		}
+		EXUmath::MultMatrixMatrix(forceVelocity, temp.markerTemp[k].velocity_q, temp.jacobianTemp.localJacobian); //dF/dv_k v_q,k
+		for (Index i = 0; i < 2; i++)
+		{
+			if (n[i] == 0) { continue; }
+			EXUmath::MultMatrixTransposedMatrix(temp.markerTemp[i].positionJacobian, temp.jacobianTemp.localJacobian, temp.jacobianTemp.matrix0);
+			jacobian.AddSubmatrix(temp.jacobianTemp.matrix0, offset[i], offset[k], sign[i] * factorODE2);
+		}
+	}
 }
 
 //! L0 for the chain of rigid markers: a marker without orientation - the contact connectors take one where they need no
@@ -495,6 +548,32 @@ static void AddRadialDerivativeRigid(const CSystemData& cSystemData, TemporaryCo
 	}
 }
 
+//! dv/dq and domega/dq in the chain of rigid markers (#3201, #4319): factorODE2 J_i^T d(f_i, tau_i)/d(v_k, omega_k)
+//! [v_q; omega_q]_k for the markers k with hasVelocity_q[k] (MarkersVelocity_q), into temp.jacobianODE2Container;
+//! ChainConnectorJacobianRigid left [J_pos; J_rot]_i in markerTemp[i].tempMatrix
+static void AddVelocityDerivativeRigid(TemporaryComputationData& temp, const ConstSizeMatrix<36> (&velocityJacobian)[2][2],
+	const bool* hasVelocity_q, Real factorODE2)
+{
+	ResizableMatrix& jacobian = temp.jacobianODE2Container.GetInternalDenseMatrix();
+	const Index n[2] = { temp.markerTemp[0].positionJacobian.NumberOfColumns(), temp.markerTemp[1].positionJacobian.NumberOfColumns() };
+	const Index offsetJacobian[2] = { 0, n[0] };
+	ResizableMatrix& velocity_q = temp.jacobianTemp.matrix1;
+	for (Index k = 0; k < 2; k++)
+	{
+		if (!hasVelocity_q[k]) { continue; }
+		velocity_q.SetNumberOfRowsAndColumns(6, n[k]);
+		velocity_q.SetSubmatrix(temp.markerTemp[k].velocity_q, 0, 0);
+		velocity_q.SetSubmatrix(temp.markerTemp[k].angularVelocity_q, 3, 0);
+		for (Index i = 0; i < 2; i++)
+		{
+			if (n[i] == 0) { continue; }
+			EXUmath::MultMatrixMatrix(velocityJacobian[i][k], velocity_q, temp.jacobianTemp.localJacobian);
+			EXUmath::MultMatrixTransposedMatrix(temp.markerTemp[i].tempMatrix, temp.jacobianTemp.localJacobian, temp.jacobianTemp.matrix0);
+			jacobian.AddSubmatrix(temp.jacobianTemp.matrix0, offsetJacobian[i], offsetJacobian[k], factorODE2);
+		}
+	}
+}
+
 //! the Jacobian of L2 for connectors on rigid markers (#2745): the connector's forces and torques once with automatic
 //! differentiation in 12 directions - per marker 3 translations and 3 rotation increments, global, A(dtheta) = (I + skew(dtheta)) A,
 //! so that they chain with the marker's rotation Jacobian (omega = J_rot q_t, global); the position and rotation seeded with
@@ -502,22 +581,25 @@ static void AddRadialDerivativeRigid(const CSystemData& cSystemData, TemporaryCo
 //! angular velocity formed from them as A(dtheta)^T (A omega_local + domega). The connector gives the force and torque per
 //! marker, so the inner Jacobian is four 6x6 blocks K_ik = d(f_i, tau_i)/d(p_k, theta_k), chained as
 //! [J_pos,i; J_rot,i]^T K_ik [J_pos,k; J_rot,k]; then the derivative of J_i^T (f_i, tau_i) for markers whose Jacobian depends
-//! on the coordinates, each with its own force and torque, and the derivative along the Euler parameters (#3201); dv/dq
-//! and domega/dq are neglected, as for position markers
+//! on the coordinates, each with its own force and torque, and the derivative along the Euler parameters (#3201); then
+//! dv/dq and domega/dq of the markers that give them (#4319): a second pass seeds the velocities alone, which gives
+//! d(f_i, tau_i)/d(v_k, omega_k), chained as in the numerical variant - the damping of a connector between rotating
+//! bodies, of the order of the damping times the angular velocity
 void ConnectorJacobianODE2RigidMarkers(const CSystemData& cSystemData, TemporaryComputationData& temp, const CObjectConnector& connector,
 	Real factorODE2, Real factorODE2_t, bool jacobianDerivativeNonZero)
 {
 	const ArrayIndex& markerNumbers = connector.GetMarkerNumbers();
 	MarkerRigid<DRealRigidMarkers> kinematics[2];
 	MarkerRigid<Real> realKinematics[2];
-	for (Index k = 0; k < 2; k++)
+	//the kinematics of marker k with the position and rotation increment seeded with factorPosition, the velocity and
+	//the global angular velocity with factorVelocity
+	auto SeedKinematics = [&kinematics, &realKinematics](Index k, Real factorPosition, Real factorVelocity)
 	{
-		MarkerRigid<Real>& markerKinematics = realKinematics[k];
-		cSystemData.GetCMarkers()[markerNumbers[k]]->GetKinematicsJacobianRigid(cSystemData, markerKinematics, temp.markerTemp[k]);
+		const MarkerRigid<Real>& markerKinematics = realKinematics[k];
 		const int offset = 6 * (int)k;
 		SlimVectorBase<DRealRigidMarkers, 3> position, velocity, angularVelocity;
-		EXUmath::SeedAutoDiff(position, markerKinematics.frame.GetTranslation(), offset, factorODE2);
-		EXUmath::SeedAutoDiff(velocity, markerKinematics.velocity, offset, factorODE2_t);
+		EXUmath::SeedAutoDiff(position, markerKinematics.frame.GetTranslation(), offset, factorPosition);
+		EXUmath::SeedAutoDiff(velocity, markerKinematics.velocity, offset, factorVelocity);
 
 		const Matrix3D A = markerKinematics.frame.GetRotation();
 		Matrix3DBase<DRealRigidMarkers> rotation(3, 3);
@@ -533,20 +615,30 @@ void ConnectorJacobianODE2RigidMarkers(const CSystemData& cSystemData, Temporary
 			for (Index j = 0; j < 3; j++)
 			{
 				const Index m1 = (m + 1) % 3, m2 = (m + 2) % 3;
-				rotation(m1, j).DValue(offset + 3 + (int)m) = -factorODE2 * A(m2, j);
-				rotation(m2, j).DValue(offset + 3 + (int)m) = factorODE2 * A(m1, j);
+				rotation(m1, j).DValue(offset + 3 + (int)m) = -factorPosition * A(m2, j);
+				rotation(m2, j).DValue(offset + 3 + (int)m) = factorPosition * A(m1, j);
 			}
 		}
 		Vector3D omega = A * markerKinematics.angularVelocityLocal; //global
-		EXUmath::SeedAutoDiff(angularVelocity, omega, offset + 3, factorODE2_t);
+		EXUmath::SeedAutoDiff(angularVelocity, omega, offset + 3, factorVelocity);
 
 		kinematics[k].frame = HomogeneousTransformationBase<DRealRigidMarkers>(rotation, position);
 		kinematics[k].velocity = velocity;
 		kinematics[k].angularVelocityLocal = Transposed(rotation) * angularVelocity;
+		//the value of the marker, as in the numerical variant: where the Euler parameters are not normalized - in the
+		//predictor of a step -, A^T A omega_local differs from omega_local (by 4e-4 for |e| = 1 + 1e-4), and the forces
+		//then differ from those of the derivative along the Euler parameters by the damping times it, divided by its step
+		for (Index i = 0; i < 3; i++) { kinematics[k].angularVelocityLocal[i].Value() = markerKinematics.angularVelocityLocal[i]; }
+	};
+	for (Index k = 0; k < 2; k++)
+	{
+		cSystemData.GetCMarkers()[markerNumbers[k]]->GetKinematicsJacobianRigid(cSystemData, realKinematics[k], temp.markerTemp[k]);
+		SeedKinematics(k, factorODE2, factorODE2_t);
 	}
 
+	const Real t = cSystemData.GetCData().currentState.time;
 	SlimVectorBase<DRealRigidMarkers, 3> forces[2], torques[2];
-	connector.ComputeConnectorForceRigidDiff(kinematics, cSystemData.GetCData().currentState.time, forces, torques);
+	connector.ComputeConnectorForceRigidDiff(kinematics, t, forces, torques);
 	ChainConnectorJacobianRigid(cSystemData, temp, markerNumbers, forces, torques, factorODE2, jacobianDerivativeNonZero);
 	Vector3D forces0[2], torques0[2];
 	for (Index i = 0; i < 2; i++)
@@ -554,6 +646,29 @@ void ConnectorJacobianODE2RigidMarkers(const CSystemData& cSystemData, Temporary
 		for (Index r = 0; r < 3; r++) { forces0[i][r] = forces[i][r].Value(); torques0[i][r] = torques[i][r].Value(); }
 	}
 	AddRadialDerivativeRigid(cSystemData, temp, connector, realKinematics, forces0, torques0, factorODE2);
+
+	const Index n[2] = { temp.markerTemp[0].positionJacobian.NumberOfColumns(), temp.markerTemp[1].positionJacobian.NumberOfColumns() };
+	bool hasVelocity_q[2];
+	if (factorODE2 == 0. || !MarkersVelocity_q(cSystemData, temp, markerNumbers, n, hasVelocity_q)) { return; }
+	for (Index k = 0; k < 2; k++) { SeedKinematics(k, 0., 1.); }
+	connector.ComputeConnectorForceRigidDiff(kinematics, t, forces, torques);
+	ConstSizeMatrix<36> velocityJacobian[2][2]; //d(f_i, tau_i)/d(v_k, omega_k)
+	for (Index i = 0; i < 2; i++)
+	{
+		for (Index k = 0; k < 2; k++)
+		{
+			velocityJacobian[i][k].SetNumberOfRowsAndColumns(6, 6);
+			for (Index c = 0; c < 6; c++)
+			{
+				for (Index r = 0; r < 3; r++)
+				{
+					velocityJacobian[i][k](r, c) = forces[i][r].DValue((int)(6 * k + c));
+					velocityJacobian[i][k](r + 3, c) = torques[i][r].DValue((int)(6 * k + c));
+				}
+			}
+		}
+	}
+	AddVelocityDerivativeRigid(temp, velocityJacobian, hasVelocity_q, factorODE2);
 }
 
 //the step of the local numerical differentiation of a connector force by the marker kinematics (#3201): the defaults of
@@ -568,15 +683,15 @@ static const Real connectorMinimumValue = 0.01;
 //! only, since A^T A omega_local differs from omega_local by far more than a step where the Euler parameters are not
 //! exactly normalized -, the derivatives scaled with factorODE2 and factorODE2_t
 //! into the directions of DRealRigidMarkers and chained as the automatic ones; a marker without orientation has no
-//! rotation directions. If the connector requests it, the derivative by the velocities is chained with dv/dq and
-//! domega/dq of the markers as well, J_i^T d(f_i, tau_i)/d(v_k, omega_k) [v_q; omega_q]_k, which the numerical
-//! differentiation by the system coordinates contains and which friction needs; and the derivative along the Euler
-//! parameters (#3201). The system state is not touched, so that a thread may compute it
+//! rotation directions. The derivative by the velocities is chained with dv/dq and domega/dq of the markers as well,
+//! J_i^T d(f_i, tau_i)/d(v_k, omega_k) [v_q; omega_q]_k, which the numerical differentiation by the system coordinates
+//! contains and which friction needs: for a connector that requests it of every marker (ComputeLocalJacobianODE2 got
+//! them), else of the markers that give them (#4319); and the derivative along the Euler parameters (#3201). The system
+//! state is not touched, so that a thread may compute it
 void ConnectorJacobianODE2RigidMarkersNumerical(const CSystemData& cSystemData, TemporaryComputationData& temp, const CObjectConnector& connector,
 	Real factorODE2, Real factorODE2_t, bool jacobianDerivativeNonZero)
 {
 	const ArrayIndex& markerNumbers = connector.GetMarkerNumbers();
-	const bool velocityDerivative = connector.RequestsVelocityDerivative() && factorODE2 != 0.;
 	MarkerRigid<Real> kinematics[2];
 	bool orientation[2];
 	for (Index k = 0; k < 2; k++)
@@ -597,6 +712,13 @@ void ConnectorJacobianODE2RigidMarkersNumerical(const CSystemData& cSystemData, 
 			temp.markerTemp[k].rotationJacobian.SetNumberOfRowsAndColumns(3, temp.markerTemp[k].positionJacobian.NumberOfColumns());
 			temp.markerTemp[k].rotationJacobian.SetAll(0.);
 		}
+	}
+	const Index n[2] = { temp.markerTemp[0].positionJacobian.NumberOfColumns(), temp.markerTemp[1].positionJacobian.NumberOfColumns() };
+	bool hasVelocity_q[2] = { false, false };
+	if (factorODE2 != 0.)
+	{
+		if (connector.RequestsVelocityDerivative()) { for (Index k = 0; k < 2; k++) { hasVelocity_q[k] = n[k] != 0; } }
+		else { MarkersVelocity_q(cSystemData, temp, markerNumbers, n, hasVelocity_q); }
 	}
 
 	const Real t = cSystemData.GetCData().currentState.time;
@@ -627,7 +749,7 @@ void ConnectorJacobianODE2RigidMarkersNumerical(const CSystemData& cSystemData, 
 			for (Index level = 0; level < 2; level++) //0: positions and rotations (factorODE2), 1: their velocities (factorODE2_t)
 			{
 				const Real factor = (level == 0) ? factorODE2 : factorODE2_t;
-				const bool forVelocityDerivative = (level == 1) && velocityDerivative;
+				const bool forVelocityDerivative = (level == 1) && hasVelocity_q[k];
 				if (factor == 0. && !forVelocityDerivative) { continue; }
 				MarkerRigid<Real> perturbed[2] = { kinematics[0], kinematics[1] };
 				Vector3D position = kinematics[k].frame.GetTranslation();
@@ -679,27 +801,7 @@ void ConnectorJacobianODE2RigidMarkersNumerical(const CSystemData& cSystemData, 
 	}
 	ChainConnectorJacobianRigid(cSystemData, temp, markerNumbers, forces, torques, factorODE2, jacobianDerivativeNonZero);
 	AddRadialDerivativeRigid(cSystemData, temp, connector, kinematics, forces0, torques0, factorODE2);
-	if (!velocityDerivative) { return; }
-
-	//factorODE2 J_i^T d(f_i, tau_i)/d(v_k, omega_k) [v_q; omega_q]_k; ChainConnectorJacobianRigid left [J_pos; J_rot]_i in tempMatrix
-	ResizableMatrix& jacobian = temp.jacobianODE2Container.GetInternalDenseMatrix();
-	const Index n[2] = { temp.markerTemp[0].positionJacobian.NumberOfColumns(), temp.markerTemp[1].positionJacobian.NumberOfColumns() };
-	const Index offsetJacobian[2] = { 0, n[0] };
-	ResizableMatrix& velocity_q = temp.jacobianTemp.matrix1;
-	for (Index k = 0; k < 2; k++)
-	{
-		if (n[k] == 0) { continue; }
-		velocity_q.SetNumberOfRowsAndColumns(6, n[k]);
-		velocity_q.SetSubmatrix(temp.markerTemp[k].velocity_q, 0, 0);
-		velocity_q.SetSubmatrix(temp.markerTemp[k].angularVelocity_q, 3, 0);
-		for (Index i = 0; i < 2; i++)
-		{
-			if (n[i] == 0) { continue; }
-			EXUmath::MultMatrixMatrix(velocityJacobian[i][k], velocity_q, temp.jacobianTemp.localJacobian);
-			EXUmath::MultMatrixTransposedMatrix(temp.markerTemp[i].tempMatrix, temp.jacobianTemp.localJacobian, temp.jacobianTemp.matrix0);
-			jacobian.AddSubmatrix(temp.jacobianTemp.matrix0, offsetJacobian[i], offsetJacobian[k], factorODE2);
-		}
-	}
+	AddVelocityDerivativeRigid(temp, velocityJacobian, hasVelocity_q, factorODE2);
 }
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

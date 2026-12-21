@@ -1607,6 +1607,11 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What changed behind the scenes
 
+**The Jacobians of connectors on body markers contain the derivative of the marker velocities by the coordinates**
+(#4319): full Newton converges on stiff damped spring-dampers between rotating bodies (serialRobotTSD.py diverged
+before); the Jacobian of such a connector takes up to 1.6 times as long, which modified Newton, the default, hardly
+computes.
+
 **The graphics data of a system is double buffered** (#4178): the renderer builds the primitives of an update into a
 second buffer and exchanges the two at the end, after the frame that reads the old one; a frame, `GetGraphicsData` and
 `RedrawAndGetImage(useRaytracer=True)` from Python while a window runs never see a half-built scene. The texts of a

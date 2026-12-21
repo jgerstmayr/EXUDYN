@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-12  23:18:53 (last modified)
+* @date         2026-12-21  09:15:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -207,7 +207,7 @@ public: // AUTO:
         ConnectorJacobianODE2RigidMarkersNumerical(systemData, temp, *this, factorODE2, factorODE2_t, jacobianDerivativeNonZero); return true;
     }
 
-    //! AUTO:  its Jacobian contains dv/dq and domega/dq of the markers (#3201)
+    //! AUTO:  its Jacobian needs dv/dq and domega/dq of every marker; else CSystem differentiates it (#3201)
     virtual bool RequestsVelocityDerivative() const override
     {
         return true;

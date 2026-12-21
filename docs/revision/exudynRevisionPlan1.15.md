@@ -3332,15 +3332,21 @@ Done 2026-12-20 (#4306 resolved, sub-agent): exu.diagnostics.solverStatistics co
 
 #4306. Maintainer 2026-12-20: a diagnostics category solverStatistics with the counts of every solve (solves, steps, Newton iterations, Jacobians, discontinuous iterations, rejected steps), Reset as the other categories; runTestSuite resets it per test model and mini example and writes iterations / Jacobians (as "2100 / 54") into the overview of the logs, with a column of reference counts recorded first with modifiedNewtonInLocalFrame=False; a JSON of the counts only on request, for comparisons. M.
 
-#### **OPEN_RG29.11.2** The Jacobian of connectors on rigid-body markers with the derivative of the angular velocity
+#### **CLOSED_RG29.11.2** The Jacobian of connectors on rigid-body markers with the derivative of the angular velocity
 
 #4319. Found by RG29.11: full Newton fails on python/Examples/serialRobotTSD.py from t=0.048, also without the local frame; ConnectorJacobianODE2RigidMarkers leaves out d(omega)/dq, which matters for stiff torsional spring-dampers (a finite-difference check off by 58000 against entries of 170000). Maintainer 2026-12-21: raise and fix. M.
+
+Done 2026-12-21 (#4319 resolved, sub-agent): the connector Jacobians of rigid and position markers add J^T df/dv dv/dq (the marker velocities by the coordinates at fixed velocities) in the AD and the numerical chains, and the AD chain keeps the marker's omega_local off the unit sphere of the Euler parameters (this broke serialRobotTSD.py); full Newton on serialRobotTSD.py converges (1828 iterations); a connector Jacobian 1.3-1.6 times as long; test_systemJacobians at velocities and off the unit sphere, serialRobotFullNewtonTest.py; 16 references within the Newton tolerance, roboticsMobileKinematicsTest (friction iteration at its maximum) and scissorPrismaticRevolute2D (its result counts the iterations; now equal to the numerical Jacobian value) beyond. [log](exudynRevisionLog1.15.md#rg29-11-2)
 
 #### **CLOSED_RG29.11.3** The local frame of ObjectJointCurve and ObjectJointCurve2D from the frame of their equations
 
 #4320. Found by RG29.11: jointCurve2DTest needs 76 more Jacobians with the local frame. Maintainer 2026-12-21: the joints take the frame in which their equations and forces are written; possibly the equations can be written in another frame that fits the local frame better; checked and measured, changed where it gains. M.
 
 Done 2026-12-21 (#4320 resolved, sub-agent): a connector may give a frame of its own (GetLocalNewtonFrameRotation): ObjectJointCurve the curve frame at s, ObjectJointCurve2D the rotation of the tangent; their position rows turn with it and a mass point of marker 0 without a frame of its own turns with it as well; the curve joint models 4433 -> 1678 Jacobians (a helix 1723 -> 7); rewriting the equations in the curve frame not done (the multipliers would change meaning); a hanging ANCF cable with a sliding mass needs about 30 % more Jacobians with the local frame (its slopes turn by deformation). [log](exudynRevisionLog1.15.md#rg29-11-3)
+
+#### **OPEN_RG29.11.4** The rotation rows of rigid connector Jacobians on NodeRigidBodyRotVecLG
+
+#4332. Found by RG29.11.2: on NodeRigidBodyRotVecLG the rotation rows of TorsionalSpringDamper and RigidBodySpringDamper differ from the system-wide Jacobian by 3.5-6 %, also without damping; translational connectors agree. Probably the derivative of the rotation Jacobian of the Lie group marker against the local composition. M.
 
 ## **OPEN_RG30** exudyn.geometry: CAD geometry, imported and generated
 

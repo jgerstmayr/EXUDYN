@@ -12,10 +12,12 @@
 #           against doSystemWideDifferentiation, and the
 #           constraint Jacobian of JacobianAE - the joints, and the Euler parameter constraint of the nodes - against
 #           doSystemWideDifferentiation, dense and sparse; the parallel assembly of the ODE2 rows and of the constraint
-#           Jacobian against the serial one, dense and sparse (#1203, #1202). At zero velocities, where the automatic connector
-#           Jacobians neglect nothing (dv/dq), on Tait-Bryan angles and on Euler parameters, whose rotation matrix the
-#           local Jacobians differentiate also along e (CMarker::GetRadialKinematics); the contacts with friction and the
-#           rolling disc, whose Jacobians contain dv/dq, also at velocities. The
+#           Jacobian against the serial one, dense and sparse (#1203, #1202). On Tait-Bryan angles and on Euler
+#           parameters, whose rotation matrix the local Jacobians differentiate also along e
+#           (CMarker::GetRadialKinematics); at zero velocities, and the connectors also at velocities, where their
+#           Jacobians contain dv/dq and domega/dq of the markers - the friction of the contacts and the rolling disc, the
+#           damping of the spring-dampers (#4319) -, the spring-dampers also off the unit sphere of the Euler
+#           parameters, as in the predictor of a step. The
 #           comparison for each sub-step of RG9.11; the test suite is the test of the Jacobians in the solvers.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
@@ -43,17 +45,17 @@ def RigidBodies(mbs, nodeType=exu.NodeType.RotationRxyz):
                                   referenceRotationMatrix=RotationMatrixZ(0.2*i) @ RotationMatrixX(0.1),
                                   gravity=[0, -9.81, 0], nodeType=nodeType) for i in range(2)]
     mbs.CreateSpringDamper(itemNumbers=[ground, bodies[0]], localPosition0=[0.1, 0.02, 0], localPosition1=[-0.15, 0, 0.01],
-                           stiffness=1e3, damping=2)
+                           stiffness=1e3, damping=20)
     mbs.CreateCartesianSpringDamper(itemNumbers=[bodies[0], bodies[1]], localPosition0=[0.15, 0, 0], localPosition1=[-0.15, 0, 0],
-                                    stiffness=[1e3, 2e3, 3e3], damping=[1, 2, 3])
+                                    stiffness=[1e3, 2e3, 3e3], damping=[10, 20, 30])
     mbs.CreateRigidBodySpringDamper(itemNumbers=[ground, bodies[0]], localPosition0=[0, 0.1, 0], localPosition1=[0, 0.05, 0],
-                                    stiffness=np.diag([1e3, 2e3, 3e3, 10, 20, 30]), damping=np.diag([1, 1, 1, 0.1, 0.1, 0.1]),
+                                    stiffness=np.diag([1e3, 2e3, 3e3, 10, 20, 30]), damping=np.diag([20, 20, 20, 5, 5, 5]),
                                     useIntrinsicFormulation=False)
     mbs.CreateRigidBodySpringDamper(itemNumbers=[bodies[0], bodies[1]], localPosition0=[0.15, 0.02, 0], localPosition1=[-0.15, 0, 0],
-                                    stiffness=np.diag([1e3, 2e3, 3e3, 10, 20, 30]), damping=np.diag([1, 1, 1, 0.1, 0.1, 0.1]),
+                                    stiffness=np.diag([1e3, 2e3, 3e3, 10, 20, 30]), damping=np.diag([20, 20, 20, 5, 5, 5]),
                                     useIntrinsicFormulation=True)
     mbs.CreateTorsionalSpringDamper(itemNumbers=[bodies[0], bodies[1]], position=[0.45, 0.01, 0], axis=[0.2, 0.1, 1],
-                                    stiffness=50, damping=0.5)
+                                    stiffness=50, damping=20)
 
 
 def PointsAndContact(mbs):
@@ -162,7 +164,7 @@ def KinematicTree(mbs):
     mGround = [mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=p))) for p in [[0.7, 0.2, 0.1], [0.1, 0.5, -0.2]]]
     mbs.AddObject(CartesianSpringDamper(markerNumbers=[mGround[0], markers[0]], stiffness=[1e3, 2e3, 3e3]))
     mbs.AddObject(RigidBodySpringDamper(markerNumbers=[mGround[1], markers[1]], stiffness=np.diag([1e3, 2e3, 3e3, 10, 20, 30]),
-                                        damping=np.zeros((6, 6)))) #without damping, whose dv/dq the spring-dampers leave out
+                                        damping=np.diag([10, 20, 30, 5, 5, 5])))
     mSphere = mbs.AddMarker(MarkerBodyRigid(bodyNumber=ground, localHT=exu.HT(translation=[0.6, 0.0, -1.])))
     nData = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0, 0, 0, 0]))
     mbs.AddObject(ObjectContactSphereSphere(markerNumbers=[mSphere, markers[0]], nodeNumber=nData, spheresRadii=[1.1, 0.1],
@@ -303,10 +305,10 @@ def Build(model):
 
 
 def Jacobian(model, compute, systemWide=False, threads=1, sparse=False, velocities=False, reactionDerivative=False,
-             coordinates=None):
+             coordinates=None, eulerParameterNorm=1.):
     """the system Jacobian of the solver after compute(solver, mbs), at the initial coordinates turned a little - the
-    Euler parameters kept on the unit sphere, where the rotation Jacobians are exact - and at zero velocities, or
-    velocities of up to 0.5"""
+    Euler parameters on the unit sphere, where the rotation Jacobians are exact, or at the norm eulerParameterNorm -
+    and at zero velocities, or velocities of up to 0.5"""
     (SC, mbs) = Build(model)
     s = exu.SimulationSettings()
     s.linearSolver.solverType = exu.LinearSolverType.EigenSparse if sparse else exu.LinearSolverType.EXUdense
@@ -323,7 +325,7 @@ def Jacobian(model, compute, systemWide=False, threads=1, sparse=False, velociti
         if mbs.GetNode(i)['nodeType'] == 'RigidBodyEP':
             rotation = np.array(mbs.systemData.GetNodeLTGODE2(i))[3:7]
             e = reference[rotation] + q[rotation]
-            q[rotation] = e/np.linalg.norm(e) - reference[rotation]
+            q[rotation] = eulerParameterNorm*e/np.linalg.norm(e) - reference[rotation]
     if coordinates is not None: #q changed by the caller, for differences
         q = coordinates(q)
     mbs.systemData.SetODE2Coordinates(q)
@@ -376,12 +378,21 @@ def test_theLocalODE2JacobianIsTheSystemWideOne(model, factors):
 
 @pytest.mark.parametrize('model', ['Contacts', 'ContactsEP', 'FreeBodies', 'KinematicTree', 'FFRFreducedOrder',
                                    'FFRFreducedOrderRxyz', 'FreeBodiesLieGroup', 'ContactsLieGroup', 'ContactCurveCircles',
-                                   'ContactCurveCirclesPoint'])
+                                   'ContactCurveCirclesPoint', 'RigidBodies', 'RigidBodiesEP'])
 @pytest.mark.parametrize('factors', [(1., 0., 0.), (0., 1., 0.)])
-def test_theContactJacobiansAreTheSystemWideOneAlsoAtVelocities(model, factors):
+def test_theConnectorJacobiansAreTheSystemWideOneAlsoAtVelocities(model, factors):
     local = Jacobian(model, ODE2(factors), velocities=True)
     numerical = Jacobian(model, ODE2(factors), systemWide=True, velocities=True)
     assert Difference(local, numerical) < tolerance, (model, factors, Difference(local, numerical))
+
+
+@pytest.mark.parametrize('factors', [(1., 0., 0.), (0., 1., 0.)])
+def test_theSpringDamperJacobiansAreTheSystemWideOneOffTheUnitSphere(factors):
+    """the Euler parameters of norm 1 + 1e-4, as in the predictor of a step, and at velocities: the local angular
+    velocity of the automatic differentiation is that of the marker, not A^T A omega_local (#4319)"""
+    local = Jacobian('RigidBodiesEP', ODE2(factors), velocities=True, eulerParameterNorm=1. + 1e-4)
+    numerical = Jacobian('RigidBodiesEP', ODE2(factors), systemWide=True, velocities=True, eulerParameterNorm=1. + 1e-4)
+    assert Difference(local, numerical) < tolerance, (factors, Difference(local, numerical))
 
 
 @pytest.mark.parametrize('model', ['GenericDAE', 'Hydraulic', 'ODE1Loads'])

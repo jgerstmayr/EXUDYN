@@ -892,8 +892,9 @@ def ItemConnectorInterface(markers, constraint=False, jacobian=True, markerDataP
     jacobian=False: the connector keeps the Jacobian of the path of the marker data; jacobian='numerical': its Jacobian is
     the local numerical differentiation of its force by the kinematics of the markers, chained as the automatic one
     (#3201), for a connector whose force is not written for automatic differentiation ('Rigid' and 'Coordinate');
-    velocityDerivative=True: the connector requests dv/dq and domega/dq of its markers in that Jacobian - friction,
-    rolling -, and is differentiated by the system where a marker does not provide them. A constraint computes on the
+    the chains of 'Rigid' and 'Position' markers contain dv/dq and domega/dq of the markers that provide them (#4319);
+    velocityDerivative=True: the connector requests them of every marker - friction, rolling, coordinate markers -, and
+    is differentiated by the system where a marker does not provide them. A constraint computes on the
     interface while it is active and at position level; for the inactive one - lambda = 0 - its functions of the path of
     the marker data are declared here, unless markerDataPath=True: the constraint has its own, because it also works at
     velocity level (ObjectConnectorCoordinate)."""
@@ -948,7 +949,7 @@ def ItemConnectorInterface(markers, constraint=False, jacobian=True, markerDataP
     if velocityDerivative:
         members.append(ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst, pythonName='RequestsVelocityDerivative',
             implementation='return true;',
-            description='its Jacobian contains dv/dq and domega/dq of the markers (#3201)'))
+            description='its Jacobian needs dv/dq and domega/dq of every marker; else CSystem differentiates it (#3201)'))
     return members
 
 

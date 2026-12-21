@@ -14679,3 +14679,97 @@ meshes are coordinate connectors between the rotations, so the shafts twist but 
 in the header). No change of exudyn.geometry or FEM was needed.
 
 Integration (main session, venvExuP313): merged onto the excavator demo (both rows kept in geometry.md); a direct run gives the same results (ratio 9.0012, 5.556 Nm, 2.125 mrad, 19 s); the raytraced images looked at. The findings became #4329, #4330 (RG1.16.13, RG1.16.14) and #4331 (RG30.17.8); the bending of the shafts by the gear meshes is noted in RG30.17.
+
+<a id="rg29-11-2"></a>
+### RG29.11.2 — the connector Jacobians with dv/dq and domega/dq of the markers; full Newton on serialRobotTSD.py (2026-12-21, #4319, sub-agent)
+
+**Found.** Two errors in the Jacobians of the connectors on the connector interface, both in the term of the velocities:
+
+1. The chains of rigid and position markers (`ConnectorJacobianODE2RigidMarkers`, `ConnectorJacobianODE2PositionMarkers`,
+   and `...RigidMarkersNumerical` without `velocityDerivative`) left out $J_i\tp\,\partial f_i/\partial v_k\,[v_q;\omega_q]_k$, the
+   derivative of the velocities of the markers by the coordinates at fixed $\dot q$ ($\omega = G(q)\dot q$, the velocity of
+   a point $A(\omega_\mathrm{local}\times p)$). Compared with `doSystemWideDifferentiation` on two rotating rigid bodies
+   (relative difference of the ODE2 Jacobian by q, connector part):
+
+   | connector | path | Euler parameters | Tait-Bryan | Lie group |
+   |---|---|---|---|---|
+   | TorsionalSpringDamper | rigid, automatic | 0.31 -> 1.1e-7 | 0.37 -> 1.4e-7 | 0.58 -> 0.088 * |
+   | RigidBodySpringDamper | rigid, automatic | 0.47 -> 1.4e-7 | 0.54 -> 2.1e-7 | 0.61 -> 0.048 * |
+   | RigidBodySpringDamper intrinsic | rigid, numerical | 0.45 -> 3.2e-7 | 0.51 -> 2.2e-7 | 0.58 -> 0.045 * |
+   | LinearSpringDamper | rigid, automatic | 0.11 -> 2.1e-7 | 0.073 -> 2.3e-7 | 0.084 -> 1.9e-7 |
+   | CartesianSpringDamper | position, automatic | 0.20 -> 1.2e-7 | 0.13 -> 1.1e-7 | 0.13 -> 1.4e-7 |
+   | SpringDamper | position, automatic | 0.18 -> 1.7e-7 | 0.078 -> 1.7e-7 | 0.12 -> 1.8e-7 |
+
+   (k = 1e4, d = 3e3, angular velocities of 2 to 4 rad/s; the Jacobian by the velocities was right before.)
+   \* the rest on the Lie group node is there without damping (6e-2 / 3.5e-2): the torque part of the Jacobian on
+   NodeRigidBodyRotVecLG, a separate finding, not fixed here.
+2. Off the unit sphere of the Euler parameters - the predictor of every step, $|e| - 1 \approx 10^{-4}$ - the automatic
+   chain of rigid markers formed the local angular velocity as $A\tp A\,\omega_\mathrm{local}$, which differs from
+   $\omega_\mathrm{local}$ by $4(|e|-1)$; the forces of the damping then differed from `forces0` of the derivative along the Euler
+   parameters (`AddRadialDerivativeRigid`, step 1e-7) by $d\cdot 4\cdot 10^{-4}\omega$, divided by 1e-7: entries of 1.4e7 against
+   1.7e5 in serialRobotTSD.py, all along the direction of e (relative difference 46 at $|e| = 1 + 10^{-4}$, 95 for the
+   torsional spring-damper of the small model). This, not 1., was why full Newton diverged on serialRobotTSD.py: with
+   1. alone it still failed at t = 0.048 (the first Newton step of a step raised the residual 7618 -> 42248), while the
+   converged states compared within 1e-3 (tangent space 4e-4).
+
+**Done.**
+- `src/System/CObjectConnector.cpp`: `MarkersVelocity_q` (dv/dq and domega/dq of the markers by `CMarker::GetVelocity_q`,
+  skipped where they are zero - they are linear in the velocities - and for a marker without them);
+  `AddVelocityDerivativeRigid` (the chain, shared by the numerical and the automatic variant). The automatic chains
+  evaluate the force a second time with the velocities seeded alone, which gives $\partial f/\partial v$ apart from
+  $\partial f/\partial p$; the numerical chain of rigid markers takes the derivatives by the velocities it computes anyway. A
+  connector with `velocityDerivative=True` keeps its behaviour (every marker must give them, else CSystem
+  differentiates it). The local angular velocity of the automatic chain gets the value of the marker, its
+  derivatives unchanged (as the numerical variant does already).
+- The descriptions of `ItemConnectorInterface` and `RequestsVelocityDerivative` (definitionTypes.py,
+  CObjectConnector.h; regenerated); `docs/dev/internals/systemJacobians.md` section 2.
+- pytest `test_systemJacobians.py`: the spring-dampers of `RigidBodies`/`RigidBodiesEP` with larger damping, and in
+  the test at velocities (renamed `test_theConnectorJacobiansAreTheSystemWideOneAlsoAtVelocities`); the
+  RigidBodySpringDamper of `KinematicTree` with damping (its comment said the damping was left out for this reason);
+  `test_theSpringDamperJacobiansAreTheSystemWideOneOffTheUnitSphere` (|e| = 1 + 1e-4). With the build before the fix:
+  0.0010 / 0.0063 / 0.13 against the tolerance 1e-4; with it 162 passed.
+- Test model `robotics/serialRobotFullNewtonTest.py`: the Puma560 of serialRobotTSD.py with full Newton, 0.2 s in the
+  suite (0.05 s), 3.46 iterations per step; before the fix it diverged at 0.048 s.
+
+**serialRobotTSD.py** (h = 0.002, 625 steps), iterations / Jacobians, torque sum at the end:
+
+| | before | after |
+|---|---|---|
+| modified Newton (the example) | 4226 / 77, 37.732627536 | 4254 / 77, 37.732627538 |
+| full Newton | diverged at t = 0.048 | 1828 / 1828, 37.732627905 |
+| full Newton, doSystemWideDifferentiation | 1849 / 1849, 37.732627906 | |
+
+**Cost** (chains of 100 bodies on Euler parameters, 200 steps, full Newton, `timer.jacobianODE2` per Jacobian, best of
+three, interleaved runs of the two builds):
+
+| model | before | after | total time |
+|---|---|---|---|
+| RigidBodySpringDamper (k, d), rotating | 0.50 ms (573 iterations) | 0.75 ms (400 iterations) | 0.78 -> 0.60 s |
+| GenericJoint + TorsionalSpringDamper | 0.40 ms | 0.63 ms | 0.42 -> 0.52 s |
+| SpringDamper on body points, rotating | 0.26 ms | 0.34 ms | 0.33 -> 0.37 s |
+
+The connector's Jacobian takes about 1.5 times the time (the second pass of the automatic differentiation); with
+modified Newton, the default, a Jacobian is rare and nothing is measurable. A connector without damping pays it too
+(the term is skipped only where dv/dq is zero); a per-connector flag "the force depends on the velocities" would
+avoid it - not done, as it needs a function per connector item.
+
+**References re-recorded** (runTestSuite.py --parallel, venvP311; within the Newton tolerance unless said):
+ballBearingTest 2.7e-12, hydraulicActuatorSimpleTest 6.1e-13, computeItemTest 3.3e-8 (rel. 4.6e-10, full Newton),
+modifiedNewtonInLocalFrameTest 7.2e-13, userNodeTest -8.8e-13, serialRobotMultiTurnTest 1.4e-11, modelLibraryTest
+-2.4e-11, kinematicTreeMarkerCacheTest -2.9e-13, mecanumWheelRollingDiscTest -1.8e-10, movingGroundRobotTest -2.2e-12,
+linearSolverDropThresholdTest -8.4e-13, revoluteJointPrismaticJointTest 5.1e-14, rotatingTableTest 3.1e-10,
+serialRobotTest -4.5e-10. Two outside: **roboticsMobileKinematicsTest** -1.8e-2 - its discontinuous iteration of
+the friction stops at maxIterations in most steps, so its result depends on the Newton iterates (the model says so;
+#4305 moved it by 1.5e-2); **scissorPrismaticRevolute2D** +0.48 - the result contains 1e-2 times the iterations,
+2670 -> 2718, which is the value of 2022 with the numerical Jacobian (27.202556489044277, now 27.20255648904434).
+New: serialRobotFullNewtonTest 3190.162112154438.
+
+**Solver statistics** (iterations / Jacobians, before -> after): serialRobotTest 458 -> 400, movingGroundRobotTest 458
+-> 400, linearSolverDropThresholdTest 554 -> 400 (full Newton: 2 iterations per step now), symbolicUserConnectorsTest
+102 -> 93, kinematicTreeFloatingBaseTest 26986 -> 26925, roboticsMobileKinematicsTest 50648 / 139 -> 50879 / 112,
+mecanumWheelRollingDiscTest 22653 -> 22638, modelLibraryTest 38383 -> 38380, userConnectorTest 4579 -> 4577,
+scissorPrismaticRevolute2D 2670 -> 2718, springDamperVelocityOffsetTest 1936 -> 1994, rotatingTableTest 26367 ->
+26377, inactiveBodiesTest 6518 -> 6520, explicitEulerParametersTest 19796 -> 19802; total of the test models
+10244015 / 839107 -> 10244356 / 839140 (venvP311); the mini examples unchanged.
+
+Integration (main session, venvExuP313): merged without conflict onto 036dcc149; gates passed (suite 626 and 134, pytest, checkAll); the serial suite with --record-statistics passed and recorded the counts, with serialRobotFullNewtonTest. The finding on NodeRigidBodyRotVecLG is #4332 (RG29.11.4). The fast-module references are recorded before the release (RG1.12).

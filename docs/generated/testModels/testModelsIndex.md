@@ -436,6 +436,7 @@ The test models of [robotics](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 | {doc}`robotPathPlanningTest.py <robotPathPlanningTest>` | Path planning of a serial robot (#3383): the UR5 of robotics.models goes around a wall between its start and its goal ... |
 | {doc}`robotTrajectoryProfilesTest.py <robotTrajectoryProfilesTest>` | The trajectory profiles of exudyn.robotics.motion (#3262) on the Staubli TX2-90L of exudyn.robotics.models: ... |
 | {doc}`robotUserKinematicTreeTest.py <robotUserKinematicTreeTest>` | Robot.CreateKinematicTree with a UserItemCreator (#3519): the robot as user kinematic tree against ObjectKinematicTree |
+| {doc}`serialRobotFullNewtonTest.py <serialRobotFullNewtonTest>` | The Puma560 of the example serialRobotTSD.py in redundant coordinates, its joints driven by the stiff PD controllers of ... |
 | {doc}`serialRobotMultiTurnTest.py <serialRobotMultiTurnTest>` | Two UR5 robots in redundant coordinates whose first axis turns twice and whose last axis three times, a shorter run of ... |
 | {doc}`serialRobotTest.py <serialRobotTest>` | Test Example of a serial robot with redundant coordinates, controlled by Robot.SetControl with static compensation |
 | {doc}`trajectoryBlendingCartesianTest.py <trajectoryBlendingCartesianTest>` | The blend times chosen by Trajectory, the check of the blended velocities and the blending in Cartesian space (#3283): ... |

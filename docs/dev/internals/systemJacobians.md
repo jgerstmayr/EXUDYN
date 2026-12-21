@@ -41,11 +41,22 @@ is computed by `ComputeJacobianODE2Connector` in parallel, as it does not touch 
   the intrinsic RigidBodySpringDamper, whose logarithm of SE(3) has no automatic derivative at zero relative motion.
 - The second term is the Jacobian derivative of the markers, with `jacobianConnectorDerivative` (on by default:
   without it objectFFRFTest needed 69 instead of 54 Newton iterations, objectFFRFreducedOrderTest 840 instead of 799).
-- The third, dv/dq, only where the connector requests it (`velocityDerivative=True`: friction, rolling): its size is
-  $\partial f/\partial v$ times a velocity of the moving frame, which is large for regularized friction. Without it
-  rotatingTableTest needed 1083889 instead of 26740 Newton iterations; for the spring-dampers it changed no Newton
-  count of the test suite. `CMarker::GetVelocity_q` gives it - zero where the Jacobian is constant, closed forms for
-  the rigid nodes (`RigidBodyNodeVelocity_q`); a marker returning false leaves the connector to CSystem.
+- The third, dv/dq and domega/dq: its size is $\partial f/\partial v$ times a velocity of the moving frame - large for
+  regularized friction (without it rotatingTableTest needed 1083889 instead of 26740 Newton iterations), and for the
+  damping of a stiff spring-damper between rotating bodies (the PD controllers of serialRobotTSD.py: a third of the
+  stiffness entries, full Newton diverged without it, #4319). `CMarker::GetVelocity_q` gives it - zero where the
+  Jacobian is constant, closed forms for the rigid nodes (`RigidBodyNodeVelocity_q`). Every chain of rigid and position
+  markers adds it for the markers that give it and where it is not zero (`MarkersVelocity_q`, linear in the
+  velocities); the automatic chains with a second pass of the force seeded at the velocities alone, which gives
+  $\partial f/\partial v$ apart from $\partial f/\partial p$ (the connector's Jacobian 1.3 to 1.6 times the time, a
+  connector without damping included). A connector that requests it (`velocityDerivative=True`: friction, rolling)
+  needs it of every marker: a marker returning false leaves such a connector to CSystem; for the others the term is
+  left out at that marker.
+- **The local angular velocity in the automatic chain of rigid markers** is that of the marker; formed as
+  $A(\delta\theta)\tp(A\,\omega_\mathrm{local} + \delta\omega)$ only for its derivatives, since $A\tp A \ne I$ for Euler parameters
+  off the unit sphere: in the predictor of a step $|e| - 1$ is about 1e-4, and the forces of the damping then differed
+  from those of the derivative along the Euler parameters by $4\cdot 10^{-4} d\,\omega$, divided by its step 1e-7
+  (#4319).
 - **The direction along the Euler parameters.** The rotation matrix of the Euler parameters is not normalized,
   `dA/de e = 2 (A - I)`, while the marker Jacobians have no such direction (`G e = 0`). The predictor of every time
   step leaves the unit sphere, so the first Newton increment has a part along e: without it rollingCoinPenaltyTest
