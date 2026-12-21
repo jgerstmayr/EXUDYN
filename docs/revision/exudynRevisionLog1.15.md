@@ -15010,3 +15010,32 @@ deformed under the wheel, stresses up to 37 MPa in the shafts.
   wanted; no change needed.
 
 Integration of RG29.11.4, RG1.16.13-RG1.16.15 (main session, venvExuP313): cherry-picked onto v2-dev without conflict; gates passed; #4329, #4330, #4332, #4334 resolved; the findings became #4335 (RG30.17.9) and #4336 (RG1.16.16).
+
+<a id="rg1-16-12"></a>
+### RG1.16.12 — ObjectConnectorHydraulicActuatorSimple: Newton at a stall with the valve open (2026-12-21, #4325, sub-agent)
+
+**Found**: the valve flow Q = A_v Q_n sqrts(dp) has the derivative 0.5/sqrt(|dp|), which ComputeValveFlow limited at
+1e-8 max(|p_s|, 1) (0.2 Pa for 200 bar): at a stall with the valve open the chamber goes to the system (or tank)
+pressure in finite time (dp/dt ~ sqrt(dp)), the derivative reaches 1.1 per Pa against 5e-4 at 10 bar, and Newton
+fails. Reproduced without the excavator: a cylinder (A0 = 0.01, A1 = 0.006 m^2, 200/1 bar, valves +1/-1) pushes a
+mass of 100 kg against a stop of 1e7 N/m; Newton fails at t = 0.459 s down to the minimum step size.
+
+**Done**: below the new item parameter `transitionPressureDifference` (Delta p_tr, default 1e4 Pa = 0.1 bar, >= 0)
+the flow characteristic is the cubic sqrt(Dp) xi (5/4 - xi^2/4), xi = dp/Dp, of the same value and slope at
+|dp| = Dp (C1, odd, so backflow keeps its sign; slope at 0 1.25/sqrt(Dp)); above it the signed square root as before;
+Dp = 0 gives the old law with the limited derivative. The analytic Jacobian (ComputeJacobianODE1RHSConnector) uses
+the same flow_p. The item page describes the characteristic (cases formula) and why.
+- Test model `connectors/hydraulicActuatorStallTest.py`: the stall above, 1000 steps, modified Newton; converges,
+  p0 - p_s = -3.7e-9 Pa, p1 - p_t = 2.4e-9 Pa, position 0.61994 = x0 + (p_s A0 - p_t A1)/k exactly; result
+  x + (p0 + p1) 1e-8 = 0.82094; with transitionPressureDifference=0 the same model fails (checked). 0.9 s direct run.
+- No test model moved: suite with the default 1e4: all results within 5e-14, Newton iterations/Jacobians of the
+  mini examples equal to the reference; hydraulicActuatorSimpleTest unchanged 7.130439490802496.
+- Not run: excavatorFromCAD.py with the stiffer soil (support 2e5 N/m) - venvP315 has no netgen; the main session
+  may check the demo once (the soil parameters of the demo can stay as they are).
+
+**Gates** (venvP315): build OK; regeneration gives only the expected files (item header/interface/types, the item
+page, the new test page and the index); runTestSuite.py --parallel: all 617 TestModel and 134 MiniExample tests
+successful; pytest test_systemJacobians.py, test_connectorInterface.py, test_testModels -k hydraulicActuator passed.
+Commit 5a4a7974c on rg1-16-12.
+
+Integration (main session, venvExuP313): the parameter approved by the maintainer; cherry-picked onto v2-dev; excavatorFromCAD.py with the soil force 1, 3 and 10 times as stiff: all run through, the default run unchanged (pressures 4.7-198.7, 15.5-171.1, 20-161.6 bar, cut 0.28 m, 19.6 kN), x3: cut 0.087 m, x10: 0.027 m; gates passed; #4325 resolved.

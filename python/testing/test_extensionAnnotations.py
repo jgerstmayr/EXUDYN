@@ -48,9 +48,10 @@ def test_extensionsAreRegistered():
 def test_everyAddedFunctionHasItsReturnAnnotation(name, function):
     annotation = inspect.signature(function).return_annotation
     assert annotation is not inspect.Signature.empty, name + ' has no return annotation'
-    documented = re.search(r'Returns:\s*\n\s*:([^:]*):', inspect.getdoc(function) or '')
-    assert documented is not None, name + ': no type under Returns:'
-    documented = documented.group(1).strip()
+    #Returns: with the type in colons; Yields: of a generator as pydoclint wants it, 'Iterator: text'
+    documented = re.search(r'Returns:\s*\n\s*:([^:]*):|Yields:\s*\n\s*([^:\s]+):', inspect.getdoc(function) or '')
+    assert documented is not None, name + ': no type under Returns: (Yields: for a generator)'
+    documented = (documented.group(1) or documented.group(2)).strip()
     text = inspect.formatannotation(annotation)
     if documented.startswith('['):
         assert annotation is list, name + ': ' + text + ' for ' + documented

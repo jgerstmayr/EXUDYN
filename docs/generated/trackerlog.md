@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.560.dev1
+- Exudyn version = 1.14.561.dev1
 - last change = 2026-12-21
 - Number of issues = 4337
-- Number of resolved issues = 4313 (560 in current version)
+- Number of resolved issues = 4314 (561 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12690,6 +12690,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: Newton fails at a stall when a chamber reaches the system or tank pressure with the valve open (#4325)
-  - description: Found by the excavator demo of revision1.15 step RG1.16.11: the flow term with the square root of the pressure difference is singular when a chamber reaches the system or tank pressure while the valve is open; with a stiffer soil the cylinder stalls and Newton fails. A regularized flow law near zero pressure difference, with a test.
-  - date raised: 2026-12-21

@@ -390,6 +390,9 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
+- **`ObjectConnectorHydraulicActuatorSimple`: `transitionPressureDifference`** (#4325, default 0.1 bar): below it
+  the valve flow follows a cubic instead of the square root of the pressure difference, so that a cylinder stalled
+  with an open valve converges; 0 gives the square root down to zero.
 - **CAD geometry: `exudyn.geometry`** (#4279-#4285, #4288-#4291, #4300-#4302), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
   built in a script (`Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, booleans,
   `Fillet`, `Chamfer`, `Move`, `Rotate`), with a table of their solids, faces and edges (surface and curve types,

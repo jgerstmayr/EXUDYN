@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 553 | 1.14.560 |
+| 1.14 | Parker | 554 | 1.14.561 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.561** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: Newton fails at a stall when a chamber reaches the system or tank pressure with the valve open (#4325)
+  - description: Found by the excavator demo of revision1.15 step RG1.16.11: the flow term with the square root of the pressure difference is singular when a chamber reaches the system or tank pressure while the valve is open; with a stiffer soil the cylinder stalls and Newton fails. A regularized flow law near zero pressure difference, with a test.
+  - **notes:** ObjectConnectorHydraulicActuatorSimple: new parameter transitionPressureDifference (default 0.1 bar); below it the valve flow follows a cubic instead of the square root of the pressure difference, so that a cylinder stalled with an open valve converges.
+  - date resolved: **2026-12-21 15:57**, date raised: 2026-12-21
 - **1.14.560** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` gearboxFlexibleFromCAD.py: the tooth forces bend the shafts (#4334)
   - description: Maintainer 2026-12-21: the gear meshes of the demo couple only the rotations, so the shafts twist but do not bend. If straightforward, the mesh adds the tooth force at the pitch point (along the line of action, with its radial part from the pressure angle) to both gears, so that it bends the shafts; at least for rigid gears. A specific rigid and flexible gear contact item comes later.
   - **notes:** gearboxFlexibleFromCAD.py: the tooth forces act on the axes of the gears, bend the shafts and load the bearings, compared with a stepped beam and the statics.
