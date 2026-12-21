@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 563 | 1.14.572 |
+| 1.14 | Parker | 566 | 1.14.575 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.575** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: end stops of the stroke (#4342)
+  - description: Stroke limits 0 \<= s \<= strokeLength as a penalty with stiffness and damping, never pulling, with the impactModel and the step size recommendation of the contact items (a data node for the contact state if switching); parameters for stiffness and damping, 0 = off (the current behaviour). Without stops a check with a clear message when the chamber volume falls below a fraction of the hose volume (today it can become negative). Test model: a cylinder driven into both stops, the stop force against the load, the volume stays positive. Design note FeaturePlan1.16 hydraulicsAndRopes H2.
+  - **notes:** End stops at the stroke 0 and strokeLength: limitStopsStiffness (0 = off), limitStopsDamping, impactModel, restitutionCoefficient, minimumImpactVelocity; the state in a NodeGenericData as the second node of nodeNumbers, switched in PostNewtonStep with the step to a switch recommended; the stop force in the AD Jacobian. The stop code is shared with ObjectConnectorCoordinateSpringDamperExt in ContactStops.h. A chamber volume \<= 0 raises a clear error. Test hydraulicActuatorEndStopsTest.py.
+  - date resolved: **2026-12-21 23:49**, date raised: 2026-12-21
+- **1.14.574** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: single-acting cylinder with chamberCrossSection1 = 0 (#4341)
+  - description: chamberCrossSection1 may be 0 (TReal(greaterThan=0) -\> UReal): the rod-side chamber has no area, gives no force and its pressure equation is decoupled; chamberCrossSection0 \> 0 stays required. Old models unchanged. Test model: a single-acting cylinder lifting a load against gravity, the pressure p0 = F/A0 at rest; the Jacobians at A1 = 0. Design note FeaturePlan1.16 hydraulicsAndRopes H1.
+  - **notes:** chamberCrossSection1 may be 0 (now the default): a single-acting cylinder, whose rod side gives no force; tested in hydraulicActuatorEndStopsTest.py.
+  - date resolved: **2026-12-21 23:49**, date raised: 2026-12-21
+- **1.14.573** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` OutputVariableType Pressure and Flow; ObjectConnectorHydraulicActuatorSimple and ObjectJournalBearing give them (#4340)
+  - description: Two new output variable types (maintainer 2026-12-21, design note FeaturePlan1.16 00\_overview D4): Pressure (bit 39) and Flow (bit 40); the user types stay at 43-46. ObjectConnectorHydraulicActuatorSimple: Pressure = \[p0, p1\], the two chamber pressures, and Flow = \[Q0, Q1\], the two valve flows. ObjectJournalBearing: Pressure = the largest film pressure p\_max in the midplane (one value; its angle stays in Info), Flow = the side flow Q\_s; both leave Info, whose component list and description shrink accordingly. Other special quantities of new items stay named components of Info (slip as VelocityLocal); no further types. Tests: the outputs against the node coordinates and against the former Info values; sensors of both; the docs of the output variables and the revisions note of the changed Info components.
+  - **notes:** New OutputVariableType Pressure (bit 39) and Flow (bit 43, UserType0-3 moved to 44-47). ObjectConnectorHydraulicActuatorSimple gives Pressure \[p0, p1\] and Flow \[Q0, Q1\] (the valve flows); ObjectJournalBearing gives Pressure (the largest film pressure) and Flow (the side flow), both removed from Info (now 12 components; thetaPMax stays). machines.JournalBearingState reads them from the new outputs; journal bearing tests reindexed.
+  - date resolved: **2026-12-21 23:49**, date raised: 2026-12-21
 - **1.14.572** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` sanitizers\_linux on GitLab: the compile of Pybind\_manual\_classes.cpp fails without a message (#4339)
   - description: In the pipeline of d5a1f1dd the sanitizer build stopped at Pybind\_manual\_classes.cpp, the last of 192 files, with exit status 1 and no message of the compiler in setuppy.output.txt, after a stall of two minutes; the same build passes in WSL. Its object with -g is 200 MB (build/ 3.2 GB): the disk or the memory of the runner, shared with the five wheel jobs, is the likely limit, and a full disk also swallows the message.
   - **notes:** The sanitizer build uses -g1 (the line tables, which give file and line in the reports): Pybind\_manual\_classes.cpp needs 4.5 instead of 6.6 GB and writes 110 instead of 200 MB; buildSanitizers.sh prints disk and memory when the build fails. The WSL run with -g1: 625 test models and 134 mini examples, no ASan or UBSan findings; the GitLab pipeline confirms it at the next push.

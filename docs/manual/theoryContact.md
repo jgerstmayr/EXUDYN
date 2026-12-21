@@ -748,7 +748,8 @@ at eccentricity ratios below about 0.8. The film acts with a friction torque abo
 negative on the bearing: the Couette shear over the film, and with the weight `cavitatedShear` over the cavitated rest
 of the circumference, and the moment of the film force; the centered journal gets Petroff's torque
 $M = -2\pi\mu R^3 L \omega/c$. The output `Info` gives the values of the bearing - the eccentricity ratio, the
-attitude angle, the Sommerfeld number, the smallest film thickness, the largest pressure and the power loss among them;
+attitude angle, the Sommerfeld number, the smallest film thickness and the power loss among them -, the output
+`Pressure` the largest pressure and `Flow` the side flow;
 `exudyn.machines.JournalBearingState` evaluates them together with the steady closed forms. The `forceUserFunction`
 adds further bearing models: it gets the full relative position and velocity of the journal center, seen from the
 bearing, the angular velocities and the axes of the journal and the bearing, and returns the force and the torque on

@@ -2,11 +2,15 @@
   "number": 4341,
   "title": "ObjectConnectorHydraulicActuatorSimple: single-acting cylinder with chamberCrossSection1 = 0",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "LOW",
   "description": "chamberCrossSection1 may be 0 (TReal(greaterThan=0) -> UReal): the rod-side chamber has no area, gives no force and its pressure equation is decoupled; chamberCrossSection0 > 0 stays required. Old models unchanged. Test model: a single-acting cylinder lifting a load against gravity, the pressure p0 = F/A0 at rest; the Jacobians at A1 = 0. Design note FeaturePlan1.16 hydraulicsAndRopes H1.",
   "dateRaised": "2026-12-21",
   "deadline": "2027-06-19",
-  "file": "definitions/itemDefsObjects.py"
+  "dateResolved": "2026-12-21 23:49",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/itemDefsObjects.py",
+  "releaseNotes": "chamberCrossSection1 may be 0 (now the default): a single-acting cylinder, whose rod side gives no force; tested in hydraulicActuatorEndStopsTest.py.",
+  "resolvedInVersion": "1.14.574"
 }

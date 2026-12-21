@@ -11504,7 +11504,7 @@ definitions.append(ItemDefinition(
     addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
 """,
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r"""A basic hydraulic actuator with pressure build up equations. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values can be prescribed by user functions (not yet available) or with the `MainSystem` `PreStepUserFunction(...)`.""",
+    overallDescription=r"""A basic hydraulic actuator with pressure build up equations, double-acting, or single-acting with chamberCrossSection1 = 0. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values are set by parameters, e.g. with the `MainSystem` `PreStepUserFunction(...)`. Optional end stops at the stroke limits 0 and strokeLength, with a data node.""",
     classType=ClassTypeObject,
     miniExample=r"""    #a hydraulic cylinder between the ground and a mass, both valves closed: the oil in the two chambers
     #is a spring; chamber pressures p0, p1 (a NodeGenericODE1) balance the weight
@@ -11572,6 +11572,10 @@ definitions.append(ItemDefinition(
                         $$
 
     where $v$ represents the actuator velocitiy and $d_HA$ is the viscous damping coefficient.
+    With $A_1 = 0$, the cylinder is single-acting: the pressure $p_1$ has no area, gives no force, and its equation
+    is decoupled from the motion; the rod side is then usually left with a closed valve.
+
+    With end stops ($k_{st} > 0$, see the section on end stops), the force of the stops $f_{st}$ is added to $f_{HA}$.
 
     The vector of the actuator force applied at both markers finally reads
 
@@ -11702,7 +11706,30 @@ definitions.append(ItemDefinition(
                         \dot p_1 = \frac{K_{1,eff}}{V_{1,cur}} \left(  A_1 \cdot \dot s + A_{v,1} \cdot Q_n \cdot \mathrm{sqrts}(p_1 - p_t)  \right)  \quad \mathrm{if} \quad \mathrm A_{v,1} < 0
                         $$
 
-    
+    The terms $Q_k = A_{v,k} \cdot Q_n \cdot \mathrm{sqrts}(\ldots)$ are the flows through the valves into the
+    chambers, the output Flow; the output Pressure gives $[p_0, p_1]$.
+    With `useChamberVolumeChange == True`, a chamber volume $V_{k,cur} \le 0$ raises an error: the stroke has left
+    $[0, L_s]$ by more than the hose volume allows, which the end stops prevent.
+
+    #### End stops
+
+    With `limitStopsStiffness` $k_{st} > 0$, the stroke is limited at $s = 0$ and $s = L_s$ by stops, which act as the
+    limit stops of `ObjectConnectorCoordinateSpringDamperExt` and the contacts: a penalty with the stiffness $k_{st}$,
+    the damping $d_{st}$ (`limitStopsDamping`) and the damping factor $\lambda$ of the `impactModel` (0 for `Linear`),
+    with the depth $\delta = -s$ at the lower and $\delta = s - L_s$ at the upper stop,
+
+
+    $$
+                        f_{st} = \min\left(0,\; k_{st} s + d_{st} \dot s - \lambda \delta \dot s \right) \quad \mathrm{(lower)}, \qquad
+                        f_{st} = \max\left(0,\; k_{st} (s - L_s) + d_{st} \dot s - \lambda \delta \dot s \right) \quad \mathrm{(upper)},
+                        $$
+
+    so a stop pushes and never pulls. The state of the stops is in a data node, the second node of `nodeNumbers`, a
+    `NodeGenericData` with 1 data coordinate (2 with `impactModel` `HuntCrossley` or `GonthierCarvalhoMartins`, the
+    second the impact velocity): 0 free, the depth $-\delta$ in contact with the lower stop and $\delta$ with the upper
+    one. The state is frozen during the Newton iterations and switched after them (the discontinuous iteration), and
+    the step to a switch is recommended to the adaptive solvers, as for the contacts.
+
     <!--++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
 """,
     mainParentClass=MainParentClassMainObjectConnector,
@@ -11712,7 +11739,9 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVDisplacement, 'relative displacement between both marker points'),
         ItemOutputVariable(OVVelocity, r'$\Delta\! \LU{0}{\vv}$relative velocity between both points'),
         ItemOutputVariable(OVVelocityLocal, r'$\dot L$actuator velocity, the derivative of actuator length'),
-        ItemOutputVariable(OVForce, 'force in actuator resulting as the difference of both pressures times according cross sections'),
+        ItemOutputVariable(OVForce, 'force in actuator resulting as the difference of both pressures times according cross sections, with the force of the end stops'),
+        ItemOutputVariable(OVPressure, r'$[p_0, p_1]$the pressures of the two chambers, the coordinates of the ABRV:ODE1 node'),
+        ItemOutputVariable(OVFlow, r'$[Q_0, Q_1]$the flows through the two valves into the chambers'),
         ],
     pythonShortName='HydraulicActuatorSimple',
     visuParentClass=VisuParentClassVisualizationObject,
@@ -11728,7 +11757,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='nodeNumbers',
             defaultValue='ArrayIndex()',
-            description=r"""$\mathbf{n}_n = [n_{ODE1}]\tp$currently a list with one node number of NodeGenericODE1 for 2 hydraulic pressures (reference values for this node must be zero); data node may be added in future for switching"""),
+            description=r"""$\mathbf{n}_n = [n_{ODE1}, n_{d}]\tp$the node number of a NodeGenericODE1 for the 2 hydraulic pressures (reference values for this node must be zero), and, with end stops ($k_{st} > 0$), the node number of a NodeGenericData for the state of the stops, with 1 data coordinate, 2 with an impactModel other than Linear"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='offsetLength',
             defaultValue=0.,
@@ -11741,10 +11770,10 @@ definitions.append(ItemDefinition(
             pythonName='chamberCrossSection0',
             defaultValue=0.,
             description=r'$A_0$cross section [SI:m$^2$] of chamber (inner cylinder) at piston head (nut) side (0)'),
-        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam, cFlags=CFMustBeGiven,
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='chamberCrossSection1',
             defaultValue=0.,
-            description=r'$A_1$cross section [SI:m$^2$] of chamber at piston rod side (1); usually smaller than chamberCrossSection0'),
+            description=r'$A_1$cross section [SI:m$^2$] of chamber at piston rod side (1); usually smaller than chamberCrossSection0; 0, the default, for a single-acting cylinder, whose rod side has no pressure force'),
         ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam, cFlags=CFMustBeGiven,
             pythonName='hoseVolume0',
             defaultValue=0.,
@@ -11793,6 +11822,26 @@ definitions.append(ItemDefinition(
             pythonName='transitionPressureDifference',
             defaultValue=1e4,
             description=r'$\Delta p_{tr}$pressure difference [SI:N/(m$^2$)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='limitStopsStiffness',
+            defaultValue=0.,
+            description=r'$k_{st}$stiffness [SI:N/m] of the end stops at the stroke 0 and strokeLength; 0: no end stops; with end stops, nodeNumbers needs the data node'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='limitStopsDamping',
+            defaultValue=0.,
+            description=r'$d_{st}$damping [SI:N/(m/s)] of the end stops, in contact only; the stops never pull'),
+        ItemParameter(type=TContactImpactModel, destination=DestComp+DestParam,
+            pythonName='impactModel',
+            defaultValue='ContactImpactModel::Linear',
+            description=r'$m_\mathrm{impact}$the impact model of the end stops, see ContactImpactModel: Linear (only limitStopsDamping), HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well; with HuntCrossley or GonthierCarvalhoMartins, the data node has 2 data coordinates'),
+        ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
+            pythonName='restitutionCoefficient',
+            defaultValue=1.,
+            description=r'$e_\mathrm{res}$coefficient of restitution [SI:1] of the end stops, used by the impact models HuntCrossley and GonthierCarvalhoMartins; 0 < $e_\mathrm{res}$ <= 1'),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='minimumImpactVelocity',
+            defaultValue=0.,
+            description=r'$v_\mathrm{-,min}$lower bound [SI:m/s] of the impact velocity in the impact models; a larger damping at low impact velocities and in permanent contact'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='useChamberVolumeChange',
             defaultValue=False,
@@ -11811,6 +11860,9 @@ definitions.append(ItemDefinition(
             implementation='return true;'),
         ItemFunctionDef('ComputeODE1RHS'),
         ItemFunctionDef('GetAvailableJacobians'),
+        ItemFunctionDef('HasDiscontinuousIteration',
+            implementation='return parameters.limitStopsStiffness != 0;'),
+        ItemFunctionDef('PostNewtonStep'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
             pythonName='ComputeJacobianODE2_ODE1', args='const CSystemData& systemData, TemporaryComputationData& temp, ResizableMatrix& jacobian',
             description=r'the Jacobian of the ABRV:ODE2 ABRV:LHS by the two pressures, analytic, with the marker Jacobians of the connector interface (#3201)'),
@@ -20188,7 +20240,7 @@ definitions.append(ItemDefinition(
     drawingSettings=['connectors.journalBearings.alphaTransparency', 'connectors.journalBearings.basisSize', 'connectors.journalBearings.gapMagnification', 'connectors.journalBearings.pressureScale', 'connectors.journalBearings.pressureTiling', 'connectors.journalBearings.showBasisBearing', 'connectors.journalBearings.showBasisJournal', 'connectors.journalBearings.showFilm', 'connectors.journalBearings.showPressure', 'connectors.journalBearings.surfaceGap', 'contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.cylinders', 'contact.show.forces', 'contour.automaticRange', 'contour.maxValue', 'contour.minValue', 'general.axesTiling', 'general.cylinderTiling', 'nodes.drawSimplified'],
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
-    overallDescription=r'A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them; a planar journal, a 2D rigid body with MarkerBodyRigid, has none. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.',
+    overallDescription=r'A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them; a planar journal, a 2D rigid body with MarkerBodyRigid, has none. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number and the power loss, the output Pressure the largest pressure of the film and Flow its side flow.',
     classType=ClassTypeObject,
     miniExample=r"""    #a planar journal under its weight in a fixed bearing, started at 100 rad/s: it floats on the film, which slows it down
     m, R, c, L = 10., 0.02, 1e-4, 0.01
@@ -20375,10 +20427,11 @@ definitions.append(ItemDefinition(
     axis, $\tan\beta = F_t/(-F_r)$ with the force on the journal; the Sommerfeld number
     $\mathrm{So} = \bar p \psi^2/(\mu |\omega - 2\dot\gamma|)$ with the mean pressure $\bar p = |\LU{0}{\fv}|/(2 R L)$ and
     the relative clearance $\psi = c/R$ (0 without wedge velocity or viscosity); the smallest film thickness $h_0 = c - e$;
-    the largest pressure $p_{max}$ in the midplane and its angle $\theta$ (from the largest gap, positive about the axis,
-    in $(-\pi, \pi]$; both 0 with the `forceUserFunction`); the power loss $P = P_f + P_a$ of the film and the
-    asperities; the normal force $f_N$ of the asperity contact and its power loss $P_a$; the viscosity $\mu$ at the
-    temperature and the side flow $Q_s$. The output Temperature is the temperature $T$. The names of the components are the
+    the angle $\theta$ of the largest pressure $p_{max}$ in the midplane (from the largest gap, positive about the axis,
+    in $(-\pi, \pi]$; 0 with the `forceUserFunction`); the power loss $P = P_f + P_a$ of the film and the
+    asperities; the normal force $f_N$ of the asperity contact and its power loss $P_a$; and the viscosity $\mu$ at the
+    temperature. The output Pressure is the largest pressure $p_{max}$ (0 with the `forceUserFunction`), Flow the side
+    flow $Q_s$ and Temperature the temperature $T$. The names of the components are the
     legends of a sensor of Info in the scopes and in `PlotSensor`, if the sensor has no `componentNames`.
     `exudyn.machines.JournalBearingState` gives these values together with the pressure over the circumference and the
     steady closed forms (`SommerfeldNumber`, `EccentricityFromSommerfeld`, `AttitudeAngle`); the pressure is computed by
@@ -20405,12 +20458,13 @@ definitions.append(ItemDefinition(
                         ('omega', r'the angular velocity $\omega$ of the journal relative to the bearing, in rad/s'),
                         ('omegaWedge', r'the wedge velocity $\omega - 2\dot\gamma$, in rad/s'),
                         ('beta', r'the attitude angle $\beta$, in rad'), ('So', 'the Sommerfeld number'),
-                        ('h0', r'the smallest film thickness $h_0$, in m'), ('pMax', r'the largest pressure in the midplane, in Pa'),
-                        ('thetaPMax', r'the angle of pMax, in rad'), ('powerLoss', r'the power loss $P = P_f + P_a$ of the film and the asperities, in W'),
+                        ('h0', r'the smallest film thickness $h_0$, in m'),
+                        ('thetaPMax', r'the angle of the largest pressure (output Pressure), in rad'), ('powerLoss', r'the power loss $P = P_f + P_a$ of the film and the asperities, in W'),
                         ('contactForce', r'the normal force $f_N$ of the asperity contact, in N'),
                         ('contactPowerLoss', r'the power loss $P_a$ of the friction of the asperities, in W'),
-                        ('viscosity', r'the viscosity $\mu$ at the temperature, in Pa s'),
-                        ('sideFlow', r'the side flow $Q_s$ of the film, in m^3/s')]),
+                        ('viscosity', r'the viscosity $\mu$ at the temperature, in Pa s')]),
+        ItemOutputVariable(OVPressure, r'$p_{max}$the largest pressure of the film in the midplane'),
+        ItemOutputVariable(OVFlow, r'$Q_s$the side flow of the film'),
         ItemOutputVariable(OVTemperature, 'the temperature of the film: the coordinate of the temperatureNode, else the parameter temperature'),
         ],
     visuParentClass=VisuParentClassVisualizationObject,

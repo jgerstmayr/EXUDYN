@@ -6,7 +6,7 @@
 (sec-item-objectjournalbearing)=
 # ObjectJournalBearing
 
-A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them; a planar journal, a 2D rigid body with MarkerBodyRigid, has none. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
+A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them; a planar journal, a 2D rigid body with MarkerBodyRigid, has none. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number and the power loss, the output Pressure the largest pressure of the film and Flow its side flow.
 
 Author: Gerstmayr Johannes
 
@@ -82,7 +82,9 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | DisplacementLocal |  | the eccentricity in the frame of marker 1, the bearing; its third component, along the axis, is 0 |
 | ForceLocal | $[F_r, F_t, 0]$ | the force of the film and the contact on the journal along the eccentricity and normal to it, positive about the axis |
 | Torque |  | global torque of the film and the asperity contact on marker 0, the journal, about the axis of the bearing: the friction torque |
-| Info |  | the values of the bearing, see Info in the description; the components: [0] `eps`: the eccentricity ratio $e/c$; [1] `eps_t`: $\dot\varepsilon$, in 1/s; [2] `omega`: the angular velocity $\omega$ of the journal relative to the bearing, in rad/s; [3] `omegaWedge`: the wedge velocity $\omega - 2\dot\gamma$, in rad/s; [4] `beta`: the attitude angle $\beta$, in rad; [5] `So`: the Sommerfeld number; [6] `h0`: the smallest film thickness $h_0$, in m; [7] `pMax`: the largest pressure in the midplane, in Pa; [8] `thetaPMax`: the angle of pMax, in rad; [9] `powerLoss`: the power loss $P = P_f + P_a$ of the film and the asperities, in W; [10] `contactForce`: the normal force $f_N$ of the asperity contact, in N; [11] `contactPowerLoss`: the power loss $P_a$ of the friction of the asperities, in W; [12] `viscosity`: the viscosity $\mu$ at the temperature, in Pa s; [13] `sideFlow`: the side flow $Q_s$ of the film, in m^3/s |
+| Info |  | the values of the bearing, see Info in the description; the components: [0] `eps`: the eccentricity ratio $e/c$; [1] `eps_t`: $\dot\varepsilon$, in 1/s; [2] `omega`: the angular velocity $\omega$ of the journal relative to the bearing, in rad/s; [3] `omegaWedge`: the wedge velocity $\omega - 2\dot\gamma$, in rad/s; [4] `beta`: the attitude angle $\beta$, in rad; [5] `So`: the Sommerfeld number; [6] `h0`: the smallest film thickness $h_0$, in m; [7] `thetaPMax`: the angle of the largest pressure (output Pressure), in rad; [8] `powerLoss`: the power loss $P = P_f + P_a$ of the film and the asperities, in W; [9] `contactForce`: the normal force $f_N$ of the asperity contact, in N; [10] `contactPowerLoss`: the power loss $P_a$ of the friction of the asperities, in W; [11] `viscosity`: the viscosity $\mu$ at the temperature, in Pa s |
+| Pressure | $p_{max}$ | the largest pressure of the film in the midplane |
+| Flow | $Q_s$ | the side flow of the film |
 | Temperature |  | the temperature of the film: the coordinate of the temperatureNode, else the parameter temperature |
 
 (description-objectjournalbearing)=
@@ -254,10 +256,11 @@ the attitude angle $\beta$, from the direction of the load $-\LU{0}{\fv}$ to the
 axis, $\tan\beta = F_t/(-F_r)$ with the force on the journal; the Sommerfeld number
 $\mathrm{So} = \bar p \psi^2/(\mu |\omega - 2\dot\gamma|)$ with the mean pressure $\bar p = |\LU{0}{\fv}|/(2 R L)$ and
 the relative clearance $\psi = c/R$ (0 without wedge velocity or viscosity); the smallest film thickness $h_0 = c - e$;
-the largest pressure $p_{max}$ in the midplane and its angle $\theta$ (from the largest gap, positive about the axis,
-in $(-\pi, \pi]$; both 0 with the `forceUserFunction`); the power loss $P = P_f + P_a$ of the film and the
-asperities; the normal force $f_N$ of the asperity contact and its power loss $P_a$; the viscosity $\mu$ at the
-temperature and the side flow $Q_s$. The output Temperature is the temperature $T$. The names of the components are the
+the angle $\theta$ of the largest pressure $p_{max}$ in the midplane (from the largest gap, positive about the axis,
+in $(-\pi, \pi]$; 0 with the `forceUserFunction`); the power loss $P = P_f + P_a$ of the film and the
+asperities; the normal force $f_N$ of the asperity contact and its power loss $P_a$; and the viscosity $\mu$ at the
+temperature. The output Pressure is the largest pressure $p_{max}$ (0 with the `forceUserFunction`), Flow the side
+flow $Q_s$ and Temperature the temperature $T$. The names of the components are the
 legends of a sensor of Info in the scopes and in `PlotSensor`, if the sensor has no `componentNames`.
 `exudyn.machines.JournalBearingState` gives these values together with the pressure over the circumference and the
 steady closed forms (`SommerfeldNumber`, `EccentricityFromSommerfeld`, `AttitudeAngle`); the pressure is computed by

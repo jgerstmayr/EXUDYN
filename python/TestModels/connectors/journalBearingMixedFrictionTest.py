@@ -82,9 +82,9 @@ for (eps, eps_t, omega, gamma_t, n) in [(0.95, 0, 100, 0, 1), (0.95, 0.5, -100, 
     errors = [RelativeError(film[OV.ForceLocal][0] - outputs[OV.ForceLocal][0], normalForce),
               RelativeError(outputs[OV.ForceLocal][1] - film[OV.ForceLocal][1], frictionForce),
               RelativeError(outputs[OV.Torque][2] - film[OV.Torque][2], R*frictionForce),
-              RelativeError(info[10], normalForce),
-              RelativeError(info[11], -frictionForce*slidingVelocity),
-              RelativeError(info[9], film[OV.Info][9] + info[11])]
+              RelativeError(info[9], normalForce),
+              RelativeError(info[10], -frictionForce*slidingVelocity),
+              RelativeError(info[8], film[OV.Info][8] + info[10])]
     errorContact = max(errorContact, max(errors))
 exu.Print('the asperity contact against its law, relative error:', errorContact)
 checks += [errorContact < 1e-10]
@@ -120,8 +120,8 @@ oTogether = mbs.AddObject(ObjectJournalBearing(markerNumbers=[mbs.AddMarker(Mark
 mbs.Assemble()
 info = mbs.GetObjectOutput(oTogether, OV.Info)
 forceLocal = mbs.GetObjectOutput(oTogether, OV.ForceLocal)
-errorTogether = max(abs(forceLocal[1]), abs(mbs.GetObjectOutput(oTogether, OV.Torque)[2]), abs(info[11]))
-exu.Print('turning together in contact: F_t, torque, power loss of the contact:', errorTogether, '; normal force', info[10])
+errorTogether = max(abs(forceLocal[1]), abs(mbs.GetObjectOutput(oTogether, OV.Torque)[2]), abs(info[10]))
+exu.Print('turning together in contact: F_t, torque, power loss of the contact:', errorTogether, '; normal force', info[9])
 checks += [errorTogether < 1e-12 and RelativeError(-forceLocal[0], kAsp*(hTr - 0.02*c)) < 1e-10]
 
 #the default transitionGap=0: the contact beyond the clearance, -(k (e - c) + d e_t) u_r with the film
@@ -181,7 +181,7 @@ linear1, angular1 = Momenta()
 omegaJournal = mbs.GetNodeOutput(nodes[0], OV.AngularVelocity)[2]
 omegaBearing = mbs.GetNodeOutput(nodes[1], OV.AngularVelocity)[2]
 contactData = mbs.GetSensorStoredData(sContact)
-contactWork = np.sum(contactData[1:, 12])*simulationSettings.timeIntegration.endTime/simulationSettings.timeIntegration.numberOfSteps
+contactWork = np.sum(contactData[1:, 11])*simulationSettings.timeIntegration.endTime/simulationSettings.timeIntegration.numberOfSteps
 errorMomentum = max(cMath.norm(linear1 - linear0)/(mFree*0.02), cMath.norm(angular1 - angular0)/cMath.norm(angular0))
 exu.Print('free bodies: journal', omegaJournal, ', bearing body', omegaBearing, 'rad/s; the work of the asperity friction',
           contactWork, 'J; change of the momenta, relative:', errorMomentum)
@@ -256,7 +256,7 @@ mbs.SolveDynamic(simulationSettings)
 info = mbs.GetSensorStoredData(sInfo)[:, 1:]
 n = info[:, 2]/rpm
 muRunUp = -mbs.GetSensorStoredData(sTorque)[:, 3]/(F*R)
-normalForce = info[:, 10]
+normalForce = info[:, 9]
 h0 = info[:, 6]
 iSlow = np.argmin(abs(n - 1.))          #1 1/min: the asperities carry the load
 iMin = np.argmin(muRunUp)               #the smallest friction coefficient

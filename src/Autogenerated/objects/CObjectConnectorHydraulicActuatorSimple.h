@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-21  14:57:57 (last modified)
+* @date         2026-12-21  23:28:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -29,11 +29,11 @@ class CObjectConnectorHydraulicActuatorSimpleParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex markerNumbers;                     //!< AUTO: list of markers used in connector
-    ArrayIndex nodeNumbers;                       //!< AUTO: currently a list with one node number of NodeGenericODE1 for 2 hydraulic pressures (reference values for this node must be zero); data node may be added in future for switching
+    ArrayIndex nodeNumbers;                       //!< AUTO: the node number of a NodeGenericODE1 for the 2 hydraulic pressures (reference values for this node must be zero), and, with end stops (\f$k_{st} > 0\f$), the node number of a NodeGenericData for the state of the stops, with 1 data coordinate, 2 with an impactModel other than Linear
     Real offsetLength;                            //!< AUTO: must be >= 0; offset length [SI:m] of cylinder, representing minimal distance between the two bushings at stroke=0
     Real strokeLength;                            //!< AUTO: must be > 0; stroke length [SI:m] of cylinder, representing maximum extension relative to \f$L_o\f$; the measured distance between the markers is \f$L_s+L_o\f$
     Real chamberCrossSection0;                    //!< AUTO: must be > 0; cross section [SI:m\f$^2\f$] of chamber (inner cylinder) at piston head (nut) side (0)
-    Real chamberCrossSection1;                    //!< AUTO: must be > 0; cross section [SI:m\f$^2\f$] of chamber at piston rod side (1); usually smaller than chamberCrossSection0
+    Real chamberCrossSection1;                    //!< AUTO: must be >= 0; cross section [SI:m\f$^2\f$] of chamber at piston rod side (1); usually smaller than chamberCrossSection0; 0, the default, for a single-acting cylinder, whose rod side has no pressure force
     Real hoseVolume0;                             //!< AUTO: must be > 0; hose volume [SI:m\f$^3\f$] at piston head (nut) side (0); as the effective bulk modulus would go to infinity at stroke length zero, the hose volume must be greater than zero
     Real hoseVolume1;                             //!< AUTO: must be > 0; hose volume [SI:m\f$^3\f$] at piston rod side (1); as the effective bulk modulus would go to infinity at max. stroke length, the hose volume must be greater than zero
     Real valveOpening0;                           //!< AUTO: relative opening of valve \f$[-1 \ldots 1]\f$ [SI:1] at piston head (nut) side (0); positive value is valve opening towards system pressure, negative value is valve opening towards tank pressure; zero means closed valve
@@ -46,6 +46,11 @@ public: // AUTO:
     Real systemPressure;                          //!< AUTO: system pressure [SI:N/(m\f$^2\f$)]
     Real tankPressure;                            //!< AUTO: tank pressure [SI:N/(m\f$^2\f$)]
     Real transitionPressureDifference;            //!< AUTO: must be >= 0; pressure difference [SI:N/(m\f$^2\f$)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure
+    Real limitStopsStiffness;                     //!< AUTO: must be >= 0; stiffness [SI:N/m] of the end stops at the stroke 0 and strokeLength; 0: no end stops; with end stops, nodeNumbers needs the data node
+    Real limitStopsDamping;                       //!< AUTO: must be >= 0; damping [SI:N/(m/s)] of the end stops, in contact only; the stops never pull
+    ContactImpactModel impactModel;               //!< AUTO: the impact model of the end stops, see ContactImpactModel: Linear (only limitStopsDamping), HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well; with HuntCrossley or GonthierCarvalhoMartins, the data node has 2 data coordinates
+    Real restitutionCoefficient;                  //!< AUTO: must be > 0; coefficient of restitution [SI:1] of the end stops, used by the impact models HuntCrossley and GonthierCarvalhoMartins; 0 < \f$e_\mathrm{res}\f$ <= 1
+    Real minimumImpactVelocity;                   //!< AUTO: must be >= 0; lower bound [SI:m/s] of the impact velocity in the impact models; a larger damping at low impact velocities and in permanent contact
     bool useChamberVolumeChange;                  //!< AUTO: if True, the pressure build up equations include the change of oil stiffness due to change of chamber volume
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
     //! AUTO: default constructor with parameter initialization
@@ -69,6 +74,11 @@ public: // AUTO:
         systemPressure = 0.;
         tankPressure = 0.;
         transitionPressureDifference = 10000.;
+        limitStopsStiffness = 0.;
+        limitStopsDamping = 0.;
+        impactModel = ContactImpactModel::Linear;
+        restitutionCoefficient = 1.;
+        minimumImpactVelocity = 0.;
         useChamberVolumeChange = false;
         activeConnector = true;
     };
@@ -77,7 +87,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectConnectorHydraulicActuatorSimple
-* @brief        A basic hydraulic actuator with pressure build up equations. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values can be prescribed by user functions (not yet available) or with the `MainSystem` `PreStepUserFunction(...)`.
+* @brief        A basic hydraulic actuator with pressure build up equations, double-acting, or single-acting with chamberCrossSection1 = 0. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values are set by parameters, e.g. with the `MainSystem` `PreStepUserFunction(...)`. Optional end stops at the stroke limits 0 and strokeLength, with a data node.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -132,6 +142,15 @@ public: // AUTO:
 
     //! AUTO:  return the available jacobian dependencies and the jacobians which are available as a function; if jacobian dependencies exist but are not available as a function, it is computed numerically; can be combined with 2^i enum flags
     virtual JacobianType::Type GetAvailableJacobians() const override;
+
+    //! AUTO:  flag to be set for connectors, which use DiscontinuousIteration
+    virtual bool HasDiscontinuousIteration() const override
+    {
+        return parameters.limitStopsStiffness != 0;
+    }
+
+    //! AUTO:  function called after Newton method; returns a residual error (force)
+    virtual Real PostNewtonStep(const MarkerDataStructure& markerDataCurrent, PostNewtonFlags::Type& flags, Real& recommendedStepSize) override;
 
     //! AUTO:  the Jacobian of the ABRV:ODE2 ABRV:LHS by the two pressures, analytic, with the marker Jacobians of the connector interface (#3201)
     virtual void ComputeJacobianODE2_ODE1(const CSystemData& systemData, TemporaryComputationData& temp, ResizableMatrix& jacobian) const override;
@@ -218,7 +237,9 @@ public: // AUTO:
             (Index64)OutputVariableType::Displacement +
             (Index64)OutputVariableType::Velocity +
             (Index64)OutputVariableType::VelocityLocal +
-            (Index64)OutputVariableType::Force );
+            (Index64)OutputVariableType::Force +
+            (Index64)OutputVariableType::Pressure +
+            (Index64)OutputVariableType::Flow );
     }
 
 };

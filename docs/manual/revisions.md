@@ -398,6 +398,16 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`ObjectConnectorHydraulicActuatorSimple`: `transitionPressureDifference`** (#4325, default 0.1 bar): below it
   the valve flow follows a cubic instead of the square root of the pressure difference, so that a cylinder stalled
   with an open valve converges; 0 gives the square root down to zero.
+- **`ObjectConnectorHydraulicActuatorSimple`: single-acting and end stops** (#4341, #4342): `chamberCrossSection1 = 0`
+  (now the default) is a single-acting cylinder, whose rod side gives no force. `limitStopsStiffness > 0` adds end
+  stops at the stroke 0 and `strokeLength`, with `limitStopsDamping` and the impact models of the contacts
+  (`impactModel`, `restitutionCoefficient`, `minimumImpactVelocity`); their state is in a `NodeGenericData`, the second
+  node of `nodeNumbers`, switched after the Newton iterations, with the step to a switch recommended
+  ([hydraulicActuatorEndStopsTest.py](../../python/TestModels/connectors/hydraulicActuatorEndStopsTest.py)). A chamber
+  volume that is zero or negative with `useChamberVolumeChange` raises an error.
+- **`OutputVariableType.Pressure` and `Flow`** (#4340): the pressures $[p_0, p_1]$ of the two chambers and the flows
+  through the two valves of `ObjectConnectorHydraulicActuatorSimple`, the largest pressure and the side flow of
+  `ObjectJournalBearing`.
 - **CAD geometry: `exudyn.geometry`** (#4279-#4285, #4288-#4291, #4300-#4302), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
   built in a script (`Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, booleans,
   `Fillet`, `Chamfer`, `Move`, `Rotate`), with a table of their solids, faces and edges (surface and curve types,
@@ -439,9 +449,9 @@ The development versions after 1.14.6, which lead to 1.15.
   - *Its values*: the new `OutputVariableType.Info` gives the values special to an item, with default names of its
     components for the legends of PlotSensor and of the scopes, which `componentNames` of the sensor replaces; for the
     bearing the eccentricity ratio and its rate, the angular velocity and the wedge velocity, the attitude angle, the
-    Sommerfeld number, the smallest film thickness, the largest pressure and its angle, the power loss, the normal
-    force and the power loss of the asperities, the viscosity and the side flow. Further outputs are
-    `DisplacementLocal`, `ForceLocal` (the radial and the tangential force) and `Torque`
+    Sommerfeld number, the smallest film thickness, the angle of the largest pressure, the power loss, the normal
+    force and the power loss of the asperities and the viscosity. Further outputs are `Pressure` (the largest
+    pressure), `Flow` (the side flow), `DisplacementLocal`, `ForceLocal` (the radial and the tangential force) and `Torque`
     ([journalBearingTorqueTest.py](../../python/TestModels/connectors/journalBearingTorqueTest.py)).
   - *A drawing in 3D*: `visualizationSettings.connectors.journalBearings` draws the clearance and the eccentricity
     magnified (`gapMagnification`), the oil film as a ring colored by the pressure and white where it is cavitated

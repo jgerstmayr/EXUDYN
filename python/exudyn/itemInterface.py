@@ -7660,16 +7660,16 @@ class VObjectConnectorHydraulicActuatorSimple:
         return str(dict(self))
 
 class ObjectConnectorHydraulicActuatorSimple:
-    r"""A basic hydraulic actuator with pressure build up equations.
+    r"""A basic hydraulic actuator with pressure build up equations, double-acting, or single-acting with chamberCrossSection1 = 0.
     
-    The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values can be prescribed by user functions (not yet available) or with the ``MainSystem`` ``PreStepUserFunction(...)``.
+    The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values are set by parameters, e.g. with the ``MainSystem`` ``PreStepUserFunction(...)``. Optional end stops at the stroke limits 0 and strokeLength, with a data node.
     
     Args:
         name: connector's unique name; type: str
 
         markerNumbers: list of markers used in connector; type: ArrayMarkerIndex
 
-        nodeNumbers: currently a list with one node number of NodeGenericODE1 for 2 hydraulic pressures (reference values for this node must be zero); data node may be added in future for switching; type: ArrayNodeIndex
+        nodeNumbers: the node number of a NodeGenericODE1 for the 2 hydraulic pressures (reference values for this node must be zero), and, with end stops (:math:`k_{st} > 0`), the node number of a NodeGenericData for the state of the stops, with 1 data coordinate, 2 with an impactModel other than Linear; type: ArrayNodeIndex
 
         offsetLength: offset length [SI:m] of cylinder, representing minimal distance between the two bushings at stroke=0; type: float
 
@@ -7677,7 +7677,7 @@ class ObjectConnectorHydraulicActuatorSimple:
 
         chamberCrossSection0: cross section [SI:m:math:`^2`] of chamber (inner cylinder) at piston head (nut) side (0); type: float
 
-        chamberCrossSection1: cross section [SI:m:math:`^2`] of chamber at piston rod side (1); usually smaller than chamberCrossSection0; type: float
+        chamberCrossSection1: cross section [SI:m:math:`^2`] of chamber at piston rod side (1); usually smaller than chamberCrossSection0; 0, the default, for a single-acting cylinder, whose rod side has no pressure force; type: float
 
         hoseVolume0: hose volume [SI:m:math:`^3`] at piston head (nut) side (0); as the effective bulk modulus would go to infinity at stroke length zero, the hose volume must be greater than zero; type: float
 
@@ -7703,6 +7703,16 @@ class ObjectConnectorHydraulicActuatorSimple:
 
         transitionPressureDifference: pressure difference [SI:N/(m:math:`^2`)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure; type: float
 
+        limitStopsStiffness: stiffness [SI:N/m] of the end stops at the stroke 0 and strokeLength; 0: no end stops; with end stops, nodeNumbers needs the data node; type: float
+
+        limitStopsDamping: damping [SI:N/(m/s)] of the end stops, in contact only; the stops never pull; type: float
+
+        impactModel: the impact model of the end stops, see ContactImpactModel: Linear (only limitStopsDamping), HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well; with HuntCrossley or GonthierCarvalhoMartins, the data node has 2 data coordinates
+
+        restitutionCoefficient: coefficient of restitution [SI:1] of the end stops, used by the impact models HuntCrossley and GonthierCarvalhoMartins; 0 < :math:`e_\mathrm{res}` <= 1; type: float
+
+        minimumImpactVelocity: lower bound [SI:m/s] of the impact velocity in the impact models; a larger damping at low impact velocities and in permanent contact; type: float
+
         useChamberVolumeChange: if True, the pressure build up equations include the change of oil stiffness due to change of chamber volume; type: bool
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
@@ -7719,11 +7729,12 @@ class ObjectConnectorHydraulicActuatorSimple:
         (name, markerNumbers, nodeNumbers, offsetLength, strokeLength, chamberCrossSection0,
          chamberCrossSection1, hoseVolume0, hoseVolume1, valveOpening0, valveOpening1, actuatorDamping,
          oilBulkModulus, cylinderBulkModulus, hoseBulkModulus, nominalFlow, systemPressure, tankPressure,
-         transitionPressureDifference, useChamberVolumeChange, activeConnector, Vshow, VcylinderRadius,
-         VrodRadius, VpistonRadius, VpistonLength, VrodMountRadius, VbaseMountRadius, VbaseMountLength,
-         VcolorCylinder, VcolorPiston,) = range(54272, 54303)
+         transitionPressureDifference, limitStopsStiffness, limitStopsDamping, impactModel,
+         restitutionCoefficient, minimumImpactVelocity, useChamberVolumeChange, activeConnector, Vshow,
+         VcylinderRadius, VrodRadius, VpistonRadius, VpistonLength, VrodMountRadius, VbaseMountRadius,
+         VbaseMountLength, VcolorCylinder, VcolorPiston,) = range(54272, 54308)
 
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumbers = [], offsetLength = 0., strokeLength = 0., chamberCrossSection0 = 0., chamberCrossSection1 = 0., hoseVolume0 = 0., hoseVolume1 = 0., valveOpening0 = 0., valveOpening1 = 0., actuatorDamping = 0., oilBulkModulus = 0., cylinderBulkModulus = 0., hoseBulkModulus = 0., nominalFlow = 0., systemPressure = 0., tankPressure = 0., transitionPressureDifference = 10000., useChamberVolumeChange = False, activeConnector = True, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumbers = [], offsetLength = 0., strokeLength = 0., chamberCrossSection0 = 0., chamberCrossSection1 = 0., hoseVolume0 = 0., hoseVolume1 = 0., valveOpening0 = 0., valveOpening1 = 0., actuatorDamping = 0., oilBulkModulus = 0., cylinderBulkModulus = 0., hoseBulkModulus = 0., nominalFlow = 0., systemPressure = 0., tankPressure = 0., transitionPressureDifference = 10000., limitStopsStiffness = 0., limitStopsDamping = 0., impactModel = exudyn.ContactImpactModel.Linear, restitutionCoefficient = 1., minimumImpactVelocity = 0., useChamberVolumeChange = False, activeConnector = True, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.nodeNumbers = copy.copy(nodeNumbers)
@@ -7743,6 +7754,11 @@ class ObjectConnectorHydraulicActuatorSimple:
         self.systemPressure = systemPressure
         self.tankPressure = tankPressure
         self.transitionPressureDifference = transitionPressureDifference
+        self.limitStopsStiffness = limitStopsStiffness
+        self.limitStopsDamping = limitStopsDamping
+        self.impactModel = impactModel
+        self.restitutionCoefficient = restitutionCoefficient
+        self.minimumImpactVelocity = minimumImpactVelocity
         self.useChamberVolumeChange = useChamberVolumeChange
         self.activeConnector = activeConnector
         self.visualization = _ItemVisualization(visualization, VObjectConnectorHydraulicActuatorSimple)
@@ -7768,6 +7784,11 @@ class ObjectConnectorHydraulicActuatorSimple:
         yield 'systemPressure', self.systemPressure
         yield 'tankPressure', self.tankPressure
         yield 'transitionPressureDifference', self.transitionPressureDifference
+        yield 'limitStopsStiffness', self.limitStopsStiffness
+        yield 'limitStopsDamping', self.limitStopsDamping
+        yield 'impactModel', self.impactModel
+        yield 'restitutionCoefficient', self.restitutionCoefficient
+        yield 'minimumImpactVelocity', self.minimumImpactVelocity
         yield 'useChamberVolumeChange', self.useChamberVolumeChange
         yield 'activeConnector', self.activeConnector
         yield 'Vshow', dict(self.visualization)["show"]
@@ -11143,7 +11164,7 @@ class VObjectJournalBearing:
 class ObjectJournalBearing:
     r"""A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque.
     
-    The axial motion and the tilting of the journal are free; other joints or connectors must supply them; a planar journal, a 2D rigid body with MarkerBodyRigid, has none. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
+    The axial motion and the tilting of the journal are free; other joints or connectors must supply them; a planar journal, a 2D rigid body with MarkerBodyRigid, has none. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number and the power loss, the output Pressure the largest pressure of the film and Flow its side flow.
     
     Args:
         name: connector's unique name; type: str

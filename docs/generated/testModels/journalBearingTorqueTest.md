@@ -61,7 +61,7 @@ def Bearing(model, eps, eps_t, omega, cavitatedShear=1., filmBoundary=exu.Journa
                                                   bearingModel=model, filmBoundary=filmBoundary, cavitatedShear=cavitatedShear))
     mbs.Assemble()
     outputs = {variable: np.array(mbs.GetObjectOutput(oBearing, variable)) for variable in
-               [OV.Displacement, OV.DisplacementLocal, OV.Force, OV.ForceLocal, OV.Torque, OV.Info]}
+               [OV.Displacement, OV.DisplacementLocal, OV.Force, OV.ForceLocal, OV.Torque, OV.Info, OV.Pressure, OV.Flow]}
     return mbs, oBearing, outputs
 
 def RelativeError(value, reference):
@@ -106,7 +106,7 @@ exu.Print('the friction torque off the center against the quadrature, relative e
 checks += [errorTorque < 1e-11]
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the steady state: Info against the closed forms and JournalBearingState; DisplacementLocal and ForceLocal
+#the steady state: Info and Pressure against the closed forms and JournalBearingState; DisplacementLocal and ForceLocal
 errorInfo = 0
 errorAngle = 0
 errorState = 0
@@ -124,20 +124,21 @@ for model in [Short, Long]:
                   RelativeError(info[4], AttitudeAngle(eps, model)),
                   RelativeError(info[5], SommerfeldNumber(eps, L/(2*R), model)),
                   RelativeError(info[6], c*(1 - eps)),
-                  RelativeError(info[7], np.max(p)),
-                  RelativeError(info[9], -outputs[OV.Torque][2]*omega),
+                  RelativeError(outputs[OV.Pressure], np.max(p)),
+                  RelativeError(info[8], -outputs[OV.Torque][2]*omega),
                   cMath.norm(outputs[OV.DisplacementLocal] - outputs[OV.Displacement])/c,
                   cMath.norm(outputs[OV.ForceLocal] - [F @ ur, F @ ut, 0])/cMath.norm(F)]
         errorInfo = max(errorInfo, max(np.abs(errors)))
-        errorAngle = max(errorAngle, abs(info[8] - theta[np.argmax(p)])) #the grid of the angles: 3e-5
+        errorAngle = max(errorAngle, abs(info[7] - theta[np.argmax(p)])) #the grid of the angles: 3e-5
         state = JournalBearingState(mbs, oBearing)
-        errors = [state['sommerfeldNumber'] - info[5], state['attitudeAngle'] - info[4], state['powerLoss'] - info[9],
+        errors = [state['sommerfeldNumber'] - info[5], state['attitudeAngle'] - info[4], state['powerLoss'] - info[8],
+                  RelativeError(state['pMax'], outputs[OV.Pressure]), RelativeError(state['sideFlow'], outputs[OV.Flow]),
                   RelativeError(state['frictionTorque'], outputs[OV.Torque][2]),
                   state['steadyEccentricity'] - eps, state['steadyAttitudeAngle'] - info[4],
                   RelativeError(state['steadySommerfeldNumber'], info[5]),
                   state['relativeClearance'] - c/R,
                   np.max(np.abs(state['pressure'] - cUtilities.JournalBearingPressure(state['theta'], eps, 0, omega, R, c, L, mu, model,
-                                                                                      exu.JournalBearingFilm.ZeroPressure)))/info[7]]
+                                                                                      exu.JournalBearingFilm.ZeroPressure)))/state['pMax']]
         errorState = max(errorState, max(np.abs(errors)))
 exu.Print('Info against the closed forms of the steady state:', errorInfo, '; the angle of the largest pressure:', errorAngle,
           '; JournalBearingState against Info:', errorState)
@@ -210,10 +211,10 @@ checks += [errorMomentum < 1e-5, omegaJournal < 0.99*omega0, omegaBearing > 0.01
 #the default names of the values of Info: in the type data, in the legend of PlotSensor and of a scope
 from exudyn.types import ItemInfo
 names = ItemInfo('ObjectJournalBearing')['outputVariableComponentNames']['Info']
-checks += [names == ['eps', 'eps_t', 'omega', 'omegaWedge', 'beta', 'So', 'h0', 'pMax', 'thetaPMax', 'powerLoss', 'contactForce',
-                     'contactPowerLoss', 'viscosity', 'sideFlow']]
+checks += [names == ['eps', 'eps_t', 'omega', 'omegaWedge', 'beta', 'So', 'h0', 'thetaPMax', 'powerLoss', 'contactForce',
+                     'contactPowerLoss', 'viscosity']]
 import matplotlib.pyplot as plt
-[_, _, ax, _] = mbs.PlotSensor(sensorNumbers=[sInfo]*2, components=[0, 9], closeAll=True)
+[_, _, ax, _] = mbs.PlotSensor(sensorNumbers=[sInfo]*2, components=[0, 8], closeAll=True)
 labels = ax.get_legend_handles_labels()[1]
 exu.Print('PlotSensor labels of Info:', labels)
 checks += [labels == ['bearing, eps', 'bearing, powerLoss']]
@@ -241,10 +242,10 @@ def LegendLeft():
     return int(columns[0]) if len(columns) else region.shape[1]
 
 default = LegendLeft()          #bearing-eps, bearing-omegaWedge
-mbs.SetSensorParameter(sInfo, 'componentNames', ['eps', 'eps_t', 'omega', 'omegaWedge', 'beta', 'So', 'h0', 'pMax', 'thetaPMax', 'powerLoss',
-                                                 'contactForce', 'contactPowerLoss', 'viscosity', 'sideFlow'])
+mbs.SetSensorParameter(sInfo, 'componentNames', ['eps', 'eps_t', 'omega', 'omegaWedge', 'beta', 'So', 'h0', 'thetaPMax', 'powerLoss',
+                                                 'contactForce', 'contactPowerLoss', 'viscosity'])
 given = LegendLeft()
-mbs.SetSensorParameter(sInfo, 'componentNames', ['e', 'e_t', 'o', 'w', 'b', 'S', 'h', 'p', 't', 'P', 'N', 'Q', 'm', 'q'])
+mbs.SetSensorParameter(sInfo, 'componentNames', ['e', 'e_t', 'o', 'w', 'b', 'S', 'h', 't', 'P', 'N', 'Q', 'm'])
 short = LegendLeft()            #bearing-e, bearing-w
 exu.Print('scope legend left edges: default names', default, ', the same names given', given, ', short names', short)
 checks += [default == given and short > default + 20]

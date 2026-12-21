@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-21  09:15:59 (last modified)
+* @date         2026-12-21  23:28:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -92,7 +92,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectJournalBearing
-* @brief        A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them; a planar journal, a 2D rigid body with MarkerBodyRigid, has none. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number, the largest pressure and the power loss.
+* @brief        A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis and the torque about it - the hydrodynamic force and the friction torque of the oil film by the model of the infinitely short or the infinitely long bearing, and the contact of the asperities with friction where the film becomes thinner than the transition gap (mixed friction); the viscosity of a temperature and an optional lumped thermal model; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them; a planar journal, a 2D rigid body with MarkerBodyRigid, has none. The output Info gives the eccentricity ratio, the attitude angle, the Sommerfeld number and the power loss, the output Pressure the largest pressure of the film and Flow its side flow.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -272,16 +272,18 @@ public: // AUTO:
             (Index64)OutputVariableType::ForceLocal +
             (Index64)OutputVariableType::Torque +
             (Index64)OutputVariableType::Info +
+            (Index64)OutputVariableType::Pressure +
+            (Index64)OutputVariableType::Flow +
             (Index64)OutputVariableType::Temperature );
     }
 
     //! AUTO:  the number of components of the output variable Info, one per name of GetOutputVariableComponentNames
-    static constexpr Index numberOfComponentsInfo = 14;
+    static constexpr Index numberOfComponentsInfo = 12;
 
     //! AUTO:  the names of the components of an output variable; empty for the others
     virtual StringList GetOutputVariableComponentNames(OutputVariableType variableType) const override
     {
-        if (variableType == OutputVariableType::Info) { return StringList({ "eps", "eps_t", "omega", "omegaWedge", "beta", "So", "h0", "pMax", "thetaPMax", "powerLoss", "contactForce", "contactPowerLoss", "viscosity", "sideFlow" }); }
+        if (variableType == OutputVariableType::Info) { return StringList({ "eps", "eps_t", "omega", "omegaWedge", "beta", "So", "h0", "thetaPMax", "powerLoss", "contactForce", "contactPowerLoss", "viscosity" }); }
         return StringList();
     }
 

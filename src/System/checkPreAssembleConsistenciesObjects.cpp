@@ -450,11 +450,25 @@ bool MainObjectConnectorHydraulicActuatorSimple::CheckPreAssembleConsistency(con
 {
 	CObjectConnectorHydraulicActuatorSimple* cObject = (CObjectConnectorHydraulicActuatorSimple*)GetCObject();
 
+	const CObjectConnectorHydraulicActuatorSimpleParameters& parameters = cObject->GetParameters();
+	const bool endStops = parameters.limitStopsStiffness != 0.;
 	Index nn = cObject->GetNumberOfNodes();
-	if (nn != 1)
+	if (nn != (endStops ? 2 : 1))
 	{
-		errorString = "CObjectConnectorHydraulicActuatorSimple: number of nodes must be 1";
+		errorString = endStops ? "ObjectConnectorHydraulicActuatorSimple: with end stops (limitStopsStiffness > 0), nodeNumbers must contain 2 nodes, the GenericODE1 node of the pressures and a NodeGenericData for the state of the stops" :
+			"ObjectConnectorHydraulicActuatorSimple: nodeNumbers must contain 1 node, the GenericODE1 node of the pressures; a second node, a NodeGenericData, only with end stops (limitStopsStiffness > 0)";
 		return false;
+	}
+	if (endStops)
+	{
+		CNode* dataNode = cObject->GetCNode(1);
+		const Index nData = (parameters.impactModel == ContactImpactModel::Linear) ? 1 : 2;
+		if (!EXUstd::IsOfType(dataNode->GetType(), Node::GenericData) || dataNode->GetNumberOfDataCoordinates() != nData)
+		{
+			errorString = "ObjectConnectorHydraulicActuatorSimple: node 1 must be a NodeGenericData with " + EXUstd::ToString(nData) +
+				" data coordinates (2 with an impactModel other than Linear)";
+			return false;
+		}
 	}
 
 	CNode* node = cObject->GetCNode(0);

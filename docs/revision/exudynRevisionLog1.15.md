@@ -15168,3 +15168,33 @@ keeps the compiler from writing its message). buildSanitizers.sh: `-g1` (the lin
 in the reports), and `df -h` and `free -m` printed when the build fails.
 
 WSL sanitizer run with -g1 on 0f2fb5338 and the script: 625 test models and 134 mini examples successful (the two models of #4338 with their new references on Linux as well), 0 ASan errors, 0 UBSan reports; a test program with an out-of-bounds read reports file and line with -g1. #4339 resolved; the GitLab pipeline confirms at the next push.
+
+<a id="rg32-1"></a>
+### RG32.1-RG32.3 — Pressure and Flow; the hydraulic actuator single-acting and with end stops (2026-12-21, #4340, #4341, #4342)
+
+**RG32.1 (#4340)**: new `OutputVariableType.Pressure` (bit 39, the last free one below the user types) and `Flow`
+(bit 43; UserType0-3 move up to 44-47 - files and Python use their names). ObjectConnectorHydraulicActuatorSimple
+gives Pressure [p0, p1] (the node coordinates) and Flow [Q0, Q1] (the valve flows, ComputeValveFlow);
+ObjectJournalBearing gives Pressure [pMax] (0 with forceUserFunction) and Flow [sideFlow], both removed from Info,
+which keeps thetaPMax (Info now 12 components: eps, eps_t, omega, omegaWedge, beta, So, h0, thetaPMax, powerLoss,
+contactForce, contactPowerLoss, viscosity). machines.JournalBearingState reads 'pMax' and 'sideFlow' from the new
+outputs; the four journal bearing tests reindexed (Torque test also checks state['pMax'] and state['sideFlow']
+against the outputs); the demo uses only Info 0-6, unchanged. revisions.md and theoryContact.md updated.
+
+**RG32.2 (#4341)**: chamberCrossSection1 `TReal(minimum=0)`, default 0 (the validator does not allow CFMustBeGiven
+with a valid default): a single-acting cylinder; the C++ needed no change (no force from p1, its equation decoupled).
+
+**RG32.3 (#4342)**: end stops at s = 0 and s = L_s with limitStopsStiffness (0 = off), limitStopsDamping,
+impactModel, restitutionCoefficient, minimumImpactVelocity, as the limit stops of CoordinateSpringDamperExt; the state
+in a NodeGenericData as the second node of nodeNumbers (1 data coordinate, 2 with an impact model: the impact
+velocity), frozen in Newton and switched in PostNewtonStep, step to a switch recommended. The stop force is added in
+the templated ComputeActuatorForce, so the AD Jacobian of the connector interface includes it.
+CheckPreAssembleConsistency requires the data node with end stops (and refuses it without). The shared code of the
+stops (ContactForce, ComputeStops, RecommendStepToSwitch, ImpactDamping) moved from
+CObjectConnectorCoordinateSpringDamperExt.cpp into the new src/ImplObjects/ContactStops.h, used by both items. The
+volume check is now V > 0 (was != 0) with a message naming the end stops.
+- Test model `connectors/hydraulicActuatorEndStopsTest.py`: two single-acting cylinders (A0 = 0.002 m^2, 100/1 bar)
+  lift 200 kg onto the upper stop (k = 1e7 N/m) and lower it onto the lower stop, one with the linear stops and
+  damping, one with HuntCrossley (e = 0.5); the strokes at rest equal the static equilibria to 3e-15 m, the pressure
+  of pump and tank to 2e-7 Pa, Flow equals the valve law exactly, Pressure the node coordinates; the impact velocity
+  0.038 m/s is stored; a missing data node raises. 4000 steps, 0.05 s. Raytraced at the start and the end.

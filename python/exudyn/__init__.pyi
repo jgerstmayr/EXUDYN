@@ -780,7 +780,11 @@ class OutputVariableType(Enum):
     ForceCoordinates = int
     """measure the generalized forces on the coordinates of a body by SensorBody: the forces of the connectors, constraints, loads and GeneralContacts acting on its coordinates, a vector of the size of its coordinates, in their order; for mass points, rigid bodies, FFRF bodies and superelements"""
     Info = int
-    """measure the values special to an item, a vector whose components the page of the item lists, e.g. the eccentricity ratio, the Sommerfeld number and the largest pressure of ObjectJournalBearing; its components have names, which the legends of the scopes and PlotSensor show if the sensor has no componentNames"""
+    """measure the values special to an item, a vector whose components the page of the item lists, e.g. the eccentricity ratio, the attitude angle and the Sommerfeld number of ObjectJournalBearing; its components have names, which the legends of the scopes and PlotSensor show if the sensor has no componentNames"""
+    Pressure = int
+    """measure the pressure of an item, in Pa: e.g. the pressures of the two chambers of ObjectConnectorHydraulicActuatorSimple, or the largest pressure of the film of ObjectJournalBearing"""
+    Flow = int
+    """measure the volume flow of an item, in m^3/s: e.g. the flows through the two valves of ObjectConnectorHydraulicActuatorSimple into its chambers, or the side flow of the film of ObjectJournalBearing"""
     UserType0 = int
     """a type for a user item, e.g. a strain of a user element; its name is set with exudyn.special.userTypes.SetName, which also adds it as an alias of this value"""
     UserType1 = int

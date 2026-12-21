@@ -2,11 +2,15 @@
   "number": 4342,
   "title": "ObjectConnectorHydraulicActuatorSimple: end stops of the stroke",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Stroke limits 0 <= s <= strokeLength as a penalty with stiffness and damping, never pulling, with the impactModel and the step size recommendation of the contact items (a data node for the contact state if switching); parameters for stiffness and damping, 0 = off (the current behaviour). Without stops a check with a clear message when the chamber volume falls below a fraction of the hose volume (today it can become negative). Test model: a cylinder driven into both stops, the stop force against the load, the volume stays positive. Design note FeaturePlan1.16 hydraulicsAndRopes H2.",
   "dateRaised": "2026-12-21",
   "deadline": "2027-06-19",
-  "file": "definitions/itemDefsObjects.py"
+  "dateResolved": "2026-12-21 23:49",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/itemDefsObjects.py",
+  "releaseNotes": "End stops at the stroke 0 and strokeLength: limitStopsStiffness (0 = off), limitStopsDamping, impactModel, restitutionCoefficient, minimumImpactVelocity; the state in a NodeGenericData as the second node of nodeNumbers, switched in PostNewtonStep with the step to a switch recommended; the stop force in the AD Jacobian. The stop code is shared with ObjectConnectorCoordinateSpringDamperExt in ContactStops.h. A chamber volume <= 0 raises a clear error. Test hydraulicActuatorEndStopsTest.py.",
+  "resolvedInVersion": "1.14.575"
 }

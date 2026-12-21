@@ -1374,9 +1374,9 @@ def VogelViscosity(temperature, viscosityTemperature):
 
 #the keys of JournalBearingState for the names of the values of the output Info of ObjectJournalBearing
 _journalBearingInfoKeys = {'eps': 'epsilon', 'eps_t': 'epsilon_t', 'omega': 'omega', 'omegaWedge': 'wedgeVelocity',
-                           'beta': 'attitudeAngle', 'So': 'sommerfeldNumber', 'h0': 'h0', 'pMax': 'pMax',
+                           'beta': 'attitudeAngle', 'So': 'sommerfeldNumber', 'h0': 'h0',
                            'thetaPMax': 'thetaPMax', 'powerLoss': 'powerLoss', 'contactForce': 'contactForce',
-                           'contactPowerLoss': 'contactPowerLoss', 'viscosity': 'viscosity', 'sideFlow': 'sideFlow'}
+                           'contactPowerLoss': 'contactPowerLoss', 'viscosity': 'viscosity'}
 
 def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.Current, nTheta=360):
     r"""The state of an ObjectJournalBearing for teaching and evaluation: its parameters, its outputs - the values of the
@@ -1398,10 +1398,11 @@ def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.C
         'forceLocal' [Fr, Ft, 0], 'torque' (the friction torque of the film and the asperities on the journal, global),
         'frictionTorque' (its component about the axis of the bearing);
         from Info: 'epsilon' e/c, 'epsilon_t', 'omega' (of the journal relative to the bearing), 'wedgeVelocity'
-        omega - 2 gamma_t, 'attitudeAngle' beta, 'sommerfeldNumber', 'h0' the smallest film thickness, 'pMax', 'thetaPMax',
-        'powerLoss' (of the film and the asperities), 'contactForce' (the normal force of the asperity contact),
-        'contactPowerLoss', 'viscosity' mu (at the temperature), 'sideFlow';
-        'temperature' (of the output Temperature);
+        omega - 2 gamma_t, 'attitudeAngle' beta, 'sommerfeldNumber', 'h0' the smallest film thickness, 'thetaPMax' the angle of
+        the largest pressure, 'powerLoss' (of the film and the asperities), 'contactForce' (the normal force of the asperity
+        contact), 'contactPowerLoss', 'viscosity' mu (at the temperature);
+        'pMax' the largest pressure (of the output Pressure), 'sideFlow' (of the output Flow), 'temperature' (of the
+        output Temperature);
         'meanPressure' F/(L D), 'frictionCoefficient' |M|/(F R), 'petroffFrictionCoefficient' 2 pi mu |omega| R^2 L/(c F)
         (the centered journal), 'theta' and 'pressure' (the angles from the largest gap, positive about the axis, and the
         pressure in the midplane);
@@ -1429,6 +1430,8 @@ def JournalBearingState(mbs, objectNumber, configuration=exu.ConfigurationType.C
     from exudyn.types.items import items #the names of the values of Info, in their order, from the item definition
     for (name, value) in zip(items['ObjectJournalBearing']['outputVariableComponentNames']['Info'], info, strict=True):
         state[_journalBearingInfoKeys[name]] = float(value)
+    state['pMax'] = float(np.ravel(Output(OV.Pressure))[0])
+    state['sideFlow'] = float(np.ravel(Output(OV.Flow))[0])
     state['temperature'] = float(np.ravel(Output(OV.Temperature))[0])
     mu = state['viscosity']
     F = float(cMath.norm(state['force']))

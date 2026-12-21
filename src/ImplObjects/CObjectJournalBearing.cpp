@@ -164,6 +164,19 @@ void CObjectJournalBearing::GetOutputVariableConnector(OutputVariableType variab
 	case OutputVariableType::ForceLocal: value.CopyFrom(Vector3D({ force * radial, force * tangent, 0. })); break;
 	case OutputVariableType::Torque: value.CopyFrom(torque); break;
 	case OutputVariableType::Temperature: value.CopyFrom(Vector1D({ GetTemperature(markerData.GetConfiguration()) })); break;
+	case OutputVariableType::Pressure: //the largest pressure of the film, 0 without the film model
+	case OutputVariableType::Flow: //the side flow of the film
+	{
+		Real pMax = 0., thetaPMax = 0., sideFlow = 0.;
+		if (HasFilmModel())
+		{
+			ExuJournalBearing::Film film = GetFilm(markerData.GetConfiguration());
+			if (variableType == OutputVariableType::Pressure) { ExuJournalBearing::MaximumPressure(film, motion, pMax, thetaPMax); }
+			else { sideFlow = ExuJournalBearing::SideFlow(film, motion); }
+		}
+		value.CopyFrom(Vector1D({ variableType == OutputVariableType::Pressure ? pMax : sideFlow }));
+		break;
+	}
 	case OutputVariableType::Info: //the values of the bearing, in the order of the components of the definition (#4115)
 	{
 		Real e = eccentricity.GetL2Norm();
@@ -177,17 +190,12 @@ void CObjectJournalBearing::GetOutputVariableConnector(OutputVariableType variab
 		Real psi = c / R;
 		ExuJournalBearing::Film film = GetFilm(markerData.GetConfiguration());
 		Real sommerfeld = (wedgeAbs * film.mu > 0.) ? forceNorm / (2. * R * L) * psi * psi / (film.mu * wedgeAbs) : 0.;
-		Real pMax = 0.;
+		Real pMax = 0.; //the largest pressure is the output Pressure
 		Real thetaPMax = 0.;
-		Real sideFlow = 0.;
-		if (HasFilmModel())
-		{
-			ExuJournalBearing::MaximumPressure(film, motion, pMax, thetaPMax);
-			sideFlow = ExuJournalBearing::SideFlow(film, motion);
-		}
+		if (HasFilmModel()) { ExuJournalBearing::MaximumPressure(film, motion, pMax, thetaPMax); }
 		Real powerLoss = contact.filmPowerLoss + contact.powerLoss; //the film and the asperities (#4116, #4118)
 		const Real info[] = { e / c, motion.epsilon_t, angularVelocity, motion.wedgeVelocity, beta, sommerfeld, c - e,
-			pMax, thetaPMax, powerLoss, contact.normalForce, contact.powerLoss, film.mu, sideFlow };
+			thetaPMax, powerLoss, contact.normalForce, contact.powerLoss, film.mu };
 		static_assert(sizeof(info) / sizeof(info[0]) == numberOfComponentsInfo,
 			"CObjectJournalBearing: Info must give one value per name of its components in the definition (#4137)");
 		value.SetNumberOfItems(numberOfComponentsInfo);

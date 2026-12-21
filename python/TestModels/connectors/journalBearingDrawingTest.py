@@ -145,7 +145,7 @@ SC, mbs, oBearing = Bearing()
 v = SC.visualizationSettings
 jb = v.connectors.journalBearings
 info = mbs.GetObjectOutput(oBearing, OV.Info)
-pMax, thetaPMax = info[7], info[8]
+pMax, thetaPMax = mbs.GetObjectOutput(oBearing, OV.Pressure), info[7]
 jb.showFilm = True
 colors = np.array(Triangles(SC)['colors'])
 white = np.all(np.abs(colors - 1) < 1e-6, axis=2)

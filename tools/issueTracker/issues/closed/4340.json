@@ -2,11 +2,15 @@
   "number": 4340,
   "title": "OutputVariableType Pressure and Flow; ObjectConnectorHydraulicActuatorSimple and ObjectJournalBearing give them",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Two new output variable types (maintainer 2026-12-21, design note FeaturePlan1.16 00_overview D4): Pressure (bit 39) and Flow (bit 40); the user types stay at 43-46. ObjectConnectorHydraulicActuatorSimple: Pressure = [p0, p1], the two chamber pressures, and Flow = [Q0, Q1], the two valve flows. ObjectJournalBearing: Pressure = the largest film pressure p_max in the midplane (one value; its angle stays in Info), Flow = the side flow Q_s; both leave Info, whose component list and description shrink accordingly. Other special quantities of new items stay named components of Info (slip as VelocityLocal); no further types. Tests: the outputs against the node coordinates and against the former Info values; sensors of both; the docs of the output variables and the revisions note of the changed Info components.",
   "dateRaised": "2026-12-21",
   "deadline": "2027-06-19",
-  "file": "definitions/outputVariableTypes.py"
+  "dateResolved": "2026-12-21 23:49",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/outputVariableTypes.py",
+  "releaseNotes": "New OutputVariableType Pressure (bit 39) and Flow (bit 43, UserType0-3 moved to 44-47). ObjectConnectorHydraulicActuatorSimple gives Pressure [p0, p1] and Flow [Q0, Q1] (the valve flows); ObjectJournalBearing gives Pressure (the largest film pressure) and Flow (the side flow), both removed from Info (now 12 components; thetaPMax stays). machines.JournalBearingState reads them from the new outputs; journal bearing tests reindexed.",
+  "resolvedInVersion": "1.14.573"
 }

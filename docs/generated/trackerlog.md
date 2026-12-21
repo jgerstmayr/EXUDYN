@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.572.dev1
+- Exudyn version = 1.14.575.dev1
 - last change = 2026-12-21
 - Number of issues = 4345
-- Number of resolved issues = 4325 (572 in current version)
+- Number of resolved issues = 4328 (575 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12615,15 +12615,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-21
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` exudyn.machines: differential and planetary gear set, rigid, on ObjectConnectorCoordinateVector (#4343)
   - description: Functions of exudyn.machines (not mbs.Create functions, maintainer 2026-12-21): a differential (2 phi\_c - phi\_l - phi\_r = 0) and a planetary gear set (Willis: z\_s phi\_s + z\_r phi\_r - (z\_s + z\_r) phi\_c = 0) as linear constraints of ObjectConnectorCoordinateVector on rotation coordinate markers (Node1D, or the relative rotation markers of rigid bodies), the planet inertias as rotational masses coupled by the kinematics, limited slip by a damper; returning the items as a dict. Tests: the speed ratios with a fixed member (three cases), the torque ratio T\_r/T\_s = z\_r/z\_s. Design note FeaturePlan1.16 machines B4e.
-  - date raised: 2026-12-21
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: end stops of the stroke (#4342)
-  - description: Stroke limits 0 \<= s \<= strokeLength as a penalty with stiffness and damping, never pulling, with the impactModel and the step size recommendation of the contact items (a data node for the contact state if switching); parameters for stiffness and damping, 0 = off (the current behaviour). Without stops a check with a clear message when the chamber volume falls below a fraction of the hose volume (today it can become negative). Test model: a cylinder driven into both stops, the stop force against the load, the volume stays positive. Design note FeaturePlan1.16 hydraulicsAndRopes H2.
-  - date raised: 2026-12-21
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: single-acting cylinder with chamberCrossSection1 = 0 (#4341)
-  - description: chamberCrossSection1 may be 0 (TReal(greaterThan=0) -\> UReal): the rod-side chamber has no area, gives no force and its pressure equation is decoupled; chamberCrossSection0 \> 0 stays required. Old models unchanged. Test model: a single-acting cylinder lifting a load against gravity, the pressure p0 = F/A0 at rest; the Jacobians at A1 = 0. Design note FeaturePlan1.16 hydraulicsAndRopes H1.
-  - date raised: 2026-12-21
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` OutputVariableType Pressure and Flow; ObjectConnectorHydraulicActuatorSimple and ObjectJournalBearing give them (#4340)
-  - description: Two new output variable types (maintainer 2026-12-21, design note FeaturePlan1.16 00\_overview D4): Pressure (bit 39) and Flow (bit 40); the user types stay at 43-46. ObjectConnectorHydraulicActuatorSimple: Pressure = \[p0, p1\], the two chamber pressures, and Flow = \[Q0, Q1\], the two valve flows. ObjectJournalBearing: Pressure = the largest film pressure p\_max in the midplane (one value; its angle stays in Info), Flow = the side flow Q\_s; both leave Info, whose component list and description shrink accordingly. Other special quantities of new items stay named components of Info (slip as VelocityLocal); no further types. Tests: the outputs against the node coordinates and against the former Info values; sensors of both; the docs of the output variables and the revisions note of the changed Info components.
   - date raised: 2026-12-21
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
   - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.

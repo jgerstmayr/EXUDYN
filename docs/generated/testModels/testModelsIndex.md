@@ -78,6 +78,7 @@ The test models of [connectors](https://github.com/jgerstmayr/EXUDYN/tree/master
 | {doc}`coordinateSpringDamperExtVelocityOffsetTest.py <coordinateSpringDamperExtVelocityOffsetTest>` | The velocityOffset of ObjectConnectorCoordinateSpringDamperExt in the built-in force law k\*(q - x_off) + d\*(v - v_off) ... |
 | {doc}`CoordinateSpringDamperTest.py <CoordinateSpringDamperTest>` | The same mass point as CartesianSpringDamperTest, held by three CoordinateSpringDamper connectors instead - one per ... |
 | {doc}`createLinearSpringDamperTest.py <createLinearSpringDamperTest>` | mbs.CreateLinearSpringDamper (#1953, #1954): a rigid body on a prismatic joint along an inclined axis, held by a linear ... |
+| {doc}`hydraulicActuatorEndStopsTest.py <hydraulicActuatorEndStopsTest>` | A single-acting hydraulic cylinder (ObjectConnectorHydraulicActuatorSimple with chamberCrossSection1 = 0) lifts a mass ... |
 | {doc}`hydraulicActuatorSimpleTest.py <hydraulicActuatorSimpleTest>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
 | {doc}`hydraulicActuatorStallTest.py <hydraulicActuatorStallTest>` | A hydraulic cylinder (ObjectConnectorHydraulicActuatorSimple) stalls against a stiff stop with its valves open: the ... |
 | {doc}`inactiveConnectorForceTest.py <inactiveConnectorForceTest>` | An inactive connector (activeConnector = False) adds no force, and reports none (#984): each penalty connector and ... |

@@ -114,13 +114,13 @@ for (eps, eps_t, omega) in [(0.3, 0, 100), (0.7, 0, -100), (0.6, 2, 100), (0.5, 
     for filmBoundary in [exu.JournalBearingFilm.ZeroPressure, exu.JournalBearingFilm.FixedPiFilm]:
         if omega == 0 and filmBoundary == exu.JournalBearingFilm.FixedPiFilm: continue
         mbs, oBearing = Bearing(eps, eps_t*eps, omega, viscosity=mu, filmBoundary=filmBoundary)
-        sideFlow = mbs.GetObjectOutput(oBearing, OV.Info)[13]
+        sideFlow = mbs.GetObjectOutput(oBearing, OV.Flow)
         if filmBoundary == exu.JournalBearingFilm.ZeroPressure or eps_t == 0: #FixedPiFilm: the pressure is not limited to the positive part
             errorSideFlow = max(errorSideFlow, RelativeError(sideFlow, SideFlowQuadrature(eps, eps_t*eps, omega, filmBoundary)))
         if eps_t == 0:
             errorSteadyFlow = max(errorSteadyFlow, RelativeError(sideFlow, eps*abs(omega)*R*c*L))
 mbs, oBearing = Bearing(0.5, 0, 100, viscosity=mu, bearingModel=Long)
-longFlow = mbs.GetObjectOutput(oBearing, OV.Info)[13]
+longFlow = mbs.GetObjectOutput(oBearing, OV.Flow)
 exu.Print('side flow against the quadrature of the axial flow:', errorSideFlow, '; steady against eps omega R c L:', errorSteadyFlow,
           '; long bearing:', longFlow)
 checks += [errorSideFlow < 1e-12, errorSteadyFlow < 1e-14, longFlow == 0]
@@ -169,7 +169,7 @@ oBearing, nTemperature = DrivenJournal(mbs, {'viscosity': mu})
 sTemperature = mbs.AddSensor(SensorObject(objectNumber=oBearing, outputVariableType=OV.Temperature, storeInternal=True))
 mbs.Assemble()
 info = mbs.GetObjectOutput(oBearing, OV.Info)
-P, Q = info[9], info[13]
+P, Q = info[8], mbs.GetObjectOutput(oBearing, OV.Flow)
 transfer = heatTransfer + rho*cp*Q
 Tss = (P + heatTransfer*Tamb + rho*cp*Q*Tin)/transfer
 tau = heatCapacity/transfer
@@ -195,6 +195,7 @@ mbs = SC.AddSystem()
 oHeated, nHeated = DrivenJournal(mbs, {'viscosity': 0, 'viscosityTemperature': vogel}, load=3000.)
 sInfo = mbs.AddSensor(SensorObject(objectNumber=oHeated, outputVariableType=OV.Info, storeInternal=True))
 sHeated = mbs.AddSensor(SensorObject(objectNumber=oHeated, outputVariableType=OV.Temperature, storeInternal=True))
+sFlow = mbs.AddSensor(SensorObject(objectNumber=oHeated, outputVariableType=OV.Flow, storeInternal=True))
 mbs.Assemble()
 simulationSettings.timeIntegration.numberOfSteps = 40000
 simulationSettings.timeIntegration.endTime = 40.
@@ -203,15 +204,16 @@ simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.5
 mbs.SolveDynamic(simulationSettings)
 info = mbs.GetSensorStoredData(sInfo)[:, 1:]
 temperature = mbs.GetSensorStoredData(sHeated)[:, 1]
+sideFlow = mbs.GetSensorStoredData(sFlow)[:, 1]
 iStart = 0
 state = JournalBearingState(mbs, oHeated)
 #the steady balance at the end: P = alphaA (T - T_amb) + rho c_p Q (T - T_in), slowly changing
-balance = (info[-1, 9] - heatTransfer*(temperature[-1] - Tamb) - rho*cp*info[-1, 13]*(temperature[-1] - Tin))/info[-1, 9]
-exu.Print('heated bearing: T', temperature[iStart] - kelvin, '->', temperature[-1] - kelvin, 'C, viscosity', info[iStart, 12], '->',
-          info[-1, 12], 'Pa s, h0', info[iStart, 6], '->', info[-1, 6], 'm, eps', info[iStart, 0], '->', info[-1, 0],
+balance = (info[-1, 8] - heatTransfer*(temperature[-1] - Tamb) - rho*cp*sideFlow[-1]*(temperature[-1] - Tin))/info[-1, 8]
+exu.Print('heated bearing: T', temperature[iStart] - kelvin, '->', temperature[-1] - kelvin, 'C, viscosity', info[iStart, 11], '->',
+          info[-1, 11], 'Pa s, h0', info[iStart, 6], '->', info[-1, 6], 'm, eps', info[iStart, 0], '->', info[-1, 0],
           '; the heat balance at the end, relative:', balance)
-checks += [temperature[-1] > temperature[iStart] + 5, info[-1, 12] < 0.8*info[iStart, 12], info[-1, 6] < info[iStart, 6],
-           RelativeError(info[-1, 12], VogelViscosity(temperature[-1], vogel)) < 1e-12, abs(balance) < 0.05,
+checks += [temperature[-1] > temperature[iStart] + 5, info[-1, 11] < 0.8*info[iStart, 11], info[-1, 6] < info[iStart, 6],
+           RelativeError(info[-1, 11], VogelViscosity(temperature[-1], vogel)) < 1e-12, abs(balance) < 0.05,
            RelativeError(state['temperature'], temperature[-1]) < 1e-12]
 
 u = sum(checks) + vogel[0]*1e4 + (Tss - kelvin)/100 + (temperature[-1] - kelvin)/100 + info[-1, 0]

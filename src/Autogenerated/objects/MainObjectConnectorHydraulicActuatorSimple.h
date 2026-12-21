@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-21  14:57:57 (last modified)
+* @date         2026-12-21  23:28:38 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -38,7 +38,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        MainObjectConnectorHydraulicActuatorSimple
-* @brief        A basic hydraulic actuator with pressure build up equations. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values can be prescribed by user functions (not yet available) or with the `MainSystem` `PreStepUserFunction(...)`.
+* @brief        A basic hydraulic actuator with pressure build up equations, double-acting, or single-acting with chamberCrossSection1 = 0. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values are set by parameters, e.g. with the `MainSystem` `PreStepUserFunction(...)`. Optional end stops at the stroke limits 0 and strokeLength, with a data node.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -119,7 +119,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "offsetLength")) { EPyUtils::FromPython(d["offsetLength"], cObjectConnectorHydraulicActuatorSimple->GetParameters().offsetLength, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.offsetLength"); }
         if (EPyUtils::DictItemExists(d, "strokeLength")) { EPyUtils::RequireGiven(d["strokeLength"], 0., "ObjectConnectorHydraulicActuatorSimple.strokeLength"); EPyUtils::FromPython(d["strokeLength"], cObjectConnectorHydraulicActuatorSimple->GetParameters().strokeLength, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.strokeLength"); } else { EPyUtils::RequireGiven(py::cast(cObjectConnectorHydraulicActuatorSimple->GetParameters().strokeLength), 0., "ObjectConnectorHydraulicActuatorSimple.strokeLength"); }
         if (EPyUtils::DictItemExists(d, "chamberCrossSection0")) { EPyUtils::RequireGiven(d["chamberCrossSection0"], 0., "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection0"); EPyUtils::FromPython(d["chamberCrossSection0"], cObjectConnectorHydraulicActuatorSimple->GetParameters().chamberCrossSection0, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection0"); } else { EPyUtils::RequireGiven(py::cast(cObjectConnectorHydraulicActuatorSimple->GetParameters().chamberCrossSection0), 0., "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection0"); }
-        if (EPyUtils::DictItemExists(d, "chamberCrossSection1")) { EPyUtils::RequireGiven(d["chamberCrossSection1"], 0., "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection1"); EPyUtils::FromPython(d["chamberCrossSection1"], cObjectConnectorHydraulicActuatorSimple->GetParameters().chamberCrossSection1, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection1"); } else { EPyUtils::RequireGiven(py::cast(cObjectConnectorHydraulicActuatorSimple->GetParameters().chamberCrossSection1), 0., "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection1"); }
+        if (EPyUtils::DictItemExists(d, "chamberCrossSection1")) { EPyUtils::FromPython(d["chamberCrossSection1"], cObjectConnectorHydraulicActuatorSimple->GetParameters().chamberCrossSection1, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection1"); }
         if (EPyUtils::DictItemExists(d, "hoseVolume0")) { EPyUtils::RequireGiven(d["hoseVolume0"], 0., "ObjectConnectorHydraulicActuatorSimple.hoseVolume0"); EPyUtils::FromPython(d["hoseVolume0"], cObjectConnectorHydraulicActuatorSimple->GetParameters().hoseVolume0, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.hoseVolume0"); } else { EPyUtils::RequireGiven(py::cast(cObjectConnectorHydraulicActuatorSimple->GetParameters().hoseVolume0), 0., "ObjectConnectorHydraulicActuatorSimple.hoseVolume0"); }
         if (EPyUtils::DictItemExists(d, "hoseVolume1")) { EPyUtils::RequireGiven(d["hoseVolume1"], 0., "ObjectConnectorHydraulicActuatorSimple.hoseVolume1"); EPyUtils::FromPython(d["hoseVolume1"], cObjectConnectorHydraulicActuatorSimple->GetParameters().hoseVolume1, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.hoseVolume1"); } else { EPyUtils::RequireGiven(py::cast(cObjectConnectorHydraulicActuatorSimple->GetParameters().hoseVolume1), 0., "ObjectConnectorHydraulicActuatorSimple.hoseVolume1"); }
         if (EPyUtils::DictItemExists(d, "valveOpening0")) { EPyUtils::FromPython(d["valveOpening0"], cObjectConnectorHydraulicActuatorSimple->GetParameters().valveOpening0, "ObjectConnectorHydraulicActuatorSimple.valveOpening0"); }
@@ -132,6 +132,11 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "systemPressure")) { EPyUtils::FromPython(d["systemPressure"], cObjectConnectorHydraulicActuatorSimple->GetParameters().systemPressure, "ObjectConnectorHydraulicActuatorSimple.systemPressure"); }
         if (EPyUtils::DictItemExists(d, "tankPressure")) { EPyUtils::FromPython(d["tankPressure"], cObjectConnectorHydraulicActuatorSimple->GetParameters().tankPressure, "ObjectConnectorHydraulicActuatorSimple.tankPressure"); }
         if (EPyUtils::DictItemExists(d, "transitionPressureDifference")) { EPyUtils::FromPython(d["transitionPressureDifference"], cObjectConnectorHydraulicActuatorSimple->GetParameters().transitionPressureDifference, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.transitionPressureDifference"); }
+        if (EPyUtils::DictItemExists(d, "limitStopsStiffness")) { EPyUtils::FromPython(d["limitStopsStiffness"], cObjectConnectorHydraulicActuatorSimple->GetParameters().limitStopsStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.limitStopsStiffness"); }
+        if (EPyUtils::DictItemExists(d, "limitStopsDamping")) { EPyUtils::FromPython(d["limitStopsDamping"], cObjectConnectorHydraulicActuatorSimple->GetParameters().limitStopsDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.limitStopsDamping"); }
+        if (EPyUtils::DictItemExists(d, "impactModel")) { EPyUtils::EnumFromPython(d["impactModel"], cObjectConnectorHydraulicActuatorSimple->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectConnectorHydraulicActuatorSimple.impactModel"); }
+        if (EPyUtils::DictItemExists(d, "restitutionCoefficient")) { EPyUtils::FromPython(d["restitutionCoefficient"], cObjectConnectorHydraulicActuatorSimple->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.restitutionCoefficient"); }
+        if (EPyUtils::DictItemExists(d, "minimumImpactVelocity")) { EPyUtils::FromPython(d["minimumImpactVelocity"], cObjectConnectorHydraulicActuatorSimple->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.minimumImpactVelocity"); }
         if (EPyUtils::DictItemExists(d, "useChamberVolumeChange")) { EPyUtils::FromPython(d["useChamberVolumeChange"], cObjectConnectorHydraulicActuatorSimple->GetParameters().useChamberVolumeChange, "ObjectConnectorHydraulicActuatorSimple.useChamberVolumeChange"); }
         if (EPyUtils::DictItemExists(d, "activeConnector")) { EPyUtils::FromPython(d["activeConnector"], cObjectConnectorHydraulicActuatorSimple->GetParameters().activeConnector, "ObjectConnectorHydraulicActuatorSimple.activeConnector"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
@@ -171,6 +176,11 @@ public: // AUTO:
         d["systemPressure"] = (Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().systemPressure;
         d["tankPressure"] = (Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().tankPressure;
         d["transitionPressureDifference"] = (Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().transitionPressureDifference;
+        d["limitStopsStiffness"] = (Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().limitStopsStiffness;
+        d["limitStopsDamping"] = (Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().limitStopsDamping;
+        d["impactModel"] = (ContactImpactModel)cObjectConnectorHydraulicActuatorSimple->GetParameters().impactModel;
+        d["restitutionCoefficient"] = (Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().restitutionCoefficient;
+        d["minimumImpactVelocity"] = (Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().minimumImpactVelocity;
         d["useChamberVolumeChange"] = (bool)cObjectConnectorHydraulicActuatorSimple->GetParameters().useChamberVolumeChange;
         d["activeConnector"] = (bool)cObjectConnectorHydraulicActuatorSimple->GetParameters().activeConnector;
         d["name"] = (std::string)name;
@@ -190,17 +200,18 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"VbaseMountLength", 28}, {"VbaseMountRadius", 27}, {"VcolorCylinder", 29}, {"VcolorPiston", 30},
-            {"VcylinderRadius", 22}, {"VpistonLength", 25}, {"VpistonRadius", 24}, {"VrodMountRadius", 26},
-            {"VrodRadius", 23}, {"Vshow", 21}, {"activeConnector", 20}, {"actuatorDamping", 11},
+            {"VbaseMountLength", 33}, {"VbaseMountRadius", 32}, {"VcolorCylinder", 34}, {"VcolorPiston", 35},
+            {"VcylinderRadius", 27}, {"VpistonLength", 30}, {"VpistonRadius", 29}, {"VrodMountRadius", 31},
+            {"VrodRadius", 28}, {"Vshow", 26}, {"activeConnector", 25}, {"actuatorDamping", 11},
             {"chamberCrossSection0", 5}, {"chamberCrossSection1", 6}, {"cylinderBulkModulus", 13},
-            {"hoseBulkModulus", 14}, {"hoseVolume0", 7}, {"hoseVolume1", 8}, {"markerNumbers", 1}, {"name", 0},
-            {"nodeNumbers", 2}, {"nominalFlow", 15}, {"offsetLength", 3}, {"oilBulkModulus", 12},
-            {"strokeLength", 4}, {"systemPressure", 16}, {"tankPressure", 17},
-            {"transitionPressureDifference", 18}, {"useChamberVolumeChange", 19}, {"valveOpening0", 9},
-            {"valveOpening1", 10},
+            {"hoseBulkModulus", 14}, {"hoseVolume0", 7}, {"hoseVolume1", 8}, {"impactModel", 21},
+            {"limitStopsDamping", 20}, {"limitStopsStiffness", 19}, {"markerNumbers", 1},
+            {"minimumImpactVelocity", 23}, {"name", 0}, {"nodeNumbers", 2}, {"nominalFlow", 15},
+            {"offsetLength", 3}, {"oilBulkModulus", 12}, {"restitutionCoefficient", 22}, {"strokeLength", 4},
+            {"systemPressure", 16}, {"tankPressure", 17}, {"transitionPressureDifference", 18},
+            {"useChamberVolumeChange", 24}, {"valveOpening0", 9}, {"valveOpening1", 10},
         };
-        static const ParameterIDTable table = {53, "ObjectConnectorHydraulicActuatorSimple", 31, 21, 31, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {53, "ObjectConnectorHydraulicActuatorSimple", 36, 26, 36, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -228,18 +239,23 @@ public: // AUTO:
         case 16: return py::cast((Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().systemPressure); //systemPressure
         case 17: return py::cast((Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().tankPressure); //tankPressure
         case 18: return py::cast((Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().transitionPressureDifference); //transitionPressureDifference
-        case 19: return py::cast((bool)cObjectConnectorHydraulicActuatorSimple->GetParameters().useChamberVolumeChange); //useChamberVolumeChange
-        case 20: return py::cast((bool)cObjectConnectorHydraulicActuatorSimple->GetParameters().activeConnector); //activeConnector
-        case 21: return py::cast((bool)visualizationObjectConnectorHydraulicActuatorSimple->GetShow()); //Vshow
-        case 22: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetCylinderRadius()); //VcylinderRadius
-        case 23: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetRodRadius()); //VrodRadius
-        case 24: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetPistonRadius()); //VpistonRadius
-        case 25: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetPistonLength()); //VpistonLength
-        case 26: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetRodMountRadius()); //VrodMountRadius
-        case 27: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetBaseMountRadius()); //VbaseMountRadius
-        case 28: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetBaseMountLength()); //VbaseMountLength
-        case 29: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorHydraulicActuatorSimple->GetColorCylinder())); //VcolorCylinder
-        case 30: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorHydraulicActuatorSimple->GetColorPiston())); //VcolorPiston
+        case 19: return py::cast((Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().limitStopsStiffness); //limitStopsStiffness
+        case 20: return py::cast((Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().limitStopsDamping); //limitStopsDamping
+        case 21: return py::cast((ContactImpactModel)cObjectConnectorHydraulicActuatorSimple->GetParameters().impactModel); //impactModel
+        case 22: return py::cast((Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().restitutionCoefficient); //restitutionCoefficient
+        case 23: return py::cast((Real)cObjectConnectorHydraulicActuatorSimple->GetParameters().minimumImpactVelocity); //minimumImpactVelocity
+        case 24: return py::cast((bool)cObjectConnectorHydraulicActuatorSimple->GetParameters().useChamberVolumeChange); //useChamberVolumeChange
+        case 25: return py::cast((bool)cObjectConnectorHydraulicActuatorSimple->GetParameters().activeConnector); //activeConnector
+        case 26: return py::cast((bool)visualizationObjectConnectorHydraulicActuatorSimple->GetShow()); //Vshow
+        case 27: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetCylinderRadius()); //VcylinderRadius
+        case 28: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetRodRadius()); //VrodRadius
+        case 29: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetPistonRadius()); //VpistonRadius
+        case 30: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetPistonLength()); //VpistonLength
+        case 31: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetRodMountRadius()); //VrodMountRadius
+        case 32: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetBaseMountRadius()); //VbaseMountRadius
+        case 33: return py::cast((float)visualizationObjectConnectorHydraulicActuatorSimple->GetBaseMountLength()); //VbaseMountLength
+        case 34: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorHydraulicActuatorSimple->GetColorCylinder())); //VcolorCylinder
+        case 35: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorHydraulicActuatorSimple->GetColorPiston())); //VcolorPiston
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -256,7 +272,7 @@ public: // AUTO:
         case 3: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().offsetLength, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.offsetLength"); break; //offsetLength
         case 4: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().strokeLength, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.strokeLength"); break; //strokeLength
         case 5: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().chamberCrossSection0, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection0"); break; //chamberCrossSection0
-        case 6: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().chamberCrossSection1, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection1"); break; //chamberCrossSection1
+        case 6: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().chamberCrossSection1, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.chamberCrossSection1"); break; //chamberCrossSection1
         case 7: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().hoseVolume0, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.hoseVolume0"); break; //hoseVolume0
         case 8: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().hoseVolume1, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.hoseVolume1"); break; //hoseVolume1
         case 9: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().valveOpening0, "ObjectConnectorHydraulicActuatorSimple.valveOpening0"); break; //valveOpening0
@@ -269,18 +285,23 @@ public: // AUTO:
         case 16: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().systemPressure, "ObjectConnectorHydraulicActuatorSimple.systemPressure"); break; //systemPressure
         case 17: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().tankPressure, "ObjectConnectorHydraulicActuatorSimple.tankPressure"); break; //tankPressure
         case 18: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().transitionPressureDifference, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.transitionPressureDifference"); break; //transitionPressureDifference
-        case 19: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().useChamberVolumeChange, "ObjectConnectorHydraulicActuatorSimple.useChamberVolumeChange"); break; //useChamberVolumeChange
-        case 20: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().activeConnector, "ObjectConnectorHydraulicActuatorSimple.activeConnector"); break; //activeConnector
-        case 21: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetShow(), "ObjectConnectorHydraulicActuatorSimple.Vshow"); break; //Vshow
-        case 22: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetCylinderRadius(), "ObjectConnectorHydraulicActuatorSimple.VcylinderRadius"); break; //VcylinderRadius
-        case 23: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetRodRadius(), "ObjectConnectorHydraulicActuatorSimple.VrodRadius"); break; //VrodRadius
-        case 24: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetPistonRadius(), "ObjectConnectorHydraulicActuatorSimple.VpistonRadius"); break; //VpistonRadius
-        case 25: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetPistonLength(), "ObjectConnectorHydraulicActuatorSimple.VpistonLength"); break; //VpistonLength
-        case 26: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetRodMountRadius(), "ObjectConnectorHydraulicActuatorSimple.VrodMountRadius"); break; //VrodMountRadius
-        case 27: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetBaseMountRadius(), "ObjectConnectorHydraulicActuatorSimple.VbaseMountRadius"); break; //VbaseMountRadius
-        case 28: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetBaseMountLength(), "ObjectConnectorHydraulicActuatorSimple.VbaseMountLength"); break; //VbaseMountLength
-        case 29: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetColorCylinder(), "ObjectConnectorHydraulicActuatorSimple.VcolorCylinder"); break; //VcolorCylinder
-        case 30: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetColorPiston(), "ObjectConnectorHydraulicActuatorSimple.VcolorPiston"); break; //VcolorPiston
+        case 19: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().limitStopsStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.limitStopsStiffness"); break; //limitStopsStiffness
+        case 20: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().limitStopsDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.limitStopsDamping"); break; //limitStopsDamping
+        case 21: EPyUtils::EnumFromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectConnectorHydraulicActuatorSimple.impactModel"); break; //impactModel
+        case 22: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectConnectorHydraulicActuatorSimple.restitutionCoefficient"); break; //restitutionCoefficient
+        case 23: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorHydraulicActuatorSimple.minimumImpactVelocity"); break; //minimumImpactVelocity
+        case 24: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().useChamberVolumeChange, "ObjectConnectorHydraulicActuatorSimple.useChamberVolumeChange"); break; //useChamberVolumeChange
+        case 25: EPyUtils::FromPython(value, cObjectConnectorHydraulicActuatorSimple->GetParameters().activeConnector, "ObjectConnectorHydraulicActuatorSimple.activeConnector"); break; //activeConnector
+        case 26: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetShow(), "ObjectConnectorHydraulicActuatorSimple.Vshow"); break; //Vshow
+        case 27: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetCylinderRadius(), "ObjectConnectorHydraulicActuatorSimple.VcylinderRadius"); break; //VcylinderRadius
+        case 28: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetRodRadius(), "ObjectConnectorHydraulicActuatorSimple.VrodRadius"); break; //VrodRadius
+        case 29: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetPistonRadius(), "ObjectConnectorHydraulicActuatorSimple.VpistonRadius"); break; //VpistonRadius
+        case 30: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetPistonLength(), "ObjectConnectorHydraulicActuatorSimple.VpistonLength"); break; //VpistonLength
+        case 31: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetRodMountRadius(), "ObjectConnectorHydraulicActuatorSimple.VrodMountRadius"); break; //VrodMountRadius
+        case 32: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetBaseMountRadius(), "ObjectConnectorHydraulicActuatorSimple.VbaseMountRadius"); break; //VbaseMountRadius
+        case 33: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetBaseMountLength(), "ObjectConnectorHydraulicActuatorSimple.VbaseMountLength"); break; //VbaseMountLength
+        case 34: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetColorCylinder(), "ObjectConnectorHydraulicActuatorSimple.VcolorCylinder"); break; //VcolorCylinder
+        case 35: EPyUtils::FromPython(value, visualizationObjectConnectorHydraulicActuatorSimple->GetColorPiston(), "ObjectConnectorHydraulicActuatorSimple.VcolorPiston"); break; //VcolorPiston
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

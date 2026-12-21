@@ -6,7 +6,7 @@
 (sec-item-objectconnectorhydraulicactuatorsimple)=
 # ObjectConnectorHydraulicActuatorSimple
 
-A basic hydraulic actuator with pressure build up equations. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values can be prescribed by user functions (not yet available) or with the `MainSystem` `PreStepUserFunction(...)`.
+A basic hydraulic actuator with pressure build up equations, double-acting, or single-acting with chamberCrossSection1 = 0. The actuator follows a valve input value, which results in a in- or outflow of fluid depending on the pressure difference. Valve values are set by parameters, e.g. with the `MainSystem` `PreStepUserFunction(...)`. Optional end stops at the stroke limits 0 and strokeLength, with a data node.
 
 ## Interface
 
@@ -22,11 +22,11 @@ The parameters of the item; in a dictionary, its type is 'ConnectorHydraulicActu
 |---|---|---|---|---|
 | **name** | String |  | '' | connector's unique name |
 | **markerNumbers** | ArrayMarkerIndex |  | [ invalid (-1), invalid (-1) ] | (symbol: $[m0,m1]\tp$) list of markers used in connector |
-| **nodeNumbers** | ArrayNodeIndex |  | [] | (symbol: $\mathbf{n}_n = [n_{ODE1}]\tp$) currently a list with one node number of NodeGenericODE1 for 2 hydraulic pressures (reference values for this node must be zero); data node may be added in future for switching |
+| **nodeNumbers** | ArrayNodeIndex |  | [] | (symbol: $\mathbf{n}_n = [n_{ODE1}, n_{d}]\tp$) the node number of a NodeGenericODE1 for the 2 hydraulic pressures (reference values for this node must be zero), and, with end stops ($k_{st} > 0$), the node number of a NodeGenericData for the state of the stops, with 1 data coordinate, 2 with an impactModel other than Linear |
 | **offsetLength** | UReal |  | 0. | (symbol: $L_o$) offset length [SI:m] of cylinder, representing minimal distance between the two bushings at stroke=0 |
 | **strokeLength** | PReal |  | 0. | (symbol: $L_s$) stroke length [SI:m] of cylinder, representing maximum extension relative to $L_o$; the measured distance between the markers is $L_s+L_o$; **must be given**: the default is only a placeholder |
 | **chamberCrossSection0** | PReal |  | 0. | (symbol: $A_0$) cross section [SI:m$^2$] of chamber (inner cylinder) at piston head (nut) side (0); **must be given**: the default is only a placeholder |
-| **chamberCrossSection1** | PReal |  | 0. | (symbol: $A_1$) cross section [SI:m$^2$] of chamber at piston rod side (1); usually smaller than chamberCrossSection0; **must be given**: the default is only a placeholder |
+| **chamberCrossSection1** | UReal |  | 0. | (symbol: $A_1$) cross section [SI:m$^2$] of chamber at piston rod side (1); usually smaller than chamberCrossSection0; 0, the default, for a single-acting cylinder, whose rod side has no pressure force |
 | **hoseVolume0** | PReal |  | 0. | (symbol: $V_{h,0}$) hose volume [SI:m$^3$] at piston head (nut) side (0); as the effective bulk modulus would go to infinity at stroke length zero, the hose volume must be greater than zero; **must be given**: the default is only a placeholder |
 | **hoseVolume1** | PReal |  | 0. | (symbol: $V_{h,1}$) hose volume [SI:m$^3$] at piston rod side (1); as the effective bulk modulus would go to infinity at max. stroke length, the hose volume must be greater than zero; **must be given**: the default is only a placeholder |
 | **valveOpening0** | Real |  | 0. | (symbol: $A_{v,0}$) relative opening of valve $[-1 \ldots 1]$ [SI:1] at piston head (nut) side (0); positive value is valve opening towards system pressure, negative value is valve opening towards tank pressure; zero means closed valve |
@@ -39,6 +39,11 @@ The parameters of the item; in a dictionary, its type is 'ConnectorHydraulicActu
 | **systemPressure** | Real |  | 0. | (symbol: $p_s$) system pressure [SI:N/(m$^2$)] |
 | **tankPressure** | Real |  | 0. | (symbol: $p_t$) tank pressure [SI:N/(m$^2$)] |
 | **transitionPressureDifference** | UReal |  | 10000. | (symbol: $\Delta p_{tr}$) pressure difference [SI:N/(m$^2$)] over a valve below which the square root of the flow characteristic is replaced by a cubic polynomial with a finite derivative at 0; the default 1e4 (0.1 bar) changes the flow only near a chamber at the system or tank pressure |
+| **limitStopsStiffness** | UReal |  | 0. | (symbol: $k_{st}$) stiffness [SI:N/m] of the end stops at the stroke 0 and strokeLength; 0: no end stops; with end stops, nodeNumbers needs the data node |
+| **limitStopsDamping** | UReal |  | 0. | (symbol: $d_{st}$) damping [SI:N/(m/s)] of the end stops, in contact only; the stops never pull |
+| **impactModel** | ContactImpactModel |  | ContactImpactModel.Linear | (symbol: $m_\mathrm{impact}$) the impact model of the end stops, see ContactImpactModel: Linear (only limitStopsDamping), HuntCrossley or GonthierCarvalhoMartins; the integers 0, 1, 2 are accepted as well; with HuntCrossley or GonthierCarvalhoMartins, the data node has 2 data coordinates |
+| **restitutionCoefficient** | PReal |  | 1. | (symbol: $e_\mathrm{res}$) coefficient of restitution [SI:1] of the end stops, used by the impact models HuntCrossley and GonthierCarvalhoMartins; 0 < $e_\mathrm{res}$ <= 1 |
+| **minimumImpactVelocity** | UReal |  | 0. | (symbol: $v_\mathrm{-,min}$) lower bound [SI:m/s] of the impact velocity in the impact models; a larger damping at low impact velocities and in permanent contact |
 | **useChamberVolumeChange** | Bool |  | False | if True, the pressure build up equations include the change of oil stiffness due to change of chamber volume |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
 | **visualization** | VObjectConnectorHydraulicActuatorSimple |  |  | parameters for visualization of item |
@@ -79,7 +84,9 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Displacement |  | relative displacement between both marker points |
 | Velocity | $\Delta\! \LU{0}{\vv}$ | relative velocity between both points |
 | VelocityLocal | $\dot L$ | actuator velocity, the derivative of actuator length |
-| Force |  | force in actuator resulting as the difference of both pressures times according cross sections |
+| Force |  | force in actuator resulting as the difference of both pressures times according cross sections, with the force of the end stops |
+| Pressure | $[p_0, p_1]$ | the pressures of the two chambers, the coordinates of the {ref}`ODE1 <ODE1>` node |
+| Flow | $[Q_0, Q_1]$ | the flows through the two valves into the chambers |
 
 (description-objectconnectorhydraulicactuatorsimple)=
 ## Detailed description
@@ -117,6 +124,10 @@ f_{HA} = -p_0 \cdot A_0 + p_1 \cdot A_1 + v \cdot d_HA
 $$
 
 where $v$ represents the actuator velocitiy and $d_HA$ is the viscous damping coefficient.
+With $A_1 = 0$, the cylinder is single-acting: the pressure $p_1$ has no area, gives no force, and its equation
+is decoupled from the motion; the rod side is then usually left with a closed valve.
+
+With end stops ($k_{st} > 0$, see the section on end stops), the force of the stops $f_{st}$ is added to $f_{HA}$.
 
 The vector of the actuator force applied at both markers finally reads
 
@@ -223,6 +234,29 @@ $$
 \dot p_1 = \frac{K_{1,eff}}{V_{1,cur}} \left(  A_1 \cdot \dot s + A_{v,1} \cdot Q_n \cdot \mathrm{sqrts}(p_1 - p_t)  \right)  \quad \mathrm{if} \quad \mathrm A_{v,1} < 0
 $$
 
+The terms $Q_k = A_{v,k} \cdot Q_n \cdot \mathrm{sqrts}(\ldots)$ are the flows through the valves into the
+chambers, the output Flow; the output Pressure gives $[p_0, p_1]$.
+With `useChamberVolumeChange == True`, a chamber volume $V_{k,cur} \le 0$ raises an error: the stroke has left
+$[0, L_s]$ by more than the hose volume allows, which the end stops prevent.
+
+### End stops
+
+With `limitStopsStiffness` $k_{st} > 0$, the stroke is limited at $s = 0$ and $s = L_s$ by stops, which act as the
+limit stops of `ObjectConnectorCoordinateSpringDamperExt` and the contacts: a penalty with the stiffness $k_{st}$,
+the damping $d_{st}$ (`limitStopsDamping`) and the damping factor $\lambda$ of the `impactModel` (0 for `Linear`),
+with the depth $\delta = -s$ at the lower and $\delta = s - L_s$ at the upper stop,
+
+$$
+f_{st} = \min\left(0,\; k_{st} s + d_{st} \dot s - \lambda \delta \dot s \right) \quad \mathrm{(lower)}, \qquad
+f_{st} = \max\left(0,\; k_{st} (s - L_s) + d_{st} \dot s - \lambda \delta \dot s \right) \quad \mathrm{(upper)},
+$$
+
+so a stop pushes and never pulls. The state of the stops is in a data node, the second node of `nodeNumbers`, a
+`NodeGenericData` with 1 data coordinate (2 with `impactModel` `HuntCrossley` or `GonthierCarvalhoMartins`, the
+second the impact velocity): 0 free, the depth $-\delta$ in contact with the lower stop and $\delta$ with the upper
+one. The state is frozen during the Newton iterations and switched after them (the discontinuous iteration), and
+the step to a switch is recommended to the adaptive solvers, as for the contacts.
+
 (miniexample-objectconnectorhydraulicactuatorsimple)=
 ## Mini example
 
@@ -253,4 +287,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(oCylinder, exu.OutputVariableType.Di
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/excavatorFromCAD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py) (Ex), [`demos/flexibleBoomNGsolve.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleBoomNGsolve.py) (Ex), [`demos/hydraulicTipper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/hydraulicTipper.py) (Ex), [`HydraulicActuator2Arms.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuator2Arms.py) (Ex), [`HydraulicActuatorStaticInitialization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuatorStaticInitialization.py) (Ex), [`hydraulicActuatorStallTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorStallTest.py) (TM), [`hydraulicActuatorSimpleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorSimpleTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/excavatorFromCAD.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/excavatorFromCAD.py) (Ex), [`demos/flexibleBoomNGsolve.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexibleBoomNGsolve.py) (Ex), [`demos/hydraulicTipper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/hydraulicTipper.py) (Ex), [`HydraulicActuator2Arms.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuator2Arms.py) (Ex), [`HydraulicActuatorStaticInitialization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/HydraulicActuatorStaticInitialization.py) (Ex), [`hydraulicActuatorEndStopsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorEndStopsTest.py) (TM), [`hydraulicActuatorStallTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorStallTest.py) (TM), [`hydraulicActuatorSimpleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/hydraulicActuatorSimpleTest.py) (TM)
