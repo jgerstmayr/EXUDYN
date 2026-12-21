@@ -10,8 +10,9 @@
 #           (Selection.QueryArgs, Geometry.Select) for every face and solid; the scene of the viewer with the
 #           description: a hidden face, a transparent part, the explosion by face, the face at a point; the pendulum
 #           swings; the markers of the faces with a role on a rigid body and on the ground, each part drawn
-#           in its color. Run as a script, it opens the GeometryViewer with the description. The result is the
-#           sum of the coordinates of the bob at the end plus the number of failed checks.
+#           in its color and a face in the color set in the description. Run as a script, it opens the GeometryViewer
+#           with the description. The result is the sum of the coordinates of the bob at the end plus the number of
+#           failed checks.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code
@@ -177,7 +178,7 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 gravity = [0, -9.81, 0]
 pinEnd = asm.Faces(surfaceType='plane', normal=[1, 0, 0], ofSolids=asm.Solids(name='pin')).Expect(1)
-desc.SetFace(pinEnd, name='pinEnd', role='load') #a load face on a rigid body of three parts
+desc.SetFace(pinEnd, name='pinEnd', role='load', color='gold') #a load face on a rigid body of three parts, drawn in gold
 model = eg.CreateMultibodyModel(mbs, asm, description=desc, gravity=gravity)
 exu.Print(model['text'])
 #the markers of the faces with a role on rigid bodies and the ground, at the centers of the faces
@@ -191,8 +192,8 @@ def DrawnColors(objectNumber):
 def PartColors(names):
     return {tuple(float(x) for x in np.round(desc.parts[desc.PartIndex(n)]['color'], 3)) for n in names}
 Check(DrawnColors(model['ground']['objectNumber']) == PartColors(['baseLeft', 'baseRight']) and
-      DrawnColors(model['bodies'][iArmBody]['objectNumber']) == PartColors(['arm', 'shaft', 'pin']),
-      'each part drawn in its color: the ground of two parts, the body of three')
+      DrawnColors(model['bodies'][iArmBody]['objectNumber']) == PartColors(['arm', 'shaft', 'pin']) | {(0.9, 0.7, 0.15)},
+      'each part drawn in its color: the ground of two parts, the body of three with the face colored in gold')
 mbsRef = exu.SystemContainer().AddSystem()
 modelRef = eg.CreateMultibodyModel(mbsRef, asm, density={'bob': 2000., '*': 7850.}, pairs=desc.pairs, ground='base*',
                                    gravity=gravity)

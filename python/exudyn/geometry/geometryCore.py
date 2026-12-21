@@ -961,8 +961,8 @@ class Geometry:
 
         Args:
             color: the color [r, g, b, a] of the faces without another color
-            faceColors: a dict {name: color} of the faces with these names (wildcards * and ?), before the colors of
-                the geometry
+            faceColors: a dict {name: color} of the faces with these names (wildcards * and ?) and {face id: color}
+                of single faces, the colors [r, g, b] or [r, g, b, a]; over the colors of the geometry
             useColors: if True, the colors of the faces in the geometry (from STEP or Selection.Color)
             faces: a Selection of faces: only these; default all
             addEdges: if True, the edges of the B-rep as lines (the feature edges, not the edges of the triangles)
@@ -984,10 +984,16 @@ class Geometry:
         for i in ([i for (i, c) in enumerate(tableColors) if c is not None] if useColors else []):
             c = list(tableColors[i])
             faceColor[i] = c + [1.] if len(c) == 3 else c[:4]
-        for i in ([i for (i, n) in enumerate(names) if n is not None] if faceColors else []):
-            for (pattern, c) in faceColors.items():
+        def RGBA(c):
+            return list(c) + [1.] if len(c) == 3 else list(c)[:4]
+        patterns = {key: c for (key, c) in (faceColors or {}).items() if isinstance(key, str)}
+        for i in ([i for (i, n) in enumerate(names) if n is not None] if patterns else []):
+            for (pattern, c) in patterns.items():
                 if fnmatch.fnmatchcase(names[i], pattern):
-                    faceColor[i] = c
+                    faceColor[i] = RGBA(c)
+        for (key, c) in (faceColors or {}).items():
+            if not isinstance(key, str):
+                faceColor[int(key)] = RGBA(c)
         trigs = t['triangles']
         used = np.unique(trigs)
         newIndex = -np.ones(len(t['points']), dtype=int)

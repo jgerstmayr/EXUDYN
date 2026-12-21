@@ -79,11 +79,19 @@ def Cantilever(bodyType):
     desc.SetPart('cantilever', bodyType=bodyType, options={'maxMeshSize': 0.01})
     desc.SetFace(geo.Faces(normal=[-1, 0, 0]).Expect(1), name='clamped', role='fixed')
     desc.SetFace(geo.Faces(normal=[1, 0, 0]).Expect(1), name='end', role='load')
+    desc.SetFace(geo.Faces(normal=[0, 0, 1]).Expect(1), color='red') #drawn in red, no role
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     model = eg.CreateMultibodyModel(mbs, geo, description=desc, gravity=[0, 0, -g])
     exu.Print(model['text'])
     body = model['bodies'][0]
+    #the faces of the mesh on the top face drawn in red, the others in the color of the part
+    o = body['objectNumber']
+    (trigs, faceColors) = (np.array(mbs.GetObjectParameter(o, 'VtriangleMesh')), np.array(mbs.GetObjectParameter(o, 'VfaceColors')))
+    red = np.all(np.isclose(faceColors[:, :3], [0.90, 0.25, 0.25]), axis=1)
+    onTop = np.all(np.isclose(body['fem'].GetNodePositionsAsArray()[trigs[:, :3], 2], hc/2), axis=1)
+    Check(len(faceColors) == len(trigs) and np.array_equal(red, onTop) and np.sum(red) > 0,
+          bodyType + ': the faces of the mesh on the face colored in the description drawn in its color')
     sEnd = mbs.AddSensor(SensorMarker(markerNumber=body['markers']['end'], outputVariableType=exu.OutputVariableType.Position,
                                       storeInternal=True))
     mbs.Assemble()

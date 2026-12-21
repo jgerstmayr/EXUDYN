@@ -220,7 +220,7 @@ the object numbers of the bodies and joints, for sensors and loads; the text end
 and would fall freely. Above 2000 faces the curved faces are drawn coarser, as in the viewer (`angle`). A closed kinematic loop gives redundant joints,
 which the model does not remove. `GraphicsData` alone gives the surface for any body or the ground: triangles from
 the tessellation of OpenCASCADE with the normals of the exact surface, so that a cylinder looks round with few
-triangles, the edges of the B-rep as lines, and colors by name (`faceColors={'bore*': [1, 0, 0, 1]}`).
+triangles, the edges of the B-rep as lines, and colors by name or face id (`faceColors={'bore*': [1, 0, 0, 1], 12: [0, 0, 1, 1]}`).
 
 ## The model description
 
@@ -319,7 +319,8 @@ markers = {name: m for body in model['bodies'] + [model['ground']] for (name, m)
 mbs.AddLoad(LoadTorqueVector(markerNumber=markers['tip'], loadVector=[0, 0, 1], bodyFixed=False))
 ```
 
-With a description, each part is drawn in its color, also in a body of several parts and in the ground.
+With a description, each part is drawn in its color, also in a body of several parts and in the ground, and a face in
+the color set by `SetFace(..., color=...)`, also on the mesh of a flexible body until a contour replaces it.
 
 (sec-geometry-meshing)=
 ## Meshing

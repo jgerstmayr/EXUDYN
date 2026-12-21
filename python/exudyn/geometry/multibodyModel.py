@@ -150,7 +150,8 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     join it to the other body, it becomes a fixed joint (ObjectJointGeneric) on the interface of its faces; a face
     with a role on a rigid body or the ground gets a MarkerBodyRigid at its center, parallel to the global frame, so
     that loads, drives and sensors find their marker by the name of the face whatever the body type of the part; with
-    a description each part is drawn in its color
+    a description each part is drawn in its color and each face with a color of the description in that color, on a
+    flexible body the faces of its mesh on that face (the contour replaces them)
 
     Args:
         mbs: the MainSystem to which the bodies and joints are added
@@ -164,7 +165,7 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
             parts (wildcards); None for no fixed solid
         gravity: the gravity vector in m/s^2, applied to each body
         colors: a list of colors [r, g, b, a] used per body in turn; default the colors of exudyn.graphics.colorList;
-            the colors of the faces in the geometry (from STEP) are kept
+            the colors of the faces in the geometry (from STEP) and in the description are kept
         addEdges: if True, the edges of the B-rep are drawn as lines
         showJoints: if True, the joints are drawn
         deflection, angle: of the tessellation, see Geometry.Tessellate; angle default 0.15, and 0.5 for more than
@@ -342,15 +343,16 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
     #the bodies and the ground; with a description each part drawn in its color
     colorList = list(colors) if colors is not None else list(graphics.colorList)
     partColors = description is not None and colors is None
+    faceColors = _FaceColors(description)
     def Graphics(group, color, shift):
         if not partColors:
-            return [graphics.Move(geometry.GraphicsData(color=color, faces=geometry.Faces(
+            return [graphics.Move(geometry.GraphicsData(color=color, faceColors=faceColors, faces=geometry.Faces(
                 ofSolids=Selection(geometry, 'solid', group)), addEdges=addEdges, **tess), shift, np.eye(3))]
         byPart = {}
         for s in group:
             byPart.setdefault(int(partOfSolid[s]), []).append(s)
         return [graphics.Move(geometry.GraphicsData(color=list(description.parts[i]['color'][:3]) + [1.],
-                                                    faces=geometry.Faces(ofSolids=Selection(geometry, 'solid', solids)),
+                                                    faceColors=faceColors, faces=geometry.Faces(ofSolids=Selection(geometry, 'solid', solids)),
                                                     addEdges=addEdges, **tess), shift, np.eye(3))
                 for (i, solids) in sorted(byPart.items())]
     bodies, groundDict, usedNames = [], None, set()
@@ -368,14 +370,14 @@ def CreateMultibodyModel(mbs, geometry, density=None, pairs=None, ground=None, g
         if group[0] in flexibleSolids:
             iPart = partOfSolid[group[0]]
             bodies.append(_FlexibleBody(mbs, geometry, description, iPart, flexible[iPart], name, sel,
-                                        interfaces.get(len(bodies), []), color, gravity))
+                                        interfaces.get(len(bodies), []), color, gravity, faceColors))
             continue
         densities = {Density(s) for s in group}
         if len(densities) == 1:
             rho = densities.pop()
-            d = geometry.RigidBodyParameters(rho, color=color, addEdges=addEdges, solids=sel, **tess)
+            d = geometry.RigidBodyParameters(rho, color=color, faceColors=faceColors, addEdges=addEdges, solids=sel, **tess)
         else:
-            d = _MixedBody(geometry, group, Density, color, addEdges, tess)
+            d = _MixedBody(geometry, group, Density, color, faceColors, addEdges, tess)
         if partColors:
             d['graphicsDataList'] = Graphics(group, color, -np.array(d['referencePosition'], dtype=float))
         oBody = mbs.CreateRigidBody(name=name, **d, gravity=gravity)
@@ -473,7 +475,7 @@ def _RoleMarkers(mbs, geometry, description, group, objectNumber, referencePosit
                                                           localHT=exu.HT(rotation=np.eye(3), translation=list(center - referencePosition))))
     return markers
 
-def _MixedBody(geometry, group, Density, color, addEdges, tess):
+def _MixedBody(geometry, group, Density, color, faceColors, addEdges, tess):
     """the parameters of CreateRigidBody of solids of different densities: the inertias summed about the common
     center of mass"""
     from exudyn.rigidBodyUtilities import RigidBodyInertia
@@ -486,14 +488,14 @@ def _MixedBody(geometry, group, Density, color, addEdges, tess):
     bodyInertia = RigidBodyInertia(mass=inertia.mass, inertiaTensor=inertia.InertiaCOM(), com=[0., 0., 0.],
                                    inertiaTensorAtCOM=True)
     sel = Selection(geometry, 'solid', group)
-    gData = graphics.Move(geometry.GraphicsData(color=color, faces=geometry.Faces(ofSolids=sel), addEdges=addEdges,
-                                                **tess), -com, np.eye(3))
+    gData = graphics.Move(geometry.GraphicsData(color=color, faceColors=faceColors, faces=geometry.Faces(ofSolids=sel),
+                                                addEdges=addEdges, **tess), -com, np.eye(3))
     return {'referencePosition': com.tolist(), 'inertia': bodyInertia, 'graphicsDataList': [gData]}
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the flexible bodies and their joints
-def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfaces, color, gravity):
+def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfaces, color, gravity, faceColors):
     """the body of a part of the body type 'ffrf' or 'fem': its mesh, its interfaces (node sets and markers) and its
     object; returns the dict of the body in the result of CreateMultibodyModel"""
     import exudyn as exu
@@ -551,6 +553,8 @@ def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfa
             mbs.AddLoad(eii.LoadMassProportional(markerNumber=mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=oMesh)),
                                                  loadVector=list(gravity)))
         rotationMode = exu.MarkerRotationMode.BestFit
+    _SetMeshFaceColors(mbs, body['objectNumber'], fem, {faceNames[f]: c for (f, c) in faceColors.items() if f in partFaces},
+                       color)
     body['rotationMode'] = rotationMode
     fixedInterfaces = []
     for x in interfaces:
@@ -566,6 +570,34 @@ def _FlexibleBody(mbs, geometry, description, iPart, options, name, sel, interfa
             fixedInterfaces.append(x)
     body['fixedInterfaces'] = fixedInterfaces
     return body
+
+def _FaceColors(description):
+    """the colors of the faces set in the description, {face id: [r, g, b, 1]}"""
+    if description is None:
+        return {}
+    return {f: list(e['color'][:3]) + [1.] for (f, e) in description.faces.items() if 'color' in e}
+
+def _SetMeshFaceColors(mbs, objectNumber, fem, colors, color):
+    """the faces of the triangleMesh of a flexible body on the faces of the geometry with a color drawn in it: the
+    faceColors of the object, the color of the body for the other faces; colors is {name of the face in fem: color}"""
+    if not colors:
+        return
+    from exudyn.FEM.mesh import _solidElementFaces, _FaceCorners
+    byType = fem.GetSolidElementsByType()
+    elementNodes = {}
+    for (elementType, (numbers, elements)) in byType.items():
+        for (number, row) in zip(numbers, elements):
+            elementNodes[int(number)] = (elementType, row)
+    colorOfFace = {} #the sorted corner nodes of an element face -> color
+    for entry in fem.surfaceSets:
+        if entry['Name'] in colors:
+            for (element, face) in np.asarray(entry['Faces'], dtype=int).reshape(-1, 2):
+                (elementType, row) = elementNodes[int(element)]
+                corners = row[_FaceCorners(_solidElementFaces[elementType][face])]
+                colorOfFace[tuple(sorted(int(n) for n in corners))] = colors[entry['Name']]
+    triangleMesh = np.array(mbs.GetObjectParameter(objectNumber, 'VtriangleMesh'), dtype=int)
+    rows = [colorOfFace.get(tuple(sorted(int(n) for n in row[:3])), list(color)) for row in triangleMesh]
+    mbs.SetObjectParameter(objectNumber, 'VfaceColors', np.array(rows, dtype=float).reshape(-1, 4))
 
 def _FixNodes(mbs, nodeNumbers):
     """the coordinates of the nodes fixed to a ground node"""
