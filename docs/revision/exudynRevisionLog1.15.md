@@ -14388,3 +14388,51 @@ rigidRxyz) of False, the references of 7 runs re-recorded.
 geometryModelDescriptionTest, which venvP311 could not run, move by 8e-9, 1.8e-8 and 8e-11 with the new default
 (pendulums, within the Newton tolerance) and were re-recorded; runTestSuiteRefStatistics.py recorded again in the
 serial run of venvExuP313, now with the netgen models.
+
+<a id="rg30-17-1"></a>
+### RG30.17.1 — Selection.MeshSize(maxMeshSize) and localMaxMeshSize (2026-12-21, #4315)
+
+Maintainer: the names of the mesh sizes follow `maxMeshSize`. **Done**: `Selection.MeshSize(maxMeshSize)`,
+`FEMmodel.MeshFromGeometry(..., localMaxMeshSize=...)`, the argument of the backend contract `MeshSolids`; the attribute
+`maxh` of the netgen entities stays inside the backend. Not released, no deprecation; geometry.md and
+geometryFlexibleBodiesTest.py follow (reference unchanged).
+
+<a id="rg30-17-3"></a>
+### RG30.17.3 — The elements of a netgen mesh read by one function (2026-12-21, #4317)
+
+Found by RG30.16: `ImportMeshFromNGsolve` and `NetgenBackend.MeshSolids` converted the netgen tetrahedra into the node
+order of Abaqus C3D4/C3D10 and the surface elements into 3- and 6-node triangles with the same code. **Done**:
+`_NetgenElements(ngmesh, order, where)` of FEM/mesh.py gives the elements, their domain indices, the triangles and
+their face descriptor indices as arrays, `_SplitTriangles6` the four flat triangles of a 6-node triangle for drawing;
+both callers and `MeshFromGeometry` use them (about 60 lines less). The flat triangles of `MeshFromGeometry` are now in
+the order of `ImportMeshFromNGsolve` (four per 6-node triangle in a row); the node weights use the 6-node triangles,
+so no result moves.
+
+<a id="rg1-18"></a>
+### RG1.18 — The design notes of the closed groups (2026-12-21, #4323)
+
+Maintainer: rendererRefactoring.md and localFrameNewton.md deleted, netgenOCC.md into the internals. **Done**:
+rendererRefactoring.md deleted - what is built is internals/renderer.md (its decisions in section 11), the steps and
+their measurements are in the plan and the log of RG27; localFrameNewton.md deleted - its open points (single-element
+solids, Radau5 with joints on ObjectSolidFEM, joints turning by large angles, what was not measured) are the paragraph
+*Not covered* of internals/solvers.md section 10; netgenOCC.md moved to docs/dev/internals with a row in the index,
+the links of CADgeometry.md and modernRenderer.md adapted.
+
+<a id="rg5-29-2"></a>
+### RG5.29.2 — renderer.callbackFailed in the diagnostics of the Linux suite (2026-12-21, #4324, sub-agent)
+
+**Found**: the two `warnings.renderer.callbackFailed` come from `rendererControlsTest.py` alone, on purpose: it checks
+that a label function of WindowControls that raises warns once, and again after it has succeeded in between (#4125,
+RG4.96). Run singly in WSL (1.14.531.dev1, `EXUDYN_SUPPRESS_UI_WINDOW_OPEN=1`): result -0.5, 0 errors,
+`{'renderer.callbackFailed': 2}`. Windows gives the same: `0 -> 2` is in every Windows log since 1.14.531 (P3.13 and
+P3.14), because the baseline `python/testing/diagnosticsBaseline.json` was last written on 2026-12-11 (4a6e6a39f), a
+day before RG4.96 added the check - no display, no library and no image export is involved. The same stale baseline
+gave 37 remarks on Windows (1.14.540) and 31 in WSL (1.14.531), the same events besides those of ngsolve.
+
+**Done**: the baseline of runTestSuite renewed from the totals of the Windows run of 1.14.540 (venvExuP313, ngsolve,
+the gate run of d40cf5eb6, 182 events; the deprecations now counted once per item and parameter, so their totals fall
+from hundreds to 1-5). Checked with the comparison of `DiagnosticsReport`: the Windows log 1.14.540 and the WSL log
+1.14.531 give 0 remarks against it. In WSL every event is at most its Windows count: ngsolve (`*NGsolve`,
+`KirchhoffMaterial` 1 against 3) and `solver.pardisoFallback` (0 against 42) are missing, `solver.newtonRoundOff`
+2362 against 2417; remarks only list growth. WORKFLOW.md says which run writes the baseline and when it is renewed.
+The baseline of runTestExamples is unchanged.

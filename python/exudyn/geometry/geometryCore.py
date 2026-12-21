@@ -102,14 +102,14 @@ class GeometryBackend:
         """the BREP text of the shape"""
         raise NotImplementedError
 
-    def MeshSolids(self, solids, faces, maxh, order, faceSizes):
+    def MeshSolids(self, solids, faces, maxMeshSize, order, faceSizes):
         """the tetrahedral mesh of the solids (entities of the backend), for FEMmodel.MeshFromGeometry: a dict with
         'points' (n x 3, in meters), 'elements' (the nodes of the Tet4 (order 1) or Tet10 (order 2) elements in the
         order of Abaqus C3D4 and C3D10, positively oriented), 'elementSolids' (the index into solids of each element),
         'triangles' (the surface elements: 3 corners counterclockwise seen from outside, then for order 2 the mid
         nodes of the edges 0-1, 1-2, 2-0) and 'triangleFaces' (the index into faces of each surface element, -1 for
-        none); maxh is the largest element size in meters, faceSizes a dict {index into faces: maxh}; the mid nodes of
-        order 2 lie on the exact surface"""
+        none); maxMeshSize is the largest element size in meters, faceSizes a dict {index into faces: size}; the mid
+        nodes of order 2 lie on the exact surface"""
         raise NotImplementedError
 
     #the generation; points and directions as numpy arrays, angles in radians, the checks done by the caller
@@ -1731,11 +1731,11 @@ class Selection:
         self._Set('color', color if len(color) == 4 else color + [1.])
         return self
 
-    def MeshSize(self, maxh):
+    def MeshSize(self, maxMeshSize):
         """the largest size of the mesh elements on the entities (for the mesh generator); returns the selection"""
-        if not maxh > 0:
-            raise ValueError('Selection.MeshSize: maxh must be > 0')
-        self._Set('maxh', float(maxh))
+        if not maxMeshSize > 0:
+            raise ValueError('Selection.MeshSize: maxMeshSize must be > 0')
+        self._Set('maxh', float(maxMeshSize))
         return self
 
     def _Set(self, attribute, value):

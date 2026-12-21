@@ -1,7 +1,7 @@
 # netgen.occ: a reference by feature
 
-The Python interface of OpenCASCADE (OCC) that ships with the mesh generator Netgen, evaluated as the basis of
-`exudyn.geometry` ([CADgeometry.md](CADgeometry.md)). Written for revision1.15 step RG30.1 (#4278).
+The Python interface of OpenCASCADE (OCC) that ships with the mesh generator Netgen, the first backend of
+`exudyn.geometry` (`python/exudyn/geometry/netgenBackend.py`; its design is `docs/dev/design/CADgeometry.md`).
 
 | package | version |
 |---|---|
@@ -13,8 +13,8 @@ The Python interface of OpenCASCADE (OCC) that ships with the mesh generator Net
 
 Every statement on this page was checked by running it. The code blocks run as they stand after
 `import netgen.occ as occ; import numpy as np; from math import pi` (the file names are written to the current
-folder). The 14 test scripts, the API inventory and the overview of all exported geometries are in the untracked
-folder `tmp/netgenOCC` of the repository: `apiInventory.py` (all names, signatures and docstrings, written to
+folder). The 14 test scripts, the API inventory and the overview of all exported geometries are in the maintainer's
+untracked folder `tmp/netgenOCC` of the repository: `apiInventory.py` (all names, signatures and docstrings, written to
 `apiInventory.txt`), `01_primitives.py` ... `14_complexParts.py` (226 checks, mostly against analytic values, 85 STL
 files), `occTools.py` (tessellation and STL export) and `showAll.py` (all STL files in one Exudyn scene).
 
@@ -55,7 +55,7 @@ files), `occTools.py` (tessellation and STL export) and `showAll.py` (all STL fi
   names, colors and mesh sizes, selection of faces and edges by name, direction and position, and the Netgen mesher
   with boundary names, local mesh sizes, second order and periodic identification.
 - **Names survive** booleans, transformations, fillets, chamfers, `Glue`, `UnifySameDomain`, `MakeThickSolid` and
-  STEP. This is the most valuable property for the named regions of CADgeometry.md: a face named in the sketch keeps
+  STEP. This is the most valuable property for the named regions of exudyn.geometry: a face named in the sketch keeps
   its name through the modeling and into the boundary names of the mesh.
 - **Missing**: there is no API for the surface type or its parameters (cylinder axis and radius); they are read from
   `str(face)`, the OCC DumpJson text (section 14). There is no public tessellation with control of the deflection:

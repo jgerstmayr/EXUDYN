@@ -1,0 +1,11 @@
+{
+  "number": 4316,
+  "title": "Materials in the model description of exudyn.geometry and a subdialog for the options of a flexible part",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-21: each part of a ModelDescription gets a material instead of a density; the standard materials of exudyn.materials are available by name, further materials are given in the call or added in a subdialog of the GeometryViewer; the material replaces the density column of the dialog and the options youngsModulus and poissonsRatio of flexible parts. The options of a flexible part (nModes, maxMeshSize, order) are edited in a subdialog of the part.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19"
+}

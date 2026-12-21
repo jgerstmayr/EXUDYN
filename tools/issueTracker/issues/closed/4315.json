@@ -1,0 +1,15 @@
+{
+  "number": 4315,
+  "title": "Selection.MeshSize(maxh) and the localSize of MeshFromGeometry named after maxMeshSize",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-21: the argument maxh of Selection.MeshSize becomes maxMeshSize and the argument localSize of FEMmodel.MeshFromGeometry becomes localMaxMeshSize, matching maxMeshSize of MeshFromGeometry and of the options of flexible parts; exudyn.geometry is not released, so no deprecation.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 08:57",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Selection.MeshSize(maxMeshSize) and FEMmodel.MeshFromGeometry(localMaxMeshSize=...); the argument of the backend contract MeshSolids renamed as well.",
+  "resolvedInVersion": "1.14.542"
+}

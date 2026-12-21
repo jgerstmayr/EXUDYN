@@ -6,7 +6,7 @@ mesh generation of `exudyn.FEM`. It is planned together with [FEMredesign.md](FE
 regions of the geometry become the node, element and surface sets of the mesh and from there the boundary
 conditions, joints, CMS interfaces and contact surfaces. Section 7 lists what FEMredesign.md must keep open or change.
 Package facts checked on 2026-12-05 (section 11); netgen.occ evaluated feature by feature in
-[netgenOCC.md](netgenOCC.md) (section 12, with the proposed steps).
+[netgenOCC.md](../internals/netgenOCC.md) (section 12, with the proposed steps).
 
 ---
 
@@ -617,7 +617,7 @@ Planned as the group RG30 of revision1.15 (section 12).
 
 ### 12.1 What the evaluation (RG30.1) gives the design
 
-[netgenOCC.md](netgenOCC.md) is the reference of netgen.occ by feature, every statement checked by running it; the
+[netgenOCC.md](../internals/netgenOCC.md) is the reference of netgen.occ by feature, every statement checked by running it; the
 14 scripts and their 226 checks are in the untracked `tmp/netgenOCC`. What it changes in this note:
 - **Surface types**: netgen.occ has no function for the type and the parameters of a face; the entity table reads
   them from the `DumpJson` text of each face (netgenOCC.md section 14). This parser is the most fragile part of
@@ -637,7 +637,7 @@ Planned as the group RG30 of revision1.15 (section 12).
   bindings through STEP.
 
 How the evaluation is kept:
-- netgenOCC.md stays in `docs/dev/design` as the developer reference of the backend; the user documentation of
+- netgenOCC.md is in `docs/dev/internals` as the developer reference of the backend; the user documentation of
   `exudyn.geometry` is written from it in RG30.2 to RG30.4 and links nothing in `tmp`;
 - the scripts of `tmp/netgenOCC` become test models in `python/TestModels/geometry/` where a function of the module
   covers them (skipped without netgen), and `showAll.py` becomes the first example of the viewer (RG30.4);

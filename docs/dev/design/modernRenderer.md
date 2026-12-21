@@ -1,8 +1,8 @@
 # The modern renderer: sokol_gfx on OpenGL first, then Direct3D 11 and Metal
 
 The design of a new realtime renderer for Exudyn, which replaces the OpenGL 1.x renderer once it draws everything the
-old one draws. It plugs into the `RenderBackend` interface and uses the meshes and instances of the refactoring,
-[rendererRefactoring.md](rendererRefactoring.md), which comes first. This note gives the way to go; the options that
+old one draws. It plugs into the `RenderBackend` interface and uses the meshes and instances of the graphics data
+(docs/dev/internals/renderer.md). This note gives the way to go; the options that
 were weighed are in the sources (2026-12-13):
 
 - `tmp/Renderer2.0/renderingModern.md` - the first evaluation: the API options (own OpenGL, Vulkan, WebGPU, bgfx,

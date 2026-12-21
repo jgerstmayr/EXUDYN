@@ -309,14 +309,14 @@ With a description, each part is drawn in its color, also in a body of several p
 `FEMmodel.MeshFromGeometry` meshes the solids of a geometry with netgen, without NGsolve, in meters: Tet4 or Tet10
 (`order=2`, the default), the mid nodes on the exact surface. Each named face becomes a node set (with the weights of
 the surface areas) and a surface set of its name, each solid an element set; `metaData['geometry']` keeps the type,
-area, normal, axis and radius of the named faces, exact from the geometry. `Selection.MeshSize(maxh)` and `localSize`
+area, normal, axis and radius of the named faces, exact from the geometry. `Selection.MeshSize(maxMeshSize)` and `localMaxMeshSize`
 make the mesh finer at faces:
 
 ```python
 from exudyn.FEM import FEMmodel
 beam.Faces(normal=[-1, 0, 0]).Expect(1).Name('clamped')
 fem = FEMmodel()
-fem.MeshFromGeometry(beam, maxMeshSize=0.008, order=2, localSize={'bore*': 0.003})
+fem.MeshFromGeometry(beam, maxMeshSize=0.008, order=2, localMaxMeshSize={'bore*': 0.003})
 fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
 interface = fem.GetInterface('clamped')                #the nodes and weights of the node set
 print(fem.metaData['geometry']['entities']['clamped']) #surfaceType, area, center, normal

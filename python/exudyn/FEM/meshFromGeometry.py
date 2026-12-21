@@ -15,7 +15,7 @@
 import fnmatch
 import exudyn as exu
 import numpy as np
-from .mesh import _solidElementFaces, _FaceCorners
+from .mesh import _solidElementFaces, _FaceCorners, _SplitTriangles6
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = []
@@ -32,7 +32,7 @@ def _Plain(x):
 class _GeometryMeshMixin:
     """the mesh of a geometry of exudyn.geometry; a part of FEMmodel, which holds the data"""
 
-    def MeshFromGeometry(self, geometry, solids=None, maxMeshSize=None, order=2, faceNames=None, localSize=None,
+    def MeshFromGeometry(self, geometry, solids=None, maxMeshSize=None, order=2, faceNames=None, localMaxMeshSize=None,
                          mesher='netgen', verbose=False):
         """the tetrahedral mesh of the solids of a Geometry of exudyn.geometry, by netgen (without NGsolve), in meters:
         the nodes, the elements (Tet4 for order 1, Tet10 for order 2, the mid nodes on the exact surface), the surface
@@ -49,11 +49,12 @@ class _GeometryMeshMixin:
             solids: None for all solids of the geometry, or a Selection of its solids; solids that touch are meshed
                 separately, their meshes are not joined
             maxMeshSize: the largest element size in meters; None: a tenth of the diagonal of the box of the solids;
-                the mesh sizes of the faces (Selection.MeshSize) and localSize make it smaller there
+                the mesh sizes of the faces (Selection.MeshSize) and localMaxMeshSize make it smaller there
             order: 1 for Tet4, 2 for Tet10
             faceNames: None, or a dict {face id: name} that names faces for the sets beyond (or instead of) their
                 names in the geometry, e.g. the names of a ModelDescription
-            localSize: None, or a dict {name pattern: mesh size} (wildcards * and ?) of the mesh size at the named faces
+            localMaxMeshSize: None, or a dict {name pattern: mesh size} (wildcards * and ?) of the mesh size at the named
+                faces
             mesher: 'netgen' (the backend of the geometry)
             verbose: if True, the numbers of nodes, elements and sets are printed
 
@@ -99,13 +100,13 @@ class _GeometryMeshMixin:
         if not float(maxMeshSize) > 0:
             raise ValueError(where + ': maxMeshSize must be > 0; got ' + str(maxMeshSize))
         faceSizes = {}
-        for (pattern, h) in (localSize or {}).items():
+        for (pattern, h) in (localMaxMeshSize or {}).items():
             if not float(h) > 0:
-                raise ValueError(where + ': the sizes of localSize must be > 0; got ' + str(h))
+                raise ValueError(where + ': the sizes of localMaxMeshSize must be > 0; got ' + str(h))
             matched = [i for (i, name) in names.items() if fnmatch.fnmatchcase(name, pattern)]
             if not matched:
-                raise ValueError(where + ": no named face matches '" + str(pattern) + "' of localSize; the names are " +
-                                 ', '.join(sorted(set(names.values())))[:300])
+                raise ValueError(where + ": no named face matches '" + str(pattern) + "' of localMaxMeshSize; the names are "
+                                 + ', '.join(sorted(set(names.values())))[:300])
             for i in matched:
                 faceSizes[faceIds.index(i)] = min(float(h), faceSizes.get(faceIds.index(i), np.inf))
 
@@ -126,9 +127,7 @@ class _GeometryMeshMixin:
         if order == 1:
             self.surface = [{'Name': 'meshSurface', 'Trigs': triangles}]
         else:
-            w = triangles
-            split = np.concatenate([w[:, [0, 3, 5]], w[:, [3, 1, 4]], w[:, [3, 4, 5]], w[:, [5, 4, 2]]], axis=0)
-            self.surface = [{'Name': 'meshSurface', 'Trigs': split, 'Trigs6': triangles}]
+            self.surface = [{'Name': 'meshSurface', 'Trigs': _SplitTriangles6(triangles), 'Trigs6': triangles}]
 
         #the element sets of the solids
         used = set()

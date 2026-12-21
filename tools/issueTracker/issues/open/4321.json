@@ -1,0 +1,11 @@
+{
+  "number": 4321,
+  "title": "A gearbox demo from the GeometryViewer with flexible shafts and gears, torque and velocity profiles",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXAMPLE",
+  "effort": "HIGH",
+  "description": "Maintainer 2026-12-21: the gearbox of driveTrainFromCAD.py, possibly refined, becomes a flexible demo: parts as ffrf bodies chosen in the GeometryViewer, a drive with a velocity profile and a load torque profile, the deformation visible.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19"
+}

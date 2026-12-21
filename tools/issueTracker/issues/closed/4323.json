@@ -1,0 +1,15 @@
+{
+  "number": 4323,
+  "title": "The design notes of the closed groups: rendererRefactoring.md and localFrameNewton.md deleted, netgenOCC.md into the internals",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-21: rendererRefactoring.md (group RG27 closed, what is built is in internals/renderer.md) and localFrameNewton.md (group RG29 closed) are deleted, their remaining open points kept where they belong; netgenOCC.md moves to docs/dev/internals as the reference of netgen.occ.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 08:57",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "rendererRefactoring.md and localFrameNewton.md deleted (the open points of the latter in internals/solvers.md section 10); netgenOCC.md moved to docs/dev/internals.",
+  "resolvedInVersion": "1.14.544"
+}

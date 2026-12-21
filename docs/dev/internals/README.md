@@ -33,6 +33,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | [interfaceElements.md](interfaceElements.md) | the interface elements inside: GetInterface and the polynomial fields, the FlexibleIE and PolynomialIE modes, MarkerSuperElementInterface, ObjectJointInterface, ObjectConnectorInterfaceSpringDamper as a layer, InterfaceQuadrature, the decisions, the tests |
 | [materials.md](materials.md) | the material items inside: CMaterial and MainMaterial, the dictionary interface, the generated classes and pages, active groups and the change counter, the beam and plate sections, the section helpers and standard materials of exudyn.materials, the decisions |
 | [analysisPackage.md](analysisPackage.md) | the package exudyn.analysis inside: the scope against solver.py, processing and signalProcessing, the files and the lazy scipy imports, the conventions of the inputs, outputs, results and units, what it reuses, how the modules work, the decisions |
+| [netgenOCC.md](netgenOCC.md) | netgen.occ, the first backend of exudyn.geometry, by feature: the conventions and pitfalls, the shapes and the WorkPlane, extrusion to lofts, booleans, fillets, selections and names, the surface types, mass properties, STEP and assemblies, tessellation, meshing, the failures, the index of the API |
 | [femPackage.md](femPackage.md) | the package exudyn.FEM inside: the modules, FEMmodel of mixins, the dependency rules, the matrices from ObjectSolidFEM, the TET10 interface weights, the material arguments, the two ways to add a reduced body, the decisions |
 | [reducedStiffening.md](reducedStiffening.md) | the stiffening of reduced bodies by a centrifugal prestress: the files, what the FFRF has and what is added, the geometric stiffening matrices, the parametric stiffening fitted over the speed, the force and Jacobian of ObjectFFRFreducedOrder, the reduced Campbell diagram, the decisions, the tests |
 | [reducedNonlinear.md](reducedNonlinear.md) | the geometrically nonlinear reduced body: the files, what stays exact, the enriched basis (modal derivatives, nonlinear snapshots, EnrichBasis), the hyper-reduced force (ECSW training, the NNLS, the SVK tensors), ObjectReducedSolidForces and the interface markers, the measurements, the decisions, the tests |
@@ -77,6 +78,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/materials
 /docs/dev/internals/analysisPackage
 /docs/dev/internals/femPackage
+/docs/dev/internals/netgenOCC
 /docs/dev/internals/reducedStiffening
 /docs/dev/internals/reducedNonlinear
 /docs/dev/internals/ancfBeam

@@ -1,0 +1,11 @@
+{
+  "number": 4319,
+  "title": "The Jacobian of connectors on rigid-body markers leaves out the derivative of the angular velocity by the coordinates",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Found by revision1.15 step RG29.11: full Newton fails on python/Examples/serialRobotTSD.py from t=0.048 also without the local frame; ConnectorJacobianODE2RigidMarkers (automatic differentiation) leaves out d(omega)/dq, which matters for stiff torsional spring-dampers; a finite-difference check is off by 58000 against entries of 170000.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19"
+}

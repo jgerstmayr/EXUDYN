@@ -332,9 +332,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryAss
 (sec-geometry-geometrybackend-meshsolids)=
 ### Class function: MeshSolids
 
-[`MeshSolids(self, solids, faces, maxh, order, faceSizes)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L105)
+[`MeshSolids(self, solids, faces, maxMeshSize, order, faceSizes)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L105)
 
-- **class function description**: the tetrahedral mesh of the solids (entities of the backend), for FEMmodel.MeshFromGeometry: a dict with 'points' (n x 3, in meters), 'elements' (the nodes of the Tet4 (order 1) or Tet10 (order 2) elements in the order of Abaqus C3D4 and C3D10, positively oriented), 'elementSolids' (the index into solids of each element), 'triangles' (the surface elements: 3 corners counterclockwise seen from outside, then for order 2 the mid nodes of the edges 0-1, 1-2, 2-0) and 'triangleFaces' (the index into faces of each surface element, -1 for none); maxh is the largest element size in meters, faceSizes a dict {index into faces: maxh}; the mid nodes of order 2 lie on the exact surface
+- **class function description**: the tetrahedral mesh of the solids (entities of the backend), for FEMmodel.MeshFromGeometry: a dict with 'points' (n x 3, in meters), 'elements' (the nodes of the Tet4 (order 1) or Tet10 (order 2) elements in the order of Abaqus C3D4 and C3D10, positively oriented), 'elementSolids' (the index into solids of each element), 'triangles' (the surface elements: 3 corners counterclockwise seen from outside, then for order 2 the mid nodes of the edges 0-1, 1-2, 2-0) and 'triangleFaces' (the index into faces of each surface element, -1 for none); maxMeshSize is the largest element size in meters, faceSizes a dict {index into faces: size}; the mid nodes of order 2 lie on the exact surface
 
 
 (sec-geometry-geometrybackend-makebox)=
@@ -936,7 +936,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geometryTes
 (sec-geometry-selection-meshsize)=
 ### Class function: MeshSize
 
-[`MeshSize(self, maxh)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1734)
+[`MeshSize(self, maxMeshSize)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/geometry/geometryCore.py#L1734)
 
 - **class function description**: the largest size of the mesh elements on the entities (for the mesh generator); returns the selection
 

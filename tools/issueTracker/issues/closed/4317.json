@@ -1,0 +1,15 @@
+{
+  "number": 4317,
+  "title": "The tetrahedra and surface triangles of a netgen mesh read by one function for ImportMeshFromNGsolve and NetgenBackend.MeshSolids",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "Found by revision1.15 step RG30.16: both convert the netgen elements into the node order of Abaqus C3D4/C3D10 and the surface elements into Trigs and Trigs6 with the same code; one helper of exudyn.FEM does it for both.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 08:57",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "_NetgenElements and _SplitTriangles6 in FEM/mesh.py, used by ImportMeshFromNGsolve, NetgenBackend.MeshSolids and MeshFromGeometry; no result moves.",
+  "resolvedInVersion": "1.14.543"
+}

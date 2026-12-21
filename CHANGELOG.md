@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 535 | 1.14.541 |
+| 1.14 | Parker | 539 | 1.14.545 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.545** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The suite in the Linux container counts 2 warnings renderer.callbackFailed that the reference has not (#4324)
+  - description: Found by revision1.15 step RG5.29: runTestSuite in the Linux (WSL) container reports warnings.renderer.callbackFailed 0 -\> 2 against the baseline; the models and the cause are found, then the callback or the baseline fixed.
+  - **notes:** The two warnings come from rendererControlsTest.py on purpose, on Windows as well; diagnosticsBaseline.json of runTestSuite renewed from the Windows run of 1.14.540.
+  - date resolved: **2026-12-21 08:57**, date raised: 2026-12-21
+- **1.14.544** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The design notes of the closed groups: rendererRefactoring.md and localFrameNewton.md deleted, netgenOCC.md into the internals (#4323)
+  - description: Maintainer 2026-12-21: rendererRefactoring.md (group RG27 closed, what is built is in internals/renderer.md) and localFrameNewton.md (group RG29 closed) are deleted, their remaining open points kept where they belong; netgenOCC.md moves to docs/dev/internals as the reference of netgen.occ.
+  - **notes:** rendererRefactoring.md and localFrameNewton.md deleted (the open points of the latter in internals/solvers.md section 10); netgenOCC.md moved to docs/dev/internals.
+  - date resolved: **2026-12-21 08:57**, date raised: 2026-12-21
+- **1.14.543** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The tetrahedra and surface triangles of a netgen mesh read by one function for ImportMeshFromNGsolve and NetgenBackend.MeshSolids (#4317)
+  - description: Found by revision1.15 step RG30.16: both convert the netgen elements into the node order of Abaqus C3D4/C3D10 and the surface elements into Trigs and Trigs6 with the same code; one helper of exudyn.FEM does it for both.
+  - **notes:** \_NetgenElements and \_SplitTriangles6 in FEM/mesh.py, used by ImportMeshFromNGsolve, NetgenBackend.MeshSolids and MeshFromGeometry; no result moves.
+  - date resolved: **2026-12-21 08:57**, date raised: 2026-12-21
+- **1.14.542** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Selection.MeshSize(maxh) and the localSize of MeshFromGeometry named after maxMeshSize (#4315)
+  - description: Maintainer 2026-12-21: the argument maxh of Selection.MeshSize becomes maxMeshSize and the argument localSize of FEMmodel.MeshFromGeometry becomes localMaxMeshSize, matching maxMeshSize of MeshFromGeometry and of the options of flexible parts; exudyn.geometry is not released, so no deprecation.
+  - **notes:** Selection.MeshSize(maxMeshSize) and FEMmodel.MeshFromGeometry(localMaxMeshSize=...); the argument of the backend contract MeshSolids renamed as well.
+  - date resolved: **2026-12-21 08:57**, date raised: 2026-12-21
 - **1.14.541** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` modifiedNewtonInLocalFrame acts only where modified Newton is used, measured as the default (#4305)
   - description: The setting newton.modifiedNewtonLocalFrame is renamed modifiedNewtonInLocalFrame and acts only where the solver uses modified Newton, instead of switching it on; measured as the default True on the test suites (iterations and Jacobians per test model) for the decision of the maintainer. Maintainer 2026-12-20.
   - **notes:** timeIntegration.newton.modifiedNewtonInLocalFrame is True by default and acts only where modified Newton is used; the nodes of rolling discs, rolling disc penalty connectors, ObjectContactConvexRoll and journal bearings keep the fixed frame; set it to False for the previous behaviour (results move within the Newton tolerance).

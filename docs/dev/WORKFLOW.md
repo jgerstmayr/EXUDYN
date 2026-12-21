@@ -522,7 +522,10 @@ below. `runPerformanceTests.py` excludes nothing.
 **The diagnostics of a run.** `runTestSuite.py` and `runTestExamples.py` write the counts of `exudyn.diagnostics`
 (manual, *Diagnostics: what happened in a run*) of each model into their logs and the totals at the end, and report
 the events that are new or grew against `python/testing/diagnosticsBaseline.json` - a remark, not a failure.
-`--write-diagnostics-baseline` makes the totals of the run the baseline.
+`--write-diagnostics-baseline` makes the totals of the run the baseline; it is written from a full Windows run in
+venvExuP313, renewed when the remarks list events that a change brought on purpose (a test model that provokes a
+warning, a new deprecation), because a run without ngsolve or Pardiso, as on Linux, has fewer events and no remarks of
+its own.
 
 **The solver statistics of a run.** The overview tables of `runTestSuite.py` show per test model and mini example the
 Newton iterations / Jacobians of `exudyn.diagnostics.solverStatistics` (column `it / jac`) and the reference counts of

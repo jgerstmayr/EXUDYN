@@ -335,7 +335,7 @@ class NetgenBackend(GeometryBackend):
     def BoundingBox(self, shape):
         return _Box(shape)
 
-    def MeshSolids(self, solids, faces, maxh, order, faceSizes):
+    def MeshSolids(self, solids, faces, maxMeshSize, order, faceSizes):
         #netgen gives the boundaries the names of the faces and the domains those of the solids: each face and solid is
         #named by its index for the meshing, and the names and mesh sizes of the user are restored afterwards
         saved = ([f.name for f in faces], [s.name for s in solids], {i: faces[i].maxh for i in faceSizes})
@@ -350,7 +350,7 @@ class NetgenBackend(GeometryBackend):
             #netgen takes its local mesh sizes from a triangulation stored in the shape, left by an earlier mesh or
             #tessellation; a copy (scaled by 1, with the names and sizes) has none, so the mesh is always the same
             shape = shape.Scale(occ.Pnt(0, 0, 0), 1.)
-            mesh = occ.OCCGeometry(shape).GenerateMesh(maxh=float(maxh)*_s)
+            mesh = occ.OCCGeometry(shape).GenerateMesh(maxh=float(maxMeshSize)*_s)
         finally:
             for (f, name) in zip(faces, saved[0]):
                 f.name = name
@@ -361,30 +361,14 @@ class NetgenBackend(GeometryBackend):
         if order == 2:
             mesh.SecondOrder() #the mid nodes on the exact surface
         points = np.array([[p[0], p[1], p[2]] for p in mesh.Points()], dtype=float).reshape(-1, 3)/_s
-        #netgen orients a tetrahedron negatively, the mid nodes on the edges 0-1, 0-2, 0-3, 1-2, 1-3, 2-3: corners 1
-        #and 2 swapped give the order of Abaqus C3D4 and C3D10, as in FEMmodel.ImportMeshFromNGsolve
-        tetOrder = [0, 2, 1, 3] if order == 1 else [0, 2, 1, 3, 5, 7, 4, 6, 9, 8]
+        from exudyn.FEM.mesh import _NetgenElements
+        (elements, elementIndices, triangles, triangleIndices) = _NetgenElements(mesh, order, 'exudyn.geometry')
         def Index(name, prefix):
             return int(name[len(prefix):]) if name and name.startswith(prefix) else -1
-        nDomains = len(solids)
-        domainSolid = [Index(mesh.GetMaterial(d), '_exuSolid') for d in range(1, nDomains + 1)]
-        elements, elementSolids = [], []
-        for el in mesh.Elements3D():
-            nodes = el.points if order == 2 else el.vertices
-            if len(el.vertices) != 4 or len(nodes) != len(tetOrder):
-                raise ValueError('exudyn.geometry: netgen gave an element that is no tetrahedron of order ' + str(order))
-            elements.append([nodes[i].nr - 1 for i in tetOrder])
-            elementSolids.append(domainSolid[el.index - 1])
-        triangles, triangleFaces = [], []
-        for el in mesh.Elements2D():
-            w = [p.nr - 1 for p in (el.points if order == 2 else el.vertices)]
-            #the surface elements of netgen point outward; of order 2 the mid nodes on 1-2, 2-0, 0-1
-            triangles.append(w if order == 1 else [w[0], w[1], w[2], w[5], w[3], w[4]])
-            triangleFaces.append(Index(mesh.FaceDescriptor(el.index).bcname, '_exuFace'))
-        return {'points': points, 'elements': np.array(elements, dtype=int).reshape(-1, len(tetOrder)),
-                'elementSolids': np.array(elementSolids, dtype=int),
-                'triangles': np.array(triangles, dtype=int).reshape(-1, 3*order),
-                'triangleFaces': np.array(triangleFaces, dtype=int)}
+        domainSolid = np.array([Index(mesh.GetMaterial(d), '_exuSolid') for d in range(1, len(solids) + 1)], dtype=int)
+        faceOfDescriptor = {i: Index(mesh.FaceDescriptor(i).bcname, '_exuFace') for i in set(triangleIndices.tolist())}
+        return {'points': points, 'elements': elements, 'elementSolids': domainSolid[elementIndices - 1],
+                'triangles': triangles, 'triangleFaces': np.array([faceOfDescriptor[i] for i in triangleIndices], dtype=int)}
 
     def MakeBox(self, pMin, pMax):
         return occ.Box(_Pnt(pMin), _Pnt(pMax))

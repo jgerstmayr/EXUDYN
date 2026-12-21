@@ -57,6 +57,39 @@ def _ConvertWedgeToTrigs(nodeNumbers):
     localList = [[0,2,1], [3,4,5], [0,1,4], [0,4,3], [1,2,5], [1,5,4], [2,0,3], [2,3,5]]
     return [[nodeNumbers[i] for i in trig] for trig in localList]
 
+def _NetgenElements(ngmesh, order, where):
+    """the tetrahedra and surface elements of a netgen mesh (netgen.meshing.Mesh, made second order before for order 2),
+    0-based: (elements, elementIndices, triangles, triangleIndices) as numpy arrays - the elements Tet4 or Tet10 in the
+    node order of Abaqus C3D4 and C3D10, their domain index of netgen (1-based), the surface triangles with 3 corners
+    counterclockwise seen from outside and for order 2 the mid nodes of the edges 0-1, 1-2, 2-0, their face descriptor
+    index of netgen (1-based); where is the name of the caller for the errors"""
+    #netgen orients a tetrahedron negatively and puts the mid nodes on the edges 0-1, 0-2, 0-3, 1-2, 1-3, 2-3: corners
+    #1 and 2 swapped give the positive orientation and the order of C3D4 and C3D10, the mid nodes on 0-1, 1-2, 2-0, 0-3,
+    #1-3, 2-3; the surface elements of netgen point outward, of order 2 with the mid nodes on 1-2, 2-0, 0-1
+    tetOrder = [0, 2, 1, 3] if order == 1 else [0, 2, 1, 3, 5, 7, 4, 6, 9, 8]
+    triangleOrder = [0, 1, 2] if order == 1 else [0, 1, 2, 5, 3, 4]
+    (elements, elementIndices, triangles, triangleIndices) = ([], [], [], [])
+    for (cnt, el) in enumerate(ngmesh.Elements3D()):
+        points = el.vertices if order == 1 else el.points
+        if len(el.vertices) != 4 or len(points) != len(tetOrder):
+            raise ValueError(where + ': the element ' + str(cnt) + ' of the netgen mesh is no tetrahedron of order '
+                             + str(order))
+        elements.append([points[i].nr - 1 for i in tetOrder])
+        elementIndices.append(el.index)
+    for el in ngmesh.Elements2D():
+        points = el.vertices if order == 1 else el.points
+        if len(points) != len(triangleOrder):
+            raise ValueError(where + ': a surface element of the netgen mesh is no triangle of order ' + str(order))
+        triangles.append([points[i].nr - 1 for i in triangleOrder])
+        triangleIndices.append(el.index)
+    return (np.array(elements, dtype=int).reshape(-1, len(tetOrder)), np.array(elementIndices, dtype=int),
+            np.array(triangles, dtype=int).reshape(-1, len(triangleOrder)), np.array(triangleIndices, dtype=int))
+
+def _SplitTriangles6(triangles6):
+    """the 6-node triangles [n0, n1, n2, m01, m12, m20] split into four 3-node triangles each, for drawing"""
+    w = np.asarray(triangles6, dtype=int).reshape(-1, 6)
+    return np.stack([w[:, [0, 3, 5]], w[:, [3, 1, 4]], w[:, [3, 4, 5]], w[:, [5, 4, 2]]], axis=1).reshape(-1, 3)
+
 #the solid element types of the meshes, in the node order of Abaqus; per type the faces S1, S2, ... of Abaqus as the local
 #faces 0, 1, ...: the corners counterclockwise seen from outside a positively oriented element, then the mid nodes of
 #the face edges 0-1, 1-2, ...; the table of the types in C++ (src/Solids/SolidElementTypes.h) is the same

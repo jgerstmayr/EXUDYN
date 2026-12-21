@@ -1,0 +1,15 @@
+{
+  "number": 4324,
+  "title": "The suite in the Linux container counts 2 warnings renderer.callbackFailed that the reference has not",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found by revision1.15 step RG5.29: runTestSuite in the Linux (WSL) container reports warnings.renderer.callbackFailed 0 -> 2 against the baseline; the models and the cause are found, then the callback or the baseline fixed.",
+  "dateRaised": "2026-12-21",
+  "deadline": "2027-06-19",
+  "dateResolved": "2026-12-21 08:57",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The two warnings come from rendererControlsTest.py on purpose, on Windows as well; diagnosticsBaseline.json of runTestSuite renewed from the Windows run of 1.14.540.",
+  "resolvedInVersion": "1.14.545"
+}

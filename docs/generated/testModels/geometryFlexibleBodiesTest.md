@@ -56,7 +56,7 @@ beam = eg.Box([0, -h/2, -h/2], [L, h/2, h/2], name='beam') - eg.Cylinder([0.18, 
 beam.Faces(normal=[-1, 0, 0]).Expect(1).Name('clamped')
 beam.Faces(surfaceType='cylinder').Expect(1).Name('bore')
 fem = FEMmodel()
-fem.MeshFromGeometry(beam, maxMeshSize=0.008, order=2, localSize={'bore': 0.003})
+fem.MeshFromGeometry(beam, maxMeshSize=0.008, order=2, localMaxMeshSize={'bore': 0.003})
 Check([s['Name'] for s in fem.nodeSets] == ['bore', 'clamped'] and [s['Name'] for s in fem.surfaceSets] == ['bore', 'clamped']
       and [s['Name'] for s in fem.elementSets] == ['beam'], 'the sets by the names of the faces and the solid')
 Check(fem.CheckMesh() and list(fem.elements[0]) == ['Name', 'Tet10'], 'a valid Tet10 mesh')

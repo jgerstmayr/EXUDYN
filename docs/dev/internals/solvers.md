@@ -389,3 +389,11 @@ a general invertible block, not only rotations (Euler parameters `L(p)`, Tait-Br
 with their positions only; no transformation of CoordinateConstraint, whose pairs form a vector only together; no
 special treatment of parts of the Jacobian fixed in space (springs per global axis, springs to the ground, global
 dampers), which fit while they are small against the mass term `beta' M`; contact is not treated.
+
+**Not covered.** ObjectSolidTetrahedron and ObjectSolidElement (one element per object) give no frames; they could
+use `CObject::GetLocalNewtonFrameNodes` with the rule that the first object wins. The implicit Runge-Kutta solvers
+with joints on ObjectSolidFEM gain little: Radau5 keeps 164 Jacobians for the Hex8 rotor held by a joint,
+generalized-alpha 1. A joint takes one rotation for its equations, the average of its markers, so the coupling of its
+two bodies turns by about half the angle of the joint against the kept Jacobian; not seen to cost Jacobians in the
+suites (bricardMechanism.py: 6, as in the global frame). Not measured: index-2 constraints (TrapezoidalIndex2), ODE1
+coordinates and data coordinates together with the local frame.

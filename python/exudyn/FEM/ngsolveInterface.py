@@ -18,6 +18,7 @@ import exudyn.itemInterface as eii
 from exudyn.advancedUtilities import IsValidURealInt
 import numpy as np
 from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets
+from .mesh import _NetgenElements, _SplitTriangles6
 from exudyn.materials import _MaterialValues #density, youngsModulus, poissonsRatio of a MaterialSolidBasic or its dict
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -426,72 +427,21 @@ class _NGsolveMixin:
         #+++++++++++++++++++++++++++++++++++++++++++++++++++++++
         #get node, element and surface list:
         nodeList=[]
-        tetList=[]
-        surfaceTriangleList=[] #for drawing
-        surfaceTriangle6List=[] #order 2: the 6-node triangles, drawn curved
-        NE = mesh.ne
-        if verbose: exu.Print("number of tets=", NE)
-
         if meshOrder == 1:
-            NP = len(mesh.vertices)
-            if verbose: exu.Print("number of points=", NP)
             for n in mesh.vertices: 
                 nodeList+=[list(n.point)]
         else:
-            NP = len(mesh.ngmesh.Points())
-            if verbose: exu.Print("number of points=", NP)
-    
             for n in mesh.ngmesh.Points(): 
                 nodeList+=[list(n)]
+        if verbose: exu.Print("number of tets=", mesh.ne, ", number of points=", len(nodeList))
 
-    
-        #extract 3D elements from mesh; NETGEN orients a tet negatively and puts the mid nodes on the edges
-        #0-1, 0-2, 0-3, 1-2, 1-3, 2-3: corners 1 and 2 swapped give the positive orientation and the order of Abaqus
-        #C3D4 and C3D10, the mid nodes on 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 (#3528)
-        tetOrder = [0, 2, 1, 3] if meshOrder == 1 else [0, 2, 1, 3, 5, 7, 4, 6, 9, 8]
+        (elements, elementIndices, triangles, _) = _NetgenElements(mesh.ngmesh, meshOrder, 'ImportMeshFromNGsolve')
         regionNames = list(mesh.GetMaterials()) #per region; several regions may have the same material
         materialNames = list(dict.fromkeys(regionNames))
-        materialElements = [[] for name in materialNames] #the element numbers per material, as element sets
-        tets = mesh.ngmesh.Elements3D()
-        cnt=0
-        for el in tets:
-            points = el.vertices if meshOrder == 1 else el.points
-            if len(el.vertices) == 4 and len(points) == len(tetOrder): #check if element is a tet
-                tetIndices = [int(points[i].nr)-1 for i in tetOrder] #convert to 0-base
-                tetList += [tetIndices]
-                materialElements[materialNames.index(regionNames[el.index-1])] += [len(tetList)-1]
-            else:
-                raise ValueError('ImportMeshFromNGsolve: invalid element in ngmesh, elementNr=' + str(cnt) + '; tet elements required')
-            cnt+=1
-
-        #the surface elements of NETGEN point outward, as the surface of VolumeToSurfaceElements does (#2321)
-        surface = mesh.ngmesh.Elements2D() #surface mesh
-        if meshOrder == 1:
-            for st in surface: 
-                vertices = []
-                for v in st.vertices: #st.points gives all nodes (for order>1), vertices only vertex points (always 4 per tet)
-                    vertices += [v.nr-1] #convert to 0-based indices
-                if len(vertices) != 3:
-                    raise ValueError('ImportMeshFromNGsolve: expected linear 3-node surface elements')
-
-                surfaceTriangleList += [vertices]
-        else: #order 2
-            for st in surface: 
-                w = []
-                for v in st.points: #st.points gives all nodes (for order>1), vertices only vertex points (always 4 per tet)
-                    w += [v.nr-1] #convert to 0-based indices
-                if len(w) != 6:
-                    raise ValueError('ImportMeshFromNGsolve: expected second order 6-node surface elements')
-
-                surfaceTriangle6List += [[w[0],w[1],w[2],w[5],w[3],w[4]]] #corners, then the mid nodes of 0-1, 1-2, 2-0
-                surfaceTriangleList += [[w[0],w[5],w[4]]]
-                surfaceTriangleList += [[w[5],w[1],w[3]]]
-                surfaceTriangleList += [[w[5],w[3],w[4]]]
-                surfaceTriangleList += [[w[4],w[3],w[2]]]
-
+        materialOfElement = np.array([materialNames.index(name) for name in regionNames], dtype=int)[elementIndices - 1]
+        materialElements = [np.nonzero(materialOfElement == k)[0] for k in range(len(materialNames))] #as element sets
         nodes = np.array(nodeList)
-        elements=np.array(tetList)
-        trigList = surfaceTriangleList
+        trigList = triangles if meshOrder == 1 else _SplitTriangles6(triangles)
 
         self.nodes = {'Position':nodes}
         self.elements = [{'Name':'NGsolve', ('Tet4' if meshOrder == 1 else 'Tet10'):elements}]
@@ -501,7 +451,7 @@ class _NGsolveMixin:
         self.stiffnessMatrix = SparseTripletsToScipySparseCSR(K1)
         self.surface = [{'Name':'meshSurface','Trigs':trigList}]
         if meshOrder == 2: #the 6-node triangles beside their flat split, for drawing (#2709)
-            self.surface[0]['Trigs6'] = surfaceTriangle6List
+            self.surface[0]['Trigs6'] = triangles
         self._ConvertSurfaceLists2Numpy() #avoid lists of lists
 
         if createBoundaryNodeSets:
