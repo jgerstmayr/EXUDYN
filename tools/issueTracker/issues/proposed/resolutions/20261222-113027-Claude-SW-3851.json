@@ -1,0 +1,6 @@
+{
+  "issue": "3851",
+  "notes": "macOS: the renderer starts while a matplotlib window (macosx backend) is open; when it closes, open figures keep their place and the Dock icon, and otherwise Exudyn waits until the previous app, e.g. Spyder or VS Code, is active again. Exudyn dialogs (settings, SolutionViewer) cannot open after a matplotlib window and raise an error that names the remedy: start the renderer before the first figure, or use matplotlib.use('TkAgg')",
+  "author": "Claude-SW",
+  "dateProposed": "2026-12-22"
+}
