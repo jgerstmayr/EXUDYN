@@ -1280,6 +1280,12 @@ Done 2026-12-22: large triangle in a play button of unchanged size, Pause as a w
 
 Done 2026-12-22: GUI_MANUAL_CHECK.md R14, V12-V17, S1-S6 for the new dialogs. [log](exudynRevisionLog1.15.md#rg6-55-1)
 
+#### **CLOSED_RG6.55.3** SolutionViewer: editable fields, finer slider values, smaller sliders and labels (#4349)
+
+#4349. Maintainer 2026-12-22 after testing RG6.55.1: the time and range fields take no text; sliders at 75% height; step field and folder names at 80% of the font, folders set apart; finer values of period and increment. S.
+
+Done 2026-12-22: the window's bindings leave the edit fields alone (they took the focus back, q closed the dialog); sliders at 75%, step field and folder names at 80% of the font, tinted folders; finer period and increment values. [log](exudynRevisionLog1.15.md#rg6-55-3)
+
 ### **CLOSED_RG6.56** Settings dialog: diff & store in one window, store view, no close button (#4346)
 
 #4346. Maintainer 2026-12-22: the bottom row overloaded; diff to default, changes since start, store settings and store positions become one button 'diff & store...' that opens the code window with the choice and the store buttons; store model view becomes store view; close removed. S.

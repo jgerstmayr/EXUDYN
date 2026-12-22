@@ -37,7 +37,9 @@ def testTheSlidersHaveRoundedLogarithmicValues():
     periods = interactive._solutionViewerPeriods
     assert periods[0] == 0.005 and periods[-1] == 60.
     assert 0.04 in periods, 'the default, 25 images per second'
-    assert interactive._solutionViewerIncrements == [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
+    assert interactive._solutionViewerIncrements[:10] == list(range(1, 11))
+    assert interactive._solutionViewerIncrements[-1] == 1000
+    assert all(b > a for (a, b) in zip(interactive._solutionViewerIncrements, interactive._solutionViewerIncrements[1:]))
     assert all(b > a for (a, b) in zip(periods, periods[1:]))
 
 

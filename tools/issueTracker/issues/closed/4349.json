@@ -1,0 +1,16 @@
+{
+  "number": 4349,
+  "title": "SolutionViewer: the time and range fields cannot be edited; finer values of increment and period; smaller sliders and labels",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-22, testing the fine tuning of #4347: no text can be typed into t = and the range fields (the click binding of the window, which is in the bindtags of the fields too, took the focus back; q in a field closed the dialog); the sliders 75% of their height; the step field and the folder names at 80% of the font, the folders set apart; period 0.005, 0.01, 0.02 ... 0.09, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 5, 10, 20, 30, 60; increment 1 ... 10, 12, 15, 20, 50, 100, 200, 500, 1000.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-22 10:29",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/interactive.py",
+  "releaseNotes": "The window's bindings leave the edit fields alone, so the time and range fields take text (q no longer closes the dialog from a field); sliders at 75% height; step field and folder names at 80% of the font, tinted folders; period 0.005-0.09 by 0.01 up to 60 s and increment 1-10, 12, 15, 20, 50 ... 1000.",
+  "resolvedInVersion": "1.14.580"
+}

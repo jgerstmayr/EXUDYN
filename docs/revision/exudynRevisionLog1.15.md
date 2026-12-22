@@ -15245,3 +15245,16 @@ the screen is locked; docs/figures/solutionViewer.png replaced. Help text and GU
 **RG6.55.2 (#4348)**: docs/dev/GUI_MANUAL_CHECK.md: R14 (store view), V12, V14, V15, V17 for diff & store and
 the bottom row; S1-S6 for the new viewer (play bar, clicks beside the knobs, + and -, time entry, range, Once and
 Back and forth, Record frames, Make mp4, Delete images); section 4 now 10 min.
+
+<a id="rg6-55-3"></a>
+### RG6.55.3 — SolutionViewer: editable fields, finer slider values (2026-12-22, #4349)
+
+The fields `t =`, from and to took no text: the bindings of the window are also in the bindtags of every child,
+after the child's own and its class's, so the `<Button-1>` of the window gave the focus back to the window after the
+Entry had taken it, and `q`, SPACE, LEFT, ... typed into a field also acted on the dialog (`q` closed it -
+reproduced with the previous version in a script). The bindings now leave an event of an Entry alone. Checked by
+generated clicks and keys: '1.5 q' typed into `t =` stays text, RETURN goes to step 150; the range field takes
+BackSpace and digits. Sliders 0.68 linespace high (75 % of before), knob 1.2 linespace; the step field and the
+folder names in 80 % of the font; the folder pages tinted (#e4ebf5) and 12 px below the mode buttons. Period
+values 0.005, 0.01-0.09 by 0.01, 0.1, 0.15, 0.2-0.5, 0.75, 1, 1.5, 2, 5, 10, 20, 30, 60; increment 1-10, 12, 15,
+20, 50, ..., 1000. GUI_MANUAL_CHECK.md S1 and S3, the figure.

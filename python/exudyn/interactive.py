@@ -1156,9 +1156,11 @@ def AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPe
 #THE SOLUTION VIEWER: what it shows next (_SolutionPlayer) is kept apart from its window (_SolutionViewerDialog), so
 #that the stepping is tested without a window
 
-#the rounded values of the logarithmic sliders of the SolutionViewer: the period in seconds and the increment
-_solutionViewerPeriods = [0.005, 0.01, 0.02, 0.04, 0.05, 0.1, 0.2, 0.5, 1., 2., 5., 10., 20., 30., 60.]
-_solutionViewerIncrements = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
+#the rounded values of the sliders of the SolutionViewer, fine where small values differ most: the period in
+#seconds and the increment
+_solutionViewerPeriods = [0.005, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5,
+                          0.75, 1., 1.5, 2., 5., 10., 20., 30., 60.]
+_solutionViewerIncrements = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 50, 100, 200, 500, 1000]
 
 def _SliderValues(values, value):
     """the values of a slider of rounded values, with the given value among them
@@ -1296,6 +1298,9 @@ class _SolutionViewerDialog:
         guiSC = GetRendererSystemContainer()
         fontScaling = guiSC.visualizationSettings.dialogs.fontScaling if guiSC is not None else 0.
         font = tkFont.Font(root=window, family='TkDefaultFont', size=ScaledFontSize(fontSize, fontScaling))
+        #the step and the folder names smaller than the controls, so that they read as information
+        smallFont = tkFont.Font(root=window, family='TkDefaultFont',
+                                size=max(6, int(round(0.8*ScaledFontSize(fontSize, fontScaling)))))
         options = {'font': font, 'takefocus': 0}
         window.columnconfigure(1, weight=1)
 
@@ -1332,7 +1337,7 @@ class _SolutionViewerDialog:
         tk.Label(bar, text='s', font=font).grid(row=0, column=7, padx=(2, 0))
         self.stepText = tk.StringVar()
         #of the width of the largest step, so that the window keeps its width while playing
-        tk.Label(bar, textvariable=self.stepText, font=font, relief=tk.SUNKEN, borderwidth=2, padx=6,
+        tk.Label(bar, textvariable=self.stepText, font=smallFont, relief=tk.SUNKEN, borderwidth=2, padx=6,
                  width=2*len(str(self.player.nSteps - 1)) + 3).grid(
             row=0, column=8, sticky='e', padx=(8, 4))
         bar.columnconfigure(8, weight=1)
@@ -1340,9 +1345,9 @@ class _SolutionViewerDialog:
         helpButton.configure(font=font, takefocus=0)
         helpButton.grid(row=0, column=9, sticky='e')
 
-        #the sliders, about twice as high as those of tkinter; a click beside the knob moves it by one step
+        #the sliders, higher than those of tkinter; a click beside the knob moves it by one step
         lineSpace = font.metrics('linespace')
-        self.sliderOptions = dict(options, width=max(24, int(0.9*lineSpace)), sliderlength=max(30, int(1.6*lineSpace)))
+        self.sliderOptions = dict(options, width=max(18, int(0.68*lineSpace)), sliderlength=max(30, int(1.2*lineSpace)))
         self.stepSlider = tk.Scale(window, from_=0, to=self.player.nSteps - 1, resolution=1, orient=tk.HORIZONTAL,
                                    showvalue=0, length=360, command=self.OnStepSlider, **self.sliderOptions)
         self.stepSlider.grid(row=1, column=0, columnspan=3, sticky='ew', padx=4, pady=(10, 6))
@@ -1364,31 +1369,33 @@ class _SolutionViewerDialog:
             tk.Radiobutton(modeFrame, text=text, value=index, variable=self.modeVariable, command=self.OnMode,
                            indicatoron=0, padx=8, pady=2, **options).grid(row=0, column=index, padx=1, sticky='ew')
 
-        #the play range and the animations, in two folders
+        #the play range and the animations, in two folders with tinted pages, set apart from the controls above
+        folderColor = '#e4ebf5'
         style = ttk.Style(window)
-        style.configure('SolutionViewer.TNotebook.Tab', font=font, padding=(10, 2))
+        style.configure('SolutionViewer.TNotebook.Tab', font=smallFont, padding=(10, 1))
         notebook = ttk.Notebook(window, style='SolutionViewer.TNotebook', takefocus=0)
-        notebook.grid(row=5, column=0, columnspan=3, sticky='ew', padx=4, pady=(4, 6))
-        rangeFrame = tk.Frame(notebook)
-        imagesFrame = tk.Frame(notebook)
+        notebook.grid(row=5, column=0, columnspan=3, sticky='ew', padx=4, pady=(12, 6))
+        rangeFrame = tk.Frame(notebook, background=folderColor)
+        imagesFrame = tk.Frame(notebook, background=folderColor)
         notebook.add(rangeFrame, text='Range')
         notebook.add(imagesFrame, text='Create animations')
+        labelOptions = {'font': font, 'background': folderColor}
 
         self.rangeTexts = [tk.StringVar(), tk.StringVar()]
         for (index, text) in enumerate(['from', 'to']):
-            tk.Label(rangeFrame, text=text, font=font).grid(row=0, column=2*index, padx=(4, 2), pady=4)
+            tk.Label(rangeFrame, text=text, **labelOptions).grid(row=0, column=2*index, padx=(4, 2), pady=6)
             entry = tk.Entry(rangeFrame, textvariable=self.rangeTexts[index], width=6, font=font)
             entry.grid(row=0, column=1 + 2*index, padx=(0, 4))
             entry.bind('<Return>', self.OnRangeEntered)
             entry.bind('<Escape>', self.OnEntryEscape)
-        tk.Label(rangeFrame, text='s', font=font).grid(row=0, column=4, padx=(0, 8))
+        tk.Label(rangeFrame, text='s', **labelOptions).grid(row=0, column=4, padx=(0, 8))
         for (column, (text, command)) in enumerate([('from here', self.OnRangeFromHere),
                                                     ('to here', self.OnRangeToHere), ('all', self.OnRangeAll)]):
             tk.Button(rangeFrame, text=text, command=command, **options).grid(row=0, column=5 + column, padx=1, pady=4)
 
         self.recordVariable = tk.IntVar(value=0)
         tk.Checkbutton(imagesFrame, text='Record frames', variable=self.recordVariable, command=self.OnRecord,
-                       indicatoron=0, padx=8, **options).grid(row=0, column=0, padx=(4, 8), pady=4)
+                       indicatoron=0, padx=8, **options).grid(row=0, column=0, padx=(4, 8), pady=6)
         tk.Button(imagesFrame, text='Make mp4', command=self.OnMakeVideo, **options).grid(row=0, column=1, padx=1)
         tk.Button(imagesFrame, text='Delete images', command=self.OnDeleteImages,
                   **options).grid(row=0, column=2, padx=1)
@@ -1430,9 +1437,19 @@ class _SolutionViewerDialog:
 
     def BindKeys(self, widget):
         """the keys of the dialog on every widget but the edit fields, before the widget's own bindings, which would
-        move a slider with the arrow keys or press a button with SPACE"""
+        move a slider with the arrow keys or press a button with SPACE
+
+        The bindings of the window itself are also in the bindtags of the edit fields, after their own: a key or a
+        click there is left to the edit field."""
         if isinstance(widget, self.tk.Entry):
             return
+
+        def Act(event, function):
+            if isinstance(event.widget, self.tk.Entry):
+                return None
+            function()
+            return 'break'
+
         for (keys, function) in [(['<space>'], self.OnPlay), (['<Left>'], lambda: self.OnStepBy(-1)),
                                  (['<Right>'], lambda: self.OnStepBy(1)), (['<Home>'], self.OnFirst),
                                  (['<End>'], self.OnLast),
@@ -1440,9 +1457,10 @@ class _SolutionViewerDialog:
                                  (['<minus>', '<KP_Subtract>'], lambda: self.OnPeriodKey(1)),
                                  (['<Escape>', 'q'], self.OnQuit)]:
             for key in keys:
-                widget.bind(key, lambda event, function=function: (function(), 'break')[1])
+                widget.bind(key, lambda event, function=function: Act(event, function))
         #a click outside the edit fields takes the focus from them, so that the keys act again
-        widget.bind('<Button-1>', lambda event: self.tkWindow.focus_set(), add='+')
+        widget.bind('<Button-1>', lambda event: None if isinstance(event.widget, self.tk.Entry)
+                    else self.tkWindow.focus_set(), add='+')
         for child in widget.winfo_children():
             self.BindKeys(child)
 
