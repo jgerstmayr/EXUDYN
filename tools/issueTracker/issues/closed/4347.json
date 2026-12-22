@@ -1,0 +1,16 @@
+{
+  "number": 4347,
+  "title": "SolutionViewer: fine tuning of the dialog",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-22 after testing: a larger play button without the word Play, Pause as a word without symbol; time field 30% shorter; the step as i / n without the word, in a sunken field; a gap between the play bar and the step slider; all sliders about twice the height, and a click next to a slider moves it by one step or to the next value; the last three rows (range, modes, images) reorganized as folders, the mode buttons wider.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-22 09:44",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/interactive.py",
+  "releaseNotes": "SolutionViewer fine tuning: large play triangle in a button of unchanged size, Pause as a word; shorter time and range fields; i / n in a sunken field; gap above the step slider; sliders about twice as high, a click beside the knob moves one step or value; mode buttons always visible and wide; folders Range and Create animations.",
+  "resolvedInVersion": "1.14.578"
+}

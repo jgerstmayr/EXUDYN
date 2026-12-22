@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 568 | 1.14.577 |
+| 1.14 | Parker | 570 | 1.14.579 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.579** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GUI manual check: the new SolutionViewer and the diff & store window of the settings dialog (#4348)
+  - description: docs/dev/GUI\_MANUAL\_CHECK.md still describes the old SolutionViewer (Run, Static, One cycle, No recording) and the old buttons of the settings dialog (diff to default, store settings, store positions, close); rows V12-V17 and S1-S7 rewritten for the new dialogs, with checks of the new functions (step buttons, keys, time, range, modes, delete images).
+  - **notes:** GUI\_MANUAL\_CHECK.md updated for the new SolutionViewer and the diff & store window of the settings dialog.
+  - date resolved: **2026-12-22 09:44**, date raised: 2026-12-22
+- **1.14.578** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SolutionViewer: fine tuning of the dialog (#4347)
+  - description: Maintainer 2026-12-22 after testing: a larger play button without the word Play, Pause as a word without symbol; time field 30% shorter; the step as i / n without the word, in a sunken field; a gap between the play bar and the step slider; all sliders about twice the height, and a click next to a slider moves it by one step or to the next value; the last three rows (range, modes, images) reorganized as folders, the mode buttons wider.
+  - **notes:** SolutionViewer fine tuning: large play triangle in a button of unchanged size, Pause as a word; shorter time and range fields; i / n in a sunken field; gap above the step slider; sliders about twice as high, a click beside the knob moves one step or value; mode buttons always visible and wide; folders Range and Create animations.
+  - date resolved: **2026-12-22 09:44**, date raised: 2026-12-22
 - **1.14.577** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Settings dialog: diff & store in one window, store view, no close button (#4346)
   - description: The bottom row of the settings dialog is overloaded. 'diff to default', 'changes since start', 'store settings' and 'store positions' become one button 'diff & store...' opening the code window with a choice between the differences to the defaults and the changes since opening, copy, store settings and store positions; 'store model view' becomes 'store view'; 'close' is removed (ESCAPE and the window close button stay). Maintainer 2026-12-22.
   - **notes:** Settings dialog: diff & store... opens one window with the differences to the defaults, the changes since opening and the window positions, each with its store buttons; store model view is store view; close removed.

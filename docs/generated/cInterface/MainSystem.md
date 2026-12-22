@@ -1915,7 +1915,7 @@ degree of freedom         = 3
 (sec-mainsystemextensions-solutionviewer)=
 ### Function: SolutionViewer
 
-[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1649)
+[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1672)
 
 - **function description**: open a dialog that plays the stored solution of mbs.GetSolutionData() or of LoadSolutionFile(...) in the render window: play, pause and single steps, a slider for the step, the time to go to, the increment of the steps and the period between two images on logarithmic scales, a play range, the modes Loop, Once and Back and forth, recording of the images and a video of them; SPACE plays and pauses, LEFT and RIGHT go one step - NOTE that this function is added to MainSystem via Python function SolutionViewer.
 - **input**:

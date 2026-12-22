@@ -689,15 +689,16 @@ The `SolutionViewer` is a player for the stored solution of a dynamic simulation
 solutions, in a `tkinter` dialog of its own. The solution is stored while the simulation runs every
 `solution.file.writePeriod`, in memory with `solution.storeInternal` or in the solution file.
 
-- **The play bar**: to the start of the range, one step back, **Play** / **Pause**, one step forward, to the end
-  of the range. The slider below it is the step shown; a time typed into **t =** with RETURN goes to the
-  step nearest to it.
+- **The play bar**: to the start of the range, one step back, play (the large triangle) or **Pause**, one step
+  forward, to the end of the range; beside it the step shown and the last step. The slider below it is the step
+  shown; a time typed into **t =** with RETURN goes to the step nearest to it.
 - **Increment** (1 to 1000) and **Period** (0.005 s to 60 s) are sliders on logarithmic scales with rounded
-  values: the steps taken between two images, and the time between them.
-- **Range**: playing and recording use the steps from one time to the other; **from here** and **to here** take the
-  step shown, **all** the whole solution.
+  values: the steps taken between two images, and the time between them. A click beside the knob of a slider
+  moves it by one step or to the next value.
 - **Loop** plays the range again and again, **Once** stops at its end, **Back and forth** turns at both ends.
-- **Record frames** writes every image shown while playing to `exportImages.saveImageFileName` (default
+- The folder **Range**: playing and recording use the steps from one time to the other; **from here** and **to
+  here** take the step shown, **all** the whole solution.
+- The folder **Create animations**: **Record frames** writes every image shown while playing to `exportImages.saveImageFileName` (default
   `images/frame`, in `exudyn.config.outputDirectory` if that is set) as 'frame00000.png' with increasing number,
   using PNG by default. For **creating animations**, see {ref}`sec-overview-basics-animations`: set the range,
   choose **Once**, switch on **Record frames** and press **Play**.

@@ -941,17 +941,19 @@ _solutionViewerHelpText = """# Solution viewer
 The render window shows the stored solution of a simulation, step by step.
 
 ## Playing
-- The buttons of the first row go to the start of the range, one step back, **Play** / **Pause**, one step
-  forward, and to the end of the range.
+- The buttons of the first row go to the start of the range, one step back, play (the large triangle) or
+  **Pause**, one step forward, and to the end of the range; the field on the right shows the step and the last
+  step.
 - The slider below is the step shown; drag it to go to a step. Type a time into **t =** and press RETURN to go to
   the step nearest to it.
 - **Increment**: the steps taken between two images, 1 to 1000, for a faster run.
 - **Period**: the time between two images, 0.005 s to 60 s.
-- **Range**: playing and recording use the steps from one time to the other; **from here** and **to here** take
-  the step shown, **all** the whole solution.
+- A click beside the knob of a slider moves it by one step, or to the next value.
 - **Loop** plays the range again and again, **Once** stops at its end, **Back and forth** turns at both ends.
+- Folder **Range**: playing and recording use the steps from one time to the other; **from here** and **to here**
+  take the step shown, **all** the whole solution.
 
-## Images and videos
+## Folder Create animations
 - **Record frames**: every image shown while playing is written to a file, at
   visualizationSettings.exportImages.saveImageFileName; for a video, choose Once and press Play.
 - **Make mp4** makes a video of the images (needs ffmpeg) and offers to delete them afterwards.
@@ -1266,6 +1268,7 @@ class _SolutionViewerDialog:
                  checkRenderEngineStopFlag, windowSize, callPreStepUserFunction):
         import tkinter as tk                                                # noqa: PLC0415
         import tkinter.font as tkFont                                       # noqa: PLC0415
+        from tkinter import ttk                                             # noqa: PLC0415
         from exudyn.misc.GUI import (GetTkRootAndNewWindow, RestoreWindowGeometry, RememberWindowGeometry,   # noqa: PLC0415
                                      HelpButton, ScaledFontSize, GetRendererSystemContainer)
 
@@ -1296,33 +1299,53 @@ class _SolutionViewerDialog:
         options = {'font': font, 'takefocus': 0}
         window.columnconfigure(1, weight=1)
 
-        #the play bar, the time and the step
+        #the play bar, the time, the step and the help
         bar = tk.Frame(window)
         bar.grid(row=0, column=0, columnspan=3, sticky='ew', padx=4, pady=(4, 0))
-        self.playText = tk.StringVar(value='\u25b6 Play')
+        self.playText = tk.StringVar(value='\u25b6')
         buttons = [('|\u25c0', self.OnFirst, 3), ('\u25c0', lambda: self.OnStepBy(-1), 3),
-                   (None, self.OnPlay, 9), ('\u25b6', lambda: self.OnStepBy(1), 3),
+                   (None, self.OnPlay, 8), ('\u25b6', lambda: self.OnStepBy(1), 3),
                    ('\u25b6|', self.OnLast, 3)]
         for (column, (text, command, width)) in enumerate(buttons):
             if text is None:
-                button = tk.Button(bar, textvariable=self.playText, command=command, width=width, **options)
+                #the play symbol larger, in a button of the size of the others: the button sits in a frame of
+                #that size, which does not grow with the font
+                probe = tk.Button(bar, text='Pause', width=width, **options)
+                holder = tk.Frame(bar, width=probe.winfo_reqwidth(), height=probe.winfo_reqheight())
+                probe.destroy()
+                holder.pack_propagate(False)
+                holder.grid(row=0, column=column, padx=1)
+                self.fonts = [font, tkFont.Font(root=window, family='TkDefaultFont',
+                                                size=int(round(1.6*ScaledFontSize(fontSize, fontScaling))))]
+                self.playButton = tk.Button(holder, textvariable=self.playText, command=command, pady=0,
+                                            **dict(options, font=self.fonts[1]))
+                self.playButton.pack(fill=tk.BOTH, expand=True)
             else:
-                button = tk.Button(bar, text=text, command=command, width=width, **options)
-            button.grid(row=0, column=column, padx=1)
+                tk.Button(bar, text=text, command=command, width=width, **options).grid(row=0, column=column,
+                                                                                        padx=1)
         tk.Label(bar, text='t =', font=font).grid(row=0, column=5, padx=(12, 2))
         self.timeText = tk.StringVar()
-        self.timeEntry = tk.Entry(bar, textvariable=self.timeText, width=9, font=font)
+        self.timeEntry = tk.Entry(bar, textvariable=self.timeText, width=6, font=font)
         self.timeEntry.grid(row=0, column=6)
         self.timeEntry.bind('<Return>', self.OnTimeEntered)
         self.timeEntry.bind('<Escape>', self.OnEntryEscape)
         tk.Label(bar, text='s', font=font).grid(row=0, column=7, padx=(2, 0))
         self.stepText = tk.StringVar()
-        tk.Label(bar, textvariable=self.stepText, font=font, anchor='e').grid(row=0, column=8, sticky='e', padx=(8, 0))
+        #of the width of the largest step, so that the window keeps its width while playing
+        tk.Label(bar, textvariable=self.stepText, font=font, relief=tk.SUNKEN, borderwidth=2, padx=6,
+                 width=2*len(str(self.player.nSteps - 1)) + 3).grid(
+            row=0, column=8, sticky='e', padx=(8, 4))
         bar.columnconfigure(8, weight=1)
+        helpButton = HelpButton(bar, 'Help: ' + title, _solutionViewerHelpText)
+        helpButton.configure(font=font, takefocus=0)
+        helpButton.grid(row=0, column=9, sticky='e')
 
+        #the sliders, about twice as high as those of tkinter; a click beside the knob moves it by one step
+        lineSpace = font.metrics('linespace')
+        self.sliderOptions = dict(options, width=max(24, int(0.9*lineSpace)), sliderlength=max(30, int(1.6*lineSpace)))
         self.stepSlider = tk.Scale(window, from_=0, to=self.player.nSteps - 1, resolution=1, orient=tk.HORIZONTAL,
-                                   showvalue=0, length=360, command=self.OnStepSlider, **options)
-        self.stepSlider.grid(row=1, column=0, columnspan=3, sticky='ew', padx=4, pady=(2, 4))
+                                   showvalue=0, length=360, command=self.OnStepSlider, **self.sliderOptions)
+        self.stepSlider.grid(row=1, column=0, columnspan=3, sticky='ew', padx=4, pady=(10, 6))
 
         #increment and period on logarithmic scales of rounded values
         self.incrementText = tk.StringVar()
@@ -1332,44 +1355,43 @@ class _SolutionViewerDialog:
         self.periodSlider = self.AddValueSlider(3, 'Period', self.periods, periodIndex,
                                                 self.periodText, self.OnPeriodSlider, options)
 
-        #the play range, as times
-        rangeFrame = tk.Frame(window)
-        rangeFrame.grid(row=4, column=0, columnspan=3, sticky='ew', padx=4, pady=2)
-        tk.Label(rangeFrame, text='Range', font=font).grid(row=0, column=0, padx=(0, 6))
-        self.rangeTexts = [tk.StringVar(), tk.StringVar()]
-        for (index, text) in enumerate(['from', 'to']):
-            tk.Label(rangeFrame, text=text, font=font).grid(row=0, column=1 + 2*index, padx=(0, 2))
-            entry = tk.Entry(rangeFrame, textvariable=self.rangeTexts[index], width=9, font=font)
-            entry.grid(row=0, column=2 + 2*index, padx=(2, 6))
-            entry.bind('<Return>', self.OnRangeEntered)
-            entry.bind('<Escape>', self.OnEntryEscape)
-        tk.Label(rangeFrame, text='s', font=font).grid(row=0, column=5, padx=(0, 6))
-        for (column, (text, command)) in enumerate([('from here', self.OnRangeFromHere),
-                                                    ('to here', self.OnRangeToHere), ('all', self.OnRangeAll)]):
-            tk.Button(rangeFrame, text=text, command=command, **options).grid(row=0, column=6 + column, padx=1)
-
-        #the mode
+        #the mode, always in sight, as buttons that stay pressed (the indicators of tkinter do not follow the font)
         modeFrame = tk.Frame(window)
-        modeFrame.grid(row=5, column=0, columnspan=3, sticky='ew', padx=4, pady=2)
+        modeFrame.grid(row=4, column=0, columnspan=3, sticky='ew', padx=4, pady=(6, 2))
         self.modeVariable = tk.IntVar(value=mode)
         for (index, text) in enumerate(_SolutionPlayer.modeNames):
-            #buttons that stay pressed, as the indicators of tkinter do not follow the font
+            modeFrame.columnconfigure(index, weight=1, uniform='mode')
             tk.Radiobutton(modeFrame, text=text, value=index, variable=self.modeVariable, command=self.OnMode,
-                           indicatoron=0, padx=8, **options).grid(row=0, column=index, padx=1)
+                           indicatoron=0, padx=8, pady=2, **options).grid(row=0, column=index, padx=1, sticky='ew')
 
-        #recording, video, help
-        recordFrame = tk.Frame(window)
-        recordFrame.grid(row=6, column=0, columnspan=3, sticky='ew', padx=4, pady=(2, 4))
-        recordFrame.columnconfigure(3, weight=1)
+        #the play range and the animations, in two folders
+        style = ttk.Style(window)
+        style.configure('SolutionViewer.TNotebook.Tab', font=font, padding=(10, 2))
+        notebook = ttk.Notebook(window, style='SolutionViewer.TNotebook', takefocus=0)
+        notebook.grid(row=5, column=0, columnspan=3, sticky='ew', padx=4, pady=(4, 6))
+        rangeFrame = tk.Frame(notebook)
+        imagesFrame = tk.Frame(notebook)
+        notebook.add(rangeFrame, text='Range')
+        notebook.add(imagesFrame, text='Create animations')
+
+        self.rangeTexts = [tk.StringVar(), tk.StringVar()]
+        for (index, text) in enumerate(['from', 'to']):
+            tk.Label(rangeFrame, text=text, font=font).grid(row=0, column=2*index, padx=(4, 2), pady=4)
+            entry = tk.Entry(rangeFrame, textvariable=self.rangeTexts[index], width=6, font=font)
+            entry.grid(row=0, column=1 + 2*index, padx=(0, 4))
+            entry.bind('<Return>', self.OnRangeEntered)
+            entry.bind('<Escape>', self.OnEntryEscape)
+        tk.Label(rangeFrame, text='s', font=font).grid(row=0, column=4, padx=(0, 8))
+        for (column, (text, command)) in enumerate([('from here', self.OnRangeFromHere),
+                                                    ('to here', self.OnRangeToHere), ('all', self.OnRangeAll)]):
+            tk.Button(rangeFrame, text=text, command=command, **options).grid(row=0, column=5 + column, padx=1, pady=4)
+
         self.recordVariable = tk.IntVar(value=0)
-        tk.Checkbutton(recordFrame, text='Record frames', variable=self.recordVariable, command=self.OnRecord,
-                       indicatoron=0, padx=8, **options).grid(row=0, column=0, padx=(0, 8))
-        tk.Button(recordFrame, text='Make mp4', command=self.OnMakeVideo, **options).grid(row=0, column=1, padx=1)
-        tk.Button(recordFrame, text='Delete images', command=self.OnDeleteImages,
+        tk.Checkbutton(imagesFrame, text='Record frames', variable=self.recordVariable, command=self.OnRecord,
+                       indicatoron=0, padx=8, **options).grid(row=0, column=0, padx=(4, 8), pady=4)
+        tk.Button(imagesFrame, text='Make mp4', command=self.OnMakeVideo, **options).grid(row=0, column=1, padx=1)
+        tk.Button(imagesFrame, text='Delete images', command=self.OnDeleteImages,
                   **options).grid(row=0, column=2, padx=1)
-        helpButton = HelpButton(recordFrame, 'Help: ' + title, _solutionViewerHelpText)
-        helpButton.configure(font=font, takefocus=0)
-        helpButton.grid(row=0, column=4, sticky='e')
 
         self.BindKeys(window)
         window.update_idletasks()
@@ -1398,9 +1420,9 @@ class _SolutionViewerDialog:
         tk = self.tk
         tk.Label(self.tkWindow, text=text, font=options['font']).grid(row=row, column=0, sticky='w', padx=4)
         slider = tk.Scale(self.tkWindow, from_=0, to=len(values) - 1, resolution=1, orient=tk.HORIZONTAL,
-                          showvalue=0, command=command, **options)
+                          showvalue=0, command=command, **self.sliderOptions)
         slider.set(index)
-        slider.grid(row=row, column=1, sticky='ew', padx=4)
+        slider.grid(row=row, column=1, sticky='ew', padx=4, pady=2)
         tk.Label(self.tkWindow, textvariable=textVariable, width=8, anchor='w',
                  font=options['font']).grid(row=row, column=2, sticky='w', padx=4)
         command(index)
@@ -1446,7 +1468,7 @@ class _SolutionViewerDialog:
             self.stepSlider.set(step)
         if self.tkWindow.focus_get() is not self.timeEntry:
             self.timeText.set('{:.6g}'.format(self.player.times[step]))
-        self.stepText.set('step ' + str(step) + ' / ' + str(self.player.nSteps - 1))
+        self.stepText.set(str(step) + ' / ' + str(self.player.nSteps - 1))
         self.ShowRange()
 
     def ShowRange(self):
@@ -1459,7 +1481,8 @@ class _SolutionViewerDialog:
     def SetPlaying(self, playing):
         """play or pause"""
         self.playing = playing
-        self.playText.set('\u275a\u275a Pause' if playing else '\u25b6 Play')
+        self.playText.set('Pause' if playing else '\u25b6')
+        self.playButton.configure(font=self.fonts[0 if playing else 1])
         if playing:
             before = self.player.step
             self.player.StartPlaying()

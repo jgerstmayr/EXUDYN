@@ -57,7 +57,7 @@ Report each check as **OK / FAIL / n.a.** with the ID; for a FAIL, one line on w
 | R11 | pan with left mouse so that the pendulum joint is at the window center, press `O`, then rotate with right mouse | message *Set rotationCenterPoint ...*; the model now rotates about the new center |
 | R12 | `R`, wait 3 s, `R` again | automatic rotation of the view starts and stops |
 | R13 | F3, then left-click twice at two points (after CTRL+1) | mouse coordinates in the status line; second click shows `lastPos` and `dist`; F3 again switches off |
-| R14 | CTRL+F3 (macOS: n.a. if the system shortcut *Move focus to the Dock* is on; then V, **store model view**) | status line shows zoom / rotation / center; the console prints a `SC.renderer.SetModelView(...)` line |
+| R14 | CTRL+F3 (macOS: n.a. if the system shortcut *Move focus to the Dock* is on; then V, **store view**) | status line shows zoom / rotation / center; the console prints a `SC.renderer.SetModelView(...)` line |
 
 ## 2. Render window: item keys, simulation keys, raytracer, views (10 min)
 
@@ -99,28 +99,28 @@ Still in phase 3 of the model (after K11), or start the model again.
 | V9 | hover over a row and over a folder (wait 0.5 s) | tooltip with the description (folder: its class description); tooltip is **in front** of the dialog |
 | V10 | CTRL+F, type `trace`; RETURN; F3 | hits drop-down enabled; RETURN jumps to the first hit, F3 to the next |
 | V11 | select a row, press **copy line**, paste into an editor | e.g. `SC.visualizationSettings.nodes.defaultSize = 0.2` |
-| V12 | **diff to default**, **changes since start** | each opens a window **in front of** the dialog, listing exactly the changes made so far as code lines |
+| V12 | **diff & store...**; in its window switch between *differences to the defaults*, *changes since opened*, *window positions* | the window opens **in front of** the dialog; each view lists exactly its changes as code lines (positions: one line per open window); *store in config.json* and **→ CFG0** ... only in the first and the last view |
 | V13 | **undo** (twice), **revert**, **reset** | undo steps back whole states; revert returns to the state when the dialog opened; reset to defaults - render window follows each |
-| V14 | change `general.backgroundColor` to `[0.9,0.9,1,1]`, press **store settings**; in the window that lists what will be written, press **store in config.json** (the buttons **→ CFG0** ... store a configuration instead, see I9) | the list shows the change; console says *stored 1 setting(s) in ...config.json* |
-| V15 | move/resize the dialog, press **store positions**, then **store in config.json** in the list; close with ESCAPE; `V` again | the dialog reopens at the stored position and size |
+| V14 | change `general.backgroundColor` to `[0.9,0.9,1,1]`, press **diff & store...**; in the view *differences to the defaults* press **store in config.json** (the buttons **→ CFG0** ... store a configuration instead, see I9) | the list shows the change; console says *stored 1 setting(s) in ...config.json* |
+| V15 | move/resize the dialog, press **diff & store...**, view *window positions*, then **store in config.json**; close with ESCAPE; `V` again | the dialog reopens at the stored position and size |
 | V16 | CTRL+mouse wheel over the tree | font size changes, row height and columns follow |
-| V17 | close the dialog with **close**, then `Q` / ESCAPE to leave phase 3 | render window closes; SolutionViewer (next section) starts |
+| V17 | close the dialog with ESCAPE (or the close button of the window), then `Q` / ESCAPE to leave phase 3 | the bottom row has only *diff & store...*, *store view*, *reset*, *revert*, *undo*, *?*; render window closes; SolutionViewer (next section) starts |
 
 (After V14: the next start of any model uses the stored background color - confirmed at S1. Delete
 the file again at the end.)
 
-## 4. SolutionViewer and PlotSensor (7 min)
+## 4. SolutionViewer and PlotSensor (10 min)
 
 The model continues with `mbs.SolutionViewer()` automatically.
 
 | ID | action | expected |
 |---|---|---|
-| S1 | look at the renderer and the dialog | renderer reopens with the background color stored in V14 and with the view, window size and window position the simulation left (resize and move the window before the simulation ends, #3774); dialog with sliders *Solution steps*, *Increment*, *update period*, run modes, record, *Make mp4* |
-| S2 | let it run; then **Static**; drag the *Solution steps* slider | animation plays; in static mode the model follows the slider |
-| S3 | *Increment* to 10; *update period* to max | animation faster (skips frames) / slower |
-| S4 | **One cycle**, **Run** | plays once and stops |
-| S5 | **Run**; keys in the render window (`B`, `V`); close the settings dialog, **Stop**, `V` again; SPACE in the dialog, twice | the keys work while the viewer runs and while it is stopped; `V` opens the settings dialog; SPACE in the dialog starts and stops the viewer (in the render window SPACE does nothing here) |
-| S6 | *Record frames*, run one cycle, *No recording* | images `frame00000.png`, ... appear in the subfolder `images` of the working directory, whose absolute path the first frame prints, and they show the scene (not black); a failed write is reported in the console and in the render window; (*Make mp4* only if ffmpeg is installed - optional, see the section *Generating animations* of the GUI chapter) |
+| S1 | look at the renderer and the dialog | renderer reopens with the background color stored in V14 and with the view, window size and window position the simulation left (resize and move the window before the simulation ends, #3774); dialog paused at step 0: play bar (\|◀ ◀ large ▶ ▶ ▶\|), *t =*, the field *0 / n*, *?*; the step slider; *Increment* 1, *Period* 0.04 s; *Loop* / *Once* / *Back and forth*; folders *Range* and *Create animations*; readable fonts, the sliders about twice as high as a text line is |
+| S2 | ▶; then **Pause**; drag the step slider; click beside its knob; ◀ and ▶ of the play bar; LEFT and RIGHT | the model plays, the button shows *Pause*, the window keeps its width; paused, the model follows the slider; each click, button and key moves one step, also beyond the range |
+| S3 | *Increment*: click beside the knob a few times, then drag it to 10; *Period*: drag to 1 s, then + and - | the values go 1, 2, 5, 10, ... and 0.005, ..., 0.04, ..., 60 s; animation faster (skips steps) / slower; + makes the period shorter, - longer |
+| S4 | type 1 into *t =*, RETURN; folder *Range*: **from here**; type 2 into *to*, RETURN; **Once**, ▶; then **Back and forth**, ▶, **Pause**; **all** | the model jumps to t = 1; plays from 1 to 2 once and stops at 2; back and forth turns at 1 and 2; *all* gives 0 and the end time; HOME and END go to the start and the end of the range |
+| S5 | ▶; keys in the render window (`B`, `V`); close the settings dialog, **Pause**, `V` again; SPACE in the dialog, twice | the keys work while the viewer plays and while it is paused; `V` opens the settings dialog; SPACE in the dialog plays and pauses (in the render window SPACE does nothing here) |
+| S6 | folder *Create animations*: **Record frames**, **Once**, ▶; **Record frames** off; **Make mp4** (only if ffmpeg is installed); **Delete images** | images `frame00000.png`, ... appear in the subfolder `images` of the working directory, whose absolute path the first frame prints, one per step shown, and they show the scene (not black); a failed write is reported in the console and in the render window; after the video is written, the viewer offers to delete the images; *Delete images* asks with their number and folder and deletes them; a new recording starts at `frame00000.png` |
 | S7 | close the dialog (window close button, or `q` / ESCAPE in the dialog) | dialog and renderer close, script continues |
 | P1 | PlotSensor windows | two matplotlib figures: tip position x/y/z with legend and axis labels, and the spring force; windows can be zoomed, panned and closed; the script ends after closing them |
 

@@ -1268,6 +1268,18 @@ Done 2026-12-05, otherwise than proposed: the near distance exists - camera.near
 
 Done 2026-12-22: interactive.SolutionViewer as a tkinter dialog of its own, the stepping in _SolutionPlayer (tested without a window in test_solutionViewer.py); play bar, time entry, increment 1..1000 and period 0.005..60 s on rounded logarithmic values, play range, Loop/Once/Back and forth, Record frames, Make mp4 (offers to delete), Delete images (counter back to 0); keys bound ahead of the widget bindings; driven in a script with a pendulum. [log](exudynRevisionLog1.15.md#rg6-55)
 
+#### **CLOSED_RG6.55.1** SolutionViewer: fine tuning after the maintainer's test (#4347)
+
+#4347. Maintainer 2026-12-22: larger play button without the word Play, Pause as a word; time field 30% shorter; i / n in a sunken field; a gap above the step slider; sliders twice as high, a click beside them moves by one step or value; range, modes and images in folders, wider mode buttons (layout asked). S.
+
+Done 2026-12-22: large triangle in a play button of unchanged size, Pause as a word; shorter fields; i / n sunken with fixed width; '?' in the play bar; gap above the step slider; sliders about twice as high, a click beside the knob moves one step or value; modes always visible as three wide buttons; folders Range and Create animations. [log](exudynRevisionLog1.15.md#rg6-55-1)
+
+#### **CLOSED_RG6.55.2** The GUI manual check for the release: the new SolutionViewer and diff & store (#4348)
+
+#4348. Maintainer 2026-12-22: docs/dev/GUI_MANUAL_CHECK.md updated for the new SolutionViewer and the settings dialog rows (V12-V17, S1-S7). S.
+
+Done 2026-12-22: GUI_MANUAL_CHECK.md R14, V12-V17, S1-S6 for the new dialogs. [log](exudynRevisionLog1.15.md#rg6-55-1)
+
 ### **CLOSED_RG6.56** Settings dialog: diff & store in one window, store view, no close button (#4346)
 
 #4346. Maintainer 2026-12-22: the bottom row overloaded; diff to default, changes since start, store settings and store positions become one button 'diff & store...' that opens the code window with the choice and the store buttons; store model view becomes store view; close removed. S.

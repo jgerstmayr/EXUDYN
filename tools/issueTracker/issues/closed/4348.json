@@ -1,0 +1,16 @@
+{
+  "number": 4348,
+  "title": "GUI manual check: the new SolutionViewer and the diff & store window of the settings dialog",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "docs/dev/GUI_MANUAL_CHECK.md still describes the old SolutionViewer (Run, Static, One cycle, No recording) and the old buttons of the settings dialog (diff to default, store settings, store positions, close); rows V12-V17 and S1-S7 rewritten for the new dialogs, with checks of the new functions (step buttons, keys, time, range, modes, delete images).",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-22 09:44",
+  "resolvedAuthor": "Claude-JG",
+  "file": "docs/dev/GUI_MANUAL_CHECK.md",
+  "releaseNotes": "GUI_MANUAL_CHECK.md updated for the new SolutionViewer and the diff & store window of the settings dialog.",
+  "resolvedInVersion": "1.14.579"
+}

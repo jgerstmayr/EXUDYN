@@ -15227,3 +15227,21 @@ shows them, with store in config.json and -> CFG0..3), SessionChangesView and St
 [title, lines, description, confirm]; ShowCodeLines(..., views=) puts the choice on top and refills title,
 description, code and the store buttons. test_guiValues: the button row and the three views; the store test uses
 StorePositionsView. GUI.md, userSettings.md, the help text.
+
+<a id="rg6-55-1"></a>
+### RG6.55.1, RG6.55.2 — SolutionViewer fine tuning; the GUI manual check of both dialogs (2026-12-22, #4347, #4348)
+
+**RG6.55.1 (#4347)**, after the maintainer's test: the play button keeps its size (a frame of the size of a
+'Pause' button with pack_propagate off holds it) and shows a triangle in 1.6 times the font, or the word Pause in
+the normal font; the time and range fields 6 characters; the step as 'i / n' in a sunken label of fixed width (the
+window kept growing with the number of digits while playing); '?' moved to the play bar; a gap of 10 px above the
+step slider; the sliders width = 0.9 linespace and sliderlength = 1.6 linespace (about twice the default at 150 %);
+the click in the trough moves by the resolution, which is one step or one value of the index sliders - checked by
+generated clicks (Increment 1 -> 2, Period 0.04 -> 0.02, step 0 -> 1). The modes as three equal toggle buttons
+across the width, always visible; Range and Create animations as two folders of a ttk.Notebook (layout chosen by
+the maintainer from three proposals). The screenshots were taken with ImageGrab.grab(window=...), which works while
+the screen is locked; docs/figures/solutionViewer.png replaced. Help text and GUI.md.
+
+**RG6.55.2 (#4348)**: docs/dev/GUI_MANUAL_CHECK.md: R14 (store view), V12, V14, V15, V17 for diff & store and
+the bottom row; S1-S6 for the new viewer (play bar, clicks beside the knobs, + and -, time entry, range, Once and
+Back and forth, Record frames, Make mp4, Delete images); section 4 now 10 min.
