@@ -1,0 +1,16 @@
+{
+  "number": 4353,
+  "title": "The renderer test of the long scene fails on the software rasterizers of the GitHub runners: faces in one plane",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "The rehearsal run 51030780452 on GitHub failed in testRendererLongScenes[modern], variant zEnd: on Linux (Mesa llvmpipe) the image of scale 1000 differs from scale 1 on 1.1 % of the pixels, on Windows (WARP) the image differs from the reference on 1.73 %. The bottom of the rail lies in the plane of the strip and the boxes stand on the top of the rail: the order in depth of faces in one plane differs between rasterizers and scales. The rail and the boxes lifted, the references recorded again.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-22 12:58",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/test_rendererScenes.py",
+  "releaseNotes": "the rail and the boxes of the long scene lifted off the faces below them, so that no two faces lie in one plane; the eight long references recorded again; the software device (WARP) agrees with them to 0.02 % on all scales",
+  "resolvedInVersion": "1.14.584"
+}

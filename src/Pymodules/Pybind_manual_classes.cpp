@@ -290,8 +290,9 @@ bool PyStartOpenGLRenderer(Index verbose = true, bool deprecationWarning = false
 	STDstring str = "";
 	str += "try:\n";
 	str += "    import tkinter as tk\n";
-	str += "    rootTk = tk.Tk()\n";
-	str += "    rootTk.withdraw()\n";
+	str += "    if __import__('exudyn.misc.GUI', fromlist=['TkIsUsable']).TkIsUsable():\n"; //not after a matplotlib window (#3851)
+	str += "        rootTk = tk.Tk()\n";
+	str += "        rootTk.withdraw()\n";
 	str += "except:\n";
 	str += "    pass\n"; //no error at this point as tkinter may just not be available for no-glfw use
 

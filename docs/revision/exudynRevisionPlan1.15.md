@@ -122,7 +122,7 @@ when there is more time; RG14 is done by someone else.
 - **RG18** MultiContact: the future contact module
   - RG18.3 The design of the contact module decided: the open questions of docs/dev/design/multiContact.md
 - **RG30** exudyn.geometry: CAD geometry, imported and generated
-  - RG30.17 Improvements of the GeometryViewer and of the CAD demo from the maintainer and colleagues
+  - RG30.17 Improvements of the GeometryViewer and of the CAD demo from the maintainer and colleagues (1 open sub-step)
 - **RG31** Machines: gear meshes, rolling bearings, drivetrain components, joints and bolted joints
   - RG31.1 Differential and planetary gear set as functions of exudyn.machines, rigid, on ObjectConnectorCoordinateVector
 - **RG33** Vehicles: tire, road and wheel-rail contact
@@ -157,7 +157,7 @@ when there is more time; RG14 is done by someone else.
 | RG27 | CLOSED | 0 | The renderer refactoring: graphics data, GLFW client and a renderer interface |
 | RG28 | CLOSED | 0 | The modern renderer: sokol_gfx on OpenGL first, then Direct3D 11 and Metal |
 | RG29 | CLOSED | 0 | Modified Newton in the local frame |
-| RG30 | OPEN | 1 | exudyn.geometry: CAD geometry, imported and generated |
+| RG30 | OPEN | 2 | exudyn.geometry: CAD geometry, imported and generated |
 | RG31 | OPEN | 1 | Machines: gear meshes, rolling bearings, drivetrain components, joints and bolted joints |
 | RG32 | CLOSED | 0 | Hydraulics and ropes: actuators, hydraulic networks, reeving |
 | RG33 | OPEN | 1 | Vehicles: tire, road and wheel-rail contact |
@@ -490,6 +490,10 @@ Done 2026-12-17 (#4253-#4256 resolved): simulationSettings.linearSolver.eigenSpa
 #### **CLOSED_RG1.12.7** The item descriptions checked again against the changes of their code (72 items) (#4351)
 
 checkDescriptions.py of build --complete found 72 items with a changed implementation since their last check. The diffs of their code since the check date reviewed item by item; the descriptions corrected where they no longer match; the items marked.
+
+#### **CLOSED_RG1.12.8** The renderer test of the long scene on the software rasterizers of the GitHub rehearsal: no faces in one plane (#4353)
+
+Rehearsal run 51030780452: testRendererLongScenes[modern] zEnd failed on Linux (Mesa) and Windows (WARP), the rail lying in the plane of the strip. Reproduced locally with WARP (1.73 %); the rail and the boxes lifted; references recorded on Direct3D 11; WARP agrees to 0.02 %.
 
 ### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 
@@ -3656,6 +3660,10 @@ Done 2026-12-21 (#4335 resolved, sub-agent): reproduced deterministically (three
 #4337. Found by RG30.17.9: ImportMeshFromNGsolve converts a netgen mesh after SecondOrder() as MeshFromGeometry does and can get the same inverted Tet10, unchecked; _StraightenedTet10 reused. S.
 
 Done 2026-12-21 (#4337 resolved): ImportMeshFromNGsolve with meshOrder=2 checks the Tet10 after SecondOrder() with _StraightenedTet10 and moves the straightened mid nodes in the netgen mesh itself, before NGsolve assembles M and K on it (NGsolve takes its geometry from the mid nodes: the volume follows the moved points); the warning FEM.meshElementsStraightened names the materials, an element still invalid raises a ValueError; NGsolveTetrahedraImportTest.py imports the stepped shaft of RG30.17.9 (12 of 365 straightened, one warning, CheckMesh passes, mass -0.26 %, NGsolve volume equal to the mass matrix). [log](exudynRevisionLog1.15.md#rg30-17-10)
+
+#### **OPEN_RG30.17.11** exudyn.geometry with an old netgen: a clear error, the test models skipped or venvP311 updated (#4352)
+
+Found by build --complete: venvP311 has netgen-mesher 6.2.2501, whose OCCGeometry has no faces; four geometry test models fail. The minimum netgen version named and checked at the point of use; the maintainer decides between skipping the models and updating venvP311.
 
 ## **OPEN_RG31** Machines: gear meshes, rolling bearings, drivetrain components, joints and bolted joints
 

@@ -46,7 +46,7 @@ __all__ = [
     'treeEditDefaultHeight', 'treeEditMaxInitialHeight', 'dialogDefaultWidth',
     'dialogDefaultHeight', 'treeEditOpenItems', 'treeEditLastOpenItems', 'codeLineBackground',
     'changedValueColor', 'IsApple', 'GetRendererSystemContainer', 'MakeProcessDpiAware', 'CopyToClipboard',
-    'TkFontSystemHint', 'CheckTkFontSystem', 'ScaledFontSize', 'ApplyDialogFontScaling', 'GetTkRootAndNewWindow', 'TkRootExists', 'ColumnWidthFractions', 'DialogFontSize',
+    'TkFontSystemHint', 'CheckTkFontSystem', 'ScaledFontSize', 'ApplyDialogFontScaling', 'TkIsUsable', 'GetTkRootAndNewWindow', 'TkRootExists', 'ColumnWidthFractions', 'DialogFontSize',
     'DialogRowMetrics', 'TkTextHeight', 'GetExudynDisplayScaling', 'GetGUIContentScaling',
     'DialogScaling', 'SplitStoredFromChanged', 'RenderStateCodeLines', 'Tooltip',
     'TkinterEditDictionaryWithTypeInfo', 'EditDictionaryWithTypeInfo', 'TkinterEditDictionary',
@@ -336,9 +336,28 @@ def ApplyDialogFontScaling(root):
         pass
 
 
+def TkIsUsable():
+    """False on macOS if another library, e.g. matplotlib with its macosx backend, has created the application
+    object of the process: Tk needs its own, and tkinter.Tk() then ends Python with an Objective-C exception,
+    which Python cannot catch"""
+    if not IsApple():
+        return True
+    import ctypes                                                           # noqa: PLC0415
+    appKit = ctypes.CDLL('/System/Library/Frameworks/AppKit.framework/AppKit')
+    application = ctypes.c_void_p.in_dll(appKit, 'NSApp')
+    if not application.value:       #no application yet: Tk creates it
+        return True
+    appKit.object_getClassName.restype = ctypes.c_char_p
+    appKit.object_getClassName.argtypes = [ctypes.c_void_p]
+    return b'TKApplication' in appKit.object_getClassName(application)
+
+
 def GetTkRootAndNewWindow():
     """get new or current root and new window app; return list of [tkRoot, tkWindow, tkRuns]
     """
+    if not TkIsUsable():
+        raise RuntimeError('Exudyn dialogs cannot open after a window of matplotlib (macosx backend) or of another GUI '
+                           "library on macOS: call SC.renderer.Start() before the first figure, or use matplotlib.use('TkAgg')")
     if tk._default_root is None:
         MakeProcessDpiAware()       #before the first window, or Windows ignores it (#2634)
         root = tk.Tk()

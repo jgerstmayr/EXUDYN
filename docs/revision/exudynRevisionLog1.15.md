@@ -15292,3 +15292,19 @@ material of the node); SolidTetrahedron (StrainPlasticLocal by the number of int
 (gapMagnification limited, the film without pressure, the color bar of several bearings, the outputs with the user
 function or inactive); FFRFreducedOrder (computeFFRFterms = False also skips stiffness and damping; the G_t terms only
 for Tait-Bryan angles); Mass1D (a symbol). All 72 items marked.
+
+<a id="rg1-12-8"></a>
+### RG1.12.8 — The renderer test of the long scene on the GitHub rehearsal; the macOS patch of #3851 (2026-12-22, #4353, #3851)
+
+**Rehearsal** (run 51030780452 of wheels.yml on release/1.15): the ten wheels of Linux (x86, arm) and Windows passed,
+macOS waited for a runner; both jobs of the renderer images failed in `testRendererLongScenes[modern]`, variant zEnd,
+which had not run on GitHub before (added in RG28.16.7): on Linux (Mesa llvmpipe) scale 1000 against scale 1 on 1.1 %
+of the pixels, on Windows (WARP) the image against the reference on 1.73 %. The images of the job show rows of the
+dark bottom of the rail mixed with the strip: the bottom of the rail lay in the plane of the strip, the boxes on the
+top of the rail. Reproduced locally with `EXUDYN_TEST_SOFTWARE_DEVICE=1` (1.73 %). The rail lifted by 0.01 and the
+boxes by 0.02, the eight long references recorded again on Direct3D 11 and OpenGL; WARP agrees with them on all
+scales to at most 0.02 % (before 1.73 %).
+
+**#3851** (macOS, renderer and matplotlib windows in one process): the patch of SW (proposed 20261222-Claude-SW-3851,
+checked by hand on macOS in VS Code and Spyder) applied on the current code - two hunks of test_guiValues.py by hand
+(CRLF) - and its resolution by apply-proposed; SW's macOS GUI pre-check of the new renderer passed.

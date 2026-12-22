@@ -21,6 +21,9 @@
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+import subprocess
+import sys
+
 import pytest
 
 import exudyn
@@ -1010,3 +1013,27 @@ def testTheSystemClipboardIsUsedAndTkinterOnlyIfItFails(monkeypatch):
     monkeypatch.setattr('subprocess.run', Fail)
     assert not gui.CopyToClipboard(widget, 'line')
     assert widget.text == 'line'
+
+
+@pytest.mark.skipif(sys.platform != 'darwin', reason='the application object of Cocoa')
+def test_NoTkAfterForeignApplication():
+    """after another library has created the application of the process, as matplotlib does, a dialog raises an
+    error instead of ending Python (#3851); in a process of its own, as the application stays"""
+    script = '''
+import ctypes
+import exudyn.misc.GUI as gui
+assert gui.TkIsUsable()                                    #no application yet
+appKit = ctypes.CDLL('/System/Library/Frameworks/AppKit.framework/AppKit')
+appKit.objc_getClass.restype = appKit.sel_registerName.restype = appKit.objc_msgSend.restype = ctypes.c_void_p
+appKit.objc_msgSend.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+appKit.sel_registerName.argtypes = appKit.objc_getClass.argtypes = [ctypes.c_char_p]
+appKit.objc_msgSend(appKit.objc_getClass(b'NSApplication'), appKit.sel_registerName(b'sharedApplication'))
+assert not gui.TkIsUsable()
+try:
+    gui.GetTkRootAndNewWindow()
+except RuntimeError as error:
+    print('refused:', error)
+'''
+    result = subprocess.run([sys.executable, '-c', script], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr
+    assert 'refused: Exudyn dialogs cannot open' in result.stdout

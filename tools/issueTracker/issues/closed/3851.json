@@ -1,0 +1,15 @@
+{
+  "number": 3851,
+  "title": "macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open",
+  "author": "SW",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to #3829. (proposed 2026-12-02 by SW)",
+  "dateRaised": "2026-12-03",
+  "deadline": "2027-06-01",
+  "dateResolved": "2026-12-22 12:57",
+  "resolvedAuthor": "Claude-SW",
+  "releaseNotes": "macOS: the renderer starts while a matplotlib window (macosx backend) is open; when it closes, open figures keep their place and the Dock icon, and otherwise Exudyn waits until the previous app, e.g. Spyder or VS Code, is active again. Exudyn dialogs (settings, SolutionViewer) cannot open after a matplotlib window and raise an error that names the remedy: start the renderer before the first figure, or use matplotlib.use('TkAgg')",
+  "resolvedInVersion": "1.14.583"
+}

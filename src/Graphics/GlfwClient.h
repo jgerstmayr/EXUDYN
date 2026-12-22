@@ -103,9 +103,10 @@ public:
 	void SetMultiThreaded(bool flag);
 	//! the error callback, glfwInit() and the activation policy; false if glfwInit() failed
 	bool Init();
-	//! glfwTerminate() and the activation policy; on macOS the events are processed first, as Cocoa removes the
-	//! destroyed windows from the screen only then (#2906)
-	void Terminate();
+	//! glfwTerminate(); on macOS the events are processed first, as Cocoa removes the destroyed windows from the screen
+	//! only then (#2906), and the activation goes back to the previous app, unless other
+	//! windows are open, e.g. of matplotlib; waitForHandOff: process the events until it did
+	void Terminate(bool waitForHandOff = true);
 	//! glfwPollEvents() with the X error handler kept
 	void PollEvents();
 	//! glfwWaitEventsTimeout() with the X error handler kept

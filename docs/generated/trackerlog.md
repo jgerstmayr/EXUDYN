@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.582.dev1
+- Exudyn version = 1.14.584.dev1
 - last change = 2026-12-22
-- Number of issues = 4352
-- Number of resolved issues = 4335 (582 in current version)
+- Number of issues = 4354
+- Number of resolved issues = 4337 (584 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12633,9 +12633,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: The recordings of a symbolic user function that reads a named variable of mbs.symbolicVariables (esym.Real(name, value, scope=mbs)) are now called by SymbolicSystem with mbs, so that Equations() and SymbolicSystem(mbs, composeSystem=False) contain the variable (\#3918, FirstLyapunovCoefficient). The composed system of the default composeSystem=True still refuses such a model: esym.Function of \_Compose raises 'the result depends on the variable mu, which is no input'. The variables of mbs.symbolicVariables could become inputs of the composed functions, as the parameters p of the parameter bindings are.
   - **remarks:** Maintainer 2026-12-21: revision1.15 step RG12.78, with the case explained and a test model.
   - date raised: 2026-12-06
-- `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
-  - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
-  - date raised: 2026-12-03
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - **remarks:** Maintainer 2026-12-21: evaluated again as revision1.15 step RG5.30, with the fewer Jacobian updates of the present solver.
@@ -12671,3 +12668,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` exudyn.geometry with netgen-mesher 6.2.2501: AttributeError instead of a clear error; four geometry test models fail in venvP311 (#4352)
+  - description: build --complete stopped at the suite of venvP311 (netgen-mesher and ngsolve 6.2.2501): geometryMultibodyTest, geometryModelDescriptionTest, geometryFlexibleBodiesTest fail in netgenBackend.Tessellate with 'OCCGeometry object has no attribute faces', geometryTest with 'Selection.Expect: expected 1 faces, found 0'. The other environments have 6.2.2601 or 6.2.2608. exudyn.geometry should name the netgen version it needs and fail clearly (CLAUDE.md rule 6), and the test runner should skip the models where netgen is too old, or venvP311 gets netgen 6.2.2608.
+  - date raised: 2026-12-22

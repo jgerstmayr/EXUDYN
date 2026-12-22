@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 573 | 1.14.582 |
+| 1.14 | Parker | 575 | 1.14.584 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.584** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The renderer test of the long scene fails on the software rasterizers of the GitHub runners: faces in one plane (#4353)
+  - description: The rehearsal run 51030780452 on GitHub failed in testRendererLongScenes\[modern\], variant zEnd: on Linux (Mesa llvmpipe) the image of scale 1000 differs from scale 1 on 1.1 % of the pixels, on Windows (WARP) the image differs from the reference on 1.73 %. The bottom of the rail lies in the plane of the strip and the boxes stand on the top of the rail: the order in depth of faces in one plane differs between rasterizers and scales. The rail and the boxes lifted, the references recorded again.
+  - **notes:** the rail and the boxes of the long scene lifted off the faces below them, so that no two faces lie in one plane; the eight long references recorded again; the software device (WARP) agrees with them to 0.02 % on all scales
+  - date resolved: **2026-12-22 12:58**, date raised: 2026-12-22
+- **1.14.583** `FIX` `LOW EFF` `raised by: SW` `resolved by: Claude-SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
+  - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
+  - **notes:** macOS: the renderer starts while a matplotlib window (macosx backend) is open; when it closes, open figures keep their place and the Dock icon, and otherwise Exudyn waits until the previous app, e.g. Spyder or VS Code, is active again. Exudyn dialogs (settings, SolutionViewer) cannot open after a matplotlib window and raise an error that names the remedy: start the renderer before the first figure, or use matplotlib.use('TkAgg')
+  - date resolved: **2026-12-22 12:57**, date raised: 2026-12-03
 - **1.14.582** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Item descriptions checked against the changes of their code before the release 1.15 (#4351)
   - description: checkDescriptions.py found 72 of 117 items whose fingerprinted implementation changed since their description was last checked. Each item description (definitions/itemDefs\*.py) is compared with the diff of its code since the check date; descriptions that no longer match are corrected, and the items are marked as checked.
   - **notes:** 72 item descriptions compared with the changes of their code since the last check; 13 items corrected (ConvexRoll friction and gap, contact default colors, ConnectorCoordinate and JointCurve(2D) constraint levels, SolidFEM constant matrices and heat equation, SolidTetrahedron plastic strain, JournalBearing drawing and outputs, FFRFreducedOrder computeFFRFterms and G\_t terms, Mass1D); all marked in descriptionChecks.json

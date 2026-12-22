@@ -61,20 +61,58 @@ extern bool globalPyRuntimeErrorFlag; //stored in Stdoutput.cpp; set true by Sto
 #if defined(__EXUDYN__APPLE__)
 #include <objc/runtime.h>
 #include <objc/message.h>
-//THE PROCESS IS AN APP ONLY WHILE THE RENDERER IS OPEN (macOS): Python stayed a regular app after the renderer
-//was closed and kept the activation, and in a Python without an event loop of its own (Spyder with the Inline
-//backend) a click into Spyder then waited seconds for it (beachball). Becoming an accessory gives the activation
-//back; only the change from regular to accessory does, so the renderer makes the process regular at every start
+//THE ACTIVATION GOES BACK WHEN THE RENDERER CLOSES (macOS): a Python that stays the active app without an event loop
+//of its own (Spyder with the Inline backend) lets a click into another app wait for seconds (beachball). Becoming an
+//accessory gives the activation back; only the change from regular to accessory does, so the renderer makes the
+//process regular at every start. With figures of matplotlib open, the process stays the regular app (#3851)
 namespace
 {
 	const long activationPolicyRegular = 0;	//NSApplicationActivationPolicyRegular: Dock icon, may be the active app
 	const long activationPolicyAccessory = 1;	//NSApplicationActivationPolicyAccessory: no Dock icon, gives up the activation
 
 	//! NSApplication called through the Objective-C runtime, as this file is C++; Cocoa is linked for GLFW
+	id SharedApplication()
+	{
+		return ((id(*)(Class, SEL))objc_msgSend)(objc_getClass("NSApplication"), sel_registerName("sharedApplication"));
+	}
+
+	bool GetBool(id object, const char* selector)
+	{
+		return ((BOOL(*)(id, SEL))objc_msgSend)(object, sel_registerName(selector));
+	}
+
 	void SetActivationPolicy(long policy)
 	{
-		id application = ((id(*)(Class, SEL))objc_msgSend)(objc_getClass("NSApplication"), sel_registerName("sharedApplication"));
-		((BOOL(*)(id, SEL, long))objc_msgSend)(application, sel_registerName("setActivationPolicy:"), policy);
+		((BOOL(*)(id, SEL, long))objc_msgSend)(SharedApplication(), sel_registerName("setActivationPolicy:"), policy);
+	}
+
+	//! true if the process has windows of another library, e.g. figures of matplotlib, on the screen or in the Dock; not
+	//! those of Tk, as a dialog of Exudyn (SolutionViewer) may still be open when the renderer closes
+	bool HasForeignWindows()
+	{
+		id windows = ((id(*)(id, SEL))objc_msgSend)(SharedApplication(), sel_registerName("windows"));
+		const unsigned long numberOfWindows = ((unsigned long(*)(id, SEL))objc_msgSend)(windows, sel_registerName("count"));
+		for (unsigned long i = 0; i < numberOfWindows; i++)
+		{
+			id window = ((id(*)(id, SEL, unsigned long))objc_msgSend)(windows, sel_registerName("objectAtIndex:"), i);
+			const bool isTkWindow = STDstring(object_getClassName(window)).find("TK") != STDstring::npos; //TKWindow, TKPanel, ...
+			if (!isTkWindow && (GetBool(window, "isVisible") || GetBool(window, "isMiniaturized"))) { return true; }
+		}
+		return false;
+	}
+
+	//! gives the activation back to the previous app (Spyder, VS Code); waitForHandOff: process the events until it is gone
+	void HandOffActivation(bool waitForHandOff)
+	{
+		//an accessory would lose the Dock icon of the figures and put them behind the previous app. Not regular again
+		//after the hand-off: the Dock keeps a dead icon if Python ends right after it
+		if (HasForeignWindows()) { return; }
+		SetActivationPolicy(activationPolicyAccessory);
+		const int maxWaitSteps = 50; //0.5 s at most
+		for (int i = 0; waitForHandOff && i < maxWaitSteps && GetBool(SharedApplication(), "isActive"); i++)
+		{
+			glfwWaitEventsTimeout(0.01); //the activation is given up only when the events are processed
+		}
 	}
 }
 #endif
@@ -100,15 +138,13 @@ bool GlfwPlatform::Init()
 	return true;
 }
 
-void GlfwPlatform::Terminate()
+void GlfwPlatform::Terminate(bool waitForHandOff)
 {
 #if defined(__EXUDYN__APPLE__)
 	glfwPollEvents(); //Cocoa removes the destroyed windows from the screen only when it processes its events (#2906)
+	HandOffActivation(waitForHandOff); //before glfwTerminate(), as it processes events
 #endif
 	glfwTerminate(); //should be called from main thread, but also works from the render thread
-#if defined(__EXUDYN__APPLE__)
-	SetActivationPolicy(activationPolicyAccessory); //gives the activation back to the previous app (Spyder)
-#endif
 }
 
 void GlfwPlatform::PollEvents()
@@ -1302,7 +1338,7 @@ void RendererService::FinishRunLoop()
 	stopRenderer = false;	//if stopped by user
 	modernRendererActive = false;
 	modernWindowsWithoutAPI = false;
-	platform.Terminate();
+	platform.Terminate(pollEventsInIdleTasks); //a tkinter mainloop that called us processes the events itself (#2878)
 
 	glBackend.sceneTextures.clear(); //uploaded again by the next renderer, also where no context was left to delete them in
 	if (verboseRenderer) { outputBuffer.WriteVisualization("  ... renderer loop finished\n"); }

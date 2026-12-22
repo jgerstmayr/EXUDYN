@@ -12,7 +12,7 @@
 #           thin spiral of five turns high above the floor, whose shadow falls far from it, lit by a directional light (hard and
 #           with an angle), a high positional light with a large radius, a low light at the side and a light just
 #           above the spiral.
-#           A third scene of a large aspect ratio: a rail of 20 x 0.1 x 0.1 on a strip, with small boxes and spheres along
+#           A third scene of a large aspect ratio: a rail of 20 x 0.1 x 0.1 above a strip, with small boxes and spheres along
 #           it and a post at its end, lying along x and standing along z, each as a whole and as a close-up of its end,
 #           with the hard shadow of a directional light, in the modern renderer and in the OpenGL 1.x renderer - the
 #           near and far planes, the depth resolution, the shadow map and the zoom to the box of the scene are what such
@@ -190,15 +190,16 @@ for scale in [float(s) for s in sys.argv[2].split(',')] if sys.argv[4] == 'light
     SC.renderer.Stop()
 
 def LongScene(scale, axis):
-    """a rail of 20 x 0.1 x 0.1 on a strip from x = -20 to 0, small boxes and spheres along it and a post at its end at
-    the origin, along x; rotated so that it stands along z; scaled as a whole"""
+    """a rail of 20 x 0.1 x 0.1 above a strip from x = -20 to 0, small boxes and spheres along it and a post at its end
+    at the origin, along x; rotated so that it stands along z; scaled as a whole; no two faces in one plane, whose
+    order in depth each rasterizer decides differently"""
     g = [graphics.Quad([[-20.25, -0.15, 0], [0.25, -0.15, 0], [0.25, 0.15, 0], [-20.25, 0.15, 0]], color=graphics.color.lightgrey),
-         graphics.Brick(centerPoint=[-10, 0, 0.05], size=[20, 0.1, 0.1], color=graphics.color.steelblue),
+         graphics.Brick(centerPoint=[-10, 0, 0.06], size=[20, 0.1, 0.1], color=graphics.color.steelblue),
          graphics.Cylinder(pAxis=[0, 0, 0.1], vAxis=[0, 0, 0.3], radius=0.02, color=graphics.color.red, nTiles=16)]
     for i in range(10):
         x = -18 + 2 * i
-        g += [graphics.Brick(centerPoint=[x - 1.3, 0, 0.14], size=[0.08, 0.08, 0.08], color=graphics.color.orange),
-              graphics.Sphere(point=[x - 0.5, 0, 0.14], radius=0.04, color=graphics.color.green, nTiles=16)]
+        g += [graphics.Brick(centerPoint=[x - 1.3, 0, 0.16], size=[0.08, 0.08, 0.08], color=graphics.color.orange),
+              graphics.Sphere(point=[x - 0.5, 0, 0.15], radius=0.04, color=graphics.color.green, nTiles=16)]
     rotation = LongRotation(axis)
     return [graphics.Transform(item, rotation=rotation, scale=scale) for item in g]
 

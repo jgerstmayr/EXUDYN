@@ -1,0 +1,13 @@
+{
+  "number": 4352,
+  "title": "exudyn.geometry with netgen-mesher 6.2.2501: AttributeError instead of a clear error; four geometry test models fail in venvP311",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "build --complete stopped at the suite of venvP311 (netgen-mesher and ngsolve 6.2.2501): geometryMultibodyTest, geometryModelDescriptionTest, geometryFlexibleBodiesTest fail in netgenBackend.Tessellate with 'OCCGeometry object has no attribute faces', geometryTest with 'Selection.Expect: expected 1 faces, found 0'. The other environments have 6.2.2601 or 6.2.2608. exudyn.geometry should name the netgen version it needs and fail clearly (CLAUDE.md rule 6), and the test runner should skip the models where netgen is too old, or venvP311 gets netgen 6.2.2608.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "file": "python/exudyn/geometry/netgenBackend.py",
+  "line": "320"
+}

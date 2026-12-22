@@ -143,7 +143,8 @@ reader that needs them, as a renderer that re-splits is also a writer of the sho
   are members of the service.
 - `GlfwPlatform` holds `multiThreaded` (the macOS rule in `SetMultiThreaded`: single-threaded there and with
   `general.useMultiThreadedRendering=False`), `error`, the `RendererThread`, `Init` (the error callback, `glfwInit`,
-  the activation policy of macOS), `Terminate` (the Cocoa event pass, `glfwTerminate`, the policy back), `PollEvents`
+  the activation policy of macOS), `Terminate` (the Cocoa event pass, the activation back to the previous
+  app, `glfwTerminate`; with other windows open, e.g. of matplotlib, the process stays the regular app), `PollEvents`
   and `WaitEventsTimeout` with the X error handler of Linux. A failed `glfwInit` or window sets `platform.error` (1,
   2) and returns; `StartRenderer`, which waits for `rendererActive` or the error, raises the Exudyn error in the Python
   thread - the render thread never ends the process.
