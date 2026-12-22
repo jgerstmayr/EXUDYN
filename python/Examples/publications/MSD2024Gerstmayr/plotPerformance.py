@@ -85,18 +85,23 @@ colorNow = '#1f5fbf'     #the present measurement
 colorPaper = '#7f7f7f'   #the paper
 colorOther = '#d9822b'   #a variant of the present measurement
 
+def VersionLabel(summary):
+    """'Exudyn <version>' of the measured run, from the version string of its machine"""
+    return 'Exudyn ' + summary['machine']['exudyn'].split(';')[0]
+
 def PlotSpeedups(summary, figureDir):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     jobs = summary['jobs']
+    version = VersionLabel(summary)
     fig, axes = plt.subplots(2, 4, figsize=(13, 6.2), sharex=True)
     for (ax, (job, size, title)) in zip(axes.flat, panels):
         if job not in jobs:
             ax.set_visible(False)
             continue
         now = Speedups(jobs[job]['times'][size])
-        ax.plot([t for t, s in now], [s for t, s in now], '-o', color=colorNow, lw=2, ms=4, label='Exudyn 1.13, Ryzen 9 9950X')
+        ax.plot([t for t, s in now], [s for t, s in now], '-o', color=colorNow, lw=2, ms=4, label=version + ', Ryzen 9 9950X')
         if size in jobs[job]['paper']:
             old = [(t, sp) for (t, sp) in Speedups(jobs[job]['paper'][size]) if t <= 32] #LEO5 also ran 40-64 threads
             label = 'paper, Xeon 8358 (LEO5)' if job == 'particles' else 'paper, Exudyn 1.6, i9-7940X'
@@ -104,7 +109,7 @@ def PlotSpeedups(summary, figureDir):
         if job == 'engine' and 'engineNoPrecompute' in jobs:
             other = Speedups(jobs['engineNoPrecompute']['times'][size])
             ax.plot([t for t, s in other], [s for t, s in other], ':^', color=colorOther, lw=1.5, ms=4,
-                    label='1.13, precomputeMarkerModes=False')
+                    label=version + ', precomputeMarkerModes=False')
             ax.legend(handles=ax.lines[2:], fontsize=7, loc='lower right', frameon=False)
         ax.set_title(title, fontsize=10)
         ax.set_xticks([1, 8, 16, 24, 32])
@@ -118,7 +123,7 @@ def PlotSpeedups(summary, figureDir):
     for ax in axes[:, 0]:
         ax.set_ylabel('speedup against 1 thread')
     handles = [axes[0, 0].lines[0], axes[0, 0].lines[1]]
-    fig.legend(handles, ['Exudyn 1.13, Ryzen 9 9950X (16 cores)', 'paper: Exudyn 1.6, i9-7940X (14 cores); particles: Xeon 8358'],
+    fig.legend(handles, [version + ', Ryzen 9 9950X (16 cores)', 'paper: Exudyn 1.6, i9-7940X (14 cores); particles: Xeon 8358'],
                loc='upper center', ncol=2, frameon=False, fontsize=9)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(os.path.join(figureDir, 'performancePaperSpeedups.png'), dpi=110)

@@ -259,51 +259,53 @@ A third module, `exudynCPPfastmath`, is not in the wheels: it is built on reques
 ### Multithreading: the performance tests of the Exudyn paper
 
 The performance section of the Exudyn paper (J. Gerstmayr, Multibody System Dynamics 60, 533-561, 2024,
-[https://doi.org/10.1007/s11044-023-09937-1](https://doi.org/10.1007/s11044-023-09937-1)) was run again with Exudyn 1.13.
+[https://doi.org/10.1007/s11044-023-09937-1](https://doi.org/10.1007/s11044-023-09937-1)) was run again with Exudyn 1.15.
 - **The paper**: Exudyn 1.6.0, Windows 10, an Intel i9-7940X (14 cores, one ring), and for the particles a LEO5
   node (2 x Xeon 8358).
-- **Now**: Exudyn 1.13, Python 3.13, Windows 11, an AMD Ryzen 9 9950X (16 cores in two groups of 8, 32 logical
+- **Now**: Exudyn 1.15, Python 3.13, Windows 11, an AMD Ryzen 9 9950X (16 cores in two groups of 8, 32 logical
   processors).
 - **The times** are the solver's `timer.total`, the minimum of 2-3 runs.
-- **The modules** are as in the paper: the fast module (`sys.exudynFast = True`, no range checks, AVX2) for the
-  mass-spring-dampers and the robots, the regular module for the others. Unlike the regular module of 1.6.0, the
-  regular module of 1.13 is built without AVX2.
+- **The module** is the fast module (`sys.exudynFast = True`, no range checks, AVX2) for every model; the paper used
+  it for the mass-spring-dampers and the robots, and the regular module for the others.
 
 The full tables of this run, and those of other processors and platforms, are in the reports of
 {ref}`sec-overview-basics-performancereports`.
 
-| model | 1 thread, paper (s) | 1 thread, 1.13 (s) | faster by | best speedup, paper | best speedup, 1.13 |
+| model | 1 thread, paper (s) | 1 thread, 1.15 (s) | faster by | best speedup, paper | best speedup, 1.15 |
 |---|---|---|---|---|---|
-| 2000 mass-spring-dampers, 100000 steps | 68.1 | 23.8 | 2.9 | 4.19 (12 threads) | 3.53 (8) |
-| 10000 mass-spring-dampers, 10000 steps | 34.4 | 12.4 | 2.8 | 4.67 (12) | 3.98 (16) |
-| 500 Puma560 robots, redundant coordinates | 121.2 | 27.4 | 4.4 | 2.58 (12) | 3.13 (16) |
-| 500 Puma560 robots, ObjectKinematicTree | 13.3 | 2.72 | 4.9 | 6.28 (12) | 5.27 (16) |
-| PARTS, 576 bodies | 8.19 | 3.61 | 2.3 | 3.87 (12) | 5.48 (16) |
-| belt drive, 480 ANCF cable elements with contact | 97.8 | 34.9 | 2.8 | 3.03 (12) | 2.90 (12) |
-| 18-piston engine, 37 ObjectFFRFreducedOrder | 76.7 | 3.64 | 21 | 4.30 (12) | 2.79 (16) |
-| the same, `precomputeMarkerModes = False` | 76.7 | 24.6 | 3.1 | 4.30 (12) | 4.81 (16) |
-| 100000 particles, GeneralContact, 1000 steps | 194.7 (LEO5) | 149.7 | 1.3 | 8.59 (32) | 8.45 (32) |
+| 2000 mass-spring-dampers, 100000 steps | 68.1 | 27.0 | 2.5 | 4.19 (12 threads) | 2.86 (8) |
+| 10000 mass-spring-dampers, 10000 steps | 34.4 | 14.0 | 2.5 | 4.67 (12) | 3.16 (16) |
+| 500 Puma560 robots, redundant coordinates | 121.2 | 29.6 | 4.1 | 2.58 (12) | 2.83 (16) |
+| 500 Puma560 robots, ObjectKinematicTree | 13.3 | 2.63 | 5.1 | 6.28 (12) | 5.09 (16) |
+| PARTS, 576 bodies | 8.19 | 3.39 | 2.4 | 3.87 (12) | 4.30 (16) |
+| belt drive, 480 ANCF cable elements with contact | 97.8 | 31.6 | 3.1 | 3.03 (12) | 2.66 (16) |
+| 18-piston engine, 37 ObjectFFRFreducedOrder | 76.7 | 3.17 | 24 | 4.30 (12) | 2.68 (16) |
+| 100000 particles, GeneralContact, 1000 steps | 194.7 (LEO5) | 144 | 1.4 | 8.59 (32) | 8.21 (32) |
 
 ```{figure} /docs/figures/performancePaperSpeedups.png
 :width: 100%
 
-Speedup over the number of threads: Exudyn 1.13 on the Ryzen 9 9950X against the paper.
+Speedup over the number of threads: Exudyn 1.15 on the Ryzen 9 9950X against the paper.
 ```
 
 **What changed since the paper:**
 
-- **On one thread**, every model runs 2.3 to 4.9 times faster - the newer processor and the code. The particles
-  gain only 1.3, against the LEO5 server processor.
-- **The engine is 21 times faster**: ObjectFFRFreducedOrder precomputes the modes of its superelement markers
+- **On one thread**, every model runs 2.4 to 5.1 times faster - the newer processor and the code. The particles
+  gain only 1.4, against the LEO5 server processor.
+- **The engine is 24 times faster**: ObjectFFRFreducedOrder precomputes the modes of its superelement markers
   (`precomputeMarkerModes`, default True), on which the engine's joints sit with large interfaces. Without this, the
-  engine is 3.1 times faster than in the paper, with the same Newton iterations.
-- **The cost of the threads fell**: 4 threads add 0.8 µs per step to a serial step of 0.36 µs (one mass), against
-  about 3.5 µs in the paper. Because the serial step became faster by about as much, 4 threads still pay off from
-  20 to 50 masses, as in the paper.
-- **Higher speedups** where the parallel part dominates (redundant robots, PARTS, the particles), **lower ones**
-  where the serial work fell more than the parallel work (the mass-spring-dampers, the kinematic tree, the engine):
+  engine was 3.1 times faster than in the paper (measured with Exudyn 1.13), with the same Newton iterations.
+- **The cost of the threads fell**: 4 threads add 1.0 µs per step to a serial step of 0.46 µs (one mass), against
+  about 3.5 µs in the paper. Because the serial step became faster as well, 4 threads pay off from 50 masses.
+- **Higher speedups** where the parallel part dominates (redundant robots, PARTS), **lower ones** where the serial
+  work fell more than the parallel work (the mass-spring-dampers, the kinematic tree, the belt drive, the engine):
   what stays serial (the linear solver, the synchronisation) now weighs more.
-- **The fast module** is 1.1 to 2.4 times faster than the regular module on these models.
+- **Against Exudyn 1.13**, the implicit models with modified Newton are slower, most of all on several threads: the
+  2000 mass-spring-dampers take 9.4 s on 8 threads against 6.8 s. The modified Newton in the local frame
+  (`newton.modifiedNewtonInLocalFrame`, default True) sets up its frames in every step, also for models without
+  rotations; to make this cheap where it changes nothing is open (#4354).
+- **The fast module** was 1.1 to 2.4 times faster than the regular module on these models (measured with Exudyn
+  1.13).
 
 ```{figure} /docs/figures/performancePaperMassSpringDampers.png
 :width: 75%
@@ -317,11 +319,12 @@ Speedup of the mass-spring-damper chains over the number of threads, by the numb
   redundant robots and up to 200 robots as kinematic tree. 12 threads are often slower than 8: the Ryzen 9 9950X
   splits its 16 cores into two groups of 8, and threads in both groups wait for each other longer than they
   compute. Set `numberOfThreads` to at most the number of cores of one group (one die), as recommended above.
-- **Only the large models gain up to 16 threads**: 10000 masses, 500 robots, PARTS, the particles.
+- **Only the large models gain up to 16 threads**: 10000 masses, from 100 redundant robots on, 500 robots as
+  kinematic tree, PARTS, the belt drive and the engine (little from 8 to 16), the particles.
 - **24 and 32 threads**, two on each core, give nothing or less, as in the paper.
-- **Small models** (below about 20 masses) run fastest on one thread.
+- **Small models** (below about 50 masses) run fastest on one thread.
 - **Load balancing** (`parallel.useLoadBalancing = False`): the mass-spring-dampers ran 6-10 % faster on 8
-  threads without it; from 100 robots on, the two settings differ by less than 3 %.
+  threads without it; from 100 robots on, the two settings differed by less than 3 % (measured with Exudyn 1.13).
 
 (sec-overview-basics-performancereports)=
 #### Running the tests: a report per processor and platform
@@ -352,33 +355,35 @@ python runAll.py --quick               # a smoke run of every model on 1 thread,
   the machine (processor, cores, platform, Python, Exudyn version, the module of each model), the models (steps, end
   time, bodies, ODE2 and AE coordinates, solver), per model the time on 1 thread, the best time, its number of threads and the speedup, the speedup on every number of threads and by
   the size of the model, and the paper's numbers beside them.
-- The report goes to `docs/manual/performanceReports/<processor>_<platform>.md` (`AMD-Ryzen-9-9950X_Windows.md`;
+- The report goes to `docs/manual/performanceReports/<processor>_<platform>.md` (`AMD-Ryzen-9-9950X_Windows_fast.md`;
   the platform is `Windows`, `Linux`, `WSL` or `macOS`), with `_fast` or `_regular` added if every model used the
   same module; `--out` writes it elsewhere. A smoke run is reported into `solution/paperPerformance/reports`.
-- `plotPerformance.py` draws the two figures above from `measuredResults.json`, the summary of the 1.13 run, or
+- `plotPerformance.py` draws the two figures above from `measuredResults.json`, the summary of the 1.15 run, or
   from the results files of a new run.
 - **A report of another machine** is welcome: add the file to `docs/manual/performanceReports` in a pull request,
   it appears below without further changes.
 
-**WSL and Windows** on the same Ryzen 9 9950X, the reports `AMD-Ryzen-9-9950X_WSL_fast` and
-`AMD-Ryzen-9-9950X_Windows`, compared for the models that ran with the fast module on both (all except the particles
-and the engine):
+**WSL and Windows** on the same Ryzen 9 9950X with Exudyn 1.15 and the fast module for every model, the reports
+`AMD-Ryzen-9-9950X_WSL_fast` and `AMD-Ryzen-9-9950X_Windows_fast`:
 
-- On 1 thread the Linux module in WSL is 4-38 % faster than the Windows module.
-- The best times are about equal (WSL from 1 % slower to 24 % faster), as the speedups in WSL are lower.
-- The best number of threads is 8 in WSL (12 for 10000 masses), against 12-16 on Windows (8 for 2000 masses).
-- 24 and 32 threads are much slower in WSL: on 32 threads the speedup of 2000 mass-spring-dampers is 1.40 against
-  2.84 on Windows, that of the belt drive 1.35 against 2.35.
-- The processes of the primary series in WSL spent more system time than user time (200 min against 150 min).
+- On 1 thread the Linux module in WSL needs up to 47 % less time than the Windows module (the particles; the
+  mass-spring-dampers 33-37 %, PARTS, the belt drive and the engine 20-23 %, the robots 0-4 %).
+- The best times differ less, WSL needs 1-12 % less time, as the speedups in WSL are lower.
+- The best number of threads is 8-12 in WSL (16 for the kinematic tree and the particles, 4 for the engine), against
+  16 on Windows (8 for 2000 masses, 32 for the particles).
+- 24 and 32 threads are slower in WSL: on 32 threads the speedup of 2000 mass-spring-dampers is 1.37 against 2.25
+  on Windows, that of the belt drive 1.72 against 2.32.
 
-**macOS on an Apple M5 Ultra** (30 cores, Exudyn 1.14), the report `Apple-M5-Ultra_macOS`, against the Windows report
-of the Ryzen 9 9950X (Exudyn 1.13), each model with the module of the paper:
+**macOS on an Apple M5 Ultra** (30 cores, Exudyn 1.15 before the release), the report `Apple-M5-Ultra_macOS`, each
+model with the module of the paper, against the Windows report `AMD-Ryzen-9-9950X_Windows_fast` of the Ryzen 9 9950X:
 
-- On 1 thread the M5 Ultra is 1.4-1.7 times as fast, for the particles 2.1 times.
-- The speedups are lower, 1.5-2.9 against 2.8-5.5 on Windows, so that the best times are about equal: from 8 %
-  faster (the robots with redundant coordinates) to 37 % slower (PARTS, small); the 2000 mass-spring-dampers are
-  best on 4 threads.
-- The particles scale on the M5 Ultra as on Windows (9.5 on 32 threads) and take 7.4 s against 17.7 s.
+- On 1 thread the M5 Ultra is 1.2-1.9 times as fast, for the particles 2.1 times, although five of its models ran
+  with the regular module.
+- The speedups are lower, 1.5-2.9 against 2.7-5.1 on Windows, so that the best times are about equal: from 23 %
+  faster (the robots with redundant coordinates) to 22 % slower (the engine); the 2000 mass-spring-dampers are best
+  on 4 threads.
+- The particles scale on the M5 Ultra better than on Windows (9.5 against 8.2 on 32 threads) and take 7.4 s against
+  17.5 s.
 
 ```{toctree}
 :glob:

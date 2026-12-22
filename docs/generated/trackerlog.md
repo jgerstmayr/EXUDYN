@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.585.dev1
+- Exudyn version = 1.14.586.dev1
 - last change = 2026-12-22
 - Number of issues = 4356
-- Number of resolved issues = 4338 (585 in current version)
+- Number of resolved issues = 4339 (586 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,15 +12612,13 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `IMPROVEMENT` <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` modifiedNewtonInLocalFrame = True (the default since 1.14.541) costs up to 30 % on many threads in models without large rotations (#4354)
   - description: Found by the paper performance tests of RG1.17: bisected on Windows (regular module) to d40cf5eb6, which made modifiedNewtonInLocalFrame the default. PARTS large: 8 threads 0.73 s -\> 0.95 s, 1 thread 3.52 -\> 3.75 s (Newton iterations 5611 -\> 5605); 2000 mass-spring-dampers: 8 threads 8.09 -\> 10.06 s; with the setting False the times of 1.14.540 return. Also in WSL (fast module): 2000 masses 8 threads 6.03 -\> 7.94 s, 1 thread 16.7 -\> 18.7 s. The local frame work (LocalFrameStartOfStep and the transformations of residual and increment) is serial and is done also where no node has a frame (point nodes of the mass-spring-dampers). To decide: make it cheap where it changes nothing (no blocks, rotations near identity, parallel), or the default back to False for the release.
+  - **remarks:** deferred until 2027-02-01 (Claude-JG, 2026-12-22): Maintainer 2026-12-22: modifiedNewtonInLocalFrame stays True for the release 1.15; the cost is taken up after the release, in the plan 1.16 (RG1.17.1).
   - date raised: 2026-12-22
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` exudyn.biomechanics: ligament laws for a straight ligament on ObjectConnectorSpringDamper (#4344)
   - description: The module exudyn.biomechanics started with a function that adds a straight ligament between two markers as ObjectConnectorSpringDamper with a springForceUserFunction: tension only, the Blankevoort law (toe region up to 2 eps\_l, linear beyond), a damping in tension only, given by the resting length or the reference strain; a user force-length curve as alternative. Tests: force over strain against the formula; zero force in compression. Design note FeaturePlan1.16 biomechanics C2.
   - date raised: 2026-12-21
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` exudyn.machines: differential and planetary gear set, rigid, on ObjectConnectorCoordinateVector (#4343)
   - description: Functions of exudyn.machines (not mbs.Create functions, maintainer 2026-12-21): a differential (2 phi\_c - phi\_l - phi\_r = 0) and a planetary gear set (Willis: z\_s phi\_s + z\_r phi\_r - (z\_s + z\_r) phi\_c = 0) as linear constraints of ObjectConnectorCoordinateVector on rotation coordinate markers (Node1D, or the relative rotation markers of rigid bodies), the planet inertias as rotational masses coupled by the kinematics, limited slip by a damper; returning the items as a dict. Tests: the speed ratios with a fixed member (three cases), the torque ratio T\_r/T\_s = z\_r/z\_s. Design note FeaturePlan1.16 machines B4e.
-  - date raised: 2026-12-21
-- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
-  - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
   - date raised: 2026-12-21
 - `TESTING` `LOW EFF` `raised by: Claude-JG` test\_modernRenderer: the image of exportImages.imageSize sometimes at the window size (#4275)
   - description: In one of three gate runs on 2026-12-18 testModernRendererImages failed: the image modern\_large of exportImages.imageSize was 320 x 240 (the window) instead of 400 x 300; the two runs of the test file alone afterwards passed. A race between the setting of the image size and the offscreen drawing of the render thread, or the test reading the image before it is drawn at the new size.

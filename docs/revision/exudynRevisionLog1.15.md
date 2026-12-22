@@ -15321,3 +15321,22 @@ reference. gcc on Linux ARM agrees with Windows, so the difference is one of cla
 local-frame path; it cannot be traced without a Mac. The model went into `UnresolvedOnMacOS()` beside
 convexEdgeContactTest (#4221): reported there, not counted in the exit code. With the default False (option B of
 #4354) it would agree again.
+
+<a id="rg1-17"></a>
+### RG1.17 — The performance tests of the Exudyn paper for 1.15 on Windows and in WSL (2026-12-22, #4313, #4354)
+
+**Runs** on the Ryzen 9 9950X, the machine otherwise idle, the fast module for every model: Windows with 1.14.582
+(`runAll.py --module fast`, 47.8 min), WSL with the fast Linux wheel of 1.14.584 (`exudev linux --py 313 --fast`,
+its suite passed; 38.7 min). Their reports `AMD-Ryzen-9-9950X_Windows_fast.md` and `AMD-Ryzen-9-9950X_WSL_fast.md`
+replace those of 1.13 (maintainer: the new results replace the existing ones); `AMD-Ryzen-9-9950X_Windows.md` (1.13,
+the modules of the paper, with the secondary series) removed. `measuredResults.json` and the two figures written again
+from the Windows run by `plotPerformance.py`, whose labels now take the version of the run. performanceErrors.md: the
+table against the paper, what changed, how many threads, WSL against Windows and macOS against Windows from the new
+reports; the statements from the secondary series of 1.13 (fast against regular module, load balancing, the engine
+without precomputed marker modes) are marked as measured with 1.13.
+
+**Regression found** (#4354): the mass-spring-dampers on 8 threads 9.4 s against 6.8 s with 1.13, in WSL as well
+(alternating 1.14.531 and 1.14.584: 6.0 against 7.9 s). Bisected on Windows with the regular module in a worktree:
+d40cf5eb6 (1.14.540 to 541), `modifiedNewtonInLocalFrame` True by default (#4305); with the flag False the times of
+1.14.540 return (PARTS large on 8 threads 0.73 against 0.95 s). Maintainer: the default stays True for 1.15; making
+the local frame cheap where it changes nothing is RG1.17.1, deferred into the plan 1.16.

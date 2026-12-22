@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 576 | 1.14.585 |
+| 1.14 | Parker | 577 | 1.14.586 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.586** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The performance tests of the Exudyn paper on Windows for the release 1.15 (#4313)
+  - description: The run of runAll.py on Windows with the fast module of 1.15 (about an hour) and its report by paperReport.py in docs/manual/performanceReports, after RG5.29 built the scripts and the WSL report. Maintainer 2026-12-21: a task before the release.
+  - **notes:** The performance tests of the paper run on Windows and in WSL with the fast module of 1.15; their reports replace those of 1.13, the manual section, measuredResults.json and the figures come from them; the slowdown against 1.13 by the local-frame modified Newton is \#4354.
+  - date resolved: **2026-12-22 16:58**, date raised: 2026-12-21
 - **1.14.585** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` contactPrimitivesTableTest fails on the macOS wheel of the GitHub rehearsal by 2.4e-5 since the local-frame modified Newton is the default (#4355)
   - description: Wheels run 51052896059 of release/1.15 (1.14.584): on macos-15, cp311 arm64, contactPrimitivesTableTest.py gives 11.522633364042058 against 11.52260897768747 (error 2.4e-5, tolerance 1e-7); all other 627 test models and 134 mini examples pass, and Windows, Linux x86 and Linux ARM agree to their tolerance. The model gave an error of 0 on macOS in 1.13.876; its reference moved with modifiedNewtonInLocalFrame True by default (\#4305), the first macOS run with it. Many impacts on a shaken table amplify a round-off difference of clang/libc++ on macOS arm64 in the local-frame path, whose source is not found without a Mac (gcc on Linux ARM agrees). The model becomes a known macOS difference as convexEdgeContactTest (\#4221); with the default False (\#4354, option B) it would agree again.
   - **notes:** contactPrimitivesTableTest.py is a known difference on macOS arm64 (UnresolvedOnMacOS), as convexEdgeContactTest: the GitHub rehearsal of 1.14.584 gave 2.4e-5 against the tolerance 1e-7 with the local-frame modified Newton, while Linux ARM agrees with Windows.
