@@ -1,5 +1,5 @@
 (sec-solvers)=
-# System, Solvers and Analysis
+# System, solvers and analysis
 
 This chapter describes the equations of motion that the system assembles from its items, their Jacobian, the
 solvers that integrate them - the explicit and implicit dynamic solvers, the static and the kinematic solver -, the

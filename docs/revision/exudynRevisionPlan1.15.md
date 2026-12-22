@@ -84,8 +84,6 @@ that they are cleaned up.
    an idle machine.
 3. **revisions.md revised once** (RG1.11): before the release; the transition to the plan 1.16 (RG1.13) comes after
    the release, as last time.
-4. **The differential and the planetary gear set** (RG31.1) and **the straight ligament of exudyn.biomechanics**
-   (RG34.1): small Python steps, for 1.15 if they are done before the release, otherwise in the plan 1.16.
 
 Not suggested as next steps until the maintainer starts them: RG8 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -3663,6 +3661,8 @@ Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (docs/dev
 
 #4343. machines.md section 4 (B4e). Maintainer 2026-12-21: for 1.15, not as mbs.Create functions. S.
 
+Maintainer 2026-12-22: moves to the plan 1.16, not in the release 1.15.
+
 ## **CLOSED_RG32** Hydraulics and ropes: actuators, hydraulic networks, reeving
 
 Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (docs/dev/design/featurePlan1.16.md). Design note docs/dev/design/hydraulicsAndRopes.md; its decisions H-a to H-f are taken when the group is started (H-g decided: end stops and single acting in the simple actuator).
@@ -3706,3 +3706,5 @@ Maintainer 2026-12-21: one of the four groups of the feature plan 1.16 (docs/dev
 ### **OPEN_RG34.1** exudyn.biomechanics started: a straight ligament with the Blankevoort law on ObjectConnectorSpringDamper
 
 #4344. biomechanics.md section 4 (C2). Maintainer 2026-12-21: for 1.15. S.
+
+Maintainer 2026-12-22: moves to the plan 1.16, not in the release 1.15.
