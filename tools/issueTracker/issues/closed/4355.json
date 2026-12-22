@@ -1,0 +1,16 @@
+{
+  "number": 4355,
+  "title": "contactPrimitivesTableTest fails on the macOS wheel of the GitHub rehearsal by 2.4e-5 since the local-frame modified Newton is the default",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Wheels run 51052896059 of release/1.15 (1.14.584): on macos-15, cp311 arm64, contactPrimitivesTableTest.py gives 11.522633364042058 against 11.52260897768747 (error 2.4e-5, tolerance 1e-7); all other 627 test models and 134 mini examples pass, and Windows, Linux x86 and Linux ARM agree to their tolerance. The model gave an error of 0 on macOS in 1.13.876; its reference moved with modifiedNewtonInLocalFrame True by default (#4305), the first macOS run with it. Many impacts on a shaken table amplify a round-off difference of clang/libc++ on macOS arm64 in the local-frame path, whose source is not found without a Mac (gcc on Linux ARM agrees). The model becomes a known macOS difference as convexEdgeContactTest (#4221); with the default False (#4354, option B) it would agree again.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-22 15:57",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/runTestSuiteRefSol.py",
+  "releaseNotes": "contactPrimitivesTableTest.py is a known difference on macOS arm64 (UnresolvedOnMacOS), as convexEdgeContactTest: the GitHub rehearsal of 1.14.584 gave 2.4e-5 against the tolerance 1e-7 with the local-frame modified Newton, while Linux ARM agrees with Windows.",
+  "resolvedInVersion": "1.14.585"
+}

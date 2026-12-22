@@ -495,6 +495,10 @@ checkDescriptions.py of build --complete found 72 items with a changed implement
 
 Rehearsal run 51030780452: testRendererLongScenes[modern] zEnd failed on Linux (Mesa) and Windows (WARP), the rail lying in the plane of the strip. Reproduced locally with WARP (1.73 %); the rail and the boxes lifted; references recorded on Direct3D 11; WARP agrees to 0.02 %.
 
+#### **CLOSED_RG1.12.9** contactPrimitivesTableTest a known difference on macOS arm64 with the local-frame modified Newton (#4355)
+
+Found by the GitHub rehearsal of 1.14.584 (run 51052896059): the only failure of the macOS wheel, 2.4e-5 against the tolerance 1e-7; into UnresolvedOnMacOS() as convexEdgeContactTest.
+
 ### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 
 As revision2026c step RG1.8: docs/revision/exudynRevisionPlan1.16.md and its log; the record of this plan and the texts of its steps in its log; planManager.py, CLAUDE.md, docs/dev/WORKFLOW.md and the citations of the open steps.

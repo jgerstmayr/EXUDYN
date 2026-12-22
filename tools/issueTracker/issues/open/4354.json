@@ -1,0 +1,13 @@
+{
+  "number": 4354,
+  "title": "modifiedNewtonInLocalFrame = True (the default since 1.14.541) costs up to 30 % on many threads in models without large rotations",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "priority": "HIGH",
+  "effort": "MEDIUM",
+  "description": "Found by the paper performance tests of RG1.17: bisected on Windows (regular module) to d40cf5eb6, which made modifiedNewtonInLocalFrame the default. PARTS large: 8 threads 0.73 s -> 0.95 s, 1 thread 3.52 -> 3.75 s (Newton iterations 5611 -> 5605); 2000 mass-spring-dampers: 8 threads 8.09 -> 10.06 s; with the setting False the times of 1.14.540 return. Also in WSL (fast module): 2000 masses 8 threads 6.03 -> 7.94 s, 1 thread 16.7 -> 18.7 s. The local frame work (LocalFrameStartOfStep and the transformations of residual and increment) is serial and is done also where no node has a frame (point nodes of the mass-spring-dampers). To decide: make it cheap where it changes nothing (no blocks, rotations near identity, parallel), or the default back to False for the release.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "file": "src/Solver/CSolverBase.cpp"
+}

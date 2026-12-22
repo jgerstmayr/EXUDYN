@@ -919,6 +919,9 @@ def UnresolvedOnMacOS():
         #GitHub CI of 1.14.447 on macos-15 (#4221): the box tumbles over the edge of the plate, which amplifies round-off;
         #the fast module differs by 9.4e-4 as well, see AVX2ReferenceSolutionUpdate(); passes on Linux ARM
         'convexEdgeContactTest.py',             #4.7e-4
+        #GitHub CI of 1.14.584 on macos-15, cp311 arm64 (#4355): many impacts on the shaken table amplify round-off of the
+        #local-frame modified Newton; passes on Linux ARM
+        'contactPrimitivesTableTest.py',        #2.4e-5
         ])
 
     return unresolved

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.584.dev1
+- Exudyn version = 1.14.585.dev1
 - last change = 2026-12-22
-- Number of issues = 4354
-- Number of resolved issues = 4337 (584 in current version)
+- Number of issues = 4356
+- Number of resolved issues = 4338 (585 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` modifiedNewtonInLocalFrame = True (the default since 1.14.541) costs up to 30 % on many threads in models without large rotations (#4354)
+  - description: Found by the paper performance tests of RG1.17: bisected on Windows (regular module) to d40cf5eb6, which made modifiedNewtonInLocalFrame the default. PARTS large: 8 threads 0.73 s -\> 0.95 s, 1 thread 3.52 -\> 3.75 s (Newton iterations 5611 -\> 5605); 2000 mass-spring-dampers: 8 threads 8.09 -\> 10.06 s; with the setting False the times of 1.14.540 return. Also in WSL (fast module): 2000 masses 8 threads 6.03 -\> 7.94 s, 1 thread 16.7 -\> 18.7 s. The local frame work (LocalFrameStartOfStep and the transformations of residual and increment) is serial and is done also where no node has a frame (point nodes of the mass-spring-dampers). To decide: make it cheap where it changes nothing (no blocks, rotations near identity, parallel), or the default back to False for the release.
+  - date raised: 2026-12-22
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` exudyn.biomechanics: ligament laws for a straight ligament on ObjectConnectorSpringDamper (#4344)
   - description: The module exudyn.biomechanics started with a function that adds a straight ligament between two markers as ObjectConnectorSpringDamper with a springForceUserFunction: tension only, the Blankevoort law (toe region up to 2 eps\_l, linear beyond), a damping in tension only, given by the resting length or the reference strain; a user force-length curve as alternative. Tests: force over strain against the formula; zero force in compression. Design note FeaturePlan1.16 biomechanics C2.
   - date raised: 2026-12-21

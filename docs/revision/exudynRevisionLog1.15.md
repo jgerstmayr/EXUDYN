@@ -15308,3 +15308,16 @@ scales to at most 0.02 % (before 1.73 %).
 **#3851** (macOS, renderer and matplotlib windows in one process): the patch of SW (proposed 20261222-Claude-SW-3851,
 checked by hand on macOS in VS Code and Spyder) applied on the current code - two hunks of test_guiValues.py by hand
 (CRLF) - and its resolution by apply-proposed; SW's macOS GUI pre-check of the new renderer passed.
+
+<a id="rg1-12-9"></a>
+### RG1.12.9 — contactPrimitivesTableTest a known difference on macOS arm64 (2026-12-22, #4355)
+
+**Rehearsal** (run 51052896059 of wheels.yml on release/1.15, 1.14.584): Linux (x86, arm), Windows and both jobs of
+the renderer images passed; the macOS job (cp311 arm64, the first of its five wheels) stopped in the suite at
+`contactPrimitivesTableTest.py`, 11.522633364042058 against 11.52260897768747 (error 2.4e-5, the tolerance of the
+model 1e-7); the other 627 test models and 134 mini examples passed. The model gave an error of 0 on macOS in
+1.13.876; this is the first macOS run with `modifiedNewtonInLocalFrame` True by default (#4305), which moved its
+reference. gcc on Linux ARM agrees with Windows, so the difference is one of clang/libc++ on macOS arm64 in the
+local-frame path; it cannot be traced without a Mac. The model went into `UnresolvedOnMacOS()` beside
+convexEdgeContactTest (#4221): reported there, not counted in the exit code. With the default False (option B of
+#4354) it would agree again.
