@@ -15198,3 +15198,32 @@ volume check is now V > 0 (was != 0) with a message naming the end stops.
   damping, one with HuntCrossley (e = 0.5); the strokes at rest equal the static equilibria to 3e-15 m, the pressure
   of pump and tank to 2e-7 Pa, Flow equals the valve law exactly, Pressure the node coordinates; the impact velocity
   0.038 m/s is stored; a missing data node raises. 4000 steps, 0.05 s. Raytraced at the start and the end.
+
+<a id="rg6-55"></a>
+### RG6.55, RG6.56 — The SolutionViewer as its own dialog; diff & store in the settings dialog (2026-12-22, #4345, #4346)
+
+**RG6.55 (#4345)**: `interactive.SolutionViewer` no longer builds on InteractiveDialog (whose run button and '?'
+took rows of their own). `_SolutionPlayer` holds the stepping without a window (Loop, Once, Back and forth, the play
+range, StartPlaying/Advance, StepOfTime); `_SolutionViewerDialog` is the tkinter window: play bar (first, -1, Play/Pause,
++1, last), the step slider, `t =` entry (RETURN goes to the nearest step), Increment and Period as index sliders over
+1-2-5 values (`_solutionViewerIncrements` 1..1000, `_solutionViewerPeriods` 0.005..60 s with 0.04; a value of the
+script outside them is inserted, `_SliderValues`), the range as two time entries with from here / to here / all, the
+modes as toggle buttons (the radio indicators of Tk do not follow the font), Record frames, Make mp4, Delete images
+and '?' in one row. The keys are bound on every widget but the entries, ahead of the class bindings - otherwise a
+focused slider moves with LEFT/RIGHT and a focused button is pressed by SPACE as well. The timer ticks at least every
+0.05 s, so a period of 60 s does not freeze the render window; a late frame does not make the next ones faster.
+Recording writes only frames shown while playing, each step once. Delete images removes the files of the export
+pattern (`_RecordedImageFiles`) and sets `exportImages.saveImageFileCounter` to 0; Make mp4 offers it after a video
+was written (`InteractiveImages2Video` now returns the path). Arguments unchanged; runMode=2 = paused, 1 = Once.
+test_solutionViewer.py (8 tests, no window); the dialog driven in a script with a pendulum: play, LEFT/RIGHT, time
+entry, range, Once with recording (16 images from 2.5 s to 4 s at increment 10), Delete images, SPACE, '+'. The
+screenshots of the dialog were taken before the screen locked; docs/figures/solutionViewer.png is now the dialog
+alone. GUI.md, revisions.md, the help text, solutionViewerPreStepUserFunction.py.
+
+**RG6.56 (#4346)**: the bottom row of the settings dialog is diff & store..., store view (visualization settings
+only), reset, revert, undo, '?'; close is gone (ESCAPE, the window). OnShowDiffToDefault, OnStoreSettings,
+OnStorePositions and OnShowSessionChanges became the views DiffToDefaultView (the differences, as SplitStoredFromChanged
+shows them, with store in config.json and -> CFG0..3), SessionChangesView and StorePositionsView, each returning
+[title, lines, description, confirm]; ShowCodeLines(..., views=) puts the choice on top and refills title,
+description, code and the store buttons. test_guiValues: the button row and the three views; the store test uses
+StorePositionsView. GUI.md, userSettings.md, the help text.

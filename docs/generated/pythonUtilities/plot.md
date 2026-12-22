@@ -35,7 +35,7 @@ Plot utility functions based on matplotlib, including plotting of sensors and FF
 [`PlotWindowGeometries()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L155)
 
 - **function description**: The plot windows that are open, with where they are.
-- **output**: a list of (name, 'WIDTHxHEIGHT+X+Y'), one per open PlotSensor window, under the name its geometry is stored by - which is how the store positions button of the settings dialog lists and stores them together with the other windows
+- **output**: a list of (name, 'WIDTHxHEIGHT+X+Y'), one per open PlotSensor window, under the name its geometry is stored by - which is how the window positions of diff & store of the settings dialog list and store them together with the other windows
 
 
 (sec-plot-parseoutputfileheader)=

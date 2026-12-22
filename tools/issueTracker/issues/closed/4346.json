@@ -1,0 +1,16 @@
+{
+  "number": 4346,
+  "title": "Settings dialog: diff & store in one window, store view, no close button",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "The bottom row of the settings dialog is overloaded. 'diff to default', 'changes since start', 'store settings' and 'store positions' become one button 'diff & store...' opening the code window with a choice between the differences to the defaults and the changes since opening, copy, store settings and store positions; 'store model view' becomes 'store view'; 'close' is removed (ESCAPE and the window close button stay). Maintainer 2026-12-22.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-22 09:07",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/misc/GUI.py",
+  "releaseNotes": "Settings dialog: diff & store... opens one window with the differences to the defaults, the changes since opening and the window positions, each with its store buttons; store model view is store view; close removed.",
+  "resolvedInVersion": "1.14.577"
+}

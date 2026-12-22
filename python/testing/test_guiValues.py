@@ -815,8 +815,24 @@ def testTheFontSizeCannotBeScrolledAwayInEitherDirection(tkRoot):
     assert dialog.fontFactor == pytest.approx(4.), 'the ceiling'
 
 
+def testTheButtonRowAndTheViewsOfDiffAndStore(tkRoot):
+    """the bottom row of the settings dialog: diff & store in one window with three views, store view, no close
+    button (#4346); each view gives what ShowCodeLines shows, and only the views that write have store buttons"""
+    dialog = TreeDialogOrSkip(tkRoot)
+    texts = [widget.cget('text') for widget in dialog.buttonFrame.winfo_children()]
+    assert texts == ['diff & store...', 'store view', 'reset', 'revert', 'undo', '?']
+
+    (title, lines, description, confirm) = dialog.DiffToDefaultView()
+    assert lines == [] and [text for (text, _, _) in confirm] == ['store in config.json'] + \
+        ['\u2192 CFG' + str(index) for index in range(4)]
+    (title, lines, description, confirm) = dialog.SessionChangesView()
+    assert confirm is None
+    (title, lines, description, confirm) = dialog.StorePositionsView()
+    assert [text for (text, _, _) in confirm] == ['store in config.json']
+
+
 def testStorePositionsStoresEveryOpenWindow(tkRoot, tmp_path, monkeypatch):
-    """the store positions button lists and stores every open window, not only its own dialog: the
+    """the window positions of diff & store list and store every open window, not only its own dialog: the
     other interactive dialogs and the PlotSensor windows (#2719); the render window is added when a
     renderer is running, which a test does not have"""
     import json
@@ -840,11 +856,9 @@ def testStorePositionsStoresEveryOpenWindow(tkRoot, tmp_path, monkeypatch):
     dialog = TreeDialogOrSkip(tkRoot)
     shown = {}
 
-    def Capture(title, lines, description, confirm=None):
-        shown['lines'] = [line for (_, line) in lines]
-        confirm[0][1]()                                #press "store": confirm is a list of (text, function, tooltip)
-    monkeypatch.setattr(dialog, 'ShowCodeLines', Capture)
-    dialog.OnStorePositions()
+    (title, lines, description, confirm) = dialog.StorePositionsView()
+    shown['lines'] = [line for (_, line) in lines]
+    confirm[0][1]()                                    #press "store": confirm is a list of (text, function, tooltip)
 
     assert any('Solution Viewer: 500x300+20+30' in line for line in shown['lines'])
     assert any('PlotSensor 1: 640x480+700+30' in line for line in shown['lines'])

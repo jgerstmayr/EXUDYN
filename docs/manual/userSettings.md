@@ -100,10 +100,10 @@ them stops `import exudyn`.
 
 ## Storing from the dialog
 
-The settings dialog has a **store settings** button. It writes the `visualizationSettings` that
-differ from the defaults, and the size and position of the dialog itself, and **nothing else** - not
-`exudyn.config`, not the simulation settings - and it shows exactly what it is about to write before
-it writes anything; its button **store in config.json** writes it. It is the way to keep a look you
+The window of the button **diff & store...** of the settings dialog shows the `visualizationSettings`
+that differ from the defaults, exactly what is about to be written before anything is; its button **store in
+config.json** writes them, and the size and position of the dialog itself, and **nothing else** - not
+`exudyn.config`, not the simulation settings. It is the way to keep a look you
 have just made without switching `storeDialogPositions` on.
 
 (sec-usersettings-storedconfigurations)=
@@ -121,8 +121,8 @@ nothing**, so a configuration can be a view, settings, or both. They are not app
   switch to a configuration: if it stores settings, every setting goes to its default and then to what
   it stores; if it stores a model view, the view goes to it. CTRL and the icon store the current
   settings and the model view in it;
-- the window of **store settings** has the buttons **→ CFG0** to **→ CFG3**, which store the settings
-  it shows in a configuration, and the window of **store model view** the same buttons for the model
+- the window of **diff & store...**, *differences to the defaults*, has the buttons **→ CFG0** to **→ CFG3**,
+  which store the settings it shows in a configuration, and the window of **store view** the same buttons for the model
   view; each keeps the other part of the configuration;
 - from a script, `exudyn.misc.GUI.StoreVisualizationSettings(SC, CFG=0, storeSettings=True,
   storeModelView=False)` stores the settings of `SC`, its model view or both as CFG0, and `CFG=None`
@@ -137,7 +137,7 @@ exudyn.misc.GUI.StoreVisualizationSettings(SC, CFG=0)
 SC.renderer.Start()
 ```
 
-**diff to default** stays a difference to the *default*, and a setting that the file already stores
+The *differences to the defaults* stay a difference to the *default*, and a setting that the file already stores
 is listed with the others and then named again under a comment line that says so. Comparing against
 the defaults plus the file instead would hide exactly the settings the file is about.
 
@@ -204,7 +204,7 @@ StorePlotWindowGeometry()          #returns how many windows it stored
 ```
 
 This is the call to use when the plots are made after `SC.renderer.Stop()`, when the settings dialog
-is gone; while it is open, its **store positions** button stores the plot windows together with the
+is gone; while it is open, its **diff & store...** window, *window positions*, stores the plot windows together with the
 other windows. `PlotSensorDefaults().storeWindowPositions
 = True` in addition stores each window when it closes, one window at a time, which asks nothing but
 also keeps whatever a window happened to be when it was closed.

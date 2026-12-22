@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 566 | 1.14.575 |
+| 1.14 | Parker | 568 | 1.14.577 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.577** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Settings dialog: diff & store in one window, store view, no close button (#4346)
+  - description: The bottom row of the settings dialog is overloaded. 'diff to default', 'changes since start', 'store settings' and 'store positions' become one button 'diff & store...' opening the code window with a choice between the differences to the defaults and the changes since opening, copy, store settings and store positions; 'store model view' becomes 'store view'; 'close' is removed (ESCAPE and the window close button stay). Maintainer 2026-12-22.
+  - **notes:** Settings dialog: diff & store... opens one window with the differences to the defaults, the changes since opening and the window positions, each with its store buttons; store model view is store view; close removed.
+  - date resolved: **2026-12-22 09:07**, date raised: 2026-12-22
+- **1.14.576** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SolutionViewer as its own dialog: play bar, logarithmic period and increment, play range, go to a time, delete images (#4345)
+  - description: The SolutionViewer gets its own tkinter dialog instead of InteractiveDialog (the help button went to a row of its own). Play bar (first, step back, play/pause, step forward, last) replacing Stop and Static; time and step shown, a time can be typed to jump to it; increment on a logarithmic 1-2-5 scale 1..1000, update period logarithmic 0.005..60 s with rounded values; modes Loop, Once, Back and forth; a play range (start and end step) for playing and recording; Record frames as checkbox, Make mp4, Delete images (also offered after Make mp4); keys SPACE, LEFT/RIGHT one step, HOME/END, +/- speed, ESCAPE/Q. Maintainer 2026-12-22.
+  - **notes:** SolutionViewer as its own tkinter dialog: play bar with single steps (also LEFT/RIGHT), time to go to, increment 1..1000 and period 0.005..60 s on rounded logarithmic values, play range, Loop/Once/Back and forth, Record frames, Make mp4 offering to delete the images, Delete images; InteractiveImages2Video returns the video path.
+  - date resolved: **2026-12-22 09:07**, date raised: 2026-12-22
 - **1.14.575** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorHydraulicActuatorSimple: end stops of the stroke (#4342)
   - description: Stroke limits 0 \<= s \<= strokeLength as a penalty with stiffness and damping, never pulling, with the impactModel and the step size recommendation of the contact items (a data node for the contact state if switching); parameters for stiffness and damping, 0 = off (the current behaviour). Without stops a check with a clear message when the chamber volume falls below a fraction of the hose volume (today it can become negative). Test model: a cylinder driven into both stops, the stop force against the load, the volume stays positive. Design note FeaturePlan1.16 hydraulicsAndRopes H2.
   - **notes:** End stops at the stroke 0 and strokeLength: limitStopsStiffness (0 = off), limitStopsDamping, impactModel, restitutionCoefficient, minimumImpactVelocity; the state in a NodeGenericData as the second node of nodeNumbers, switched in PostNewtonStep with the step to a switch recommended; the stop force in the AD Jacobian. The stop code is shared with ObjectConnectorCoordinateSpringDamperExt in ContactStops.h. A chamber volume \<= 0 raises a clear error. Test hydraulicActuatorEndStopsTest.py.

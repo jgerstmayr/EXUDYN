@@ -1915,22 +1915,22 @@ degree of freedom         = 3
 (sec-mainsystemextensions-solutionviewer)=
 ### Function: SolutionViewer
 
-[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1143)
+[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1649)
 
-- **function description**: open interactive dialog and visulation (animate) solution of mbs.GetSolutionData() or loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics) - NOTE that this function is added to MainSystem via Python function SolutionViewer.
+- **function description**: open a dialog that plays the stored solution of mbs.GetSolutionData() or of LoadSolutionFile(...) in the render window: play, pause and single steps, a slider for the step, the time to go to, the increment of the steps and the period between two images on logarithmic scales, a play range, the modes Loop, Once and Back and forth, recording of the images and a video of them; SPACE plays and pauses, LEFT and RIGHT go one step - NOTE that this function is added to MainSystem via Python function SolutionViewer.
 - **input**:
   - `mainSystem`: the system used for visualization of solution (solution is loaded into visualization state of that system)
   - `solution`: solution dictionary of mbs.GetSolutionData() or exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it takes mbs.GetSolutionData(): the solution of the previous simulation kept in memory (simulationSettings.solution.storeInternal), else its solution file
-  - `rowIncrement`: can be set larger than 1 in order to skip solution frames: e.g. rowIncrement=10 visualizes every 10th row (frame)
-  - `timeout`: in seconds is used between frames in order to limit the speed of animation; e.g. use timeout=0.04 to achieve approximately 25 frames per second
-  - `runOnStart`: immediately go into 'Run' mode
-  - `runMode`: 0=continuous run, 1=one cycle, 2=static (use slider/mouse to vary time steps)
-  - `fontSize`: define font size for labels in InteractiveDialog
+  - `rowIncrement`: the increment of the rows while playing, e.g. rowIncrement=10 shows every 10th row; the slider Increment offers 1 to 1000
+  - `timeout`: the period between two images in seconds, e.g. 0.04 for about 25 images per second; the slider Period offers 0.005 to 60 s
+  - `runOnStart`: start playing when the dialog opens, unless runMode=2
+  - `runMode`: 0=Loop, 1=Once (plays the range once, e.g. to record a video), 2=Loop, paused at the start (use the slider or the step buttons)
+  - `fontSize`: the font size of the dialog in points, times visualizationSettings.dialogs.fontScaling if that is set
   - `title`: if empty, it uses default; otherwise define specific title
   - `checkRenderEngineStopFlag`: if True, stopping renderer (pressing Q or Escape) also causes stopping the interactive dialog
   - `windowSize`: [width, height] of the dialog in pixels; None gives the size stored in ~/.exudyn/config.json, or the size of the layout
   - `callPreStepUserFunction`: if True, the PreStepUserFunction of mainSystem is called with the time of each shown solution step before it is drawn; it may move graphics or set prescribed values (e.g. the reference position of a ground object), as it does in the simulation
-- **output**: (type: None) updates current visualization state, renders the scene continuously (after pressing button 'Run'); the space key starts in 'Continuous run' and stops in 'Static'
+- **output**: (type: None) shows the solution in the render window until the dialog is closed, and stops the renderer then
 
 *example*:
 

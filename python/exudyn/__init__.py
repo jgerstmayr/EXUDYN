@@ -379,7 +379,7 @@ def _ApplyUserSettings(reload=False):
         try:
             #WHILE CONSTRUCTING ONE STILL GIVES THE DEFAULTS: afterwards it gives the overrides,
             #and everything that shows a difference to the default needs them (the dialog's
-            #marking, its "diff to default", ChangedSettings, Store(SC))
+            #marking, its differences to the defaults, ChangedSettings, Store(SC))
             _settings.structureDefaults['VisualizationSettings'] = \
                 _compiledModule.VisualizationSettings().GetDictionaryWithTypeInfo()
 

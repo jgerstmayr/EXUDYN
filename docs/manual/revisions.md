@@ -395,6 +395,14 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### What is new to use
 
+- **A new `SolutionViewer`** (#4345), a dialog of its own: a play bar with Play/Pause and single steps (also LEFT and
+  RIGHT), a time typed to go to, increment (1 to 1000) and period (0.005 s to 60 s) on logarithmic scales of rounded
+  values, a play range for playing and recording, the modes Loop, Once and Back and forth, and **Delete images**,
+  also offered after **Make mp4**. The arguments are those of before; `runMode=2` opens it paused, as *Static* did.
+  `InteractiveImages2Video` returns the path of the video written.
+- **The settings dialog has fewer buttons** (#4346): **diff & store...** opens one window with the differences to
+  the defaults, the changes since opening and the window positions, each with its store buttons; *store model view*
+  is **store view**; the dialog is closed with ESCAPE or the close button of the window.
 - **`ObjectConnectorHydraulicActuatorSimple`: `transitionPressureDifference`** (#4325, default 0.1 bar): below it
   the valve flow follows a cubic instead of the square root of the pressure difference, so that a cylinder stalled
   with an open valve converges; 0 gives the square root down to zero.

@@ -1,0 +1,16 @@
+{
+  "number": 4345,
+  "title": "SolutionViewer as its own dialog: play bar, logarithmic period and increment, play range, go to a time, delete images",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "The SolutionViewer gets its own tkinter dialog instead of InteractiveDialog (the help button went to a row of its own). Play bar (first, step back, play/pause, step forward, last) replacing Stop and Static; time and step shown, a time can be typed to jump to it; increment on a logarithmic 1-2-5 scale 1..1000, update period logarithmic 0.005..60 s with rounded values; modes Loop, Once, Back and forth; a play range (start and end step) for playing and recording; Record frames as checkbox, Make mp4, Delete images (also offered after Make mp4); keys SPACE, LEFT/RIGHT one step, HOME/END, +/- speed, ESCAPE/Q. Maintainer 2026-12-22.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-22 09:07",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/interactive.py",
+  "releaseNotes": "SolutionViewer as its own tkinter dialog: play bar with single steps (also LEFT/RIGHT), time to go to, increment 1..1000 and period 0.005..60 s on rounded logarithmic values, play range, Loop/Once/Back and forth, Record frames, Make mp4 offering to delete the images, Delete images; InteractiveImages2Video returns the video path.",
+  "resolvedInVersion": "1.14.576"
+}

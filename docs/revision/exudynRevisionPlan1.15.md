@@ -1262,6 +1262,18 @@ Done 2026-12-05, otherwise than proposed: the near distance exists - camera.near
 
 #4154. Proposed in RG6.53.1; maintainer 2026-12-13: the offset yes, the drag with CTRL + left mouse button, the column laid out by the C++ not; the settings that act only when WindowControls adds an element get a short NOTE. M. Done 2026-12-13: `interactive.controls.offset` [dx, dy] is added by `ControlRectangle` to every element at every frame (OpenGL, raytracer, mouse hit-test and slider), so that a script or the settings dialog moves the controls live while `GetControls()` keeps the locations; CTRL + left drag over any button, slider or label writes the offset (clamped so that a part stays in the window) without the element acting; the eight add-time settings carry a short NOTE; mouse table, GUI.md, revisions.md; rendererControlsTest checks the shifted raytraced image to the bit; the drag itself is checked by hand only. [log](exudynRevisionLog1.15.md#rg6-54)
 
+### **CLOSED_RG6.55** SolutionViewer as its own dialog: play bar, logarithmic period and increment, play range, go to a time, delete images (#4345)
+
+#4345. Maintainer 2026-12-22: the viewer independent of InteractiveDialog (the help button was on a row of its own); play bar with one step forward and back (also LEFT/RIGHT), the time shown and typed to jump; increment logarithmic 1..1000 and update period logarithmic 0.005..60 s on rounded values; Loop, Once, Back and forth; a play range; Record frames, Make mp4, Delete images (offered after Make mp4); not added: real-time factor, record-one-cycle button, keys in the render window, time marker in PlotSensor. M.
+
+Done 2026-12-22: interactive.SolutionViewer as a tkinter dialog of its own, the stepping in _SolutionPlayer (tested without a window in test_solutionViewer.py); play bar, time entry, increment 1..1000 and period 0.005..60 s on rounded logarithmic values, play range, Loop/Once/Back and forth, Record frames, Make mp4 (offers to delete), Delete images (counter back to 0); keys bound ahead of the widget bindings; driven in a script with a pendulum. [log](exudynRevisionLog1.15.md#rg6-55)
+
+### **CLOSED_RG6.56** Settings dialog: diff & store in one window, store view, no close button (#4346)
+
+#4346. Maintainer 2026-12-22: the bottom row overloaded; diff to default, changes since start, store settings and store positions become one button 'diff & store...' that opens the code window with the choice and the store buttons; store model view becomes store view; close removed. S.
+
+Done 2026-12-22: the row is diff & store..., store view, reset, revert, undo, '?'; one window with the views differences to the defaults (store in config.json, -> CFG0..3), changes since opened and window positions (store in config.json); tested in test_guiValues and driven in a script. [log](exudynRevisionLog1.15.md#rg6-55)
+
 ## **OPEN_RG8** Compiled C++ user items
 
 Plugins: user items compiled against the shipped headers. A plugin author builds Exudyn from source once and the

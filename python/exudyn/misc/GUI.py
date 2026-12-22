@@ -813,66 +813,45 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                                     command=self.OnCopyCodeLine)
         self.copyButton.grid(row=0, column=1, padx=(2, 4))
 
-        #THE BUTTON ROW (#2614): the two windows of #2606 on the
-        #left, and what a user does with a dialog - take it back, or leave it - on the right.
-        #Every button says what it does in a tooltip; none of them fits in two words.
+        #THE BUTTON ROW (#2614): the windows of what differs and of the view on the left, taking a change
+        #back on the right; ESCAPE and the window close it. Every button says what it does in a tooltip.
         self.buttonFrame = tk.Frame(self)
         self.buttonFrame.grid(row=3, column=0, columnspan=3, sticky=tk.E+tk.W)
-        self.buttonFrame.grid_columnconfigure(5, weight=1)      #the gap between the two groups
+        self.buttonFrame.grid_columnconfigure(2, weight=1)      #the gap between the two groups
         self.buttonTooltip = Tooltip(self, wrapLength=420)
 
-        self.diffButton = tk.Button(self.buttonFrame, text='diff to default',
-                                    command=self.OnShowDiffToDefault)
+        #what differs and storing it, in one window with a choice (#4346)
+        self.diffButton = tk.Button(self.buttonFrame, text='diff & store...', command=self.OnDiffAndStore)
         self.diffButton.grid(row=0, column=0, padx=(4, 2), pady=(0, 4))
-        self.sessionButton = tk.Button(self.buttonFrame, text='changes since start',
-                                       command=self.OnShowSessionChanges)
-        self.sessionButton.grid(row=0, column=1, padx=2, pady=(0, 4))
-        self.storeButton = tk.Button(self.buttonFrame, text='store settings',
-                                     command=self.OnStoreSettings)
-        self.storeButton.grid(row=0, column=2, padx=2, pady=(0, 4))
-        self.storePositionsButton = tk.Button(self.buttonFrame, text='store positions',
-                                              command=self.OnStorePositions)
-        self.storePositionsButton.grid(row=0, column=3, padx=2, pady=(0, 4))
         #the model view as code (#2862): only the visualization settings belong to a render window
         self.viewButton = None
         if CompiledSettingsClass(self.settingsStructure).__name__ == 'VisualizationSettings':
-            self.viewButton = tk.Button(self.buttonFrame, text='store model view', command=self.OnShowView)
-            self.viewButton.grid(row=0, column=4, padx=2, pady=(0, 4))
+            self.viewButton = tk.Button(self.buttonFrame, text='store view', command=self.OnShowView)
+            self.viewButton.grid(row=0, column=1, padx=2, pady=(0, 4))
 
         self.resetButton = tk.Button(self.buttonFrame, text='reset', command=self.OnReset)
-        self.resetButton.grid(row=0, column=6, padx=2, pady=(0, 4))
+        self.resetButton.grid(row=0, column=3, padx=2, pady=(0, 4))
         self.revertButton = tk.Button(self.buttonFrame, text='revert', command=self.OnRevert)
-        self.revertButton.grid(row=0, column=7, padx=2, pady=(0, 4))
+        self.revertButton.grid(row=0, column=4, padx=2, pady=(0, 4))
         self.undoButton = tk.Button(self.buttonFrame, text='undo', command=self.OnUndo,
                                     state=tk.DISABLED)
-        self.undoButton.grid(row=0, column=8, padx=2, pady=(0, 4))
-        self.closeButton = tk.Button(self.buttonFrame, text='close',
-                                     command=lambda: self.parentFrame.destroy())
-        self.closeButton.grid(row=0, column=9, padx=(2, 4), pady=(0, 4))
+        self.undoButton.grid(row=0, column=5, padx=2, pady=(0, 4))
         self.helpButton = HelpButton(self.buttonFrame, 'Help on the settings dialog', settingsDialogHelpText)
-        self.helpButton.grid(row=0, column=10, padx=(2, 4), pady=(0, 4))
+        self.helpButton.grid(row=0, column=6, padx=(2, 4), pady=(0, 4))
 
         for (button, description) in [
                 (self.copyButton, 'copy the line above, which sets the selected setting'),
-                (self.diffButton, 'show diffs to default'),
-                (self.sessionButton, 'show changes since dialog opened'),
-                (self.storeButton, 'store the settings that differ from the defaults in the'
-                                   ' settings file, so that every run starts with them - including'
-                                   ' the size and position of the RENDER window, which are ordinary'
-                                   ' settings; nothing else is stored, not exudyn.config and not the'
-                                   ' simulation settings, and you are shown what will be written'
-                                   ' before anything is'),
-                (self.storePositionsButton, 'store the size and position of every open window - this dialog,'
-                                            ' the other dialogs, the plot windows and the render window - so'
-                                            ' that each opens there next time; nothing about the settings, and'
-                                            ' you are shown what will be written before anything is'),
+                (self.diffButton, 'a window with the settings that differ from the defaults, the changes since'
+                                  ' this dialog opened, or the positions of the open windows - as the code'
+                                  ' that makes them, to copy - and the buttons that store the settings or the'
+                                  ' positions in the settings file; you see what will be written before'
+                                  ' anything is'),
                 (self.viewButton, 'show the code that sets the current model view of the render window -'
                                   ' SC.renderer.SetModelView with zoom, rotation vector and center point, as'
-                                  ' CTRL+F3 prints it - to paste into a script'),
+                                  ' CTRL+F3 prints it - to paste into a script, or store it as a configuration'),
                 (self.resetButton, 'reset to default'),
                 (self.revertButton, 'revert to state when dialog opened'),
                 (self.undoButton, 'undo the last change, a reset or a revert'),
-                (self.closeButton, 'close the dialog (same as ESCAPE)'),
                 (self.helpButton, 'what the rows, columns, keys and buttons of this dialog do')]:
             if button is not None:
                 self.buttonTooltip.Bind(button, description)
@@ -1274,20 +1253,13 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         except Exception:                                                    # noqa: BLE001
             return set()      #a dialog that cannot open is worse than one that groups nothing
 
-    def OnShowDiffToDefault(self):
-        #THE DIFFERENCE IS TO THE REAL DEFAULT: a setting the override file stores IS a difference
-        #to the default and is listed
-        #as one - comparing against default-plus-override would hide exactly the settings that file
-        #is about. What the file already covers is named separately, so that a user can see what
-        #they would be copying and decide.
-        description = 'every setting that differs from the Exudyn defaults'
-        if self.defaultValueStrings == {}:
-            description = 'the defaults are not available in this session'
-        (lines, stored) = SplitStoredFromChanged(self.ChangedCodeLines(self.defaultValueStrings),
-                                                 self.OverriddenPaths(), self.SettingsFileName())
-        if stored != 0:
-            description += '; ' + str(stored) + ' of them come from the settings file'
-        self.ShowCodeLines('settings differing from the defaults', lines, description)
+    def OnDiffAndStore(self):
+        """the window of the button diff & store: what differs from the defaults, what changed since the dialog
+        opened, and where the windows are, each with the buttons that store it"""
+        views = [('differences to the defaults', self.DiffToDefaultView),
+                 ('changes since opened', self.SessionChangesView),
+                 ('window positions', self.StorePositionsView)]
+        self.ShowCodeLines(*views[0][1](), views=views)
 
     def OnShowView(self):
         """the current model view of the render window as code"""
@@ -1323,25 +1295,32 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         except Exception:                                                    # noqa: BLE001
             return '~/.exudyn/config.json'
 
-    def OnStoreSettings(self):
-        """write the settings that differ from the defaults to the override settings file - after
-        showing exactly which ones
+    def DiffToDefaultView(self):
+        """the settings that differ from the defaults, with the buttons that store them in the override settings
+        file: [title, lines, description, confirm] of ShowCodeLines
 
-        TWO BUTTONS, BECAUSE THEY ARE TWO DECISIONS:
-        *I like this look* and *I like this window here*. This one is the look, and the
-        geometry of the RENDER window rides along in it - `view*.window.renderWindowSize` and
-        `renderWindowPosition` are ordinary visualizationSettings, and the maintainer chose that on
-        purpose: *"it is the straightforward way and becomes now natural, because it is only stored if
-        it differs from default"*. The geometry of THIS dialog is the other button.
+        THE DIFFERENCE IS TO THE REAL DEFAULT: a setting the override file stores IS a difference to the default and
+        is listed as one - comparing against default-plus-override would hide exactly the settings that file is
+        about. What the file already covers is named separately, so that a user can see what they would be copying
+        and decide.
 
-        Nothing else is touched: `exudyn.config`, the results monitor and the dialogs keep what they
-        have.
+        STORING THE LOOK AND STORING THE WINDOWS ARE TWO DECISIONS: *I like this look* and *I like this window
+        here*. This view is the look, and the geometry of the RENDER window rides along in it -
+        `view*.window.renderWindowSize` and `renderWindowPosition` are ordinary visualizationSettings, and the
+        maintainer chose that on purpose: *"it is the straightforward way and becomes now natural, because it is
+        only stored if it differs from default"*. The geometry of THIS dialog is the view of the window positions.
+
+        Nothing else is touched: `exudyn.config`, the results monitor and the dialogs keep what they have.
         """
         fileName = self.SettingsFileName()
         changes = self.ChangedCodeLines(self.defaultValueStrings)
-        lines = [('', '#' + str(len(changes)) + ' setting(s) of '
-                  + SettingsPrefix(self.settingsStructure) + ' will be stored in ' + fileName)] \
-            + changes
+        (lines, stored) = SplitStoredFromChanged(changes, self.OverriddenPaths(), fileName)
+        description = 'every setting that differs from the Exudyn defaults, including the size and position of the' \
+                      ' RENDER window if they differ; "store in config.json" writes them into the settings file'
+        if self.defaultValueStrings == {}:
+            description = 'the defaults are not available in this session'
+        if stored != 0:
+            description += '; ' + str(stored) + ' of them come from the settings file'
 
         def Store(CFG=None):
             try:
@@ -1376,18 +1355,15 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                                      'store these settings as configuration CFG' + str(index)
                                      + ' in config.json; the icon CFG' + str(index) + ' switches to them')
                                     for index in range(4)]
-        self.ShowCodeLines('store settings in ' + fileName, lines,
-                           'the settings that differ from the defaults, including the size and'
-                           ' position of the RENDER window if they differ; the position of THIS'
-                           ' dialog is the "store positions" button',
-                           confirm=[('store in config.json', Store,
-                                     'store these settings in ' + fileName + ', the settings file of'
-                                     ' this computer and account, which also keeps the positions of'
-                                     ' the windows; every model run here starts with them')]
-                           + configurationButtons)
+        return ['settings differing from the defaults', lines, description,
+                [('store in config.json', Store,
+                  'store these settings in ' + fileName + ', the settings file of this computer and account,'
+                  ' which also keeps the positions of the windows; every model run here starts with them')]
+                + configurationButtons]
 
-    def OnStorePositions(self):
-        """write the size and the position of every open window to the override settings file
+    def StorePositionsView(self):
+        """the size and the position of every open window, with the button that stores them in the override
+        settings file: [title, lines, description, confirm] of ShowCodeLines
 
         The other half of storing the dialog positions: where the window is, and nothing about what is in it. It stores
         whatever `dialogs.storeDialogPositions` says, because that flag is about a dialog remembering
@@ -1409,7 +1385,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
 
         #THE RENDER WINDOW, where it IS - the render state - and not what the settings say. It is
         #stored as settings of the view, view0.window.renderWindowSize and renderWindowPosition, and
-        #written into this dialog as well, so that the settings it shows and a later "store settings"
+        #written into this dialog as well, so that the settings it shows and a later store of the settings
         #agree with the file
         renderValues = {}
         try:
@@ -1441,19 +1417,18 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                 stored += 1
             exudyn.Print('stored the positions of ' + str(stored) + ' window(s) in ' + fileName)
 
-        self.ShowCodeLines('store positions in ' + fileName, lines,
-                           'where the open windows are - this dialog, the other dialogs, the plot'
-                           ' windows and the render window - so that they open there next time;'
-                           ' the settings this dialog shows are the "store settings" button',
-                           confirm=[('store in config.json', Store,
-                                     'store the positions in ' + fileName + ', the settings file of'
-                                     ' this computer and account, which also keeps the stored'
-                                     ' settings')])
+        return ['window positions', lines,
+                'where the open windows are - this dialog, the other dialogs, the plot windows and the render'
+                ' window - so that they open there next time; "store in config.json" writes them into the'
+                ' settings file',
+                [('store in config.json', Store,
+                  'store the positions in ' + fileName + ', the settings file of this computer and account,'
+                  ' which also keeps the stored settings')]]
 
-    def OnShowSessionChanges(self):
-        self.ShowCodeLines('settings changed in this dialog',
-                           self.ChangedCodeLines(self.openingValueStrings),
-                           'what was changed since this dialog was opened')
+    def SessionChangesView(self):
+        """the settings changed since this dialog opened: [title, lines, description, confirm] of ShowCodeLines"""
+        return ['settings changed in this dialog', self.ChangedCodeLines(self.openingValueStrings),
+                'what was changed since this dialog was opened', None]
 
     def CurrentValueStrings(self):
         """what every row of the tree shows now, as {path: valueString}"""
@@ -1527,13 +1502,16 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         self.undoButton.configure(state=tk.NORMAL if self.undoStack != [] else tk.DISABLED)
         self.ApplyValues(previousState, pushUndo=False)
 
-    def ShowCodeLines(self, title, lines, description, confirm=None):
+    def ShowCodeLines(self, title, lines, description, confirm=None, views=None):
         """the changes as the code that makes them, in a window that shows AND copies: a dialog
         session that can be pasted into a script (maintainer, 2026-09-23)
 
         confirm: a list of (buttonText, function, tooltip); each adds a button that closes the window
         and calls the function, which is how the store button shows what it will write before it
-        writes it"""
+        writes it
+        views: None, or a list of (choiceText, function); the window then has a choice at its top, and
+        function() gives [title, lines, description, confirm] of the view chosen; the first is the one
+        given by the other arguments"""
         window = tk.Toplevel(self)
         window.title(title)
         #THE WINDOW HAS TO BE SEEN (#2621). The settings dialog is topmost - it has to be, it
@@ -1574,43 +1552,68 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         window.focus_force()
         window.grab_set()               #released when the window is destroyed
         window.grid_columnconfigure(0, weight=1)
-        window.grid_rowconfigure(1, weight=1)
+        window.grid_rowconfigure(2, weight=1)
+
+        #the choice of the view, as buttons that stay pressed
+        viewVariable = tk.IntVar(value=0)
+        if views:
+            choices = tk.Frame(window)
+            choices.grid(row=0, column=0, columnspan=3, sticky=tk.W, padx=8, pady=(8, 0))
+            for (index, (choiceText, _)) in enumerate(views):
+                tk.Radiobutton(choices, text=choiceText, value=index, variable=viewVariable, indicatoron=0,
+                               padx=8, command=lambda: Fill(*views[viewVariable.get()][1]())).pack(
+                                   side=tk.LEFT, padx=1)
 
         #in lines of the width of the code below, so that a long description does not make the window wide
-        tk.Label(window, text=textwrap.fill(description, 80), justify=tk.LEFT, anchor=tk.W).grid(
-            row=0, column=0, columnspan=2, sticky=tk.E+tk.W, padx=8, pady=(8, 2))
+        descriptionLabel = tk.Label(window, justify=tk.LEFT, anchor=tk.W)
+        descriptionLabel.grid(row=1, column=0, columnspan=2, sticky=tk.E+tk.W, padx=8, pady=(8, 2))
 
         textArea = tk.Text(window, wrap=tk.NONE, width=80, height=min(25, max(4, len(lines) + 1)),
                            background=codeLineBackground, font=(None, self.codeFontSize))
-        textArea.grid(row=1, column=0, columnspan=2, sticky=tk.NSEW, padx=(8, 0))
+        textArea.grid(row=2, column=0, columnspan=2, sticky=tk.NSEW, padx=(8, 0))
         #a structure can differ from the defaults in more lines than fit on a screen
         scrollbar = ttk.Scrollbar(window, orient='vertical', command=textArea.yview)
-        scrollbar.grid(row=1, column=2, sticky=tk.N+tk.S, padx=(0, 8))
+        scrollbar.grid(row=2, column=2, sticky=tk.N+tk.S, padx=(0, 8))
         textArea.configure(yscrollcommand=scrollbar.set)
-        code = '\n'.join([line for (_, line) in lines])
-        textArea.insert(tk.END, code if lines else '#nothing')
-        textArea.configure(state='disabled')
+        shownCode = ['']
 
         def CopyAll():
-            if lines:
-                CopyToClipboard(self, code)
+            if shownCode[0] != '':
+                CopyToClipboard(self, shownCode[0])
 
         buttons = tk.Frame(window)
-        buttons.grid(row=2, column=0, columnspan=3, pady=6)
+        buttons.grid(row=3, column=0, columnspan=3, pady=6)
         tk.Button(buttons, text='copy all', command=CopyAll).pack(side=tk.LEFT, padx=4)
-        tk.Button(buttons, text='cancel' if confirm else 'close',
-                  command=window.destroy).pack(side=tk.LEFT, padx=4)
+        closeButton = tk.Button(buttons, command=window.destroy)
+        closeButton.pack(side=tk.LEFT, padx=4)
+        confirmButtons = tk.Frame(buttons)
+        confirmButtons.pack(side=tk.LEFT)
         tooltip = Tooltip(window, wrapLength=420)
-        for (buttonText, function, buttonTooltip) in (confirm or []):
-            #the window is what asks: everything that writes outside this session shows what it
-            #will write first (#2685)
-            def Confirm(function=function):
-                window.destroy()
-                function()
 
-            button = tk.Button(buttons, text=buttonText, command=Confirm)
-            button.pack(side=tk.LEFT, padx=4)
-            tooltip.Bind(button, buttonTooltip)
+        def Fill(title, lines, description, confirm):
+            """the window shows a view: its title, description, code and buttons"""
+            window.title(title)
+            descriptionLabel.configure(text=textwrap.fill(description, 80))
+            shownCode[0] = '\n'.join([line for (_, line) in lines])
+            textArea.configure(state='normal')
+            textArea.delete('1.0', tk.END)
+            textArea.insert(tk.END, shownCode[0] if lines else '#nothing')
+            textArea.configure(state='disabled')
+            closeButton.configure(text='cancel' if (confirm and not views) else 'close')
+            for child in confirmButtons.winfo_children():
+                child.destroy()
+            for (buttonText, function, buttonTooltip) in (confirm or []):
+                #the window is what asks: everything that writes outside this session shows what it
+                #will write first (#2685)
+                def Confirm(function=function):
+                    window.destroy()
+                    function()
+
+                button = tk.Button(confirmButtons, text=buttonText, command=Confirm)
+                button.pack(side=tk.LEFT, padx=4)
+                tooltip.Bind(button, buttonTooltip)
+
+        Fill(title, lines, description, confirm)
         window.bind('<Escape>', lambda event: window.destroy())
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2407,13 +2410,14 @@ and the render window or the solver takes it at once.
 - **find**: CTRL+F, then type; the names are searched first, the descriptions second; RETURN jumps to the next.
 
 ## Buttons
-- **diff to default**, **changes since start**: windows with the lines of a script of what differs.
-- **store settings**: the settings that differ from the defaults into the settings file, so that every run starts
-  with them; you are shown what will be written first.
-- **store positions**: the size and position of the open windows.
-- **store model view**: the line that sets the current view of the render window.
+- **diff & store...**: a window with the lines of a script of what differs, to copy, with a choice:
+  - **differences to the defaults**; **store in config.json** writes them into the settings file, so that every run
+    starts with them, and **-> CFG0** to **-> CFG3** store them as a configuration;
+  - **changes since opened**: what was changed in this dialog;
+  - **window positions**: the size and position of the open windows; **store in config.json** writes them.
+- **store view**: the lines that set the current view of the render window, to copy or to store as a configuration.
 - **reset** to the defaults, **revert** to the state when the dialog opened, **undo** the last change.
-- **close** or ESCAPE closes the dialog.
+- ESCAPE or the close button of the window closes the dialog.
 """
 
 

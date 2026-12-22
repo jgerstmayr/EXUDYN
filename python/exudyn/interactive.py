@@ -19,6 +19,7 @@ import copy           #copy numpy objects
 import sys
 import exudyn
 from exudyn.basicUtilities import UIWindowSuppressed #exudyn.special.userInterface (#2477)
+from exudyn.basicUtilities import SetSolutionState #the rows of the SolutionViewer
 from exudyn.misc.extensionRegistry import extends
 
 #inside a tkinter callback on macOS the renderer must not pump the events: tkinter and GLFW share one Cocoa event loop,
@@ -28,7 +29,7 @@ _pollEventsInTkCallback = sys.platform != 'darwin'
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 #THE INTERACTIVE DIALOGS THAT ARE OPEN - the SolutionViewer, the mode shapes, an interactive
-#simulation - so that the store positions button of the settings dialog can store them with the
+#simulation - so that the window positions of diff & store of the settings dialog can store them with the
 #other windows while they are open (#2720); a dialog removes itself when it closes
 openDialogs = []
 
@@ -939,15 +940,26 @@ _solutionViewerHelpText = """# Solution viewer
 
 The render window shows the stored solution of a simulation, step by step.
 
-## The rows
-- **Solution steps**: the step shown; drag it to go to a time.
-- **Increment**: the steps skipped between two images, for a faster run.
-- **update period**: the time between two images, in seconds.
-- **Continuous run** repeats the solution, **One cycle** runs it once, **Static** shows the step of the slider.
-- **Record frames**: the images are written to files; **Make mp4** makes a video of them (needs ffmpeg).
+## Playing
+- The buttons of the first row go to the start of the range, one step back, **Play** / **Pause**, one step
+  forward, and to the end of the range.
+- The slider below is the step shown; drag it to go to a step. Type a time into **t =** and press RETURN to go to
+  the step nearest to it.
+- **Increment**: the steps taken between two images, 1 to 1000, for a faster run.
+- **Period**: the time between two images, 0.005 s to 60 s.
+- **Range**: playing and recording use the steps from one time to the other; **from here** and **to here** take
+  the step shown, **all** the whole solution.
+- **Loop** plays the range again and again, **Once** stops at its end, **Back and forth** turns at both ends.
+
+## Images and videos
+- **Record frames**: every image shown while playing is written to a file, at
+  visualizationSettings.exportImages.saveImageFileName; for a video, choose Once and press Play.
+- **Make mp4** makes a video of the images (needs ffmpeg) and offers to delete them afterwards.
+- **Delete images** deletes the recorded images, so that the next recording starts at number 0.
 
 ## Keys
-- **Run** / SPACE starts and stops; ESCAPE or Q closes the dialog and the render window.
+- SPACE plays and pauses, LEFT and RIGHT go one step, HOME and END to the start and the end of the range,
+  + and - change the period; ESCAPE or Q closes the dialog and the render window.
 - In the render window, H shows its keys and mouse commands; the time of the step is shown there.
 """
 
@@ -1139,27 +1151,521 @@ def AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPe
 
 
 #++++++++++++++++++++++++++++++++++++++++++++
+#THE SOLUTION VIEWER: what it shows next (_SolutionPlayer) is kept apart from its window (_SolutionViewerDialog), so
+#that the stepping is tested without a window
+
+#the rounded values of the logarithmic sliders of the SolutionViewer: the period in seconds and the increment
+_solutionViewerPeriods = [0.005, 0.01, 0.02, 0.04, 0.05, 0.1, 0.2, 0.5, 1., 2., 5., 10., 20., 30., 60.]
+_solutionViewerIncrements = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
+
+def _SliderValues(values, value):
+    """the values of a slider of rounded values, with the given value among them
+
+    Args:
+        values: the rounded values, ascending
+        value: the value the slider starts at; one that is not among them is added at its place
+
+    Returns:
+        [values, index]: the values and the index of value
+    """
+    values = list(values)
+    for (index, candidate) in enumerate(values):
+        if abs(candidate - value) <= 1e-12*max(1., abs(value)):
+            return [values, index]
+    values = sorted(values + [value])
+    return [values, values.index(value)]
+
+
+def _RecordedImageFiles(workingDir, inputPattern):
+    """the files of the recorded images in workingDir that match inputPattern, such as 'frame%05d.png', sorted"""
+    import os                                                               # noqa: PLC0415
+    import re                                                               # noqa: PLC0415
+    field = re.search(r'%0?(\d*)d', inputPattern)
+    if field is None or not os.path.isdir(workingDir):
+        return []
+    digits = r'\d{' + field.group(1) + '}' if field.group(1) else r'\d+'
+    expression = re.compile(re.escape(inputPattern[:field.start()]) + digits + re.escape(inputPattern[field.end():])
+                            + '$')
+    return sorted(os.path.join(workingDir, name) for name in os.listdir(workingDir) if expression.match(name))
+
+
+class _SolutionPlayer:
+    """the step the SolutionViewer shows, and the next one while it plays: the play range and the modes Loop (0),
+    Once (1) and Back and forth (2); the step buttons and the slider reach every step, playing stays in the range"""
+    modeNames = ['Loop', 'Once', 'Back and forth']
+
+    def __init__(self, times, increment=1, mode=0):
+        self.times = np.asarray(times, dtype=float)
+        self.nSteps = len(self.times)
+        self.step = 0
+        self.increment = max(1, int(increment))
+        self.mode = mode
+        self.direction = 1
+        self.rangeStart = 0
+        self.rangeEnd = self.nSteps - 1
+
+    def Clamp(self, step):
+        """a step within the solution"""
+        return min(max(int(step), 0), self.nSteps - 1)
+
+    def SetRange(self, start, end):
+        """the play range from step start to step end, both shown; given the other way round, they are swapped"""
+        (start, end) = (self.Clamp(start), self.Clamp(end))
+        (self.rangeStart, self.rangeEnd) = (min(start, end), max(start, end))
+
+    def StepOfTime(self, time):
+        """the step whose time is nearest to time; the first of them if several are"""
+        return int(np.argmin(np.abs(self.times - time)))
+
+    def StepBy(self, steps):
+        """steps forward, or back if negative, within the solution"""
+        self.step = self.Clamp(self.step + steps)
+
+    def StartPlaying(self):
+        """the step playing starts at: the start of the range if the step is outside it, or if Once has nothing left
+        to play; Back and forth turns back at the end of the range"""
+        if self.step < self.rangeStart or self.step > self.rangeEnd or \
+                (self.mode == 1 and self.step + self.increment > self.rangeEnd):
+            self.step = self.rangeStart
+            self.direction = 1
+        elif self.mode == 2 and self.step == self.rangeEnd and self.rangeEnd > self.rangeStart:
+            self.direction = -1
+        elif self.mode != 2:
+            self.direction = 1
+
+    def Advance(self):
+        """the next step while playing
+
+        Returns:
+            False if Once has reached the end of the range, and the step stays; True otherwise
+        """
+        step = self.step + self.direction*self.increment
+        if self.mode == 0:
+            if step > self.rangeEnd or step < self.rangeStart:
+                step = self.rangeStart
+        elif self.mode == 1:
+            if step > self.rangeEnd:
+                return False
+            step = max(step, self.rangeStart)
+        else:
+            if step > self.rangeEnd:
+                self.direction = -1
+                step = self.step - self.increment
+            elif step < self.rangeStart:
+                self.direction = 1
+                step = self.step + self.increment
+            step = min(max(step, self.rangeStart), self.rangeEnd)
+        self.step = step
+        return True
+
+
+class _SolutionViewerDialog:
+    """the window of the SolutionViewer: a tkinter dialog of its own, see SolutionViewer"""
+
+    def __init__(self, mbs, solution, rowIncrement, timeout, playing, mode, fontSize, title,
+                 checkRenderEngineStopFlag, windowSize, callPreStepUserFunction):
+        import tkinter as tk                                                # noqa: PLC0415
+        import tkinter.font as tkFont                                       # noqa: PLC0415
+        from exudyn.misc.GUI import (GetTkRootAndNewWindow, RestoreWindowGeometry, RememberWindowGeometry,   # noqa: PLC0415
+                                     HelpButton, ScaledFontSize, GetRendererSystemContainer)
+
+        self.tk = tk
+        self.mbs = mbs
+        self.SC = mbs.GetSystemContainer()
+        self.solution = solution
+        self.checkRenderStop = checkRenderEngineStopFlag
+        self.callPreStepUserFunction = callPreStepUserFunction
+        self.player = _SolutionPlayer(np.asarray(solution['data'])[:, 0], rowIncrement, mode)
+        (self.periods, periodIndex) = _SliderValues(_solutionViewerPeriods, timeout)
+        (self.increments, incrementIndex) = _SliderValues(_solutionViewerIncrements, self.player.increment)
+        self.period = self.periods[periodIndex]
+        self.playing = False
+        self.nextFrameTime = 0.
+        self.lastRecordedStep = None
+        self.afterID = None
+
+        [self.root, self.tkWindow, tkRuns] = GetTkRootAndNewWindow()
+        window = self.tkWindow
+        window.protocol('WM_DELETE_WINDOW', self.OnQuit)
+        window.title(title)
+        self.dialogName = title
+
+        guiSC = GetRendererSystemContainer()
+        fontScaling = guiSC.visualizationSettings.dialogs.fontScaling if guiSC is not None else 0.
+        font = tkFont.Font(root=window, family='TkDefaultFont', size=ScaledFontSize(fontSize, fontScaling))
+        options = {'font': font, 'takefocus': 0}
+        window.columnconfigure(1, weight=1)
+
+        #the play bar, the time and the step
+        bar = tk.Frame(window)
+        bar.grid(row=0, column=0, columnspan=3, sticky='ew', padx=4, pady=(4, 0))
+        self.playText = tk.StringVar(value='\u25b6 Play')
+        buttons = [('|\u25c0', self.OnFirst, 3), ('\u25c0', lambda: self.OnStepBy(-1), 3),
+                   (None, self.OnPlay, 9), ('\u25b6', lambda: self.OnStepBy(1), 3),
+                   ('\u25b6|', self.OnLast, 3)]
+        for (column, (text, command, width)) in enumerate(buttons):
+            if text is None:
+                button = tk.Button(bar, textvariable=self.playText, command=command, width=width, **options)
+            else:
+                button = tk.Button(bar, text=text, command=command, width=width, **options)
+            button.grid(row=0, column=column, padx=1)
+        tk.Label(bar, text='t =', font=font).grid(row=0, column=5, padx=(12, 2))
+        self.timeText = tk.StringVar()
+        self.timeEntry = tk.Entry(bar, textvariable=self.timeText, width=9, font=font)
+        self.timeEntry.grid(row=0, column=6)
+        self.timeEntry.bind('<Return>', self.OnTimeEntered)
+        self.timeEntry.bind('<Escape>', self.OnEntryEscape)
+        tk.Label(bar, text='s', font=font).grid(row=0, column=7, padx=(2, 0))
+        self.stepText = tk.StringVar()
+        tk.Label(bar, textvariable=self.stepText, font=font, anchor='e').grid(row=0, column=8, sticky='e', padx=(8, 0))
+        bar.columnconfigure(8, weight=1)
+
+        self.stepSlider = tk.Scale(window, from_=0, to=self.player.nSteps - 1, resolution=1, orient=tk.HORIZONTAL,
+                                   showvalue=0, length=360, command=self.OnStepSlider, **options)
+        self.stepSlider.grid(row=1, column=0, columnspan=3, sticky='ew', padx=4, pady=(2, 4))
+
+        #increment and period on logarithmic scales of rounded values
+        self.incrementText = tk.StringVar()
+        self.periodText = tk.StringVar()
+        self.incrementSlider = self.AddValueSlider(2, 'Increment', self.increments, incrementIndex,
+                                                   self.incrementText, self.OnIncrementSlider, options)
+        self.periodSlider = self.AddValueSlider(3, 'Period', self.periods, periodIndex,
+                                                self.periodText, self.OnPeriodSlider, options)
+
+        #the play range, as times
+        rangeFrame = tk.Frame(window)
+        rangeFrame.grid(row=4, column=0, columnspan=3, sticky='ew', padx=4, pady=2)
+        tk.Label(rangeFrame, text='Range', font=font).grid(row=0, column=0, padx=(0, 6))
+        self.rangeTexts = [tk.StringVar(), tk.StringVar()]
+        for (index, text) in enumerate(['from', 'to']):
+            tk.Label(rangeFrame, text=text, font=font).grid(row=0, column=1 + 2*index, padx=(0, 2))
+            entry = tk.Entry(rangeFrame, textvariable=self.rangeTexts[index], width=9, font=font)
+            entry.grid(row=0, column=2 + 2*index, padx=(2, 6))
+            entry.bind('<Return>', self.OnRangeEntered)
+            entry.bind('<Escape>', self.OnEntryEscape)
+        tk.Label(rangeFrame, text='s', font=font).grid(row=0, column=5, padx=(0, 6))
+        for (column, (text, command)) in enumerate([('from here', self.OnRangeFromHere),
+                                                    ('to here', self.OnRangeToHere), ('all', self.OnRangeAll)]):
+            tk.Button(rangeFrame, text=text, command=command, **options).grid(row=0, column=6 + column, padx=1)
+
+        #the mode
+        modeFrame = tk.Frame(window)
+        modeFrame.grid(row=5, column=0, columnspan=3, sticky='ew', padx=4, pady=2)
+        self.modeVariable = tk.IntVar(value=mode)
+        for (index, text) in enumerate(_SolutionPlayer.modeNames):
+            #buttons that stay pressed, as the indicators of tkinter do not follow the font
+            tk.Radiobutton(modeFrame, text=text, value=index, variable=self.modeVariable, command=self.OnMode,
+                           indicatoron=0, padx=8, **options).grid(row=0, column=index, padx=1)
+
+        #recording, video, help
+        recordFrame = tk.Frame(window)
+        recordFrame.grid(row=6, column=0, columnspan=3, sticky='ew', padx=4, pady=(2, 4))
+        recordFrame.columnconfigure(3, weight=1)
+        self.recordVariable = tk.IntVar(value=0)
+        tk.Checkbutton(recordFrame, text='Record frames', variable=self.recordVariable, command=self.OnRecord,
+                       indicatoron=0, padx=8, **options).grid(row=0, column=0, padx=(0, 8))
+        tk.Button(recordFrame, text='Make mp4', command=self.OnMakeVideo, **options).grid(row=0, column=1, padx=1)
+        tk.Button(recordFrame, text='Delete images', command=self.OnDeleteImages,
+                  **options).grid(row=0, column=2, padx=1)
+        helpButton = HelpButton(recordFrame, 'Help: ' + title, _solutionViewerHelpText)
+        helpButton.configure(font=font, takefocus=0)
+        helpButton.grid(row=0, column=4, sticky='e')
+
+        self.BindKeys(window)
+        window.update_idletasks()
+
+        #where this dialog was left, as the other dialogs (#2689)
+        try:
+            RestoreWindowGeometry(window, self.dialogName)
+            if windowSize is not None:               #given in the script: it wins over a stored size
+                window.geometry(str(int(windowSize[0])) + 'x' + str(int(windowSize[1])))
+            self.recordedGeometry = RememberWindowGeometry(window, self.dialogName)
+        except Exception as error:                                           # noqa: BLE001
+            self.recordedGeometry = {}
+            exudyn.diagnostics.Warn('interactive.windowGeometryFailed', 'SolutionViewer could not restore its window: '
+                                    + str(error))
+        openDialogs.append(self)
+
+        self.ShowStep()
+        if playing:
+            self.SetPlaying(True)
+        self.Tick()
+        window.deiconify()
+        tk.mainloop()
+
+    def AddValueSlider(self, row, text, values, index, textVariable, command, options):
+        """a slider over the indices of rounded values, with the value shown on its right"""
+        tk = self.tk
+        tk.Label(self.tkWindow, text=text, font=options['font']).grid(row=row, column=0, sticky='w', padx=4)
+        slider = tk.Scale(self.tkWindow, from_=0, to=len(values) - 1, resolution=1, orient=tk.HORIZONTAL,
+                          showvalue=0, command=command, **options)
+        slider.set(index)
+        slider.grid(row=row, column=1, sticky='ew', padx=4)
+        tk.Label(self.tkWindow, textvariable=textVariable, width=8, anchor='w',
+                 font=options['font']).grid(row=row, column=2, sticky='w', padx=4)
+        command(index)
+        return slider
+
+    def BindKeys(self, widget):
+        """the keys of the dialog on every widget but the edit fields, before the widget's own bindings, which would
+        move a slider with the arrow keys or press a button with SPACE"""
+        if isinstance(widget, self.tk.Entry):
+            return
+        for (keys, function) in [(['<space>'], self.OnPlay), (['<Left>'], lambda: self.OnStepBy(-1)),
+                                 (['<Right>'], lambda: self.OnStepBy(1)), (['<Home>'], self.OnFirst),
+                                 (['<End>'], self.OnLast),
+                                 (['<plus>', '<KP_Add>'], lambda: self.OnPeriodKey(-1)),
+                                 (['<minus>', '<KP_Subtract>'], lambda: self.OnPeriodKey(1)),
+                                 (['<Escape>', 'q'], self.OnQuit)]:
+            for key in keys:
+                widget.bind(key, lambda event, function=function: (function(), 'break')[1])
+        #a click outside the edit fields takes the focus from them, so that the keys act again
+        widget.bind('<Button-1>', lambda event: self.tkWindow.focus_set(), add='+')
+        for child in widget.winfo_children():
+            self.BindKeys(child)
+
+    #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #showing a step
+    def ShowStep(self, record=False):
+        """the step of the player into the render window, the slider and the labels; record writes the image if
+        Record frames is on"""
+        step = self.player.step
+        SetSolutionState(self.mbs, self.solution, step, exudyn.ConfigurationType.Visualization)
+        if self.callPreStepUserFunction:
+            userFunction = self.mbs.GetPreStepUserFunction()
+            if isinstance(userFunction, dict) and callable(userFunction.get('function', None)):
+                userFunction['function'](self.mbs, float(self.player.times[step]))
+        self.SC.renderer.SendRedrawSignal()
+        #there is no simulation, so the single-threaded renderer draws here, also the graphicsDataUserFunctions
+        self.SC.renderer.DoIdleTasks(0, pollEvents=_pollEventsInTkCallback)
+        if record and self.recordVariable.get() and step != self.lastRecordedStep:
+            self.SC.renderer.RedrawAndSaveImage()
+            self.lastRecordedStep = step
+
+        if int(self.stepSlider.get()) != step:
+            self.stepSlider.set(step)
+        if self.tkWindow.focus_get() is not self.timeEntry:
+            self.timeText.set('{:.6g}'.format(self.player.times[step]))
+        self.stepText.set('step ' + str(step) + ' / ' + str(self.player.nSteps - 1))
+        self.ShowRange()
+
+    def ShowRange(self):
+        """the times of the play range in its edit fields, unless one is being edited"""
+        focus = self.tkWindow.focus_get()
+        for (text, step) in zip(self.rangeTexts, [self.player.rangeStart, self.player.rangeEnd]):
+            if not (isinstance(focus, self.tk.Entry) and str(focus.cget('textvariable')) == str(text)):
+                text.set('{:.6g}'.format(self.player.times[step]))
+
+    def SetPlaying(self, playing):
+        """play or pause"""
+        self.playing = playing
+        self.playText.set('\u275a\u275a Pause' if playing else '\u25b6 Play')
+        if playing:
+            before = self.player.step
+            self.player.StartPlaying()
+            self.ShowStep(record=True)
+            if self.player.step != before:
+                self.lastRecordedStep = self.player.step
+            self.nextFrameTime = time.perf_counter() + self.period
+
+    def Tick(self):
+        """the timer of the dialog: the render window's events, and the next image while playing; it comes at least
+        every 0.05 s, so that a long period does not make the render window wait"""
+        self.afterID = None
+        if self not in openDialogs:
+            return
+        now = time.perf_counter()
+        if self.playing and now >= self.nextFrameTime:
+            #a frame that came late does not make the next ones come faster
+            self.nextFrameTime = max(self.nextFrameTime + self.period, now)
+            if self.player.Advance():
+                self.ShowStep(record=True)
+            else:
+                self.SetPlaying(False)
+        else:
+            self.SC.renderer.DoIdleTasks(0, pollEvents=_pollEventsInTkCallback)
+        if self.mbs.GetRenderEngineStopFlag() and self.checkRenderStop:
+            self.OnQuit()
+            return
+        wait = min(0.05, max(0., self.nextFrameTime - time.perf_counter())) if self.playing else 0.05
+        self.afterID = self.tkWindow.after(max(1, int(1000*wait)), self.Tick)
+
+    #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #the controls
+    def OnPlay(self):
+        self.SetPlaying(not self.playing)
+
+    def OnStepBy(self, steps):
+        self.player.StepBy(steps)
+        self.ShowStep()
+
+    def OnFirst(self):
+        self.player.step = self.player.rangeStart
+        self.ShowStep()
+
+    def OnLast(self):
+        self.player.step = self.player.rangeEnd
+        self.ShowStep()
+
+    def OnStepSlider(self, value):
+        step = self.player.Clamp(float(value))
+        if step != self.player.step:
+            self.player.step = step
+            self.ShowStep()
+
+    def OnIncrementSlider(self, value):
+        self.player.increment = int(self.increments[int(float(value))])
+        self.incrementText.set(str(self.player.increment))
+
+    def OnPeriodSlider(self, value):
+        newPeriod = self.periods[int(float(value))]
+        self.nextFrameTime += newPeriod - self.period          #the next image at the new period after the last one
+        self.period = newPeriod
+        self.periodText.set('{:g} s'.format(self.period))
+
+    def OnPeriodKey(self, change):
+        index = min(max(int(self.periodSlider.get()) + change, 0), len(self.periods) - 1)
+        self.periodSlider.set(index)
+        self.OnPeriodSlider(index)
+
+    def OnMode(self):
+        self.player.mode = int(self.modeVariable.get())
+
+    def OnRecord(self):
+        self.lastRecordedStep = None
+
+    def OnEntryEscape(self, event=None):
+        """ESCAPE in an edit field: its text back to the value, and the keys to the dialog"""
+        self.tkWindow.focus_set()
+        self.ShowStep()
+        return 'break'
+
+    def OnTimeEntered(self, event=None):
+        try:
+            self.player.step = self.player.StepOfTime(float(self.timeText.get()))
+        except ValueError:
+            self.tkWindow.bell()
+        self.tkWindow.focus_set()
+        self.ShowStep()
+        return 'break'
+
+    def OnRangeEntered(self, event=None):
+        try:
+            self.player.SetRange(self.player.StepOfTime(float(self.rangeTexts[0].get())),
+                                 self.player.StepOfTime(float(self.rangeTexts[1].get())))
+        except ValueError:
+            self.tkWindow.bell()
+        self.tkWindow.focus_set()
+        self.ShowRange()
+        return 'break'
+
+    def OnRangeFromHere(self):
+        self.player.SetRange(self.player.step, max(self.player.step, self.player.rangeEnd))
+        self.ShowRange()
+
+    def OnRangeToHere(self):
+        self.player.SetRange(min(self.player.step, self.player.rangeStart), self.player.step)
+        self.ShowRange()
+
+    def OnRangeAll(self):
+        self.player.SetRange(0, self.player.nSteps - 1)
+        self.ShowRange()
+
+    #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #images and videos
+    def ImageFiles(self):
+        """[workingDir, inputPattern, files] of the recorded images"""
+        (workingDir, inputPattern) = ExportedImagesLocation(self.SC.visualizationSettings)
+        return [workingDir, inputPattern, _RecordedImageFiles(workingDir, inputPattern)]
+
+    def OnMakeVideo(self):
+        from tkinter import messagebox                                      # noqa: PLC0415
+        try:
+            import ffmpeg # noqa # pylint: disable=unused-import
+        except ImportError:
+            messagebox.showinfo('Make mp4', 'ffmpeg is not installed, so no video can be made; install it with "conda'
+                                ' install ffmpeg" and "pip install ffmpeg-python"', parent=self.tkWindow)
+            return
+        (workingDir, inputPattern, files) = self.ImageFiles()
+        if not files:
+            messagebox.showinfo('Make mp4', 'there are no recorded images in ' + workingDir + '; switch on Record'
+                                ' frames and play first', parent=self.tkWindow)
+            return
+        self.SetPlaying(False)
+        video = InteractiveImages2Video(closeAfterCreation=True, workingDir=workingDir, inputPattern=inputPattern)
+        if video is not None:
+            self.OnDeleteImages(question='The video is written to\n' + video + '\n\nDelete the ')
+
+    def OnDeleteImages(self, question='Delete the '):
+        from tkinter import messagebox                                      # noqa: PLC0415
+        import os                                                           # noqa: PLC0415
+        (workingDir, inputPattern, files) = self.ImageFiles()
+        if not files:
+            if question == 'Delete the ':
+                messagebox.showinfo('Delete images', 'there are no recorded images in ' + workingDir,
+                                    parent=self.tkWindow)
+            return
+        if not messagebox.askyesno('Delete images', question + str(len(files)) + ' recorded images ('
+                                   + inputPattern + ') in\n' + workingDir + '?', parent=self.tkWindow):
+            return
+        for fileName in files:
+            try:
+                os.remove(fileName)
+            except OSError as error:
+                exudyn.diagnostics.Warn('interactive.deleteImagesFailed', 'SolutionViewer could not delete '
+                                        + fileName + ': ' + str(error))
+        #the next recording starts at number 0 again
+        self.SC.visualizationSettings.exportImages.saveImageFileCounter = 0
+        self.lastRecordedStep = None
+
+    #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def OnQuit(self, event=None):
+        """ESCAPE, Q, the close button of the window, or the render window closed"""
+        self.playing = False
+        if self.afterID is not None:
+            self.tkWindow.after_cancel(self.afterID)
+            self.afterID = None
+        try:
+            from exudyn.misc.GUI import StoreWindowGeometry                  # noqa: PLC0415
+            StoreWindowGeometry(self.recordedGeometry, self.dialogName)
+        except Exception as error:                                           # noqa: BLE001
+            exudyn.diagnostics.Warn('interactive.windowGeometryFailed', 'SolutionViewer could not store its window: '
+                                    + str(error))
+        if self in openDialogs:
+            openDialogs.remove(self)
+        self.tkWindow.quit()
+        self.tkWindow.destroy()
+        if sys.platform == 'darwin':
+            #on macOS the window stays on the screen, empty, until Tk processes its events (#2906)
+            import tkinter                                                   # noqa: PLC0415
+            if tkinter._default_root is not None:
+                try:
+                    tkinter._default_root.update()
+                except tkinter.TclError:
+                    pass
+
+
 @extends(exudyn.MainSystem)
-def SolutionViewer(mainSystem, solution=None, rowIncrement = 1, timeout=0.04, runOnStart = True, runMode=2, 
+def SolutionViewer(mainSystem, solution=None, rowIncrement = 1, timeout=0.04, runOnStart = True, runMode=2,
                    fontSize=12, title='', checkRenderEngineStopFlag=True, windowSize=None,
                    callPreStepUserFunction=False) -> None:
-    """open interactive dialog and visulation (animate) solution of mbs.GetSolutionData() or loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics)
+    """open a dialog that plays the stored solution of mbs.GetSolutionData() or of LoadSolutionFile(...) in the render window: play, pause and single steps, a slider for the step, the time to go to, the increment of the steps and the period between two images on logarithmic scales, a play range, the modes Loop, Once and Back and forth, recording of the images and a video of them; SPACE plays and pauses, LEFT and RIGHT go one step
 
     Args:
         mainSystem: the system used for visualization of solution (solution is loaded into visualization state of that system)
         solution: solution dictionary of mbs.GetSolutionData() or exudyn.utilities.LoadSolutionFile(...); will be played from first to last row; if solution==None, it takes mbs.GetSolutionData(): the solution of the previous simulation kept in memory (simulationSettings.solution.storeInternal), else its solution file
-        rowIncrement: can be set larger than 1 in order to skip solution frames: e.g. rowIncrement=10 visualizes every 10th row (frame)
-        timeout: in seconds is used between frames in order to limit the speed of animation; e.g. use timeout=0.04 to achieve approximately 25 frames per second
-        runOnStart: immediately go into 'Run' mode
-        runMode: 0=continuous run, 1=one cycle, 2=static (use slider/mouse to vary time steps)
-        fontSize: define font size for labels in InteractiveDialog
+        rowIncrement: the increment of the rows while playing, e.g. rowIncrement=10 shows every 10th row; the slider Increment offers 1 to 1000
+        timeout: the period between two images in seconds, e.g. 0.04 for about 25 images per second; the slider Period offers 0.005 to 60 s
+        runOnStart: start playing when the dialog opens, unless runMode=2
+        runMode: 0=Loop, 1=Once (plays the range once, e.g. to record a video), 2=Loop, paused at the start (use the slider or the step buttons)
+        fontSize: the font size of the dialog in points, times visualizationSettings.dialogs.fontScaling if that is set
         title: if empty, it uses default; otherwise define specific title
         checkRenderEngineStopFlag: if True, stopping renderer (pressing Q or Escape) also causes stopping the interactive dialog
         windowSize: [width, height] of the dialog in pixels; None gives the size stored in ~/.exudyn/config.json, or the size of the layout
         callPreStepUserFunction: if True, the PreStepUserFunction of mainSystem is called with the time of each shown solution step before it is drawn; it may move graphics or set prescribed values (e.g. the reference position of a ground object), as it does in the simulation
 
     Returns:
-        :None: updates current visualization state, renders the scene continuously (after pressing button 'Run'); the space key starts in 'Continuous run' and stops in 'Static'
+        :None: shows the solution in the render window until the dialog is closed, and stops the renderer then
 
     Example:
         #the solution of the previous simulation, kept in memory with simulationSettings.solution.storeInternal = True
@@ -1171,8 +1677,11 @@ def SolutionViewer(mainSystem, solution=None, rowIncrement = 1, timeout=0.04, ru
     """
     if UIWindowSuppressed('SolutionViewer', 'SolutionViewer'): return
 
-    from exudyn.basicUtilities import SetSolutionState
-    
+    try:
+        import tkinter # noqa # pylint: disable=unused-import
+    except ImportError:
+        raise ValueError('SolutionViewer: tkinter is not installed, so the SolutionViewer is not available')
+
     mbs = mainSystem
     SC = mbs.GetSystemContainer()
 
@@ -1189,146 +1698,28 @@ def SolutionViewer(mainSystem, solution=None, rowIncrement = 1, timeout=0.04, ru
         raise ValueError('SolutionViewer: rowIncrement must be at least 1, but received ' + str(rowIncrement))
     if rowIncrement > nRows:
         exudyn.diagnostics.Warn('interactive.rowIncrementTooLarge', 'SolutionViewer: rowIncrement is larger than the number of rows in the solution; only the first row is shown')
+    if timeout <= 0:
+        raise ValueError('SolutionViewer: timeout must be larger than 0, but received ' + str(timeout))
     oldUpdateInterval = SC.visualizationSettings.general.graphicsUpdateInterval
     SC.visualizationSettings.general.graphicsUpdateInterval = 0.5*min(timeout, 2e-3) #avoid too small values to run multithreading properly
     mbs.SetRenderEngineStopFlag(False) #not to stop right at the beginning
-
-    SetSolutionState(mainSystem, solution, 0, exudyn.ConfigurationType.Visualization)
-    SC.renderer.DoIdleTasks(timeout)
-
-    nSteps = int(nRows)              #only make these steps available in slider!
-    maxNSteps = max(500,min(nSteps,1200))     #do not allow more steps, because dialog may be too large ...
-    resolution = min(1.,maxNSteps/nSteps) #do not use values smaller than 1
-                
-    #+++++++++++++++++++++++++++++++++
-    #call other dialog, create video and get back
-    def UFmakeMP4():
-        try:
-            import ffmpeg # noqa # pylint: disable=unused-import
-        except ImportError:
-            messagebox.showinfo('Warning', 'FFMPEG is not installed, therefore mp4 files cannot be generated.\nUse: "conda install ffmpeg" and "pip install ffmpeg-python"')
-            return
-        
-        #the images of 'Record frames', where the renderer writes them (#3403)
-        workingDir, inputPattern = ExportedImagesLocation(SC.visualizationSettings)
-        InteractiveImages2Video(closeAfterCreation=True, workingDir=workingDir, inputPattern=inputPattern) #goes back to SolutionViewer
-        # res=messagebox.askquestion('Leave SolutionViewer', 'Do you like to leave SolutionViewer and create an mp4 video?')
-        # if res == 'yes':
-        #     # dialog.OnQuit() #this does not work
-        #     InteractiveImages2Video()
-    #+++++++++++++++++++++++++++++++++
-    
-    dialogItems = [
-                   {'type':'label', 'text':'Solution steps:', 'grid':(1,0)},
-                   {'type':'slider', 'range':(0, nSteps-1), 'value':0, 'steps':maxNSteps, 'variable':'solutionViewerStep','resolution': resolution, 'grid':(1,1,2)},
-                   {'type':'label', 'text':'Increment:', 'grid':(2,0)},
-                   {'type':'slider', 'range':(1, 200), 'value':rowIncrement, 'steps':200, 'variable':'solutionViewerRowIncrement', 'grid':(2,1,2)},
-                   {'type':'label', 'text':'update period:', 'grid':(3,0)},
-                   {'type':'slider', 'range':(0.005, 1), 'value':timeout, 'steps':200, 'variable':'solutionViewerPeriod', 'grid':(3,1,2)},
-                   {'type':'radio', 'textValueList':[('Continuous run',0), ('One cycle',1), ('Static',2)],'value':runMode, 'variable':'solutionViewerRunModus', 'grid': [(4,0),(4,1),(4,2)]},
-                   {'type':'radio', 'textValueList':[('Record frames',0), ('No recording',1)],'value':1, 'variable':'solutionViewerSaveImages', 'grid': [(5,0),(5,1)]},
-                   {'type':'button', 'text':'Make mp4', 'callFunction':UFmakeMP4, 'grid': (5,2)},
-                   ]
-
-    mbs.sys['solutionViewerRowIncrement'] = float(rowIncrement)
-    mbs.sys['solutionViewerNSteps'] = nSteps
-    mbs.sys['solutionViewerSolution'] = solution
-    # mbs.sys['solutionViewerStep'] = 0
-    # mbs.sys['solutionViewerPeriod'] = timeout
-
-    from tkinter import messagebox
-
-    def CallPreStepUserFunction(i):
-        """the PreStepUserFunction of the system at the time of row i, if asked for"""
-        if not callPreStepUserFunction:
-            return
-        userFunction = mainSystem.GetPreStepUserFunction()
-        if isinstance(userFunction, dict) and callable(userFunction.get('function', None)):
-            userFunction['function'](mainSystem, float(mbs.sys['solutionViewerSolution']['data'][i][0]))
-
-    def UFspaceKey(dialog):
-        """the space key: start in 'Continuous run', stop in 'Static'; running in 'Static' or 'One cycle', it
-        switches to 'Continuous run' and keeps running"""
-        if dialog.simulationStopped or mbs.sys['solutionViewerRunModus'] == 0:
-            dialog.StartSimulation()
-        modus = 2 if dialog.simulationStopped else 0
-        for (variable, name) in dialog.variableList:
-            if name == 'solutionViewerRunModus':
-                variable.set(modus)
-        mbs.sys['solutionViewerRunModus'] = modus
-
-    def UFviewer(mbs, dialog):
-        i = int(mbs.sys['solutionViewerStep'])
-
-        # mbs.systemData.SetTime(t, exudyn.ConfigurationType.Visualization)
-        SetSolutionState(mainSystem, mbs.sys['solutionViewerSolution'], i, exudyn.ConfigurationType.Visualization)
-        CallPreStepUserFunction(i)
-        
-        SC.renderer.SendRedrawSignal()
-        SC.renderer.DoIdleTasks(0, pollEvents=_pollEventsInTkCallback) #as there is no simulation, we must do this for singlethreaded renderer to draw graphicsDataUserFunctions
-
-        dialog.period = mbs.sys['solutionViewerPeriod']
-
-        if mbs.sys['solutionViewerRunModus'] < 2:
-            mbs.sys['solutionViewerStep'] += mbs.sys['solutionViewerRowIncrement']
-    
-            #first variable is scale, which contains step
-            dialog.variableList[0][0].set(mbs.sys['solutionViewerStep'])
-
-        if mbs.sys['solutionViewerSaveImages'] == 0:
-            #in single-threaded renderer, this causes 2x redraw, so we could save the above SC.renderer.DoIdleTasks(0) then ...!
-            SC.renderer.RedrawAndSaveImage() #create images for animation
-
-        if mbs.sys['solutionViewerStep']>mbs.sys['solutionViewerNSteps']-1.:
-            #or (mbs.sys['solutionViewerRunModus'] and mbs.sys['solutionViewerStep']==mbs.sys['solutionViewerNSteps']-1.):
-            mbs.sys['solutionViewerStep'] = 0
-            dialog.variableList[0][0].set(0)
-
-            SetSolutionState(mainSystem, mbs.sys['solutionViewerSolution'], 0, exudyn.ConfigurationType.Visualization)
-            CallPreStepUserFunction(0)
-            # SC.renderer.SendRedrawSignal()
-            # SC.renderer.DoIdleTasks(0) #as there is no simulation, we must do this for graphicsDataUserFunctions
-            if mbs.sys['solutionViewerRunModus'] == 1: #one cylce ==> stop
-                dialog.StartSimulation() #start/stop simulation
-
-        
 
     if not SC.renderer.IsActive():
         SC.renderer.Start()
         SC.renderer.RestoreSavedState() #load last model view
 
-    simulationSettings = exudyn.SimulationSettings() #not used, but needed in dialog
-     #   self.mbs.sys['solver'].InitializeSolver(self.mbs, self.simulationSettings)
-    simulationSettings.solution.file.information = ''
+    SetSolutionState(mainSystem, solution, 0, exudyn.ConfigurationType.Visualization)
+    SC.renderer.DoIdleTasks(0)
 
-    if not SC.visualizationSettings.general.useMultiThreadedRendering:
-        SC.renderer.DoIdleTasks(0) #do an update once
-
-    dialogTitle='Solution Viewer'
-    if title != '':
-        dialogTitle = title
-
-    #dialog = 
-    InteractiveDialog(mbs, simulationSettings=simulationSettings, 
-                      simulationFunction=UFviewer, 
-                      dialogItems=dialogItems,
-                      fontSize=fontSize,title=dialogTitle,
-                      doTimeIntegration=False, period=timeout,
-                      #no time label: it shows the time of the dialog's own time integration, which
-                      #the viewer does not run, so it said t = 1.0 whatever row was shown (#2720);
-                      #the time of the row is in the render window
-                      showTime=False, runOnStart=runOnStart, windowSize=windowSize,
-                      checkRenderEngineStopFlag=checkRenderEngineStopFlag,
-                      useSysVariables=True, #use mbs.sys, not to bloat the mbs.variables of the user
-                      userSpaceKey=UFspaceKey, helpText=_solutionViewerHelpText,
-                      )
-
-
-    #SC.renderer.DoIdleTasks(0) #not needed, Render window closes when dialog is quit
-    SC.renderer.Stop() #safely close rendering window!
-
-    SC.visualizationSettings.general.graphicsUpdateInterval = oldUpdateInterval #set values back to original
-
+    try:
+        _SolutionViewerDialog(mbs, solution, rowIncrement=rowIncrement, timeout=timeout,
+                              playing=runOnStart and runMode != 2, mode=1 if runMode == 1 else 0,
+                              fontSize=fontSize, title=title if title != '' else 'Solution Viewer',
+                              checkRenderEngineStopFlag=checkRenderEngineStopFlag, windowSize=windowSize,
+                              callPreStepUserFunction=callPreStepUserFunction)
+    finally:
+        SC.renderer.Stop() #safely close rendering window!
+        SC.visualizationSettings.general.graphicsUpdateInterval = oldUpdateInterval #set values back to original
 
 
 #%%
@@ -1414,7 +1805,7 @@ def ConvertImages2Video(workingDir='images',
 
     Example:
         #after successful simulation, call:
-        mbs.SolutionViewer() #click "Stop", "One Cycle" and "Record frames" => close window
+        mbs.SolutionViewer() #choose "Once", switch on "Record frames", press "Play", then close the window
         #if images are in folder 'images', then call this to create animation:
         ConvertImages2Video(workingDir='images', outputFile='test.mp4')
     """
@@ -1506,7 +1897,7 @@ def InteractiveImages2Video(closeAfterCreation=False, fontSize=11, workingDir='i
         inputPattern: the pattern of the images shown first
 
     Returns:
-        None; the dialog writes the video
+        the path of the last video written, None if none was written
     """
     if UIWindowSuppressed('Dialogs', 'InteractiveImages2Video'): return
 
@@ -1527,6 +1918,8 @@ def InteractiveImages2Video(closeAfterCreation=False, fontSize=11, workingDir='i
         raise ImportError('ConvertImages2Video: ffmpeg not found! install using "conda install ffmpeg" and "pip install ffmpeg-python"')
 
     
+    writtenVideos = [] #the videos written, the last of them returned
+
     def RunConversion():
         try:
             totalFrames = total_frames.get().strip()
@@ -1545,6 +1938,7 @@ def InteractiveImages2Video(closeAfterCreation=False, fontSize=11, workingDir='i
                 startNumber=int(start_frame.get()),
                 totalFrames=totalFrames,
             )
+            writtenVideos.append(os.path.abspath(videoFile))
             messagebox.showinfo("Success", "Video written to\n" + os.path.abspath(videoFile))
             if closeAfterCreation:
                 OnQuit()
@@ -1633,7 +2027,7 @@ def InteractiveImages2Video(closeAfterCreation=False, fontSize=11, workingDir='i
     tkinter.Button(tkWindow, text="Quit", command=OnQuit, bg="lightgrey", font=defaultFont).grid(row=rowcnt, column=2, columnspan=1, pady=10, sticky="s")
 
     tkWindow.mainloop()
-    # tkinter.mainloop()
+    return writtenVideos[-1] if writtenVideos else None
 
 
 

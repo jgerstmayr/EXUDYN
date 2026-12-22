@@ -157,8 +157,8 @@ def PlotWindowGeometries():
 
     Returns:
         a list of (name, 'WIDTHxHEIGHT+X+Y'), one per open PlotSensor window, under the name its
-        geometry is stored by - which is how the store positions button of the settings dialog lists
-        and stores them together with the other windows
+        geometry is stored by - which is how the window positions of diff & store of the settings
+        dialog list and store them together with the other windows
     """
     result = []
     for (number, figure) in __plotWindowFigures:

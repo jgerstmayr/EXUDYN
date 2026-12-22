@@ -16,8 +16,8 @@ You can view and download this file on Github: [solutionViewerPreStepUserFunctio
 #           a pendulum hangs from a corner of it by a spherical joint and is swung by its motion. The SolutionViewer
 #           shows the solution with
 #           callPreStepUserFunction=True, so the ground moves in the viewer as in the simulation: the
-#           function is called with the time of each shown step before it is drawn. Space starts the
-#           viewer in 'Continuous run' and stops it in 'Static'.
+#           function is called with the time of each shown step before it is drawn. SPACE plays and
+#           pauses the viewer, LEFT and RIGHT go one step.
 #
 # Author:   Johannes Gerstmayr (Maintainer / Prompting)
 # AI-use:   Implemented by Anthropic Claude Code

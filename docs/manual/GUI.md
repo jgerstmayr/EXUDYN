@@ -122,7 +122,7 @@ the default shortcuts of macOS, *System Settings - Keyboard - Keyboard Shortcuts
 
 Their functions are reached by the icon bar: the icon **mouse coordinates** switches the mouse coordinates (F3), with
 SHIFT the model view parameters (CTRL+F3) and with CTRL the renderer diagnosis (CTRL+F2), the icon **ruler** the ruler
-(F5); the model view is stored also by the button *store model view* of the visualization settings dialog (key V),
+(F5); the model view is stored also by the button *store view* of the visualization settings dialog (key V),
 and ignoring the keys (F2) is `interactive.ignoreKeys` there. A shortcut of macOS can also be switched off in the
 keyboard settings, so that the key reaches the renderer again.
 
@@ -406,22 +406,24 @@ script, with a button that copies it:
 ```
 
 A setting whose value differs from the Exudyn **default** is shown in colour, from the moment the
-dialog opens, so that a model's own settings can be told from the rest. Four buttons act on that:
+dialog opens, so that a model's own settings can be told from the rest. The button **diff & store...**
+opens a window that lists the differences as the code that makes them, copies all of it at once, and
+stores it; a choice at its top switches between three views:
 
-- **diff to default** and **changes since start** open a window listing the differences as the code
-  that makes them, and copy all of it at once — everything that differs from the defaults, and
-  everything changed since the dialog was opened. A setting that `~/.exudyn/config.json` already
-  stores is listed with the others and then named again under a comment saying so, because a stored
-  setting *is* a difference to the default.
-- **store settings** writes the settings that differ from the defaults into that file, so that every
-  run starts with them — including the size and position of the render window, which are ordinary
-  settings (`view*.window.renderWindowSize` and `renderWindowPosition`).
-- **store positions** writes the size and position of every window that is open, so that each opens
-  where you left it: this dialog, the other interactive dialogs such as the `SolutionViewer`, the
-  `PlotSensor` windows, and the render window - where it *is*, which becomes
-  `view0.window.renderWindowSize` and `renderWindowPosition` in the file and in this dialog.
+- **differences to the defaults**: everything that differs from the defaults. A setting that
+  `~/.exudyn/config.json` already stores is listed with the others and then named again under a
+  comment saying so, because a stored setting *is* a difference to the default. **store in
+  config.json** writes them into that file, so that every run starts with them — including the size
+  and position of the render window, which are ordinary settings (`view*.window.renderWindowSize` and
+  `renderWindowPosition`).
+- **changes since opened**: everything changed since the dialog was opened.
+- **window positions**: the size and position of every window that is open; **store in config.json**
+  writes them, so that each opens where you left it: this dialog, the other interactive dialogs such
+  as the `SolutionViewer`, the `PlotSensor` windows, and the render window - where it *is*, which
+  becomes `view0.window.renderWindowSize` and `renderWindowPosition` in the file and in this dialog.
 
-The visualization settings dialog has one more button, **store model view**: it shows the code that gives a
+**reset**, **revert** and **undo** take changes back; ESCAPE or the close button of the window closes
+the dialog. The visualization settings dialog has one more button, **store view**: it shows the code that gives a
 script the current model view of the render window, as CTRL+F3 prints it,
 
 ```python
@@ -588,7 +590,7 @@ SC.visualizationSettings.general.autoFitScene = False #ZoomAll at the start woul
 
 The **simplest way to store the model view** is to **press CTRL-F3** when the renderer is running, to get the code for setting the model view printed to the console, e.g.,
 (on macOS, CTRL+F3 is a shortcut of the system, *Move focus to the Dock*, and does not reach the renderer; use the
-button **store model view** of the visualization settings dialog, key `V`, SHIFT and the icon mouse coordinates of the
+button **store view** of the visualization settings dialog, key `V`, SHIFT and the icon mouse coordinates of the
 icon bar, or switch the shortcut off in the system
 settings, *Keyboard - Keyboard Shortcuts - Keyboard*):
 
@@ -680,22 +682,34 @@ shown exemplary in {numref}`fig-solutionviewer`.
 ```{figure} /docs/figures/solutionViewer.png
 :width: 800
 
-View of `SolutionViewer` (as of Exudyn 1.5.42.dev1)
+The dialog of the `SolutionViewer`
 ```
 
-The `SolutionViewer` adds a `tkinter` interactive dialog, which lets you interact with the model, with the following features:
+The `SolutionViewer` is a player for the stored solution of a dynamic simulation or of a series of static
+solutions, in a `tkinter` dialog of its own. The solution is stored while the simulation runs every
+`solution.file.writePeriod`, in memory with `solution.storeInternal` or in the solution file.
 
-- The SolutionViewer represents a 'Player' for the dynamic solution or a series of static solutions, which is available after simulation if `solution.file.write = True`
-- The parameter `solution.file.writePeriod` represents the time period used to store solutions during dynamic computations.
-- As soon as 'Run' is pressed, the player runs (and it may be started automatically as well)
-- In the 'Static' mode, drag the slider 'Solution steps' to view the solution steps
-- In the 'Continuous run' mode, the player runs in an infinite loop
-- In the 'One cycle' mode, the player runs from the current position to the end; this is perfectly suited to record series of images for **creating animations**, see {ref}`sec-overview-basics-animations` and works together with the visualization settings dialog.
-- With 'Record frames', the player records the frames shown in the render window; before pressing 'Record frames', press 'Stop' and switch to 'One cycle'. Then put the solution steps slider to the first frame and press 'Record frames', which stores the images at `exportImages.saveImageFileName` (default `images/frame`, in `exudyn.config.outputDirectory` if that is set) as 'frame00000.png' with increasing number, using PNG by default. The number is increased and can only be reset after new start of SolutionViewer.
-- The button 'Make mp4' opens the dialog that converts the recorded images into a video, with the directory and the file pattern of the images that 'Record frames' writes (`exudyn.interactive.ExportedImagesLocation`); see next section.
+- **The play bar**: to the start of the range, one step back, **Play** / **Pause**, one step forward, to the end
+  of the range. The slider below it is the step shown; a time typed into **t =** with RETURN goes to the
+  step nearest to it.
+- **Increment** (1 to 1000) and **Period** (0.005 s to 60 s) are sliders on logarithmic scales with rounded
+  values: the steps taken between two images, and the time between them.
+- **Range**: playing and recording use the steps from one time to the other; **from here** and **to here** take the
+  step shown, **all** the whole solution.
+- **Loop** plays the range again and again, **Once** stops at its end, **Back and forth** turns at both ends.
+- **Record frames** writes every image shown while playing to `exportImages.saveImageFileName` (default
+  `images/frame`, in `exudyn.config.outputDirectory` if that is set) as 'frame00000.png' with increasing number,
+  using PNG by default. For **creating animations**, see {ref}`sec-overview-basics-animations`: set the range,
+  choose **Once**, switch on **Record frames** and press **Play**.
+- **Make mp4** opens the dialog that converts the recorded images into a video, with the directory and the file
+  pattern of the images that Record frames writes (`exudyn.interactive.ExportedImagesLocation`), see the next
+  section; afterwards it offers to delete the images. **Delete images** deletes them, and the next recording
+  starts at number 0 again.
+- Keys: SPACE plays and pauses, LEFT and RIGHT go one step, HOME and END to the start and the end of the range,
+  + and - change the period, ESCAPE or Q close the dialog and the render window.
 - The sliders follow the width of the window. `SolutionViewer(..., windowSize=[width, height])` gives
   the window a size; otherwise it opens at the size stored for it in `~/.exudyn/config.json` - by
-  **store positions** of the settings dialog, or when it closes while
+  **diff & store...**, *window positions*, of the settings dialog, or when it closes while
   `visualizationSettings.dialogs.storeDialogPositions` is on.
 
 The solution should be loaded with
