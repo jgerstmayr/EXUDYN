@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 571 | 1.14.580 |
+| 1.14 | Parker | 572 | 1.14.581 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.581** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SolutionViewer: the fields take their value only with RETURN; Record frames lower than the other buttons (#4350)
+  - description: Maintainer 2026-12-22, testing \#4349: a time or range typed into a field and left by a click elsewhere stays shown but is not applied; it should be applied when the field loses the focus. The toggle button Record frames is lower than Make mp4 and Delete images.
+  - **notes:** The time and range fields apply their value also when they lose the focus; ESCAPE gives the value back; Record frames, Make mp4 and Delete images of one height.
+  - date resolved: **2026-12-22 10:51**, date raised: 2026-12-22
 - **1.14.580** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SolutionViewer: the time and range fields cannot be edited; finer values of increment and period; smaller sliders and labels (#4349)
   - description: Maintainer 2026-12-22, testing the fine tuning of \#4347: no text can be typed into t = and the range fields (the click binding of the window, which is in the bindtags of the fields too, took the focus back; q in a field closed the dialog); the sliders 75% of their height; the step field and the folder names at 80% of the font, the folders set apart; period 0.005, 0.01, 0.02 ... 0.09, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2, 5, 10, 20, 30, 60; increment 1 ... 10, 12, 15, 20, 50, 100, 200, 500, 1000.
   - **notes:** The window's bindings leave the edit fields alone, so the time and range fields take text (q no longer closes the dialog from a field); sliders at 75% height; step field and folder names at 80% of the font, tinted folders; period 0.005-0.09 by 0.01 up to 60 s and increment 1-10, 12, 15, 20, 50 ... 1000.

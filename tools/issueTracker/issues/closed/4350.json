@@ -1,0 +1,16 @@
+{
+  "number": 4350,
+  "title": "SolutionViewer: the fields take their value only with RETURN; Record frames lower than the other buttons",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-22, testing #4349: a time or range typed into a field and left by a click elsewhere stays shown but is not applied; it should be applied when the field loses the focus. The toggle button Record frames is lower than Make mp4 and Delete images.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-22 10:51",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/interactive.py",
+  "releaseNotes": "The time and range fields apply their value also when they lose the focus; ESCAPE gives the value back; Record frames, Make mp4 and Delete images of one height.",
+  "resolvedInVersion": "1.14.581"
+}

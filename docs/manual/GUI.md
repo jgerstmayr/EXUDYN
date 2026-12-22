@@ -691,7 +691,8 @@ solutions, in a `tkinter` dialog of its own. The solution is stored while the si
 
 - **The play bar**: to the start of the range, one step back, play (the large triangle) or **Pause**, one step
   forward, to the end of the range; beside it the step shown and the last step. The slider below it is the step
-  shown; a time typed into **t =** with RETURN goes to the step nearest to it.
+  shown; a time typed into **t =** goes to the step nearest to it. The fields take their value with RETURN or
+  when the focus goes elsewhere; ESCAPE gives the value back.
 - **Increment** (1 to 1000) and **Period** (0.005 s to 60 s) are sliders on logarithmic scales with rounded
   values: the steps taken between two images, and the time between them. A click beside the knob of a slider
   moves it by one step or to the next value.

@@ -15258,3 +15258,13 @@ BackSpace and digits. Sliders 0.68 linespace high (75 % of before), knob 1.2 lin
 folder names in 80 % of the font; the folder pages tinted (#e4ebf5) and 12 px below the mode buttons. Period
 values 0.005, 0.01-0.09 by 0.01, 0.1, 0.15, 0.2-0.5, 0.75, 1, 1.5, 2, 5, 10, 20, 30, 60; increment 1-10, 12, 15,
 20, 50, ..., 1000. GUI_MANUAL_CHECK.md S1 and S3, the figure.
+
+<a id="rg6-55-4"></a>
+### RG6.55.4 — SolutionViewer: the fields applied when they lose the focus (2026-12-22, #4350)
+
+The fields `t =`, from and to apply their value also on `<FocusOut>` (ApplyTime, ApplyRange), not only on RETURN;
+ESCAPE first writes the current values back, so that the loss of the focus that follows applies nothing new.
+Record frames, a Checkbutton with indicatoron=0, is lower than a Button of the same font: the three buttons of the
+folder Create animations are gridded with the same pady and sticky 'ns'. Checked in a script: 2 typed into `t =` and
+the focus moved to from gives step 200; from 1 and to 3 by moving the focus give the range 100-300; 3.5 and ESCAPE
+keep step 200 and the text 2; the screenshot shows the three buttons of one height.

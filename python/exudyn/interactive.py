@@ -944,8 +944,8 @@ The render window shows the stored solution of a simulation, step by step.
 - The buttons of the first row go to the start of the range, one step back, play (the large triangle) or
   **Pause**, one step forward, and to the end of the range; the field on the right shows the step and the last
   step.
-- The slider below is the step shown; drag it to go to a step. Type a time into **t =** and press RETURN to go to
-  the step nearest to it.
+- The slider below is the step shown; drag it to go to a step. Type a time into **t =** to go to the step nearest
+  to it; a field takes its value with RETURN or when another field or control is clicked, ESCAPE gives it back.
 - **Increment**: the steps taken between two images, 1 to 1000, for a faster run.
 - **Period**: the time between two images, 0.005 s to 60 s.
 - A click beside the knob of a slider moves it by one step, or to the next value.
@@ -1334,6 +1334,7 @@ class _SolutionViewerDialog:
         self.timeEntry.grid(row=0, column=6)
         self.timeEntry.bind('<Return>', self.OnTimeEntered)
         self.timeEntry.bind('<Escape>', self.OnEntryEscape)
+        self.timeEntry.bind('<FocusOut>', lambda event: self.ApplyTime())
         tk.Label(bar, text='s', font=font).grid(row=0, column=7, padx=(2, 0))
         self.stepText = tk.StringVar()
         #of the width of the largest step, so that the window keeps its width while playing
@@ -1388,6 +1389,7 @@ class _SolutionViewerDialog:
             entry.grid(row=0, column=1 + 2*index, padx=(0, 4))
             entry.bind('<Return>', self.OnRangeEntered)
             entry.bind('<Escape>', self.OnEntryEscape)
+            entry.bind('<FocusOut>', lambda event: self.ApplyRange())
         tk.Label(rangeFrame, text='s', **labelOptions).grid(row=0, column=4, padx=(0, 8))
         for (column, (text, command)) in enumerate([('from here', self.OnRangeFromHere),
                                                     ('to here', self.OnRangeToHere), ('all', self.OnRangeAll)]):
@@ -1395,10 +1397,12 @@ class _SolutionViewerDialog:
 
         self.recordVariable = tk.IntVar(value=0)
         tk.Checkbutton(imagesFrame, text='Record frames', variable=self.recordVariable, command=self.OnRecord,
-                       indicatoron=0, padx=8, **options).grid(row=0, column=0, padx=(4, 8), pady=6)
-        tk.Button(imagesFrame, text='Make mp4', command=self.OnMakeVideo, **options).grid(row=0, column=1, padx=1)
+                       indicatoron=0, padx=8, **options).grid(row=0, column=0, padx=(4, 8), pady=6, sticky='ns')
+        #of one height: the toggle button of tkinter is lower than a button with the same font
+        tk.Button(imagesFrame, text='Make mp4', command=self.OnMakeVideo, **options).grid(row=0, column=1, padx=1,
+                                                                                          pady=6, sticky='ns')
         tk.Button(imagesFrame, text='Delete images', command=self.OnDeleteImages,
-                  **options).grid(row=0, column=2, padx=1)
+                  **options).grid(row=0, column=2, padx=1, pady=6, sticky='ns')
 
         self.BindKeys(window)
         window.update_idletasks()
@@ -1575,29 +1579,46 @@ class _SolutionViewerDialog:
     def OnRecord(self):
         self.lastRecordedStep = None
 
+    #A FIELD TAKES ITS VALUE ON RETURN AND WHEN IT LOSES THE FOCUS, as a click elsewhere; ESCAPE gives the text
+    #back, and the loss of the focus that follows applies the value shown
     def OnEntryEscape(self, event=None):
         """ESCAPE in an edit field: its text back to the value, and the keys to the dialog"""
+        self.timeText.set('{:.6g}'.format(self.player.times[self.player.step]))
+        for (text, step) in zip(self.rangeTexts, [self.player.rangeStart, self.player.rangeEnd]):
+            text.set('{:.6g}'.format(self.player.times[step]))
         self.tkWindow.focus_set()
-        self.ShowStep()
         return 'break'
 
-    def OnTimeEntered(self, event=None):
+    def ApplyTime(self):
+        """the step of the time in the field t ="""
         try:
-            self.player.step = self.player.StepOfTime(float(self.timeText.get()))
+            step = self.player.StepOfTime(float(self.timeText.get()))
         except ValueError:
             self.tkWindow.bell()
-        self.tkWindow.focus_set()
-        self.ShowStep()
-        return 'break'
+            step = self.player.step
+        if step != self.player.step:
+            self.player.step = step
+            self.ShowStep()
+        else:
+            self.timeText.set('{:.6g}'.format(self.player.times[step]))
 
-    def OnRangeEntered(self, event=None):
+    def ApplyRange(self):
+        """the play range of the times in the fields from and to"""
         try:
             self.player.SetRange(self.player.StepOfTime(float(self.rangeTexts[0].get())),
                                  self.player.StepOfTime(float(self.rangeTexts[1].get())))
         except ValueError:
             self.tkWindow.bell()
-        self.tkWindow.focus_set()
         self.ShowRange()
+
+    def OnTimeEntered(self, event=None):
+        self.ApplyTime()
+        self.tkWindow.focus_set()
+        return 'break'
+
+    def OnRangeEntered(self, event=None):
+        self.ApplyRange()
+        self.tkWindow.focus_set()
         return 'break'
 
     def OnRangeFromHere(self):
