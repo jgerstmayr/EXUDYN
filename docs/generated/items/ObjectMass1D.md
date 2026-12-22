@@ -61,7 +61,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | Rotation |  | vector with 3 components of the Euler/Tait-Bryan angles in xyz-sequence ($\LU{0b}{\Rot}\cConfig=:\Rot_0(\varphi_0) \cdot \Rot_1(\varphi_1) \cdot \Rot_2(\varphi_2)$), recomputed from rotation matrix $\LU{0b}{\Rot}$ |
 | AngularVelocity | $\LU{0}{\tomega}\cConfig$ | global 3D angular velocity vector of body |
 | AngularVelocityLocal | $\LU{b}{\tomega}\cConfig$ | local (body-fixed) 3D angular velocity vector of body |
-| KineticEnergy | $T = \frac{1}{2} m\, \dot q_0^2$ | kinetic energy of the mass; localPosition must be $[0,0,0]$ |
+| KineticEnergy | $T = \frac{1}{2} m\, \dot c_0^2$ | kinetic energy of the mass; localPosition must be $[0,0,0]$ |
 | PotentialEnergy | $V = 0$ | the body has no elastic energy; gravity and other loads are not part of it (see exudyn.systemUtilities.LoadPotentialEnergy) - the value stays the same when a body gets a built-in gravity; localPosition must be $[0,0,0]$ |
 
 (description-objectmass1d)=

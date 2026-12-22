@@ -594,7 +594,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVRotation, r"""vector with 3 components of the Euler/Tait-Bryan angles in xyz-sequence ($\LU{0b}{\Rot}\cConfig=:\Rot_0(\varphi_0) \cdot \Rot_1(\varphi_1) \cdot \Rot_2(\varphi_2)$), recomputed from rotation matrix $\LU{0b}{\Rot}$"""),
         ItemOutputVariable(OVAngularVelocity, OVDAngularVelocityBody),
         ItemOutputVariable(OVAngularVelocityLocal, OVDAngularVelocityLocalBody),
-        ItemOutputVariable(OVKineticEnergy, r"""$T = \frac{1}{2} m\, \dot q_0^2$kinetic energy of the mass; localPosition must be $[0,0,0]$"""),
+        ItemOutputVariable(OVKineticEnergy, r"""$T = \frac{1}{2} m\, \dot c_0^2$kinetic energy of the mass; localPosition must be $[0,0,0]$"""),
         ItemOutputVariable(OVPotentialEnergy, r"""$V = 0$the body has no elastic energy; gravity and other loads are not part of it (see exudyn.systemUtilities.LoadPotentialEnergy) - the value stays the same when a body gets a built-in gravity; localPosition must be $[0,0,0]$"""),
         ],
     pythonShortName='Mass1D',
@@ -4493,7 +4493,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
                         \end{aligned}
                         $$
 
-    Note that terms including $\LU{b}{\dot \Gm} \dot \ttheta$ vanish in case of Euler parameters or in case that $\LU{b}{\dot \Gm} = \Null$,
+    Note that the terms including $\LU{b}{\dot \Gm} \dot \ttheta$ act only for Tait-Bryan angles (NodeRigidBodyRxyz); they vanish for Euler parameters and for the rotation vector of the Lie group nodes,
     and we use another Kronecker product with the unit matrix $\Im_\zeta \in \Rcal^{n_m \times n_m}$,
 
     $$
@@ -4503,8 +4503,8 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     
     <!--$\ra$ will be completed later, see according literature of Zwölfer and Gerstmayr [CITE:ZwoelferGerstmayr2021]. -->
     
-    In case that `computeFFRFterms = False`, the mass terms $\Mm\indtt \ldots \Mm\indff$ are zero (not computed) and
-    the quadratic velocity vector $\fv_Q = \Null$.
+    In case that `computeFFRFterms = False`, the mass terms $\Mm\indtt \ldots \Mm\indff$, the stiffness and damping
+    terms and the quadratic velocity vector $\fv_v$ are zero (not computed).
     Note that the user functions $\fv_{user}(mbs, t,\qv,\dot \qv)$ and 
     $\Mm_{user}(mbs, t,\qv,\dot \qv)$ may be empty (=0). 
     The detailed equations of motion for this element can be found in [CITE:ZwoelferGerstmayr2021].
@@ -4665,7 +4665,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='computeFFRFterms',
             defaultValue=True,
-            description=r"""flag decides whether the standard ABRV:FFRF/ABRV:CMS terms are computed; use this flag for user-defined definition of ABRV:FFRF terms in mass matrix and quadratic velocity vector"""),
+            description=r"""flag decides whether the standard ABRV:FFRF/ABRV:CMS terms are computed - the mass matrix, the stiffness and damping terms and the quadratic velocity vector; use this flag for a user-defined definition of these terms"""),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='numericalJacobian',
             defaultValue=False,
@@ -7506,7 +7506,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVVelocity, r"""$\LU{0}{\vv(\xi,\eta,\zeta)} = \sum_i N_i \dot\xv_i$global velocity vector of the local position"""),
         ItemOutputVariable(OVAcceleration, r"""$\LU{0}{\av(\xi,\eta,\zeta)} = \sum_i N_i \ddot\xv_i$global acceleration vector of the local position"""),
         ItemOutputVariable(OVStrainLocal, r"""$\Em$Green-Lagrange strain at the local position, $[E_{xx},\, E_{yy},\, E_{zz},\, 2E_{yz},\, 2E_{xz},\, 2E_{xy}]\tp$; with linearKinematics the linearized strain; as contour, component -1 the equivalent strain"""),
-        ItemOutputVariable(OVStrainPlasticLocal, r"""$\Em_p$the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the linear field through the 4 points of TET10, the value of the one point of TET4 -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain"""),
+        ItemOutputVariable(OVStrainPlasticLocal, r"""$\Em_p$the plastic part of the Green-Lagrange strain with LawPlasticityJ2 at the local position, from its values at the integration points - the value of the one point, else the linear field fitted to the integration points by least squares, through the 4 points of the 4-point rule -, as StrainLocal; zero without plasticity; as contour, component -1 the equivalent plastic strain"""),
         ItemOutputVariable(OVTemperature, r"""$T(\xi,\eta,\zeta) = \sum_i N_i T_i$the temperature at the local position, interpolated from the prescribed nodal temperatures $T_i$; without temperature the reference temperature of the material"""),
         ItemOutputVariable(OVHistoryLocal, r"""$\hv$the history variables of the material at the local position, from their values at the integration points as StrainPlasticLocal: the numberOfHistoryVariables of MaterialSolidUser, the 7 of LawPlasticityJ2, 6 per branch of LawViscoelasticMaxwell; empty without the data node; as contour, the component chooses one"""),
         ItemOutputVariable(OVStressLocal, r"""$\Sm$second Piola-Kirchhoff stress at the local position, $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]\tp$; component -1 the Mises stress"""),
@@ -8102,15 +8102,16 @@ definitions.append(ItemDefinition(
     summed over the elements, of all element types of the mesh; it is refused if another body shares a node of the
     mesh, e.g. a second `ObjectSolidFEM` of another element set or an active single element on the mesh nodes.
 
-    With `linearKinematics = True` and a material without history and without a user law - the solid laws of
-    `MaterialSolidBasic`, `MaterialSolidNeoHooke` and `MaterialSolidMooneyRivlin` in their small-strain limit, with
-    Rayleigh damping and thermal expansion - the forces of an element are linear,
+    With `linearKinematics = True`, `numericalJacobian = False` and all materials of `materialNumbers` without history
+    and without a user law - the solid laws of `MaterialSolidBasic`, `MaterialSolidNeoHooke` and
+    `MaterialSolidMooneyRivlin` in their small-strain limit, with Rayleigh damping, and with thermal expansion at the
+    prescribed `temperature` - the forces of an element are linear,
     $\fv_e = \fv_{0,e} + \Km_e \uv_e + \Dm_e \dot \uv_e$: the stiffness and damping matrices $\Km_e$ and $\Dm_e$ and the
     forces $\fv_{0,e}$ of the initial stress and the thermal strain are computed once per element, at the first
     evaluation and again after a change of the parameters or of the material, and they are the Jacobian of the element.
-    They take $(3 n)^2$ values per element of $n$ nodes, $\Dm_e$ only with damping. Plasticity, viscoelasticity,
-    `MaterialSolidUser` and `numericalJacobian = True` evaluate the elements at their integration points in every
-    iteration.
+    They take $(3 n)^2$ values per element of $n$ nodes, $\Dm_e$ only with damping. Plasticity, viscoelasticity or
+    `MaterialSolidUser` in any material of the mesh, `numericalJacobian = True`, and thermal expansion with
+    `temperatureNodeNumber` evaluate all elements at their integration points in every iteration.
 
     #### Its data
 
@@ -8136,7 +8137,9 @@ definitions.append(ItemDefinition(
     With `temperatureNodeNumber`, a `NodeGenericODE1` with one coordinate per mesh node, the temperatures of the mesh
     nodes are unknowns: the reference coordinate of the node plus its coordinate, solved together with the motion in one
     system. They follow the heat equation in the reference configuration, section [](#sec-theory-solids-heat), of the
-    groups `thermalConduction` and `thermalCapacity` of the material, with the heat source `heatSource` and the
+    groups `thermalConduction` and `thermalCapacity` of the material - the material of every element needs a density
+    and the group `thermalCapacity`, every mesh node must belong to an element, and without `thermalConduction` an
+    element conducts no heat -, with the heat source `heatSource` and the
     convection on the faces `convectionFaces`, rows `[element, face]` of `FEMmodel.GetSolidElementFaces`, the face
     a local face of the type of its element; the remaining surface is insulated. It holds for every element type and
     across the types of a mesh; the conduction of an element is integrated with the rule of its forces. The heat
@@ -8161,8 +8164,8 @@ definitions.append(ItemDefinition(
     `Stress` and `HistoryLocal` averaged over the elements of the node of one material, as the stresses jump between
     materials: at a node of several materials over those of the material first in `materialNumbers`; with the contour
     component -1 the von Mises stress or the equivalent strain. `Temperature` is the temperature of the mesh node: of
-    the temperature node, else the prescribed one, without both the reference temperature of the material of that
-    element.
+    the temperature node, else the prescribed one, without both the reference temperature of the material of the
+    node, the one first in `materialNumbers` among the materials of its elements.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #a cube of six TET4 of a soft material, the face z = 0 clamped, under gravity
@@ -8230,7 +8233,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='linearKinematics',
             defaultValue=False,
-            description=r'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once'),
+            description=r'True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for materials all without history and user law the element matrices are computed once, but not with thermal expansion and temperatureNodeNumber'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='meanDilatation',
             defaultValue=False,
@@ -8254,7 +8257,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
             pythonName='temperatureNodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature'),
+            description=r'a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; needs materials with a density and the group thermalCapacity; invalid: no heat equation, the temperatures are those of temperature'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='heatSource',
             defaultValue='Vector()',
@@ -12991,7 +12994,7 @@ def ObjectConnectorCoordinate_offsetUserFunction_t(mbs: MainSystem, t: Real, ite
 
 definitions.append(ItemDefinition(
     className='ObjectConnectorCoordinate',
-    drawing=r'A circle of diameter `drawSize` at the position of each marker, the one of marker 0 red; none at a marker on a ground node, whose position has no meaning for a coordinate.',
+    drawing=r'A circle of diameter `drawSize` at the position of each marker, the one of marker 0 red; none at a marker on a ground node, whose position has no meaning for a coordinate, and none at a MarkerNodeUser, which has no position.',
     addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
 """,
     cParentClass=ParentClassCObjectConstraint,
@@ -13039,6 +13042,8 @@ definitions.append(ItemDefinition(
 
     and `iN` represents the itemNumber (=objectNumber).
     Note that the index 2 equations are used, if the solver uses index 2 formulation OR if the flag parameters.velocityLevel = True (or both).
+    If only one of the two user functions is given, a solver that needs the equation of the other level stops with an
+    error at its start.
     The initial accelerations of the implicit solvers include the derivatives of the user functions by the time, see the
     section *Initial accelerations* of the solver page.
 
@@ -13965,12 +13970,12 @@ constexpr Index CObjectContactConvexRollNEvalConvexityCheck = 1000; // number of
 
     $$
     \mathrm{f}_{\mathrm{N}} = \begin{cases}
-        - (k_c \, z_{\mathrm{pen}} + d_c \,  \dot{z}_{\mathrm{pen}})  &\text{$z_{\mathrm{pen}}>0$} \\ % darstellen dämpfung 
-        0 &\text{else} 
+        - (k_c \, z_{\mathrm{C}} + d_c \,  \dot{z}_{\mathrm{m1}})  &\text{in contact} \\
+        0 &\text{else}
         \end{cases}
     $$ (eq-fpencontact)
 
-    acts against the penetration of the ground. The penetration depth $z_{\mathrm{pen}}$ is the z-component of the position vector of the contact point relative to the ground frame ${^0\pv_{\mathrm{C}}}$. 
+    acts against the penetration of the ground. $z_{\mathrm{C}}$ is the z-component of the position vector of the contact point relative to the ground frame ${^0\pv_{\mathrm{C}}}$, negative when the roll penetrates the ground, and $\dot{z}_{\mathrm{m1}}$ the z-component of the velocity of marker `m1`; the damping part may make $\mathrm{f}_{\mathrm{N}}$ negative.
     
 
     (fig-objectcontactconvexroll-sketch)=
@@ -14014,10 +14019,10 @@ constexpr Index CObjectContactConvexRollNEvalConvexityCheck = 1000; // number of
 
 
     $$
-                        ^0\fv_{\mathrm{s}} = \mu(\left\lVert\LU{}{^0\vv_{\mathrm{s}}}\right\rVert)  \, \mathrm{f}_{\mathrm{N}} \, {^0\rv_\mathrm{s}}
+                        ^0\fv_{\mathrm{s}} = \mu(\left\lVert\LU{}{^0\vv_{\mathrm{s}}}\right\rVert)  \, \max(\mathrm{f}_{\mathrm{N}}, 0) \, {^0\rv_\mathrm{s}}
                         $$
 
-    and uses for the friction coefficient $\mu$ the regularized friction approach from the StribeckFunction, see [](#sec-module-physics). 
+    from the pressing part of the normal force only, and uses for the friction coefficient $\mu$ the regularized friction approach from the StribeckFunction, see [](#sec-module-physics). 
     The torque 
 
 
@@ -14539,7 +14544,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA connector color; if R==-1, use default color'),
+            description=r'RGBA color of the circle, the contact points and the segments; if R==-1, connectors.defaultColor is used for the circle and the points and contact.color.curves for the segments'),
         ],
     ))
 
@@ -15151,7 +15156,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA connector color; if R==-1, use default color'),
+            description=r'RGBA color of the circle, the contact points, the force values and the segments; if R==-1, connectors.defaultColor is used for the circle, the points and the values and contact.color.curves for the segments'),
         ],
     ))
 
@@ -17861,7 +17866,7 @@ template<class TItem, class TParameters> class SurfacePointsContact;
     objectType=ObjectTypeContact,
     outputVariables=[
         ItemOutputVariable(OVDistance, r'the smallest gap $g$ of the points facing surface 1 (< 0: penetration), from the current configuration, also with activeConnector = False; 0 without such a point'),
-        ItemOutputVariable(OVPosition, 'the contact point of the point of the smallest gap'),
+        ItemOutputVariable(OVPosition, 'the contact point of the point of the smallest gap; 0 without a point facing surface 1'),
         ItemOutputVariable(OVForce, 'the sum of the contact forces on marker 0, surface 0; surface 1 gets its negative'),
         ],
     visuParentClass=VisuParentClassVisualizationObject,
@@ -17980,7 +17985,7 @@ template<class TItem, class TParameters> class SurfacePointsContact;
         ItemParameter(type=TFloat4, destination=DestVisu,
             pythonName='color',
             defaultValue=DVDefaultColor,
-            description=r'RGBA color, not used: the item draws only the contact forces'),
+            description=r'RGBA color of the item number; if R==-1, connectors.defaultColor is used; the surfaces are drawn in contact.color.surfaces'),
         ],
     ))
 
@@ -20236,7 +20241,7 @@ definitions.append(ItemDefinition(
     className='ObjectJournalBearing',
     addIncludesC=r'''#include "Utilities/JournalBearingFilm.h" //ExuJournalBearing::Motion
 ''',
-    drawing=r'The bearing as a tube from $R_B$ to $1.2 R_B$ (with `showFilm` from $(1+g) R_B$, the `surfaceGap` $g$ separating the surfaces of the tube from those of the film and the hill) and the journal as a cylinder with `contact.show.cylinders`; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, on the line of the force through the axis of the drawn journal and meeting at its surface on the side of the pressure, as the resultant of the pressure passes through the axis. The settings of `connectors.journalBearings` draw the clearance and the pressure, in the frame of the bearing: with `gapMagnification` $k$ the journal at the center of the bearing plus $k$ times the eccentricity with the radius $R_B - k c$, so that the gap and the eccentricity are seen; the body graphics of the journal stay at the real position, so the user switches them off. `showFilm` draws the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference and white in the cavitated region; `showPressure` draws the pressure as a hill outside the tube over the region of the film, at the radius $(1.2+g) R_B + s\,p(\theta, z)$, parabolic over the length for the short bearing and constant for the long bearing; the film and the hill are drawn with the opacity `alphaTransparency`. `showBasisJournal` draws the axes of marker 0 at the center of the drawn journal and `showBasisBearing` those of marker 1 at the center of the bearing, of the length `basisSize`, as the bases of the nodes: lines with `nodes.drawSimplified`, else arrows of `general.axesTiling`. Seen along its axis, a short bearing gives the section of the film with the profile of the pressure. The pressure is colored by the colors of `contour`, in its range: with `contour.automaticRange` from the smallest (at most 0) to the largest pressure of the bearing, else from `contour.minValue` to `contour.maxValue`; the color bar shows this range if no `contour.outputVariable` is selected. With the `forceUserFunction` or an inactive connector, there is no pressure: the film is white and no hill is drawn.',
+    drawing=r'The bearing as a tube from $R_B$ to $1.2 R_B$ (with `showFilm` from $(1+g) R_B$, the `surfaceGap` $g$ separating the surfaces of the tube from those of the film and the hill) and the journal as a cylinder with `contact.show.cylinders`; with `contact.show.forces`, the force on marker 0 as a red and on marker 1 as a green arrow, on the line of the force through the axis of the drawn journal and meeting at its surface on the side of the pressure, as the resultant of the pressure passes through the axis. The settings of `connectors.journalBearings` draw the clearance and the pressure, in the frame of the bearing: with `gapMagnification` $k$ (limited to $1 \le k \le 0.7 R_B/c$, so that the drawn journal keeps at least the radius $0.3 R_B$) the journal at the center of the bearing plus $k$ times the eccentricity with the radius $R_B - k c$, so that the gap and the eccentricity are seen; the body graphics of the journal stay at the real position, so the user switches them off. `showFilm` draws the oil film as a ring between the drawn journal and the bore, colored by the pressure in the midplane over the circumference and white in the cavitated region; `showPressure` draws the pressure as a hill outside the tube over the region of the film, at the radius $(1.2+g) R_B + s\,p(\theta, z)$, parabolic over the length for the short bearing and constant for the long bearing; the film and the hill are drawn with the opacity `alphaTransparency`. `showBasisJournal` draws the axes of marker 0 at the center of the drawn journal and `showBasisBearing` those of marker 1 at the center of the bearing, of the length `basisSize`, as the bases of the nodes: lines with `nodes.drawSimplified`, else arrows of `general.axesTiling`. Seen along its axis, a short bearing gives the section of the film with the profile of the pressure. The pressure is colored by the colors of `contour`, in its range: with `contour.automaticRange` from the smallest (at most 0) to the largest pressure of the bearing, else from `contour.minValue` to `contour.maxValue`; the color bar shows this range, for several bearings from the smallest to the largest value of all of them, if no `contour.outputVariable` is selected. With the `forceUserFunction` or an inactive connector, there is no pressure: the half of the film from the largest gap has the color of the pressure 0, the other half is white, and neither a hill nor a color bar is drawn.',
     drawingSettings=['connectors.journalBearings.alphaTransparency', 'connectors.journalBearings.basisSize', 'connectors.journalBearings.gapMagnification', 'connectors.journalBearings.pressureScale', 'connectors.journalBearings.pressureTiling', 'connectors.journalBearings.showBasisBearing', 'connectors.journalBearings.showBasisJournal', 'connectors.journalBearings.showFilm', 'connectors.journalBearings.showPressure', 'connectors.journalBearings.surfaceGap', 'contact.color.cylinders', 'contact.forcesFactor', 'contact.forcesRadius', 'contact.show.cylinders', 'contact.show.forces', 'contour.automaticRange', 'contour.maxValue', 'contour.minValue', 'general.axesTiling', 'general.cylinderTiling', 'nodes.drawSimplified'],
     author=r'Gerstmayr Johannes',
     cParentClass=ParentClassCObjectConnector,
@@ -20428,10 +20433,10 @@ definitions.append(ItemDefinition(
     $\mathrm{So} = \bar p \psi^2/(\mu |\omega - 2\dot\gamma|)$ with the mean pressure $\bar p = |\LU{0}{\fv}|/(2 R L)$ and
     the relative clearance $\psi = c/R$ (0 without wedge velocity or viscosity); the smallest film thickness $h_0 = c - e$;
     the angle $\theta$ of the largest pressure $p_{max}$ in the midplane (from the largest gap, positive about the axis,
-    in $(-\pi, \pi]$; 0 with the `forceUserFunction`); the power loss $P = P_f + P_a$ of the film and the
+    in $(-\pi, \pi]$; 0 with the `forceUserFunction` or an inactive connector); the power loss $P = P_f + P_a$ of the film and the
     asperities; the normal force $f_N$ of the asperity contact and its power loss $P_a$; and the viscosity $\mu$ at the
-    temperature. The output Pressure is the largest pressure $p_{max}$ (0 with the `forceUserFunction`), Flow the side
-    flow $Q_s$ and Temperature the temperature $T$. The names of the components are the
+    temperature. The output Pressure is the largest pressure $p_{max}$, Flow the side
+    flow $Q_s$ (both 0 with the `forceUserFunction` or an inactive connector) and Temperature the temperature $T$. The names of the components are the
     legends of a sensor of Info in the scopes and in `PlotSensor`, if the sensor has no `componentNames`.
     `exudyn.machines.JournalBearingState` gives these values together with the pressure over the circumference and the
     steady closed forms (`SommerfeldNumber`, `EccentricityFromSommerfeld`, `AttitudeAngle`); the pressure is computed by
@@ -20452,7 +20457,7 @@ definitions.append(ItemDefinition(
         ItemOutputVariable(OVForce, 'global force of the film and the contact on marker 0, the journal; marker 1 gets its negative'),
         ItemOutputVariable(OVDisplacementLocal, 'the eccentricity in the frame of marker 1, the bearing; its third component, along the axis, is 0'),
         ItemOutputVariable(OVForceLocal, r'$[F_r, F_t, 0]$the force of the film and the contact on the journal along the eccentricity and normal to it, positive about the axis'),
-        ItemOutputVariable(OVTorque, 'global torque of the film and the asperity contact on marker 0, the journal, about the axis of the bearing: the friction torque'),
+        ItemOutputVariable(OVTorque, 'global torque of the film and the asperity contact on marker 0, the journal, about the axis of the bearing: the friction torque; with the forceUserFunction the torque it returns'),
         ItemOutputVariable(OVInfo, 'the values of the bearing, see Info in the description',
             components=[('eps', r'the eccentricity ratio $e/c$'), ('eps_t', r'$\dot\varepsilon$, in 1/s'),
                         ('omega', r'the angular velocity $\omega$ of the journal relative to the bearing, in rad/s'),
@@ -20463,8 +20468,8 @@ definitions.append(ItemDefinition(
                         ('contactForce', r'the normal force $f_N$ of the asperity contact, in N'),
                         ('contactPowerLoss', r'the power loss $P_a$ of the friction of the asperities, in W'),
                         ('viscosity', r'the viscosity $\mu$ at the temperature, in Pa s')]),
-        ItemOutputVariable(OVPressure, r'$p_{max}$the largest pressure of the film in the midplane'),
-        ItemOutputVariable(OVFlow, r'$Q_s$the side flow of the film'),
+        ItemOutputVariable(OVPressure, r'$p_{max}$the largest pressure of the film in the midplane; 0 with the forceUserFunction or an inactive connector'),
+        ItemOutputVariable(OVFlow, r'$Q_s$the side flow of the film; 0 for the long bearing, with the forceUserFunction or an inactive connector'),
         ItemOutputVariable(OVTemperature, 'the temperature of the film: the coordinate of the temperatureNode, else the parameter temperature'),
         ],
     visuParentClass=VisuParentClassVisualizationObject,
@@ -22772,7 +22777,8 @@ definitions.append(ItemDefinition(
     parameter at the start of the step is that of the data node at the start of the step, so a repeated step starts from
     the same $s$.
 
-    The joint is an algebraic constraint and needs an implicit solver or the static solver.
+    The joint is an algebraic constraint and needs an implicit solver or the static solver; it has no equations at velocity
+    level (index 2), so a solver with `useIndex2Constraints = True` or TrapezoidalIndex2 stops with an error.
 """,
     mainParentClass=MainParentClassMainObjectConnector,
     objectType=ObjectTypeJoint,
@@ -23046,7 +23052,8 @@ definitions.append(ItemDefinition(
     switched after a converged step as in ObjectJointCurve; on MarkerBeamCurve the joint then takes the coordinates of
     the new segment.
 
-    The joint is an algebraic constraint and needs an implicit solver or the static solver.
+    The joint is an algebraic constraint and needs an implicit solver or the static solver; it has no equations at velocity
+    level (index 2), so a solver with `useIndex2Constraints = True` or TrapezoidalIndex2 stops with an error.
 """,
     mainParentClass=MainParentClassMainObjectConnector,
     objectType=ObjectTypeJoint,

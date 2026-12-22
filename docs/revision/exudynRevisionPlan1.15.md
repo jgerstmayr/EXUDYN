@@ -487,6 +487,10 @@ Done 2026-12-17 (#4253-#4256 resolved): simulationSettings.linearSolver.eigenSpa
 
 #4275, formerly RG28.11.1 (moved when RG28.11 was closed, maintainer 2026-12-22). Seen once in three runs in the gates of RG1.16.5, not since (about ten gate runs on 2026-12-22). S.
 
+#### **CLOSED_RG1.12.7** The item descriptions checked again against the changes of their code (72 items) (#4351)
+
+checkDescriptions.py of build --complete found 72 items with a changed implementation since their last check. The diffs of their code since the check date reviewed item by item; the descriptions corrected where they no longer match; the items marked.
+
 ### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 
 As revision2026c step RG1.8: docs/revision/exudynRevisionPlan1.16.md and its log; the record of this plan and the texts of its steps in its log; planManager.py, CLAUDE.md, docs/dev/WORKFLOW.md and the citations of the open steps.

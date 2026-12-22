@@ -5053,7 +5053,7 @@ class ObjectFFRFreducedOrder:
 
         massMatrixUserFunction: A Python user function which computes the TOTAL mass matrix (including reference node) and adds the local constant mass matrix; see description below; type: ObjectFFRFreducedOrderMassMatrixUserFunction
 
-        computeFFRFterms: flag decides whether the standard FFRF/CMS terms are computed; use this flag for user-defined definition of FFRF terms in mass matrix and quadratic velocity vector; type: bool
+        computeFFRFterms: flag decides whether the standard FFRF/CMS terms are computed - the mass matrix, the stiffness and damping terms and the quadratic velocity vector; use this flag for a user-defined definition of these terms; type: bool
 
         numericalJacobian: False: the object computes its ODE2 Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles; type: bool
 
@@ -6397,7 +6397,7 @@ class ObjectSolidFEM:
 
         lumpedMass: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix; type: bool
 
-        linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once; type: bool
+        linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for materials all without history and user law the element matrices are computed once, but not with thermal expansion and temperatureNodeNumber; type: bool
 
         meanDilatation: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics; type: bool
 
@@ -6409,7 +6409,7 @@ class ObjectSolidFEM:
 
         elementsPerTask: the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task; type: int
 
-        temperatureNodeNumber: a NodeGenericODE1 with one coordinate per mesh node, the temperatures :math:`T_k` [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; type: NodeIndex
+        temperatureNodeNumber: a NodeGenericODE1 with one coordinate per mesh node, the temperatures :math:`T_k` [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; needs materials with a density and the group thermalCapacity; invalid: no heat equation, the temperatures are those of temperature; type: NodeIndex
 
         heatSource: [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber; type: array_like
 
@@ -8676,7 +8676,7 @@ class VObjectContactCircleCable2D:
 
         drawSize: drawing size = diameter of spring; size == -1.f means that default connector size is used; type: float
 
-        color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
+        color: RGBA color of the circle, the contact points and the segments; if R==-1, connectors.defaultColor is used for the circle and the points and contact.color.curves for the segments; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, showContactCircle = True, drawSize = -1., color = [-1.,-1.,-1.,-1.]):
@@ -8769,7 +8769,7 @@ class VObjectContactFrictionCircleCable2D:
 
         drawSize: drawing size = diameter of spring; size == -1.f means that default connector size is used; type: float
 
-        color: RGBA connector color; if R==-1, use default color; type: [float,float,float,float]
+        color: RGBA color of the circle, the contact points, the force values and the segments; if R==-1, connectors.defaultColor is used for the circle, the points and the values and contact.color.curves for the segments; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, showContactCircle = True, drawSize = -1., color = [-1.,-1.,-1.,-1.]):
@@ -10010,7 +10010,7 @@ class VObjectContactSurfaceSurface:
     Args:
         show: set true, if item is shown in visualization and false if it is not shown; type: bool
 
-        color: RGBA color, not used: the item draws only the contact forces; type: [float,float,float,float]
+        color: RGBA color of the item number; if R==-1, connectors.defaultColor is used; the surfaces are drawn in contact.color.surfaces; type: [float,float,float,float]
 
     """
     def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):

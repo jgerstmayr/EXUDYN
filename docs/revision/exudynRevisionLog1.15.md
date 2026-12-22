@@ -15268,3 +15268,27 @@ Record frames, a Checkbutton with indicatoron=0, is lower than a Button of the s
 folder Create animations are gridded with the same pady and sticky 'ns'. Checked in a script: 2 typed into `t =` and
 the focus moved to from gives step 200; from 1 and to 3 by moving the focus give the range 100-300; 3.5 and ESCAPE
 keep step 200 and the text 2; the screenshot shows the three buttons of one height.
+
+<a id="rg1-12-7"></a>
+### RG1.12.7 — The item descriptions checked against the changes of their code (2026-12-22, #4351)
+
+checkDescriptions.py (build --complete) found 72 of 117 items whose fingerprinted code changed since their last check.
+For each, the code of its check date (git archive of the last commit of that day) and the current code were reduced
+to the fingerprinted parts and diffed (scratch tool, statements split at ; { }); 7 old fingerprints did not match,
+as the check was made during the day - their diffs contain a few earlier changes. Most diffs are internal: the
+local Newton frames of nodes and joints, the Lagrange multipliers from the marker data, componentNames of sensors,
+the contact forces and stops moved to shared code, the empty PostDiscontinuousIterationStep removed. The seven
+largest diffs (SolidFEM, JournalBearing, SolidTetrahedron, ANCFThinPlate, ContactSurfaceSurface, FFRFreducedOrder,
+ContactCurveSurface) were reviewed by four sub-agents against the current code, their findings checked in the code.
+
+Corrected: ContactConvexRoll (friction of the pressing normal force only, the sign of the gap, the damping by the
+velocity of marker 1); the default colors of ContactCircleCable2D, ContactFrictionCircleCable2D and
+ContactSurfaceSurface (which drew the surfaces, not "nothing but the forces"); ConnectorCoordinate (one of the two
+offset user functions alone gives an error at the start of a solver that needs the other level; nothing drawn at a
+MarkerNodeUser); JointCurve and JointCurve2D (no equations at velocity level); SolidFEM (the constant element
+matrices need all materials linear, numericalJacobian off and no thermal expansion with temperatureNodeNumber; the
+heat equation needs density and thermalCapacity in every material; Temperature without temperatures from the
+material of the node); SolidTetrahedron (StrainPlasticLocal by the number of integration points); JournalBearing
+(gapMagnification limited, the film without pressure, the color bar of several bearings, the outputs with the user
+function or inactive); FFRFreducedOrder (computeFFRFterms = False also skips stiffness and damping; the G_t terms only
+for Tait-Bryan angles); Mass1D (a symbol). All 72 items marked.

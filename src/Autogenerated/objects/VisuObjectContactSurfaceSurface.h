@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-01  22:30:58 (last modified)
+* @date         2026-12-22  11:23:11 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -25,7 +25,7 @@
 class VisualizationObjectContactSurfaceSurface: public VisualizationObject // AUTO:
 {
 protected: // AUTO:
-    Float4 color;                                 //!< AUTO: RGBA color, not used: the item draws only the contact forces
+    Float4 color;                                 //!< AUTO: RGBA color of the item number; if R==-1, connectors.defaultColor is used; the surfaces are drawn in contact.color.surfaces
 
 public: // AUTO:
     //! AUTO: default constructor with parameter initialization
@@ -45,11 +45,11 @@ public: // AUTO:
         return true;
     }
 
-    //! AUTO:  Write (Reference) access to:RGBA color, not used: the item draws only the contact forces
+    //! AUTO:  Write (Reference) access to:RGBA color of the item number; if R==-1, connectors.defaultColor is used; the surfaces are drawn in contact.color.surfaces
     void SetColor(const Float4& value) { color = value; }
-    //! AUTO:  Read (Reference) access to:RGBA color, not used: the item draws only the contact forces
+    //! AUTO:  Read (Reference) access to:RGBA color of the item number; if R==-1, connectors.defaultColor is used; the surfaces are drawn in contact.color.surfaces
     const Float4& GetColor() const { return color; }
-    //! AUTO:  Read (Reference) access to:RGBA color, not used: the item draws only the contact forces
+    //! AUTO:  Read (Reference) access to:RGBA color of the item number; if R==-1, connectors.defaultColor is used; the surfaces are drawn in contact.color.surfaces
     Float4& GetColor() { return color; }
 
 };

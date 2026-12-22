@@ -99,12 +99,12 @@ At the contact point a normal force $\fv_{\mathrm{N}} = [ 0 \; 0 \; \mathrm{f}_{
 
 $$
 \mathrm{f}_{\mathrm{N}} = \begin{cases}
-- (k_c \, z_{\mathrm{pen}} + d_c \,  \dot{z}_{\mathrm{pen}})  &\text{$z_{\mathrm{pen}}>0$} \\
+- (k_c \, z_{\mathrm{C}} + d_c \,  \dot{z}_{\mathrm{m1}})  &\text{in contact} \\
 0 &\text{else}
 \end{cases}
 $$ (eq-fpencontact)
 
-acts against the penetration of the ground. The penetration depth $z_{\mathrm{pen}}$ is the z-component of the position vector of the contact point relative to the ground frame ${^0\pv_{\mathrm{C}}}$.
+acts against the penetration of the ground. $z_{\mathrm{C}}$ is the z-component of the position vector of the contact point relative to the ground frame ${^0\pv_{\mathrm{C}}}$, negative when the roll penetrates the ground, and $\dot{z}_{\mathrm{m1}}$ the z-component of the velocity of marker `m1`; the damping part may make $\mathrm{f}_{\mathrm{N}}$ negative.
 
 (fig-objectcontactconvexroll-sketch)=
 ```{figure} /docs/figures/ConvexRolling.*
@@ -140,10 +140,10 @@ $$
 The slip force is then calculated
 
 $$
-^0\fv_{\mathrm{s}} = \mu(\left\lVert\LU{}{^0\vv_{\mathrm{s}}}\right\rVert)  \, \mathrm{f}_{\mathrm{N}} \, {^0\rv_\mathrm{s}}
+^0\fv_{\mathrm{s}} = \mu(\left\lVert\LU{}{^0\vv_{\mathrm{s}}}\right\rVert)  \, \max(\mathrm{f}_{\mathrm{N}}, 0) \, {^0\rv_\mathrm{s}}
 $$
 
-and uses for the friction coefficient $\mu$ the regularized friction approach from the StribeckFunction, see [](#sec-module-physics).
+from the pressing part of the normal force only, and uses for the friction coefficient $\mu$ the regularized friction approach from the StribeckFunction, see [](#sec-module-physics).
 The torque
 
 $$

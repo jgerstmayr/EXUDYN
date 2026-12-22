@@ -48,7 +48,7 @@ The parameters of `VObjectConnectorCoordinate`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all constraints](#sec-drawing-objectsconstraint); a circle of diameter `drawSize` at the position of each marker, the one of marker 0 red; none at a marker on a ground node, whose position has no meaning for a coordinate.
+Drawn as [all constraints](#sec-drawing-objectsconstraint); a circle of diameter `drawSize` at the position of each marker, the one of marker 0 red; none at a marker on a ground node, whose position has no meaning for a coordinate, and none at a MarkerNodeUser, which has no position.
 
 ## Output variables
 
@@ -107,6 +107,8 @@ $$
 
 and `iN` represents the itemNumber (=objectNumber).
 Note that the index 2 equations are used, if the solver uses index 2 formulation OR if the flag parameters.velocityLevel = True (or both).
+If only one of the two user functions is given, a solver that needs the equation of the other level stops with an
+error at its start.
 The initial accelerations of the implicit solvers include the derivatives of the user functions by the time, see the
 section *Initial accelerations* of the solver page.
 

@@ -37,7 +37,7 @@ The parameters of the item; in a dictionary, its type is 'FFRFreducedOrder':
 | **parametricStiffnessAxis** | Vector3D | 3 | [0,0,1] | (symbol: $\LU{b}{\av}$) the unit vector of the axis of rotation of the fit in body coordinates, about which the spin $\omega_\mathrm{a}$ of `parametricStiffnessMatrices` is measured |
 | **forceUserFunction** | ObjectFFRFreducedOrderForceUserFunction |  | 0 | (symbol: $\fv\induser \in \Rcal^{n_{ODE2}}$) A Python user function which computes the generalized user force vector for the {ref}`ODE2 <ODE2>` equations; see description below |
 | **massMatrixUserFunction** | ObjectFFRFreducedOrderMassMatrixUserFunction |  | 0 | (symbol: $\Mm\induser \in \Rcal^{n_{ODE2}\times n_{ODE2}}$) A Python user function which computes the TOTAL mass matrix (including reference node) and adds the local constant mass matrix; see description below |
-| **computeFFRFterms** | Bool |  | True | flag decides whether the standard {ref}`FFRF <FFRF>`/{ref}`CMS <CMS>` terms are computed; use this flag for user-defined definition of {ref}`FFRF <FFRF>` terms in mass matrix and quadratic velocity vector |
+| **computeFFRFterms** | Bool |  | True | flag decides whether the standard {ref}`FFRF <FFRF>`/{ref}`CMS <CMS>` terms are computed - the mass matrix, the stiffness and damping terms and the quadratic velocity vector; use this flag for a user-defined definition of these terms |
 | **numericalJacobian** | Bool |  | False | False: the object computes its {ref}`ODE2 <ODE2>` Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles |
 | **precomputeMarkerModes** | Bool |  | True | True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off; with the best-fit rotation (useAlternativeApproach = 2) of a MarkerSuperElementRigid, the matrix of the polar decomposition is a weighted sum of the modes as well |
 | **modeBasis** | NumpyMatrix |  | [] | (symbol: $\LU{b}{\tPsi} \in \Rcal^{n\indf \times n_{m}}$) mode basis, which transforms reduced coordinates to (full) nodal coordinates, written as a single vector $[u_{x,n_0},\,u_{y,n_0},\,u_{z,n_0},\,\ldots,\,u_{x,n_n},\,u_{y,n_n},\,u_{z,n_n}]\tp$ |
@@ -328,15 +328,15 @@ $$
 \end{aligned}
 $$
 
-Note that terms including $\LU{b}{\dot \Gm} \dot \ttheta$ vanish in case of Euler parameters or in case that $\LU{b}{\dot \Gm} = \Null$,
+Note that the terms including $\LU{b}{\dot \Gm} \dot \ttheta$ act only for Tait-Bryan angles (NodeRigidBodyRxyz); they vanish for Euler parameters and for the rotation vector of the Lie group nodes,
 and we use another Kronecker product with the unit matrix $\Im_\zeta \in \Rcal^{n_m \times n_m}$,
 
 $$
 \Im_\zeta \otimes \LU{b}{\tomega} = \mr{\LU{b}{\tomega}}{}{} {}{\ddots}{} {}{}{\LU{b}{\tomega}} \in \Rcal^{3n_m \times n_m}
 $$
 
-In case that `computeFFRFterms = False`, the mass terms $\Mm\indtt \ldots \Mm\indff$ are zero (not computed) and
-the quadratic velocity vector $\fv_Q = \Null$.
+In case that `computeFFRFterms = False`, the mass terms $\Mm\indtt \ldots \Mm\indff$, the stiffness and damping
+terms and the quadratic velocity vector $\fv_v$ are zero (not computed).
 Note that the user functions $\fv_{user}(mbs, t,\qv,\dot \qv)$ and
 $\Mm_{user}(mbs, t,\qv,\dot \qv)$ may be empty (=0).
 The detailed equations of motion for this element can be found in [ZwoelferGerstmayr2021].

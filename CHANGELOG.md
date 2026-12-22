@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 572 | 1.14.581 |
+| 1.14 | Parker | 573 | 1.14.582 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.582** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Item descriptions checked against the changes of their code before the release 1.15 (#4351)
+  - description: checkDescriptions.py found 72 of 117 items whose fingerprinted implementation changed since their description was last checked. Each item description (definitions/itemDefs\*.py) is compared with the diff of its code since the check date; descriptions that no longer match are corrected, and the items are marked as checked.
+  - **notes:** 72 item descriptions compared with the changes of their code since the last check; 13 items corrected (ConvexRoll friction and gap, contact default colors, ConnectorCoordinate and JointCurve(2D) constraint levels, SolidFEM constant matrices and heat equation, SolidTetrahedron plastic strain, JournalBearing drawing and outputs, FFRFreducedOrder computeFFRFterms and G\_t terms, Mass1D); all marked in descriptionChecks.json
+  - date resolved: **2026-12-22 11:30**, date raised: 2026-12-22
 - **1.14.581** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SolutionViewer: the fields take their value only with RETURN; Record frames lower than the other buttons (#4350)
   - description: Maintainer 2026-12-22, testing \#4349: a time or range typed into a field and left by a click elsewhere stays shown but is not applied; it should be applied when the field loses the focus. The toggle button Record frames is lower than Make mp4 and Delete images.
   - **notes:** The time and range fields apply their value also when they lose the focus; ESCAPE gives the value back; Record frames, Make mp4 and Delete images of one height.

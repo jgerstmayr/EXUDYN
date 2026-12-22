@@ -1,0 +1,15 @@
+{
+  "number": 4351,
+  "title": "Item descriptions checked against the changes of their code before the release 1.15",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "checkDescriptions.py found 72 of 117 items whose fingerprinted implementation changed since their description was last checked. Each item description (definitions/itemDefs*.py) is compared with the diff of its code since the check date; descriptions that no longer match are corrected, and the items are marked as checked.",
+  "dateRaised": "2026-12-22",
+  "deadline": "2027-06-20",
+  "dateResolved": "2026-12-22 11:30",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "72 item descriptions compared with the changes of their code since the last check; 13 items corrected (ConvexRoll friction and gap, contact default colors, ConnectorCoordinate and JointCurve(2D) constraint levels, SolidFEM constant matrices and heat equation, SolidTetrahedron plastic strain, JournalBearing drawing and outputs, FFRFreducedOrder computeFFRFterms and G_t terms, Mass1D); all marked in descriptionChecks.json",
+  "resolvedInVersion": "1.14.582"
+}

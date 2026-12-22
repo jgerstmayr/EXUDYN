@@ -27,13 +27,13 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces per element: 0 the default rule of the type of each element, or its full rule with enforceFullIntegration; or one of the numbers of the type, which must be one of every type of the mesh: 1, 4 or 5 for the tetrahedra, 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15 |
 | **enforceFullIntegration** | Bool |  | False | False: the forces with the default rule of the type, the reduced rule $2 \times 2 \times 2$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, $3 \times 3 \times 3$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0 |
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix |
-| **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once |
+| **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for materials all without history and user law the element matrices are computed once, but not with thermal expansion and temperatureNodeNumber |
 | **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics |
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber |
 | **initialStress** | NumpyMatrix |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none |
 | **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task |
-| **temperatureNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature |
+| **temperatureNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; needs materials with a density and the group thermalCapacity; invalid: no heat equation, the temperatures are those of temperature |
 | **heatSource** | NumpyVector |  | [] | [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber |
 | **convectionFaces** | NumpyMatrixI |  | [] | the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of the type of that element in the numbering of Abaqus (0..3 of C3D4/C3D10, 0..5 of C3D8/C3D20, 0..4 of C3D6/C3D15/C3D5), as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber |
 | **convectionCoefficients** | NumpyVector |  | [] | [SI:W/(m^2 K)] the heat transfer coefficients $h$ of convectionFaces, one per face or one for all faces |
@@ -123,15 +123,16 @@ The mass matrix is constant and given as sparse triplets, so that the object is 
 summed over the elements, of all element types of the mesh; it is refused if another body shares a node of the
 mesh, e.g. a second `ObjectSolidFEM` of another element set or an active single element on the mesh nodes.
 
-With `linearKinematics = True` and a material without history and without a user law - the solid laws of
-`MaterialSolidBasic`, `MaterialSolidNeoHooke` and `MaterialSolidMooneyRivlin` in their small-strain limit, with
-Rayleigh damping and thermal expansion - the forces of an element are linear,
+With `linearKinematics = True`, `numericalJacobian = False` and all materials of `materialNumbers` without history
+and without a user law - the solid laws of `MaterialSolidBasic`, `MaterialSolidNeoHooke` and
+`MaterialSolidMooneyRivlin` in their small-strain limit, with Rayleigh damping, and with thermal expansion at the
+prescribed `temperature` - the forces of an element are linear,
 $\fv_e = \fv_{0,e} + \Km_e \uv_e + \Dm_e \dot \uv_e$: the stiffness and damping matrices $\Km_e$ and $\Dm_e$ and the
 forces $\fv_{0,e}$ of the initial stress and the thermal strain are computed once per element, at the first
 evaluation and again after a change of the parameters or of the material, and they are the Jacobian of the element.
-They take $(3 n)^2$ values per element of $n$ nodes, $\Dm_e$ only with damping. Plasticity, viscoelasticity,
-`MaterialSolidUser` and `numericalJacobian = True` evaluate the elements at their integration points in every
-iteration.
+They take $(3 n)^2$ values per element of $n$ nodes, $\Dm_e$ only with damping. Plasticity, viscoelasticity or
+`MaterialSolidUser` in any material of the mesh, `numericalJacobian = True`, and thermal expansion with
+`temperatureNodeNumber` evaluate all elements at their integration points in every iteration.
 
 ### Its data
 
@@ -157,7 +158,9 @@ square of its nodes, so that the tasks take about equal time.
 With `temperatureNodeNumber`, a `NodeGenericODE1` with one coordinate per mesh node, the temperatures of the mesh
 nodes are unknowns: the reference coordinate of the node plus its coordinate, solved together with the motion in one
 system. They follow the heat equation in the reference configuration, section [](#sec-theory-solids-heat), of the
-groups `thermalConduction` and `thermalCapacity` of the material, with the heat source `heatSource` and the
+groups `thermalConduction` and `thermalCapacity` of the material - the material of every element needs a density
+and the group `thermalCapacity`, every mesh node must belong to an element, and without `thermalConduction` an
+element conducts no heat -, with the heat source `heatSource` and the
 convection on the faces `convectionFaces`, rows `[element, face]` of `FEMmodel.GetSolidElementFaces`, the face
 a local face of the type of its element; the remaining surface is insulated. It holds for every element type and
 across the types of a mesh; the conduction of an element is integrated with the rule of its forces. The heat
@@ -182,8 +185,8 @@ contour colors) the output variables of the node, and `StrainLocal`, `StrainPlas
 `Stress` and `HistoryLocal` averaged over the elements of the node of one material, as the stresses jump between
 materials: at a node of several materials over those of the material first in `materialNumbers`; with the contour
 component -1 the von Mises stress or the equivalent strain. `Temperature` is the temperature of the mesh node: of
-the temperature node, else the prescribed one, without both the reference temperature of the material of that
-element.
+the temperature node, else the prescribed one, without both the reference temperature of the material of the
+node, the one first in `materialNumbers` among the materials of its elements.
 
 (miniexample-objectsolidfem)=
 ## Mini example

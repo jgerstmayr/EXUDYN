@@ -43,7 +43,7 @@ The parameters of `VObjectContactSurfaceSurface`, given as `visualization`:
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color, not used: the item draws only the contact forces |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the item number; if R==-1, connectors.defaultColor is used; the surfaces are drawn in contact.color.surfaces |
 
 ## Drawing
 
@@ -61,7 +61,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | output variable | symbol | description |
 |---|---|---|
 | Distance |  | the smallest gap $g$ of the points facing surface 1 (< 0: penetration), from the current configuration, also with activeConnector = False; 0 without such a point |
-| Position |  | the contact point of the point of the smallest gap |
+| Position |  | the contact point of the point of the smallest gap; 0 without a point facing surface 1 |
 | Force |  | the sum of the contact forces on marker 0, surface 0; surface 1 gets its negative |
 
 (description-objectcontactsurfacesurface)=

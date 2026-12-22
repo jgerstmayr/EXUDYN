@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-09-15  11:13:32 (last modified)
+* @date         2026-12-22  11:23:11 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -27,7 +27,7 @@ class VisualizationObjectContactFrictionCircleCable2D: public VisualizationObjec
 protected: // AUTO:
     bool showContactCircle;                       //!< AUTO: if True and show=True, the underlying contact circle is shown; uses circleTiling*4 for tiling (from VisualizationSettings.general)
     float drawSize;                               //!< AUTO: drawing size = diameter of spring; size == -1.f means that default connector size is used
-    Float4 color;                                 //!< AUTO: RGBA connector color; if R==-1, use default color
+    Float4 color;                                 //!< AUTO: RGBA color of the circle, the contact points, the force values and the segments; if R==-1, connectors.defaultColor is used for the circle, the points and the values and contact.color.curves for the segments
 
 public: // AUTO:
     //! AUTO: default constructor with parameter initialization
@@ -63,11 +63,11 @@ public: // AUTO:
     //! AUTO:  Read (Reference) access to:drawing size = diameter of spring; size == -1.f means that default connector size is used
     float& GetDrawSize() { return drawSize; }
 
-    //! AUTO:  Write (Reference) access to:RGBA connector color; if R==-1, use default color
+    //! AUTO:  Write (Reference) access to:RGBA color of the circle, the contact points, the force values and the segments; if R==-1, connectors.defaultColor is used for the circle, the points and the values and contact.color.curves for the segments
     void SetColor(const Float4& value) { color = value; }
-    //! AUTO:  Read (Reference) access to:RGBA connector color; if R==-1, use default color
+    //! AUTO:  Read (Reference) access to:RGBA color of the circle, the contact points, the force values and the segments; if R==-1, connectors.defaultColor is used for the circle, the points and the values and contact.color.curves for the segments
     const Float4& GetColor() const { return color; }
-    //! AUTO:  Read (Reference) access to:RGBA connector color; if R==-1, use default color
+    //! AUTO:  Read (Reference) access to:RGBA color of the circle, the contact points, the force values and the segments; if R==-1, connectors.defaultColor is used for the circle, the points and the values and contact.color.curves for the segments
     Float4& GetColor() { return color; }
 
 };

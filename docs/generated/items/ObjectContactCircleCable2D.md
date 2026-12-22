@@ -37,7 +37,7 @@ The parameters of `VObjectContactCircleCable2D`, given as `visualization`:
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
 | **showContactCircle** | Bool |  | True | if True and show=True, the underlying contact circle is shown; uses circleTiling*4 for tiling (from VisualizationSettings.general) |
 | **drawSize** | float |  | -1. | drawing size = diameter of spring; size == -1.f means that default connector size is used |
-| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA connector color; if R==-1, use default color |
+| **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color of the circle, the contact points and the segments; if R==-1, connectors.defaultColor is used for the circle and the points and contact.color.curves for the segments |
 
 ## Drawing
 

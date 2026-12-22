@@ -7,9 +7,9 @@
    "fingerprint": "3b04451439f2"
   },
   "LoadDistributed": {
-   "checked": "2026-11-19",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "c943ef7b0456"
+   "fingerprint": "f8af3dc34e58"
   },
   "LoadForceVector": {
    "checked": "2026-10-25",
@@ -32,14 +32,14 @@
    "fingerprint": "b26ef12dddf1"
   },
   "MarkerBodiesRelativeRotationCoordinate": {
-   "checked": "2026-11-14",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "6bd736ddbda4"
+   "fingerprint": "025c0fc33413"
   },
   "MarkerBodiesRelativeTranslationCoordinate": {
-   "checked": "2026-10-06",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "93cb60ab9315"
+   "fingerprint": "3b58190ca64c"
   },
   "MarkerBodyCable2DCoordinates": {
    "checked": "2026-10-06",
@@ -112,9 +112,9 @@
    "fingerprint": "a3409ba9832e"
   },
   "MarkerSuperElementCurve": {
-   "checked": "2026-11-24",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "d14f413ddbc1"
+   "fingerprint": "c05bca2e926c"
   },
   "MarkerSuperElementPosition": {
    "checked": "2026-11-26",
@@ -162,9 +162,9 @@
    "fingerprint": "9351856f06de"
   },
   "NodePoint2DSlope1": {
-   "checked": "2026-11-29",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "c00f3fd802e4"
+   "fingerprint": "0e3f3bdba766"
   },
   "NodePointGround": {
    "checked": "2026-11-29",
@@ -172,39 +172,39 @@
    "fingerprint": "bfeea98dafd7"
   },
   "NodePointSlope1": {
-   "checked": "2026-11-29",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "4ec95c5f21df"
+   "fingerprint": "e41a622874a4"
   },
   "NodePointSlope12": {
-   "checked": "2026-11-29",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "cded50474be0"
+   "fingerprint": "ca24b394e4a2"
   },
   "NodePointSlope23": {
-   "checked": "2026-11-29",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "266f38743f8a"
+   "fingerprint": "40159717b106"
   },
   "NodeRigidBody2D": {
-   "checked": "2026-11-29",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "c5b56fc9cedd"
+   "fingerprint": "9bc5f6ecc9f5"
   },
   "NodeRigidBodyEP": {
-   "checked": "2026-11-29",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "abae3d5ab51f"
+   "fingerprint": "cf7a397c040c"
   },
   "NodeRigidBodyRotVecLG": {
-   "checked": "2026-11-29",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "719b194c4ebf"
+   "fingerprint": "e9e25890a81a"
   },
   "NodeRigidBodyRxyz": {
-   "checked": "2026-11-29",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "eb1ee9a58a34"
+   "fingerprint": "9bea8b541a88"
   },
   "NodeUser": {
    "checked": "2026-11-29",
@@ -227,19 +227,19 @@
    "fingerprint": "480d8bd76749"
   },
   "ObjectANCFCable2D": {
-   "checked": "2026-11-13",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "7c1476276d5a"
+   "fingerprint": "0eb94bcfd321"
   },
   "ObjectANCFThinPlate": {
-   "checked": "2026-11-26",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "9280ce944946"
+   "fingerprint": "ec7269f1ffc6"
   },
   "ObjectBeamGeometricallyExact": {
-   "checked": "2026-11-25",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "c5e92b146ca8"
+   "fingerprint": "471e07f6bb0a"
   },
   "ObjectBeamGeometricallyExact2D": {
    "checked": "2026-11-23",
@@ -247,14 +247,14 @@
    "fingerprint": "e3c4c3cac525"
   },
   "ObjectConnectorCartesianSpringDamper": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "8aef81d6571a"
+   "fingerprint": "0daa027f09cb"
   },
   "ObjectConnectorCoordinate": {
-   "checked": "2026-11-24",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "e44941a35ef2"
+   "fingerprint": "c3480365a8b1"
   },
   "ObjectConnectorCoordinateSpringDamper": {
    "checked": "2026-11-08",
@@ -262,9 +262,9 @@
    "fingerprint": "6de72236e80b"
   },
   "ObjectConnectorCoordinateSpringDamperExt": {
-   "checked": "2026-12-04",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "ceb55a046821"
+   "fingerprint": "835d5656dcdc"
   },
   "ObjectConnectorCoordinateVector": {
    "checked": "2026-12-01",
@@ -272,24 +272,24 @@
    "fingerprint": "a29dbc041e43"
   },
   "ObjectConnectorDistance": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "97318a0ba010"
+   "fingerprint": "8e5379c87a82"
   },
   "ObjectConnectorGravity": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "157dee580794"
+   "fingerprint": "46b4c9b0258f"
   },
   "ObjectConnectorHydraulicActuatorSimple": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "a6b709969127"
+   "fingerprint": "e75a8dd83b8a"
   },
   "ObjectConnectorLinearSpringDamper": {
-   "checked": "2026-11-12",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "5bc22d972157"
+   "fingerprint": "8defc922a1b0"
   },
   "ObjectConnectorReevingSystemSprings": {
    "checked": "2026-11-06",
@@ -297,129 +297,129 @@
    "fingerprint": "c3ce4099e3a4"
   },
   "ObjectConnectorRigidBodySpringDamper": {
-   "checked": "2026-11-13",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "fd5bb4ecc957"
+   "fingerprint": "c70525bd8396"
   },
   "ObjectConnectorRollingDiscPenalty": {
-   "checked": "2026-12-02",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "9a780c07f828"
+   "fingerprint": "a5c8064f17ef"
   },
   "ObjectConnectorSpringDamper": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "a00ae9d905f4"
+   "fingerprint": "227d2aa6bc91"
   },
   "ObjectConnectorTorsionalSpringDamper": {
-   "checked": "2026-11-13",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "4ebc1666e786"
+   "fingerprint": "a8f4d6bd0723"
   },
   "ObjectConnectorUser": {
-   "checked": "2026-11-06",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "61261ffe0100"
+   "fingerprint": "dc29dab74993"
   },
   "ObjectContactCircleCable2D": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "b0e354f5b629"
+   "fingerprint": "5eb6a0b754f8"
   },
   "ObjectContactCircleCurve": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "9b6b93e0a7ec"
+   "fingerprint": "f5f68a1ea4c7"
   },
   "ObjectContactConvexConvex": {
-   "checked": "2026-12-02",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "e6584d3b3809"
+   "fingerprint": "746c2b52fc12"
   },
   "ObjectContactConvexRoll": {
-   "checked": "2026-12-02",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "d577d412543b"
+   "fingerprint": "38f06ed5fc9e"
   },
   "ObjectContactCoordinate": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "8cb32da29936"
+   "fingerprint": "28c39b1bd7ab"
   },
   "ObjectContactCurveCircles": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "bd96b68c8644"
+   "fingerprint": "83cde82d887e"
   },
   "ObjectContactCurveCurve": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "2359cd5db606"
+   "fingerprint": "f1c75fc13bf6"
   },
   "ObjectContactCurveSurface": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "21bd1c99a831"
+   "fingerprint": "fc975810ccc9"
   },
   "ObjectContactCurveTriangle": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "68ada54e78f8"
+   "fingerprint": "468470b9e304"
   },
   "ObjectContactCylinderCylinder": {
-   "checked": "2026-11-18",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "363137733a30"
+   "fingerprint": "a67a384e06ca"
   },
   "ObjectContactCylinderTriangle": {
-   "checked": "2026-11-18",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "aca755143ecd"
+   "fingerprint": "88b8e826ad8e"
   },
   "ObjectContactFrictionCircleCable2D": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "cb8ea34f7dcf"
+   "fingerprint": "9dcfee37df5b"
   },
   "ObjectContactSphereCurve": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "c5d0f48fa1fd"
+   "fingerprint": "b84df298297c"
   },
   "ObjectContactSphereCylinder": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "772f5706efe2"
+   "fingerprint": "795d997d0c6f"
   },
   "ObjectContactSphereSphere": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "046f5ffaf444"
+   "fingerprint": "af67ee469393"
   },
   "ObjectContactSphereTorus": {
-   "checked": "2026-11-18",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "ff4e112b29fb"
+   "fingerprint": "8eff19d831aa"
   },
   "ObjectContactSphereTriangle": {
-   "checked": "2026-11-18",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "395ef68b7b01"
+   "fingerprint": "442b1f5228ef"
   },
   "ObjectContactSurfaceSurface": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "57eeddce6553"
+   "fingerprint": "50201afe01f3"
   },
   "ObjectFFRF": {
-   "checked": "2026-11-25",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "f0ba0a9e38d4"
+   "fingerprint": "255a43799686"
   },
   "ObjectFFRFreducedOrder": {
-   "checked": "2026-11-25",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "f889f181d8a0"
+   "fingerprint": "5e94ae944b4e"
   },
   "ObjectGenericODE1": {
    "checked": "2026-10-29",
@@ -437,74 +437,74 @@
    "fingerprint": "1fd834d1cdd0"
   },
   "ObjectJointALEMoving2D": {
-   "checked": "2026-11-22",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "7f12371c2f1e"
+   "fingerprint": "53b2de264cb0"
   },
   "ObjectJointCurve": {
-   "checked": "2026-11-24",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "a8314320b7ae"
+   "fingerprint": "a45e7843b89f"
   },
   "ObjectJointCurve2D": {
-   "checked": "2026-11-24",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "13638bf12c60"
+   "fingerprint": "a69f79a4edb8"
   },
   "ObjectJointGeneric": {
-   "checked": "2026-11-18",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "24e6329a7e3d"
+   "fingerprint": "78400eafb242"
   },
   "ObjectJointPrismatic2D": {
-   "checked": "2026-11-18",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "38375af93b21"
+   "fingerprint": "22f608580483"
   },
   "ObjectJointPrismaticX": {
-   "checked": "2026-11-18",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "d513d140ee44"
+   "fingerprint": "da6bc9db19d5"
   },
   "ObjectJointRevolute2D": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "49505848e157"
+   "fingerprint": "0af5d703994f"
   },
   "ObjectJointRevoluteZ": {
-   "checked": "2026-11-18",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "42436f65cc9e"
+   "fingerprint": "3cd3e885abcb"
   },
   "ObjectJointRollingDisc": {
-   "checked": "2026-11-06",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "40c59e202d26"
+   "fingerprint": "a91cd63e7c05"
   },
   "ObjectJointSliding2D": {
-   "checked": "2026-11-23",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "89aaf359a04f"
+   "fingerprint": "cbc9ea17600f"
   },
   "ObjectJointSpherical": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "bf51bee67108"
+   "fingerprint": "890ce0d12e83"
   },
   "ObjectJournalBearing": {
-   "checked": "2026-11-08",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "0a9e911fba4d"
+   "fingerprint": "2cf60e93560f"
   },
   "ObjectKinematicTree": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "f142c970877b"
+   "fingerprint": "708dc3f02166"
   },
   "ObjectMass1D": {
-   "checked": "2026-10-17",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "ddf0569c1bfb"
+   "fingerprint": "d565b30e9177"
   },
   "ObjectMassPoint": {
    "checked": "2026-11-16",
@@ -532,59 +532,59 @@
    "fingerprint": "35c0d5a5acfb"
   },
   "ObjectSolidFEM": {
-   "checked": "2026-11-24",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "dbdc443c1666"
+   "fingerprint": "52c3005fa47c"
   },
   "ObjectSolidTetrahedron": {
-   "checked": "2026-11-24",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "2708db7c162b"
+   "fingerprint": "2f22f02a7bf8"
   },
   "ObjectUserBody": {
-   "checked": "2026-11-13",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "b7ac6a8cf1f5"
+   "fingerprint": "c4ca31c0cde3"
   },
   "SensorBody": {
-   "checked": "2026-12-02",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "6c6996248745"
+   "fingerprint": "9eeeaa3b57b7"
   },
   "SensorKinematicTree": {
-   "checked": "2026-12-03",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "52ce1f826139"
+   "fingerprint": "0e5bec5a9dca"
   },
   "SensorLoad": {
-   "checked": "2026-10-06",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "ab7e15d3385b"
+   "fingerprint": "160a34065b92"
   },
   "SensorMarker": {
-   "checked": "2026-12-01",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "49fb9fd4b3fb"
+   "fingerprint": "e1eb7fe45e57"
   },
   "SensorNode": {
-   "checked": "2026-12-01",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "eae017b24e8d"
+   "fingerprint": "1acf119557b8"
   },
   "SensorObject": {
-   "checked": "2026-12-01",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "37c2e4df11de"
+   "fingerprint": "0667108a9b5f"
   },
   "SensorSuperElement": {
-   "checked": "2026-10-06",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "f33c3053e9e8"
+   "fingerprint": "34080d614e9d"
   },
   "SensorUserFunction": {
-   "checked": "2026-10-25",
+   "checked": "2026-12-22",
    "by": "Claude-JG",
-   "fingerprint": "b5f6daf566e2"
+   "fingerprint": "ef81f595fe41"
   }
  }
 }

@@ -133,7 +133,8 @@ the joint then takes the coordinates of the new segment. The curve
 parameter at the start of the step is that of the data node at the start of the step, so a repeated step starts from
 the same $s$.
 
-The joint is an algebraic constraint and needs an implicit solver or the static solver.
+The joint is an algebraic constraint and needs an implicit solver or the static solver; it has no equations at velocity
+level (index 2), so a solver with `useIndex2Constraints = True` or TrapezoidalIndex2 stops with an error.
 
 **Userfunction**: `curveCoordinateUserFunction(mbs, t, itemNumber)`
 A user function, which prescribes the curve parameter $s$ as a function of time: the joint keeps the point of
