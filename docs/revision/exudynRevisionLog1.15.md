@@ -15422,3 +15422,15 @@ the border of a glyph takes nothing of its neighbour. test_modernRenderer.py dra
 renderers and finds no column of ink the OpenGL renderer has not; with the former condition it found 2. The
 maintainer checked the build: the lines are gone.
 
+<a id="rg1-12-16"></a>
+### RG1.12.16 — the icon bar at a start with the raytracer (2026-12-23, #4362)
+
+The GUI check of the maintainer on Windows: texturesExample.py, which starts with `useRaytracer=True`, showed the icon
+bar with empty fields instead of its icons; switching the raytracer off brought them, and they stayed after switching
+it on again. The modern renderer uploaded the textures of the TextureStore, the icons among them, in RenderFrame only;
+the frames of the raytracer show the image by PresentImage and draw the overlays over it, so that until a first
+realtime frame the icon textures were not on the GPU. PresentImage uploads the textures as RenderFrame does. The release
+run of 1.15.1 was stopped for it. test_modernRenderer.py starts a scene with the raytracer in a process of its own
+(any earlier realtime frame would upload the icons) and compares the dark pixels of the icons with the OpenGL renderer:
+without the fix 136 against 1717, with it 1532.
+

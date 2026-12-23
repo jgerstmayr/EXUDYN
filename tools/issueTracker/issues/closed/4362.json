@@ -1,0 +1,17 @@
+{
+  "number": 4362,
+  "title": "The icon bar of the modern renderer has no icons when it starts with the raytracer",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "LOW",
+  "description": "Found by the maintainer in the GUI check of 1.15 on Windows (texturesExample.py, useRaytracer=True): the icon bar shows empty fields instead of its icons; switching the raytracer off brings them, and they stay when it is switched on again. The modern renderer uploads the textures of the TextureStore - the icons of the icon bar among them - in RenderFrame only, which the frames of the raytracer do not call: they show the raytraced image by PresentImage and draw the overlays over it, whose icon textures were then never uploaded.",
+  "dateRaised": "2026-12-23",
+  "deadline": "2027-06-21",
+  "dateResolved": "2026-12-23 16:17",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/ModernBackend.cpp",
+  "releaseNotes": "PresentImage of the modern renderer uploads the textures of the TextureStore as RenderFrame does, so that the overlays over the raytraced image - the icons of the icon bar - have their textures also before a first realtime frame. test_modernRenderer.py starts with the raytracer in a process of its own and compares the icons with the OpenGL renderer.",
+  "resolvedInVersion": "1.15.2"
+}

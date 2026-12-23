@@ -11,7 +11,7 @@
 #           modified body (its GPU buffers replaced, the count of meshes unchanged), a textured
 #           scene and the variants faces off and contour colors; the texts, the controls (the
 #           pixel overlay), the static overlay (coordinate system, computation info), a text with multisampling
-#           (no lines at the borders of the characters), the
+#           (no lines at the borders of the characters), the icon bar over the image of a start with the raytracer, the
 #           highlight of an item and the selection by the mouse (exudyn.special.renderer.SelectAt:
 #           the same item at the same depth as the OpenGL renderer finds) are compared with the
 #           OpenGL renderer, the clipping plane is checked to cut the scene exactly; the wide lines (quads
@@ -308,12 +308,43 @@ print('IMAGES_WRITTEN')
 '''
 
 
-def RenderImages(fileName):
+#the script of a second child process: a start with the raytracer, before any other frame of the modern renderer,
+#so that the textures of the icon bar are uploaded only on the way of the raytraced image
+iconBarScript = r'''
+import sys
+import numpy as np
+import exudyn as exu
+import exudyn.graphics as graphics
+exu.special.userInterface.hiddenRenderWindow = True
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -0.5], size=4, nTiles=4)])
+mbs.Assemble()
+vs = SC.visualizationSettings
+vs.view0.window.renderWindowSize = [640, 480]
+vs.general.showHelpOnStartup = 0
+vs.general.iconBar.showInImages = True
+vs.view0.camera.useRaytracer = True
+images = {}
+for (name, modern) in [('modern', True), ('legacy', False)]:
+    exu.special.renderer.useModern = modern
+    if not SC.renderer.Start():
+        print('NO_OPENGL_CONTEXT')
+        sys.exit(0)
+    SC.renderer.DoIdleTasks(waitSeconds=0.3)
+    images[name] = SC.renderer.RedrawAndGetImage()
+    SC.renderer.Stop()
+np.savez(sys.argv[1], **images)
+print('IMAGES_WRITTEN')
+'''
+
+
+def RenderImages(fileName, childScript=None):
     """the images of the child process as {name: array}, or None with the reason if the modern renderer could not draw"""
     environment = dict(os.environ, EXUDYN_SUPPRESS_UI_WINDOW_OPEN='1',
                        EXUDYN_OUTPUTDIRECTORY=os.path.dirname(os.path.abspath(fileName)))
     environment.pop('PYTHONPATH', None)
-    result = subprocess.run([sys.executable, '-c', script, fileName], env=environment, capture_output=True,
+    result = subprocess.run([sys.executable, '-c', childScript or script, fileName], env=environment, capture_output=True,
                             text=True, timeout=180)
     output = result.stdout + result.stderr
     if ('NO_OPENGL_CONTEXT' in output or 'NO_MODERN_CONTEXT' in output
@@ -449,3 +480,18 @@ if __name__ == '__main__': #the images as PNG files into a folder, to look at th
     for (name, image) in (images or {}).items():
         graphicsRegression.WritePNG(os.path.join(folder, name + '.png'), image)
         print(name, image.shape)
+
+
+@pytest.mark.skipif(NoDisplay(), reason='no display for an OpenGL context')
+def testModernRendererIconBarRaytracerStart(tmp_path):
+    """started with the raytracer, the icon bar drawn over the raytraced image shows the icons of the OpenGL renderer"""
+    if not exudyn.special.renderer.hasModernRenderer:
+        pytest.skip('this build has no modern renderer (exudev build --modern-renderer)')
+    (images, output) = RenderImages(str(tmp_path / 'iconBar.npz'), iconBarScript)
+    if images is None:
+        pytest.skip('the modern renderer could not draw:\n' + output[-2000:])
+    #the dark pixels of the icons in the strip of the icon bar at the right border; without the textures of the icons
+    #the modern renderer drew less than a tenth of them
+    (modern, legacy) = [int(np.count_nonzero(images[name][:, -30:].min(axis=2) < 120)) for name in ['modern', 'legacy']]
+    assert legacy > 0 and modern > 0.5 * legacy, 'the icons over the raytraced image: ' + str(modern) + ' dark pixels, OpenGL renderer ' + str(legacy)
+

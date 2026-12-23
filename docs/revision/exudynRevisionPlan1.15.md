@@ -536,6 +536,12 @@ Done 2026-12-23 (#4360 resolved): the AVX2 references recorded again, the record
 
 Done 2026-12-23 (#4361 resolved): the marker of the background cell tested as u < -0.5, a gap between the cells of the font atlas, a test with multisampling; checked by the maintainer. [log](exudynRevisionLog1.15.md#rg1-12-15)
 
+#### **CLOSED_RG1.12.16** The icon bar of the modern renderer without icons at a start with the raytracer (#4362)
+
+#4362, from the GUI check of 1.15 on Windows by the maintainer (texturesExample.py), 2026-12-23.
+
+Done 2026-12-23 (#4362 resolved): PresentImage uploads the textures; a test of a start with the raytracer. [log](exudynRevisionLog1.15.md#rg1-12-16)
+
 ### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 
 As revision2026c step RG1.8: docs/revision/exudynRevisionPlan1.16.md and its log; the record of this plan and the texts of its steps in its log; planManager.py, CLAUDE.md, docs/dev/WORKFLOW.md and the citations of the open steps.

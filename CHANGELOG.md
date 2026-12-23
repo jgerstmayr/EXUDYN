@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.15 | Pastorius | 2 | 1.15.1 |
+| 1.15 | Pastorius | 3 | 1.15.2 |
 | 1.14 | Parker | 580 | 1.14.589 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
@@ -32,6 +32,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.15 - Pastorius (current)
 
+- **1.15.2** <span class="textred">`BUG`</span> `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The icon bar of the modern renderer has no icons when it starts with the raytracer (#4362)
+  - description: Found by the maintainer in the GUI check of 1.15 on Windows (texturesExample.py, useRaytracer=True): the icon bar shows empty fields instead of its icons; switching the raytracer off brings them, and they stay when it is switched on again. The modern renderer uploads the textures of the TextureStore - the icons of the icon bar among them - in RenderFrame only, which the frames of the raytracer do not call: they show the raytraced image by PresentImage and draw the overlays over it, whose icon textures were then never uploaded.
+  - **notes:** PresentImage of the modern renderer uploads the textures of the TextureStore as RenderFrame does, so that the overlays over the raytraced image - the icons of the icon bar - have their textures also before a first realtime frame. test\_modernRenderer.py starts with the raytracer in a process of its own and compares the icons with the OpenGL renderer.
+  - date resolved: **2026-12-23 16:17**, date raised: 2026-12-23
 - **1.15.1** <span class="textred">`BUG`</span> `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Thin vertical lines in the texts of the modern renderer (#4361)
   - description: Found by the maintainer (2026-12-23) before the release 1.15: the texts of the modern renderer (the title, the info text, 'time = 0') show thin vertical lines at the borders of characters, e.g. before 'press' and after 'stop'; not in 1.14.218, visible in 1.14.492; the raytracer draws the texts without them. Since e80e500cd (2026-12-14) the modern renderer draws the texts from an atlas of the bitmap font (ModernBackend::MakeFontAtlas): the cells of the characters lie next to each other without a gap, the sampler is linear, and the texture coordinates of a character start 0.001 cell widths inside its cell (u0, u1 in ModernBackend.cpp) - so the linear filter likely takes the border column of the neighbouring cell, or a quad at a fractional pixel position does. To be fixed before the release on GitHub: e.g. a gap of empty texels between the cells, texture coordinates at texel centers, or quads at whole pixels; an image test of a text that would show the lines.
   - **notes:** The shaders of the texts, of their selection and of the pixel overlay test the marker of the background cell (u = -1) as u \< -0.5: multisampling evaluated the edge pixels of the characters in the first column of the font atlas (u from 0) outside of the quad with u below 0 and drew the text color; the font atlas has 2 empty texels between its cells. test\_modernRenderer.py draws a text with multisampling by both renderers and compares.

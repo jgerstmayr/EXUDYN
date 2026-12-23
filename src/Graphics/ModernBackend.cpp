@@ -2722,6 +2722,7 @@ void ModernBackend::PresentImage(Index viewID, const ResizableArray<unsigned cha
 	service.MakeContextCurrent(viewID);
 	ModernPlatform::PrepareFrameState();
 	ModernPlatform::BeginPasses();
+	UpdateTextures(); //the textures of the overlays drawn over the image (the icons of the icon bar), as RenderFrame does
 	if (presentImage.id == 0 || presentWidth != (int)imageWidth || presentHeight != (int)imageHeight)
 	{
 		ReleasePresentImage();
