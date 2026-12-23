@@ -15351,3 +15351,46 @@ comparisons passed, and the same job had passed one run before (ba2ba3db7) with 
 frames; the test read the state after a fixed `DoIdleTasks(waitSeconds=0.3)`. The script of the test now waits with
 `SelectAndWait` until the expected state - the brick found, then nothing at the background -, at most 5 s, so that a
 wrong selection still fails. Passes locally on Direct3D 11 and on WARP (`EXUDYN_TEST_SOFTWARE_DEVICE=1`).
+
+<a id="rg1-12-12"></a>
+### RG1.12.12 — the test artifacts of the GitHub wheels hold the logs of the run only (2026-12-23, #4358)
+
+The merged artifacts of the rehearsal of 1.14.587.dev1 held in testmodels/ the 88 tracked test suite logs of 1.9.0 to
+1.14.6 besides the 10 of the run (maintainer): the steps Upload tests of wheels.yml take
+`python/logs/testmodels/testSuiteLog_V*.txt` from the checkout. A step before Build wheels in the Windows and the
+macOS job removes the tracked logs in the runner; nothing in the runners reads them. The Linux jobs upload no log, as
+their suite runs in the manylinux container; the Linux logs of a release come from `exudev linux`. Approved by the
+maintainer (a change of .github/workflows); to be seen in the next run on GitHub.
+
+<a id="rg1-12-13"></a>
+### RG1.12.13 — the performance tests of build --complete (2026-12-23, #4359)
+
+**build --complete of 1.14.587.dev1**, after the conda MKL packages (mkl, intel-openmp, mkl-service, mkl_fft,
+mkl_random, blas, tbb) were removed from venvP313, where their libiomp5md.dll and that of torch had stopped the serial
+suite at sparseFactorizationTest.py (OMP Error #15): the suites of Python 3.11 to 3.15, the examples and pytest pass;
+the performance tests failed the same on all five. perfAccessFunctionsAD:rigidRxyz-n100-implicit (38.069780973674625,
+1.2e-9) and rigid2D-n200-implicit (333.2416865618659, 1.6e-10) differ from the references recorded with 1.14.541
+(#4305); the installed 1.14.541 of the bisect reproduces the references, and the only change since that acts on
+spring-dampers between rigid body markers is 70d41366d (#4319, the connector Jacobians on body markers), which
+re-recorded the references of the suite, not those of the performance tests, which the gates do not run. Both
+references re-recorded. The coverage check failed on raytracerNearPlaneBenchmark.py (#4225, run by hand), now on the
+list of the models not run. runPerformanceTests.py passes.
+
+<a id="rg1-11"></a>
+### RG1.11 — revisions.md revised for 1.15 (2026-12-23)
+
+- The section "After version 1.14" (about 1810 lines, one entry per issue) is the section "Version 1.15" (about 1200
+  lines, labels sec-revisions-1-15 and sec-revisions-after-1-14) in the structure of 1.14: an introduction with 12
+  main parts; What can break a script, by topic (FEM and solids, beams and plates, sliding joints, curves and surfaces,
+  contact, joints, connectors and constraints, solvers, robotics, graphics and renderer, the Python library,
+  platforms, examples and test models) and a table of the 13 deprecations with replacement and removal; What is new to
+  use, by topic, each feature short with its links (1163 -> 498 lines); Errors that say more; What is new to read;
+  What changed behind the scenes.
+- Changes of features that existed in 1.14 moved from What is new to What can break a script (constraint scaling,
+  CreateSolidTetrahedraFromFEM renamed, the layout of WindowControls, the defaults modified Newton in the local frame
+  and the modern renderer); the modern renderer is described once, as it is, under What is new.
+- Every issue number (390), every link (127) and every label of the former section is kept, and every label cited
+  exists; the html documentation builds. Drafted by a sub-agent, checked by script and in parts by reading.
+- The maintainer read the draft: "looks good". Open in RG1.11: the plan into the log, with the transition (RG1.13) after
+  the release.
+

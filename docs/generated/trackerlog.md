@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.587.dev1
+- Exudyn version = 1.14.589.dev1
 - last change = 2026-12-23
-- Number of issues = 4357
-- Number of resolved issues = 4340 (587 in current version)
+- Number of issues = 4360
+- Number of resolved issues = 4342 (589 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12669,6 +12669,10 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` macOS GUI check of 1.15: the Record frames button styled differently; Shift + mouse wheel does not zoom the scope horizontally (#4357)
+  - description: Found by the manual GUI check of 1.14.585.dev1 on macOS arm64 (tmp/MacOS/exuReleaseReport\_MacOSV1.14.585.txt, check IDs S1 and C2). S1: in the section Create animations of the solution viewer the button Record frames looks different from the adjacent buttons Make mp4 and Delete images; the three should look the same. C2: Shift + mouse wheel does not zoom the scope horizontally on macOS, Ctrl + mouse wheel zooms it vertically as expected (the scope is drawn by the renderer, src/Graphics/GlfwClientExtended.cpp; on macOS the system may turn Shift + vertical wheel into a horizontal scroll). Both pass on Windows and Ubuntu arm. \[2026-12-23, Claude-JG\]: More precisely: the GUI check on Ubuntu arm had no notes; the Windows check is the one of the maintainer.
+  - **remarks:** deferred until 2027-02-01 (Claude-JG, 2026-12-23): Maintainer 2026-12-23: raised from the macOS GUI check, not fixed for the release 1.15; taken up in the plan 1.16 (RG1.12.11).
+  - date raised: 2026-12-23
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` exudyn.geometry with netgen-mesher 6.2.2501: AttributeError instead of a clear error; four geometry test models fail in venvP311 (#4352)
   - description: build --complete stopped at the suite of venvP311 (netgen-mesher and ngsolve 6.2.2501): geometryMultibodyTest, geometryModelDescriptionTest, geometryFlexibleBodiesTest fail in netgenBackend.Tessellate with 'OCCGeometry object has no attribute faces', geometryTest with 'Selection.Expect: expected 1 faces, found 0'. The other environments have 6.2.2601 or 6.2.2608. exudyn.geometry should name the netgen version it needs and fail clearly (CLAUDE.md rule 6), and the test runner should skip the models where netgen is too old, or venvP311 gets netgen 6.2.2608.
   - date raised: 2026-12-22

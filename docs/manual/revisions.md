@@ -14,33 +14,150 @@ plans and logs, which are working documents of the project rather than user docu
 They are linked from the [developer documentation](../dev/README.md), together with the
 [decisions](../dev/DECISIONS.md) that set the course of the project.
 
+(sec-revisions-1-15)=
 (sec-revisions-after-1-14)=
-## After version 1.14
+## Version 1.15
 
-The development versions after 1.14.6, which lead to 1.15.
+A feature release on the base of 1.14. Its main parts:
+
+- **Solid finite elements of every type**: `ObjectSolidElement` and `ObjectSolidFEM` with hexahedra, wedges and
+  pyramids next to the tetrahedra, meshes of several types and several materials in one object, the heat equation,
+  `LoadSurfacePressure` and the inertia forces of a moving frame.
+- **The `FEMmodel` of `exudyn.FEM`**: meshes generated, imported from Abaqus, gmsh, Ansys and Matrix Market and
+  exported to Abaqus, named sets, mesh checks, merged and tied meshes, a sparse factorization by PARDISO, NGsolve as a
+  backend, and the element formulas in C++ in `exudyn.cFEM`.
+- **Reduced flexible bodies for rotors and large deformation**: modal damping, mean-axis and free-interface modes,
+  geometric and parametric stiffening, the enriched basis and the hyper-reduced elastic force
+  `ObjectReducedSolidForces`.
+- **CAD geometry**: `exudyn.geometry` reads STEP assemblies, names their faces, shows them in the `GeometryViewer` and
+  creates the multibody model of rigid and flexible parts with its joints.
+- **`exudyn.analysis`**: nonlinear dynamics (bifurcations, Lyapunov exponents, continuation, periodic solutions,
+  harmonic balance), rotordynamics, linear state-space models and frequency responses, ride comfort, and a kinematic
+  solver with the actuator loads.
+- **Modified Newton in the local frame**, the default: rotating structures need far fewer Jacobians, also in the
+  implicit Runge-Kutta solvers.
+- **The modern renderer**, the default: Direct3D 11 on Windows, Metal on macOS and OpenGL on Linux, with shadows, the
+  materials of the raytracer, sorted transparency and images without a window.
+- **The renderer and the GUI**: a new `SolutionViewer`, labels, logarithmic sliders and scope axes, a renderer
+  diagnosis, a double click that selects.
+- **Joints and connectors for machines**: drives, limits, backlash and friction of a joint axis
+  (`JointAxisFeatures`), impact models and backlash in `ObjectConnectorCoordinateSpringDamperExt`, the journal bearing
+  with mixed friction, temperature and a drawing of its film, a hydraulic cylinder with end stops.
+- **Contact with surfaces**: smooth surfaces over triangle meshes, and line and area contacts of curves and surfaces.
+- **Item handles**: the index returned by `mbs.Add...` and `mbs.Create...` gives access to its item.
+- **Robotics with ROS 2**, and joint forces and rotations over several turns measured by sensors.
+
+Many of the changes below change results. Where a change concerns an item or function new in 1.15, it is not listed
+as a change: what is described is how the item works now.
 
 ### What can break a script
 
-- **`machines.InvoluteGear` samples the involute over the flank only** (#4336, #4329): `maxSteps` is the number of
-  points of one flank (at least 2, a ValueError below); from 3 on the pitch point is one of them, so that the tooth
-  thickness on the pitch circle is exact. Every gear outline changes; gears with many teeth and small `maxSteps` work.
-  The default is 25 instead of 100, about the number of points of before, with the flank within 5e-4 of the module of
-  the exact involute; a given `maxSteps` gives 3 to 5 times the points of before.
-- **`SetSolutionState` sets the time of the row also in the current state** (#4330), so that the label `time = ...` of
-  the render window and of images shows the time of the state drawn; `mbs.systemData.GetTime()` then gives that time.
-- **The settings of EigenSparse are in `simulationSettings.linearSolver.eigenSparse`** (#4253), stored with the
-  settings of a run: `solveByRows`, `parallelSubstitution`, `parallelSubstitutionPivotThreshold`,
-  `parallelSubstitutionTreeDepth`, `levelSubstitution` and `levelSubstitutionMinimumWork`. `exu.special.solver.eigenSparse`
-  is removed without deprecation; a script that set one of them sets it in the simulation settings instead.
-- **`exudyn.special.beams` is removed** (#4246): the lumped mass of `ObjectBeamGeometricallyExact` is its parameter
-  `lumpedMass`, stored with the model and chosen per beam, instead of `exu.special.beams.geometricallyExactLumpedMass`
-  for all beams.
-- **`ObjectJointSliding` and `MarkerBodyBeamShape` are removed** (#3786), deprecated since 1.14: the sliding joint on
-  a chain of beam elements is `ObjectJointCurve` on one `MarkerBeamCurve` over the elements; with `elementShape=True`
-  the curve is the shape of the elements and the results are those of `ObjectJointSliding` to round-off. The data node
-  holds the segment and the curve parameter, `[-1, s]` lets the joint find the segment of `s`; `constrainRotations`
-  locks the rotations about the tangent, the normal and the binormal (none by default). `exudev scripts` reports both
-  names in a script.
+#### FEM and solids
+
+- **`exudyn.FEM.FEMmodel` takes the place of `FEMinterface`** (#3929): the same data, files and functions, with one
+  argument list per function. `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, ...)` takes the interfaces as
+  node lists or as the dicts of `fem.GetInterface(nodes, weights)` - `interfaces=[fem.GetInterface(n, w) for (n, w) in
+  zip(boundaryNodesList, boundaryNodesWeights)]` in place of `boundaryNodesList=..., boundaryNodesWeights=...`, also in
+  `ComputeHurtyCraigBamptonModesNGsolve`; `ComputeEigenmodes` and `ComputeEigenmodesNGsolve` take `nEigenModes` in
+  place of `nModes`, the HCB modes `verbose` in place of `verboseMode` and `timerTreshold`; `GetNodesInCube` is
+  `GetNodesInBox`, `ComputeEigenModesWithBoundaryNodes` is `ComputeEigenmodesWithBoundaryNodes`. `FEMinterface` is
+  deprecated (removed in 2031): it keeps the earlier names and arguments and warns once, at `FEMinterface()`;
+  `exudev scripts` reports it.
+- **The `...NGsolve` computations of the FEMmodel and `excludeRigidBodyMotion` are deprecated** (#3993, removed in
+  2031, with `FEMinterface`): `ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes, ...)`,
+  `ComputeHurtyCraigBamptonModesNGsolve(bfM, bfK, interfaces, nEigenModes)` and
+  `ComputePostProcessingModesNGsolve(fes, material, ...)` are `ComputeEigenmodes(nEigenModes, ..., backend='ngsolve')`,
+  `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, backend='ngsolve')` and
+  `ComputePostProcessingModes(material, ..., backend='ngsolve')`, which they call; `excludeRigidBodyMotion=True` of
+  `ComputeHurtyCraigBamptonModes` is `frame=HCBframe.firstInterface` (the default), `False` is `frame=HCBframe.none`.
+  They warn and are counted in `exudyn.diagnostics.deprecation`; the examples use the new calls. The deprecated
+  functions compute with the backend: the eigenmodes are converged by ARPACK instead of 40 iterations of PINVIT from a
+  random start (on a coarse mesh 8 percent off, and different in every run), the Hurty-Craig-Bampton modes are those
+  of `ComputeHurtyCraigBamptonModes` with RBE2, and `bfM`, `bfK` and `maxEigensolveIterations` are no longer used
+  (#3988).
+- **`exudyn.FEM.KirchhoffMaterial` is deprecated** (#3995, removed in 2031): the functions of `FEMmodel` take a
+  material item, `KirchhoffMaterial(E, nu, rho)` is `MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu, density=rho)`;
+  `KirchhoffMaterial(materials=..., fes=fes)` of the regions of an NGsolve mesh is `{name: material}` or no material,
+  the materials that `ImportMeshFromNGsolve` stores per region. It warns, and each `KirchhoffMaterial()` is counted in
+  `exudyn.diagnostics.deprecation`.
+- **`ImportMeshFromNGsolve` warns on keyword arguments it does not know** (#4158, removed in 2031): it ignored them,
+  also a misspelled `meshorder=2`; they are deprecated, warn and are counted as
+  `library.FEMmodel.ImportMeshFromNGsolve.kwargs`. `FEMmodel.GetNodesOfNGsolveBoundary(mesh, name)` is deprecated
+  (removed in 2031): the node sets of the boundaries, `GetNodeSet(name)` after `ImportMeshFromNGsolve` or
+  `CreateNGsolveBoundaryNodeSets`, hold its nodes. `CreateNonlinearFEMObjectGenericODE2NGsolve` with `meshOrder=2`
+  works: it made the mesh second order twice, which added nodes that no element uses, and the force failed at the
+  first evaluation.
+- **`FEMmodel.CreateBlockMesh` replaces `CreateTetrahedralBlockMesh`** (#3947): the same meshes, with
+  `elementType='Tet4'` or `'Tet10'` in place of `meshOrder=1` or `2`, and the block placed by a homogeneous
+  transformation, `transformation=exu.HT(translation=p)` in place of `position=p`; `CreateTetrahedralBlockMesh`
+  (new in 1.14.6) is removed.
+- **`CreateSolidTetrahedraFromFEM` is `CreateSolidElementsFromFEM`** (#4086): renamed, it adds an
+  `ObjectSolidElement` for an element of the other types; `CreateSolidFEM` adds one `ObjectSolidFEM` for a mesh of any
+  types, refuses `activeElement=False` (#4072), and `ComputeMassAndStiffnessMatrices` of a mesh of tetrahedra and other
+  types takes `numberOfIntegrationPoints=0` only.
+- **`FEMmodel.eigenValues` holds the eigenvalues of the computed modes, also with the dense solver** (#3935):
+  `ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)` stores the `nModes` eigenvalues of the
+  modes in `modeBasis`, as the sparse solver does, and no longer all eigenvalues of the mesh;
+  `GetEigenFrequenciesHz()[0]` is the first elastic frequency then, where a script took `[6]` before. The free modes
+  of `ComputeHurtyCraigBamptonModes` (no interfaces) store those of their modes without the rigid body modes.
+- **The eigenmodes of `exudyn.FEM` have a fixed sign** (#4079): `ComputeEigenmodes`,
+  `ComputeEigenmodesWithBoundaryNodes` and the eigenmodes of `ComputeHurtyCraigBamptonModes` turn each mode so that its
+  first entry of at least half the largest magnitude is positive; before, the sign came from the eigensolver and could
+  differ between the dense and the sparse solver, the backends, versions and platforms, and with it every result built
+  from modes in another basis than the body's (a stiffening matrix of a rotor moved by 1-2 percent). A mode may change
+  its sign once, and so may the modal coordinates of a reduced body; the modes of a repeated eigenvalue can still turn
+  within their space. The sparse eigensolvers of `exudyn.FEM` and `ComputeODE2Eigenvalues` start from a fixed vector
+  instead of a random one, so that the modes of close eigenvalues, and the reduced models built from them, are the
+  same in every run (#3808).
+- **`ComputeHurtyCraigBamptonModes` without `computationMode` warns** (#4059): the default `computationMode=None`
+  computes RBE2 interfaces as before and warns (`FEM.interfacesDefaultRBE2`, once per call) where an interface has no
+  `'type'` of its own, as RBE2 makes each interface rigid and stiffens a free body or a body in soft seats, where RBE3
+  or FlexibleIE fit; `computationMode=HCBstaticModeSelection.RBE2` keeps the results without the warning. The
+  deprecated `FEMinterface` and `ComputeHurtyCraigBamptonModesNGsolve` stay RBE2 without a warning.
+- **Hurty-Craig-Bampton modes with RBE3 interfaces that share nodes** (#3793): `ComputeHurtyCraigBamptonModes` with
+  `RBE3` or `FlexibleIE` takes interfaces with common nodes, whose displacements enter the averages of each of them;
+  shared nodes made the static modes wrong before.
+- **The static modes of large RBE3 and FlexibleIE interfaces** (#3934) fulfill their interface conditions to 1e-15
+  instead of 1e-8, which moves results in about the 9th digit; the eigenvalues are those of before to 1e-12, and RBE2
+  gives the same eigenmodes as before.
+- **The static modes of RBE3 and FlexibleIE interfaces are scaled to the largest displacement magnitude 1** (#4157):
+  `ComputeHurtyCraigBamptonModes` divided the static modes of an averaging interface by their largest positive
+  displacement, so that a larger negative one gave a displacement above 1 - an interface of nodes uneven about its
+  center in mm, whose unit rotations move nodes by more than 1 - and modes without positive displacements were left
+  unscaled or turned. The modes keep their signs; where they are scaled differently, the modal coordinates of the
+  reduced body scale with them, and the motion of the body is the same.
+- **New mass or stiffness matrices of a `FEMmodel` clear what was computed from the former ones** (#4198):
+  `ComputeMassAndStiffnessMatrices`, the readers of matrices and an assigned `fem.massMatrix` or `fem.stiffnessMatrix`
+  (also `ScaleMassMatrix`, `ScaleStiffnessMatrix`, `AddElasticSupportAtNode`, `AddNodeMass`) clear `modeBasis`,
+  `eigenValues`, `postProcessingModes`, the geometric and parametric stiffening and the hyper-reduction, which no
+  longer belonged to the matrices; compute the modes after the matrices are final
+  ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
+  `ComputeParametricStiffeningMatrices` with `basisFunction` keeps `eigenValues` of the stiffness matrix; before, they
+  were those of the tangent stiffness of the largest speed (#4203).
+- **The matrices of a mesh of several materials as in CreateSolidFEM** (#4056): `ComputeMassAndStiffnessMatrices`
+  computes the matrices of `CreateSolidFEM` with the materials it stores, so that an element in several element sets
+  has the material of the last set, as in `MeshEvaluator`, and is counted once - before it was added once per set -,
+  and an element of no set is refused.
+- **`ReadMatrixFromAnsysMMF` reads the header of the Matrix Market file** (#4160): a `general` file gives its entries as
+  they are, a `symmetric` one, as Ansys writes it, its triangle and the mirrored off-diagonal entries, a
+  `skew-symmetric` one those mirrored with the opposite sign, and a file without header line is read as symmetric;
+  before, every file was mirrored, which added to every off-diagonal entry of a general file its transposed one. The
+  array (dense) format is refused with a `ValueError` that names `FEMmodel.ReadMassMatrixFromMatrixMarket`, which reads
+  it ([ansysMatrixMarketTest.py](../../python/TestModels/fem/ansysMatrixMarketTest.py)).
+- **The elements of an Ansys text export connect to the nodes of their numbers** (#4172):
+  `FEMmodel.ReadElementsFromAnsys` finds the node numbers of the elements among those read by
+  `ReadNodalCoordinatesFromAnsys` (stored in `metaData['nodeLabels']`), and `ReadElementsFromAnsysTxt` takes them as
+  `nodeNumbers`; before, node number $n$ was the node at index $n-1$, while the nodes are sorted by their numbers, so
+  that a node export whose numbers are not exactly 1 to $n$ connected the elements to wrong nodes. The same holds for
+  the rows of the matrices, `FEMmodel.ReadMassMatrixFromAnsys` and `ReadStiffnessMatrixFromAnsys`, and
+  `ReadMatrixDOFmappingVectorFromAnsysTxt` takes `nodeNumbers` (#4205). Exports numbered 1 to $n$ give the same mesh
+  as before ([ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py)).
+- **The argument `verbose` of `ReadNodalCoordinatesFromAnsysTxt` and `FEMmodel.ReadNodalCoordinatesFromAnsys` is
+  deprecated** (#4173, removed in 2031): it has no effect; a call with it warns and is counted in
+  `exudyn.diagnostics.deprecation`; leave it out.
+- **Abaqus import** (#3943, #3946): `FEMmodel.ImportFromAbaqusInputFile` replaces the elements of the `FEMmodel`
+  instead of appending to them, and reads a part by its `name`, the first one only if no part has that name;
+  `typeName='Instance'` places the instance by its transformation, which it ignored before.
 - **The pressure parameters of the solids are removed** (#3977): `pressureFaces`, `pressures` and `followerPressure`
   of `ObjectSolidTetrahedron` and `ObjectSolidFEM` are `LoadSurfacePressure` on a surface marker, with `pressureMode =
   Follower` for `followerPressure=True` and `Reference` for `False`. On `ObjectSolidFEM` the marker is
@@ -63,16 +180,44 @@ The development versions after 1.14.6, which lead to 1.15.
   reaches the default `absoluteTolerance` also for stiff bodies at small strain: the hyper-reduced steel beam spinning
   up of `ffrfSpinUpSolidTest.py` (enriched basis) takes with the default 1001 steps and 37 Jacobians instead of 6607
   steps and 13832 Jacobians. Results of the solids change at the level of the Newton tolerance.
+- **`HistoryLocal` of the solids gives every history variable** (#4084): at the nodes of `ObjectSolidFEM` and at a
+  local position of `ObjectSolidTetrahedron`, the variables from the seventh on - the equivalent plastic strain of
+  `LawPlasticityJ2`, the branches of `LawViscoelasticMaxwell` after the first, the history of `MaterialSolidUser`
+  beyond six - were not computed and held arbitrary values; they are the field of the integration points as the first
+  six ([solidPlasticStrainNodesTest.py](../../python/TestModels/solids/solidPlasticStrainNodesTest.py)).
+- **`ObjectSolidTetrahedron` draws its faces as those of a mesh** (#4014), with `view0.scene.showMeshFaces` and
+  `view0.scene.showMeshEdges` instead of `showFaces` and `showFaceEdges`, and with `bodies.deformationScaleFactor`
+  (#4037).
 - **`FEMmodel.TrainECSW` samples the same elements on every platform** (#4161): elements that reduce the residual of
   the training equally, to $10^{-6}$ - the mirror images in a symmetric mesh -, are taken in a fixed order instead of
   by round-off, which picked another set of the same training residual between environments and moved the results of
   a hyper-reduced body by percents. A symmetric mesh may sample other elements than before; the link of
   `ffrfHyperReducedLinkTest.py` deviates from the full mesh by 0.63 instead of 0.66 percent of its length.
-- **Python 3.10 is no longer supported** (#3799): wheels and tests cover Python 3.11 to 3.15, and `requires-python` is
-  `>=3.11`.
-- **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
-  `jointLoadUserFunctionList`, deprecated since 1.13, are removed, and the result has no `jointTorque0List` and
-  `jointTorque1List`; `Robot.SetControl` actuates the joints.
+- **`ObjectFFRF` and `ObjectFFRFreducedOrder` on Tait-Bryan angles move correctly when their frame turns about more
+  than one axis** (#4039, #4045): the quadratic velocity vector and its Jacobian contain the terms of
+  $\dot{\mathbf{G}}\dot{\boldsymbol{\theta}}$ of the rotation parameters, which the descriptions list and the user
+  functions `UFforceFFRFreducedOrder` have; a free rotor tilting while it spins was 0.25 m (`ObjectFFRFreducedOrder`)
+  and, with 115 mesh nodes, 0.18 m (`ObjectFFRF`) off the rigid body after 0.02 s. Results with Euler parameters,
+  with the rotation vector of the Lie group nodes and with Tait-Bryan angles turning about $z$ only are unchanged.
+  `ObjectFFRFinterface.AddObjectFFRF` adds the frame on Euler parameters; a frame node on Tait-Bryan angles is added
+  by hand ([objectFFRFtaitBryanTest.py](../../python/TestModels/ffrf/objectFFRFtaitBryanTest.py)).
+- **`mbs.CreateFFRFReducedOrderObject` adds markers for the boundary node sets only** (#3930), so that further node
+  sets no longer mix up the names of its markers.
+
+#### Beams and plates
+
+- **`exudyn.special.beams` is removed** (#4246): the lumped mass of `ObjectBeamGeometricallyExact` is its parameter
+  `lumpedMass`, stored with the model and chosen per beam, instead of `exu.special.beams.geometricallyExactLumpedMass`
+  for all beams.
+
+#### Sliding joints, curves and surfaces
+
+- **`ObjectJointSliding` and `MarkerBodyBeamShape` are removed** (#3786), deprecated since 1.14: the sliding joint on
+  a chain of beam elements is `ObjectJointCurve` on one `MarkerBeamCurve` over the elements; with `elementShape=True`
+  the curve is the shape of the elements and the results are those of `ObjectJointSliding` to round-off. The data node
+  holds the segment and the curve parameter, `[-1, s]` lets the joint find the segment of `s`; `constrainRotations`
+  locks the rotations about the tangent, the normal and the binormal (none by default). `exudev scripts` reports both
+  names in a script.
 - **`MarkerPlateSurface` is `MarkerShellSurface`, two-sided by default** (#3837): the surface of the plate elements
   is the midsurface of a layer of their thickness, and the contacts act on both faces, on the side where the sphere,
   the curve or the point is - a body that gets below a plate is pushed down, not up through it. A model with
@@ -80,29 +225,27 @@ The development versions after 1.14.6, which lead to 1.15.
   `MarkerSuperElementSurface` stay one-sided; with `twoSided=True` and a `thickness` they are the mid-surface of a
   layer as well, e.g. a bowl of a sphere patch. `visualizationSettings.contact.showSurfaceNormals` draws the normals of
   the patches.
+- **The closest point on a patch at a pole** (#3840): at the pole of an ellipsoid or sphere patch the closest point
+  leaves the pole towards the point; a ball beside the bottom pole of a bowl (`SpherePatch(..., inward=True)` with its
+  poles vertical) fell through it before. A ball crossing the seam of a sphere patch close to its pole no longer falls
+  through the surface; a bowl may have its pole at the bottom, as `Examples/demos/marbleSpiral.py` has now (#3889).
+- **The surface contacts slide across the edges of the patches** (#3835): the closest point of
+  `ObjectContactSphereSurface`, `ObjectContactCurveSurface` and `ObjectContactSurfaceSurface` continues onto the
+  neighbouring patch across an edge also during the Newton iteration of a step, instead of only after the step: a ball
+  on a smooth mesh with large steps has no force peaks at the edges, and the results with large steps change a little.
+  The search over the patches after a step reaches twice the contact radius, and a rope over a meshed drum is about
+  three times faster. `mbs.GetMarkerSurfaceOutput` returns the `neighbours` of a patch.
+
+#### Contact
+
 - **No friction of a pulling contact force** (#3847): the contacts of spheres, cylinders, cones, triangles,
   polytopes, curves and surfaces take the friction of the pressing normal force only; at the end of a contact the
   linear damping pulls, and its friction acted along the sliding and accelerated it - a foot leaving the ground was
-  thrown up. Models with friction and contact damping give slightly different results. `ObjectConnectorRollingDiscPenalty`
-  (also its `rollingViscousFriction`) and `ObjectContactConvexRoll` took the friction of the magnitude of the normal
-  force and take that of the pressing force now as well (#3850): the friction of the pulling force held a body leaving
-  the ground as if the ground were sticky - the hop of `leggedRobot.py` relied on it.
-- **Examples moved** (#3843): eleven larger examples are in `python/Examples/demos` (`contactPrimitivesShowcase`,
-  `curveMarkersDemo`, the three `flexBodyDemo...`, `rollerCoaster`, `rollerCoasterFlexible`, `craneReevingSystem`,
-  `involuteGearGraphics`, `ballBearningModel`, `pistonEngine`) and `leggedRobot.py` in `python/Examples/robotics`; the
-  documentation has a page for each subfolder of the examples (#3838). `leggedRobot.py` controls its joints by
-  torsional spring-dampers whose offsets follow the desired angles, about five times faster than the torques from
-  sensors before.
-- **Test models in folders** (#4019): the test models are in 15 subfolders of `python/TestModels` by the feature
-  they test (`rigidBodies`, `connectors`, `contact`, `beams`, `ancf`, `solids`, `fem`, `ffrf`, `robotics`,
-  `symbolic`, `userFunctions`, `solvers`, `analysis`, `graphics`, `system`), with a section each in the documentation;
-  `testData` stays in `python/TestModels`. `doublePendulum2DControl.py` and `objectFFRFreducedOrderShowModes.py` are
-  in `python/Examples`, `interfaceTest.py` in `python/PerformanceModels` (#4024).
-- **Test models of the solids merged and renamed** (#4175): `loadSurfacePressureTest.py` is part of
-  [solidFEMPressureTest.py](../../python/TestModels/solids/solidFEMPressureTest.py), the pressure on `ObjectSolidFEM`;
-  the test of the `FEMmodel` functions per element type is
-  [femModelElementTypesTest.py](../../python/TestModels/fem/femModelElementTypesTest.py), beside
-  [solidFEMElementTypesTest.py](../../python/TestModels/fem/solidFEMElementTypesTest.py) of `ObjectSolidFEM` per type.
+  thrown up. Models with friction and contact damping give slightly different results.
+  `ObjectConnectorRollingDiscPenalty` (also its `rollingViscousFriction`) and `ObjectContactConvexRoll` took the
+  friction of the magnitude of the normal force and take that of the pressing force now as well (#3850): the friction
+  of the pulling force held a body leaving the ground as if the ground were sticky - the hop of `leggedRobot.py` relied
+  on it.
 - **`ObjectContactConvexConvex` has contact points where a face or an edge crosses the edge of a face** (#3839):
   besides the corners over a face, the points where the edges of the other shape near the face cross its boundary,
   so that a box sliding over the edge of a plate, or tipping about it, has a force that changes continuously - the
@@ -113,6 +256,38 @@ The development versions after 1.14.6, which lead to 1.15.
   clearance of $10^{-3}$ of the radius the deepest point was up to 35 degrees off and turned with the shaft, which
   penetrated the wall by several micrometers before the contact acted. Models of a small clearance give other results
   ([hollowContactTest.py](../../python/TestModels/contact/hollowContactTest.py)).
+- **`GeneralContact` between ANCFCable2D and circles with friction: the implicit solvers decide sliding or sticking
+  per integration point, and `keepContactWhilePenetrating` acts** (#4207): generalized-alpha and `TrapezoidalIndex2`
+  converge with a small `frictionProportionalZone`, e.g. 0.001 m/s, also where a circle starts to roll on the cable;
+  before, a contact segment slid as a whole when one of its points did, so that the friction force of the point where
+  the relative velocity passes zero reversed in every Newton iteration and the solvers stopped at the minimum step
+  size. Results of the implicit solvers with friction differ slightly (in the 6th digit in the test). With
+  `keepContactWhilePenetrating = True` a segment stays active as long as the cable and the circle penetrate, as with
+  the explicit solvers, and the implicit results converge to the explicit ones with the step
+  ({ref}`sec-overview-advanced-contact`,
+  [generalContactImplicitFrictionTest.py](../../python/TestModels/contact/generalContactImplicitFrictionTest.py)).
+- **The contact drawing settings are in `visualizationSettings.contact.show` and `contact.color`** (#3852): the
+  switches `showContactForces`, `showContactForcesValues`, `showSurfaceNormals`, `showSearchTree`,
+  `showSearchTreeCells` and `showBoundingBoxes` of `contact` are `contact.show.forces`, `forceValues`,
+  `surfaceNormals`, `searchTree`, `searchTreeCells` and `boundingBoxes`; `colorSearchTree` and `colorBoundingBoxes` are
+  `contact.color.searchTree` and `boundingBoxes`; `contactForcesFactor`, `contactForcesRadius` and
+  `contactPointsDefaultSize` are `contact.forcesFactor`, `forcesRadius` and `pointsSize`. `connectors.showContact` is
+  `contact.show.curves`, with the new `contact.show.circles` and `contact.show.points` for the circles and points of the
+  cable contacts, of `ObjectContactCurveCircles` and `ObjectContactCoordinate`; the deprecated flag switches the curves
+  only. The old names are deprecated until 2029. The surfaces of the surface markers are drawn by the contact items
+  with `contact.show.surfaces` (default off), each patch subdivided by its curvature and at least
+  `contact.surfaceMinTiling` times; `pointsPerPatch` of the visualization of the surface markers is removed, and the
+  markers draw their point, the nodes of the plate elements or the mesh nodes of the faces. `contact.show.curves` also
+  draws the curves of the curve markers of the contact items as lines.
+- **The cable contacts draw their segments only with `contact.show.curves`** (#3880): `ObjectContactCircleCable2D`
+  and `ObjectContactFrictionCircleCable2D` draw all segments of the cable, those in contact in the colors of the
+  contact state and the others in `contact.color.curves`, unless the item has its own color; the friction contact
+  draws a segment without contact in an undefined friction state cyan. `ObjectContactCircleCable2D` drew only the
+  segments in contact, `ObjectContactFrictionCircleCable2D` drew the others with any of `contact.show.curves`,
+  `circles`, `points` or `forces`.
+
+#### Joints, connectors and constraints
+
 - **`ObjectJournalBearing`: other results in a transient, a friction torque, a new user function** (#4113, #4114,
   #4115, #4119); the new features are under *What is new to use*. A model of 1.14 meets four changes:
   - *The film boundary.* The default `filmBoundary=exu.JournalBearingFilm.ZeroPressure` integrates the positive
@@ -144,26 +319,72 @@ The development versions after 1.14.6, which lead to 1.15.
 
   The item page states that the item constrains nothing: the axial motion and the tilting of the journal need other
   joints or connectors.
-- **The teeth of `exudyn.machines.InvoluteGear` have the thickness of the standard** (#4098): $\pi m/2$ minus half
-  the `backlash` on the pitch circle; the polar angle of the involute at the pitch circle came from the sampled
-  profile, which made each tooth thicker by about $0.002\,z\,m$ with the default `maxSteps` (0.7 mm at 30 teeth and a
-  module of 12 mm), so that two drawn gears overlapped. A gear with internal teeth has gaps of $\pi m/2$ plus half the
-  backlash (they were pointed), `graphics.InvoluteGear` draws its ring as a closed solid, and a gear of more than
-  about 100 teeth, with the base circle below the root circle, is generated instead of raising an error. The new
-  `machines.InvoluteGearMesh` gives the play of two gears at a center distance - the operating pressure angle, the
-  circumferential play for the `backlash` of `ObjectConnectorCoordinateSpringDamperExt` and the contact ratio;
-  `Examples/gearBacklash.py` takes its play from a larger center distance and thinned teeth and shows the arm
-  swinging inside the play at the bottom, where it settles by the damping `dPlay` inside the play (#4122); the
-  damping of the flanks alone cannot stop a swing between them
-  ([involuteGearMeshTest.py](../../python/TestModels/graphics/involuteGearMeshTest.py)).
-- **The closest point on a patch at a pole** (#3840): at the pole of an ellipsoid or sphere patch the closest point
-  leaves the pole towards the point; a ball beside the bottom pole of a bowl (`SpherePatch(..., inward=True)` with its
-  poles vertical) fell through it before.
-- **`Robot.SetControl` sets the control of the trajectory at time 0 in the model at once** (#3842), before or after
-  `CreateKinematicTree` and `CreateRedundantCoordinateMBS`, so that the initial accelerations of the solver see the
-  control towards the trajectory and the compensation, rather than the PD control towards `robot.q0`; a robot whose
-  start is set only at the node, `mbs.SetNodeParameter(nodeGeneric, 'initialCoordinates', q0)`, no longer jumps by
-  centimetres in the first steps, and the results of a controlled robot change slightly in the first steps.
+- **`ObjectConnectorCoordinateSpringDamperExt` recommends a step size at its limit stops** (#1415), as the contact
+  items do: a step in which a stop is reached or left is repeated with the step to the switch, if
+  `timeIntegration.discontinuous.useRecommendedStepSize` is True (the default); a stiff stop that a constant step
+  jumped over gets its penetration and its rebound, and results of models with limit stops change.
+- **The limit stops of `ObjectConnectorCoordinateSpringDamperExt` push and never pull** (#3873): the force of the
+  stiffness and damping of a stop is clamped to the side of the stop, as for the contacts, so that the damper no longer
+  holds a coordinate leaving the stop - it leaves when the force is zero. Results of models with damped limit stops
+  change, e.g. the end stops of the robots of `exudyn.robotics`. The regularized friction (`frictionProportionalZone`
+  $\neq 0$) is no longer switched in the post-Newton step of an item with limit stops, where it has no state.
+- **`viscousFrictionFactor` of `ObjectConnectorCoordinateSpringDamperExt` acts without dry friction** (#3897): with
+  `frictionProportionalZone=0` and no dry friction it is a damping on the relative velocity; before, it gave no force
+  then. `JointAxisFeatures(viscousFriction=...)` alone is accepted.
+- **`ObjectConnectorCoordinateVector` with quadratic terms on velocity level** (#1032): the equations of the index 2
+  solvers are the time derivative of the position equations, $2\mathbf{Y}(\mathbf{q} \circ \dot{\mathbf{q}})$, where
+  they had $\mathbf{Y}\dot{\mathbf{q}}^2$, and with `velocityLevel=True` the Jacobian of the quadratic terms is the one
+  by the velocities. Models with `quadraticTermMarker0/1` and an index 2 solver or `velocityLevel=True` change.
+- **The `jacobianUserFunction` of `ObjectConnectorCoordinateVector`** (#3803, #3815) is optional - without it, the
+  Jacobian of the `constraintUserFunction` is computed by central differences - and may return an
+  `exu.MatrixContainer` with sparse triplets. It is the derivative by the values of the markers, $n_{ae}$ rows and
+  `len(q)` columns, which the connector multiplies by the Jacobians of the markers; for
+  `MarkerSuperElementInterface`, whose values are field amplitudes, it had to be given by the coordinates of the body,
+  and the central differences without a `jacobianUserFunction` were wrong. For `MarkerNodeCoordinates` and
+  `MarkerObjectODE2Coordinates` nothing changes.
+- **The solvers refuse a constraint whose offset user function they would not evaluate** (#3861): at velocity level
+  (`useIndex2Constraints`, `TrapezoidalIndex2`, the implicit Runge-Kutta methods, the explicit solvers with
+  `eliminateConstraints`) `offsetUserFunction` of `ObjectJointGeneric` or `ObjectConnectorCoordinate` (also with
+  `velocityLevel=True`) needs `offsetUserFunction_t`, at position level `offsetUserFunction_t` needs
+  `offsetUserFunction`; `ObjectJointCurve` and `ObjectJointCurve2D` are refused at index 2. Before, the function was
+  ignored without a message. `ObjectJointGeneric` evaluates `offsetUserFunction_t` at velocity level.
+- **`ObjectJointGeneric.alternativeConstraints` is deprecated** (#3860); True is refused, as before.
+
+#### Solvers
+
+- **The settings of EigenSparse are in `simulationSettings.linearSolver.eigenSparse`** (#4253), stored with the
+  settings of a run: `solveByRows`, `parallelSubstitution`, `parallelSubstitutionPivotThreshold`,
+  `parallelSubstitutionTreeDepth`, `levelSubstitution` and `levelSubstitutionMinimumWork`.
+  `exu.special.solver.eigenSparse` is removed without deprecation; a script that set one of them sets it in the
+  simulation settings instead. The pivot threshold of the experimental parallel substitution is $10^{-6}$ (was
+  $10^{-3}$, which made nearly every factorization of ANCF cables fall back to the serial solve, #3854).
+- **The implicit solvers scale the constraint equations by the stiffness of the coordinates** (#3863, #3867): the
+  static solver, generalized-alpha, Newmark, the trapezoidal rule and the implicit Runge-Kutta solvers scale the
+  algebraic equations and the Lagrange multipliers in their Jacobian by the power of 2 of its largest diagonal entry of
+  the ODE2 rows, with every linear solver, on top of the scaling by the step size. The constraints of stiff models, as
+  a clamped solid, hold to round-off instead of $10^{-8}$, and the displacements are no longer off by $10^{-5}$
+  relative; results of other models change at the round-off level; the Jacobian of a stored solver contains the
+  factors. A Jacobian that is singular with the scaling, as with redundant constraints, is computed again without it.
+  `simulationSettings.linearSolver.scaleConstraints = False` switches it off.
+- **Newton at the round-off level of its residual** (#3792): `newton.roundOffFactor` is 100 (was 10), so that a fine
+  mesh of stiff beams, whose residual stagnates at the round-off of its elastic forces far above `absoluteTolerance`,
+  is accepted there instead of reducing its steps without end; the implicit Runge-Kutta solvers (`LobattoIIIA4`,
+  `Radau5`, ...) accept the round-off level as well. Results of models that stagnated in some steps change slightly.
+  With automatic step size they accept a Newton iteration that stagnates at the round-off of the residual when the
+  changes of the positions and velocities are below a tenth of the tolerances of the step size control; before, the
+  step size fell until the changes were below the round-off of the coordinates, e.g. 25 times slower for `Radau3` on
+  an ANCF cable of 32 elements (#4277).
+- **Modified Newton in the local frame is the default** (#2110, #4305), see *What is new to use*: the results move
+  within the Newton tolerance; `newton.modifiedNewtonInLocalFrame = False` gives the previous behaviour.
+- **`LinearSolverType.PardisoMKL` without the refinement of every solve** (#4003): PARDISO refines a solve of the
+  static and dynamic solvers (two steps) only after a factorization with perturbed pivots, not in every solve; a solve
+  takes a quarter to a half of the time, e.g. 20 steps of a Tet10 cantilever of 61,854 coordinates 7 instead of 26 s,
+  500 steps of a chain of 1000 rigid bodies 2.8 instead of 4.9 s; the results change by round-off.
+  `simulationSettings.linearSolver.pardiso.parameters = {7: 2}` refines every solve twice, as before.
+- **The solver timers count the initialization** (#3854): the factorization and the solves of the initial
+  accelerations and the constant mass matrix of the explicit solvers are in the timers and in `timer.total`, which is
+  larger for models with constraints than before; `massMatrix` and `python` are no longer counted also in
+  `totalJacobian`, so the sum of the timers stays below `timer.total`.
 - **`ComputeLinearizedSystem` and `ComputeODE2Eigenvalues` include the couplings of loads** (#3789, #3800): they
   linearize at the initial state, where the loads are not applied; with `staticSolver.computeLoadsJacobian` (default
   True) the stiffness and damping matrices contain the Jacobian of the loads with a user function by the coordinates
@@ -177,198 +398,52 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`ComputeODE2Eigenvalues` with a stiffness matrix that is not symmetric** (#3788) solves the general eigenvalue
   problem (`scipy.linalg.eig`, `scipy.sparse.linalg.eigs`) with the warning `solver.nonsymmetricStiffness`, instead of
   `eigh`, which read one triangle of the matrix; the eigenvalues may be complex.
-
-- **`GetMarkerOutput` of the coordinate markers returns a float** (#3794): an output with one component is a float
-  and one with more components a numpy array, for nodes, objects, sensors and now also markers - `Coordinates` of
-  `MarkerNodeCoordinate` and its kin was an array of size 1. The docstrings of the `Get...Output` functions state the
-  rule.
-- **`visualizationSettings.nodes.drawNodesAsPoint` is `nodes.drawSimplified`** (#3796), as for connectors, markers,
-  loads and sensors; the former name works with a `DeprecationWarning`.
-- **Newton at the round-off level of its residual** (#3792): `newton.roundOffFactor` is 100 (was 10), so that a fine
-  mesh of stiff beams, whose residual stagnates at the round-off of its elastic forces far above `absoluteTolerance`,
-  is accepted there instead of reducing its steps without end; the implicit Runge-Kutta solvers (`LobattoIIIA4`,
-  `Radau5`, ...) accept the round-off level as well. Results of models that stagnated in some steps change slightly.
-- **`ObjectConnectorCoordinateSpringDamperExt` recommends a step size at its limit stops** (#1415), as the contact
-  items do: a step in which a stop is reached or left is repeated with the step to the switch, if
-  `timeIntegration.discontinuous.useRecommendedStepSize` is True (the default); a stiff stop that a constant step
-  jumped over gets its penetration and its rebound, and results of models with limit stops change.
-- **The limit stops of `ObjectConnectorCoordinateSpringDamperExt` push and never pull** (#3873): the force of the
-  stiffness and damping of a stop is clamped to the side of the stop, as for the contacts, so that the damper no longer
-  holds a coordinate leaving the stop - it leaves when the force is zero. Results of models with damped limit stops
-  change, e.g. the end stops of the robots of `exudyn.robotics`. The regularized friction (`frictionProportionalZone`
-  $\neq 0$) is no longer switched in the post-Newton step of an item with limit stops, where it has no state.
-- **A click on the icons Contour and Display of the icon bar** opens the dialog of the visualization settings with only
-  the group `contour`, or `camera`, `scene` and `window` of the view, expanded (#3797); a click on the icon View does
-  nothing. The clicks no longer repeat the last choice of the second layer, which was not visible.
-- **Hurty-Craig-Bampton modes with RBE3 interfaces that share nodes** (#3793): `ComputeHurtyCraigBamptonModes` with
-  `RBE3` or `FlexibleIE` takes interfaces with common nodes, whose displacements enter the averages of each of them;
-  shared nodes made the static modes wrong before.
-- **`ObjectConnectorCoordinateVector` with quadratic terms on velocity level** (#1032): the equations of the index 2
-  solvers are the time derivative of the position equations, $2\mathbf{Y}(\mathbf{q} \circ \dot{\mathbf{q}})$, where they had
-  $\mathbf{Y}\dot{\mathbf{q}}^2$, and with `velocityLevel=True` the Jacobian of the quadratic terms is the one by the velocities.
-  Models with `quadraticTermMarker0/1` and an index 2 solver or `velocityLevel=True` change.
-- **`ObjectConnectorCoordinateVector`: the `jacobianUserFunction` is optional** (#3803): without it, the Jacobian of
-  the `constraintUserFunction` is computed by central differences; the `jacobianUserFunction` may also return an
-  `exu.MatrixContainer` with sparse triplets.
-- **The solution viewer reopens with the view of the renderer before** (#3774): `SC.renderer.Stop()` saves the view
-  of the windows it closes, also of one the user closed already, and `RestoreSavedState()` cancels the zoom all of
-  `Start()`; `SetState()`, and with it `RestoreSavedState()`, also resizes and moves an open window to the stored
-  size and position.
-- **A double click selects an item in the render window** (#3804): a double click with the left mouse button shows
-  the information of the item under the mouse and highlights it; a single click only activates the window, which it
-  did not before when coming back from another window, e.g. the solution viewer.
-- **`processing.Minimize` with `enforceBounds`** clamps the parameters also in the stored `parameterList` and in the
-  returned optimum, which could lie outside the bounds, and no longer changes the parameters of scipy in place
-  (#3805); the iterations of a model whose parameters reach a bound change. `GeneticOptimization` with
-  `useDispyWebMonitor=False` opens no web monitor.
-- **`robotics.mobile.MobileKinematics(R, lx, ly)`** takes half the wheel track and half the wheel base, as its
-  formulas always did; its docstring said the full distances, and `ROSMobileManipulator.py` turned the platform twice
-  as fast as commanded (#3805).
-- **The `jacobianUserFunction` of `ObjectConnectorCoordinateVector`** is the derivative by the values of the markers,
-  $n_{ae}$ rows and `len(q)` columns, which the connector multiplies by the Jacobians of the markers (#3815); for
-  `MarkerSuperElementInterface`, whose values are field amplitudes, it had to be given by the coordinates of the body,
-  and the central differences without a `jacobianUserFunction` were wrong. For `MarkerNodeCoordinates` and
-  `MarkerObjectODE2Coordinates` nothing changes.
 - **The check of the initial velocities** of the implicit solvers takes the time derivative of a position-level
   constraint from its residual (#3814): a coordinate constraint or a generic joint with a time-dependent
   `offsetUserFunction` and without `offsetUserFunction_t` no longer warns for consistent initial velocities, warns for
   inconsistent ones, and `projectInitialVelocities` moves the velocities to the offset velocity instead of to zero.
-- **The values of `OutputVariableType.UserType0` to `UserType3`** are the bits 43 to 46 (#3824), the last ones of
-  the enum, after the new `RotationVector`; their names and the names a script gives them are unchanged.
-- **The robot models give `jointConnectorList`** (#3899): `Robot.CreateKinematicTree` and
+- **`SolveStatic` with ODE1 coordinates** (#3917): with `staticSolver.constrainODE1Coordinates=True`, the default, the
+  ODE1 coordinates keep their initial values also when their equations have a right-hand side, where the solver failed
+  before; with `False` they are solved for the steady state. The warning that ODE1 equations are untested is gone
+  ([staticSolverODE1Test.py](../../python/TestModels/solvers/staticSolverODE1Test.py)).
+- **`timeIntegration.realtime.factor` changed during a simulation** (#4097), by a slider or a user function, acts
+  from then on: the solver sums the paced time step by step with the factor of the moment. It scaled the whole wall
+  time since the start, so that the simulation jumped ahead when the factor grew and stalled when it shrank
+  ([realtimeFactorChangeTest.py](../../python/TestModels/solvers/realtimeFactorChangeTest.py)).
+
+#### Robotics
+
+- **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
+  `jointLoadUserFunctionList`, deprecated since 1.13, are removed, and the result has no `jointTorque0List` and
+  `jointTorque1List`; `Robot.SetControl` actuates the joints.
+- **`Robot.SetControl` sets the control of the trajectory at time 0 in the model at once** (#3842), before or after
+  `CreateKinematicTree` and `CreateRedundantCoordinateMBS`, so that the initial accelerations of the solver see the
+  control towards the trajectory and the compensation, rather than the PD control towards `robot.q0`; a robot whose
+  start is set only at the node, `mbs.SetNodeParameter(nodeGeneric, 'initialCoordinates', q0)`, no longer jumps by
+  centimetres in the first steps, and the results of a controlled robot change slightly in the first steps.
+- **The robot models give `jointConnectorList`** (#3899, #3884): `Robot.CreateKinematicTree` and
   `Robot.CreateRedundantCoordinateMBS` return per link the one `ObjectConnectorCoordinateSpringDamperExt` with the
-  friction and the end stops of the joint, or None; the keys `jointFrictionList` and `jointEndStopList`, which held the
-  same connector twice, are removed.
+  friction and the end stops of the joint, mapped as `JointAxisFeatures`, or None; the keys `jointFrictionList` and
+  `jointEndStopList`, which held the same connector twice, are removed.
 - **`exudyn.robotics.rosInterface` is for ROS 2** (#3905): it uses rclpy and the standard topics of ROS 2; the ROS 1
   interface (rospy) and its examples ROSMassPoint.py, ROSTurtle.py and ROSMobileManipulator.py are removed. A model
   creates a `ROSInterface`, adds the publishers and subscriptions of its robots and calls `AddToSystem(mbs)`
   ({ref}`sec-robotics-ros`).
-- **`viscousFrictionFactor` of `ObjectConnectorCoordinateSpringDamperExt` acts without dry friction** (#3897): with
-  `frictionProportionalZone=0` and no dry friction it is a damping on the relative velocity; before, it gave no force
-  then. `JointAxisFeatures(viscousFriction=...)` alone is accepted.
-- **The contact drawing settings are in `visualizationSettings.contact.show` and `contact.color`** (#3852): the
-  switches `showContactForces`, `showContactForcesValues`, `showSurfaceNormals`, `showSearchTree`,
-  `showSearchTreeCells` and `showBoundingBoxes` of `contact` are `contact.show.forces`, `forceValues`,
-  `surfaceNormals`, `searchTree`, `searchTreeCells` and `boundingBoxes`; `colorSearchTree` and `colorBoundingBoxes` are
-  `contact.color.searchTree` and `boundingBoxes`; `contactForcesFactor`, `contactForcesRadius` and
-  `contactPointsDefaultSize` are `contact.forcesFactor`, `forcesRadius` and `pointsSize`. `connectors.showContact` is
-  `contact.show.curves`, with the new `contact.show.circles` and `contact.show.points` for the circles and points of the
-  cable contacts, of `ObjectContactCurveCircles` and `ObjectContactCoordinate`; the deprecated flag switches the curves
-  only. The old names are deprecated until 2029. The surfaces of the surface markers are drawn by the contact items
-  with `contact.show.surfaces` (default off), each patch subdivided by its curvature and at least
-  `contact.surfaceMinTiling` times; `pointsPerPatch` of the visualization of the surface markers is removed, and the
-  markers draw their point, the nodes of the plate elements or the mesh nodes of the faces. `contact.show.curves` also
-  draws the curves of the curve markers of the contact items as lines.
-- **The solvers refuse a constraint whose offset user function they would not evaluate** (#3861): at velocity level
-  (`useIndex2Constraints`, `TrapezoidalIndex2`, the implicit Runge-Kutta methods, the explicit solvers with
-  `eliminateConstraints`) `offsetUserFunction` of `ObjectJointGeneric` or `ObjectConnectorCoordinate` (also with
-  `velocityLevel=True`) needs `offsetUserFunction_t`, at position level `offsetUserFunction_t` needs
-  `offsetUserFunction`; `ObjectJointCurve` and `ObjectJointCurve2D` are refused at index 2. Before, the function was
-  ignored without a message. `ObjectJointGeneric` evaluates `offsetUserFunction_t` at velocity level.
-- **Every declared deprecation warns** (#3862): `exudyn.SolveStatic`, `exudyn.SolveDynamic`,
-  `exudyn.ComputeODE2Eigenvalues` (use `mbs.SolveStatic`, ...), `SC.AttachToRenderEngine`, `SC.DetachFromRenderEngine`,
-  `SC.renderer.Detach` and `MatrixContainer.SetWithSparseMatrixCSR` give their `DeprecationWarning`; `localPosition` of
-  `MarkerBodyRigid` and `MarkerKinematicTreeRigid` is deprecated (removed in 2031) and warns: use
-  `localHT=exu.HT(translation=p)`; `MarkerRotationMode.Standard` warns on `MarkerSuperElementInterface` as well.
-- **`FEMmodel.CreateBlockMesh` replaces `CreateTetrahedralBlockMesh`** (#3947): the same meshes, with
-  `elementType='Tet4'` or `'Tet10'` in place of `meshOrder=1` or `2`, and the block placed by a homogeneous
-  transformation, `transformation=exu.HT(translation=p)` in place of `position=p`; `CreateTetrahedralBlockMesh`
-  (new in 1.14.6) is removed.
-- **`FEMmodel.eigenValues` holds the eigenvalues of the computed modes, also with the dense solver** (#3935):
-  `ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)` stores the `nModes` eigenvalues of the
-  modes in `modeBasis`, as the sparse solver does, and no longer all eigenvalues of the mesh; `GetEigenFrequenciesHz()[0]`
-  is the first elastic frequency then, where a script took `[6]` before. The free modes of
-  `ComputeHurtyCraigBamptonModes` (no interfaces) store those of their modes without the rigid body modes.
-- **`exudyn.FEM.FEMmodel` takes the place of `FEMinterface`** (#3929): the same data, files and functions, with one
-  argument list per function. `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, ...)` takes the interfaces as
-  node lists or as the dicts of `fem.GetInterface(nodes, weights)` - `interfaces=[fem.GetInterface(n, w) for (n, w) in
-  zip(boundaryNodesList, boundaryNodesWeights)]` in place of `boundaryNodesList=..., boundaryNodesWeights=...`, also in
-  `ComputeHurtyCraigBamptonModesNGsolve`; `ComputeEigenmodes` and `ComputeEigenmodesNGsolve` take `nEigenModes` in
-  place of `nModes`, the HCB modes `verbose` in place of `verboseMode` and `timerTreshold`; `GetNodesInCube` is
-  `GetNodesInBox`, `ComputeEigenModesWithBoundaryNodes` is `ComputeEigenmodesWithBoundaryNodes`. `FEMinterface` is
-  deprecated (removed in 2031): it keeps the earlier names and arguments and warns once, at `FEMinterface()`;
-  `exudev scripts` reports it.
-- **The `...NGsolve` computations of the FEMmodel and `excludeRigidBodyMotion` are deprecated** (#3993, removed in
-  2031, with `FEMinterface`): `ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes, ...)`,
-  `ComputeHurtyCraigBamptonModesNGsolve(bfM, bfK, interfaces, nEigenModes)` and
-  `ComputePostProcessingModesNGsolve(fes, material, ...)` are `ComputeEigenmodes(nEigenModes, ..., backend='ngsolve')`,
-  `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, backend='ngsolve')` and
-  `ComputePostProcessingModes(material, ..., backend='ngsolve')`, which they call; `excludeRigidBodyMotion=True` of
-  `ComputeHurtyCraigBamptonModes` is `frame=HCBframe.firstInterface` (the default), `False` is `frame=HCBframe.none`.
-  They warn and are counted in `exudyn.diagnostics.deprecation`; the examples use the new calls.
-- **`exudyn.FEM.KirchhoffMaterial` is deprecated** (#3995, removed in 2031): the functions of `FEMmodel` take a
-  material item, `KirchhoffMaterial(E, nu, rho)` is `MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu, density=rho)`;
-  `KirchhoffMaterial(materials=..., fes=fes)` of the regions of an NGsolve mesh is `{name: material}` or no material,
-  the materials that `ImportMeshFromNGsolve` stores per region. It warns, and each `KirchhoffMaterial()` is counted in
-  `exudyn.diagnostics.deprecation`.
-- **`ImportMeshFromNGsolve` warns on keyword arguments it does not know** (#4158, removed in 2031): it ignored them,
-  also a misspelled `meshorder=2`; they are deprecated, warn and are counted as
-  `library.FEMmodel.ImportMeshFromNGsolve.kwargs`. `FEMmodel.GetNodesOfNGsolveBoundary(mesh, name)` is deprecated
-  (removed in 2031): the node sets of the boundaries, `GetNodeSet(name)` after `ImportMeshFromNGsolve` or
-  `CreateNGsolveBoundaryNodeSets`, hold its nodes. `CreateNonlinearFEMObjectGenericODE2NGsolve` with `meshOrder=2`
-  works: it made the mesh second order twice, which added nodes that no element uses, and the force failed at the
-  first evaluation.
-- **`ComputeHurtyCraigBamptonModes` without `computationMode` warns** (#4059): the default `computationMode=None`
-  computes RBE2 interfaces as before and warns (`FEM.interfacesDefaultRBE2`, once per call) where an interface has no
-  `'type'` of its own, as RBE2 makes each interface rigid and stiffens a free body or a body in soft seats, where RBE3
-  or FlexibleIE fit; `computationMode=HCBstaticModeSelection.RBE2` keeps the results without the warning. The
-  deprecated `FEMinterface` and `ComputeHurtyCraigBamptonModesNGsolve` stay RBE2 without a warning.
-- **`ObjectFFRFreducedOrder` on Tait-Bryan angles moves correctly when its frame turns about more than one axis**
-  (#4039): the quadratic velocity vector and its Jacobian contain the terms of $\dot{\mathbf{G}}\dot{\boldsymbol{\theta}}$ of the rotation parameters, which
-  the description lists and the user functions `UFforceFFRFreducedOrder` have; a free rotor tilting while it spins
-  was 0.25 m off the rigid body after 0.02 s. Results with Euler parameters, with the rotation vector of the Lie group
-  nodes and with Tait-Bryan angles turning about $z$ only are unchanged.
-- **`ObjectFFRF` on Tait-Bryan angles moves correctly when its frame turns about more than one axis** (#4045): the
-  quadratic velocity vector and its Jacobian contain the terms of $\dot{\mathbf{G}}\dot{\boldsymbol{\theta}}$ of the
-  rotation parameters, which the description lists; a free rotor of 115 mesh nodes tilting while it spins was 0.18 m
-  off the rigid body after 0.02 s. `ObjectFFRFinterface.AddObjectFFRF` adds the frame on Euler parameters, whose
-  results are unchanged; a frame node on Tait-Bryan angles is added by hand
-  ([objectFFRFtaitBryanTest.py](../../python/TestModels/ffrf/objectFFRFtaitBryanTest.py)).
-- **An item dictionary with a key that the item does not have is refused** (#4077): `mbs.AddNode`, `AddObject`,
-  `AddMarker`, `AddLoad`, `AddSensor` and the `Modify...` functions raise an `exudyn.ExudynValueError` (a `ValueError`)
-  that names the item type, the key and the closest names of the type, as the item classes of `exudyn.itemInterface`
-  refuse an unknown keyword; before, the key was ignored, and a misspelled parameter kept its default. The keys of the
-  item classes - the type key, `name`, the parameters, the visualization parameters `V...` - and the former names of
-  the parameters are accepted
-  ([itemDictionaryKeysTest.py](../../python/TestModels/system/itemDictionaryKeysTest.py)).
-- **The eigenmodes of `exudyn.FEM` have a fixed sign** (#4079): `ComputeEigenmodes`,
-  `ComputeEigenmodesWithBoundaryNodes` and the eigenmodes of `ComputeHurtyCraigBamptonModes` turn each mode so that its
-  first entry of at least half the largest magnitude is positive; before, the sign came from the eigensolver and could
-  differ between the dense and the sparse solver, the backends, versions and platforms, and with it every result built
-  from modes in another basis than the body's (a stiffening matrix of a rotor moved by 1-2 percent). A mode may change
-  its sign once, and so may the modal coordinates of a reduced body; the modes of a repeated eigenvalue can still turn
-  within their space.
-- **The static modes of RBE3 and FlexibleIE interfaces are scaled to the largest displacement magnitude 1** (#4157):
-  `ComputeHurtyCraigBamptonModes` divided the static modes of an averaging interface by their largest positive
-  displacement, so that a larger negative one gave a displacement above 1 - an interface of nodes uneven about its
-  center in mm, whose unit rotations move nodes by more than 1 - and modes without positive displacements were left
-  unscaled or turned. The modes keep their signs; where they are scaled differently, the modal coordinates of the
-  reduced body scale with them, and the motion of the body is the same.
-- **`ReadMatrixFromAnsysMMF` reads the header of the Matrix Market file** (#4160): a `general` file gives its entries as
-  they are, a `symmetric` one, as Ansys writes it, its triangle and the mirrored off-diagonal entries, a
-  `skew-symmetric` one those mirrored with the opposite sign, and a file without header line is read as symmetric;
-  before, every file was mirrored, which added to every off-diagonal entry of a general file its transposed one. The array (dense) format
-  is refused with a `ValueError` that names `FEMmodel.ReadMassMatrixFromMatrixMarket`, which reads it
-  ([ansysMatrixMarketTest.py](../../python/TestModels/fem/ansysMatrixMarketTest.py)).
-- **New mass or stiffness matrices of a `FEMmodel` clear what was computed from the former ones** (#4198):
-  `ComputeMassAndStiffnessMatrices`, the readers of matrices and an assigned `fem.massMatrix` or `fem.stiffnessMatrix`
-  (also `ScaleMassMatrix`, `ScaleStiffnessMatrix`, `AddElasticSupportAtNode`, `AddNodeMass`) clear `modeBasis`,
-  `eigenValues`, `postProcessingModes`, the geometric and parametric stiffening and the hyper-reduction, which no
-  longer belonged to the matrices; compute the modes after the matrices are final
-  ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
-  `ComputeParametricStiffeningMatrices` with `basisFunction` keeps `eigenValues` of the stiffness matrix; before, they
-  were those of the tangent stiffness of the largest speed (#4203).
-- **The elements of an Ansys text export connect to the nodes of their numbers** (#4172): `FEMmodel.ReadElementsFromAnsys`
-  finds the node numbers of the elements among those read by `ReadNodalCoordinatesFromAnsys` (stored in
-  `metaData['nodeLabels']`), and `ReadElementsFromAnsysTxt` takes them as `nodeNumbers`; before, node number $n$ was
-  the node at index $n-1$, while the nodes are sorted by their numbers, so that a node export whose numbers are not
-  exactly 1 to $n$ connected the elements to wrong nodes. The same holds for the rows of the matrices,
-  `FEMmodel.ReadMassMatrixFromAnsys` and `ReadStiffnessMatrixFromAnsys`, and `ReadMatrixDOFmappingVectorFromAnsysTxt`
-  takes `nodeNumbers` (#4205). Exports numbered 1 to $n$ give the same mesh as before
-  ([ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py)).
-- **The argument `verbose` of `ReadNodalCoordinatesFromAnsysTxt` and `FEMmodel.ReadNodalCoordinatesFromAnsys` is
-  deprecated** (#4173, removed in 2031): it has no effect; a call with it warns and is counted in
-  `exudyn.diagnostics.deprecation`; leave it out.
+- **`robotics.mobile.MobileKinematics(R, lx, ly)`** takes half the wheel track and half the wheel base, as its
+  formulas always did; its docstring said the full distances, and `ROSMobileManipulator.py` turned the platform twice
+  as fast as commanded (#3805).
+
+#### Graphics and renderer
+
+- **The modern renderer is the default** (#4194, #4195, #4196), see *What is new to use*; images and shadows differ
+  in detail from those of the OpenGL 1.x renderer, which `exudyn.special.renderer.useModern = False` before
+  `SC.renderer.Start()` brings back.
+- **A double click selects an item in the render window** (#3804): a double click with the left mouse button shows
+  the information of the item under the mouse and highlights it; a single click only activates the window, which it
+  did not before when coming back from another window, e.g. the solution viewer.
+- **A click on the icons Contour and Display of the icon bar** opens the dialog of the visualization settings with only
+  the group `contour`, or `camera`, `scene` and `window` of the view, expanded (#3797); a click on the icon View does
+  nothing. The clicks no longer repeat the last choice of the second layer, which was not visible.
 - **The settings of the icon bar are `visualizationSettings.general.iconBar`, and the buttons, sliders and labels are
   in the images by default** (#4143, #4147): `general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout` and
   `iconBarStartTime` are `general.iconBar.scaling`, `foldDistance`, `timeout` and `startTime`, for all views; whether
@@ -379,1453 +454,765 @@ The development versions after 1.14.6, which lead to 1.15.
   forward with a `DeprecationWarning`, `general.iconBarAndControlsInImages` to `general.iconBar.showInImages`;
   `interactive.controls.showInImages = False` keeps the controls out of the images ({ref}`sec-gui-sec-iconbar`,
   {ref}`sec-gui-controls`).
-- **`GeneralContact` between ANCFCable2D and circles with friction: the implicit solvers decide sliding or sticking
-  per integration point, and `keepContactWhilePenetrating` acts** (#4207): generalized-alpha and `TrapezoidalIndex2`
-  converge with a small `frictionProportionalZone`, e.g. 0.001 m/s, also where a circle starts to roll on the cable;
-  before, a contact segment slid as a whole when one of its points did, so that the friction force of the point where
-  the relative velocity passes zero reversed in every Newton iteration and the solvers stopped at the minimum step
-  size. Results of the implicit solvers with friction differ slightly (in the 6th digit in the test). With
-  `keepContactWhilePenetrating = True` a segment stays active as long as the cable and the circle penetrate, as with
-  the explicit solvers, and the implicit results converge to the explicit ones with the step
-  ({ref}`sec-overview-advanced-contact`,
-  [generalContactImplicitFrictionTest.py](../../python/TestModels/contact/generalContactImplicitFrictionTest.py)).
+- **The layout of `WindowControls`** (#4102, #4144): the column of the buttons, sliders and labels is 0.3 of the
+  window wide (was 0.22), each element 0.07 of the window high (was 0.055), the gap between the rows 0.005 of the
+  window height; the text is 12 points. A script that wants the former layout passes `columnWidth=0.22,
+  rowHeight=0.055`.
+- **`visualizationSettings.nodes.drawNodesAsPoint` is `nodes.drawSimplified`** (#3796), as for connectors, markers,
+  loads and sensors; the former name works with a `DeprecationWarning`.
 - **`general.useBitmapText`, `openGL.advanced.textLineWidth` and `textLineSmooth` are deprecated and have no effect**
   (#4212, removed in 2028): the texts are always drawn from the bitmap font; the text of lines, which
   `useBitmapText = False` chose, is removed from both renderers. Setting them warns; leave them out.
+- **The solution viewer reopens with the view of the renderer before** (#3774): `SC.renderer.Stop()` saves the view
+  of the windows it closes, also of one the user closed already, and `RestoreSavedState()` cancels the zoom all of
+  `Start()`; `SetState()`, and with it `RestoreSavedState()`, also resizes and moves an open window to the stored
+  size and position.
+- **`SetSolutionState` sets the time of the row also in the current state** (#4330), so that the label `time = ...` of
+  the render window and of images shows the time of the state drawn; `mbs.systemData.GetTime()` then gives that time.
+- **The visualization state after a solve without a render window is the end state** (#4133): `GetObjectOutput`,
+  `GetNodeOutput` and the other outputs in `exu.ConfigurationType.Visualization` give the state at the end of
+  `SolveDynamic` or `SolveStatic`; only a drawing copied the state of the solver into the visualization state, so they
+  gave the state of the last image or of `Assemble`. With a running renderer the visualization state stays the one
+  drawn last.
+- **ZoomAll fits a perspective view** (#4240): in the model-centric perspective view (`camera.perspective` > 0)
+  ZoomAll and the zoom to an item fit the zoom and the center to the points of the scene with their depth, so that the
+  part towards the eye, drawn larger, stays in the window; before, the fit of the box left the near end of a long or
+  oblique scene out. A perspective scene fitted by ZoomAll, also at the start with `autoFitScene`, appears smaller and
+  centered differently; the orthographic view is unchanged.
+- **`exudyn.interactive.ShowImage(SC, modelRotation=...)` draws in the rotation given at every call** (#4043), also
+  after an earlier image or `renderer.SetModelView`; the rotation stays the one of the view for the following images.
+  It went into `openGL.advanced.initialModelRotation`, which sets the view only at the first image of a container.
+- **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
+  center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene. The `zoom` of
+  `SetModelView` is half the visible height (#4132), as the renderers have always drawn it; the description said the
+  visible height, and saved views are unchanged.
+- **The shadows of the OpenGL 1.x renderer at every size of the scene** (#4242): `openGL.advanced.shadowPolygonOffset`
+  is an offset in units of the depth resolution (10 times the value), no longer multiplied by the size of the scene,
+  so that a scene scaled by 1000 draws the same shadows; before, a large scene lost the shadows of faces on themselves
+  and along edges, a small one showed more of them. A directional light casts its shadow volumes along its direction
+  instead of from a point at 200 times the size of the scene.
+- **`graphics.Brick` with `roundness`** (#3830) rounds all edges and corners with the radius 0.5 `roundness` times the
+  shortest side: quarter cylinders along the edges and sphere octants at the corners, of curved triangles;
+  `roundness` in 0 to 1 (clamped, with a warning) goes smoothly from the box to a sphere for a cube. `nTiles` counts
+  the tiles along each rounded edge, default 3; the blend of box and ellipsoid before had no smooth transition from
+  the box, and a rounded brick looks different.
+
+#### Python library
+
+- **An item dictionary with a key that the item does not have is refused** (#4077): `mbs.AddNode`, `AddObject`,
+  `AddMarker`, `AddLoad`, `AddSensor` and the `Modify...` functions raise an `exudyn.ExudynValueError` (a `ValueError`)
+  that names the item type, the key and the closest names of the type, as the item classes of `exudyn.itemInterface`
+  refuse an unknown keyword; before, the key was ignored, and a misspelled parameter kept its default. The keys of the
+  item classes - the type key, `name`, the parameters, the visualization parameters `V...` - and the former names of
+  the parameters are accepted
+  ([itemDictionaryKeysTest.py](../../python/TestModels/system/itemDictionaryKeysTest.py)).
+- **`==` of two indices** (#3885) compares their numbers and systems, `oMass == mbs.GetObjectNumber('mass')`, and an
+  index with an `int` by its number; it compared the identity of the index objects before. A comparison with an index
+  of another kind, a float or a string raises a `TypeError` ({ref}`sec-itemindex`). `'materialType'` is no parameter
+  path any more, as `'objectType'` is none of an object (#3883).
+- **`GetMarkerOutput` of the coordinate markers returns a float** (#3794): an output with one component is a float
+  and one with more components a numpy array, for nodes, objects, sensors and now also markers - `Coordinates` of
+  `MarkerNodeCoordinate` and its kin was an array of size 1. The docstrings of the `Get...Output` functions state the
+  rule.
+- **The values of `OutputVariableType.UserType0` to `UserType3`** are the bits 43 to 46 (#3824), the last ones of
+  the enum, after the new `RotationVector`; their names and the names a script gives them are unchanged.
+- **Every declared deprecation warns** (#3862): `exudyn.SolveStatic`, `exudyn.SolveDynamic`,
+  `exudyn.ComputeODE2Eigenvalues` (use `mbs.SolveStatic`, ...), `SC.AttachToRenderEngine`, `SC.DetachFromRenderEngine`,
+  `SC.renderer.Detach` and `MatrixContainer.SetWithSparseMatrixCSR` give their `DeprecationWarning`; `localPosition` of
+  `MarkerBodyRigid` and `MarkerKinematicTreeRigid` is deprecated (removed in 2031) and warns: use
+  `localHT=exu.HT(translation=p)`; `MarkerRotationMode.Standard` warns on `MarkerSuperElementInterface` as well.
+- **`processing.Minimize` with `enforceBounds`** clamps the parameters also in the stored `parameterList` and in the
+  returned optimum, which could lie outside the bounds, and no longer changes the parameters of scipy in place
+  (#3805); the iterations of a model whose parameters reach a bound change. `GeneticOptimization` with
+  `useDispyWebMonitor=False` opens no web monitor.
+- **The teeth of `exudyn.machines.InvoluteGear` have the thickness of the standard** (#4098): $\pi m/2$ minus half
+  the `backlash` on the pitch circle; the polar angle of the involute at the pitch circle came from the sampled
+  profile, which made each tooth thicker by about $0.002\,z\,m$ with the default `maxSteps` (0.7 mm at 30 teeth and a
+  module of 12 mm), so that two drawn gears overlapped. A gear with internal teeth has gaps of $\pi m/2$ plus half the
+  backlash (they were pointed), `graphics.InvoluteGear` draws its ring as a closed solid, and a gear of more than
+  about 100 teeth, with the base circle below the root circle, is generated instead of raising an error.
+- **`machines.InvoluteGear` samples the involute over the flank only** (#4336, #4329): `maxSteps` is the number of
+  points of one flank (at least 2, a ValueError below); from 3 on the pitch point is one of them, so that the tooth
+  thickness on the pitch circle is exact. Every gear outline changes; gears with many teeth and small `maxSteps` work.
+  The default is 25 instead of 100, about the number of points of before, with the flank within 5e-4 of the module of
+  the exact involute; a given `maxSteps` gives 3 to 5 times the points of before.
+
+#### Platforms, examples and test models
+
+- **Python 3.10 is no longer supported** (#3799): wheels and tests cover Python 3.11 to 3.15, and `requires-python` is
+  `>=3.11`.
+- **Examples moved** (#3843): eleven larger examples are in `python/Examples/demos` (`contactPrimitivesShowcase`,
+  `curveMarkersDemo`, the three `flexBodyDemo...`, `rollerCoaster`, `rollerCoasterFlexible`, `craneReevingSystem`,
+  `involuteGearGraphics`, `ballBearningModel`, `pistonEngine`) and `leggedRobot.py` in `python/Examples/robotics`; the
+  documentation has a page for each subfolder of the examples (#3838). `leggedRobot.py` controls its joints by
+  torsional spring-dampers whose offsets follow the desired angles, about five times faster than the torques from
+  sensors before.
+- **Test models in folders** (#4019): the test models are in 15 subfolders of `python/TestModels` by the feature
+  they test (`rigidBodies`, `connectors`, `contact`, `beams`, `ancf`, `solids`, `fem`, `ffrf`, `robotics`,
+  `symbolic`, `userFunctions`, `solvers`, `analysis`, `graphics`, `system`), with a section each in the documentation;
+  `testData` stays in `python/TestModels`. `doublePendulum2DControl.py` and `objectFFRFreducedOrderShowModes.py` are
+  in `python/Examples`, `interfaceTest.py` in `python/PerformanceModels` (#4024).
+- **Test models of the solids merged and renamed** (#4175): `loadSurfacePressureTest.py` is part of
+  [solidFEMPressureTest.py](../../python/TestModels/solids/solidFEMPressureTest.py), the pressure on `ObjectSolidFEM`;
+  the test of the `FEMmodel` functions per element type is
+  [femModelElementTypesTest.py](../../python/TestModels/fem/femModelElementTypesTest.py), beside
+  [solidFEMElementTypesTest.py](../../python/TestModels/fem/solidFEMElementTypesTest.py) of `ObjectSolidFEM` per type.
+
+#### Deprecations
+
+Each warns once per session at the line of the script and is counted in `exudyn.diagnostics.deprecation`; the complete
+list, with those of earlier releases, is {ref}`sec-dev-deprecations`. Deprecated names are marked **DEPRECATED** where
+they are documented, in the reference, the stubs and the docstrings, with what to use instead (#3860).
+
+| deprecated | instead | removed |
+|---|---|---|
+| `exudyn.FEM.FEMinterface` (#3929) | `exudyn.FEM.FEMmodel`, with `interfaces`, `nEigenModes`, `verbose`, `GetNodesInBox`, `ComputeEigenmodesWithBoundaryNodes` | 2031 |
+| `FEMmodel.ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve`, `ComputePostProcessingModesNGsolve` (#3993) | `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes`, `ComputePostProcessingModes` with `backend='ngsolve'` | 2031 |
+| `ComputeHurtyCraigBamptonModes(excludeRigidBodyMotion)` (#3993, #3971) | `frame=HCBframe.firstInterface` or `HCBframe.none` | 2031 |
+| `exudyn.FEM.KirchhoffMaterial` (#3995) | `MaterialSolidBasic`, or `{name: material}` for the regions of an NGsolve mesh | 2031 |
+| keyword arguments of `ImportMeshFromNGsolve` it does not know (#4158) | the documented arguments | 2031 |
+| `FEMmodel.GetNodesOfNGsolveBoundary` (#4158) | `GetNodeSet(name)` after `ImportMeshFromNGsolve`, or `CreateNGsolveBoundaryNodeSets` | 2031 |
+| `verbose` of `ReadNodalCoordinatesFromAnsysTxt`, `FEMmodel.ReadNodalCoordinatesFromAnsys` (#4173) | nothing: it has no effect | 2031 |
+| `localPosition` of `MarkerBodyRigid`, `MarkerKinematicTreeRigid` (#3862) | `localHT=exu.HT(translation=p)` | 2031 |
+| `ObjectJointGeneric.alternativeConstraints` (#3860) | leave it out; True is refused | 2031 |
+| `visualizationSettings.nodes.drawNodesAsPoint` (#3796) | `nodes.drawSimplified` | 2031 |
+| `visualizationSettings.contact.showContactForces`, `showContactForcesValues`, `showSurfaceNormals`, `showSearchTree`, `showSearchTreeCells`, `showBoundingBoxes`, `colorSearchTree`, `colorBoundingBoxes`, `contactForcesFactor`, `contactForcesRadius`, `contactPointsDefaultSize`; `connectors.showContact`, `connectors.contactPointsDefaultSize` (#3852) | `contact.show.forces`, ..., `contact.color.searchTree`, ..., `contact.forcesFactor`, `forcesRadius`, `pointsSize`; `contact.show.curves` | 2029 |
+| `visualizationSettings.general.iconBarScaling`, `iconBarFoldDistance`, `iconBarTimeout`, `iconBarStartTime`, `iconBarAndControlsInImages` (#4143) | `general.iconBar.scaling`, `foldDistance`, `timeout`, `startTime`, `showInImages`; `interactive.controls.showInImages` | 2027 |
+| `visualizationSettings.general.useBitmapText`, `openGL.advanced.textLineWidth`, `textLineSmooth` (#4212) | nothing: they have no effect | 2028 |
+
+`exudyn.SolveStatic`, `exudyn.SolveDynamic`, `exudyn.ComputeODE2Eigenvalues`, `SC.AttachToRenderEngine`,
+`SC.DetachFromRenderEngine`, `SC.renderer.Detach` and `MatrixContainer.SetWithSparseMatrixCSR`, deprecated before 1.12
+and removed in 2029, warn now, and `MarkerRotationMode.Standard` warns also on `MarkerSuperElementInterface` (#3862).
+Removed without deprecation: `exu.special.solver.eigenSparse` (#4253), `exudyn.special.beams` (#4246),
+`FEMmodel.CreateTetrahedralBlockMesh` (#3947), the pressure parameters of the solids (#3977), the ROS 1 interface
+(#3905); removed after their deprecation: `ObjectJointSliding`, `MarkerBodyBeamShape` (#3786) and the joint loads of
+`CreateRedundantCoordinateMBS` (#3361).
 
 ### What is new to use
+
+#### Renderer and GUI
 
 - **A new `SolutionViewer`** (#4345), a dialog of its own: a play bar with Play/Pause and single steps (also LEFT and
   RIGHT), a time typed to go to, increment (1 to 1000) and period (0.005 s to 60 s) on logarithmic scales of rounded
   values, a play range for playing and recording, the modes Loop, Once and Back and forth, and **Delete images**,
   also offered after **Make mp4**. The arguments are those of before; `runMode=2` opens it paused, as *Static* did.
   `InteractiveImages2Video` returns the path of the video written.
-- **The settings dialog has fewer buttons** (#4346): **diff & store...** opens one window with the differences to
-  the defaults, the changes since opening and the window positions, each with its store buttons; *store model view*
-  is **store view**; the dialog is closed with ESCAPE or the close button of the window.
-- **`ObjectConnectorHydraulicActuatorSimple`: `transitionPressureDifference`** (#4325, default 0.1 bar): below it
-  the valve flow follows a cubic instead of the square root of the pressure difference, so that a cylinder stalled
-  with an open valve converges; 0 gives the square root down to zero.
-- **`ObjectConnectorHydraulicActuatorSimple`: single-acting and end stops** (#4341, #4342): `chamberCrossSection1 = 0`
-  (now the default) is a single-acting cylinder, whose rod side gives no force. `limitStopsStiffness > 0` adds end
-  stops at the stroke 0 and `strokeLength`, with `limitStopsDamping` and the impact models of the contacts
-  (`impactModel`, `restitutionCoefficient`, `minimumImpactVelocity`); their state is in a `NodeGenericData`, the second
-  node of `nodeNumbers`, switched after the Newton iterations, with the step to a switch recommended
-  ([hydraulicActuatorEndStopsTest.py](../../python/TestModels/connectors/hydraulicActuatorEndStopsTest.py)). A chamber
-  volume that is zero or negative with `useChamberVolumeChange` raises an error.
-- **`OutputVariableType.Pressure` and `Flow`** (#4340): the pressures $[p_0, p_1]$ of the two chambers and the flows
-  through the two valves of `ObjectConnectorHydraulicActuatorSimple`, the largest pressure and the side flow of
-  `ObjectJournalBearing`.
-- **CAD geometry: `exudyn.geometry`** (#4279-#4285, #4288-#4291, #4300-#4302), see {ref}`sec-geometry`: parts read from STEP (IGES, BREP) or
-  built in a script (`Box`, `Cylinder`, `Sphere`, `Cone`, `Torus`, `ExtrudePolygon`, `RevolvePolygon`, booleans,
-  `Fillet`, `Chamfer`, `Move`, `Rotate`), with a table of their solids, faces and edges (surface and curve types,
-  normals, axes, radii), queries that select and name them (`geo.Faces(surfaceType='cylinder', radius=0.006).Expect(2)`),
-  `Describe` and `Summary`, the parts of STEP assemblies with their product names and placements (`Parts`),
-  assemblies built in a script (`Assembly`), the touching faces of their parts with a suggested coupling
-  (`ContactPairs`: tie, revolute, spherical; switches such as `couplings='machine'` for shafts in bearings drawn
-  as one solid and screws in clearance holes) and the multibody model of an assembly with a rigid body per group of
-  tied parts and joints from the pairs (`CreateMultibodyModel`), exact
-  mass properties, `RigidBodyParameters` for `mbs.CreateRigidBody`, `GraphicsData` with
-  the normals of the exact surface, `SaveSTEP` and `ToDict` with the names; `GeometryViewer` shows the parts with a
-  Qt dialog (PySide6, PyQt6 or PyQt5; its font scaled by `dialogs.fontScaling`): a tree of the parts with their
-  faces (show, transparent - the default - and color per part, passed to its faces, and per face, several rows at once; names, explosion view by part or by face, the view options), body type and
-  material per part (the standard materials of `exudyn.materials` and those added by `AddMaterial`, in a subdialog),
-  the options of a flexible part in a subdialog (modes, mesh size, element order), names and FEM roles of faces (RBE2, RBE3, FlexibleIE, fixed, load), a face picked by a double
-  click in the render window selecting its row, and the couplings of the pairs by part pair; what is chosen is a
-  `ModelDescription`, saved as JSON beside the script, printed as script lines and taken by
-  `CreateMultibodyModel(description=...)`; `FaceRoles` gives the roles as script lines, `RenderImage`
-  raytraces the parts without a window. Every function is in meters; the shapes of netgen.occ are kept in millimeters,
-  for which its tolerances are made. The chapter goes by task, with complete examples and rules for scripts written
-  by people and AI tools. It needs
-  netgen.occ (`pip install netgen-mesher`). The test models of it are in the new folder `python/TestModels/geometry`.
-- **The journal bearing for teaching and machines** (#4115-#4118, #4128): `ObjectJournalBearing` (the changes of its
-  results under *What can break a script*) has
-  - *Mixed friction*: the asperities of journal and bearing touch where the smallest film thickness is below
-    `transitionGap` (default 0, the contact beyond the clearance), with the contact law of the contact primitives
-    (`contactStiffness`, `contactDamping`, `contactStiffnessExponent`) and the regularized Coulomb friction
-    (`dynamicFriction`, `frictionProportionalZone`) at the sliding velocity of the journal surface, its force and its
-    torque on both markers. The load is shared between the film and the asperities, so that a run-up gives the
-    Stribeck curve without a Stribeck function. A journal sliding on the asperities climbs the bore against the
-    direction of rotation only to the attitude angle arctan(`dynamicFriction`), 4.6° for 0.08, while the film moves it
-    the other way; the item page says what to expect (#4152)
-    ([journalBearingMixedFrictionTest.py](../../python/TestModels/connectors/journalBearingMixedFrictionTest.py)).
-  - *A temperature*: `viscosityTemperature` [A, B, C] gives the viscosity of Vogel at the `temperature` [K], or at the
-    coordinate of an optional `temperatureNode` (a `NodeGenericODE1`) with the lumped thermal model of the bearing -
-    `heatCapacity`, `heatTransfer`, `ambientTemperature`, `oilInletTemperature`, `oilDensity`, `oilHeatCapacity`, the
-    side flow of the short bearing carrying heat away; the output `Temperature`
-    ([journalBearingTemperatureTest.py](../../python/TestModels/connectors/journalBearingTemperatureTest.py)).
-  - *Its values*: the new `OutputVariableType.Info` gives the values special to an item, with default names of its
-    components for the legends of PlotSensor and of the scopes, which `componentNames` of the sensor replaces; for the
-    bearing the eccentricity ratio and its rate, the angular velocity and the wedge velocity, the attitude angle, the
-    Sommerfeld number, the smallest film thickness, the angle of the largest pressure, the power loss, the normal
-    force and the power loss of the asperities and the viscosity. Further outputs are `Pressure` (the largest
-    pressure), `Flow` (the side flow), `DisplacementLocal`, `ForceLocal` (the radial and the tangential force) and `Torque`
-    ([journalBearingTorqueTest.py](../../python/TestModels/connectors/journalBearingTorqueTest.py)).
-  - *A drawing in 3D*: `visualizationSettings.connectors.journalBearings` draws the clearance and the eccentricity
-    magnified (`gapMagnification`), the oil film as a ring colored by the pressure and white where it is cavitated
-    (`showFilm`), and the pressure as a hill outside the bearing (`showPressure`, `pressureScale`, `pressureTiling`), in
-    the colors and the range of `contour` - automatic per bearing, or `minValue` to `maxValue` without `automaticRange`
-    (#4146) - with the color bar of the pressure; seen
-    along the axis, a short bearing shows the section of the film with the profile of its pressure. The film, its white
-    part included, and the hill have the opacity `alphaTransparency`, and `surfaceGap` keeps them apart from the
-    surfaces of the drawn tube, which would flicker where they coincide (#4145). `showBasisJournal` and
-    `showBasisBearing` draw the bases of the drawn journal and of the bearing at their drawn centers, of the length
-    `basisSize` (#4153). The defaults draw as before; the body graphics and the node basis of the journal stay at its
-    real position
-    ([journalBearingDrawingTest.py](../../python/TestModels/connectors/journalBearingDrawingTest.py)).
+- **Dialogs**: the settings dialog has fewer buttons (#4346) - **diff & store...** opens one window with the
+  differences to the defaults, the changes since opening and the window positions, each with its store buttons;
+  *store model view* is **store view**; ESCAPE or the close button of the window closes it. The settings dialog,
+  `AnimateModes` and `SolutionViewer` have a '?' button that explains them (#4300); `exudyn.misc.qtCompat` gives the
+  Qt binding in use - PySide6, PyQt6 or PyQt5, the one already imported first - for dialogs on Qt.
+- **Labels, logarithmic sliders and the look of the controls** (#4101, #4103, #4123, #4124, #4125, #4127, #4129,
+  #4130, #4139, #4141, #4144, #4147, #4154): `controls.Label(function)` of `exudyn.interactive.WindowControls` shows
+  the text that `function()` returns, after each frame or at most once per `period` seconds - a speed, a gap, a
+  friction coefficient while the model runs; `SC.renderer.AddLabel` adds one, `SC.renderer.SetControlText` sets the
+  text of a label, button or slider. `AddSlider(..., log=True)` and `WindowControls.Slider(..., log=True)` place the
+  value by its logarithm, for a range such as 0.1 to 30000; the mouse wheel moves a slider by 1/100 of its track. The
+  text sits in the middle of the element, a long text runs beyond the frame with a halo, a slider shows
+  `'= {:.3g}'`, and a label function that raises warns once (`UpdateLabels()` raises it). The defaults of the look and
+  place are in `visualizationSettings.interactive.controls` (`fontSize`, `textColor`, `backgroundColor`, `left`,
+  `top`, `columnWidth`, `rowHeight`, `rowGap`), which act when an element is added; `interactive.controls.offset`, or
+  dragging an element with CTRL + left mouse button, moves all of them live. With `interactive.controls.showInImages`
+  the raytracer draws the controls with their current labels, and smooth text, into the images made without the
+  window, as OpenGL into the saved frames ({ref}`sec-gui-controls`,
+  [rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
+- **Logarithmic axes of the scopes** (#4099): `logX` and `logY` of `view0.window.scope0` (and the other scopes) - a
+  Stribeck curve over four decades of the speed; ticks at the decades, values <= 0 left out, the fitted range, the zoom
+  and the drag on the logarithms ({ref}`sec-gui-scopes`,
+  [scopeLogAxesTest.py](../../python/TestModels/graphics/scopeLogAxesTest.py)).
+- **Names of the values of a sensor** (#4100): every sensor takes `componentNames`, e.g.
+  `SensorUserFunction(name='bearing', ..., componentNames=['mu','h0','eps'])`, shown in the legends of the scopes and
+  of `PlotSensor`; one sensor with several values replaces one sensor per value
+  ([sensorComponentNamesTest.py](../../python/TestModels/graphics/sensorComponentNamesTest.py)).
+- **Sensor traces** of every sensor that stores three values, e.g. a `SensorUserFunction` with a magnified path, when
+  it is listed in `sensors.traces.listOfPositionSensors` (#4135,
+  [sensorTraceUserFunctionTest.py](../../python/TestModels/graphics/sensorTraceUserFunctionTest.py)); the lines of
+  `SC.renderer.GetGraphicsData()` include the traces, each with the item of its sensor (#4142).
+- **Selection**: a single click selects with `visualizationSettings.interactive.advanced.selectionDoubleClick = False`
+  (#3812); `SC.renderer.GetSelectionPosition()` gives the point on the surface of the selected item under the mouse,
+  in global coordinates, exact in the modern renderer (#4301).
+- **A renderer diagnosis by CTRL+F2** (#4295, #4296, #4304): the renderer and its graphics device, the frames and
+  updates per second with their times and the triangles, lines, texts and instances drawn, as the visualization
+  setting `window.showRendererDiagnosis` of each view ({ref}`sec-gui-rendererdiagnosis`);
+  `SC.renderer.GetDiagnosis()` gives them as a dictionary, the counts also without a window. The keyboard input of
+  {ref}`sec-graphicsvisualization` lists the function keys macOS takes and how to reach their functions there.
+- **Outputs of connectors in the visualization configuration** (#4120): `mbs.GetObjectOutput(connector, variableType,
+  exu.ConfigurationType.Visualization)`, so that a `graphicsDataUserFunction` draws the forces of the state it shows
+  and the solution viewer gets them - for the spring-dampers, `ConnectorGravity`, `ConnectorDistance`, the common
+  joints, `ObjectJournalBearing` and the contacts of convex primitives; the other connectors raise a
+  `NotImplementedFeatureError`
+  ([connectorOutputsVisualizationTest.py](../../python/TestModels/connectors/connectorOutputsVisualizationTest.py)).
+- **Images and views without a window** (#3908, #4015, #4017, #4022, #4177, #4273): a view enabled by
+  `renderer.EnableView(viewID, createWindow=False)` before the start stays enabled, is zoomed by `ZoomAll` while the
+  render window is open - also for the camera of `ROSInterface.AddCameraPublisher`
+  ([ROS2MobileManipulator.py](../../python/Examples/robotics/ROS2MobileManipulator.py)) - and takes the scene size of
+  view 0; `SetModelView` before the first image is kept, and the first raytraced image without `Start()` computes the
+  scene size and is not clipped
+  ([raytracerOverlayInFrontTest.py](../../python/TestModels/graphics/raytracerOverlayInFrontTest.py)).
+  `exudyn.special.userInterface.hiddenRenderWindow = True` starts the OpenGL renderer with hidden windows, also under
+  `EXUDYN_SUPPRESS_UI_WINDOW_OPEN`, for image tests.
+- **Errors and the render window** (#4082, #4096, #4092, #4108, #4109, #4094): an Exudyn error that the script catches
+  leaves the render window open; it closes where an error ends a run, also in Spyder and Jupyter
+  (`exu.special.exceptions.stopRendererFlag`;
+  [caughtErrorRendererTest.py](../../python/TestModels/graphics/caughtErrorRendererTest.py),
+  {ref}`sec-overview-basics-errors-renderer`). An error in a `graphicsDataUserFunction` raises an `exudyn.ModelError`
+  from `RedrawAndGetImage(useRaytracer=True)`, `GetGraphicsData`, `ZoomAll` and `SetModelView` without a window
+  ([raytracerUserFunctionErrorTest.py](../../python/TestModels/graphics/raytracerUserFunctionErrorTest.py)); an error
+  in the drawing of an item drawn in the main thread is shown once as the warning `renderer.drawingError`
+  ([drawingErrorMainThreadTest.py](../../python/TestModels/graphics/drawingErrorMainThreadTest.py)). A raytraced image
+  while the window runs no longer waits for the user graphics, and a script that ends with the window open ends with
+  the exit code of Python.
+- **The windows of views 1-3** (#4169, #4170, #4171, #4204): `renderer.DisableView(viewID)` closes only the window of
+  its view; `openGL.multiSampling` passes only the values the window allows; a renderer started again in the same
+  process begins clean; the windows of views 1-3 float above others only by their own `window.alwaysOnTop`.
+- **The raytracer** draws lines shorter than a pixel and lines in steps of at most a pixel, so that the crosses of the
+  markers and fine curves show as in OpenGL (#4091,
+  [raytracerShortLinesTest.py](../../python/TestModels/graphics/raytracerShortLinesTest.py)); no dark pixels on a
+  transparent surface at a skew angle (#4026); the contour legend and the coordinate system in front of the scene
+  (#4272); the shadows of distant objects under a directional light (#4224); a camera ray starts at the near plane,
+  so that meshes before it cost no time, 0.05 instead of 3 s in
+  [raytracerNearPlaneBenchmark.py](../../python/PerformanceModels/raytracerNearPlaneBenchmark.py) (#4225).
 
-  `exudyn.machines` computes the steady closed forms - `SommerfeldNumber`, `EccentricityFromSommerfeld`,
-  `AttitudeAngle` (short, long, Gümbel) - and `JournalBearingState` collects the state of a bearing with the pressure
-  over the circumference, which `exudyn.cUtilities.JournalBearingPressure` computes with the function of the item;
-  `VogelParameters` gives A, B, C of an oil from its kinematic viscosities at 40 °C and 100 °C (Ubbelohde-Walther,
-  ASTM D341), `WaltherViscosity` and `VogelViscosity` evaluate them. The demo
-  [journalBearingDemo.py](../../python/Examples/demos/journalBearingDemo.py) runs a journal bearing in the render
-  window: sliders for the speed and the load, a run-up, an extra damper, the pressure hill on and off; the bearing
-  drawn with the gap magnified, the film and the pressure; the scopes show the locus of the journal center against
-  Gümbel's half circle and the short and the long bearing, the eccentricity ratio over the Sommerfeld number and the
-  attitude angle, or the Stribeck curve. In `demos/contactPrimitivesShowcase.py` the rotor in the journal bearing is
-  driven by a torque equal to the friction torque of the film, so that it keeps its speed.
-- **Item handles and parameter IDs** (#3878): the index that the system returns - from `mbs.Add...`, the
-  `mbs.Create...` functions, `mbs.Get...Number` and the parameters holding indices - gives access to its item:
-  `oMass.mass = 2`, `oSpring.markerNumbers[1].bodyNumber`, `oSpring.visualization.show = False`, `oMass.typeName`,
-  `dict(oMass)`, `oMass.GetItemDict()`, `oMass.GetOutputBody(...)`, `sensor.GetValues()`, `sensor.GetStoredData()`. It is still the
-  number of the item; an index made by the user (`exu.ObjectIndex(3)`) is a number only, and the handles of a reset
-  system raise an error. `mbs.Get/Set...Parameter` take the parameter by its name or by its ID,
-  `ObjectMassPoint.parameterIDs.mass` of `exudyn.itemInterface`, which saves the search of the name
-  ({ref}`sec-itemindex`, [itemHandlesTest.py](../../python/TestModels/system/itemHandlesTest.py)).
-- **Material handles** (#3883): the index of a material is a handle as well, `mSteel.youngsModulus = 2e11`,
-  `mSteel.damping.beta = 2e-4`, `dict(mSteel)`; `Get/SetMaterialParameter` take a path or its ID,
-  `MaterialSolidBasic.parameterIDs.damping.beta` ({ref}`sec-materialhandles`). `'materialType'` is no parameter path
-  any more, as `'objectType'` is none of an object.
-- **`==` of two indices** (#3885) compares their numbers and systems, `oMass == mbs.GetObjectNumber('mass')`, and an
-  index with an `int` by its number; it compared the identity of the index objects before. A comparison with an index
-  of another kind, a float or a string raises a `TypeError` ({ref}`sec-itemindex`).
-- **createInfo** (#3882): the handle that a `mbs.Create...` function returns gives the items it added besides its main
-  item, `oBody.createInfo.loadNumber`, `oJoint.createInfo['markerNumber0']` ({ref}`sec-createinfo`). The contact
-  Create functions name the contact by `name`, as the joints, so that `mbs.GetObjectNumber(name)` finds it.
-- **Five demos in `python/Examples/demos`** (#3843), each a larger model that combines new features with established
-  ones and prints the quantity it checks: `hydraulicTipper.py` (a hydraulic cylinder tips crates, convex polytopes
-  with friction, into a pit), `marbleSpiral.py` (marbles on a spiral of curves of `curves.CurveBuilder` drop into a
-  bowl of a sphere patch), `robotsDrawing.py` (two UR5 robots draw a figure with static and with dynamic
-  compensation), `ballOnRubberMat.py` (a ball rolls over a Neo-Hooke mat of `ObjectSolidFEM`, the contact
-  distributed by `ObjectContactSurfaceSurface`) and `flexibleBoomNGsolve.py` (a crane boom meshed by NGsolve, reduced
-  by Hurty-Craig-Bampton modes, lifted by a hydraulic cylinder with a swinging payload).
-- **A report per processor and platform of the performance tests of the Exudyn paper** (#4292): `paperReport.py` in
-  `python/Examples/publications/MSD2024Gerstmayr` writes the multithreaded performance of a run of `runAll.py` as a
-  page of {ref}`sec-overview-basics-performancereports`, the first one of 1.13 on a Ryzen 9 9950X under Windows;
-  `runAll.py --module fast` runs every model with the fast module.
-- **A renderer diagnosis by CTRL+F2** (#4295, #4296): the status line shows the renderer and its graphics device,
-  the frames and graphics updates per second with their times and the triangles, lines, texts and instances drawn
-  ({ref}`sec-gui-rendererdiagnosis`); `SC.renderer.GetDiagnosis()` gives them as a dictionary, the counts also without
-  a window. The keyboard input of {ref}`sec-graphicsvisualization` lists the function keys macOS takes and how to reach their functions there (the icon bar).
-  The diagnosis is the visualization setting `window.showRendererDiagnosis` of each view (#4304), set also from a
-  script, the settings dialog or a stored configuration; CTRL+F2 switches it for its view.
-- New demo `demos/gearboxFlexibleFromCAD.py`: a two-stage gearbox from a STEP assembly with stepped shafts and wheels
-  with hub, web and rim as reduced flexible bodies chosen in the GeometryViewer, the motor on a speed profile, a load
-  torque profile at the output, the twist of the shafts as contour and against the torsion of a stepped bar; the tooth
-  forces act on the axes of the gears, bend the shafts and load the bearings, compared with a stepped beam and the
-  statics.
-- New demo `demos/excavatorFromCAD.py`: a compact excavator from a STEP assembly - upper carriage, boom, stick,
-  bucket with its linkage and three hydraulic cylinders of barrel and rod - whose pins become revolute joints by the
-  model description; the planar loops are closed without redundant constraints and the hydraulic actuators follow a
-  digging cycle with a soil force on the cutting edge.
-- New demo `demos/driveTrainFromCAD.py`: a drive train from a STEP assembly, with the body types (rigid, ground, ffrf,
-  fem) and the faces chosen in the GeometryViewer and kept in a JSON description; `CreateMultibodyModel` gives the
-  faces with a role a marker also on rigid bodies and the ground (`body['markers']`, `model['ground']['markers']`), so
-  loads on face names hold for every body type, draws each part in its color, and ignores `nModes` on a 'fem' part
-  (#4293).
-- **Flexible bodies from CAD geometry** (#4303): a part of the body type `'ffrf'` or `'fem'` in a `ModelDescription`
-  becomes a reduced FFRF body or an `ObjectSolidFEM` in `CreateMultibodyModel`, meshed by netgen
-  (`FEMmodel.MeshFromGeometry`, with node and surface sets by face name), its faces with a role and its joint faces
-  the interfaces with markers for the joints; a reduced body carries the stress modes of its modes for the contour
-  of its stresses.
-- `ModelDescription.Save` stores the source of the geometry relative to the JSON file, and `ModelDescription.Load(file)`
-  without a geometry reads the geometry from there.
-- `CreateMultibodyModel` draws the faces in the colors set in the `ModelDescription`, also on the mesh of flexible bodies.
-- `Geometry.Fillet` and `Chamfer` refuse only roundings of two selected edges that would meet on a face (the case that
-  crashes OpenCASCADE); a rounding that OpenCASCADE cannot make raises a ValueError.
-- `FEMmodel.MeshFromGeometry` checks the Tet10 after the second order: an element that netgen's mid nodes on a curved
-  face invert (thin shoulders of stepped shafts) gets straight edges, with the warning `FEM.meshElementsStraightened`
-  naming the solids; an element still invalid raises a ValueError naming them.
-  `FEMmodel.ImportMeshFromNGsolve` with `meshOrder=2` does the same in the NGsolve mesh, naming the materials.
-- **The point of a selection** (#4301): `SC.renderer.GetSelectionPosition()` gives the point in global coordinates
-  on the surface of the item selected in the render window, under the mouse; exact in the modern renderer.
-- **Help in the dialogs** (#4300): the settings dialog, `AnimateModes` and `SolutionViewer` have a '?' button that
-  explains them. `exudyn.misc.qtCompat` gives the Qt binding in use - PySide6, PyQt6 or PyQt5, the one already
-  imported first - for dialogs on Qt.
-- **The forces on bodies and in the joints of a kinematic tree by sensors** (#1989): with the output `Force`, a `SensorBody` on
-  `ObjectMassPoint`, `ObjectMassPoint2D`, `ObjectMass1D`, `ObjectRigidBody` or `ObjectRigidBody2D` gives the force that
-  acts on the body, from the connectors, the constraints (their reaction forces), the loads and a `GeneralContact`
-  acting on its coordinates, selected by `forceSources`; of a rigid body also `Torque` about its reference point, and
-  `ForceLocal`, `TorqueLocal` in its frame, the same for the reference frame of `ObjectFFRF` and
-  `ObjectFFRFreducedOrder`; the new output variable `ForceCoordinates` is the vector of the generalized forces on all
-  coordinates of these bodies and of every superelement; computed only when the sensor is evaluated.
-  `SensorKinematicTree` gives with `Force`, `Torque`, `ForceLocal` and `TorqueLocal` the force and torque on a link of
-  `ObjectKinematicTree`: by default (`jointReaction=True`) what its parent transmits through the joint, as a force sensor
-  in the joint measures it, else the external force of the loads, connectors and constraints on its markers, its
-  `linkForces`, `linkTorques` and weight. An overview is in {ref}`sec-overview-sensors-forces`;
-  `Examples/robotics/serialRobotJointForces.py` measures the drive torques and the bearing loads of a serial robot.
-- **A fastmath module for a build from the sources** (#3845): `EXUDYN_COMPILE_EXUDYN_FASTMATH=1` (`setup.py
-  --fastmath`, `exudev build --fastmath`) builds `exudynCPPfastmath`, the fast module with fast floating point and the
-  math functions of the C++ library, loaded with `EXUDYN_MODULE=fastmath`; its results differ from the other modules
-  and have to be checked by the user ({ref}`sec-overview-basics-speedup`). The implicit solvers stop at nan values in it
-  as in the other modules (#3848).
-- **A fast module on macOS for a build from the sources** (#3813): `EXUDYN_COMPILE_EXUDYN_FAST=1` (`setup.py --fast`,
-  `exudev build --fast`) builds `exudynCPPfast` on macOS as well, without range checks and without vector extensions;
-  it gives the same results as the regular module and is about 1.25 times faster on Apple silicon. The macOS wheels do
-  not contain it.
-- **Modified Newton in the local frame** (#2110): `newton.modifiedNewtonInLocalFrame = True` (of
-  `simulationSettings.timeIntegration` or `staticSolver`) keeps the Jacobian of the modified Newton turned with the
-  nodes, so that a rotating structure - a spinning or tumbling chain, a robot, a flexible pendulum - needs far fewer
-  Jacobians and somewhat fewer iterations: 0.25 -> 0.006 Jacobians per step for a redundant robot spinning at 5
-  rev/s, 0.67 -> 0.005 for an ANCF pendulum over the top. The frames come from the rigid-body nodes, the ANCF slope
-  nodes, the point nodes of `ObjectSolidFEM` (the rotation of the elements at the node; 500 -> 1 Jacobians for a
-  spinning Hex8 bar, also when held by a joint, #4297) and the global vector equations of ObjectJointRevoluteZ,
-  ObjectJointSpherical, ObjectJointGeneric and ObjectJointRevolute2D, and of ObjectJointCurve and ObjectJointCurve2D,
-  whose mass point turns with the frame of the curve (a point along a helix: 1723 -> 7 Jacobians in 2000 steps); beams, plates and spring-dampers keep the gain,
-  a part of the Jacobian fixed in space while it is small against the mass (#4298); {ref}`sec-solver-newton-iteration`
-  lists the items it acts on. It acts where modified Newton is used (`useModifiedNewton`); with
-  `maxModifiedNewtonIterations = 6` it needs fewer iterations ({ref}`sec-solver-newton-iteration`, item 6, with
-  the timings). The implicit Runge-Kutta solvers use it as well (#4266): the stage Jacobian is kept over the steps and
-  turned, also when the automatic step size changes the step, 1000 -> 15 Jacobians for a spinning robot with `Radau5`
-  at a constant step, 1009 -> 47 for a spinning chain with automatic step size, 1.5 to 3 times faster on rotating
-  models ({ref}`sec-solver-irk-newton`). Their modified Newton computes the stage Jacobian again when the
-  residual grows within a step, which made the step fail before (#4271). It is the default (#4305); the nodes of
-  rolling discs and journal bearings keep the fixed frame; `False` gives the previous behaviour, the results move
-  within the Newton tolerance.
-- **Sensors that measure a rotation over several turns** (#3824): the output variable
-  `exu.OutputVariableType.RotationVector` of `SensorNode`, `SensorObject` (a joint: the rotation of its frame J1
-  relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,
-  continued from the last stored row, so that a joint or a body is followed over several turns; it needs
-  `storeInternal=True`, and the item must turn less than half a turn between two writes. `mbs.SetSensorStoredData`
-  sets or appends a row of the stored data, e.g. the start of a joint after two turns, also through the sensor index,
-  `sensor.SetStoredData(index, row)` (#3902). How to measure, drive and
-  control the rotation of a joint over several turns, with `MarkerBodiesRelativeRotationCoordinate` and
-  `ObjectConnectorTorsionalSpringDamper` with a data node: {ref}`sec-joint-rotations`
-  ([sensorRotationVectorTest.py](../../python/TestModels/system/sensorRotationVectorTest.py)).
-- **The eigenvalues of a steady motion** (#3811): `mbs.ComputeLinearizedMotion` linearizes about the motion of the
-  initial state, e.g. a vehicle or a bicycle at constant speed, also with constraints on velocity level, and leaves
-  out the cyclic coordinates and the neighbouring steady motions, see {ref}`sec-solver-linearizedmotion`
-  ([bicycleLinearizationTest.py](../../python/TestModels/analysis/bicycleLinearizationTest.py)). It decides the ranks on the
-  matrices scaled by blocks, so that a stiff system, e.g. a reduced flexible body, keeps its constraints, and it leaves
-  out the multipliers that act on no coordinate, e.g. that of a free axis of a joint (#3937).
-- **A single click selects** with `visualizationSettings.interactive.advanced.selectionDoubleClick = False` (#3812).
-- **`MarkerSuperElementInterface` on `ObjectGenericODE2`** (#3827), as on `ObjectSolidFEM` with `rotationMode` BestFit:
-  linear FE bodies are joined by `ObjectJointInterface` and `ObjectConnectorInterfaceSpringDamper`.
-- **Smooth surfaces over a triangle mesh** (#3831): `surfaces.SmoothTriangleMesh(points, triangles, normals=None)`
-  gives a Gregory triangle per triangle, through the points with the normals there and tangent plane continuous across
-  the edges, for `MarkerRigidSurface`: a ball on a meshed body no longer feels the edges of the faces, see
-  {ref}`sec-theory-surfaces`. One triangle: `surfaces.GregoryTrianglePatch`, patch type 5 of
-  `exudyn.cUtilities.Surface`. On a deformable mesh: `MarkerSuperElementSurface(patchType=1)`, the smooth triangles
-  over the faces with the normals at the mesh nodes from the current positions (#3832). The normals of
-  `surfaces.TriangleMeshNormals` are weighted by the angles of the triangles at a point.
-- **Line and area contacts with surfaces** (#3833, #3834): `ObjectContactCurveSurface` puts a tube along a curve marker
-  against a surface marker - a rope over a sheave, a cable on a drum, a beam on a meshed floor -, and
-  `ObjectContactSurfaceSurface` the points of the patches of one surface marker against another - a body resting or
-  sliding on a surface, also on the faces of a solid. Both integrate the contact by Gauss points, each with its own
-  patch of the surface, with the law and the friction of the primitive contacts, see {ref}`sec-theory-surfaces`
-  ([contactCurveSurfaceTest.py](../../python/TestModels/contact/contactCurveSurfaceTest.py),
-  [contactSurfaceSurfaceTest.py](../../python/TestModels/contact/contactSurfaceSurfaceTest.py)). The search of the closest
-  patch over a surface stops at the boxes beyond the closest point found.
-- **The surface contacts slide across the edges of the patches** (#3835): the closest point of
-  `ObjectContactSphereSurface`, `ObjectContactCurveSurface` and `ObjectContactSurfaceSurface` continues onto the
-  neighbouring patch across an edge also during the Newton iteration of a step, instead of only after the step: a ball
-  on a smooth mesh with large steps has no force peaks at the edges, and the results with large steps change a little.
-  The search over the patches after a step reaches twice the contact radius, and a rope over a meshed drum is about
-  three times faster. `mbs.GetMarkerSurfaceOutput` returns the `neighbours` of a patch.
-- **Named sets and materials of a `FEMmodel`** (#3930): `AddNodeSet`, `AddElementSet` and `AddSurfaceSet` (element
-  faces as `[element, face]`, the form of `GetSolidElementFaces`), `GetNodeSet`, `GetElementSet`,
-  `GetSurfaceSet`, and `CombineSets` for their union, intersection or difference; the surface sets are saved with the
-  file. `SetMaterial(material, elementSet)` stores the material of the mesh or of an element set in `metaData`, and
-  `ComputeMassAndStiffnessMatrices()` and `CreateSolidFEM(mbs, fem)` take it when they are given none.
-  `SetMaterial(..., color=...)` gives the material a color: the bodies of a mesh of several materials draw each face
-  in the color of its material (`faceColors` of `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectGenericODE2` and
-  `ObjectSolidFEM`, from `FEMmodel.GetSurfaceFaceColors`), and `CreateSolidFEM` without `color` takes the color of
-  the material of its element set (#4027).
-  `CMSObjectComputeNorm` also takes an `ObjectSolidFEM`. `mbs.CreateFFRFReducedOrderObject` adds markers for the
-  boundary node sets only, so that further node sets no longer mix up the names of its markers
-  ([femModelSetsTest.py](../../python/TestModels/fem/femModelSetsTest.py)).
-- **Faster node selection** (#3932): `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnCylinder`, `GetNodesOnLine`,
-  `GetNodesOnCircle`, `GetNodeAtPoint` and `GetNodeWeightsFromSurfaceAreas` of a `FEMmodel` compute for all nodes at
-  once - on 10^6 nodes a plane in 0.02 s instead of 1.5 s -, with the same nodes and weights;
-  `GetNodesOnLine` takes its `tolerance`, which it ignored. `GetSolidElementFaceNodes` computes all faces at once as
-  well (#4013), on 10^4 faces 30 times faster, with the same rows.
-- **Rotordynamics and modal tools in `exudyn.analysis`** (#3936): `ComputeCampbellDiagram` gives the eigenfrequencies,
-  damping ratios and whirl directions of a rotor modelled in an `mbs` over its speed, the modes tracked across
-  crossings; `ComputeCriticalSpeeds` finds where they cross the order lines and `ComputeStabilityThreshold` the speed
-  where the steady rotation becomes unstable, e.g. by internal damping; `exudyn.plot.PlotCampbellDiagram` draws the
-  diagram ([rotordynamicsTest.py](../../python/TestModels/analysis/rotordynamicsTest.py)). `exudyn.analysis.modal` has
-  `ComputeMAC`, `ComputeModalMasses` (participation factors, effective masses), `CheckMassOrthogonality`,
-  `ComputeModalDampingMatrix` and `TrackModes`. Both modules need SciPy. `mbs.ComputeLinearizedMotion` returns the
-  eigenvectors with `computeEigenvectors=True`.
-- **Hurty-Craig-Bampton modes with large RBE3 and FlexibleIE interfaces** (#3934): the constraints of the interfaces
-  are sparse, and one solve of the stiffness with them gives the static modes and the eigenmodes, without the dense
-  null space of each interface - an interface of 441 nodes takes 0.3 s and 10 MB instead of 6.7 s and 1 GB, one of
-  5041 nodes 9.4 s, where the earlier code ran out of memory from about 1500 nodes. The eigenvalues are those of
-  before to 1e-12; the static modes fulfill their interface conditions to 1e-15 instead of 1e-8, which moves results
-  in about the 9th digit. RBE2 gives the same eigenmodes as before. `ComputeEigenmodesWithBoundaryNodes` takes
-  `useSparseSolver=True`, its default, which it refused, prints nothing and stores the eigenvalues of its modes (#3931).
-- **Stress and strain modes in C++** (#3939): `FEMmodel.ComputePostProcessingModes` computes with the element
-  formulas of `ObjectSolidFEM`, parallel over the modes, through `exudyn.cFEM.MeshNodalOutputs`, which gives
-  the nodal strains or stresses of any displacement fields of a tetrahedral mesh; `material=None` (the new default)
-  takes the materials stored per element set, a dict `{elementSet: material}` gives them per element set (#4269), and `numberOfThreads=0` (the new default) all cores, on threads instead
-  of a multiprocessing pool, so the `if __name__ == '__main__'` guard is no longer needed. The values agree with the
-  earlier Python code to 1e-15 ([postProcessingModesTest.py](../../python/TestModels/ffrf/postProcessingModesTest.py)).
-- **NGsolve as a backend of the FEMmodel functions** (#3988): `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes` and
-  `ComputePostProcessingModes` take `backend='native'` (default) or `backend='ngsolve'`, so that a script switches to
-  NGsolve without changing the function. The eigenmodes and Hurty-Craig-Bampton modes then factorize with the sparse
-  Cholesky factorization of NGsolve - for every interface type (RBE2, RBE3, FlexibleIE, PolynomialIE, mixed, ties) and
-  for any mesh, 4 to 5 times faster on 70000 coordinates, the same modes as `'native'`; the stress and strain modes are
-  set in the space of a mesh of `ImportMeshFromNGsolve`, equal to those of the C++ code to rounding.
-  `ImportMeshFromNGsolve` stores its materials per element set (`GetMaterial`), so that `material=None` serves both
-  backends and `ComputeMassAndStiffnessMatrices`; several regions of one material are one element set; the same NGsolve mesh can be imported
-  again with `meshOrder=2`, which made it second order a second time (#4267). `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve`
-  and `ComputePostProcessingModesNGsolve` call the backend: the eigenmodes are converged by ARPACK instead of 40
-  iterations of PINVIT from a random start (on a coarse mesh 8 percent off, and different in every run),
-  the Hurty-Craig-Bampton modes are those of `ComputeHurtyCraigBamptonModes` with RBE2, and `bfM`, `bfK` and
-  `maxEigensolveIterations` are no longer used ([NGsolveBackendTest.py](../../python/TestModels/fem/NGsolveBackendTest.py)).
-- **Modal tools of the FEMmodel** (#3941): `ComputeModalMasses` (effective masses for the rigid-body directions of
-  `GetRigidBodyDirections`), `CheckMassOrthogonality`, `ComputeMAC` and `CheckStaticResponse`, the static response of
-  the modes against the full mesh; `dampingRatios` of `AddObjectFFRFreducedOrder` and
-  `mbs.CreateFFRFReducedOrderObject` give each mode of the reduced body its damping ratio exactly, correcting the
-  Rayleigh damping of `massProportionalDamping` and `stiffnessProportionalDamping` (#3958) - by default in the
-  free-free modes of the body (`dampingModes='freeFree'`, #3972), with `dampingModes='reduced'` in the eigenmodes of
-  the reduced matrices, for Hurty-Craig-Bampton modes those of the body held at its first interface; a mode with
-  `None` keeps the Rayleigh damping. `exudyn.analysis.ComputeModalDampingMatrix` takes `massProportionalDamping` and
-  `stiffnessProportionalDamping` for this, see {ref}`sec-theory-cms-modaltools`
-  ([femModalToolsTest.py](../../python/TestModels/fem/femModalToolsTest.py),
-  [modalDampingTest.py](../../python/TestModels/ffrf/modalDampingTest.py)).
-- **Measured damping of the free body on reduced bodies** (#3964): `FEMmodel.ComputeFreeFreeDampingRatios` pairs
-  damping ratios measured on the free body with the free-free modes of the reduced body - its rigid-body motions with
-  the modes of the basis, e.g. Hurty-Craig-Bampton modes - by the frequency or by the MAC of measured mode shapes
-  (`exudyn.analysis.PairModes`), gives the table of computed against measured frequencies and warns above the accurate
-  range of the basis - for a basis of static modes only, estimated from the residuals of the free-free modes in the
-  full matrices, which it returns as `'residuals'` (#3972), up to the frequency error `accuracyTolerance`, 5 percent by
-  default (#3983); `dampingModes='freeFree'`, the default of
-  `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject`, applies them to the free-free modes, the Rayleigh
-  ratio to the others, see {ref}`sec-theory-cms-modaltools`
-  ([freeFreeDampingTest.py](../../python/TestModels/ffrf/freeFreeDampingTest.py)).
-- **Inertia relief and free-interface modes in the mean-axis frame** (#3987): `FEMmodel.ComputeInertiaReliefModes`
-  gives the static deformation of the free body under load vectors, balanced by the inertia of its rigid body motion,
-  e.g. of a centrifugal field; `ComputeFreeInterfaceModes` the free-interface bases of Herting and Rubin, the
-  free-free eigenmodes and the residual modes of RBE3 or FlexibleIE interfaces, for a reduced body whose frame is not
-  attached to an interface; `CheckMeanAxisConditions` checks the mean-axis conditions of any modes, see
-  {ref}`sec-theory-cms-referenceconditions`
-  ([freeInterfaceModesTest.py](../../python/TestModels/ffrf/freeInterfaceModesTest.py)).
-- **The frame of Hurty-Craig-Bampton modes** (#3971): `frame` of `FEMmodel.ComputeHurtyCraigBamptonModes`, a
-  `HCBframe` or its name, chooses the frame of the reduced body: `firstInterface` (the default) attached to the first
-  interface, `meanAxis` the same modes without their rigid body part, which fulfill the mean-axis conditions and give
-  the same linear results, or `none` with the rigid body motion in the modes. `excludeRigidBodyMotion`, deprecated,
-  gives `firstInterface` (True) and `none` (False); results of existing models are unchanged.
-- **Campbell diagram of a FEMmodel** (#3941, #3942): `FEMmodel.ComputeCampbellDiagram` computes through
-  `exudyn.analysis.ComputeCampbellDiagramFromMatrices` (also with whirl, damping ratios and mode tracking, for any
-  matrices M, K, G) and takes `trackModes`; it gives one frequency per eigenvalue pair without the zero ones of rigid
-  body motions - the distinct values were listed before, rigid body modes included, so equal frequencies were merged
-  and the rows differed in length - and its sparse solver converges for a free mesh at speed 0. Its equations are
-  those of the frame turning with the mesh, with the spin softening (#4011); `useCorotationalFrame=False`, the default,
-  maps them to the fixed frame by the circumferential harmonic of each mode (`FEMmodel.GetCircumferentialHarmonics`),
-  for meshes of revolution, so that the free translations normal to the axis no longer whirl at the speed, and
-  `useCorotationalFrame=True` gives the frequencies of the turning frame. `ComputeCampbellDiagramFromMatrices` takes a
-  stiffness that grows with the square of the speed, `speedSquaredStiffnessMatrix`.
-- **Geometric stiffening of reduced bodies** (#4029): `FEMmodel.GetInertiaLoadVectors` gives the nodal loads of the
-  unit inertia loads of a moving frame, and `ComputeGeometricStiffeningMatrices` the stiffness of their prestress
-  projected on the mode basis, for all element types, stored in `geometricStiffening`; the Hurty-Craig-Bampton basis
-  keeps its frame and its interface nodes in `modeBasis`, which the support follows.
-  `ComputeStaticResponseModes` adds the static responses of loads with nodes clamped, e.g. the stretch of a blade;
-  [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) shows the stiffening
-  of a spinning beam and a rotor in the simulation (#4032).
-- **Bodies in a moving frame** (#4033): the field `FrameMotion` of `LoadDistributed` gives the inertia forces of a
-  solid described in a moving frame - the acceleration of a point of the frame, the Euler, the centrifugal and the
-  Coriolis force - with their analytic derivatives by the position and the velocity, the gyroscopic matrix of the
-  Coriolis force included; a mesh of `ObjectSolidFEM` in the frame of a rotor or a blade gives the centrifugal
-  prestress, the eigenvalues of the rotating structure with `ComputeODE2Eigenvalues(computeAtStaticEquilibrium=True,
-  computeComplexEigenvalues=True)` and the motion during a spin-up
-  ([solidFEMFrameMotionTest.py](../../python/TestModels/solids/solidFEMFrameMotionTest.py)).
-- **The stiffness at a prestressed state** (#4036): `prestressState` of `FEMmodel.ComputeMassAndStiffnessMatrices`, the
-  displacements of the mesh nodes, e.g. of a static solve, gives the tangent stiffness of the nonlinear kinematics at
-  that state, with the geometric stiffness of its stress, for all element types; stored as `stiffnessMatrix`, so that
-  the eigenmodes and the reduced bodies follow, e.g. the bending frequencies of a plate raised by a membrane tension
+#### The modern renderer
+
+**A new renderer on sokol_gfx** (#4187, #4188, #4189, #4190, #4191, #4192, #4193, #4194, #4195, #4196, #4210, #4213,
+#4214, #4215, #4216, #4218, #4219, #4222, #4226, #4227, #4230, #4232, #4233, #4234, #4236, #4241, #4270) draws
+everything the OpenGL 1.x renderer draws - the bodies as instances of their meshes, textures, contour colors, edges,
+lines as quads of their width (`openGL.lineWidth`, smoothed by `openGL.advanced.lineSmooth`), texts from an atlas of the
+bitmap font, the overlays, highlight and clipping, picking from an ID image, face and vertex normals - and more:
+- *Backends*: Direct3D 11 on Windows - on the GPU, or on WARP where there is none (a remote desktop, a virtual machine)
+  or `exudyn.special.renderer.useSoftwareDevice = True` asks for it -, Metal on macOS, OpenGL 4.1 on Linux;
+  `exudyn.special.renderer.modernBackend` tells the backend, `hasModernRenderer` whether a build has the renderer,
+  `numberOfSamples` the samples per pixel. The OpenGL 1.x renderer stays the fallback, automatically where no device
+  or context can be made, and by `exudyn.special.renderer.useModern = False` before `Start()`.
+- *Shadows*: shadow maps of `openGL.advanced.shadowMapResolution` pixels (a multiple of 256 up to 4096) in up to three
+  cascades fitted to the view and snapped to their texels, a bias as a length at the surface, soft shadows with the
+  penumbra of the light disk of the raytracer (`lightRadius`, `raytracer.lightRadiusVariations`), also for low and
+  large lights, sharp when zooming in, at any size of the scene.
+- *The look of the raytracer*: its materials (`graphics.material.steel`, any material of `SC.renderer.materials`), the
+  back-face color `raytracer.advanced.backFaceColor`, the fog `raytracer.globalFogDensity` and `globalFogColor`, and
+  mipmapped, anisotropically filtered textures.
+- *Transparency* always sorted by depth, by a radix sort or on the graphics card (Direct3D 11, Metal;
+  `exudyn.special.renderer.sortOnGpu`): 500k transparent triangles at 50 instead of 32 frames per second.
+- *Images*: `exportImages.imageSize` sets the size of an exported image independent of the window, the PNG is written
+  in a worker thread by both renderers; `RedrawAndGetImage()` returns in the time of a frame (16 ms instead of 110-250
+  ms), on Windows and macOS also without `Start()` and without a window (about 1 ms per image), and for a view
+  without a window (`robotCamerasTest.py`).
+- *Depth precision*: the near plane of a perspective view is at least 0.001 of the scene, so that a scene scaled by
+  1000 gives the same image and shadows in all renderers and the raytracer.
+
+`exudev build --no-modern-renderer` builds without it, `--modern-gl` with its OpenGL backend on Windows; how it works
+inside is `docs/dev/internals/renderer.md`.
+
+#### CAD geometry
+
+**`exudyn.geometry`** (#4279-#4285, #4288-#4291, #4300-#4302, {ref}`sec-geometry`): parts read from STEP (IGES, BREP)
+or built in a script (`Box`, `Cylinder`, `ExtrudePolygon`, `RevolvePolygon`, booleans, `Fillet`, `Chamfer`, ...), with
+a table of their solids, faces and edges, queries that select and name them
+(`geo.Faces(surfaceType='cylinder', radius=0.006).Expect(2)`), `Describe` and `Summary`, the parts of STEP assemblies
+(`Parts`) and assemblies built in a script (`Assembly`), the touching faces of their parts with a suggested coupling
+(`ContactPairs`: tie, revolute, spherical; `couplings='machine'`), exact mass properties, `RigidBodyParameters`,
+`GraphicsData` with exact normals, `SaveSTEP` and `ToDict`. `CreateMultibodyModel` makes the multibody model of an
+assembly - a body per group of tied parts, joints from the pairs, the faces with a role as markers on every body type,
+each part in its color (#4293). The `GeometryViewer` (Qt) shows the parts in a tree with their faces, colors,
+transparency and an explosion view, chooses body type and material per part, the options of a flexible part, the
+names and FEM roles of faces (RBE2, RBE3, FlexibleIE, fixed, load) - a face also picked by a double click in the render
+window - and the couplings; the choice is a `ModelDescription`, saved as JSON beside the script (the geometry source
+relative to it, `ModelDescription.Load(file)`), printed as script lines and taken by
+`CreateMultibodyModel(description=...)`. `FaceRoles` gives the roles as script lines, `RenderImage` raytraces the
+parts without a window. Every function is in meters. It needs netgen.occ (`pip install netgen-mesher`); the test
+models are in `python/TestModels/geometry`.
+
+**Flexible bodies from CAD geometry** (#4303): a part of the body type `'ffrf'` or `'fem'` becomes a reduced FFRF body
+or an `ObjectSolidFEM`, meshed by netgen (`FEMmodel.MeshFromGeometry`, with node and surface sets by face name; a Tet10
+inverted by curved mid nodes gets straight edges with the warning `FEM.meshElementsStraightened`, as in
+`ImportMeshFromNGsolve` with `meshOrder=2`), its faces with a role and its joint faces the interfaces with markers; a
+reduced body carries the stress modes for the contour of its stresses. `Geometry.Fillet` and `Chamfer` refuse only
+roundings of two selected edges that would meet on a face and raise a ValueError for what OpenCASCADE cannot make.
+
+Demos: `demos/gearboxFlexibleFromCAD.py` (a two-stage gearbox with flexible shafts and wheels, compared with a stepped
+beam and the statics), `demos/excavatorFromCAD.py` (an excavator whose planar loops close without redundant
+constraints, driven by three hydraulic cylinders), `demos/driveTrainFromCAD.py` (rigid, ground, ffrf and fem bodies
+from one JSON description).
+
+#### Finite elements: the FEMmodel
+
+`exudyn.FEM` has a chapter of its own, {ref}`Finite elements <sec-fem>` (#4002).
+
+- **Generated meshes** (#3947, #3948, #3949, #3950, #4000, #4007, #4168): `FEMmodel.CreateBlockMesh` placed by an
+  `exu.HT`, `FEMmodel.Transform(HT)`; 2D quad meshes of profiles (`exudyn.FEM.QuadMeshStrip`, `QuadMeshBetweenLines`,
+  `QuadMeshAxisAlignedPolygon`) and `FEMmodel.CreateExtrudedMesh` along a straight or screw path into Hex8, Hex20,
+  Tet4, Tet10, Wedge6, Wedge15 or Pyramid5 elements with named sets; `CreateCylinderMesh` and `CreateRotorMesh` of
+  axisymmetric rotors with a set per segment; `ConvertToQuadraticElements` and `ConvertToTetrahedra`, the way to a
+  material with a history for other element types
+  ([femMeshGeneratorsTest.py](../../python/TestModels/fem/femMeshGeneratorsTest.py),
+  [femRotorMeshTest.py](../../python/TestModels/fem/femRotorMeshTest.py),
+  [femQuadraticElementsTest.py](../../python/TestModels/fem/femQuadraticElementsTest.py),
+  [femConvertToTetrahedraTest.py](../../python/TestModels/fem/femConvertToTetrahedraTest.py)).
+- **Import and export** (#3943, #3946, #3951, #3952, #3953, #3954, #3957, #4035): `ImportFromAbaqusInputFile` reads all
+  element blocks, labels in any order, `*Nset`, `*Elset`, `*Surface`, assemblies of placed instances, `*Include`, the
+  materials of the sections and the node labels; `ReadMassMatrixFromAbaqus` and `ReadStiffnessMatrixFromAbaqus` read
+  `*MATRIX OUTPUT`; `ExportToAbaqusInputFile` writes mesh, sets, materials and optionally a frequency and a matrix
+  step; `ImportFromGmsh` (.msh 4 ASCII with physical groups), `ImportFromAnsysArchive` (.cdb with components and
+  materials; the text readers are in `exudyn.FEM.importAnsys`), `ReadMassMatrixFromMatrixMarket` and
+  `ReadStiffnessMatrixFromMatrixMarket`. Meshes of hexahedra, wedges and pyramids are computed as they are, without a
+  split into tetrahedra ([abaqusSetsImportTest.py](../../python/TestModels/fem/abaqusSetsImportTest.py),
+  [abaqusAssemblyImportTest.py](../../python/TestModels/fem/abaqusAssemblyImportTest.py),
+  [abaqusMaterialsMatrixTest.py](../../python/TestModels/fem/abaqusMaterialsMatrixTest.py),
+  [abaqusExportTest.py](../../python/TestModels/fem/abaqusExportTest.py),
+  [gmshImportTest.py](../../python/TestModels/fem/gmshImportTest.py),
+  [ansysArchiveImportTest.py](../../python/TestModels/fem/ansysArchiveImportTest.py),
+  [matrixMarketImportTest.py](../../python/TestModels/fem/matrixMarketImportTest.py),
+  [femMixedMeshImportTest.py](../../python/TestModels/fem/femMixedMeshImportTest.py)).
+- **Sets, materials and surfaces** (#3930, #4027, #3999, #4006): `AddNodeSet`, `AddElementSet`, `AddSurfaceSet`, their
+  getters and `CombineSets`; `SetMaterial(material, elementSet, color=...)` stores the material, used by
+  `ComputeMassAndStiffnessMatrices()` and `CreateSolidFEM(mbs, fem)`, and the faces are drawn in its color
+  (`faceColors`, `FEMmodel.GetSurfaceFaceColors`); `GetSolidSurfaceFaces` and `GetSolidSurfacePatches` by a
+  `featureAngle`, candidates for interfaces; `GetSurfaceLoadVector` gives the consistent nodal loads of a pressure and
+  a traction on a surface set. `CMSObjectComputeNorm` takes an `ObjectSolidFEM`
+  ([femModelSetsTest.py](../../python/TestModels/fem/femModelSetsTest.py),
+  [femSurfacePatchesTest.py](../../python/TestModels/fem/femSurfacePatchesTest.py),
+  [femSurfaceLoadTest.py](../../python/TestModels/fem/femSurfaceLoadTest.py)).
+- **Checks, scaling, merged and tied meshes** (#3996, #3997, #3944, #3945, #3990, #2980): `CheckMesh` finds inverted
+  and degenerate elements, free and coincident nodes and unconnected parts; `ScaleGeometry` for a mesh in mm; `Merge`
+  and `MergeCoincidentNodes`; `TieSurfaces` ties a slave surface to master faces of every element type;
+  `GetEmbeddedPoint` gives the nodes and weights of a point inside the mesh for `MarkerSuperElementPosition`
+  ([femCheckMeshTest.py](../../python/TestModels/fem/femCheckMeshTest.py),
+  [femScaleGeometryTest.py](../../python/TestModels/fem/femScaleGeometryTest.py),
+  [femMergeMeshesTest.py](../../python/TestModels/fem/femMergeMeshesTest.py),
+  [tieSurfacesTest.py](../../python/TestModels/fem/tieSurfacesTest.py),
+  [tieSurfacesQuadTest.py](../../python/TestModels/fem/tieSurfacesQuadTest.py)).
+- **Faster node selection** (#3932, #4013): the `GetNodes...` functions, `GetNodeWeightsFromSurfaceAreas` and
+  `GetSolidElementFaceNodes` compute for all nodes or faces at once, 30 to 75 times faster; `GetNodesOnLine` takes its
+  `tolerance`.
+- **Solvers of the matrices** (#3998, #3988, #4267): `exudyn.solver.SparseFactorization` factorizes once with Intel
+  MKL PARDISO (`pip install mkl`), and `ComputeEigenmodes` and `ComputeHurtyCraigBamptonModes` take
+  `backend='native'`, `'pardiso'` or `'ngsolve'` - 20 eigenmodes of a Tet10 mesh of 53k coordinates in 2.6 instead of
+  37 s with PARDISO; `ComputePostProcessingModes` takes `backend='ngsolve'`; SuperLU orders by the minimum degree of
+  $A^T + A$. `ImportMeshFromNGsolve` stores its materials per element set, and a mesh can be imported again with
+  `meshOrder=2` ([sparseFactorizationTest.py](../../python/TestModels/solvers/sparseFactorizationTest.py),
+  [NGsolveBackendTest.py](../../python/TestModels/fem/NGsolveBackendTest.py)).
+- **Element formulas in C++: `exudyn.cFEM`** ({ref}`sec-exudyn-cfem`, #4060, #3939, #4052, #4055, #4176, #4269): shape
+  functions of the elements and faces with their inverse maps, `MeshJacobians`, `MeshNodalOutputs`, `MeshEvaluator`
+  and `ElementTypeInfo(numberOfNodes)`, the table of a solid element type. `ComputePostProcessingModes` computes in
+  C++, parallel, `material=None` from the element sets or a dict per set
+  ([postProcessingModesTest.py](../../python/TestModels/ffrf/postProcessingModesTest.py));
+  `exudyn.FEM.nonlinear.MeshEvaluator(fem, material)` gives forces, energy, tangent stiffness, stresses and projected
+  element forces of a mesh without a system, 15 to 20 times faster than through `CreateSolidFEM`, and serves the
+  prestress functions ([femMeshEvaluatorTest.py](../../python/TestModels/fem/femMeshEvaluatorTest.py)).
+- **The stiffness at a prestressed state** (#4036): `prestressState` of `ComputeMassAndStiffnessMatrices`, with
+  `meanDilatation` for `MaterialSolidMooneyRivlin` (#4056)
   ([femPrestressedStiffnessTest.py](../../python/TestModels/fem/femPrestressedStiffnessTest.py)).
-- **Geometric stiffening in `ObjectFFRFreducedOrder`** (#4034): the new parameter `geometricStiffnessMatrices` (the
-  six matrices of the products $\omega_i\omega_j$ of the angular velocity of the frame, $6m\times m$) adds the stress
-  stiffening of the centrifugal prestress to the reduced body, with its analytic Jacobian;
-  `mbs.CreateFFRFReducedOrderObject` and `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` take the
-  matrices of `FEMmodel.ComputeGeometricStiffeningMatrices` with `geometricStiffening=True`. Empty, the default,
-  leaves the body as before.
-- **The Campbell diagram of a reduced body** (#4044): `FEMmodel.ComputeCampbellDiagram(reduced=True)` solves the
-  equations of the turning frame projected on the mode basis, and `geometricStiffening=True` adds the geometric
-  stiffening of the speed; it follows the full mesh with the tangent at its centrifugal state
-  ([femReducedCampbellTest.py](../../python/TestModels/fem/femReducedCampbellTest.py)).
-- **Which Hurty-Craig-Bampton interfaces for a free body** (#4047): the manual and `ComputeHurtyCraigBamptonModes`
-  say what the basis converges to - with RBE3 interfaces the free mesh, with RBE2, the default, the mesh with rigid
-  interfaces, on the coarse rotor of the test 2.8 percent stiff in the conical mode with any number of eigenmodes.
-- **The Campbell diagram of a reduced rotor in the fixed frame** (#4009): `exudyn.analysis.ComputeCampbellDiagram`
-  takes `rotatingFrameBody`, an `ObjectFFRFreducedOrder` of a mesh of revolution whose frame turns with the rotor,
-  and maps each mode from the turning frame to the fixed frame by the circumferential harmonic of its mesh
-  displacements, with the whirl of the fixed frame and the harmonics in the entry `'harmonics'`
-  ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
-- **The spin-up of a reduced body against the full mesh** (#4041): the beam of Kane, Ryan and Banerjee as
-  `ObjectFFRFreducedOrder` with `geometricStiffnessMatrices` follows `ObjectSolidFEM` of the same mesh in the frame
-  of the hub, with `LoadDistributed` of type `FrameMotion`, within 0.5 percent
-  ([ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py)).
-- **The element formulas of a mesh without a system** (#4052): `exudyn.FEM.nonlinear.MeshEvaluator(fem, material)`
-  gives the internal forces, the strain energy, the tangent stiffness and its directional derivative, the stresses at
-  the integration points and the geometric stiffness of a given stress, and the element forces projected on a basis,
-  of the elements of `ObjectSolidFEM` and `ObjectSolidElement` of all types at a displacement of the mesh nodes,
-  geometrically nonlinear and elastic, in C++ (`exudyn.cFEM.MeshEvaluator`) and in parallel; the tangent of
-  a mesh of 70000 coordinates 15 to 20 times faster than through a system of `CreateSolidFEM`
-  ([femMeshEvaluatorTest.py](../../python/TestModels/fem/femMeshEvaluatorTest.py)).
-- **Reduced bodies of a large centrifugal prestress** (#4053, #4054): `FEMmodel.ComputeParametricStiffeningMatrices`
-  fits the reduced stiffness over the speed as a polynomial of `degree` in $p = (\Omega/\Omega_{\rm ref})^2$,
-  $\bar{\Km}_0 + p\,\bar{\Km}_1 + \ldots + p^d\,\bar{\Km}_d$, and the static offset of the reduced elastic force, from
-  the nonlinear static centrifugal states of the mesh and its tangents there, for soft or thin blades and disks; with
-  `basisFunction` the basis joins the modes of the tangents of all speeds, and one speed gives the secant of Holzinger
-  et al.; `ComputeCampbellDiagram(reduced=True, parametricStiffening=True)` takes the fit
-  ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
-- **Parametric stiffening in `ObjectFFRFreducedOrder`** (#4054): the new parameters `parametricStiffnessMatrices`,
-  `parametricStiffnessOffsets`, `parametricStiffnessReferenceSpeed` and `parametricStiffnessAxis` give the reduced
-  body the fit of `ComputeParametricStiffeningMatrices`, the elastic force $\bar{\Km}(p)\,\qv - \fv(p)$ with $p$ of the
-  spin about the body axis, with its analytic Jacobian; `mbs.CreateFFRFReducedOrderObject` and
-  `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` take the fit with `parametricStiffening=True`. Empty,
-  the default, leaves the body as before. The manual describes the effects of the geometric and the parametric
-  stiffening and when to use which, section {ref}`sec-theory-cms-stiffening`
-  ([ffrfParametricStiffeningRotorTest.py](../../python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py)).
-- **The rotors of Holzinger et al. as examples** (#4041, #4078): the two-disk rotor, the rotor with a thick disk
-  ([ffrfRotorWithDisks.py](../../python/Examples/ffrfRotorWithDisks.py)) and the three-bladed rotor with a damaged
-  bearing ([ffrfBladedRotor.py](../../python/Examples/ffrfBladedRotor.py)) of the paper, on the Ansys meshes of the
-  paper with the bearings, unbalances, sensors and reference speeds of its scripts: the reduced body with and without
-  the secant stiffening against the full mesh in the frame turning with the speed, the eigenfrequencies, the time
-  histories and the steady deflection over the speed as in the paper, compared with the results of the paper's
-  scripts and Ansys data, computed with a newer Exudyn on the original files. The mesh of the two-disk rotor is in
-  `TestModels/testData/ansys`, the other two in the repository CommonData_git beside Exudyn, without which the
-  examples build a mesh of the same geometry
-  ([ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py),
-  [ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py)).
-- **The transient of the full mesh of a rotor in the turning frame** (#4076): `ObjectSolidFEM` with
-  `LoadDistributed` of type `FrameMotion` follows the same mesh turning in the fixed frame in time, when its angle
-  about the axis is held by two opposite nodes; held by a single node fixed in the turning frame, the rotor is
-  anisotropic and its transient grows above the rigid-body critical speeds, while its static solution is right. The
-  rotor examples ffrfRotorWithDisks.py and ffrfBladedRotor.py hold it by two nodes, ffrfRotorWithDisks.py with the
-  full mesh in the time histories
-  ([solidFEMRotorTurningFrameTest.py](../../python/TestModels/solids/solidFEMRotorTurningFrameTest.py)).
-- **A stiffened reduced body does not depend on the signs of its modes** (#4083): the geometric and the parametric
-  stiffening matrices are computed in the basis of the body, which moves the same with its modes of any sign, to
-  1e-13; stiffening matrices of another basis, even of a second eigensolution of the same mesh, change the motion by
-  percents, which made the results of the scripts of Holzinger et al. depend on the eigensolver. The two-disk rotor of
-  ffrfRotorWithDisks.py takes Young's modulus of the paper unscaled
-  ([ffrfParametricStiffeningRotorTest.py](../../python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py)).
-- **The tangents of a prestress by the MeshEvaluator** (#4055): `ComputeMassAndStiffnessMatrices(prestressState=...)`,
-  `ComputeGeometricStiffeningMatrices` and `ComputeParametricStiffeningMatrices` take the tangent of the mesh, its
-  derivative and the forces of the static states from `MeshEvaluator` instead of a system of `CreateSolidFEM`: the
-  same results to round-off, the geometric stiffening matrices of a mesh of 12000 to 16000 coordinates 6 to 10 times
-  faster; elastic materials only, as the evaluator.
-- **The matrices of a mesh of several materials as in CreateSolidFEM** (#4056): `ComputeMassAndStiffnessMatrices`
-  computes the matrices of `CreateSolidFEM` with the materials it stores, so that an element in several element sets
-  has the material of the last set, as in `MeshEvaluator`, and is counted once - before it was added once per set -,
-  and an element of no set is refused; `meanDilatation` gives the tangent of `prestressState` with the mean dilatation
-  of `MaterialSolidMooneyRivlin`.
-- **The solid elements on meshes in C++: `exudyn.cFEM`** ({ref}`sec-exudyn-cfem`, #4060): the shape functions of the
-  solid elements and of their faces with their inverse maps (`ShapeFunctions`, `FaceShapeFunctions`, `LocalPosition`,
-  `FaceClosestPoint`), the Jacobians of the elements (`MeshJacobians`), the nodal strains and stresses
-  (`MeshNodalOutputs`) and the element formulas of a mesh (`MeshEvaluator`), without a system; `exudyn.FEM` computes
-  with them.
-- **The enriched basis of a geometrically nonlinear reduced body** (#4087): `FEMmodel.ComputeModalDerivatives` gives
-  the static modal derivatives of the modes of the basis with its support (the interfaces clamped, or inertia relief),
-  `ComputeNonlinearSnapshots` the nonlinear static states of the interfaces turned with their second-order rigid
-  motion and of given loads, and `EnrichBasis` appends them to `modeBasis`, mass-orthonormal and with the existing
-  columns unchanged (`exudyn.FEM.reducedNonlinear`). With the force of the mesh projected on the basis, the error of
-  a cantilever at large deflection is 84 percent with six eigenmodes, 0.55 percent with the modal derivatives of four
-  of them and 0.05 percent with the snapshots of three tip loads as well
-  ([femEnrichedBasisTest.py](../../python/TestModels/fem/femEnrichedBasisTest.py)).
-- **The hyper-reduced elastic force of a geometrically nonlinear reduced body** ({ref}`sec-theory-cms-hyperreduction`,
-  #4089): `FEMmodel.TrainECSW` samples a few elements of the mesh with positive weights (ECSW) whose projected forces
-  give the whole elastic force on the basis, trained by non-negative least squares on the nonlinear states of the
-  application with the entries of the reduced linear stiffness, in blocks of elements under a memory limit, stored in
-  `fem.hyperReduction`; `MeshEvaluator.ProjectedElementForces` takes the sampled elements (`elementNumbers`), and
-  `ComputeReducedSVKTensors` gives the exact cubic force of St. Venant-Kirchhoff material as the reference. A
-  cantilever at large deflection with 23 of its 60 elements is as accurate as with all, statically
-  ([femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py)) and in free vibration
-  against `ObjectSolidFEM` ([femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py)).
-- **`ObjectReducedSolidForces`, the hyper-reduced elastic force in a system** ({ref}`sec-theory-cms-hyperreduction`,
-  #4104): the new item evaluates the sampled elements of `fem.hyperReduction` with their weights in C++ on the modal
-  coordinates of `ObjectFFRFreducedOrder`, the whole elastic force with its analytic Jacobian and the strain energy,
-  for St. Venant-Kirchhoff and hyperelastic materials; `CreateFFRFReducedOrderObject(..., hyperReduction=True)` adds it
-  with `stiffnessMatrixReduced` zero and the interface markers in `MarkerRotationMode.BestFit`. The spin-up beam with
-  the sampled force follows the full mesh as closely as with geometric stiffening, and a link between two joints,
-  bent by 1 rad and twisted by 0.5 rad, within 0.7 percent of its length (#4105); bent up to 3 rad with the same basis,
-  within 2.5 percent, where `MarkerRotationMode.Alternative` holds only to about 0.25 rad (#4148)
-  ([femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py),
+- **The CMS tutorials without NGsolve** (#4001): [CMStutorial.py](../../python/Examples/CMStutorial.py) and
+  [CMSexampleCourseNative.py](../../python/Examples/CMSexampleCourseNative.py), meshed by `QuadMeshBetweenLines` and
+  `CreateExtrudedMesh`.
+
+#### Modes and reduced flexible bodies
+
+- **Hurty-Craig-Bampton modes** (#3934, #3931, #3938, #3913, #3914, #3971, #4047): large RBE3 and FlexibleIE
+  interfaces by sparse constraints (441 nodes in 0.3 s and 10 MB instead of 6.7 s and 1 GB); interface types mixed in
+  one basis by the `'type'` of each interface dict ({ref}`sec-theory-cms-interfaceelements`,
+  [hurtyCraigBamptonModesTest.py](../../python/TestModels/ffrf/hurtyCraigBamptonModesTest.py));
+  `computationMode=HCBstaticModeSelection.noStaticModes`; `fem.interfaces` saved with the `FEMmodel`; `frame` with
+  `HCBframe.firstInterface`, `meanAxis` or `none`; `ComputeEigenmodesWithBoundaryNodes` with `useSparseSolver=True`;
+  which interfaces converge to the free mesh is said in the manual.
+- **Modal tools and damping** (#3941, #3958, #3964, #3972, #3983, #3987): `ComputeModalMasses`,
+  `CheckMassOrthogonality`, `ComputeMAC` and `CheckStaticResponse` of the `FEMmodel`; `dampingRatios` and
+  `dampingModes` of `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject` give each mode its damping
+  ratio; `ComputeFreeFreeDampingRatios` pairs measured damping of the free body with the free-free modes of the
+  reduced body (`exudyn.analysis.PairModes`, `accuracyTolerance`); `ComputeInertiaReliefModes`,
+  `ComputeFreeInterfaceModes` (Herting, Rubin) and `CheckMeanAxisConditions` ({ref}`sec-theory-cms-modaltools`,
+  {ref}`sec-theory-cms-referenceconditions`; [femModalToolsTest.py](../../python/TestModels/fem/femModalToolsTest.py),
+  [modalDampingTest.py](../../python/TestModels/ffrf/modalDampingTest.py),
+  [freeFreeDampingTest.py](../../python/TestModels/ffrf/freeFreeDampingTest.py),
+  [freeInterfaceModesTest.py](../../python/TestModels/ffrf/freeInterfaceModesTest.py)).
+- **Geometric and parametric stiffening** (#4029, #4032, #4034, #4053, #4054, #4083, #4073, #4200):
+  `GetInertiaLoadVectors`, `ComputeGeometricStiffeningMatrices` and `ComputeStaticResponseModes`; the parameter
+  `geometricStiffnessMatrices` of `ObjectFFRFreducedOrder` adds the stress stiffening of the centrifugal prestress;
+  `ComputeParametricStiffeningMatrices` fits the reduced stiffness over the speed as a polynomial in
+  $p = (\Omega/\Omega_{\rm ref})^2$, $\bar{\Km}_0 + p\,\bar{\Km}_1 + \ldots + p^d\,\bar{\Km}_d$, for soft blades and
+  disks, taken by the parameters `parametricStiffnessMatrices`, `parametricStiffnessOffsets`,
+  `parametricStiffnessReferenceSpeed` and `parametricStiffnessAxis`; `CreateFFRFReducedOrderObject` takes
+  `geometricStiffening=True` or `parametricStiffening=True`. The matrices are computed in the basis of the body,
+  independent of the signs of its modes, and `ObjectFFRFreducedOrderInterface.SaveToFile` keeps them
+  ({ref}`sec-theory-cms-stiffening`;
+  [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py),
+  [femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py),
+  [ffrfParametricStiffeningRotorTest.py](../../python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py)).
+- **Geometrically nonlinear reduced bodies** (#4087, #4089, #4104, #4105, #4148, #4202): `ComputeModalDerivatives`,
+  `ComputeNonlinearSnapshots` and `EnrichBasis` (`exudyn.FEM.reducedNonlinear`) enrich the basis - a cantilever at
+  large deflection from 84 percent error to 0.05 percent; `TrainECSW` samples elements with weights for the
+  hyper-reduced elastic force, `ComputeReducedSVKTensors` gives the exact cubic force of St. Venant-Kirchhoff material;
+  the new item `ObjectReducedSolidForces` evaluates the sampled elements in C++ on the modal coordinates of
+  `ObjectFFRFreducedOrder`, added by `CreateFFRFReducedOrderObject(..., hyperReduction=True)` with the interface
+  markers in `MarkerRotationMode.BestFit`: a link bent by up to 3 rad within 2.5 percent
+  ({ref}`sec-theory-cms-hyperreduction`;
+  [femEnrichedBasisTest.py](../../python/TestModels/fem/femEnrichedBasisTest.py),
+  [femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py),
+  [femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py),
   [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py),
   [ffrfHyperReducedLinkTest.py](../../python/TestModels/ffrf/ffrfHyperReducedLinkTest.py)).
-- **`ObjectReducedSolidForces` computes its Jacobian 2 to 3 times and its force 1.4 times faster** (#4202), with the
-  same results to the last digit: the link of `ffrfHyperReducedLinkTest.py` ($m = 67$, 53 elements) runs in 0.24 s
-  instead of 0.55 s, a cantilever of $m = 71$ and 227 sampled elements in 1.3 s instead of 2.2 s. The solid elements
-  skip the damping part of their tangent without Rayleigh damping.
-- **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
-  A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
-  at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest
-  modes; an output with `'derivative'` 1 or 2 is its velocity or acceleration. `ComputeFrequencyResponse` gives the
-  transfer functions over the frequency, drawn as a Bode plot by `exudyn.plot.PlotFrequencyResponse`, and
-  `ComputePSDResponse` the PSD and RMS values of the outputs under stationary random inputs
-  ([linearStateSpaceTest.py](../../python/TestModels/analysis/linearStateSpaceTest.py)). `mbs.ComputeActuatorLoads` also takes
-  the actuators as dicts `{'load': n}`.
-- **Ride comfort by ISO 2631-1** (#3960): `exudyn.analysis.ComputeISO2631Comfort` evaluates the accelerations at a seat,
-  e.g. the stored data of a sensor, for the health, the comfort or motion sickness: the frequency-weighted RMS values
-  per axis and their total value, the vibration dose value, the maximum transient vibration value and the crest
-  factor; `ISO2631Weighting` gives the weightings Wk, Wd, Wf, Wc, We and Wj, also for the PSD of
-  `ComputePSDResponse` ([iso2631ComfortTest.py](../../python/TestModels/analysis/iso2631ComfortTest.py)).
-- **Steady motion of flexible rotors** (#3942): `exudyn.analysis.ComputeSteadyMotion` finds the state of a spinning
-  rotor deformed by its centrifugal loads, and `ComputeCampbellDiagram(steadyMotion=True)` linearizes each speed about
-  it, e.g. for a reduced flexible body ([flexibleRotorSteadyMotionTest.py](../../python/TestModels/analysis/flexibleRotorSteadyMotionTest.py)).
-- **Campbell diagram of a reduced rotor** (#4008): a rotor of `CreateRotorMesh` as one reduced body on spring bearings,
-  its frame turning with it, gives the Campbell diagram of the full mesh in the rotating frame to 1e-3 with 8
-  eigenmodes; the frequencies of the fixed frame follow from the circumferential harmonic and the whirl of each mode,
-  and the critical speed is that of the full mesh to 2e-5. Without the stress stiffening of the centrifugal prestress
-  the whirl falls below that of a Timoshenko beam with the speed, and the umbrella mode of a thin disk stays constant
-  ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
-- **A faster sparse Campbell diagram** (#4010): `ComputeCampbellDiagramFromMatrices(useSparseSolver=True)`, also
-  used by `FEMmodel.ComputeCampbellDiagram`, factorizes the quadratic pencil of size n instead of the first-order system
-  of size 2n: 0.1 s per speed for a rotor mesh of 2535 coordinates, 1.8 s before and 23 s dense, with the same
-  eigenvalues.
-- **Meshes placed by an HT** (#3947): `FEMmodel.CreateBlockMesh(size, divisions, elementType, transformation)`
-  makes the mesh of a block without a mesher, moved and rotated by an `exu.HT` or a 4x4 matrix, and
-  `FEMmodel.Transform(HT)` moves and rotates a mesh with its mass and stiffness matrices, e.g. a part before `Merge`
-  ([femMeshGeneratorsTest.py](../../python/TestModels/fem/femMeshGeneratorsTest.py)).
-- **2D quad meshes of profiles** (#3948): `exudyn.FEM.QuadMeshStrip` (a strip of constant thickness about a
-  polyline), `QuadMeshBetweenLines` (the quads between two polylines) and `QuadMeshAxisAlignedPolygon` (an L, T, U or
-  C cross-section) return the points, the quads and the named boundary edges of a 2D mesh, with `quadratic=True` of
-  9-node quads, curved through three adjacent points
-  ([femMeshGeneratorsTest.py](../../python/TestModels/fem/femMeshGeneratorsTest.py)).
-- **Extruded meshes** (#3949): `FEMmodel.CreateExtrudedMesh(quadMesh, layers, height=..., elementType='Hex8')`
-  extrudes a 2D quad mesh in layers, straight along its normal or, with `endTransformation`, along the screw motion
-  between two frames (`exu.HT.InterpolateSE3`) - a bent profile or a helix -, into Hex8 or Hex20 elements with the
-  node sets `bottom`, `top` and one per edge of the profile; `CreateBlockMesh` gives blocks of Hex8 and Hex20 as well
-  ([femMeshGeneratorsTest.py](../../python/TestModels/fem/femMeshGeneratorsTest.py)). With `elementType='Tet4'` or
-  `'Tet10'` the hexahedra are split into tetrahedra whose faces match for any quad mesh (#3950), with surface sets of
-  the same names, so that an extruded body gets its matrices by `ComputeMassAndStiffnessMatrices`; `'Wedge6'`,
-  `'Wedge15'` and `'Pyramid5'` give the wedges and pyramids of the hexahedra, as `CreateBlockMesh` does.
-- **The CMS tutorials without NGsolve** (#4001): [CMStutorial.py](../../python/Examples/CMStutorial.py) and
-  [CMSexampleCourseNative.py](../../python/Examples/CMSexampleCourseNative.py) are the models of
-  `NGsolveCMStutorial.py` and `CMSexampleCourse.py` meshed by `QuadMeshBetweenLines` and `CreateExtrudedMesh` with
-  Tet10 elements and merged by `Merge`, with the matrices of `ComputeMassAndStiffnessMatrices`, the same modes, joint
-  and simulation; their eigenfrequencies are within a few percent of those of the NGsolve meshes of second order.
-- **Abaqus import with sets** (#3943): `FEMmodel.ImportFromAbaqusInputFile` reads all element blocks of a part or
-  instance, also of different types, each as one entry of `elements`, and nodes and elements with labels in any order;
-  `*Nset`, `*Elset` (also `generate`) and `*Surface` (of type ELEMENT) of the part and of the assembly become node,
-  element and surface sets (`GetNodeSet`, `GetElementSet`, `GetSurfaceSet`). It read one element block and assumed
-  the labels 1, 2, ... before; it replaces the elements of the `FEMmodel` instead of appending to them, and reads a
-  part by its `name`, the first one only if no part has that name
-  ([abaqusSetsImportTest.py](../../python/TestModels/fem/abaqusSetsImportTest.py)).
-- **Abaqus assemblies** (#3946): `ImportFromAbaqusInputFile(fileName, typeName='Assembly')` reads the meshes of all
-  instances of the assembly, each placed by its translation and rotation, their sets named `instance.set`, and the
-  sets of the assembly; `MergeCoincidentNodes` or `TieSurfaces` join them. The files of `*Include` are read, and the
-  wedges C3D6 and C3D15 are imported as `Wedge6` and `Wedge15` and drawn by their surface
-  ([abaqusAssemblyImportTest.py](../../python/TestModels/fem/abaqusAssemblyImportTest.py)). `typeName='Instance'` places
-  the instance by its transformation, which it ignored before, and reads the mesh of its part if the instance has
-  none of its own.
-- **Abaqus materials and matrices** (#3951): `ImportFromAbaqusInputFile` stores the materials of the sections
-  (`*Material` with isotropic `*Elastic` and `*Density`) as `MaterialSolidBasic` per element set, so that
-  `ComputeMassAndStiffnessMatrices()` needs no material, and the node labels in `metaData['nodeLabels']`;
-  `ReadMassMatrixFromAbaqus` and `ReadStiffnessMatrixFromAbaqus` read `*MATRIX OUTPUT` also in `FORMAT=MATRIX INPUT`,
-  mapped to the nodes by their labels, which fits meshes with constrained nodes, or in `FORMAT=COORDINATE` with a
-  `dofMapping`, and complete a matrix written as one triangle
-  ([abaqusMaterialsMatrixTest.py](../../python/TestModels/fem/abaqusMaterialsMatrixTest.py)).
-- **Abaqus export** (#3952): `FEMmodel.ExportToAbaqusInputFile(fileName, numberOfFrequencies, matrixOutput)` writes
-  the mesh (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as C3D4 ... C3D5), its node, element and surface
-  sets and its materials as an Abaqus input file, optionally with a step of the eigenfrequencies and one that writes
-  the mass and stiffness matrices - to compute or check a mesh of Exudyn in Abaqus; the import reads C3D5 as well
-  ([abaqusExportTest.py](../../python/TestModels/fem/abaqusExportTest.py)).
-- **gmsh import** (#3953): `FEMmodel.ImportFromGmsh(fileName)` reads meshes of gmsh (.msh version 4 ASCII) of
-  tetrahedra, hexahedra, wedges and pyramids, linear and quadratic, the mid nodes in the order of Abaqus, and the
-  physical groups as element, surface and node sets by their names
-  ([gmshImportTest.py](../../python/TestModels/fem/gmshImportTest.py)).
-- **Imported meshes of hexahedra, wedges and pyramids computed as they are** (#4035): an Abaqus part of C3D8, C3D6
-  and C3D5 or a gmsh mesh of the same types gives its matrices by `ComputeMassAndStiffnessMatrices` and its solid
-  elements by `CreateSolidFEM`, without a split into tetrahedra; the types conform at their common faces. A block of
-  hexahedra with a slice of wedges and one of pyramids passes the patch test across the types and converges as the
-  same cells of Hex8, with up to twice their error in the modes that strain the triangles of the wedges in their plane
-  ([femMixedMeshImportTest.py](../../python/TestModels/fem/femMixedMeshImportTest.py)).
-- **Ansys import** (#3957): `FEMmodel.ImportFromAnsysArchive(fileName)` reads Ansys archive files (.cdb of
-  CDWRITE): the nodes, the solid elements SOLID185, SOLID186, SOLID187 and SOLID285 (and the older SOLID45, 92,
-  95) with their degenerate forms as wedges, pyramids and tetrahedra in the node order of Abaqus, the components
-  as node and element sets and the isotropic materials; the readers of the Ansys text exports are in the module
-  `exudyn.FEM.importAnsys`, unchanged
-  ([ansysArchiveImportTest.py](../../python/TestModels/fem/ansysArchiveImportTest.py)).
-- **Matrix Market** (#3954): `FEMmodel.ReadMassMatrixFromMatrixMarket(fileName, dofMapping)` and
-  `ReadStiffnessMatrixFromMatrixMarket` read the matrices of `.mtx` files, symmetric or general, as many FEM programs
-  write them, with an optional mapping of their rows to the coordinates of the nodes
-  ([matrixMarketImportTest.py](../../python/TestModels/fem/matrixMarketImportTest.py)).
-- **Mesh checks** (#3996): `FEMmodel.CheckMesh(verbose, returnDetails)` finds inverted and degenerate elements of
-  all seven element types, also in a mesh of several types, by the scaled Jacobian at the corners and the centroid
-  (`exudyn.cFEM.MeshJacobians`, with the shape functions of `ObjectSolidFEM`), nodes of no element,
-  coincident nodes and the parts of the mesh that are not connected; it returns True for a mesh without findings, or
-  the dict of the findings ([femCheckMeshTest.py](../../python/TestModels/fem/femCheckMeshTest.py)).
-- **Meshes in mm** (#3997): `FEMmodel.ScaleGeometry(factor)` scales the node positions, e.g. by 1e-3 for a mesh of a
-  model in mm-t-s, and deletes the modes; the materials are not changed, and a mesh with mass or stiffness matrices
-  is refused unless `keepMatrices=True`, as their units of mass and force need `ScaleMassMatrix` and
-  `ScaleStiffnessMatrix` ([femScaleGeometryTest.py](../../python/TestModels/fem/femScaleGeometryTest.py)).
-- **Meshes of cylinders and rotors** (#4000): `FEMmodel.CreateCylinderMesh(length, radius, innerRadius, divisions)`
-  makes the structured mesh of a cylinder or a tube, and `FEMmodel.CreateRotorMesh(contour, circumferentialDivisions,
-  elementSize)` that of an axisymmetric rotor from a contour of segments along the axis, each with an outer and an
-  inner radius - shafts, shoulders, disks, hollow shafts -, of Hex8, Hex20, Tet4 or Tet10 elements, a full section
-  with a square core so that no element degenerates at the axis; each segment gets an element set and the node and
-  surface sets of its cylindrical faces, e.g. a bearing seat for `GetInterface`, and the end faces the sets `start`
-  and `end` ([femRotorMeshTest.py](../../python/TestModels/fem/femRotorMeshTest.py)).
-- **Pressure and traction loads on surface sets** (#4006): `FEMmodel.GetSurfaceLoadVector(surfaceSet, pressure,
-  traction)` gives the consistent nodal loads of a pressure (positive into the body) and of a traction (a force per
-  area) on the faces of a surface set, for the triangles and quadrilaterals of 3, 4, 6 and 8 nodes of every element
-  type, integrated with the points of `LoadSurfacePressure`; the vector is the load of a model of the full mesh, a
-  load vector of `ComputeInertiaReliefModes` and `CheckStaticResponse`, or, projected on the modes, a modal load of
-  the reduced body ([femSurfaceLoadTest.py](../../python/TestModels/fem/femSurfaceLoadTest.py)).
-- **Hexahedral meshes drawn with the edges of the mesh, Hex20 curved** (#4014): the `triangleMesh` of
-  `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectGenericODE2` and `ObjectSolidFEM` takes rows of 3, 4, 6 or 8 nodes -
-  flat and 6-node triangles, quadrilaterals of 4 and 8 nodes -, a shorter row ending with -1, and
-  `FEMmodel.GetSurfaceFaceNodes()` gives the faces of a mesh in this form; the reduced and full bodies of
-  `exudyn.FEM` and the `ObjectSolidElement` of `CreateSolidFEM` draw a quadrilateral as two triangles whose diagonal
-  is not drawn with `view0.scene.showMeshEdges`, and the faces of Hex20 and Wedge15 (and of a single Tet10) curved
-  through their mid nodes; a mesh of Tet4 or Tet10 draws the same triangles as before. `ObjectSolidElement` and
-  `ObjectSolidTetrahedron` draw their faces as those of a mesh, with `view0.scene.showMeshFaces` and
-  `view0.scene.showMeshEdges` instead of `showFaces` and `showFaceEdges`. `SC.renderer.GetGraphicsData()`
-  gives the edges that are not drawn as `hiddenEdges` of the triangles
-  ([femMeshDrawingTest.py](../../python/TestModels/fem/femMeshDrawingTest.py)).
-- **The single solid elements drawn with `bodies.deformationScaleFactor`** (#4037): `ObjectSolidElement` and
-  `ObjectSolidTetrahedron` draw their faces through the nodes at the reference position plus the scaled displacement,
-  as `ObjectSolidFEM` and the other superelements draw their mesh; the contour colors are those of the unscaled
-  deformation ([solidDeformationScaleTest.py](../../python/TestModels/solids/solidDeformationScaleTest.py)).
-- **Linear meshes converted to quadratic ones** (#4007): `FEMmodel.ConvertToQuadraticElements()` turns Tet4 into
-  Tet10, Hex8 into Hex20 and Wedge6 into Wedge15 elements, with one mid node per edge on the straight edge, shared by
-  all elements at the edge (also by quadratic elements of a mixed mesh); the element and surface sets stay, the node
-  sets get the mid nodes of their edges, the matrices and modes are deleted; Pyramid5 has no quadratic type and is
-  refused ([femQuadraticElementsTest.py](../../python/TestModels/fem/femQuadraticElementsTest.py)).
-- **Meshes of hexahedra, wedges and pyramids converted to tetrahedra** (#4168): `FEMmodel.ConvertToTetrahedra()`
-  splits Hex8, Wedge6 and Pyramid5 into Tet4 and Hex20 and Wedge15 into Tet10 elements, 6, 3 and 2 per element,
-  conforming between neighbours by the diagonals of the quadrilaterals from their corner of the smallest node number;
-  the new mid nodes of Tet10 are placed by the shape functions of the element; the element, node and surface sets and
-  the materials of the element sets stay. It is the way to a material with a history (plasticity, viscoelasticity) for
-  a mesh of other types ([femConvertToTetrahedraTest.py](../../python/TestModels/fem/femConvertToTetrahedraTest.py)).
-- **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
-  a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
-  eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties
-  ([tieSurfacesTest.py](../../python/TestModels/fem/tieSurfacesTest.py)). The master faces are the triangles and the
-  quadrilaterals of 4 and 8 nodes of every element type (#3990), e.g. a hexahedral part tied to a tetrahedral one,
-  with the face shape functions `exudyn.cFEM.FaceShapeFunctions` and the closest point
-  `FaceClosestPoint` ([tieSurfacesQuadTest.py](../../python/TestModels/fem/tieSurfacesQuadTest.py)).
-- **Merged meshes** (#3944): `FEMmodel.Merge` adds the mesh of another `FEMmodel` (nodes, elements, sets,
-  surface, the matrices block-diagonally) and `FEMmodel.MergeCoincidentNodes` joins the nodes at the same position,
-  so that parts meshed separately with matching faces become one mesh
-  ([femMergeMeshesTest.py](../../python/TestModels/fem/femMergeMeshesTest.py)).
-- **Surface faces and patches** (#3999): `FEMmodel.GetSolidSurfaceFaces` gives the faces of the surface of a solid
-  mesh (or of an element set) as rows `[element, face]`, for every element type and for meshes of several types, and
-  `GetSolidSurfacePatches` its connected patches - faces sharing an edge whose normals differ by no more than
-  `featureAngle`, 36 degrees by default -, the candidates for interfaces and surface sets, e.g. a cylindrical bore
-  ([femSurfacePatchesTest.py](../../python/TestModels/fem/femSurfacePatchesTest.py)). `VolumeToSurfaceElements` and the
-  surface of `CreateSolidFEM` are one extraction, about 10 times faster: 0.02 s instead of 0.21 s for a mesh of 212k
-  coordinates; the triangles are the same.
-- **Unbalance response of rotors** (#3940): `exudyn.analysis.ComputeUnbalanceResponse` follows the periodic response
-  of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, through the fold
-  points where the amplitude jumps; it returns the amplitudes and peaks of output channels, their stability and the
-  folds ([rotorUnbalanceTest.py](../../python/TestModels/analysis/rotorUnbalanceTest.py)).
-- **Interface types mixed in one Hurty-Craig-Bampton basis** (#3938): an interface dict carries its own `'type'`
-  (RBE2, RBE3, FlexibleIE or PolynomialIE), e.g. a rigid flange and an averaging cut of one body, see
-  {ref}`sec-theory-cms-interfaceelements` ([hurtyCraigBamptonModesTest.py](../../python/TestModels/ffrf/hurtyCraigBamptonModesTest.py)).
-- **`FEMmodel.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
-  mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
-  sensor, a load or a joint at a point inside a flexible body.
-- **`graphics.Brick` with `roundness`** (#3830) rounds all edges and corners with the radius
-  0.5 `roundness` times the shortest side: quarter cylinders along the edges and sphere octants at
-  the corners, of curved triangles; `roundness` in 0 to 1 (clamped, with a warning) goes smoothly from the box to a
-  sphere for a cube. `nTiles` counts the tiles along each rounded edge, default 3; the blend of box and ellipsoid
-  before had no smooth transition from the box, and a rounded brick looks different.
-- **Logarithmic axes of the scopes** (#4099): `logX` and `logY` of `view0.window.scope0` (and the other scopes) make
-  an axis logarithmic, in OpenGL and the raytracer - a Stribeck curve over four decades of the speed, the
-  eccentricity of a journal bearing over the Sommerfeld number. Ticks at the decades with labels as on a linear axis,
-  sub-ticks at 2 to 9 times them; values <= 0 are left out; `minMaxX`, `minMaxY` and the static graphics of
-  `SC.renderer.scopes` are values, and the fitted range, the zoom and the drag act on the logarithms
-  ({ref}`sec-gui-scopes`, [scopeLogAxesTest.py](../../python/TestModels/graphics/scopeLogAxesTest.py)).
-- **Sensor traces of user sensors** (#4135): a sensor listed in `sensors.traces.listOfPositionSensors` is drawn as a
-  trace whatever its type, if it stores three values - a `SensorUserFunction` gives the path of a point magnified
-  about a reference, such as the journal center in the magnified gap of journalBearingDemo.py; vectors and triads
-  are paired with it as with a Position sensor. Without a list, the Position sensors are drawn, as before
-  ([sensorTraceUserFunctionTest.py](../../python/TestModels/graphics/sensorTraceUserFunctionTest.py)).
-- **Sensor traces in the graphics data** (#4142): the lines of `SC.renderer.GetGraphicsData()` include the sensor
-  traces of `sensors.traces` of the main view - position traces, vectors and triads, as OpenGL and the raytracer draw
-  them -, each with the item `[mbs, ItemType.Sensor, sensor]` of the sensor that drew it, so a test counts the lines of
-  a trace instead of its pixels; with traces shown, a script counting all lines gets these in addition.
-- **`mbs.CreateRigidBody(create2D=True)` with a center of mass** in the plane of motion, passed to
-  `ObjectRigidBody2D.centerOfMass` (#3816).
-- **Bodies without mass**: when mass 0 works with the implicit, the static and the explicit solvers,
-  {ref}`sec-performanceerrors-massless` (#3820); a load that jumps, and the state that `PreStepUserFunction` sees,
-  {ref}`sec-solver-stagetimes` (#3823).
-- **`leggedRobot.py` balances and hops** (#3853): both robots on their round foot are balanced by an LQR of the planar
-  model, with the angular momentum about the contact point as a state, and hop three times, placing the leg in the
-  flight for a landing without angular momentum about the contact point.
-- **The solver timers count the initialization** (#3854): the factorization and the solves of the initial
-  accelerations and the constant mass matrix of the explicit solvers are in the timers and in `timer.total`, which is
-  larger for models with constraints than before; `massMatrix` and `python` are no longer counted also in
-  `totalJacobian`, so the sum of the timers stays below `timer.total`. The pivot threshold of the experimental
-  parallel substitution, `exudyn.special.solver.eigenSparse.parallelSubstitutionPivotThreshold`, is $10^{-6}$ (was $10^{-3}$, which
-  made nearly every factorization of ANCF cables fall back to the serial solve).
-- **The Jacobian of `ObjectANCFThinPlate` is analytic** (#3836): 15 to 35 times faster per element than the automatic
-  differentiation before, with damping at no extra cost; `contactFlexiblePlate.py` runs in less than half the time.
-  The results are the same up to the round-off of the Newton iteration.
-- **`visualizationSettings.contact.color.curves`** (#3869): the color of the curves that `contact.show.curves` draws,
-  the segments of `ObjectContactCurveCircles` and the curves of the curve markers of the contact items, unless the
-  item has its own color; by default the color drawn before, that of `connectors.defaultColor`. The segments in
-  contact stay red, as they show the contact state.
-- **The cable contacts draw their segments only with `contact.show.curves`** (#3880): `ObjectContactCircleCable2D`
-  and `ObjectContactFrictionCircleCable2D` draw all segments of the cable, those in contact in the colors of the
-  contact state and the others in `contact.color.curves`, unless the item has its own color; the friction contact
-  draws a segment without contact in an undefined friction state cyan. `ObjectContactCircleCable2D` drew only the
-  segments in contact, `ObjectContactFrictionCircleCable2D` drew the others with any of `contact.show.curves`,
-  `circles`, `points` or `forces`.
-- **The Jacobian of `ObjectContactSphereSurface` is computed from the derivatives of its force** (#3868), as for the
-  line and the area contacts, instead of numerically over all coordinates of the sphere and the surface patch:
-  `marbleSpiral.py` is about 20 % and `contactFlexiblePlate.py` about 15 % faster. The results are the same up to the
-  round-off of the Newton iteration; with a `contactForceUserFunction` the Jacobian stays numerical.
-- **The surface contacts against the patches of `MarkerSuperElementSurface` and `MarkerSuperElementCurve` allocate no
-  memory per step** (#3871): `contactFlexibleHalfPipe.py` makes 49 instead of 42397 matrix allocations and runs
-  about a third faster.
-- **EigenSparse keeps the analysis of the pattern** (#3855): `linearSolver.reuseAnalyzedPattern` is True by default.
-  The column ordering of SparseLU is kept while the pattern of the Jacobian is identical and computed again when it
-  changes, so the results are the same to the bit; the factorizations are about 16 % shorter on average, up to a third
-  for chains, beams and cables.
-- **The html navigation shows the folders of the examples and the test models** (#3856): their pages are listed in a
-  table, with the first sentence of their header, on the page of their folder, and no longer each in the navigation.
-- **`ObjectSolidFEM` with `linearKinematics=True` computes its element matrices once** (#3857): with a material
-  without plasticity, viscoelasticity or user law, the stiffness and damping matrices of the elements are computed at
-  the start and after a change of a parameter or of the material; each iteration multiplies them with the
-  displacements and velocities. Thermal expansion and initial stress are kept; `numericalJacobian=True`
-  evaluates the integration points. The residual is 1.3 to 1.6 times faster on one thread.
-- **Deprecated names are marked where they are documented** (#3860): a deprecated parameter, setting, function or
-  argument starts its entry in the reference, the stubs and the docstrings with **DEPRECATED** (since ..., removed in
-  ...) and what to use instead. `ObjectJointGeneric.alternativeConstraints` is deprecated (True is refused, as before).
-- **`leggedRobot.py` hops forward**, about 5 cm per hop, on the rolling disc and on the cylinder foot: the LQR of the
-  stance is scheduled along the postures of equilibrium and weights the body pitch; the cylinder
-  (`ObjectContactCylinderTriangle`) is the recommended foot contact, the same gait for step sizes up to $10^{-3}$.
-- **`mbs.Inspect` and `mbs.ComputeItem`** are documented with the general functions of `MainSystem`, after `Assemble`
-  (#3859).
-- **The docstrings and the reference pages cite no issue numbers** (#4066): about 480 were removed from the Python
-  library and the descriptions of the items and functions; the issues are found in the issue list.
-- **The implicit solvers scale the constraint equations by the stiffness of the coordinates** (#3863, #3867): the
-  static solver, generalized-alpha, Newmark, the trapezoidal rule and the implicit Runge-Kutta solvers scale the
-  algebraic equations and the Lagrange multipliers in their Jacobian by the power of 2 of its largest diagonal entry of
-  the ODE2 rows, with every linear solver, on top of the scaling by the step size. The constraints of stiff models, as a
-  clamped solid, hold to round-off instead of $10^{-8}$, and the displacements are no longer off by $10^{-5}$
-  relative; results of other models change at the round-off level; the Jacobian of a stored solver contains the
-  factors. A Jacobian that is singular with the scaling, as with redundant constraints, is computed again without it. `simulationSettings.linearSolver.scaleConstraints = False` switches it off.
-- **`contactFlexibleHalfPipe.py`** computes its half-pipe as `ObjectSolidFEM` with `linearKinematics`, 2.6 times
-  faster than as `ObjectGenericODE2`, and shows the von Mises stress under the ball and the cube.
-- **Backlash in `ObjectConnectorCoordinateSpringDamperExt`** (#3872): `backlash` is the width of a play about the
-  `offset`, `backlashStiffness` and `backlashDamping` act at its flanks in addition to `stiffness` and `damping`,
-  which act everywhere - the remaining stiffness inside the play, 0 for a free play. The play moves with the offset,
-  so a massless drive with a set value has its play between motor and load; between two shafts, `factor0` $= 1/n$
-  gives a gear stage of ratio $n$ with the play in load angles. Limit stops and backlash act in one connector, whose
-  data node has a 4th data coordinate for the flank state; the flanks recommend the step to their contact as the
-  limit stops do. `Examples/gearBacklash.py` swings a pendulum through a gear stage with and without play.
-- **A `postNewtonStepUserFunction` for `ObjectConnectorCoordinateSpringDamperExt`** (#3874), also as symbolic user
-  function: it gets the relative coordinate and velocity, the offsets and the data coordinates, and returns the error
-  of a switch, a recommended step size and the new data coordinates, for custom stops, play or switching laws; the
-  springForceUserFunction reads the state by `mbs.GetNodeOutput`
-  ([coordinateSpringDamperExtPostNewtonUserFunctionTest.py](../../python/TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py)).
-- **Impact models for the limit stops and the backlash of `ObjectConnectorCoordinateSpringDamperExt`** (#3876):
-  `impactModel`, `restitutionCoefficient` and `minimumImpactVelocity` select for the stops and the flanks the contact
-  law of the contact items, `ContactImpactModel.Linear` (the default, unchanged), `HuntCrossley` or
-  `GonthierCarvalhoMartins`, with the damping proportional to the penetration; a mass on a stop rebounds with the
-  restitution coefficient. The data node then has 6 data coordinates, the impact velocities of the stops and of the
-  flanks
-  ([coordinateSpringDamperExtImpactModelTest.py](../../python/TestModels/connectors/coordinateSpringDamperExtImpactModelTest.py)).
-- **Drives, limits, backlash and friction of a joint axis in the Create functions** (#3877): `axisFeatures` of
-  `mbs.CreateRevoluteJoint`, `CreatePrismaticJoint` and `CreateGenericJoint` (a dict per free axis) takes a
-  `JointAxisFeatures` (`exudyn.utilities`) with stiffness, damping and offset (a PD servo), limits, backlash, the
-  impact model, friction and a servo constraint (`servoOffsetUserFunction`). The joint gets the joint coordinate as a
-  relative coordinate marker, one `ObjectConnectorCoordinateSpringDamperExt` and the servo constraint, named after the
-  joint (`AxisConnector:<joint name>`) and in `createInfo` of the joint; without `axisFeatures` nothing changes
-  ([createJointAxisFeaturesTest.py](../../python/TestModels/rigidBodies/createJointAxisFeaturesTest.py)). A limit may be given on
-  one side only; a universal joint (`CreateGenericJoint` with two free rotations) takes features on both angles;
-  `AddJointAxisFeatures` of `exudyn.misc.mainSystemExtensions` adds them to a joint built otherwise (#3886).
-  `Examples/jointAxisFeatures.py`: a door against a stop on one side, an arm on a PD servo with backlash and friction,
-  a pendulum on a universal joint. A joint given by rigid markers in `itemNumbers` takes `axisFeatures` too, also on a
-  marker of a superelement or of a node (#3887). `Examples/robotics/serialRobotBacklashFriction.py`: a four-axis robot
-  with backlash, dry friction and PD servos through `JointAxisFeatures` on a blended trajectory, the desired and the
-  real joint angles and velocities and the tracking errors in the renderer scopes (#3903).
-- **ROS 2** (#3905, #3906, #3915): a robot of `CreateKinematicTree` publishes its joint states, tool pose, odometry, a
-  laser scan and a raytraced camera image, and takes joint trajectories, joint commands, target poses and cmd_vel;
-  Exudyn sends trajectories to a robot reached by ROS 2 and follows its joint states as a digital twin; a commanded
-  robot is held against gravity at its commanded joint coordinates, as by the controller of a real robot
-  (`gravityCompensation`); the stamps are the simulation time, `/clock` is optional. Examples
-  `robotics/ROS2DifferentialDrive.py`, `ROS2MobileManipulator.py` and `ROS2CommandRobot.py`, with their nodes in
-  `testData/ROS2` ({ref}`sec-robotics-ros`).
-- **`MarkerRelativeRotationCoordinate` and `MarkerRelativeTranslationCoordinate`** (#3887): the rotation and the
-  translation of one rigid marker relative to another as a coordinate marker, as `MarkerBodiesRelativeRotationCoordinate`
-  and `MarkerBodiesRelativeTranslationCoordinate` give them between two bodies; on any rigid marker - of a body, a
-  node, a superelement, a kinematic tree
-  ([jointAxisFeaturesMarkersTest.py](../../python/TestModels/rigidBodies/jointAxisFeaturesMarkersTest.py)).
-- **Robots**: the friction and the end stops of a joint are one `ObjectConnectorCoordinateSpringDamperExt` (#3884),
-  in `jointConnectorList` of the model, mapped as `JointAxisFeatures`.
-- **The explicit solvers** allocate no memory per step with rigid bodies on Euler parameters, the default node of
-  `CreateRigidBody`; long runs no longer warn of memory allocations (#3890).
-- **A control in a `PreStepUserFunction`** allocates no memory per step when it sets vector parameters of the items, the
-  offsets and forces of an `ObjectKinematicTree` or of connectors, and `KinematicChain.StaticTorques` and
-  `InverseDynamics` keep their work memory; robot controls no longer warn of memory allocations, and
-  `exudyn.solver.solverCheckMemoryAllocations = False` switches that check off (#3910).
-- **`renderer.EnableView` and `DisableView` without a window** (#3908): a view enabled as the first call of a renderer
-  that has not been started stays enabled, e.g. for a camera image by the raytracer; `DisableView` disables it.
-- **A view without a window next to an open render window** (#4015): `renderer.ZoomAll(viewID)` of a view enabled
-  by `EnableView(viewID, createWindow=False)`, for the camera images of the raytracer, while the render window is open,
-  stopped the render window and with it the simulation; the view is zoomed, and only a view with a window is drawn.
-  The camera of `ROSInterface.AddCameraPublisher` with the render window open stopped it the same way, by a caught
-  error ([ROS2MobileManipulator.py](../../python/Examples/robotics/ROS2MobileManipulator.py)).
-- **An Exudyn error that the script catches leaves the render window open** (#4082, #4096): an error raised by a
-  function the script calls - `SC.renderer.GetState(viewID)` of a view not enabled, an invalid item number - and caught
-  by the script, also in a user function, stopped the render window and with it the simulation. The render window
-  closes where an error ends a run: an exception that ends the solver, an error in a user function, or an Exudyn error
-  that ends the script - also in Spyder and Jupyter, by a hook that `import exudyn` chains into `sys.excepthook` and
-  into the `showtraceback` of an IPython shell; `exu.special.exceptions.stopRendererFlag` tells whether that happened
-  ([caughtErrorRendererTest.py](../../python/TestModels/graphics/caughtErrorRendererTest.py),
-  {ref}`sec-overview-basics-errors-renderer`).
-- **Views 1-3 show large scenes unclipped before a `ZoomAll`** (#4017): a view enabled by `renderer.EnableView` takes
-  the scene size of view 0, which sets its near and far planes, and the renderer computes the scene of the view at its
-  next update.
-- **`renderer.SetModelView` before the first image without a window** (#4022): the view set is kept by the first
-  `RedrawAndGetImage(useRaytracer=True)` and by `exudyn.interactive.ShowImage(SC, zoomAll=False)`; no image is needed
-  before `SetModelView` any more.
-- **No dark pixels on a transparent surface seen at a skew angle in the raytracer** (#4026): a refracted or reflected
-  ray starts off the surface on the side it leaves to; it hit the same surface again within the round-off of the hit,
-  which darkened pixels scattered over a large transparent plane.
-- **Lines shorter than a pixel are drawn by the raytracer** (#4091): a line is drawn in steps of at most one pixel, and
-  a line shorter than a pixel as its two end points; such lines were left out, so a trajectory or a finely resolved
-  curve of many short segments disappeared piecewise, and the pixels of longer lines could leave gaps between them.
-  Small items, such as the crosses of the markers, are now seen in raytraced images as in OpenGL
-  ([raytracerShortLinesTest.py](../../python/TestModels/graphics/raytracerShortLinesTest.py)).
-- **The contour legend and the coordinate system in front of the scene in the raytracer** (#4272): in a close
-  perspective view a body between them and the eye covered their colored boxes and arrows, of which only the texts
-  stayed.
-- **The first raytraced image without a window is not clipped** (#4273): `RedrawAndGetImage(useRaytracer=True)` with the
-  view of the settings, without `renderer.Start()` and `SetModelView`, computes the size of the scene for the near and
-  far planes, as `SetModelView` does; the scene was cut at a default size
-  ([raytracerOverlayInFrontTest.py](../../python/TestModels/graphics/raytracerOverlayInFrontTest.py)).
-- **An example of the sensor output between the steps** (#4276): a double pendulum with `LobattoIIIA4` at large steps,
-  interpolated between them, against `GeneralizedAlpha` at two smaller steps
-  ([solverOutputInterpolation.py](../../python/Examples/solverOutputInterpolation.py),
-  {ref}`sec-solver-output`). The output of `LobattoIIIA4` between its steps has about three times the error at the steps
-  where joints constrain the bodies (#4294); the manual and the example show the check with half the step size and
-  `Radau5`, whose error between the steps is close to that at the steps.
-- **The implicit Runge-Kutta solvers with automatic step size at the round-off of stiff forces** (#4277): a Newton
-  iteration that stagnates at the round-off of the residual is accepted when the changes of the positions and
-  velocities are below a tenth of the tolerances of the step size control; before, the step size fell until the
-  changes were below the round-off of the coordinates, e.g. 25 times slower for `Radau3` on an ANCF cable of 32
-  elements.
-- **An error in a `graphicsDataUserFunction` reaches the script without a window** (#4092):
-  `SC.renderer.RedrawAndGetImage(useRaytracer=True)`, `GetGraphicsData`, and `ZoomAll` and `SetModelView` where they
-  build the graphics without an active renderer, raise an `exudyn.ModelError` with the error of the user function as
-  its cause, at every call. The error was written to the output of the render window and the image returned without
-  these graphics; the next call did not return
-  ([raytracerUserFunctionErrorTest.py](../../python/TestModels/graphics/raytracerUserFunctionErrorTest.py)).
-- **An error in the drawing of an item drawn in the main thread is shown** (#4108): the items that call user functions
-  for their drawing - a load drawn with its user function, a user body, a `NodeUser` - were left out of the drawing
-  without a message. With a render window the error is shown once, as a warning `renderer.drawingError` (counted in
-  `exudyn.diagnostics.warnings`), and the item is not drawn; where the graphics are built without a window,
-  `RedrawAndGetImage(useRaytracer=True)` and `GetGraphicsData` raise it, except an internal error of a drawing, which
-  is shown there as well ([drawingErrorMainThreadTest.py](../../python/TestModels/graphics/drawingErrorMainThreadTest.py)).
-- **`RedrawAndGetImage(useRaytracer=True)` while the render window runs** (#4109): the script draws the graphics of
-  the user functions itself; the call waited for these graphics, which only the script itself could draw, 0.2 s per
-  call, showed a timeout warning and left them out of the image.
-- **A script that ends with the render window open ends with the exit code of Python** (#4094): 0 at its end, 1 for an
-  uncaught error, the code of `sys.exit`; the render thread, still to be joined without `SC.renderer.Stop()`, aborted
-  the process at its exit (exit code 0xC0000409 on Windows, 127 in a bash), so a batch run or a CI job saw a failure.
-- **`renderer.DisableView(viewID)` closes only the window of its view** (#4169): closing the window of a view 1-3
-  stopped the whole renderer, as closing the main window does. `openGL.multiSampling` passes to the window only the
-  values it allows, 2, 3, 4, 8 and 16, and switches multisampling on in the context of the window (#4170); the renderer
-  deletes its fonts and display lists while its windows still exist, so that a renderer started again in the same
-  process begins clean (#4171). The windows of views 1-3 float above other windows only by their own
-  `window.alwaysOnTop`, not by that of view 0 (#4204).
-- **Render windows that are never shown** (#4177): `exudyn.special.userInterface.hiddenRenderWindow = True` starts the
-  OpenGL renderer with hidden windows, which draw as visible ones do; `SC.renderer.RedrawAndGetImage()` reads their
-  images, without the display scaling of the system. Such a renderer also starts under
-  `EXUDYN_SUPPRESS_UI_WINDOW_OPEN`; it is for image tests of the OpenGL renderer, as `test_rendererImages.py` does.
-- **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
-  center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene.
-- **The `zoom` of `renderer.SetModelView` is half the visible height** (#4132), as the renderers have always drawn
-  it: the view shows the model from `-zoom` to `+zoom` around the center point; the description said the visible
-  height. Saved views are unchanged.
-- **`exudyn.interactive.ShowImage(SC, modelRotation=...)` draws in the rotation given at every call** (#4043), also
-  after an earlier image or `renderer.SetModelView`; the rotation stays the one of the view for the following images.
-  It went into `openGL.advanced.initialModelRotation`, which sets the view only at the first image of a container.
-- **Surface contacts**: a ball crossing the seam of a sphere patch close to its pole no longer falls through the
-  surface; a bowl may have its pole at the bottom, as `Examples/demos/marbleSpiral.py` has now (#3889).
-- **`AddURDFgraphics`** (`exudyn.robotics.urdfImport`) reads Collada (.dae) visual meshes with the colors of their
-  materials, besides STL (#3891).
-- **`exudyn.cMath.maxFloat` and `epsFloat`** (#3886): the largest number and the machine epsilon of Exudyn's `Real`,
-  e.g. for a bound that is never reached.
-- **The heat equation of `ObjectSolidFEM`** (#3916): with `temperatureNodeNumber`, a `NodeGenericODE1` with one
-  coordinate per mesh node, the temperatures of the mesh are computed together with the motion - conduction, a heat
-  source, convection on faces - and drive the thermal expansion; `CreateSolidFEM(..., initialTemperature=...)` adds
-  the node, the static solver with `staticSolver.constrainODE1Coordinates=False` gives the steady state. The new
-  material groups `thermalConduction` (`LawThermalConduction`) and `thermalCapacity` (`LawThermalCapacity`) hold the
-  conductivity and the specific heat; `StandardMaterial` selects them with the group `'thermal'` and sets them, with
-  the thermal expansion, by default ({ref}`sec-theory-solids-heat`,
+- **Campbell diagrams of a mesh and of a reduced body** (#3941, #3942, #4011, #4044, #4009, #4008, #4010):
+  `FEMmodel.ComputeCampbellDiagram` in the frame turning with the mesh with spin softening, mapped to the fixed frame
+  by the circumferential harmonics, `reduced=True` with geometric or parametric stiffening;
+  `exudyn.analysis.ComputeCampbellDiagramFromMatrices` with `speedSquaredStiffnessMatrix` and a sparse solver of the
+  quadratic pencil (0.1 s per speed for 2535 coordinates); `ComputeCampbellDiagram(rotatingFrameBody=...)` of a
+  reduced rotor in the fixed frame ([femReducedCampbellTest.py](../../python/TestModels/fem/femReducedCampbellTest.py),
+  [ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
+- **The rotors of Holzinger et al. as examples** (#4041, #4078, #4076): the two-disk rotor, the rotor with a thick disk
+  ([ffrfRotorWithDisks.py](../../python/Examples/ffrfRotorWithDisks.py)) and the three-bladed rotor with a damaged
+  bearing ([ffrfBladedRotor.py](../../python/Examples/ffrfBladedRotor.py)) on the Ansys meshes of the paper, the reduced
+  body with and without the secant stiffening against the full mesh in the turning frame, held by two opposite nodes;
+  the mesh of the two-disk rotor is in `TestModels/testData/ansys`, the other two in the repository CommonData_git
+  beside Exudyn, without which the examples build a mesh of the same geometry
+  ([ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py),
+  [ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py),
+  [solidFEMRotorTurningFrameTest.py](../../python/TestModels/solids/solidFEMRotorTurningFrameTest.py)).
+- **More on reduced bodies**: `MarkerSuperElementInterface` on `ObjectGenericODE2` joins linear FE bodies (#3827);
+  `ObjectFFRFreducedOrder` on `NodeRigidBodyRotVecLG` with the explicit Lie group integration
+  ({ref}`sec-explicitsolver-liegroup`, #4164).
+
+#### Solid elements
+
+- **`ObjectSolidElement`** (#3963, #3973, #3975, #3982, #3984, #3989): Hex8, Hex20 (C3D20R by default), Wedge6,
+  Wedge15 and Pyramid5, the type from the number of nodes, on the material items, with lumped mass, linear kinematics,
+  mean dilatation, `enforceFullIntegration`, `numberOfIntegrationPoints`, every output at the nodes and integration
+  points ([solidElementHex8Test.py](../../python/TestModels/solids/solidElementHex8Test.py),
+  [solidElementHex20Test.py](../../python/TestModels/solids/solidElementHex20Test.py),
+  [solidElementWedgeTest.py](../../python/TestModels/solids/solidElementWedgeTest.py),
+  [solidElementPyramidTest.py](../../python/TestModels/solids/solidElementPyramidTest.py),
+  [solidElementReducedIntegrationTest.py](../../python/TestModels/solids/solidElementReducedIntegrationTest.py),
+  [solidElementOutputsTest.py](../../python/TestModels/solids/solidElementOutputsTest.py)); the `FEMmodel` handles
+  these types (`GetSolidElementsByType`, `GetSolidElements(padded=True)`, `GetEmbeddedPoint`,
+  [femModelElementTypesTest.py](../../python/TestModels/fem/femModelElementTypesTest.py),
+  [femEmbeddedPointTypesTest.py](../../python/TestModels/fem/femEmbeddedPointTypesTest.py)).
+- **`ObjectSolidFEM` of every element type and of several types** (#4068, #4075, #4080, #4086, #4063): one object for
+  a mesh of any types, the rows of `elementNodes` padded with -1, tasks of equal cost, the heat equation and the
+  history of the tetrahedra; `CreateSolidFEM` creates it and returns its object number. The results equal those of
+  single elements to round-off ([solidFEMElementTypesTest.py](../../python/TestModels/fem/solidFEMElementTypesTest.py),
+  [solidFEMMixedMeshTest.py](../../python/TestModels/fem/solidFEMMixedMeshTest.py),
+  [solidFEMMixedMeshDataTest.py](../../python/TestModels/fem/solidFEMMixedMeshDataTest.py),
+  [solidFEMMixedMeshCreateTest.py](../../python/TestModels/fem/solidFEMMixedMeshCreateTest.py)).
+- **The heat equation of `ObjectSolidFEM`** (#3916): `temperatureNodeNumber`, a `NodeGenericODE1` of the nodal
+  temperatures - conduction, a heat source, convection on faces - drives the thermal expansion;
+  `CreateSolidFEM(..., initialTemperature=...)`, the steady state by `staticSolver.constrainODE1Coordinates=False`; the
+  material groups `thermalConduction` (`LawThermalConduction`) and `thermalCapacity` (`LawThermalCapacity`), set by
+  `StandardMaterial` ({ref}`sec-theory-solids-heat`,
   [solidHeatEquationTest.py](../../python/TestModels/solids/solidHeatEquationTest.py)).
-- **`SolveStatic` with ODE1 coordinates** (#3917): with `staticSolver.constrainODE1Coordinates=True`, the default, the
-  ODE1 coordinates keep their initial values also when their equations have a right-hand side, where the solver failed
-  before; with `False` they are solved for the steady state. The warning that ODE1 equations are untested is gone
-  ([staticSolverODE1Test.py](../../python/TestModels/solvers/staticSolverODE1Test.py)).
-- **`ComputeHurtyCraigBamptonModes`**: `computationMode=HCBstaticModeSelection.noStaticModes` gives the eigen modes
-  with the boundary nodes fixed, which raised an error (#3913); the interfaces of `FlexibleIE` and `PolynomialIE`,
-  `fem.interfaces`, are saved and loaded with the `FEMmodel` (#3914)
-  ([hurtyCraigBamptonModesTest.py](../../python/TestModels/ffrf/hurtyCraigBamptonModesTest.py)).
-- **Repeatable eigen modes** (#3808): the sparse eigensolvers of `exudyn.FEM` and `ComputeODE2Eigenvalues` start from
-  a fixed vector instead of a random one, so that the modes of close eigenvalues, and the reduced models built from
-  them, are the same in every run.
-- **`exudyn.analysis`** (#3918, #3920), a new package for the analysis methods of a model; its module
-  `exudyn.analysis.nonlinear` analyses nonlinear dynamics by simulation, and its functions are also available as
-  `from exudyn.analysis import ...`:
-  `BifurcationDiagram` simulates a model over the values of a parameter and collects a sensor in a Poincare section -
-  stroboscopic at a period, at the upward crossings of a component, or at the maxima -, optionally following a branch
-  from one value to the next; `LargestLyapunovExponent` measures the divergence of two neighbouring copies of a model,
-  also with constraints and with every solver for them; `ContinuationOfEquilibria` follows the static equilibria over
-  a parameter by the pseudo arc length, through limit points such as a snap-through, with the stability and the limit
-  and branch points (buckling) along the branch; `PeriodicSolution` finds a periodic solution by shooting, also the
-  limit cycle of an autonomous system with its period, with its Floquet multipliers, and
-  `ContinuationOfPeriodicSolutions` follows it over a parameter, e.g. a frequency response through its folds, with the
-  fold, period-doubling and Neimark-Sacker points along it; `HarmonicBalance` and `ContinuationOfHarmonicBalance`
-  find periodic solutions and frequency responses as Fourier series, for every item and with constraints, whose
-  Lagrange multipliers are balanced with the motion; `ContinuationOfEquilibria` with `dynamicStability=True` judges an
-  equilibrium by the eigenvalues of the linearized motion and finds Hopf points, where a self-excited vibration
-  starts, and `FirstLyapunovCoefficient` tells from the exact third derivatives of a symbolic system whether it starts
-  gently or jumps, with the amplitude of the limit cycle. `exudyn.signalProcessing.ZeroOneTestForChaos` tells chaotic from
-  regular motion by one signal ([bifurcationDiagramTest.py](../../python/TestModels/analysis/bifurcationDiagramTest.py),
+- **`LoadSurfacePressure`** (#3976, #3985, #3986): a pressure on the faces of a `MarkerSuperElementSurface` or a
+  `MarkerNodesSurface`, triangles and quadrilaterals of every element type, `pressureMode` of `exu.PressureMode`
+  `Reference` or `Follower` (analytic follower stiffness), `BodyFixed` on `ObjectFFRF` and `ObjectFFRFreducedOrder`;
+  `FEMmodel.GetSolidElementFaceNodes` gives the faces
+  ([solidFEMPressureTest.py](../../python/TestModels/solids/solidFEMPressureTest.py),
+  [solidPressureTest.py](../../python/TestModels/solids/solidPressureTest.py),
+  [solidQuadPressureTest.py](../../python/TestModels/solids/solidQuadPressureTest.py),
+  [loadSurfacePressureFFRFTest.py](../../python/TestModels/ffrf/loadSurfacePressureFFRFTest.py)); also on a mesh with
+  data nodes or a temperature node (#4088).
+- **Bodies in a moving frame** (#4033): the field `FrameMotion` of `LoadDistributed` gives the inertia forces of a
+  solid in a moving frame with their derivatives, the gyroscopic matrix included - centrifugal prestress, the
+  eigenvalues of a rotating structure, a spin-up
+  ([solidFEMFrameMotionTest.py](../../python/TestModels/solids/solidFEMFrameMotionTest.py)).
+- **Drawing** (#4014, #4037): the `triangleMesh` of the superelements takes 3, 4, 6 or 8 nodes per row
+  (`FEMmodel.GetSurfaceFaceNodes()`), quadrilaterals drawn without their diagonal, Hex20 and Wedge15 faces curved;
+  `GetGraphicsData()` gives the `hiddenEdges`; the single solid elements draw with `bodies.deformationScaleFactor`
+  ([femMeshDrawingTest.py](../../python/TestModels/fem/femMeshDrawingTest.py),
+  [solidDeformationScaleTest.py](../../python/TestModels/solids/solidDeformationScaleTest.py)).
+- The outputs at the integration points in the reference configuration with a history material (#4085, #4110,
+  [solidInitialStressTest.py](../../python/TestModels/solids/solidInitialStressTest.py)).
+
+#### Analysis
+
+**`exudyn.analysis`** (#3918, #3920), a package of analysis methods, with the functions of its modules also
+available as `from exudyn.analysis import ...`:
+- **Nonlinear dynamics** (`exudyn.analysis.nonlinear`): `BifurcationDiagram`, `LargestLyapunovExponent`,
+  `ContinuationOfEquilibria` (limit and branch points, `dynamicStability=True` for Hopf points),
+  `FirstLyapunovCoefficient`, `PeriodicSolution` with Floquet multipliers, `ContinuationOfPeriodicSolutions`,
+  `HarmonicBalance` and `ContinuationOfHarmonicBalance`, for every item and with constraints;
+  `exudyn.signalProcessing.ZeroOneTestForChaos`
+  ([bifurcationDiagramTest.py](../../python/TestModels/analysis/bifurcationDiagramTest.py),
   [lyapunovExponentTest.py](../../python/TestModels/analysis/lyapunovExponentTest.py),
   [continuationEquilibriaTest.py](../../python/TestModels/analysis/continuationEquilibriaTest.py),
   [periodicSolutionsTest.py](../../python/TestModels/analysis/periodicSolutionsTest.py),
   [harmonicBalanceTest.py](../../python/TestModels/analysis/harmonicBalanceTest.py),
   [hopfBifurcationTest.py](../../python/TestModels/analysis/hopfBifurcationTest.py); the example
-  [frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py) analyses a friction oscillator on a belt).
-- **A kinematic solver** (#1821): `mbs.SolveKinematic` computes the motion that drives prescribe - constraints with a
-  time function - at the time points of `simulationSettings.kinematicSolver`, without time integration: the positions
-  by Newton, the velocities and the accelerations from the time derivatives of the constraints, and the forces of the
-  joints and the drives with the inertia loads (inverse dynamics). Coordinates held by springs or flexible bodies
-  follow their static equilibrium. The results go to the sensors, the solution file and the renderer, and as arrays
-  for a list of `outputs`; redundant constraints, constraints at velocity level and a degree of freedom without a drive
-  are refused with the reason ({ref}`sec-solver-kinematic`; the solver is `exudyn.MainSolverKinematic`). The
-  examples [kinematicSolverRigidMechanism.py](../../python/Examples/kinematicSolverRigidMechanism.py) and
-  [kinematicSolverFlexibleMechanism.py](../../python/Examples/kinematicSolverFlexibleMechanism.py) (#3921) run it in
-  real time with sliders and scopes.
-- **Actuator loads** (#1822): when the motion is prescribed where no actuator acts - the boom angle of a crane moved by
-  a cylinder, the platform of a parallel robot moved by its legs -, `SolveKinematic(..., actuators, servoConstraints)`
-  and `mbs.ComputeActuatorLoads` compute the magnitudes of the actuator loads that produce the motion
-  ({ref}`sec-solver-kinematic`; the example
-  [parallelMechanismActuatorLoads.py](../../python/Examples/parallelMechanismActuatorLoads.py)).
-- **Transmission ratios** (#3924): `SolveKinematic(..., drives=[...])` returns the velocity of each output per unit
-  rate of each drive, e.g. the columns of the Jacobian of a serial arm ({ref}`sec-solver-kinematic`).
-- **The solid element `ObjectSolidElement`** (#3963): the hexahedra with 8 nodes (Hex8, Abaqus C3D8) and 20 nodes (Hex20,
-  the serendipity element of C3D20, also as C3D20R with 2 x 2 x 2 points), the wedges with 6 and 15 nodes (Wedge6,
-  Wedge15; C3D6, C3D15) and the pyramid with 5 nodes (Pyramid5, C3D5, the hexahedron collapsed into the apex), the type
-  from the number of nodes, geometrically nonlinear on the material items of `ObjectSolidTetrahedron`, with Gauss points
-  (of the triangle times the line for the wedges), lumped mass, linear kinematics, mean dilatation and the outputs,
-  markers and drawing of the tetrahedron; a material with a history and the heat equation stay with the tetrahedra, a
-  surface pressure on the nodes is `LoadSurfacePressure` on a `MarkerNodesSurface` ([solidElementHex8Test.py](../../python/TestModels/solids/solidElementHex8Test.py),
-  [solidElementHex20Test.py](../../python/TestModels/solids/solidElementHex20Test.py),
-  [solidElementWedgeTest.py](../../python/TestModels/solids/solidElementWedgeTest.py),
-  [solidElementPyramidTest.py](../../python/TestModels/solids/solidElementPyramidTest.py)). The default rule of Hex20 is its
-  reduced rule of 2 x 2 x 2 points (C3D20R), that of the other types their full rule, without spurious zero-energy
-  modes; `enforceFullIntegration` chooses the full rule of every type, `numberOfIntegrationPoints` any rule of the type,
-  e.g. the reduced rules of Wedge6 and Wedge15 (#3973, #3982,
-  [solidElementReducedIntegrationTest.py](../../python/TestModels/solids/solidElementReducedIntegrationTest.py)). Every
-  output of the element works for every type, at the nodes, at the apex of the pyramid and at the integration points,
-  and `exudyn.cFEM.MeshNodalOutputs` takes meshes of each of the seven types (#3975,
-  [solidElementOutputsTest.py](../../python/TestModels/solids/solidElementOutputsTest.py)). A `FEMmodel` of these types, also
-  of several types in one mesh (#3984): `GetSolidElementsByType` gives the elements of each type with their element
-  numbers, `GetSolidElements` those of a mesh of one type or of one type given, `GetSolidElementFaces` the faces of
-  every type, the mesh generators the surface sets of their node sets for every type; `CreateSolidFEM` adds an
-  `ObjectSolidElement` per element of the other types beside the `ObjectSolidFEM` of the tetrahedra, so that
-  `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` take such meshes
-  ([femModelElementTypesTest.py](../../python/TestModels/fem/femModelElementTypesTest.py)). `GetEmbeddedPoint` finds a
-  point in the elements of every type (#3989), with the shape functions of the elements bound as
-  `exudyn.cFEM.ShapeFunctions` and their Newton inverse map `LocalPosition`, also in distorted and
-  curved elements ([femEmbeddedPointTypesTest.py](../../python/TestModels/fem/femEmbeddedPointTypesTest.py)).
-- **`LoadSurfacePressure`** (#3976): a pressure on the faces of a `MarkerSuperElementSurface` of `ObjectSolidFEM` or
-  `ObjectGenericODE2`, or of a `MarkerNodesSurface` of point nodes - the nodes of single `ObjectSolidTetrahedron` or
-  `ObjectSolidElement` -, triangles of 3 or 6 nodes and quadrilaterals of 4 or 8 nodes, the faces of the hexahedra,
-  wedges and pyramids (#3985), with `pressureMode` of `exu.PressureMode`: `Reference`, a constant load
-  on the reference faces, or `Follower`, on the deformed faces with the analytic follower stiffness in the Jacobian
-  (`computeLoadsJacobian`). The `loadUserFunction` returns the pressure, which the static solver does not scale by
-  its load factor. `FEMmodel.GetSolidElementFaceNodes` turns the rows `[element, face]` of `GetSolidElementFaces` into
-  the faces of the markers, of one size per marker, by `nodesPerFace` for a surface of triangles and quadrilaterals
-  ([solidFEMPressureTest.py](../../python/TestModels/solids/solidFEMPressureTest.py),
-  [solidPressureTest.py](../../python/TestModels/solids/solidPressureTest.py),
-  [solidQuadPressureTest.py](../../python/TestModels/solids/solidQuadPressureTest.py)).
-  On `ObjectFFRF` and `ObjectFFRFreducedOrder` the pressure takes `pressureMode = BodyFixed` only (#3986): the
-  faces of the reference configuration turning and moving with the floating frame, for bodies of small deformation,
-  with the frame part of the Jacobian by numerical differentiation of the load; `Reference` and `Follower` are
-  refused there, as `BodyFixed` on the bodies without a floating frame
-  ([loadSurfacePressureFFRFTest.py](../../python/TestModels/ffrf/loadSurfacePressureFFRFTest.py)).
-- **A sparse factorization by PARDISO for `exudyn.FEM`** (#3998): `exudyn.solver.SparseFactorization(A, symmetric=...,
-  positiveDefinite=...)` factorizes a sparse matrix once with Intel MKL PARDISO, which the user installs (`pip install
-  mkl`), ordered by METIS, as symmetric positive definite (Cholesky), symmetric indefinite (with the inertia, for a
-  shift-invert) or unsymmetric, and `Solve(B)` solves for many right-hand sides. `ComputeEigenmodes` and
-  `ComputeHurtyCraigBamptonModes` take `backend='pardiso'` next to `'native'` (scipy), the default, and `'ngsolve'`, for
-  the static modes and the eigensolver: for a Tet10 mesh of 53k coordinates the factorization takes 0.7 instead of 22
-  s and 20 eigenmodes 2.6 instead of 37 s, for 209k coordinates 6 instead of 360 s and 18 instead of 410 s, and 466k
-  coordinates take 61 s in 11 GB; the modes agree with those of scipy to rounding. The SuperLU factorization of
-  `exudyn.FEM` orders by the minimum degree of $A^T + A$, 22 instead of 32 s at 53k coordinates, and reaches 209k
-  coordinates in 10 GB, where it ran out of 16 GB; the modes change by rounding
-  ([sparseFactorizationTest.py](../../python/TestModels/solvers/sparseFactorizationTest.py)).
-- **The chapter {ref}`Finite elements <sec-fem>` of the user manual** (#4002): `exudyn.FEM` has a chapter of its own,
-  as robotics has - the `FEMmodel` with its generated and imported meshes, sets, checks, merged and tied meshes and
-  exports, the matrices and their solvers, and the bodies of a mesh -, with the pages
-  {ref}`Modes and model order reduction <sec-theory-cms>` and {ref}`Solid finite elements <sec-theory-solids>`, which
-  were the pages `theoryModal`, `theorySolids` and `theoryFEM` of the chapter Theory and formulations; their
-  section labels are kept, the addresses of the pages changed.
-- **`LinearSolverType.PardisoMKL` without the refinement of every solve** (#4003): PARDISO refines a solve of the
-  static and dynamic solvers (two steps) only after a factorization with perturbed pivots, not in every solve; a solve
-  takes a quarter to a half of the time, e.g. 20 steps of a Tet10 cantilever of 61,854 coordinates 7 instead of 26 s,
-  500 steps of a chain of 1000 rigid bodies 2.8 instead of 4.9 s; the results change by round-off.
-  `simulationSettings.linearSolver.pardiso.parameters = {7: 2}` refines every solve twice, as before.
-- **`ObjectSolidFEM` of every element type** (#4068): a mesh of Hex8, Hex20, Wedge6, Wedge15 or Pyramid5 elements is
-  one `ObjectSolidFEM` as a mesh of tetrahedra is, the type given by the number of columns of `elementNodes`, with
-  `enforceFullIntegration` as in `ObjectSolidElement` and `numberOfIntegrationPoints` any rule of the type; a material
-  with a history and the heat equation stay with the tetrahedra and are refused for the other types.
-  `CreateSolidFEM` creates one `ObjectSolidFEM` for a mesh of one type - its markers, loads, gravity, nodal outputs
-  and surface drawing span the whole mesh - and returns its object number instead of a list of `ObjectSolidElement`.
-  The results equal those of
-  the single elements to round-off; the Jacobian of a Hex8 block of 2560 elements takes 0.84 of the time of the
-  single elements, of a Hex20 block of 320 elements the same, and with `linearKinematics`, whose element matrices the
-  mesh computes once, a quarter of it
-  ([solidFEMElementTypesTest.py](../../python/TestModels/fem/solidFEMElementTypesTest.py)).
-- **The type stubs of `exudyn.cMath`, `exudyn.cUtilities` and `exudyn.cFEM` are in the wheel** (#4069), next to
-  those of `exudyn` and `exudyn.symbolic`, so editors and type checkers of an installed Exudyn know their functions.
-- **`ObjectFFRFreducedOrderInterface.SaveToFile` and `LoadFromFile` keep the geometric and the parametric stiffening
-  and the hyper-reduction** (#4073, #4200), so that a reduced body of a loaded interface takes
-  `geometricStiffening=True`, `parametricStiffening=True` or `hyperReduction=True`; files without them load as before
-  ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py),
-  [femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py)).
-- **`ObjectSolidFEM` of several element types** (#4075): one `ObjectSolidFEM` takes a mesh of elements of several
-  types, the rows of `elementNodes` padded with -1 after the nodes of the smaller elements, the type of each element
-  given by the number of its nodes; the initial stress and the outputs at the integration points have the points of
-  each element in the order of the elements, `numberOfIntegrationPoints` other than 0 must be a rule of every type of
-  the mesh, a material with a history is allowed for its tetrahedra.
-  The parallel tasks hold elements of about equal cost (integration points times nodes squared); a mesh of one type
-  keeps its tasks and its results to the bit. The results of a mesh of Hex8, Wedge6, Pyramid5 and Tet4 and of one of
-  Hex20, Wedge15 and Tet10 equal those of one single element per element to round-off
-  ([solidFEMMixedMeshTest.py](../../python/TestModels/fem/solidFEMMixedMeshTest.py)).
-- **The heat equation of `ObjectSolidFEM` for every element type** (#4080): `temperatureNodeNumber` is taken by a
-  mesh of hexahedra, wedges and pyramids and by a mesh of several types, with `convectionFaces` on the faces of each
-  type, and `CreateSolidFEM` takes `initialTemperature` for a mesh of any types. One object of seven types gives
-  the temperatures, the motion, the initial stress, the data nodes of plastic tetrahedra and the outputs at the points
-  and the nodes of one object per type exactly, and the steady conduction through a bar of several types is the exact
-  linear profile
-  ([solidFEMMixedMeshDataTest.py](../../python/TestModels/fem/solidFEMMixedMeshDataTest.py)).
-- **`CreateSolidFEM` creates one `ObjectSolidFEM` for a mesh of several element types** (#4086, #4063): the mesh or an
-  element set of any types is one object, its `elementNodes` those of the new `FEMmodel.GetSolidElements(padded=True)`
-  - one row per element number, the rows of the smaller elements ending with -1 -, its nodes the mesh nodes of its
-  elements in the order of the mesh, so that `convectionFaces`, the faces of `GetSolidElementFaces` and the node
-  numbers of `GetSolidElementFaceNodes` fit the object of a whole mesh; it takes every parameter of `ObjectSolidFEM`,
-  the heat equation and the data nodes of a history material of the tetrahedra, and draws the surface of all types
-  together. `CreateSolidFEM` adds no `ObjectSolidElement` any more and refuses `activeElement=False` for every mesh;
-  `CreateSolidTetrahedraFromFEM` is renamed `CreateSolidElementsFromFEM` and adds an `ObjectSolidElement` for an
-  element of the other types; `ComputeMassAndStiffnessMatrices` of a mesh of tetrahedra and other types takes
-  `numberOfIntegrationPoints=0` only. The displacements, the history and the stresses at the points equal those of one
-  object per type to round-off
-  ([solidFEMMixedMeshCreateTest.py](../../python/TestModels/fem/solidFEMMixedMeshCreateTest.py)).
+  [frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py)).
+- **Rotordynamics** (#3936, #3942, #3940): `ComputeCampbellDiagram` with whirl and mode tracking,
+  `ComputeCriticalSpeeds`, `ComputeStabilityThreshold`, `ComputeSteadyMotion` and `steadyMotion=True`,
+  `ComputeUnbalanceResponse` by harmonic balance through folds, `exudyn.plot.PlotCampbellDiagram`
+  ([rotordynamicsTest.py](../../python/TestModels/analysis/rotordynamicsTest.py),
+  [flexibleRotorSteadyMotionTest.py](../../python/TestModels/analysis/flexibleRotorSteadyMotionTest.py),
+  [rotorUnbalanceTest.py](../../python/TestModels/analysis/rotorUnbalanceTest.py)); `exudyn.analysis.modal` with
+  `ComputeMAC`, `ComputeModalMasses`, `CheckMassOrthogonality`, `ComputeModalDampingMatrix`, `TrackModes`.
+- **Linear analysis** (#3959): `ComputeLinearStateSpace` (A, B, C, D from loads to sensors),
+  `ComputeFrequencyResponse` with `exudyn.plot.PlotFrequencyResponse`, `ComputePSDResponse`
+  ([linearStateSpaceTest.py](../../python/TestModels/analysis/linearStateSpaceTest.py)).
+- **Ride comfort by ISO 2631-1** (#3960): `ComputeISO2631Comfort` and `ISO2631Weighting`
+  ([iso2631ComfortTest.py](../../python/TestModels/analysis/iso2631ComfortTest.py)).
+
+**The eigenvalues of a steady motion** (#3811, #3937): `mbs.ComputeLinearizedMotion` linearizes about the motion of the
+initial state, e.g. a bicycle at constant speed, without the cyclic coordinates, with ranks decided on matrices scaled
+by blocks, `computeEigenvectors=True` ({ref}`sec-solver-linearizedmotion`,
+[bicycleLinearizationTest.py](../../python/TestModels/analysis/bicycleLinearizationTest.py)).
+
+**A kinematic solver** (#1821, #1822, #3921, #3924): `mbs.SolveKinematic` computes the motion that drives prescribe,
+without time integration - positions, velocities, accelerations and the forces of joints and drives (inverse
+dynamics), with springs and flexible bodies in static equilibrium; `actuators` and `servoConstraints`, and
+`mbs.ComputeActuatorLoads`, give the actuator loads of a prescribed motion, `drives=[...]` the transmission ratios
+({ref}`sec-solver-kinematic`, `exudyn.MainSolverKinematic`; examples
+[kinematicSolverRigidMechanism.py](../../python/Examples/kinematicSolverRigidMechanism.py),
+[kinematicSolverFlexibleMechanism.py](../../python/Examples/kinematicSolverFlexibleMechanism.py),
+[parallelMechanismActuatorLoads.py](../../python/Examples/parallelMechanismActuatorLoads.py)).
+
+#### Solvers
+
+- **Modified Newton in the local frame** (#2110, #4266, #4271, #4297, #4298, #4305): `newton.modifiedNewtonInLocalFrame`
+  (default True) keeps the Jacobian of the modified Newton turned with the nodes - rigid-body nodes, ANCF slope nodes,
+  the nodes of `ObjectSolidFEM`, the joints with global vector equations and the curve joints: 0.25 -> 0.006 Jacobians
+  per step for a redundant robot spinning at 5 rev/s, 500 -> 1 for a spinning Hex8 bar. The implicit Runge-Kutta
+  solvers keep the stage Jacobian over the steps and turn it, 1.5 to 3 times faster on rotating models, and compute it
+  again when the residual grows within a step; the nodes of rolling discs and journal bearings keep the fixed frame
+  ({ref}`sec-solver-newton-iteration`, {ref}`sec-solver-irk-newton`).
+- **The sensor output between the steps** (#4276, #4294): the example
+  [solverOutputInterpolation.py](../../python/Examples/solverOutputInterpolation.py) and {ref}`sec-solver-output`
+  show the interpolation of `LobattoIIIA4` and the check with half the step size and `Radau5`.
+- `linearSolver.reuseAnalyzedPattern` (#3855), default True, see *What changed behind the scenes*.
+
+#### Contact and surfaces
+
+- **Smooth surfaces over a triangle mesh** (#3831, #3832): `surfaces.SmoothTriangleMesh(points, triangles,
+  normals=None)` gives a tangent-plane continuous Gregory triangle per triangle for `MarkerRigidSurface`
+  (`surfaces.GregoryTrianglePatch`, patch type 5 of `exudyn.cUtilities.Surface`); on a deformable mesh
+  `MarkerSuperElementSurface(patchType=1)`; the normals of `surfaces.TriangleMeshNormals` are weighted by the angles
+  ({ref}`sec-theory-surfaces`).
+- **Line and area contacts with surfaces** (#3833, #3834): `ObjectContactCurveSurface` - a rope over a sheave, a beam
+  on a meshed floor - and `ObjectContactSurfaceSurface` - a body on a surface, also on the faces of a solid -,
+  integrated by Gauss points with the law and friction of the primitive contacts
+  ([contactCurveSurfaceTest.py](../../python/TestModels/contact/contactCurveSurfaceTest.py),
+  [contactSurfaceSurfaceTest.py](../../python/TestModels/contact/contactSurfaceSurfaceTest.py)).
+- **`GeneralContact` with friction and the implicit solvers** (#4206) agrees with RK44 for sphere-sphere,
+  sphere-triangle and ANCFCable2D contacts; the manual says what is limited ({ref}`sec-overview-advanced-contact`).
+- **`visualizationSettings.contact.color.curves`** (#3869): the color of the curves drawn by `contact.show.curves`.
+
+#### Joints, connectors and sensors
+
+- **Drives, limits, backlash and friction of a joint axis** (#3877, #3886, #3887, #3903): `axisFeatures` of
+  `mbs.CreateRevoluteJoint`, `CreatePrismaticJoint` and `CreateGenericJoint` takes a `JointAxisFeatures`
+  (`exudyn.utilities`) - stiffness, damping and offset (a PD servo), limits, backlash, impact model, friction and a
+  servo constraint -, realized by a relative coordinate marker and one `ObjectConnectorCoordinateSpringDamperExt` in
+  `createInfo` of the joint; `AddJointAxisFeatures` adds them to a joint built otherwise
+  ([createJointAxisFeaturesTest.py](../../python/TestModels/rigidBodies/createJointAxisFeaturesTest.py);
+  `Examples/jointAxisFeatures.py`, `Examples/robotics/serialRobotBacklashFriction.py`).
+  `MarkerRelativeRotationCoordinate` and `MarkerRelativeTranslationCoordinate` measure one rigid marker relative to
+  another ([jointAxisFeaturesMarkersTest.py](../../python/TestModels/rigidBodies/jointAxisFeaturesMarkersTest.py)).
+- **`ObjectConnectorCoordinateSpringDamperExt`** (#3872, #3874, #3876, #4122): `backlash` with `backlashStiffness` and
+  `backlashDamping` at its flanks, moving with the offset (`factor0` $= 1/n$ for a gear stage); a
+  `postNewtonStepUserFunction`, also symbolic, for custom stops and switching laws; `impactModel`,
+  `restitutionCoefficient` and `minimumImpactVelocity` for the stops and flanks
+  ([coordinateSpringDamperExtPostNewtonUserFunctionTest.py](../../python/TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py),
+  [coordinateSpringDamperExtImpactModelTest.py](../../python/TestModels/connectors/coordinateSpringDamperExtImpactModelTest.py)).
+  `machines.InvoluteGearMesh` gives the play of two gears at a center distance for `backlash`;
+  `Examples/gearBacklash.py` swings an arm inside the play
+  ([involuteGearMeshTest.py](../../python/TestModels/graphics/involuteGearMeshTest.py)).
+- **The journal bearing for teaching and machines** (#4115-#4118, #4128, #4145, #4146, #4152, #4153):
+  `ObjectJournalBearing` has *mixed friction* of the asperities below `transitionGap`, with the contact law and the
+  regularized Coulomb friction, so that a run-up gives the Stribeck curve
+  ([journalBearingMixedFrictionTest.py](../../python/TestModels/connectors/journalBearingMixedFrictionTest.py)); *a
+  temperature* by `viscosityTemperature` (Vogel) at `temperature` or at a `temperatureNode` with a lumped thermal model
+  ([journalBearingTemperatureTest.py](../../python/TestModels/connectors/journalBearingTemperatureTest.py)); *its
+  values* by the new `OutputVariableType.Info` with names of its components - eccentricity ratio, attitude angle,
+  Sommerfeld number, power loss, ... -, and `Pressure`, `Flow`, `DisplacementLocal`, `ForceLocal`, `Torque`; *a drawing
+  in 3D* of the magnified clearance, the film colored by the pressure and the pressure hill
+  (`visualizationSettings.connectors.journalBearings`;
+  [journalBearingDrawingTest.py](../../python/TestModels/connectors/journalBearingDrawingTest.py)). `exudyn.machines`
+  has `SommerfeldNumber`, `EccentricityFromSommerfeld`, `AttitudeAngle`, `JournalBearingState` (with
+  `exudyn.cUtilities.JournalBearingPressure`), `VogelParameters`, `WaltherViscosity` and `VogelViscosity`. The demo
+  [journalBearingDemo.py](../../python/Examples/demos/journalBearingDemo.py) runs a bearing with sliders and scopes of
+  the locus, the Sommerfeld number and the Stribeck curve.
+- **`ObjectConnectorHydraulicActuatorSimple`** (#4325, #4341, #4342, #4340): `transitionPressureDifference` for a
+  stalled cylinder, single-acting with `chamberCrossSection1 = 0` (the default), end stops by `limitStopsStiffness`,
+  `limitStopsDamping` and the impact models with a `NodeGenericData`
+  ([hydraulicActuatorEndStopsTest.py](../../python/TestModels/connectors/hydraulicActuatorEndStopsTest.py));
+  `OutputVariableType.Pressure` and `Flow` of the chambers and valves, and of the journal bearing.
+- **Forces by sensors** (#1989): `SensorBody` with `Force`, `Torque`, `ForceLocal`, `TorqueLocal` and the new
+  `ForceCoordinates` on mass points, rigid bodies and the frames of `ObjectFFRF` and `ObjectFFRFreducedOrder`, selected
+  by `forceSources`; `SensorKinematicTree` gives the joint reaction or the external force of a link
+  ({ref}`sec-overview-sensors-forces`; `Examples/robotics/serialRobotJointForces.py`).
+- **Rotations over several turns** (#3824, #3902): `exu.OutputVariableType.RotationVector` of the sensors, continued
+  from the last stored row with `storeInternal=True`; `mbs.SetSensorStoredData` and `sensor.SetStoredData(index, row)`
+  ({ref}`sec-joint-rotations`,
+  [sensorRotationVectorTest.py](../../python/TestModels/system/sensorRotationVectorTest.py)).
+- `mbs.CreateRigidBody(create2D=True)` takes a center of mass in the plane (#3816).
+
+#### Items and the system
+
+- **Item handles and parameter IDs** (#3878): the index that `mbs.Add...`, `mbs.Create...` and `mbs.Get...Number`
+  return gives access to its item - `oMass.mass = 2`, `oSpring.markerNumbers[1].bodyNumber`, `dict(oMass)`,
+  `sensor.GetValues()`; `mbs.Get/Set...Parameter` take a parameter by its name or its ID,
+  `ObjectMassPoint.parameterIDs.mass` ({ref}`sec-itemindex`,
+  [itemHandlesTest.py](../../python/TestModels/system/itemHandlesTest.py)).
+- **Material handles** (#3883): `mSteel.youngsModulus = 2e11`, `mSteel.damping.beta = 2e-4`,
+  `MaterialSolidBasic.parameterIDs.damping.beta` ({ref}`sec-materialhandles`).
+- **createInfo** (#3882): the items a `mbs.Create...` function added besides its main item,
+  `oBody.createInfo.loadNumber` ({ref}`sec-createinfo`); the contact Create functions name the contact by `name`.
 - **The dictionary of an item can be written back as it is** (#4081): `mbs.ModifyObject(n, mbs.GetObject(n))` keeps
-  the object, as the same calls of the nodes, markers, loads and sensors do. The graphics data of `GetObject` without
-  `addGraphicsData=True`, the placeholder `[{'graphicsData': '<not requested>'}]`, is taken by `ModifyObject` and
-  `SetObjectParameter` as 'keep the graphics data'; before, it was refused as graphics data without a `'type'`.
-  `GetObject(n, addGraphicsData=True)` of an `ObjectKinematicTree` gives the graphics of its links in
-  `VgraphicsDataList`, which was an empty list, so that writing it back removed them
-  ([itemDictionaryRoundTripTest.py](../../python/TestModels/system/itemDictionaryRoundTripTest.py)).
-- **`HistoryLocal` of the solids gives every history variable** (#4084): at the nodes of `ObjectSolidFEM` and at a
-  local position of `ObjectSolidTetrahedron`, the variables from the seventh on - the equivalent plastic strain of
-  `LawPlasticityJ2`, the branches of `LawViscoelasticMaxwell` after the first, the history of `MaterialSolidUser`
-  beyond six - were not computed and held arbitrary values; they are the field of the integration points as the first
-  six ([solidPlasticStrainNodesTest.py](../../python/TestModels/solids/solidPlasticStrainNodesTest.py)).
-- **`LoadSurfacePressure` on an `ObjectSolidFEM` with data nodes or a temperature node** (#4088): the pressure on a
-  `MarkerSuperElementSurface` of a mesh of a history material (plasticity, viscoelasticity) or of the heat equation
-  failed at the first solve with an internal error, as the coordinates of the surface included the nodes without ODE2
-  coordinates; the same for the coordinates of `MarkerSuperElementCurve`. The pressure on such a mesh is that of the
-  elastic mesh, and above the yield stress the uniaxial strain of the hardening law
-  ([solidFEMPressureTest.py](../../python/TestModels/solids/solidFEMPressureTest.py)).
-- **The outputs at the integration points in the reference configuration with a history material** (#4085):
-  `mbs.GetObjectOutputIntegrationPoints(..., ConfigurationType.Reference)` of an `ObjectSolidFEM` or
-  `ObjectSolidTetrahedron` with data nodes (plasticity, viscoelasticity, the history of `MaterialSolidUser`) failed
-  with an internal error, and with it `InitialStressFromFunction` on such a mesh; the reference configuration is the
-  undeformed state with zero history, whatever the initial values of the data nodes (#4110)
-  ([solidInitialStressTest.py](../../python/TestModels/solids/solidInitialStressTest.py)).
-- **Labels in the render window** (#4101): `controls.Label(function)` of `exudyn.interactive.WindowControls` shows the
-  text that `function()` returns, updated after each frame that shows it, or at most once per `period` seconds -
-  a speed, a gap, a friction coefficient while the model runs, without a graphics user function.
-  `SC.renderer.AddLabel` adds one to the render window, `SC.renderer.SetControlText` sets the text of a label, button
-  or slider ({ref}`sec-gui-controls`, [rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
-- **Larger elements of `WindowControls`** (#4102): the column of the buttons, sliders and labels is 0.3 of the window
-  wide (was 0.22), each element 0.07 of the window high (was 0.055), and their text 14 points (was 12), set by the new
-  argument `fontSize`; a script that wants the former layout passes `columnWidth=0.22, rowHeight=0.055, fontSize=12`.
-- **Sliders with a logarithmic scale** (#4103): `SC.renderer.AddSlider(..., log=True)` and
-  `WindowControls.Slider(..., log=True)` place the value on the track by its logarithm, each decade equally long, so
-  that a range such as 0.1 to 30000 can be set at its low end; `minMax` must be positive (else a `ValueError`), its
-  text, `GetControlState` and the user function give the value itself. The mouse wheel moves a slider by 1/100 of its
-  track ({ref}`sec-gui-controls`, [rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
-- **Names of the values of a sensor** (#4100): every sensor takes `componentNames`, one name per value, e.g.
-  `SensorUserFunction(name='bearing', ..., componentNames=['mu','h0','eps'])`; the legends of the scopes
-  (`bearing-mu`) and of `PlotSensor` (`bearing, mu`) show them instead of `bearing[0]` and `bearing, UserFunction0`,
-  so that one sensor with several values replaces one sensor per value. Without names the legends are as before; a
-  number of names other than the number of values is an error at the start of the simulation
-  ([sensorComponentNamesTest.py](../../python/TestModels/graphics/sensorComponentNamesTest.py)).
-- **`timeIntegration.realtime.factor` changed during a simulation** (#4097), by a slider or a user function, acts
-  from then on: the solver sums the paced time step by step with the factor of the moment. It scaled the whole wall
-  time since the start, so that the simulation jumped ahead when the factor grew and stalled when it shrank
-  ([realtimeFactorChangeTest.py](../../python/TestModels/solvers/realtimeFactorChangeTest.py)).
-- **Summaries end at the end of the first sentence** (#4093): the summary of a module in the lists of modules of the
-  reference and the first line of a docstring in the type stubs end there, not at an abbreviation such as `St.`,
-  `e.g.` or `nr.`, an ellipsis or a dot product.
-- **The graphics data of a body by `GetObjectParameter` and `SetObjectParameter`** (#4095): their descriptions name
-  `'VgraphicsData'`, the list of graphics dicts, which both take; they said that it could not be got or set.
-- **The type definitions and the items of the reference manual in alphabetical order** (#4121): the enumeration types
-  of {ref}`sec-cinterface-typedef` and the items of each kind of the {ref}`sec-item-reference-manual` (after its
-  general page; the materials before the laws) are sorted by name.
-- **The text of buttons and labels in the middle of the element** (#4123): its capital letters are centered
-  vertically in the element; they sat in its upper half, about 12 pixels above the middle of an element of
-  `WindowControls`. The text of a slider is in the middle between its upper edge and its knob ({ref}`sec-gui-controls`).
-- **A long text of a button, slider or label is drawn in full** (#4124, #4139): a text wider than the element runs
-  beyond its frame, which keeps its location, with a halo in the background color and kept inside the window; it was
-  cut off at the left edge of the window ({ref}`sec-gui-controls`).
-- **A label function of `WindowControls` that raises warns once** (#4125): the error of the function after a frame is
-  one warning with the ID and the text of the label, which keeps its text, and is reported again only after the
-  function has succeeded; it was a warning after every frame. `UpdateLabels()` raises it
-  ([rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
-- **Outputs of connectors in the visualization configuration** (#4120): `mbs.GetObjectOutput(connector, variableType,
-  exu.ConfigurationType.Visualization)` computes the output from the markers, the Lagrange multipliers and the data
-  coordinates in the visualization state, so that a `graphicsDataUserFunction` draws the forces of the state it shows
-  and the solution viewer gets them for the loaded solution. It is available for the spring-dampers
-  (`ConnectorSpringDamper`, `CartesianSpringDamper`, `RigidBodySpringDamper`, `LinearSpringDamper`),
-  `ConnectorGravity`, `ConnectorDistance`, the joints `RevoluteZ`, `PrismaticX`, `Spherical`, `Generic`, `HelicalZ`,
-  `Revolute2D`, `Prismatic2D`, `ObjectJournalBearing` and the contacts of convex primitives (`ContactConvexConvex`,
-  `CylinderCylinder`, `CylinderTriangle`, `ConeCone`, `ConeTriangle`, `PrimitiveConvex`); the other connectors and
-  `ConstraintEquation` raise a `NotImplementedFeatureError`, `Initial` and `Reference` stay refused for all
-  connectors ([connectorOutputsVisualizationTest.py](../../python/TestModels/connectors/connectorOutputsVisualizationTest.py)).
-- **Buttons, sliders and labels in raytraced images** (#4127): with `interactive.controls.showInImages` the raytracer
-  draws them into the images it makes without the window, `RedrawAndGetImage(useRaytracer=True)`, as OpenGL draws them
-  into the saved frames of the window, so that every recorded frame has them with the scopes; only OpenGL drew them.
-  The icon bar stays in the saved images of the window only ({ref}`sec-gui-controls`).
-- **Smooth text in raytraced images** (#4129): each pixel of a text is the mean of the pixels of the 64-pixel font it
-  covers; one sample per pixel lost thin strokes at the usual 8 to 20 pixels, so that the smiley after "Solver
-  finished successfully" looked like '@'.
-- **A space between the text and the value of a slider** (#4130): `SC.renderer.AddSlider` has the default format
-  `'= {:.3g}'` as `WindowControls.Slider`, and a format that starts without a space gets one, e.g. 'stiffness 2.5'
-  for `'{:.3g}'`, where the default showed 'stiffness2.5'.
-- **The look of the buttons, sliders and labels in `visualizationSettings.interactive.controls`** (#4144, #4147):
-  `fontSize` (12), `textColor` and `backgroundColor` are taken by `SC.renderer.AddButton`, `AddSlider` and `AddLabel`
-  for what their arguments leave out (None); `left`, `top`, `columnWidth`, `rowHeight` and `rowGap` place the column of
-  `exudyn.interactive.WindowControls`, whose arguments of these names default to None, the setting; with the color bar
-  of a contour plot shown, `top` must be about 0.5. The text of `WindowControls` is 12 points instead of 14 and the gap
-  between its rows 0.005 instead of 0.01 of the window height. `interactive.controls.showInImages` puts the scopes into
-  the images with the elements; with False, both are on the screen only ({ref}`sec-gui-controls`).
-- **The visualization state after a solve without a render window is the end state** (#4133): `GetObjectOutput`,
-  `GetNodeOutput` and the other outputs in `exu.ConfigurationType.Visualization` give the state at the end of
-  `SolveDynamic` or `SolveStatic`; only a drawing copied the state of the solver into the visualization state, so they
-  gave the state of the last image or of `Assemble`. With a running renderer the visualization state stays the one
-  drawn last.
-- **The labels in an image without a window show the current values** (#4141): `RedrawAndGetImage(useRaytracer=True)`
-  without a window calls the user function of the controls for each label of the view before it draws them (with
-  `interactive.controls.showInImages`), so that the labels of `WindowControls` show the state of the image; only a frame of the
-  window called them, so such an image showed the texts of the labels when they were added.
-- **Moving the buttons, sliders and labels while the window is open** (#4154): `interactive.controls.offset` `[dx, dy]`,
-  relative to the window, shifts all elements at every frame, in the window, in the raytraced images and for the mouse,
-  so that a script or the settings dialog moves them live; dragging any element with CTRL + left mouse button moves
-  all of them. `GetControls()` gives the locations unchanged. The settings `left`, `top`, `columnWidth`, `rowHeight`,
-  `rowGap`, `fontSize`, `textColor` and `backgroundColor` of `interactive.controls` act only when an element is added,
-  which their descriptions say ({ref}`sec-gui-controls`,
-  [rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
-- **The file headers say where Claude Code wrote or changed a file** (#4018): the C++ and Python files created with
-  Claude Code since September 2026 carry `AI-use: Implemented by Anthropic Claude Code`, with the author
-  `Johannes Gerstmayr (Maintainer / Prompting)`, the files changed with it `AI-use: Modified by Anthropic Claude
-  Code`, with the roles of the authors such as `Original implementation`, and a file written by its author with the
-  help of Claude Code `AI-use: Assisted by Anthropic Claude Code`; the examples, test models and library modules show
-  it in their header.
-- **`ObjectFFRFreducedOrder` with the explicit Lie group integration, described and tested** (#4164): on
-  `NodeRigidBodyRotVecLG` (`ObjectFFRFreducedOrderInterface(..., rigidBodyNodeType=exu.NodeType.RotationRotationVector)`)
-  the explicit solvers with `explicit.useLieGroupIntegration = True` integrate the reduced body as they do the rigid
-  body; a tilting rotor follows the one on Euler parameters to round-off ({ref}`sec-explicitsolver-liegroup`,
-  [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py)).
-- **The table of a solid element type: `exudyn.cFEM.ElementTypeInfo(numberOfNodes)`** (#4176): the name and the
-  element of Abaqus, the natural coordinates of the nodes, the faces, the integration points of the default, the full
-  and the allowed rules and of the mass, and whether plasticity and a history are allowed, as `ObjectSolidFEM` and
-  `ObjectSolidElement` use them ({ref}`sec-exudyn-cfem`).
-- **`GeneralContact` with friction and the implicit solvers, described and tested** (#4206): generalized-alpha and
-  `TrapezoidalIndex2` agree with RK44 for sphere-sphere and sphere-triangle contact, ANCFCable2D against circles and
-  spheres on a cable, within the accuracy of their step; the manual says what is limited instead of "under
-  development": the implicit solvers end a contact where its force stops pressing ({ref}`sec-overview-advanced-contact`,
-  [generalContactImplicitFrictionTest.py](../../python/TestModels/contact/generalContactImplicitFrictionTest.py)).
+  the object, also its graphics and the link graphics of `ObjectKinematicTree`
+  ([itemDictionaryRoundTripTest.py](../../python/TestModels/system/itemDictionaryRoundTripTest.py)); the descriptions
+  of `GetObjectParameter` and `SetObjectParameter` name `'VgraphicsData'` (#4095).
+
+#### Robotics
+
+- **ROS 2** (#3905, #3906, #3915): a robot of `CreateKinematicTree` publishes its joint states, tool pose, odometry, a
+  laser scan and a raytraced camera image, and takes joint trajectories, commands, target poses and cmd_vel; Exudyn
+  follows a real robot as a digital twin, with `gravityCompensation` and the simulation time in the stamps. Examples
+  `robotics/ROS2DifferentialDrive.py`, `ROS2MobileManipulator.py` and `ROS2CommandRobot.py`, with their nodes in
+  `testData/ROS2` ({ref}`sec-robotics-ros`).
+- **`leggedRobot.py` balances and hops** (#3853): an LQR of the planar model with the angular momentum about the
+  contact point, scheduled along the postures of equilibrium, hops forward about 5 cm per hop on the rolling disc and
+  on the cylinder foot (`ObjectContactCylinderTriangle`, the recommended foot contact).
+- `AddURDFgraphics` reads Collada (.dae) visual meshes with their colors (#3891).
+
+#### Python library, examples and tools
+
+- **Demos in `python/Examples/demos`** (#3843): `hydraulicTipper.py`, `marbleSpiral.py`, `robotsDrawing.py`,
+  `ballOnRubberMat.py` and `flexibleBoomNGsolve.py`, each a larger model that prints the quantity it checks; in
+  `demos/contactPrimitivesShowcase.py` the rotor in the journal bearing is driven by the friction torque of the film.
+- **A report per processor and platform of the performance tests of the Exudyn paper** (#4292): `paperReport.py` in
+  `python/Examples/publications/MSD2024Gerstmayr` writes a page of {ref}`sec-overview-basics-performancereports`;
+  `runAll.py --module fast` runs every model with the fast module.
+- **Fast modules for a build from the sources** (#3845, #3848, #3813): `exudynCPPfastmath`
+  (`EXUDYN_COMPILE_EXUDYN_FASTMATH=1`, `exudev build --fastmath`, loaded with `EXUDYN_MODULE=fastmath`), whose results
+  the user checks ({ref}`sec-overview-basics-speedup`), and `exudynCPPfast` on macOS (`EXUDYN_COMPILE_EXUDYN_FAST=1`),
+  about 1.25 times faster on Apple silicon, not in the macOS wheels.
+- **Type stubs of `exudyn.cMath`, `exudyn.cUtilities` and `exudyn.cFEM`** are in the wheel (#4069).
+- `exudyn.cMath.maxFloat` and `epsFloat` (#3886); `graphics.Transform` scales texts, lines and circles (#4217).
 
 ### Errors that say more
 
-- **The solvers warn about combinations that likely converge badly** (#3981): at the start, the static solver and the
-  implicit time integrators warn about a `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed` and about a
-  `LoadDistributed` with the `Centrifugal` field (#3991) while they do not compute the Jacobian of the loads
-  (`timeIntegration.computeLoadsJacobian = 0`, the default), saying what to set;
-  `simulationSettings.convergenceWarnings = False` switches these warnings off ({ref}`sec-solver-convergencewarnings`,
+- **The solvers warn about combinations that likely converge badly** (#3981): a `LoadSurfacePressure` with
+  `pressureMode` `Follower` or `BodyFixed` and a `LoadDistributed` with the `Centrifugal` field (#3991) without
+  `timeIntegration.computeLoadsJacobian`, saying what to set; `simulationSettings.convergenceWarnings = False`
+  switches them off ({ref}`sec-solver-convergencewarnings`,
   [convergenceWarningsTest.py](../../python/TestModels/solvers/convergenceWarningsTest.py)).
-- **Hex20 elements with spurious modes** (#3992): `CreateSolidFEM` and `FEMmodel.ComputeMassAndStiffnessMatrices` warn
-  (`FEM.hex20SpuriousModes`) about the Hex20 elements with the default reduced rule of 2 x 2 x 2 points that have a
-  neighbour across a face in fewer than two of their three directions - a single element, a row of elements one element
-  thick in two directions -, where the rule leaves spurious zero-energy modes, and recommend
-  `enforceFullIntegration=True`
-  ([solidElementReducedIntegrationTest.py](../../python/TestModels/solids/solidElementReducedIntegrationTest.py)).
-- **Nonlinear snapshots that move the clamped interface of the basis** (#4107): `FEMmodel.ComputeNonlinearSnapshots`
-  warns (`FEM.snapshotsMoveClampedInterface`) when its snapshots move the interface at which a basis of
-  `frame='firstInterface'` is clamped - with `interfaces=[]` the loads are balanced by inertia relief -, as their
-  rigid-body motion becomes soft modes of the enriched basis (a mode of 7 rad/s and twice the deflection of a spin-up
-  beam); the default `interfaces=None` clamps that interface
-  ([femEnrichedBasisTest.py](../../python/TestModels/fem/femEnrichedBasisTest.py)).
-- **A restitution coefficient of zero** with the impact model `GonthierCarvalhoMartins` (in
-  `ObjectConnectorCoordinateSpringDamperExt` and the contact items) is refused at `Assemble` also with
+- **Hex20 elements with spurious modes** (#3992): `CreateSolidFEM` and `ComputeMassAndStiffnessMatrices` warn
+  (`FEM.hex20SpuriousModes`) about Hex20 elements with the reduced rule that have a neighbour across a face in fewer
+  than two of their three directions, and recommend `enforceFullIntegration=True`.
+- **Nonlinear snapshots that move the clamped interface of the basis** (#4107): `ComputeNonlinearSnapshots` warns
+  (`FEM.snapshotsMoveClampedInterface`), as their rigid-body motion becomes soft modes of the enriched basis; the
+  default `interfaces=None` clamps that interface.
+- **A restitution coefficient of zero** with `GonthierCarvalhoMartins` is refused at `Assemble` also with
   `exu.special.exceptions.parameterRangeChecks=False`; the damping divides by it (#3898).
-- **The explicit solvers stop at coordinates that are not finite** (#3849): a step that gives nan or infinite
-  coordinates or velocities - a nan of a load or a user function, a step beyond the stability limit at the minimum step
-  size of DOPRI5 - stops `SolveDynamic` with a `SolverError`, as the implicit solvers do; before, the fixed-step solvers
-  continued with nan and returned success.
-- **`computeMassMatrixInversePerBody` with bodies that share a node** (#4062): the explicit solvers add the inverse
-  mass matrices of the bodies, which is wrong where two bodies share a node - two mass points on one node, the single
-  elements of a mesh, one `ObjectSolidFEM` per element set or type on the nodes of one mesh -, and gave wrong motions
-  without a message (63 percent off for three objects of a bar of Hex8, Wedge6 and Pyramid5); such bodies are refused
-  at the start with the coordinate, its node and the two objects; a shared coordinate fixed or prescribed by an active
-  `CoordinateConstraint` to the ground is allowed - two objects clamped at their common nodes -, as the solver sets it
-  itself (#4111). One `ObjectSolidFEM` of a mesh of several types with
-  `lumpedMass` gives with the inverse per body the motion of the system inverse to round-off (RK44), and the static,
-  implicit and explicit solutions of such a mesh equal those of one object per type
-  ([solidFEMMixedMeshSolversTest.py](../../python/TestModels/fem/solidFEMMixedMeshSolversTest.py)).
-- A **setting name that a settings structure does not have** raises an `AttributeError` that names the structure and the
-  setting meant (#3787): for a former name under its new group, as `simulationSettings.solution.writeSolutionToFile`,
-  the current name `simulationSettings.solution.file.write`; for a name of another group that group; otherwise the
-  closest names. The former names themselves keep working with their `DeprecationWarning`.
-- A **mass matrix without mass on some coordinates** - a beam with `crossSectionInertia=0` - stops
-  `ComputeODE2Eigenvalues` and the explicit solvers with an error that names the coordinates and their nodes (#3790),
-  also with constraints projected into their nullspace; the warning of the implicit solvers that the initial
-  accelerations cannot be computed names the coordinate and its node (#3820).
+- **The explicit solvers stop at coordinates that are not finite** (#3849) with a `SolverError`, as the implicit
+  solvers do; the fixed-step solvers continued with nan and returned success.
+- **`computeMassMatrixInversePerBody` with bodies that share a node** (#4062, #4111): such bodies are refused at the
+  start with the coordinate, its node and the two objects - the inverse per body gave wrong motions without a message,
+  63 percent off for three objects of a bar -; a shared coordinate fixed by an active `CoordinateConstraint` to the
+  ground is allowed. One `ObjectSolidFEM` of several types with `lumpedMass` gives the motion of the system inverse to
+  round-off ([solidFEMMixedMeshSolversTest.py](../../python/TestModels/fem/solidFEMMixedMeshSolversTest.py)).
+- A **setting name that a settings structure does not have** raises an `AttributeError` that names the structure and
+  the setting meant (#3787) - the current name of a former one, the group of a name of another group, or the closest
+  names; the former names keep working with their `DeprecationWarning`.
+- A **mass matrix without mass on some coordinates** stops `ComputeODE2Eigenvalues` and the explicit solvers with an
+  error that names the coordinates and their nodes (#3790); the warning of the implicit solvers about the initial
+  accelerations names them as well (#3820).
 - **`CreateRevoluteJoint`, `CreatePrismaticJoint` and `CreateSphericalJoint` between planar bodies** raise a
   `ValueError` that names `ObjectJointRevolute2D`, `ObjectJointPrismatic2D` and `CreateGenericJoint` with
-  `constrainedAxes` (#3817); the joints of 3D bodies gave a singular Jacobian there.
+  `constrainedAxes` (#3817).
 - A **sensor with an output variable its item does not have** names the available ones; `SensorSuperElement` names
-  its mesh node and object the right way round, and `SensorObject` on a superelement such as `ObjectGenericODE2` names
-  `SensorBody` and `SensorSuperElement` (#3818, #3819).
+  its mesh node and object the right way round, and `SensorObject` on a superelement names `SensorBody` and
+  `SensorSuperElement` (#3818, #3819).
 - **`ComputeLinearizedSystem` of a system with constraints** warns (`solver.constraintsIgnored`) that M, K, D leave
   them out, unless they are asked for (#3821).
-- The **constraint drift messages of `TrapezoidalIndex2`** say that it is the generalized-alpha solver with Newmark and
-  index 2 constraints, whose settings are in `timeIntegration.generalizedAlpha`, and that
+- The **constraint drift messages of `TrapezoidalIndex2`** say that it is generalized-alpha with Newmark and index 2
+  constraints, with its settings in `timeIntegration.generalizedAlpha`, and that
   `mbs.SolveDynamic(..., index2CheckConstraints=False)` switches the check off (#3791).
 - **Rigid interfaces that share nodes** - `RBE2`, `PolynomialIE` and `allBoundaryNodes` of
-  `ComputeHurtyCraigBamptonModes`, and `ComputeHurtyCraigBamptonModesNGsolve` - raise a `ValueError` that names the
-  interfaces and the nodes (#3793): a shared node cannot follow the rigid motions of two interfaces.
-- **Interface nodes on a line or at one point** - which do not determine a rotation - raise an error that names the
-  interface in `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE) and in `MarkerSuperElementRigid`
-  at `Assemble` (#3793), also for a line that is not along an axis; RBE2 gave a zero or a dependent static mode
-  without a message, RBE3 a singular factorization.
+  `ComputeHurtyCraigBamptonModes`, and `ComputeHurtyCraigBamptonModesNGsolve` - and **interface nodes on a line or at
+  one point**, in `ComputeHurtyCraigBamptonModes` and in `MarkerSuperElementRigid` at `Assemble`, raise an error that
+  names the interface (#3793); they gave wrong or dependent static modes or a singular factorization.
 - `robotics.special.StiffnessManipulability` with a **singular joint stiffness matrix** returns the Cartesian
-  stiffness matrix of `singularWeight`, as documented, instead of failing with a `NameError` (#3805).
-- `processing.Minimize` with `storeFunctionValues=False` and `showProgress=True` shows its progress instead of
-  failing, `GeneticOptimization` with `numberOfGenerations < 1` and `robotics.mobile.MobileKinematics` with a
-  `wheeltype` other than 0 and 1 raise a `ValueError` (#3805).
-- **The `triangleMesh` and `faceColors` of `ObjectSolidFEM`** are checked at `Assemble` also without the heat equation
-  (#4070), as for the reduced bodies; a wrong row was accepted and drawn wrong before.
-- **`ObjectFFRFreducedOrder` refuses `geometricStiffnessMatrices` together with `parametricStiffnessMatrices`** at
-  `Assemble` (#4071): both contain the stiffening of the spin, which was added twice; `CreateFFRFReducedOrderObject`
-  refuses the combination already.
-- **`AddObjectFFRFreducedOrder(parametricStiffening=True)` checks the fit as `FEMmodel.ComputeCampbellDiagram` does**
-  (#4162): a `fem.parametricStiffening` whose `rotationAxis` is not 0, 1 or 2 - an edited or loaded dict - is refused
-  with a `ValueError` that names the axis; before, the object took the axis -1 as z and failed on 3 with an
-  `IndexError`. The Campbell diagram names the two axes when the fit belongs to another one
+  stiffness matrix of `singularWeight`, as documented, instead of a `NameError`; `processing.Minimize` with
+  `storeFunctionValues=False` and `showProgress=True` shows its progress; `GeneticOptimization` with
+  `numberOfGenerations < 1` and `robotics.mobile.MobileKinematics` with a `wheeltype` other than 0 and 1 raise a
+  `ValueError` (#3805).
+- **The `triangleMesh` and `faceColors` of `ObjectSolidFEM`** are checked at `Assemble` (#4070).
+- **`ObjectFFRFreducedOrder` refuses `geometricStiffnessMatrices` together with `parametricStiffnessMatrices`**
+  (#4071), which added the stiffening of the spin twice; `AddObjectFFRFreducedOrder(parametricStiffening=True)` refuses
+  a `rotationAxis` other than 0, 1 or 2 with a `ValueError` (#4162), and the Campbell diagram names the two axes when
+  the fit belongs to another one
   ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
-- **`CreateSolidFEM` refuses `activeElement=False` for the elements of an `ObjectSolidFEM`** (#4072), which are always
-  active and ignored it; a mesh of several types without tetrahedra gives inactive `ObjectSolidElement` as before.
 - **The exception of a failing user function keeps its traceback on Python 3.11** (#4038): the `__cause__` of the
-  `ModelError` shows the line of the user function that failed, as on Python 3.12 and later.
-- **The curve contacts with planar bodies check their plane at Assemble** (#4231): `ObjectContactCircleCurve` with both
-  markers on planar bodies (`ObjectRigidBody2D`, `MarkerBeamCurve` on `ObjectANCFCable2D` or
-  `ObjectBeamGeometricallyExact2D`) refuses a `circleAxis` not along z, `MarkerBeamCurve` on the planar beams a
-  `director` not along z, and `MarkerRigidCurve` on a planar body a curve that leaves z = 0; before, the gap was wrong
-  and the force along z was dropped without notice. A disc on planar beams is
-  [contactCurvePlanarBodiesTest.py](../../python/TestModels/contact/contactCurvePlanarBodiesTest.py).
+  `ModelError` shows the line of the user function.
+- **The curve contacts with planar bodies check their plane at Assemble** (#4231): `ObjectContactCircleCurve` on
+  planar bodies refuses a `circleAxis` not along z, `MarkerBeamCurve` on the planar beams a `director` not along z, and
+  `MarkerRigidCurve` on a planar body a curve that leaves z = 0; the gap was wrong and the force along z dropped
+  ([contactCurvePlanarBodiesTest.py](../../python/TestModels/contact/contactCurvePlanarBodiesTest.py)).
+- **A chamber volume** of `ObjectConnectorHydraulicActuatorSimple` that is zero or negative with
+  `useChamberVolumeChange` raises an error (#4341).
+
+### What is new to read
+
+**New pages and chapters of the user manual**:
+- {ref}`Finite elements <sec-fem>` (#4002), as robotics has a chapter - the `FEMmodel`, the matrices and their solvers,
+  the bodies of a mesh -, with the pages {ref}`Modes and model order reduction <sec-theory-cms>` and {ref}`Solid
+  finite elements <sec-theory-solids>`, which were the pages `theoryModal`, `theorySolids` and `theoryFEM` of the
+  chapter Theory and formulations; their section labels are kept, the addresses of the pages changed;
+- {ref}`CAD geometry <sec-geometry>`, by task, with complete examples and rules for scripts written by people and AI
+  tools.
+
+**New sections in existing pages**: {ref}`the rotation of a joint over several turns <sec-joint-rotations>`,
+{ref}`forces measured by sensors <sec-overview-sensors-forces>`, {ref}`the linearized steady motion
+<sec-solver-linearizedmotion>`, {ref}`the kinematic solver <sec-solver-kinematic>`, {ref}`modified Newton of the
+implicit Runge-Kutta solvers <sec-solver-irk-newton>`, {ref}`convergence warnings <sec-solver-convergencewarnings>`,
+{ref}`bodies without mass <sec-performanceerrors-massless>` (#3820), {ref}`a load that jumps, and the state that
+PreStepUserFunction sees <sec-solver-stagetimes>` (#3823), {ref}`the heat equation <sec-theory-solids-heat>`,
+{ref}`modal tools <sec-theory-cms-modaltools>`, {ref}`reference conditions <sec-theory-cms-referenceconditions>`,
+{ref}`stiffening <sec-theory-cms-stiffening>` and {ref}`hyper-reduction <sec-theory-cms-hyperreduction>` of reduced
+bodies, {ref}`the renderer diagnosis <sec-gui-rendererdiagnosis>`, {ref}`errors and the render window
+<sec-overview-basics-errors-renderer>`, {ref}`item handles <sec-itemindex>`, {ref}`material handles
+<sec-materialhandles>`, {ref}`createInfo <sec-createinfo>`, {ref}`exudyn.cFEM <sec-exudyn-cfem>` and {ref}`the
+explicit Lie group integration <sec-explicitsolver-liegroup>`.
+
+**The reference and the navigation**: the examples have a page for each subfolder (#3838), and the html navigation
+lists the examples and test models in a table on the page of their folder, with the first sentence of their header
+(#3856); the enumeration types of {ref}`sec-cinterface-typedef` and the items of each kind of the
+{ref}`sec-item-reference-manual` are in alphabetical order (#4121); `mbs.Inspect` and `mbs.ComputeItem` are documented
+with the general functions of `MainSystem` (#3859); the docstrings and the reference pages cite no issue numbers
+(#4066); the summary of a module and the first line of a docstring end at the end of the first sentence, not at an
+abbreviation (#4093). The file headers say where Claude Code wrote or changed a file (#4018): `AI-use: Implemented by
+Anthropic Claude Code`, `Modified by` or `Assisted by`, with the roles of the authors.
 
 ### What changed behind the scenes
 
-**The Jacobians of connectors on body markers contain the derivative of the marker velocities by the coordinates**
-(#4319): full Newton converges on stiff damped spring-dampers between rotating bodies (serialRobotTSD.py diverged
-before); the Jacobian of such a connector takes up to 1.6 times as long, which modified Newton, the default, hardly
-computes.
+**Jacobians.** The Jacobians of connectors on body markers contain the derivative of the marker velocities by the
+coordinates (#4319): full Newton converges on stiff damped spring-dampers between rotating bodies (serialRobotTSD.py
+diverged before). The torque Jacobians on `NodeRigidBodyRotVecLG` are taken by the local rotation increment (#4332), so
+that full Newton needs fewer iterations on stiff rotational springs. `ObjectANCFThinPlate` has an analytic Jacobian,
+15 to 35 times faster per element (#3836); `ObjectContactSphereSurface` computes its Jacobian from the derivatives of
+its force (#3868), `marbleSpiral.py` about 20 % faster.
 
-**The torque Jacobians on NodeRigidBodyRotVecLG are taken by the local rotation increment** (#4332), the composition
-with which the solver updates the node: the rotation rows of rigid connectors and of `MarkerNodeRigid` agree with the
-numerical Jacobian, and full Newton needs fewer iterations on stiff rotational springs between such nodes.
+**Faster solving.** EigenSparse keeps the analysis of the pattern (`linearSolver.reuseAnalyzedPattern`, #3855), the
+same results to the bit, factorizations about 16 % shorter; `ObjectSolidFEM` with `linearKinematics=True` computes
+its element matrices once (#3857), the residual 1.3 to 1.6 times faster; `ObjectReducedSolidForces` 2 to 3 times
+faster in its Jacobian (#4202); no memory allocations per step in the surface contacts on superelements (#3871), in
+the explicit solvers with Euler parameters (#3890) and in a control in a `PreStepUserFunction`, whose check
+`exudyn.solver.solverCheckMemoryAllocations = False` switches off (#3910); `contactFlexibleHalfPipe.py` computes its
+half-pipe as `ObjectSolidFEM`.
 
-**The graphics data of a system is double buffered** (#4178): the renderer builds the primitives of an update into a
-second buffer and exchanges the two at the end, after the frame that reads the old one; a frame, `GetGraphicsData` and
-`RedrawAndGetImage(useRaytracer=True)` from Python while a window runs never see a half-built scene. The texts of a
-build live in one character array instead of an allocation per text, and the 6-node triangles and quadratic lines are
-split into flat ones once per build and kept for every view and frame of it, instead of once per view and frame.
+**The renderer inside** (#4178, #4179, #4180, #4181, #4182, #4183, #4184, #4185, #4186, #4208): the graphics data of a
+system is double buffered, so that a frame or a call from Python never sees a half-built scene; rigid bodies and the
+small shapes of nodes, markers and joints are drawn as instances of shared meshes - a frame of 1000 bodies of 1000
+triangles takes a third of the time; the OpenGL renderer is an object with views of their own, the keys of the render
+window are a table (CTRL+N shows the nodes with their numbers), the overlays are one kind of drawing, and OpenGL and the
+raytracer stand behind one interface; the render thread draws from a copy of the settings, locks the state of a view
+while drawing, evaluates a graphics user function once per frame, and a renderer that cannot start raises an Exudyn
+error. The switch `exudyn.special.renderer.useMeshInstances` of the transition is removed. How the renderer works inside
+is `docs/dev/internals/renderer.md`.
 
-**Rigid bodies are drawn as instances of their meshes** (#4179): the triangles of the graphics of a rigid body, a mass
-point, a ground object or a link of a kinematic tree are kept in body coordinates and immutable; an update records the
-position and rotation of the body instead of copying and transforming every triangle, and the OpenGL renderer draws the
-body from a display list of its mesh, compiled once, with the transformation of the body. A frame of 1000 bodies with
-1000 triangles each takes a third of the time; the raytracer, `GetGraphicsData` and the frames with shadows,
-transparency, clipping or a selection flatten the instances and draw as before.
+**Settings and `exudyn.special`** (#4244, #4245, #4254): `print(simulationSettings.solution)` lists the members and
+then each substructure indented; `print(exudyn.special)` indents its groups; `exu.special.GetDictionary()` and
+`SetDictionary(d)` give and set the flags by group, as `exu.config` does.
 
-**The OpenGL renderer is an object** (#4180): the static GLFW client of the C++ is one renderer object with the views
-as objects of their own, GLFW and the render thread behind a small platform class, and the window callbacks find their
-view through the window; nothing visible changes, the Python interface and the images are the same.
-
-**The keys of the render window are a table** (#4181): one row per binding in the C++ (key, modifiers, action), the
-mouse state of each view window is its own, so that a drag in one window does not change the mode of another; the
-generator of the key bindings pages compares the table with the documented bindings. The only visible changes: CTRL+N
-shows the nodes when it shows their numbers, as the other five keys of this kind do, and the status messages of the
-item numbers are uniform.
-
-**The overlays of the render window are one kind of drawing** (#4182): the scopes, the buttons, sliders and labels and
-the icon bar are built as the same list of pixel primitives and drawn by one function of the renderer; the static
-overlay and the sensor traces are built in a file of their own. Nothing visible changes.
-
-**The OpenGL renderer and the raytracer stand behind one interface** (#4183): the render window asks the backend of a
-view for its frame - the OpenGL code, moved into a class of its own, or the raytracer, whose image the window shows as
-a texture of the view; the raytracer makes no OpenGL call itself. Nothing visible changes.
-
-**The render thread and the script share their data by rules** (#4184): the renderer draws every frame from a copy
-of the visualization settings taken before it, so a setting the script changes while a frame is drawn takes effect
-with the next one; the state of a view (`SC.renderer.GetState`, `SetState`) is locked while a frame is drawn; a
-renderer that cannot start - no OpenGL context, no window - raises an Exudyn error instead of ending Python. With the
-multi-threaded renderer, a graphics user function is evaluated once per frame: the render thread no longer loses a
-timer tick (15.6 ms on Windows) per frame waiting for it (#4208).
-
-**The small shapes are instances of shared unit meshes** (#4185): a cylinder, a cone or a cube drawn for a node, a
-marker, a joint or a load is one scaled instance of a unit cylinder, cone or cube that the renderer keeps for the
-process, instead of a mesh tessellated for every item in every update. The shapes are the same to round-off; a frame
-with many such shapes draws faster.
-
-**The renderer refactoring is complete** (#4186): the experimental switch `exudyn.special.renderer.useMeshInstances`
-of the transition is removed - the bodies are always drawn as instances of their meshes; `exudyn.special.renderer`
-keeps the counts `numberOfMeshes` and `numberOfMeshDisplayLists` for tests. How the renderer works inside is
-`docs/dev/internals/renderer.md`.
-
-**The modern renderer, first step** (#4187): a developer build option, `exudev build --modern-renderer`, compiles
-the first part of a new renderer on sokol_gfx next to the OpenGL 1.x renderer; `exudyn.special.renderer.hasModernRenderer`
-says whether a build has it and `exudyn.special.renderer.ModernRendererSelfTest()` tests it. A shipped build is
-unchanged.
-
-**The modern renderer draws** (#4188, #4189): in a build with it, `exudyn.special.renderer.useModern = True` before
-`SC.renderer.Start()` draws the views with the modern renderer - the bodies as instances of their meshes, the
-primitive arrays, textures, contour colors, edges and lines, the four lights per pixel; texts, the overlays and
-picking are still drawn by the OpenGL renderer, and highlight, clipping and shadows are not drawn yet. Below OpenGL
-4.1 the OpenGL renderer draws, with a warning.
-
-**The modern renderer draws texts, overlays, highlight and clipping and picks** (#4190, #4191): the texts from an
-atlas of the bitmap font, the static overlay (computation info, coordinate system, color bar) and the scopes,
-controls and icon bar; the highlight of an item and of a selection as the OpenGL renderer colors it; the clipping
-plane cuts every face exactly where the OpenGL renderer drops whole triangles; a click selects the item from an ID
-image of the scene. `exudyn.special.renderer.SelectAt(x, y)` selects the item at a pixel for tests. Shadows and the
-image export of the modern renderer are still to come.
-
-**The modern renderer is the default on Windows and Linux** (#4194): it draws everything the OpenGL 1.x renderer
-draws, now also the normals of `openGL.drawFaceNormals` and `drawVertexNormals` and the flat shading of
-`openGL.advanced.shadeModelSmooth = False`, and is chosen
-unless `exudyn.special.renderer.useModern = False` is set before `Start()`; the OpenGL 1.x renderer stays as the
-fallback, automatically where no device or no OpenGL 4.1 context can be made.
-`exudev build --no-modern-renderer` builds without it. The image test of the renderer compares each renderer with
-its own references.
-
-**The modern renderer draws with Direct3D 11 on Windows** (#4195): the default build on Windows draws through
-Direct3D 11 instead of OpenGL - on the GPU, or on WARP, the software rasterizer of Windows, where there is no GPU
-(a remote desktop, a virtual machine) or `exudyn.special.renderer.useSoftwareDevice = True` asks for it;
-`exudyn.special.renderer.modernBackend` tells the backend. The OpenGL 1.x renderer stays the fallback and draws
-with `useModern = False` as before. The lines of the scene are quads of their width (`openGL.lineWidth`,
-`sensors.traces.lineWidth`) on every backend, smoothed by `openGL.advanced.lineSmooth` (#4210).
-`exudev build --modern-gl` builds the modern renderer with its OpenGL backend on Windows; the
-shaders are compiled from one source by sokol-shdc, a development tool the build does not need.
-
-**The modern renderer draws shadows, sorts transparent faces and exports images of any size** (#4192, #4193): a light
-with `shadow > 0` casts its shadow from a shadow map of `openGL.advanced.shadowMapResolution` pixels, rounded to a
-multiple of 256 up to 4096, on which the soft shadows work (#4270); the
-transparent faces of a system are sorted including the bodies; `exportImages.imageSize` sets the size of an exported image and of
-`RedrawAndGetImage()` independent of the window. The PNG of an exported image is written in a worker thread by both
-renderers, so a recording slows the simulation less.
-
-**The modern renderer sorts transparent faces always and draws the back-face color and the fog of the raytracer**
-(#4213): a face, sphere or body with an alpha below 1 is drawn sorted by its depth without
-`openGL.advanced.depthSorting`, which only switches the OpenGL 1.x renderer; `raytracer.advanced.backFaceColor`
-colors the faces seen from behind and `raytracer.globalFogDensity` and `globalFogColor` draw the fog of the
-raytracer.
-
-**The modern renderer draws the materials of the raytracer** (#4214): a face whose color selects a material
-(`graphics.material.steel`, `[1,0,0,graphics.material.indexChrome]`, any material of `SC.renderer.materials`)
-has its base color, alpha, highlights and emission, and its reflectivity mixes in
-`raytracer.advanced.backgroundColorReflections`; the OpenGL 1.x renderer still draws such faces black.
-
-**The modern renderer draws soft shadows** (#4215): a light with `shadow > 0` and `lightRadius > 0` casts a shadow
-with the penumbra of the light disk of the raytracer, while `raytracer.lightRadiusVariations > 1` (the defaults
-0.1 and 12 give soft shadows; `lightRadius = 0` the hard ones).
-
-**The shadows of the modern renderer stay sharp when zooming in** (#4216): the shadow map of a light is fitted to
-the part of the scene the view sees and snapped to its texels, so that zooming in gives finer shadows and moving
-the view does not let them flicker.
-
-**The modern renderer filters textures** (#4218): textures get mipmaps and anisotropic filtering, so that a
-pattern seen from far or at a grazing angle shows no moire; the tiles of a checkerboard (`TextureFlags.Nearest`)
-keep their sharp texels with edges smoothed over a pixel.
-
-**The shadows of the modern renderer are attached and sharp** (#4219): the shadow of a positional light no longer
-vanishes near the object that casts it; the shadow map of a light is split into up to three cascades along the
-depth of the view, fitted to the part of the scene's box the view sees, so that a close-up gets sharp shadows; the
-bias of the map is a length at the surface, so that a model in millimeters or in kilometers is shadowed as one in
-meters; soft shadows stay sharp at a contact.
-
-**A transparent scene of large meshes draws twice as fast in the modern renderer** (#4226): the transparent
-triangles are sorted by a radix sort (the Panda performance test with 4 robots, 500k triangles: 29 instead of 13
-frames per second with `facesTransparent`).
-
-**The graphics card sorts the transparent triangles on Direct3D 11 and Metal** (#4233): the same order and image as the
-sort on the CPU, which OpenGL keeps; a scene of 500k transparent triangles draws at 50 instead of 32 frames per second.
-`exudyn.special.renderer.sortOnGpu = False` sorts on the CPU with every backend.
-
-**`RedrawAndGetImage()` returns in the time of a frame** (#4227): the image of a started renderer, also with a hidden render window (`exudyn.special.userInterface.hiddenRenderWindow`), is drawn at once instead of at the next update of the window: 16 ms instead of 250 ms (modern renderer) or 110 ms (OpenGL renderer) for a simple scene, faster than the raytracer.
-
-**Images without Start() with the modern renderer** (#4230): on Windows (Direct3D 11) and macOS (Metal) `SC.renderer.RedrawAndGetImage()` draws the image in the calling thread without a window and without `Start()`: about 1 ms per image for a simple scene after the first, which sets up the device; the same image as a started hidden window. With OpenGL it raises an error that says to start the renderer.
-
-**A large scene draws with the depth precision of a small one** (#4232): in the model-centric perspective view the near plane is at least 0.001 of the scene, at most half the distance of the eye, instead of at least 0.1 for scenes larger than 100; a scene scaled by 1000 now gives the same image, also its shadows (all renderers and the raytracer).
-
-**ZoomAll fits a perspective view** (#4240): in the model-centric perspective view (`camera.perspective` > 0) ZoomAll and the zoom to an item fit the zoom and the center to the points of the scene with their depth, so that the part towards the eye, drawn larger, stays in the window; before, the fit of the box left the near end of a long or oblique scene out. A perspective scene fitted by ZoomAll, also at the start with `autoFitScene`, appears smaller and centered differently; the orthographic view is unchanged.
-
-**No stripes of shadow on faces lit at a grazing angle** (#4241): the modern renderer caps the slope of a face in the bias of its shadow at 20 instead of 5, so that a face nearly parallel to the light shadows itself no more, and the shadow map of a directional light has its texels in steps relative to the size of the scene, so that a scaled scene gets the same shadows.
-
-**The shadows of the OpenGL 1.x renderer at every size of the scene** (#4242): `openGL.advanced.shadowPolygonOffset` is an offset in units of the depth resolution (10 times the value), no longer multiplied by the size of the scene, so that a scene scaled by 1000 draws the same shadows; before, a large scene lost the shadows of faces on themselves and along edges, a small one showed more of them. A directional light casts its shadow volumes along its direction instead of from a point at 200 times the size of the scene.
-
-**The representations of the settings and of `exudyn.special`** (#4244, #4245): `print(simulationSettings.solution)`,
-of every settings structure, lists the members first and then each substructure with its members indented below its
-name; `print(exudyn.special)` indents the groups of `special.solver`, and `print(exudyn.special.renderer)` also shows
-its read-only values (`hasModernRenderer`, `modernBackend`, `numberOfSamples` and the counts of meshes).
-
-**`exudyn.special` as a dictionary** (#4254): `exu.special.GetDictionary()` returns the flags that can be set, by
-group (`solver`, `exceptions`, `userInterface`, `renderer`, `deprecations`), as a nested dictionary, and
-`exu.special.SetDictionary(d)` sets those named in `d`, as `exu.config` does.
-
-**`exudyn.special.renderer.numberOfSamples`** (#4236): the samples per pixel the renderer got at its last start; with OpenGL it may be less than `openGL.multiSampling` asks for, e.g. none in a virtual display such as Xvfb.
-
-**Images of views without a window with the modern renderer** (#4234): `SC.renderer.RedrawAndGetImage(viewID=v)` of a view enabled with `EnableView(v, createWindow=False)` is drawn offscreen at the size of `view*.window.renderWindowSize`, as fast as the main view, e.g. for the cameras of a robot (`robotCamerasTest.py`); before, it waited for the timeout and returned an empty image.
-
-**The raytracer finds the shadows of distant objects under a directional light** (#4224): an object far from the surface it shadows, e.g. a spiral high above the floor, casts its full shadow; before, only the part of it close enough to the surface was found.
-
-**The soft shadows of the modern renderer under low and large lights** (#4222): a light with a radius low at the
-side casts its shadow, a thin object far above the floor casts a smooth penumbra instead of holes and grain, and
-the penumbra of a large light is as wide as the raytracer's; the shadow maps of all lights share one atlas, and
-the renderer starts faster on Windows (1 s instead of 1.5 s).
-
-**`graphics.Transform` scales texts, lines and circles** (#4217): `scale` moves the position of a text and the
-points of a `Line` and scales the radius of a circle, as for the other graphics data.
-
-**The modern renderer draws with Metal on macOS** (#4196): the default build on macOS has the modern renderer and
-draws through Metal, as Windows draws through Direct3D 11 (`exudyn.special.renderer.modernBackend` is `'metal'`);
-`exudyn.special.renderer.useModern = False` brings back the OpenGL 1.x renderer.
-
-**The raytracer skips what lies before the near plane** (#4225): a camera ray starts at the near plane, so that dense
-meshes between the camera and its near plane (`camera.nearFarPlaneOffset`), e.g. the gripper next to a camera on a
-robot hand, cost no time: 0.05 instead of 3 s for an image with four tori of 256 x 64 tiles before the near plane
-([raytracerNearPlaneBenchmark.py](../../python/PerformanceModels/raytracerNearPlaneBenchmark.py)); the image is the same.
+The changes of every issue are in the [changelog](../../CHANGELOG.md).
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=

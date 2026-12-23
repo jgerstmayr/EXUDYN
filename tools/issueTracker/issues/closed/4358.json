@@ -1,0 +1,17 @@
+{
+  "number": 4358,
+  "title": "The test artifacts of the GitHub wheels hold the tracked release logs of earlier versions",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "The merged artifacts of the rehearsal 1.14.587.dev1 hold in testmodels/ the 88 test suite logs of 1.9.0 to 1.14.6 besides the 10 of the run: the steps Upload tests take python/logs/testmodels/testSuiteLog_V*.txt from the checkout, where the logs of the earlier releases are tracked. The tracked logs are removed in the runner before the build, so that only the logs of the run are uploaded. The Linux jobs upload no log at all, because their suite runs in the manylinux container; the Linux logs of a release come from exudev linux.",
+  "dateRaised": "2026-12-23",
+  "deadline": "2027-06-21",
+  "dateResolved": "2026-12-23 11:14",
+  "resolvedAuthor": "Claude-JG",
+  "file": ".github/workflows/wheels.yml",
+  "releaseNotes": "wheels.yml: a step before Build wheels in the Windows and the macOS job removes the tracked test logs in the runner, so that Upload tests takes the logs of the run only (approved by the maintainer). The Linux jobs upload no log, their suite runs in the manylinux container; the Linux logs of a release come from exudev linux.",
+  "resolvedInVersion": "1.14.588"
+}

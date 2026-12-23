@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 578 | 1.14.587 |
+| 1.14 | Parker | 580 | 1.14.589 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.589** `TESTING` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The performance tests of build --complete of 1.14.587 fail: two implicit references of perfAccessFunctionsAD, raytracerNearPlaneBenchmark.py uncovered (#4359)
+  - description: Found by build --complete of 1.14.587.dev1, the same on Python 3.11 to 3.15: perfAccessFunctionsAD:rigidRxyz-n100-implicit differs by 1.2e-9 (38.069780973674625) and rigid2D-n200-implicit by 1.6e-10 (333.2416865618659) from the references recorded with 1.14.541 (\#4305); 1.14.541 reproduces the references, and the only solver change since that acts on spring-dampers between rigid body markers is 70d41366d, the connector Jacobians on body markers (\#4319), which re-recorded the references of the suite but not those of the performance tests, which the gates do not run. The coverage check of runPerformanceTests.py fails on raytracerNearPlaneBenchmark.py (\#4225), a benchmark run by hand that is on no list.
+  - **notes:** The references of perfAccessFunctionsAD:rigidRxyz-n100-implicit and rigid2D-n200-implicit re-recorded after the connector Jacobians on body markers (\#4319); raytracerNearPlaneBenchmark.py on the list of the performance models run by hand. runPerformanceTests.py passes.
+  - date resolved: **2026-12-23 11:14**, date raised: 2026-12-23
+- **1.14.588** `FIX` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The test artifacts of the GitHub wheels hold the tracked release logs of earlier versions (#4358)
+  - description: The merged artifacts of the rehearsal 1.14.587.dev1 hold in testmodels/ the 88 test suite logs of 1.9.0 to 1.14.6 besides the 10 of the run: the steps Upload tests take python/logs/testmodels/testSuiteLog\_V\*.txt from the checkout, where the logs of the earlier releases are tracked. The tracked logs are removed in the runner before the build, so that only the logs of the run are uploaded. The Linux jobs upload no log at all, because their suite runs in the manylinux container; the Linux logs of a release come from exudev linux.
+  - **notes:** wheels.yml: a step before Build wheels in the Windows and the macOS job removes the tracked test logs in the runner, so that Upload tests takes the logs of the run only (approved by the maintainer). The Linux jobs upload no log, their suite runs in the manylinux container; the Linux logs of a release come from exudev linux.
+  - date resolved: **2026-12-23 11:14**, date raised: 2026-12-23
 - **1.14.587** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` test\_modernRenderer: the selection of the modern renderer sometimes empty on the software rasterizer of the GitHub Ubuntu runner (#4356)
   - description: Wheels run 51101509273 of release/1.15 (528a82828), job renderer images on ubuntu-24.04 (Mesa llvmpipe): testModernRendererImages failed with 'modern selection: \[0. 0. 0. 0. 0.\]' - all image comparisons passed, and the same job passed on ba2ba3db7 one run before with the same renderer code. SelectAt only requests the selection, which the render thread does in one of its next frames; the test read the state after a fixed DoIdleTasks(waitSeconds=0.3), too short for a software rasterizer at times. The test now waits until the expected state (the brick found, then nothing at the background), at most 5 s.
   - **notes:** test\_modernRenderer waits for the selection of the render thread (SelectAndWait, at most 5 s) instead of a fixed 0.3 s, which a software rasterizer sometimes needed more than.

@@ -50,7 +50,7 @@ the reference pages and the examples, and a developer to the plan and the rules.
 .. the line below is written by tools/issueTracker/issueTracker.py; everything else in this
 .. file is hand-written (decision D11)
 
-+  Exudyn version = 1.14.587.dev1 (Parker)
++  Exudyn version = 1.14.589.dev1 (Parker)
 +  **University of Innsbruck**, Department of Mechatronics, Innsbruck, Austria
 
 .. |pic7| image:: docs/figures/ExudynLOGO1.9.jpg
@@ -100,14 +100,14 @@ the reference pages and the examples, and a developer to the plan and the rules.
 .. |pic9| image:: docs/demo/screenshots/flexBodyDemoSlidingRails.gif
    :width: 200px
 
-.. |pic10| image:: docs/demo/screenshots/flexBodyDemoTiedBodies.gif
+.. |pic10| image:: docs/demo/screenshots/excavatorFromCAD.gif
    :width: 200px
 
 | |pic8| |pic9| |pic10|
 | |pic1| |pic2| |pic3|
 | |pic4| |pic5| |pic6|
 
-The first row (``python/Examples/demos/flexBodyDemo*.py``): an elasto-plastic ``ObjectSolidFEM`` bar hit by a ball, a carriage on flexible reduced rails, a pendulum of reduced pieces tied by interface elements with a rubber end.
+The first row (``python/Examples/demos``): an elasto-plastic ``ObjectSolidFEM`` bar hit by a ball, a carriage on flexible reduced rails, an excavator built from a STEP assembly with ``exudyn.geometry``, with reduced flexible parts and their stresses drawn.
 
 How to cite:
 

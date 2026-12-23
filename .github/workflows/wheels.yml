@@ -52,6 +52,11 @@ jobs:
       - name: Install cibuildwheel
         run: python -m pip install "cibuildwheel==4.3.0"   # pinned; 4.3.0 builds cp315 without the prerelease switch (#2928)
 
+      # the logs of the earlier releases are tracked; removed, so that Upload tests takes the logs of this run only
+      - name: Remove the tracked test logs
+        shell: bash
+        run: rm -f python/logs/testmodels/testSuiteLog_V*.txt
+
       - name: Build wheels
         run: python -m cibuildwheel --output-dir wheelhouse .
         env:
@@ -96,6 +101,11 @@ jobs:
 
       - name: Install cibuildwheel
         run: python -m pip install "cibuildwheel==4.3.0"
+
+      # the logs of the earlier releases are tracked; removed, so that Upload tests takes the logs of this run only
+      - name: Remove the tracked test logs
+        shell: bash
+        run: rm -f python/logs/testmodels/testSuiteLog_V*.txt
 
       - name: Build wheels
         run: python -m cibuildwheel --output-dir wheelhouse .

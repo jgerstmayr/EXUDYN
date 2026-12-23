@@ -1,0 +1,15 @@
+{
+  "number": 4357,
+  "title": "macOS GUI check of 1.15: the Record frames button styled differently; Shift + mouse wheel does not zoom the scope horizontally",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "Found by the manual GUI check of 1.14.585.dev1 on macOS arm64 (tmp/MacOS/exuReleaseReport_MacOSV1.14.585.txt, check IDs S1 and C2). S1: in the section Create animations of the solution viewer the button Record frames looks different from the adjacent buttons Make mp4 and Delete images; the three should look the same. C2: Shift + mouse wheel does not zoom the scope horizontally on macOS, Ctrl + mouse wheel zooms it vertically as expected (the scope is drawn by the renderer, src/Graphics/GlfwClientExtended.cpp; on macOS the system may turn Shift + vertical wheel into a horizontal scroll). Both pass on Windows and Ubuntu arm. [2026-12-23, Claude-JG]: More precisely: the GUI check on Ubuntu arm had no notes; the Windows check is the one of the maintainer.",
+  "dateRaised": "2026-12-23",
+  "deadline": "2027-02-01",
+  "file": "python/exudyn/interactive.py",
+  "workingRemarks": "deferred until 2027-02-01 (Claude-JG, 2026-12-23): Maintainer 2026-12-23: raised from the macOS GUI check, not fixed for the release 1.15; taken up in the plan 1.16 (RG1.12.11).",
+  "deferredUntil": "2027-02-01"
+}

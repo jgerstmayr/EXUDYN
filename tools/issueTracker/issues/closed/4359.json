@@ -1,0 +1,17 @@
+{
+  "number": 4359,
+  "title": "The performance tests of build --complete of 1.14.587 fail: two implicit references of perfAccessFunctionsAD, raytracerNearPlaneBenchmark.py uncovered",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "Found by build --complete of 1.14.587.dev1, the same on Python 3.11 to 3.15: perfAccessFunctionsAD:rigidRxyz-n100-implicit differs by 1.2e-9 (38.069780973674625) and rigid2D-n200-implicit by 1.6e-10 (333.2416865618659) from the references recorded with 1.14.541 (#4305); 1.14.541 reproduces the references, and the only solver change since that acts on spring-dampers between rigid body markers is 70d41366d, the connector Jacobians on body markers (#4319), which re-recorded the references of the suite but not those of the performance tests, which the gates do not run. The coverage check of runPerformanceTests.py fails on raytracerNearPlaneBenchmark.py (#4225), a benchmark run by hand that is on no list.",
+  "dateRaised": "2026-12-23",
+  "deadline": "2027-06-21",
+  "dateResolved": "2026-12-23 11:14",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/runTestSuiteRefSol.py",
+  "releaseNotes": "The references of perfAccessFunctionsAD:rigidRxyz-n100-implicit and rigid2D-n200-implicit re-recorded after the connector Jacobians on body markers (#4319); raytracerNearPlaneBenchmark.py on the list of the performance models run by hand. runPerformanceTests.py passes.",
+  "resolvedInVersion": "1.14.589"
+}
